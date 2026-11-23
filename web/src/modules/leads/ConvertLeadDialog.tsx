@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast-store'
-import { NativeSelect, defaultPipeline, recordDetailHref, usePipelines } from '@/sdk'
+import { NativeSelect, defaultPipeline, recordDetailHref, usePipelines, DEAL_RECORD_TYPE } from '@/sdk'
 import { useLeadActions } from './api'
 import type { LeadTarget } from './DisqualifyLeadDialog'
 import { lifecycleErrorMessage } from './errors'
@@ -44,7 +44,7 @@ function ConvertForm({ lead, onClose }: { lead: LeadTarget; onClose: () => void 
   const { t } = useTranslation('leads')
   const formId = useId()
   const navigate = useNavigate()
-  const workflow = usePipelines()
+  const workflow = usePipelines(DEAL_RECORD_TYPE)
   const { convert } = useLeadActions()
   const activePipelines = useMemo(
     () => (workflow.data ?? []).filter((pipeline) => pipeline.is_active),

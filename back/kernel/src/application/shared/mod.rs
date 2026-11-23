@@ -1,4 +1,5 @@
 pub(crate) mod audit;
+mod change_feed;
 pub(crate) mod concurrency;
 pub(crate) mod events;
 pub(crate) mod execution;
@@ -25,3 +26,9 @@ pub use record_ref::{RecordRef, RecordType};
 pub use storage::{ByteStream, FileStorage, SharedFileStorage};
 pub use transactions::TransactionManager;
 pub use values::{is_access_denied, money_text, normalize_currency_code, parse_uuid};
+
+pub use change_feed::{
+    CHANGES_CONSUMER, CHANGES_MAX_PAGE, CHANGES_PRUNE_CRON, CHANGES_PRUNE_JOB,
+    CHANGES_RETENTION_HOURS, ChangeFilter, ChangeResponse, ChangesPage, NewChange, StoredChange,
+    changed_fields,
+};

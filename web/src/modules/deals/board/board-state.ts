@@ -9,8 +9,8 @@ export interface DealLocation {
 
 const STATUS_BY_KIND: Record<StageKind, DealStatus> = {
   open: 'open',
-  won: 'won',
-  lost: 'lost',
+  done: 'won',
+  canceled: 'lost',
 }
 
 export function statusForStage(kind: StageKind): DealStatus {

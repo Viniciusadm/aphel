@@ -4,6 +4,7 @@ import { PERFORMANCE_DIMENSIONS, type PerformanceDimension } from './api'
 import type { ReportFiltersState } from './filters'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Field } from '@/components/ui/field'
+import { DEAL_RECORD_TYPE } from '@/modules/deals/resource'
 
 export interface ReportFiltersProps {
   state: ReportFiltersState
@@ -13,7 +14,7 @@ export interface ReportFiltersProps {
 
 export function ReportFilters({ state, allPipelines = false, withDimension = false }: ReportFiltersProps) {
   const { t } = useTranslation('deals', { keyPrefix: 'reports' })
-  const workflow = usePipelines()
+  const workflow = usePipelines(DEAL_RECORD_TYPE)
   const { filters } = state
 
   return (

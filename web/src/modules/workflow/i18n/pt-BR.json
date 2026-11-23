@@ -2,8 +2,10 @@
   "name": "Funis",
   "description": "Etapas dos funis (probabilidade, tempo parado, campos obrigatórios, orientação e checklist) e motivos de perda.",
   "settings": {
-    "title": "Funis e motivos de perda",
-    "description": "Crie um funil para cada processo, defina quais equipes enxergam cada um, organize as etapas e os motivos de perda."
+    "title": "Funis e etapas",
+    "description": "Crie um funil para cada processo, defina quais equipes enxergam cada um e organize as etapas.",
+    "recordType": "Tipo de registro",
+    "noStagedTypes": "Nenhum tipo de registro usa etapas. Ative o módulo de negócios ou marque um objeto personalizado como \"com etapas\"."
   },
   "actions": {
     "cancel": "Cancelar",
@@ -90,7 +92,7 @@
       "errors": {
         "title": "Não foi possível concluir",
         "stageHasRecords": "A etapa tem registros. Escolha uma etapa de destino para movê-los.",
-        "closingStagesRequired": "O funil precisa manter ao menos uma etapa ativa em andamento, uma de ganho e uma de perda.",
+        "closingStagesRequired": "O funil precisa manter ao menos uma etapa ativa de cada tipo exigido (em andamento e concluída; em negócios, também ganho e perda).",
         "lastLostReason": "Mantenha ao menos um motivo de perda ativo."
       },
       "pipeline": {
@@ -99,7 +101,7 @@
       },
       "stages": {
         "title": "Etapas",
-        "description": "As etapas aparecem nesta ordem no Kanban. Etapas de ganho e perda fecham o registro.",
+        "description": "As etapas aparecem nesta ordem no Kanban. Etapas concluídas e canceladas fecham o registro.",
         "new": "Nova etapa",
         "newTitle": "Nova etapa",
         "editTitle": "Editar etapa",
@@ -121,7 +123,9 @@
         "deactivate": "Desativar {{name}}",
         "activate": "Reativar {{name}}",
         "delete": "Excluir {{name}}",
-        "titleFor": "Etapas do funil {{name}}"
+        "titleFor": "Etapas do funil {{name}}",
+        "count_one": "{{count}} registro",
+        "count_other": "{{count}} registros"
       },
       "removal": {
         "deactivateTitle": "Desativar a etapa {{name}}",
@@ -149,8 +153,8 @@
     },
     "kind": {
       "open": "Em andamento",
-      "won": "Ganho",
-      "lost": "Perda"
+      "done": "Concluída",
+      "canceled": "Cancelada"
     },
     "actions": {
       "cancel": "Cancelar",
@@ -240,5 +244,10 @@
     "view": "Etapas",
     "pipeline": "Funil",
     "unavailable": "Este quadro precisa de um campo de etapa."
+  },
+  "kind": {
+    "open": "Em andamento",
+    "done": "Concluída",
+    "canceled": "Cancelada"
   }
 }

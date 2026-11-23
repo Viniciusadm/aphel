@@ -211,6 +211,7 @@
     "workflow": [
       {
         "key": "vendas_b2b",
+        "record_type": "deals.deal",
         "name": "B2B Sales",
         "default": true,
         "stages": [
@@ -258,13 +259,13 @@
           {
             "key": "ganho",
             "name": "Won",
-            "kind": "won",
+            "kind": "done",
             "probability": 100
           },
           {
             "key": "perdido",
             "name": "Lost",
-            "kind": "lost",
+            "kind": "canceled",
             "probability": 0
           }
         ]
@@ -486,6 +487,9 @@
                           "key": "name"
                         },
                         {
+                          "key": "tax_id"
+                        },
+                        {
                           "key": "website"
                         },
                         {
@@ -553,6 +557,9 @@
                       "fields": [
                         {
                           "key": "name"
+                        },
+                        {
+                          "key": "tax_id"
                         },
                         {
                           "key": "website"
@@ -627,6 +634,9 @@
                           "key": "last_name"
                         },
                         {
+                          "key": "tax_id"
+                        },
+                        {
                           "key": "job_title"
                         },
                         {
@@ -690,6 +700,9 @@
                         },
                         {
                           "key": "last_name"
+                        },
+                        {
+                          "key": "tax_id"
                         },
                         {
                           "key": "job_title"

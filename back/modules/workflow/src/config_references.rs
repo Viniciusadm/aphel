@@ -49,7 +49,7 @@ impl ConfigurationReferences for References {
         let workflow = PipelineStore::new(pool.clone());
         let keys = ConfigKeyClient::new(pool.clone());
         let mut map: HashMap<ConfigReferenceKind, HashMap<Uuid, String>> = HashMap::new();
-        let all_pipelines = workflow.list_pipelines().await?;
+        let all_pipelines = workflow.all_pipelines().await?;
         let stored = keys
             .keys(ConfigReferenceKind::new("workflow.pipeline"))
             .await?;

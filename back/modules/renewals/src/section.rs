@@ -129,7 +129,7 @@ impl PipelineRenewalsSection {
             self.pool.clone(),
             aphel_sdk::platform::modules::app().services(),
         )?;
-        let pipelines = reader.list_pipelines().await?;
+        let pipelines = reader.list_pipelines(aphel_sdk::deals::RECORD_TYPE).await?;
         let stored = self
             .keys
             .keys(ConfigReferenceKind::new(aphel_contract_crm::keys::PIPELINE))

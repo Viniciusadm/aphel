@@ -2,6 +2,8 @@ pub mod aggregates;
 pub(crate) mod api_tokens;
 pub(crate) mod audit;
 pub(crate) mod auth;
+pub(crate) mod changes;
+pub(crate) mod devices;
 pub(crate) mod directory;
 pub mod field_permissions;
 pub(crate) mod fields;

@@ -1,7 +1,7 @@
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Pencil, Plus, Power, PowerOff, Trash2, Workflow } from 'lucide-react'
 import { Fragment, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/app/session/session-context'
@@ -22,7 +22,8 @@ import {
   usePipelines,
 } from './api'
 import type { LostReason, Pipeline, PipelineStage } from './types'
-import { NoAccess } from '@/sdk'
+import { DEAL_RECORD_TYPE, NativeSelect, NoAccess } from '@/sdk'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Slot } from '@/kernel/modules/Slot'
 import { cn } from '@/lib/utils'
 import { notifyPipelineError } from './errors'
@@ -30,10 +31,11 @@ import { PipelinesSection } from './PipelinesSection'
 import { moveItem } from './order'
 import { RottingStageBadge } from './rotting/RottingStageBadge'
 import { StageDialog, type StageFormValues } from './StageDialog'
+import { useStagedRecordTypes, useStageKindLabel, type StagedTrait } from './staged'
 import { StageRemovalDialog, type StageRemovalMode } from './StageRemovalDialog'
 import { Field } from '@/components/ui/field'
 
-const KIND_VARIANT = { open: 'secondary', won: 'success', lost: 'destructive' } as const
+const KIND_VARIANT = { open: 'secondary', done: 'success', canceled: 'destructive' } as const
 
 function useInvalidate() {
   const queryClient = useQueryClient()
@@ -75,8 +77,9 @@ function PipelineName({ pipeline }: { pipeline: Pipeline }) {
   )
 }
 
-function StagesSection({ pipeline }: { pipeline: Pipeline }) {
+function StagesSection({ pipeline, staged }: { pipeline: Pipeline; staged: StagedTrait }) {
   const { t } = useTranslation('workflow', { keyPrefix: 'editor' })
+  const kindLabel = useStageKindLabel(staged)
   const { t: tp } = useTranslation('workflow')
   const invalidate = useInvalidate()
   const [editing, setEditing] = useState<PipelineStage | 'new' | null>(null)
@@ -184,10 +187,12 @@ function StagesSection({ pipeline }: { pipeline: Pipeline }) {
               <div className="grid min-w-32 flex-1 gap-0.5">
                 <span className="truncate font-medium">{stage.name}</span>
                 <span className="text-xs text-muted-foreground">
-                  {t('settings.stages.summary', { probability: stage.probability, count: stage.record_count ?? 0 })}
+                  {staged.probability
+                    ? t('settings.stages.summary', { probability: stage.probability, count: stage.record_count ?? 0 })
+                    : t('settings.stages.count', { count: stage.record_count ?? 0 })}
                 </span>
               </div>
-              <Badge variant={KIND_VARIANT[stage.kind]}>{t(`kind.${stage.kind}`)}</Badge>
+              <Badge variant={KIND_VARIANT[stage.kind]}>{kindLabel(stage.kind)}</Badge>
               {(stage.entry_required_fields.length > 0 || stage.exit_required_fields.length > 0) && (
                 <Badge variant="outline">
                   {tp('rules.badge', {
@@ -241,6 +246,7 @@ function StagesSection({ pipeline }: { pipeline: Pipeline }) {
         </ol>
       </CardContent>
       <StageDialog
+        staged={staged}
         open={editing !== null}
         stage={editing && editing !== 'new' ? editing : undefined}
         pending={save.isPending}
@@ -443,26 +449,57 @@ function LostReasonsSection() {
 export function PipelinesSettingsPage() {
   const { t } = useTranslation('workflow')
   const { hasPermission } = useSession()
-  const workflow = usePipelines()
+  const stagedTypes = useStagedRecordTypes()
+  const [chosenType, setChosenType] = useState<string | undefined>()
+  const current =
+    stagedTypes.data.find((item) => item.recordType === chosenType) ??
+    stagedTypes.data.find((item) => item.recordType === DEAL_RECORD_TYPE) ??
+    stagedTypes.data[0]
+  const recordType = current?.recordType ?? ''
+  const workflow = usePipelines(recordType)
   const [selectedId, setSelectedId] = useState<string | undefined>()
 
   if (!hasPermission('settings.manage')) return <NoAccess />
 
   const pipeline = workflow.data?.find((item) => item.id === selectedId) ?? defaultPipeline(workflow.data)
+  const typePicker =
+    stagedTypes.data.length > 1 ? (
+      <NativeSelect
+        aria-label={t('settings.recordType')}
+        value={recordType}
+        onChange={(event) => {
+          setChosenType(event.target.value)
+          setSelectedId(undefined)
+        }}
+      >
+        {stagedTypes.data.map((item) => (
+          <option key={item.recordType} value={item.recordType}>
+            {item.label}
+          </option>
+        ))}
+      </NativeSelect>
+    ) : undefined
 
   return (
     <Page>
-      <PageHeader title={t('settings.title')} description={t('settings.description')} />
-      {workflow.isPending ? (
+      <PageHeader title={t('settings.title')} description={t('settings.description')} actions={typePicker} />
+      {!stagedTypes.isPending && !current ? (
+        <EmptyState icon={Workflow} title={t('settings.title')} description={t('settings.noStagedTypes')} />
+      ) : stagedTypes.isPending || workflow.isPending ? (
         <Skeleton className="h-64 w-full" />
       ) : workflow.isError ? (
         <ErrorState onRetry={() => void workflow.refetch()} />
       ) : (
         <>
-          <PipelinesSection workflow={workflow.data} selectedId={pipeline?.id} onSelect={setSelectedId} />
-          {pipeline && (
+          <PipelinesSection
+            recordType={recordType}
+            workflow={workflow.data}
+            selectedId={pipeline?.id}
+            onSelect={setSelectedId}
+          />
+          {pipeline && current && (
             <>
-              <StagesSection key={pipeline.id} pipeline={pipeline} />
+              <StagesSection key={pipeline.id} pipeline={pipeline} staged={current.trait} />
               <Fragment key={pipeline.id}>
                 <Slot name="workflow.settings.sections" props={{ pipeline, workflow: workflow.data }} />
               </Fragment>
@@ -470,7 +507,7 @@ export function PipelinesSettingsPage() {
           )}
         </>
       )}
-      <LostReasonsSection />
+      {current?.trait.lost_reasons && <LostReasonsSection />}
     </Page>
   )
 }

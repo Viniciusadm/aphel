@@ -1,4 +1,3 @@
-pub(crate) mod changes;
 pub mod compiled;
 pub mod directory;
 pub(crate) mod effects;

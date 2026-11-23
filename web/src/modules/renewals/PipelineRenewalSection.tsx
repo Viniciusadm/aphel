@@ -1,3 +1,4 @@
+import { DEAL_RECORD_TYPE } from '@/sdk'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notifyError, notifySuccess } from '@/components/feedback/notify'
@@ -47,7 +48,11 @@ export interface PipelineRenewalSectionProps {
   workflow: Pipeline[]
 }
 
-export function PipelineRenewalSection({ pipeline, workflow }: PipelineRenewalSectionProps) {
+export function PipelineRenewalSection(props: PipelineRenewalSectionProps) {
+  return props.pipeline.record_type === DEAL_RECORD_TYPE ? <DealPipelineRenewalSection {...props} /> : null
+}
+
+function DealPipelineRenewalSection({ pipeline, workflow }: PipelineRenewalSectionProps) {
   const { t } = useTranslation('renewals')
   const settings = useRenewalSettings(pipeline.id)
   const formId = useId()

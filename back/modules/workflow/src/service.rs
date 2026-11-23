@@ -23,7 +23,6 @@ use crate::domain::{
 };
 use crate::requirements::is_requirable;
 use crate::rotting::{PIPELINE_STAGE_ROTTING_TIGHTENED, parse_rotting_days, rotting_tightened};
-use crate::seed::DEFAULT_STAGES;
 use crate::store::PipelineStore;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
@@ -37,6 +36,7 @@ use aphel_sdk::platform::application::shared::{
 };
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::Permission;
+use aphel_sdk::workflow::{DefaultStage, StagedMapping};
 
 #[derive(Serialize)]
 struct PipelineSnapshot<'a> {
@@ -99,11 +99,66 @@ impl<'a> From<&'a LostReason> for LostReasonSnapshot<'a> {
     }
 }
 
-fn closing_stages_required() -> AppError {
+fn closing_stages_required(mapping: &StagedMapping) -> AppError {
+    let kinds: Vec<&str> = mapping
+        .required_kinds
+        .iter()
+        .map(StageKind::as_str)
+        .collect();
     AppError::conflict_code(
         CLOSING_STAGES_REQUIRED,
-        "a pipeline needs at least one active open, won and lost stage",
+        format!(
+            "a pipeline needs at least one active stage of each kind: {}",
+            kinds.join(", ")
+        ),
     )
+}
+
+pub(crate) fn staged_mapping(ctx: &Ctx<'_>, record_type: &str) -> Result<StagedMapping, AppError> {
+    use aphel_sdk::workflow::WorkflowTraits;
+    RecordType::parse(record_type.trim())
+        .ok()
+        .and_then(|record_type| ctx.registry().get(&record_type))
+        .and_then(|definition| definition.capabilities.stage_mapping())
+        .ok_or_else(|| {
+            AppError::invalid_fields(
+                "invalid record type",
+                vec![FieldViolation::new(
+                    "record_type",
+                    "must be a record type that moves through stages",
+                )],
+            )
+        })
+}
+
+fn pipeline_mapping(ctx: &Ctx<'_>, pipeline: &Pipeline) -> Result<StagedMapping, AppError> {
+    staged_mapping(ctx, &pipeline.record_type)
+}
+
+async fn ensure_closing_stages(
+    ctx: &Ctx<'_>,
+    pipeline_id: Uuid,
+    stages: &[PipelineStage],
+) -> Result<(), AppError> {
+    let pipeline = PipelineStore::of(ctx)
+        .find_pipeline(pipeline_id)
+        .await?
+        .ok_or_else(pipeline_not_found)?;
+    let mapping = pipeline_mapping(ctx, &pipeline)?;
+    if keeps_closing_stages(stages, &mapping) {
+        Ok(())
+    } else {
+        Err(closing_stages_required(&mapping))
+    }
+}
+
+pub(crate) async fn organization_locale(ctx: &Ctx<'_>) -> Result<String, AppError> {
+    use aphel_sdk::platform::application::organization_profile::OrganizationRepository;
+    Ok(aphel_sdk::platform::infrastructure::repositories::mysql_organization_profile::MySqlOrganizationRepository::new(ctx.pool().clone())
+        .find()
+        .await?
+        .map(|organization| organization.locale)
+        .unwrap_or_else(|| "pt-BR".to_owned()))
 }
 
 fn name_violation(field: &str) -> FieldViolation {
@@ -151,9 +206,13 @@ fn parse_ordered_ids(ids: &[String], expected: &[Uuid]) -> Result<Vec<Uuid>, App
     })
 }
 
-pub async fn list_pipelines(ctx: &Ctx<'_>) -> Result<Vec<PipelineView>, AppError> {
+pub async fn list_pipelines(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+) -> Result<Vec<PipelineView>, AppError> {
     require_records_reader(ctx.scope)?;
-    let workflow = visible(ctx).await?;
+    staged_mapping(ctx, record_type)?;
+    let workflow = visible(ctx, record_type).await?;
     let mut views = Vec::with_capacity(workflow.len());
     for pipeline in workflow {
         views.push(view(ctx, pipeline).await?);
@@ -175,6 +234,8 @@ pub(crate) async fn create_pipeline(
     command: CreatePipelineCommand,
 ) -> Result<PipelineView, AppError> {
     ctx.scope.require(&Permission::SETTINGS_MANAGE)?;
+    let record_type = command.record_type.trim().to_owned();
+    let mapping = staged_mapping(ctx, &record_type)?;
     let mut violations = Vec::new();
     let name = normalize_name(&command.name);
     if name.is_none() {
@@ -184,13 +245,14 @@ pub(crate) async fn create_pipeline(
     let now = ctx.now();
     let pipeline_id = Uuid::now_v7();
     let inputs: Vec<(String, Option<i64>, Option<StageKind>)> = if command.stages.is_empty() {
-        DEFAULT_STAGES
+        let locale = organization_locale(ctx).await?;
+        default_stages(&mapping)
             .iter()
             .map(|stage| {
                 (
-                    stage.name.to_owned(),
+                    stage.name_in(&locale),
                     Some(i64::from(stage.probability)),
-                    StageKind::parse(stage.kind),
+                    Some(stage.kind),
                 )
             })
             .collect()
@@ -228,7 +290,7 @@ pub(crate) async fn create_pipeline(
             name: stage_name.unwrap_or_default(),
             position: index as i32,
             probability: probability.unwrap_or(match kind {
-                StageKind::Won => 100,
+                StageKind::Done if mapping.probability => 100,
                 _ => 0,
             }),
             rotting_days: None,
@@ -241,10 +303,10 @@ pub(crate) async fn create_pipeline(
         });
     }
     invalid("invalid pipeline", violations)?;
-    if !keeps_closing_stages(&stages) {
-        return Err(closing_stages_required());
+    if !keeps_closing_stages(&stages, &mapping) {
+        return Err(closing_stages_required(&mapping));
     }
-    let existing = PipelineStore::of(ctx).list_pipelines().await?;
+    let existing = PipelineStore::of(ctx).list_pipelines(&record_type).await?;
     if existing.len() >= MAX_PIPELINES {
         return Err(AppError::conflict_code(
             PIPELINE_LIMIT_REACHED,
@@ -253,6 +315,7 @@ pub(crate) async fn create_pipeline(
     }
     let pipeline = Pipeline {
         id: pipeline_id,
+        record_type,
         name: name.unwrap_or_default(),
         is_default: existing.is_empty(),
         position: existing
@@ -373,13 +436,13 @@ pub(crate) async fn set_default_pipeline(
         ));
     }
     let previous = PipelineStore::of(ctx)
-        .list_pipelines()
+        .list_pipelines(&pipeline.record_type)
         .await?
         .into_iter()
         .find(|candidate| candidate.is_default);
     let mut tx = ctx.begin().await?;
     PipelineStore::of(ctx)
-        .set_default_pipeline(&mut tx, pipeline.id)
+        .set_default_pipeline(&mut tx, &pipeline)
         .await?;
     record(
         ctx,
@@ -425,7 +488,25 @@ pub(crate) async fn reorder_pipelines(
     command: ReorderCommand,
 ) -> Result<Vec<PipelineView>, AppError> {
     ctx.scope.require(&Permission::SETTINGS_MANAGE)?;
-    let workflow = PipelineStore::of(ctx).list_pipelines().await?;
+    let first = command
+        .ids
+        .first()
+        .and_then(|id| parse_id(id))
+        .ok_or_else(|| {
+            AppError::invalid_fields(
+                "invalid order",
+                vec![FieldViolation::new(
+                    "ids",
+                    "must list every item exactly once",
+                )],
+            )
+        })?;
+    let record_type = PipelineStore::of(ctx)
+        .find_pipeline(first)
+        .await?
+        .ok_or_else(pipeline_not_found)?
+        .record_type;
+    let workflow = PipelineStore::of(ctx).list_pipelines(&record_type).await?;
     let current: Vec<Uuid> = workflow.iter().map(|pipeline| pipeline.id).collect();
     let ordered = parse_ordered_ids(&command.ids, &current)?;
     if ordered != current {
@@ -451,7 +532,7 @@ pub(crate) async fn reorder_pipelines(
         .await?;
         tx.commit().await?;
     }
-    list_pipelines(ctx).await
+    list_pipelines(ctx, &record_type).await
 }
 
 pub(crate) async fn delete_pipeline(
@@ -488,7 +569,7 @@ pub(crate) async fn delete_pipeline(
             Some(id) => repository
                 .find_pipeline(id)
                 .await?
-                .filter(|target| target.is_active),
+                .filter(|target| target.is_active && target.record_type == pipeline.record_type),
             None => None,
         };
         let Some(target) = target else {
@@ -580,7 +661,7 @@ pub(crate) async fn list_stages(
     require_records_reader(ctx.scope)?;
     let workflow = match pipeline_id.map(str::trim).filter(|id| !id.is_empty()) {
         Some(id) => vec![require_pipeline(ctx, id).await?],
-        None => visible(ctx).await?,
+        None => visible_pipelines(ctx.scope, PipelineStore::of(ctx).all_pipelines().await?),
     };
     let mut stages = Vec::new();
     for pipeline in workflow {
@@ -649,7 +730,7 @@ pub(crate) async fn create_stage(
         name: name.unwrap_or_default(),
         position: stages.len() as i32,
         probability: probability.unwrap_or(match kind {
-            StageKind::Won => 100,
+            StageKind::Done if pipeline_mapping(ctx, &pipeline)?.probability => 100,
             _ => 0,
         }),
         rotting_days: rotting_days.filter(|_| kind == StageKind::Open),
@@ -749,9 +830,7 @@ pub async fn update_stage(
         for stage in stages.iter_mut().filter(|stage| stage.id == current.id) {
             stage.kind = updated.kind;
         }
-        if !keeps_closing_stages(&stages) {
-            return Err(closing_stages_required());
-        }
+        ensure_closing_stages(ctx, current.pipeline_id, &stages).await?;
     }
     save_stage(ctx, current, updated, command.ip).await
 }
@@ -830,9 +909,7 @@ pub(crate) async fn deactivate_stage(
             stage
         })
         .collect();
-    if !keeps_closing_stages(&remaining) {
-        return Err(closing_stages_required());
-    }
+    ensure_closing_stages(ctx, current.pipeline_id, &remaining).await?;
     let usage = PipelineStore::of(ctx).stage_usage(current.id).await?;
     let target = removal_target(
         &current,
@@ -886,9 +963,7 @@ pub(crate) async fn delete_stage(
         .filter(|stage| stage.id != current.id)
         .cloned()
         .collect();
-    if !keeps_closing_stages(&remaining) {
-        return Err(closing_stages_required());
-    }
+    ensure_closing_stages(ctx, current.pipeline_id, &remaining).await?;
     let usage = PipelineStore::of(ctx).stage_usage(current.id).await?;
     let target = removal_target(
         &current,
@@ -1295,11 +1370,19 @@ async fn require_stage(ctx: &Ctx<'_>, stage_id: &str) -> Result<PipelineStage, A
     Ok(stage)
 }
 
-async fn visible(ctx: &Ctx<'_>) -> Result<Vec<Pipeline>, AppError> {
+async fn visible(ctx: &Ctx<'_>, record_type: &str) -> Result<Vec<Pipeline>, AppError> {
     Ok(visible_pipelines(
         ctx.scope,
-        PipelineStore::of(ctx).list_pipelines().await?,
+        PipelineStore::of(ctx).list_pipelines(record_type).await?,
     ))
+}
+
+fn default_stages(mapping: &StagedMapping) -> Vec<DefaultStage> {
+    if mapping.default_stages.is_empty() {
+        crate::seed::generic_stages()
+    } else {
+        mapping.default_stages.clone()
+    }
 }
 
 async fn set_pipeline_active(

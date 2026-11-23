@@ -500,6 +500,8 @@ export interface components {
             is_default: boolean;
             /** @example Sales pipeline */
             name: string;
+            /** @example deal */
+            record_type: string;
         };
         BoardColumnResponse: {
             /** Format: int64 */
@@ -543,7 +545,7 @@ export interface components {
             updated_at: string;
         };
         /** @enum {string} */
-        StageKind: "open" | "won" | "lost";
+        StageKind: "open" | "done" | "canceled";
         DealResponse: {
             /** @example 15000.50 */
             amount?: string | null;

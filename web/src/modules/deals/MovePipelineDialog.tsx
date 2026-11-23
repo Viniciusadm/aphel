@@ -9,6 +9,7 @@ import {
 import type { Deal } from './types'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Field } from '@/components/ui/field'
+import { DEAL_RECORD_TYPE } from '@/modules/deals/resource'
 
 export interface PipelineMoveChoice {
   pipelineId: string
@@ -36,7 +37,7 @@ function defaultStageId(pipeline: Pipeline | undefined, kind: StageKind): string
 
 function MovePipelineForm({ deal, pending, onOpenChange, onConfirm }: Omit<MovePipelineDialogProps, 'open'>) {
   const { t } = useTranslation('deals', { keyPrefix: 'pipeline' })
-  const workflow = usePipelines()
+  const workflow = usePipelines(DEAL_RECORD_TYPE)
   const targets = activePipelines(workflow.data).filter((pipeline) => pipeline.id !== deal?.pipeline_id)
   const [pipelineId, setPipelineId] = useState(targets[0]?.id ?? '')
   const pipeline = targets.find((item) => item.id === pipelineId)

@@ -64,20 +64,25 @@ fn page<T, U: From<T>>(items: Vec<T>, pagination: Pagination) -> Page<U> {
     tag = TAG,
     operation_id = "pipelines_list",
     security(("session_cookie" = [])),
-    params(PaginationQuery),
+    params(PipelineListParams, PaginationQuery),
     responses(
-        (status = 200, description = "Pipelines of the organization in order with their stages (active and inactive) and the number of records in each stage. Pipelines restricted to teams (`team_ids`) only show up for members of those teams (sub-teams included) and for users with `settings.manage`", body = Page<PipelineResponse>),
+        (status = 200, description = "Pipelines of one record type (`record_type`, e.g. `deal` or `custom.ticket`) in order with their stages (active and inactive) and the number of records in each stage. Pipelines restricted to teams (`team_ids`) only show up for members of those teams (sub-teams included) and for users with `settings.manage`", body = Page<PipelineResponse>),
         (status = 401, description = "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)", body = ErrorEnvelope),
         (status = 403, description = "Missing `records.read` and `settings.manage` (`permission_denied`, `insufficient_scope`)", body = ErrorEnvelope),
-        (status = 422, description = "Invalid pagination (`validation_error`)", body = ErrorEnvelope),
+        (status = 422, description = "The record type does not move through stages or invalid pagination (`validation_error`)", body = ErrorEnvelope),
     )
 )]
 async fn list_pipelines(
     State(state): State<AppState>,
     tenant: AuthContext,
+    Query(params): Query<PipelineListParams>,
     pagination: Pagination,
 ) -> Result<Json<Page<PipelineResponse>>, ApiError> {
-    let workflow = service::list_pipelines(&Ctx::from_state(&state, &tenant.scope).await?).await?;
+    let workflow = service::list_pipelines(
+        &Ctx::from_state(&state, &tenant.scope).await?,
+        &params.record_type,
+    )
+    .await?;
     Ok(Json(page(workflow, pagination)))
 }
 
@@ -734,6 +739,8 @@ pub use aphel_sdk::workflow::{PipelineStageResponse, PipelineSummaryResponse, St
 #[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct PipelineResponse {
     pub(crate) id: String,
+    #[schema(example = "deal")]
+    pub(crate) record_type: String,
     #[schema(example = "Sales pipeline")]
     pub(crate) name: String,
     pub(crate) is_default: bool,
@@ -750,6 +757,7 @@ impl From<PipelineView> for PipelineResponse {
         let pipeline = view.pipeline;
         Self {
             id: pipeline.id.to_string(),
+            record_type: pipeline.record_type,
             name: pipeline.name,
             is_default: pipeline.is_default,
             position: pipeline.position,
@@ -815,8 +823,17 @@ pub(crate) struct NewStageRequest {
     pub(crate) kind: Option<StageKindSchema>,
 }
 
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub(crate) struct PipelineListParams {
+    #[param(example = "deal")]
+    pub(crate) record_type: String,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 pub(crate) struct CreatePipelineRequest {
+    #[schema(example = "deal")]
+    pub(crate) record_type: String,
     #[schema(example = "Rentals")]
     pub(crate) name: String,
     #[serde(default)]
@@ -828,6 +845,7 @@ pub(crate) struct CreatePipelineRequest {
 impl CreatePipelineRequest {
     pub(crate) fn into_command(self, ip: Option<String>) -> CreatePipelineCommand {
         CreatePipelineCommand {
+            record_type: self.record_type,
             name: self.name,
             team_ids: self.team_ids,
             stages: self

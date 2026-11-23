@@ -17,7 +17,7 @@ export interface SalesIndicatorsData extends ClosedDealsTotals {
 export interface StageBar {
   id: string
   name: string
-  kind: 'open' | 'won' | 'lost'
+  kind: 'open' | 'done' | 'canceled'
   probability: number
   count: number
   amount?: string

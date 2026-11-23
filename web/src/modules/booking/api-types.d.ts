@@ -355,9 +355,9 @@ export interface components {
             timezone: string;
             updated_at?: string | null;
             user_id: string;
-            weekly_hours: components["schemas"]["BookingWeeklyInterval"][];
+            weekly_hours: components["schemas"]["WeeklyHoursEntry"][];
         };
-        BookingWeeklyInterval: {
+        WeeklyHoursEntry: {
             /** @example 18:00 */
             end: string;
             /** @example 09:00 */
@@ -608,7 +608,7 @@ export interface components {
             min_notice_minutes?: number | null;
             /** @example America/Sao_Paulo */
             timezone?: string | null;
-            weekly_hours?: components["schemas"]["BookingWeeklyInterval"][] | null;
+            weekly_hours?: components["schemas"]["WeeklyHoursEntry"][] | null;
         };
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
@@ -636,7 +636,7 @@ export interface components {
                 timezone: string;
                 updated_at?: string | null;
                 user_id: string;
-                weekly_hours: components["schemas"]["BookingWeeklyInterval"][];
+                weekly_hours: components["schemas"]["WeeklyHoursEntry"][];
             };
         };
     };

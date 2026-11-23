@@ -5,6 +5,7 @@ use aphel_contract::{
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use uuid::Uuid;
 pub const CONTRACT: Contract = contract!("workflow", "1.0.0");
 pub const STAGED: ExtensionPoint<StagedMapping> = extension_point!("workflow.staged");
@@ -30,6 +31,59 @@ pub struct StagedMapping {
     pub state_field: Option<String>,
     pub active_state: Option<String>,
     pub completed_states: Vec<String>,
+    pub required_kinds: Vec<StageKind>,
+    pub kind_labels: BTreeMap<String, BTreeMap<String, String>>,
+    pub probability: bool,
+    pub lost_reasons: bool,
+    pub completion_by_team: bool,
+    pub default_stages: Vec<DefaultStage>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DefaultStage {
+    pub name: BTreeMap<String, String>,
+    pub kind: StageKind,
+    #[serde(default)]
+    pub probability: u8,
+}
+
+impl DefaultStage {
+    pub fn new(kind: StageKind, probability: u8, labels: &[(&str, &str)]) -> Self {
+        Self {
+            name: labels
+                .iter()
+                .map(|(locale, text)| ((*locale).to_owned(), (*text).to_owned()))
+                .collect(),
+            kind,
+            probability,
+        }
+    }
+
+    pub fn name_in(&self, locale: &str) -> String {
+        self.name
+            .get(locale)
+            .or_else(|| self.name.get("en"))
+            .or_else(|| self.name.values().next())
+            .cloned()
+            .unwrap_or_default()
+    }
+}
+
+impl StagedMapping {
+    pub fn requires(&self, kind: StageKind) -> bool {
+        self.required_kinds.contains(&kind)
+    }
+
+    pub fn with_kind_label(mut self, kind: StageKind, labels: &[(&str, &str)]) -> Self {
+        self.kind_labels.insert(
+            kind.as_str().to_owned(),
+            labels
+                .iter()
+                .map(|(locale, text)| ((*locale).to_owned(), (*text).to_owned()))
+                .collect(),
+        );
+        self
+    }
 }
 impl Default for StagedMapping {
     fn default() -> Self {
@@ -41,6 +95,12 @@ impl Default for StagedMapping {
             state_field: None,
             active_state: None,
             completed_states: Vec::new(),
+            required_kinds: vec![StageKind::Open, StageKind::Done],
+            kind_labels: BTreeMap::new(),
+            probability: false,
+            lost_reasons: false,
+            completion_by_team: false,
+            default_stages: Vec::new(),
         }
     }
 }
@@ -72,35 +132,34 @@ pub struct StageMove {
     pub pipelines: Option<(WorkflowReference, WorkflowReference)>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum StageKind {
     Open,
-    Won,
-    Lost,
+    Done,
+    Canceled,
 }
 
 impl StageKind {
+    pub const ALL: [Self; 3] = [Self::Open, Self::Done, Self::Canceled];
+
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Open => "open",
-            Self::Won => "won",
-            Self::Lost => "lost",
+            Self::Done => "done",
+            Self::Canceled => "canceled",
         }
     }
 
     pub fn parse(value: &str) -> Option<Self> {
-        match value {
-            "open" => Some(Self::Open),
-            "won" => Some(Self::Won),
-            "lost" => Some(Self::Lost),
-            _ => None,
-        }
+        Self::ALL.into_iter().find(|kind| kind.as_str() == value)
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pipeline {
     pub id: Uuid,
+    pub record_type: String,
     pub name: String,
     pub is_default: bool,
     pub position: i32,

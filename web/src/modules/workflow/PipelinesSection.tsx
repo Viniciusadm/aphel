@@ -18,7 +18,7 @@ import { TeamsField } from './TeamsField'
 function useInvalidatePipelines() {
   const queryClient = useQueryClient()
   return () => {
-    void queryClient.invalidateQueries({ queryKey: pipelinesKeys.list() })
+    void queryClient.invalidateQueries({ queryKey: pipelinesKeys.all })
     void queryClient.invalidateQueries({ queryKey: WORKFLOW_RECORDS_QUERY_KEY })
   }
 }
@@ -60,12 +60,13 @@ function PipelineTeams({ pipeline }: { pipeline: Pipeline }) {
 }
 
 export interface PipelinesSectionProps {
+  recordType: string
   workflow: Pipeline[]
   selectedId: string | undefined
   onSelect: (id: string) => void
 }
 
-export function PipelinesSection({ workflow, selectedId, onSelect }: PipelinesSectionProps) {
+export function PipelinesSection({ recordType, workflow, selectedId, onSelect }: PipelinesSectionProps) {
   const { t } = useTranslation('workflow')
   const invalidate = useInvalidatePipelines()
   const [creating, setCreating] = useState(false)
@@ -226,7 +227,7 @@ export function PipelinesSection({ workflow, selectedId, onSelect }: PipelinesSe
         open={creating}
         pending={create.isPending}
         onOpenChange={setCreating}
-        onSubmit={(values) => create.mutate(values)}
+        onSubmit={(values) => create.mutate({ ...values, record_type: recordType })}
       />
       <PipelineRemovalDialog
         pipeline={removing}

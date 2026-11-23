@@ -1,4 +1,6 @@
 {
+  "name": "Horários de funcionamento",
+  "description": "Expediente, feriados e dias fechados da empresa e das equipes, para contar prazos em horário útil.",
   "settings": {
     "label": "Horários de funcionamento",
     "description": "Expediente, feriados e dias fechados da empresa e de cada equipe, usados para contar prazos em horário útil."

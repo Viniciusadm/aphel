@@ -184,7 +184,7 @@ pub(crate) async fn restrict_search(
         return Ok(plan);
     }
     let workflow = WorkflowReader::new(ctx.pool.clone(), ctx.services)?
-        .list_pipelines()
+        .list_pipelines(aphel_sdk::deals::RECORD_TYPE)
         .await?;
     if let Some(pipeline_ids) = pipeline_restriction(ctx.scope, &workflow) {
         restrict_to_pipelines(&mut plan, &pipeline_ids);
@@ -200,7 +200,7 @@ pub(crate) async fn restrict_query(
         return Ok(constraints);
     }
     let workflow = WorkflowReader::new(ctx.pool.clone(), ctx.services)?
-        .list_pipelines()
+        .list_pipelines(aphel_sdk::deals::RECORD_TYPE)
         .await?;
     if let Some(pipeline_ids) = pipeline_restriction(ctx.scope, &workflow) {
         constraints

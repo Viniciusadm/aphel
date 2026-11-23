@@ -1557,57 +1557,21 @@ async fn plugin_change_stream(
     Path(key): Path<String>,
     Query(params): Query<ChangesParams>,
 ) -> Result<Response, ApiError> {
-    use axum::response::sse::{Event, KeepAlive, Sse};
-    use futures::StreamExt;
     enabled_plugin(&state, &key).await?;
     let since = headers
         .get("last-event-id")
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse::<u64>().ok())
         .unwrap_or(params.since);
-    let scope = tenant.scope.clone();
-    let started = std::time::Instant::now();
-    let stream = futures::stream::unfold((since, true), move |(cursor, first)| {
-        let scope = scope.clone();
-        let key = key.clone();
-        async move {
-            if started.elapsed() > crate::changes::STREAM_LIFETIME {
-                return None;
-            }
-            if !first {
-                tokio::time::sleep(crate::changes::STREAM_POLL).await;
-            }
-            let (next, events) = match crate::changes::page(&scope, &key, cursor, 200).await {
-                Ok(page) => {
-                    let mut events = Vec::with_capacity(page.data.len() + 1);
-                    if page.reset {
-                        events.push(Event::default().event("reset").data("{}"));
-                    }
-                    for change in &page.data {
-                        events.push(
-                            Event::default()
-                                .event("change")
-                                .id(change.seq.to_string())
-                                .data(crate::changes::as_event(change).to_string()),
-                        );
-                    }
-                    (page.next, events)
-                }
-                Err(error) => (
-                    cursor,
-                    vec![Event::default().event("error").data(error.client_message())],
-                ),
-            };
-            Some((
-                futures::stream::iter(events.into_iter().map(Ok::<_, std::convert::Infallible>)),
-                (next, false),
-            ))
-        }
-    })
-    .flatten();
-    Ok(Sse::new(stream)
-        .keep_alive(KeepAlive::default())
-        .into_response())
+    let pool = state.db()?;
+    let filter = crate::changes::filter(&pool, &key).await?;
+    Ok(aphel_sdk::platform::infrastructure::events::change_stream(
+        pool,
+        state.registry().await?,
+        tenant.scope.clone(),
+        filter,
+        since,
+    ))
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

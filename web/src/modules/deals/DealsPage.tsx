@@ -89,7 +89,7 @@ function BoardToolbar({ filter, children }: { filter: FilterNode | null; childre
 
 function PipelineFilterSelect() {
   const { t } = useTranslation('deals', { keyPrefix: 'pipeline' })
-  const workflow = usePipelines()
+  const workflow = usePipelines(DEAL_RECORD_TYPE)
   const [urlState, setUrlState] = useListUrlState()
   const selected = pipelineFromFilter(urlState.filter ?? null) ?? ''
   const options = workflow.data ?? []
@@ -119,7 +119,7 @@ function PipelineFilterSelect() {
 }
 
 function useBoardPipeline(activeView?: SavedView) {
-  const workflow = usePipelines()
+  const workflow = usePipelines(DEAL_RECORD_TYPE)
   const [searchParams] = useSearchParams()
   const requested = searchParams.get(DEALS_PIPELINE_PARAM) ?? viewPipeline(activeView)
   const pipeline = workflow.data?.find((item) => item.id === requested) ?? defaultPipeline(workflow.data)

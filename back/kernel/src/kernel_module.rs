@@ -10,6 +10,9 @@ use crate::application::idempotency::idempotency_purge_schedule;
 use crate::domain::access::{Permission, builtin_permission_catalog};
 use crate::errors::AppError;
 use crate::infrastructure::custom_objects::MySqlRecordLinkRepository;
+use crate::infrastructure::events::{
+    ChangeFeedConsumer, ChangesPruneHandler, changes_prune_schedule,
+};
 use crate::infrastructure::idempotency::idempotency_purge_handler;
 use crate::infrastructure::security::security_email_handler;
 use crate::modules::builder::{APHEL_VERSION, KERNEL_MODULE};
@@ -38,6 +41,14 @@ const TAGS: &[(&str, &str)] = &[
     ("teams", "Teams, managers and team hierarchy"),
     ("system", "System administration: background jobs"),
     ("audit", "Audit log of the active organization"),
+    (
+        "devices",
+        "Unattended screens (such as TV panels) paired with a code; they read with their own scopes and never write",
+    ),
+    (
+        "changes",
+        "Feed of record changes for live screens: polling or Server-Sent Events, filtered by what the caller can read",
+    ),
     ("files", "File uploads, downloads and record attachments"),
     (
         "fields",
@@ -105,7 +116,7 @@ impl Module for KernelModule {
                 "Modules compiled into this build: manifest, compatibility, enabling, settings and data removal",
             )
             .root_routes(|_| health::router())
-            .public_routes(|_| v1::modules::public_router())
+            .public_routes(|_| v1::modules::public_router().merge(v1::devices::public_router()))
             .routes(|_| routes());
         for (name, description) in TAGS {
             app.openapi_tag(name, description);
@@ -117,6 +128,7 @@ impl Module for KernelModule {
                 entry.grant_to(["admin"]);
             }
         }
+        app.consumer(|env| ChangeFeedConsumer::shared(env.pool.clone()));
         app.worker(maintenance).worker(security);
         Ok(())
     }
@@ -141,6 +153,8 @@ fn routes() -> OpenApiRouter<AppState> {
         .merge(v1::platform_catalog::router())
         .merge(v1::entities::router())
         .merge(v1::audit::router())
+        .merge(v1::changes::router())
+        .merge(v1::devices::router())
         .merge(v1::files::router())
         .merge(v1::dynamic_records::router())
         .merge(v1::fields::router())
@@ -158,6 +172,8 @@ fn maintenance(env: &WorkerEnv) -> WorkerParts {
     WorkerParts::default()
         .handler(idempotency_purge_handler(pool.clone()))
         .schedule(idempotency_purge_schedule())
+        .handler(ChangesPruneHandler::shared(pool.clone()))
+        .schedule(changes_prune_schedule())
 }
 
 fn security(env: &WorkerEnv) -> WorkerParts {

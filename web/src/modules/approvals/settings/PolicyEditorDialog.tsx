@@ -44,12 +44,12 @@ export interface PolicyEditorDialogProps {
 }
 
 export function PolicyEditorDialog({ open, policy, onOpenChange }: PolicyEditorDialogProps) {
-  const workflow = usePipelines()
+  const workflow = usePipelines(policy?.record_type ?? '')
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="xl">
         {open &&
-          (workflow.isPending ? (
+          (workflow.isLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : (
             <PolicyForm
@@ -81,7 +81,7 @@ function PolicyForm({ policy, pipelineOfStage, onOpenChange }: PolicyFormProps) 
   const [errors, setErrors] = useState<FormErrors>({})
   const objects = useCustomObjects()
   const quoteAvailable = useQuoteRecordTypeAvailable()
-  const workflow = usePipelines()
+  const workflow = usePipelines(draft.recordType)
   const schema = useFieldSchema(draft.recordType)
   const recordTypeLabel = useRecordTypeLabel()
 

@@ -1,0 +1,5 @@
+key = "business_calendar"
+name = "Business calendars"
+version = "0.1.0"
+layer = "capability"
+runtime = "native"

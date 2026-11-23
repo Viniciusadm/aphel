@@ -53,13 +53,15 @@ pub(crate) fn normalize_name(value: &str) -> Option<String> {
 
 pub use aphel_sdk::workflow::valid_probability;
 
-pub(crate) fn keeps_closing_stages(stages: &[PipelineStage]) -> bool {
-    let active = |kind: StageKind| {
+pub(crate) fn keeps_closing_stages(
+    stages: &[PipelineStage],
+    mapping: &aphel_sdk::workflow::StagedMapping,
+) -> bool {
+    mapping.required_kinds.iter().all(|kind| {
         stages
             .iter()
-            .any(|stage| stage.is_active && stage.kind == kind)
-    };
-    active(StageKind::Won) && active(StageKind::Lost) && active(StageKind::Open)
+            .any(|stage| stage.is_active && stage.kind == *kind)
+    })
 }
 
 pub use aphel_sdk::workflow::first_active_of_kind;
@@ -118,6 +120,7 @@ pub(crate) struct NewStageInput {
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(crate) struct CreatePipelineCommand {
+    pub(crate) record_type: String,
     pub(crate) name: String,
     pub(crate) team_ids: Vec<String>,
     pub(crate) stages: Vec<NewStageInput>,

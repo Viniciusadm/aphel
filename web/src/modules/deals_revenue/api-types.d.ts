@@ -69,7 +69,7 @@ export interface components {
             rotting_days?: number | null;
         };
         /** @enum {string} */
-        StageKind: "open" | "won" | "lost";
+        StageKind: "open" | "done" | "canceled";
         DealOwnerResponse: {
             display_name: string;
             id: string;

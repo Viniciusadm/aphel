@@ -19,7 +19,7 @@ function stageFieldOf(traitConfig: unknown): string {
 export function StagedBoard({ recordType, traitConfig, search, canEdit }: TraitListViewProps) {
   const { t } = useTranslation('workflow', { keyPrefix: 'stagedBoard' })
   const schema = useFieldSchema(recordType)
-  const pipelines = usePipelines()
+  const pipelines = usePipelines(recordType)
   const [chosen, setChosen] = useState<string | null>(null)
   const active = activePipelines(pipelines.data)
   const pipeline = active.find((candidate) => candidate.id === chosen) ?? defaultPipeline(pipelines.data)

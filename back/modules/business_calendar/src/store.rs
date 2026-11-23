@@ -112,9 +112,8 @@ impl CalendarStore {
         if ids.is_empty() {
             return Ok(Vec::new());
         }
-        let mut builder = QueryBuilder::<MySql>::new("SELECT id FROM teams WHERE id IN (");
+        let mut builder = QueryBuilder::<MySql>::new("SELECT id FROM teams WHERE id");
         mapper::push_ids(&mut builder, ids);
-        builder.push(")");
         builder
             .build_query_scalar::<String>()
             .fetch_all(&self.pool)
@@ -151,10 +150,10 @@ impl CalendarStore {
         let ids: Vec<Uuid> = calendars.iter().map(|calendar| calendar.id).collect();
         let mut closures: HashMap<String, Vec<Closure>> = HashMap::new();
         let mut builder = QueryBuilder::<MySql>::new(
-            "SELECT calendar_id, closed_on, name, yearly FROM business_calendar_closures WHERE calendar_id IN (",
+            "SELECT calendar_id, closed_on, name, yearly FROM business_calendar_closures WHERE calendar_id",
         );
         mapper::push_ids(&mut builder, &ids);
-        builder.push(") ORDER BY closed_on");
+        builder.push(" ORDER BY closed_on");
         for row in builder.build().fetch_all(&self.pool).await? {
             closures
                 .entry(row.try_get("calendar_id")?)
@@ -167,10 +166,10 @@ impl CalendarStore {
         }
         let mut teams: HashMap<String, Vec<Uuid>> = HashMap::new();
         let mut builder = QueryBuilder::<MySql>::new(
-            "SELECT calendar_id, team_id FROM business_calendar_teams WHERE calendar_id IN (",
+            "SELECT calendar_id, team_id FROM business_calendar_teams WHERE calendar_id",
         );
         mapper::push_ids(&mut builder, &ids);
-        builder.push(") ORDER BY team_id");
+        builder.push(" ORDER BY team_id");
         for row in builder.build().fetch_all(&self.pool).await? {
             let team: String = row.try_get("team_id")?;
             teams

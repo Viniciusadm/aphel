@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use crate::application::access::AccessRepository;
 use crate::application::access::{Authorizer, build_access_scope};
-use crate::application::api_tokens::{ApiToken, ApiTokenPorts, ApiTokenRepository};
+use crate::application::api_tokens::{ApiToken, ApiTokenKind, ApiTokenPorts, ApiTokenRepository};
 use crate::application::auth::UserRepository;
 use crate::application::security::{Clock, SecureTokens};
 use crate::application::security::{
@@ -28,6 +28,13 @@ pub const TOO_MANY_API_TOKENS: &str = "too_many_api_tokens";
 
 pub const API_TOKEN_CREATED: &str = "api_token.created";
 pub const API_TOKEN_REVOKED: &str = "api_token.revoked";
+pub const DEVICE_PAIRING_ISSUED: &str = "api_token.pairing_issued";
+pub const DEVICE_PAIRED: &str = "api_token.paired";
+pub const INVALID_PAIRING_CODE: &str = "invalid_pairing_code";
+pub const DEVICE_READ_ONLY: &str = "device_read_only";
+pub const PAIRING_CODE_TTL_MINUTES: i64 = 15;
+const PAIRING_ALPHABET: &[u8] = b"ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const PAIRING_CODE_LENGTH: usize = 8;
 
 pub const API_TOKEN_RECORD_TYPE: RecordType = RecordType::from_static("api_token");
 pub const TOKEN_PREFIX: &str = "aphel_";
@@ -51,8 +58,15 @@ pub struct CreatedApiToken {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DevicePairing {
+    pub token: ApiToken,
+    pub code: Secret,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApiTokenAuthentication {
     pub token_id: Uuid,
+    pub kind: ApiTokenKind,
     pub user: User,
     pub scope: AccessScope,
 }
@@ -68,6 +82,36 @@ pub fn invalid_token() -> AppError {
         INVALID_API_TOKEN,
         "the API token is invalid, expired or revoked",
     )
+}
+
+pub fn invalid_pairing_code() -> AppError {
+    AppError::unauthorized_code(
+        INVALID_PAIRING_CODE,
+        "the pairing code is invalid or expired; ask an administrator for a new one",
+    )
+}
+
+pub fn normalize_pairing_code(raw: &str) -> String {
+    raw.chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|character| character.to_ascii_uppercase())
+        .collect()
+}
+
+fn pairing_code_from(hex: &str) -> String {
+    let bytes = hex.as_bytes();
+    let code: String = bytes
+        .chunks(2)
+        .take(PAIRING_CODE_LENGTH)
+        .map(|pair| {
+            let value = std::str::from_utf8(pair)
+                .ok()
+                .and_then(|text| u8::from_str_radix(text, 16).ok())
+                .unwrap_or_default();
+            PAIRING_ALPHABET[usize::from(value) % PAIRING_ALPHABET.len()] as char
+        })
+        .collect();
+    format!("{}-{}", &code[..4], &code[4..])
 }
 
 fn api_token_not_found() -> AppError {
@@ -198,7 +242,10 @@ where
                 None
             }
         };
-        self.ports.tokens().list(created_by).await
+        self.ports
+            .tokens()
+            .list(created_by, ApiTokenKind::Personal)
+            .await
     }
 
     pub async fn create(
@@ -206,6 +253,151 @@ where
         scope: &AccessScope,
         command: CreateApiTokenCommand,
     ) -> Result<CreatedApiToken, AppError> {
+        let (token, raw) = self
+            .insert_token(scope, &command, ApiTokenKind::Personal, None)
+            .await?;
+        Ok(CreatedApiToken { token, secret: raw })
+    }
+
+    pub async fn list_devices(&self, scope: &AccessScope) -> Result<Vec<ApiToken>, AppError> {
+        scope.require(&Permission::SETTINGS_MANAGE)?;
+        self.ports.tokens().list(None, ApiTokenKind::Device).await
+    }
+
+    pub async fn create_device(
+        &self,
+        scope: &AccessScope,
+        command: CreateApiTokenCommand,
+    ) -> Result<DevicePairing, AppError> {
+        scope.require(&Permission::SETTINGS_MANAGE)?;
+        let code = self.pairing_code()?;
+        let (token, _) = self
+            .insert_token(scope, &command, ApiTokenKind::Device, Some(&code))
+            .await?;
+        Ok(DevicePairing { token, code })
+    }
+
+    pub async fn issue_pairing_code(
+        &self,
+        scope: &AccessScope,
+        token_id: &str,
+        ip: Option<String>,
+    ) -> Result<DevicePairing, AppError> {
+        scope.require(&Permission::SETTINGS_MANAGE)?;
+        let id = Uuid::parse_str(token_id.trim()).map_err(|_| api_token_not_found())?;
+        let mut token = self
+            .ports
+            .tokens()
+            .find(id)
+            .await?
+            .filter(|token| token.kind == ApiTokenKind::Device && token.revoked_at.is_none())
+            .ok_or_else(api_token_not_found)?;
+        let now = self.ports.clock().now();
+        let code = self.pairing_code()?;
+        let expires_at = now + Duration::minutes(PAIRING_CODE_TTL_MINUTES);
+        let mut tx = self.ports.transactions().begin().await?;
+        self.ports
+            .tokens()
+            .set_pairing_code(
+                &mut tx,
+                id,
+                &self.ports.secrets().digest(code.expose()),
+                expires_at,
+            )
+            .await?;
+        self.publish(
+            &mut tx,
+            scope,
+            &token,
+            DEVICE_PAIRING_ISSUED,
+            vec![FieldChange::new(
+                "pairing_expires_at",
+                json!(token.pairing_expires_at.map(|at| at.to_rfc3339())),
+                json!(expires_at.to_rfc3339()),
+            )],
+            ip,
+            now,
+        )
+        .await?;
+        self.ports.transactions().commit(tx).await?;
+        token.pairing_expires_at = Some(expires_at);
+        Ok(DevicePairing { token, code })
+    }
+
+    pub async fn pair_device(
+        &self,
+        code: &str,
+        ip: Option<String>,
+    ) -> Result<CreatedApiToken, AppError> {
+        let normalized = normalize_pairing_code(code);
+        if normalized.len() != PAIRING_CODE_LENGTH {
+            return Err(invalid_pairing_code());
+        }
+        let formatted = format!("{}-{}", &normalized[..4], &normalized[4..]);
+        let now = self.ports.clock().now();
+        let mut token = self
+            .ports
+            .tokens()
+            .find_by_pairing_code(&self.ports.secrets().digest(&formatted))
+            .await?
+            .filter(|token| {
+                token.kind == ApiTokenKind::Device
+                    && token.is_usable_at(now)
+                    && token.pairing_expires_at.is_some_and(|at| at > now)
+            })
+            .ok_or_else(invalid_pairing_code)?;
+        let raw = self.raw_token(&token.token_prefix)?;
+        let mut tx = self.ports.transactions().begin().await?;
+        if !self
+            .ports
+            .tokens()
+            .complete_pairing(
+                &mut tx,
+                token.id,
+                &self.ports.secrets().digest(raw.expose()),
+            )
+            .await?
+        {
+            return Err(invalid_pairing_code());
+        }
+        let device = AccessScope::system().acting_as("device", token.id.to_string());
+        self.publish(
+            &mut tx,
+            &device,
+            &token,
+            DEVICE_PAIRED,
+            vec![FieldChange::new(
+                "paired_at",
+                Value::Null,
+                json!(now.to_rfc3339()),
+            )],
+            ip,
+            now,
+        )
+        .await?;
+        self.ports.transactions().commit(tx).await?;
+        token.pairing_expires_at = None;
+        Ok(CreatedApiToken { token, secret: raw })
+    }
+
+    fn pairing_code(&self) -> Result<Secret, AppError> {
+        Ok(Secret::new(pairing_code_from(
+            self.ports.secrets().issue()?.token.expose(),
+        )))
+    }
+
+    fn raw_token(&self, prefix: &str) -> Result<Secret, AppError> {
+        let secret = self.ports.secrets().issue()?.token;
+        Ok(Secret::new(format!("{prefix}_{}", secret.expose())))
+    }
+
+    async fn insert_token(
+        &self,
+        scope: &AccessScope,
+        command: &CreateApiTokenCommand,
+        kind: ApiTokenKind,
+        pairing: Option<&Secret>,
+    ) -> Result<(ApiToken, Secret), AppError> {
         let now = self.ports.clock().now();
         let mut violations = Vec::new();
         let name = command.name.trim().to_owned();
@@ -243,12 +435,13 @@ where
         let Some(scopes) = scopes.filter(|_| violations.is_empty()) else {
             return Err(AppError::invalid_fields("invalid API token", violations));
         };
-        if self
-            .ports
-            .tokens()
-            .count_usable(scope.user_id(), now)
-            .await?
-            >= MAX_USABLE_TOKENS_PER_USER
+        if kind == ApiTokenKind::Personal
+            && self
+                .ports
+                .tokens()
+                .count_usable(scope.user_id(), now)
+                .await?
+                >= MAX_USABLE_TOKENS_PER_USER
         {
             return Err(AppError::validation_code(
                 TOO_MANY_API_TOKENS,
@@ -265,11 +458,12 @@ where
             .chars()
             .take(TOKEN_ID_LENGTH)
             .collect();
-        let secret = self.ports.secrets().issue()?.token;
-        let raw = Secret::new(format!("{TOKEN_PREFIX}{prefix}_{}", secret.expose()));
+        let raw = self.raw_token(&format!("{TOKEN_PREFIX}{prefix}"))?;
         let token_hash = self.ports.secrets().digest(raw.expose());
+        let pairing_expires_at = pairing.map(|_| now + Duration::minutes(PAIRING_CODE_TTL_MINUTES));
         let token = ApiToken {
             id: Uuid::now_v7(),
+            kind,
             created_by: scope.user_id().clone(),
             created_by_name: None,
             name,
@@ -279,6 +473,7 @@ where
             last_used_at: None,
             last_used_ip: None,
             revoked_at: None,
+            pairing_expires_at,
             created_at: now,
         };
 
@@ -287,6 +482,17 @@ where
             .tokens()
             .insert(&mut tx, &token, &token_hash)
             .await?;
+        if let (Some(code), Some(expires_at)) = (pairing, pairing_expires_at) {
+            self.ports
+                .tokens()
+                .set_pairing_code(
+                    &mut tx,
+                    token.id,
+                    &self.ports.secrets().digest(code.expose()),
+                    expires_at,
+                )
+                .await?;
+        }
         self.publish(
             &mut tx,
             scope,
@@ -306,7 +512,7 @@ where
             now,
         )
         .await;
-        Ok(CreatedApiToken { token, secret: raw })
+        Ok((token, raw))
     }
 
     pub async fn revoke(
@@ -322,10 +528,12 @@ where
             .find(id)
             .await?
             .ok_or_else(api_token_not_found)?;
+        let manager = match token.kind {
+            ApiTokenKind::Personal => Permission::USERS_MANAGE,
+            ApiTokenKind::Device => Permission::SETTINGS_MANAGE,
+        };
         if &token.created_by != scope.user_id() {
-            scope
-                .require(&Permission::USERS_MANAGE)
-                .map_err(|_| api_token_not_found())?;
+            scope.require(&manager).map_err(|_| api_token_not_found())?;
         }
         if token.revoked_at.is_some() {
             return Ok(token);
@@ -398,6 +606,7 @@ where
         }
         Ok(ApiTokenAuthentication {
             token_id: token.id,
+            kind: token.kind,
             user,
             scope,
         })

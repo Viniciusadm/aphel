@@ -40,7 +40,7 @@ const DEAL_SELECT: &str = "SELECT r.id, r.owner_id, r.pipeline_id, r.stage_id, r
      r.contract_end, r.renewal_of_deal_id, r.probability, r.expected_close_date, r.status, r.closed_at, r.lost_reason_id, \
      r.lost_reason_note, r.source, r.contact_id, r.company_id, r.stage_entered_at, \
      r.last_activity_at, r.created_by, r.archived_at, r.created_at, r.updated_at, \
-     '' AS stage_name, r.status AS stage_kind, 0 AS stage_probability, NULL AS stage_rotting_days, \
+     '' AS stage_name, CASE r.status WHEN 'won' THEN 'done' WHEN 'lost' THEN 'canceled' ELSE 'open' END AS stage_kind, 0 AS stage_probability, NULL AS stage_rotting_days, \
      NULL AS contact_name, NULL AS company_name, u.display_name AS owner_name, \
      NULL AS lost_reason_name FROM deals r \
      LEFT JOIN users u ON u.id = r.owner_id \

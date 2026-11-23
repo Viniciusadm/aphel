@@ -11,6 +11,7 @@ pub const PIPELINES_SECTION: &str = "workflow";
 #[serde(deny_unknown_fields)]
 pub struct PackagePipeline {
     pub key: String,
+    pub record_type: String,
     pub name: String,
     #[serde(default, skip_serializing_if = "is_false")]
     pub default: bool,

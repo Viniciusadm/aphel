@@ -128,4 +128,4 @@ Writing operations are refused inside hooks (409 `plugin_write_in_hook`). Each o
 | `telephony.log` | telephony | write | yes | Log a call as an activity: { outcome_key, record_type?, record_id?, direction?: inbound\|outbound, duration_seconds?, phone_number?, recording_url?, title?, notes?, occurred_at?, provider?, provider_call_id?, custom_fields? } -> the activity |
 | `timeline.kinds` | timeline | read | — | Available timeline kinds and localized labels: { record_type, record_id } |
 | `timeline.page` | timeline | read | — | Owner-authorized record timeline, newest first: { record_type, record_id, cursor?, kinds?: comma-separated contributed keys, per_page? } -> { data, meta: { next_cursor } } |
-| `workflow.list` | workflow | read | — | Pipelines visible to the actor with their stages: {} -> { data } |
+| `workflow.list` | workflow | read | — | Pipelines of a record type visible to the actor, with their stages: { record_type } -> { data } |

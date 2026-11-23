@@ -2,8 +2,10 @@
   "name": "Workflow",
   "description": "Workflow stages (probability, rotting, required fields, guidance and checklist) and lost reasons",
   "settings": {
-    "title": "Pipelines and lost reasons",
-    "description": "Create a pipeline for each process, choose which teams see each one, and organize stages and lost reasons."
+    "title": "Pipelines and stages",
+    "description": "Create a pipeline for each process, choose which teams see each one and organize the stages.",
+    "recordType": "Record type",
+    "noStagedTypes": "No record type uses stages. Enable deals or mark a custom object as \"with stages\"."
   },
   "actions": {
     "cancel": "Cancel",
@@ -90,7 +92,7 @@
       "errors": {
         "title": "The change could not be made",
         "stageHasRecords": "The stage has records. Choose a target stage to move them to.",
-        "closingStagesRequired": "The pipeline must keep at least one active open, won and lost stage.",
+        "closingStagesRequired": "The pipeline must keep at least one active stage of each required kind (open and done; for deals, also won and lost).",
         "lastLostReason": "Keep at least one lost reason active."
       },
       "pipeline": {
@@ -99,7 +101,7 @@
       },
       "stages": {
         "title": "Stages",
-        "description": "Stages show in this order on the Kanban. Won and lost stages close the record.",
+        "description": "Stages show in this order on the Kanban. Done and canceled stages close the record.",
         "new": "New stage",
         "newTitle": "New stage",
         "editTitle": "Edit stage",
@@ -121,7 +123,9 @@
         "deactivate": "Deactivate {{name}}",
         "activate": "Reactivate {{name}}",
         "delete": "Delete {{name}}",
-        "titleFor": "Stages of the {{name}} pipeline"
+        "titleFor": "Stages of the {{name}} pipeline",
+        "count_one": "{{count}} record",
+        "count_other": "{{count}} records"
       },
       "removal": {
         "deactivateTitle": "Deactivate the {{name}} stage",
@@ -149,8 +153,8 @@
     },
     "kind": {
       "open": "In progress",
-      "won": "Won",
-      "lost": "Lost"
+      "done": "Done",
+      "canceled": "Canceled"
     },
     "actions": {
       "cancel": "Cancel",
@@ -240,5 +244,10 @@
     "view": "Stages",
     "pipeline": "Pipeline",
     "unavailable": "This board needs a stage field."
+  },
+  "kind": {
+    "open": "In progress",
+    "done": "Done",
+    "canceled": "Canceled"
   }
 }

@@ -1,7 +1,8 @@
 import { Briefcase } from 'lucide-react'
 import { dealsKeys } from './api'
-import { registerRecordResource } from '@/sdk'
-export const DEAL_RECORD_TYPE = 'deals.deal'
+import { DEAL_RECORD_TYPE, registerRecordResource } from '@/sdk'
+
+export { DEAL_RECORD_TYPE }
 export const DEALS_PATH = '/deals'
 
 export function dealPath(id: string) {

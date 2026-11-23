@@ -9,16 +9,16 @@ fn instant(value: chrono::DateTime<chrono::Utc>) -> String {
 #[schema(as = StageKind)]
 pub enum StageKindSchema {
     Open,
-    Won,
-    Lost,
+    Done,
+    Canceled,
 }
 
 impl From<StageKind> for StageKindSchema {
     fn from(kind: StageKind) -> Self {
         match kind {
             StageKind::Open => Self::Open,
-            StageKind::Won => Self::Won,
-            StageKind::Lost => Self::Lost,
+            StageKind::Done => Self::Done,
+            StageKind::Canceled => Self::Canceled,
         }
     }
 }
@@ -27,8 +27,8 @@ impl From<StageKindSchema> for StageKind {
     fn from(kind: StageKindSchema) -> Self {
         match kind {
             StageKindSchema::Open => Self::Open,
-            StageKindSchema::Won => Self::Won,
-            StageKindSchema::Lost => Self::Lost,
+            StageKindSchema::Done => Self::Done,
+            StageKindSchema::Canceled => Self::Canceled,
         }
     }
 }
@@ -78,6 +78,8 @@ impl From<PipelineStage> for PipelineStageResponse {
 #[derive(Debug, Serialize, ToSchema)]
 pub struct PipelineSummaryResponse {
     pub id: String,
+    #[schema(example = "deal")]
+    pub record_type: String,
     #[schema(example = "Sales pipeline")]
     pub name: String,
     pub is_default: bool,
@@ -88,6 +90,7 @@ impl From<Pipeline> for PipelineSummaryResponse {
     fn from(pipeline: Pipeline) -> Self {
         Self {
             id: pipeline.id.to_string(),
+            record_type: pipeline.record_type,
             name: pipeline.name,
             is_default: pipeline.is_default,
             is_active: pipeline.is_active,

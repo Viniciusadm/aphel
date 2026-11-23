@@ -4,7 +4,6 @@ type Schemas = components['schemas']
 
 export type { RecordsPage as Page, PageMeta } from '@/sdk'
 
-export type BookingWeeklyInterval = Schemas['BookingWeeklyInterval']
 export type BookingAvailabilityRequest = Schemas['BookingAvailabilityRequest']
 export type BookingAvailabilityResponse = Schemas['BookingAvailabilityResponse']
 export type BookingContactFieldResponse = Schemas['BookingContactFieldResponse']

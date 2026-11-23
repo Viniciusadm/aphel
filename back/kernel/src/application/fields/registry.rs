@@ -459,6 +459,7 @@ pub struct EntityDefinition {
     pub record_type: RecordType,
     pub table: String,
     pub owner_column: Option<String>,
+    pub team_column: Option<String>,
     pub member_access: Option<MemberAccess>,
     pub deleted_column: Option<String>,
     pub archived_column: Option<String>,
@@ -494,6 +495,7 @@ impl EntityDefinition {
             record_type,
             table: table.into(),
             owner_column: None,
+            team_column: None,
             member_access: None,
             deleted_column: None,
             archived_column: None,
@@ -613,6 +615,11 @@ impl EntityDefinition {
 
     pub fn owner_column(mut self, column: impl Into<String>) -> Self {
         self.owner_column = Some(column.into());
+        self
+    }
+
+    pub fn team_column(mut self, column: impl Into<String>) -> Self {
+        self.team_column = Some(column.into());
         self
     }
 

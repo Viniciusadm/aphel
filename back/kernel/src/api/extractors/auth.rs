@@ -1,12 +1,13 @@
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
-use axum::http::{HeaderMap, header};
+use axum::http::{HeaderMap, Method, header};
 use uuid::Uuid;
 
 use crate::api::error::ApiError;
 use crate::api::routes::v1::api_tokens::api_token_use_cases;
 use crate::api::session_cookie;
 use crate::api::state::AppState;
+use crate::application::api_tokens::{ApiTokenKind, DEVICE_READ_ONLY, invalid_token};
 use crate::application::auth::two_factor::two_factor_setup_required;
 use crate::application::auth::{AuthenticatedRequest, ClientMetadata};
 use crate::domain::SessionId;
@@ -68,6 +69,7 @@ impl FromRequestParts<AppState> for SessionContext {
 pub enum Credential {
     Session(SessionId),
     ApiToken(Uuid),
+    Device(Uuid),
 }
 
 #[derive(Debug, Clone)]
@@ -94,19 +96,47 @@ impl FromRequestParts<AppState> for AuthContext {
             return Ok(context.clone());
         }
 
-        let context = match bearer_token(&parts.headers) {
-            Some(token) => {
+        let device = session_cookie::read(&parts.headers)
+            .is_none()
+            .then(|| session_cookie::read_device(&parts.headers))
+            .flatten();
+        let context = match (bearer_token(&parts.headers), device) {
+            (None, Some(token)) => {
+                if !matches!(parts.method, Method::GET | Method::HEAD) {
+                    return Err(AppError::forbidden_code(
+                        DEVICE_READ_ONLY,
+                        "a paired screen can only read",
+                    )
+                    .into());
+                }
+                let ip = crate::api::client_address::client_ip(parts);
+                let authentication = api_token_use_cases(state)?
+                    .authenticate(token.expose(), ip.as_deref())
+                    .await?;
+                if authentication.kind != ApiTokenKind::Device {
+                    return Err(invalid_token().into());
+                }
+                AuthContext {
+                    user: authentication.user,
+                    credential: Credential::Device(authentication.token_id),
+                    scope: authentication.scope,
+                }
+            }
+            (Some(token), _) => {
                 let ip = crate::api::client_address::client_ip(parts);
                 let authentication = api_token_use_cases(state)?
                     .authenticate(&token, ip.as_deref())
                     .await?;
+                if authentication.kind != ApiTokenKind::Personal {
+                    return Err(invalid_token().into());
+                }
                 AuthContext {
                     user: authentication.user,
                     credential: Credential::ApiToken(authentication.token_id),
                     scope: authentication.scope,
                 }
             }
-            None => {
+            (None, None) => {
                 let SessionContext(request) =
                     SessionContext::from_request_parts(parts, state).await?;
                 if request.two_factor.blocks_organization() {

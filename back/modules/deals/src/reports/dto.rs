@@ -66,8 +66,8 @@ impl From<StageKind> for StageKindSchema {
     fn from(kind: StageKind) -> Self {
         match kind {
             StageKind::Open => Self::Open,
-            StageKind::Won => Self::Won,
-            StageKind::Lost => Self::Lost,
+            StageKind::Done => Self::Won,
+            StageKind::Canceled => Self::Lost,
         }
     }
 }

@@ -78,7 +78,7 @@ These apply to every route.
 
 ## Error codes by area
 
-The tables below list every code that the platform and the built-in modules define: 561 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
+The tables below list every code that the platform and the built-in modules define: 564 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
 
 ### Platform
 
@@ -97,6 +97,7 @@ The tables below list every code that the platform and the built-in modules defi
 | `current_session_not_revocable` | 422 | The current session is ended by signing out. |
 | `custom_object_not_found` | 404 | Custom object was not found. |
 | `custom_record_not_found` | 404 | Record was not found. |
+| `device_read_only` | 403 | A paired screen can only read; it cannot change data. |
 | `duplicate_values` | 409 | Existing records share values of this field, so it cannot be unique. |
 | `duplicated_values` | 409 | Existing records share values of the field, so it cannot be made unique. |
 | `email_taken` | 409 | Email is already registered. |
@@ -120,6 +121,7 @@ The tables below list every code that the platform and the built-in modules defi
 | `invalid_api_token` | 401 | The API token is malformed, unknown, expired, revoked or belongs to a deactivated user. |
 | `invalid_current_password` | 422 | The current password is not correct. |
 | `invalid_member_status` | 409 | The member status does not allow the action. |
+| `invalid_pairing_code` | 401 | The pairing code is invalid or expired; ask an administrator for a new one. |
 | `invalid_plugin_manifest` | 422 | The plugin manifest is invalid. |
 | `invalid_token` | 422 | The link token is invalid, already used or expired. |
 | `invalid_two_factor_code` | 422 | The two-factor code is wrong, expired or already used. |
@@ -901,7 +903,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | Code | Status | Meaning |
 | --- | --- | --- |
 | `checklist_item_not_found` | 404 | Checklist item was not found. |
-| `closing_stages_required` | 409 | A pipeline needs at least one active open, won and lost stage. |
+| `closing_stages_required` | 409 | A pipeline needs at least one active stage of each kind its record type requires (deals: open, won and lost). |
 | `default_pipeline_required` | 409 | An inactive pipeline cannot be the default one. |
 | `last_lost_reason` | 409 | At least one lost reason must stay active. |
 | `lost_reason_not_found` | 404 | Lost reason was not found. |
@@ -909,6 +911,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `pipeline_limit_reached` | 409 | The organization reached the maximum number of pipelines. |
 | `pipeline_stage_not_found` | 404 | Pipeline stage was not found. |
 | `stage_checklist_incomplete` | 422 | The checklist of the current stage has required items that are not done. |
+| `stage_completion_by_team` | 422 | Only members of the record's responsible team (or administrators) can move it to a done or canceled stage. |
 | `stage_has_records` | 409 | The kind of a stage with records cannot change. |
 | `stage_requirements_inaccessible` | 422 | The stage requires fields that are empty and that you cannot fill. |
 | `stage_requirements_missing` | 422 | The stage requires fields that are empty. |

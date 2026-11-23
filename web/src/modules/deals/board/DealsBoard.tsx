@@ -55,7 +55,7 @@ export function DealsBoard({ request, canMove }: DealsBoardProps) {
   const [loadingStage, setLoadingStage] = useState<string | null>(null)
 
   const columns = board.data?.columns
-  const workflow = usePipelines()
+  const workflow = usePipelines(DEAL_RECORD_TYPE)
   const pipelineId = board.data?.pipeline.id
   const allStages = useMemo(
     () => workflow.data?.find((pipeline) => pipeline.id === pipelineId)?.stages ?? EMPTY_STAGES,

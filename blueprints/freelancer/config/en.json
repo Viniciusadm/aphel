@@ -119,6 +119,7 @@
     "workflow": [
       {
         "key": "projetos",
+        "record_type": "deals.deal",
         "name": "Projects",
         "default": true,
         "stages": [
@@ -153,13 +154,13 @@
           {
             "key": "ganho",
             "name": "Won",
-            "kind": "won",
+            "kind": "done",
             "probability": 100
           },
           {
             "key": "perdido",
             "name": "Lost",
-            "kind": "lost",
+            "kind": "canceled",
             "probability": 0
           }
         ]
@@ -432,6 +433,9 @@
                           "key": "last_name"
                         },
                         {
+                          "key": "tax_id"
+                        },
+                        {
                           "key": "company_id"
                         }
                       ]
@@ -476,6 +480,9 @@
                         },
                         {
                           "key": "last_name"
+                        },
+                        {
+                          "key": "tax_id"
                         },
                         {
                           "key": "company_id"

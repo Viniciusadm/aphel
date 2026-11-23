@@ -235,6 +235,7 @@
     "workflow": [
       {
         "key": "venda",
+        "record_type": "deals.deal",
         "name": "Venda",
         "default": true,
         "stages": [
@@ -277,19 +278,20 @@
           {
             "key": "ganho",
             "name": "Vendido",
-            "kind": "won",
+            "kind": "done",
             "probability": 100
           },
           {
             "key": "perdido",
             "name": "Perdido",
-            "kind": "lost",
+            "kind": "canceled",
             "probability": 0
           }
         ]
       },
       {
         "key": "locacao",
+        "record_type": "deals.deal",
         "name": "Locação",
         "stages": [
           {
@@ -327,13 +329,13 @@
           {
             "key": "alugado",
             "name": "Alugado",
-            "kind": "won",
+            "kind": "done",
             "probability": 100
           },
           {
             "key": "perdido",
             "name": "Perdido",
-            "kind": "lost",
+            "kind": "canceled",
             "probability": 0
           }
         ]
@@ -765,6 +767,9 @@
                           "key": "last_name"
                         },
                         {
+                          "key": "tax_id"
+                        },
+                        {
                           "key": "client_profile"
                         }
                       ]
@@ -835,6 +840,9 @@
                         },
                         {
                           "key": "last_name"
+                        },
+                        {
+                          "key": "tax_id"
                         },
                         {
                           "key": "client_profile"

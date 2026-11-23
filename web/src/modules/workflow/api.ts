@@ -25,8 +25,10 @@ function pipelinePath(id: string, action?: string) {
 }
 
 export const pipelinesApi = {
-  list: () => api.get<PipelinesPage>('/v1/workflow', { query: { per_page: 100 } }),
-  create: (body: { name: string; team_ids?: string[] }) => api.post<Pipeline>('/v1/workflow', body),
+  list: (recordType: string) =>
+    api.get<PipelinesPage>('/v1/workflow', { query: { record_type: recordType, per_page: 100 } }),
+  create: (body: { record_type: string; name: string; team_ids?: string[] }) =>
+    api.post<Pipeline>('/v1/workflow', body),
   update: (id: string, body: { name?: string; team_ids?: string[] }) => api.patch<Pipeline>(pipelinePath(id), body),
   setDefault: (id: string) => api.post<Pipeline>(pipelinePath(id, 'default')),
   activate: (id: string) => api.post<Pipeline>(pipelinePath(id, 'activate')),

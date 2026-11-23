@@ -1,4 +1,4 @@
-import { usePipelines } from '@/sdk'
+import { usePipelines, DEAL_RECORD_TYPE } from '@/sdk'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -35,7 +35,7 @@ function SettingsForm({ settings }: { settings: QuoteSettings }) {
   const { t } = useTranslation('quotes')
   const { hasPermission } = useSession()
   const canEdit = hasPermission('settings.manage')
-  const workflow = usePipelines()
+  const workflow = usePipelines(DEAL_RECORD_TYPE)
   const mutations = useQuoteMutations()
   const [days, setDays] = useState(settings.default_valid_days?.toString() ?? '')
   const [terms, setTerms] = useState(settings.default_terms ?? '')

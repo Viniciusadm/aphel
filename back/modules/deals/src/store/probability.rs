@@ -84,7 +84,9 @@ impl ProbabilityStore {
                 "workflow metadata is not enabled",
             )
         })?;
-        let pipelines = catalog.pipelines(ctx.pool()).await?;
+        let pipelines = catalog
+            .pipelines(ctx.pool(), aphel_sdk::deals::RECORD_TYPE)
+            .await?;
         let mut stages = Vec::new();
         for ids in pipelines
             .into_iter()

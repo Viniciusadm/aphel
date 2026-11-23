@@ -3,12 +3,16 @@ import { useMemo } from 'react'
 import type { ReferenceOptionsContext, ReferenceOptionsProvider, ReferenceOptionsResult } from '@/kernel/modules/define'
 import { activePipelines, pipelinesApi, pipelinesKeys } from './api'
 
-function usePipelineStageOptions({ includeInactive = false, enabled = true }: ReferenceOptionsContext): ReferenceOptionsResult {
+function usePipelineStageOptions({
+  recordType = '',
+  includeInactive = false,
+  enabled = true,
+}: ReferenceOptionsContext): ReferenceOptionsResult {
   const workflow = useQuery({
-    queryKey: pipelinesKeys.list(),
-    queryFn: async () => (await pipelinesApi.list()).data,
+    queryKey: pipelinesKeys.list(recordType),
+    queryFn: async () => (await pipelinesApi.list(recordType)).data,
     staleTime: 60_000,
-    enabled,
+    enabled: enabled && recordType !== '',
   })
   return useMemo(() => {
     const list = includeInactive ? (workflow.data ?? []) : activePipelines(workflow.data)

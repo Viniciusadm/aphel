@@ -127,6 +127,7 @@ export interface components {
             phone?: string | null;
             possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
             source?: string | null;
+            tax_id?: string | null;
             /** @example 2026-10-20T13:45:00Z */
             updated_at: string;
         } & {
@@ -218,7 +219,7 @@ export interface components {
             rotting_days?: number | null;
         };
         /** @enum {string} */
-        StageKind: "open" | "won" | "lost";
+        StageKind: "open" | "done" | "canceled";
         DealOwnerResponse: {
             display_name: string;
             id: string;

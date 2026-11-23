@@ -1454,8 +1454,8 @@ async fn resolve_target(
                     return Ok(None);
                 };
                 let kind = match status {
-                    Some(DealStatus::Won) => StageKind::Won,
-                    Some(DealStatus::Lost) => StageKind::Lost,
+                    Some(DealStatus::Won) => StageKind::Done,
+                    Some(DealStatus::Lost) => StageKind::Canceled,
                     Some(DealStatus::Open) => StageKind::Open,
                     None => current
                         .map(|record| record.stage.kind)
@@ -1491,7 +1491,7 @@ async fn resolve_target(
 
     let mut lost = None;
     let mut lost_reason = None;
-    if stage.kind == StageKind::Lost {
+    if stage.kind == StageKind::Canceled {
         let reason_id = match &input.lost_reason_id {
             Some(Some(value)) => parse_id(value),
             Some(None) => None,
@@ -1805,10 +1805,12 @@ async fn visible_stage(ctx: &Ctx<'_>, stage_id: Uuid) -> Result<Option<PipelineS
 async fn default_visible_pipeline(ctx: &Ctx<'_>) -> Result<Option<Pipeline>, AppError> {
     let scope = ctx.scope;
     if sees_every_pipeline(scope) {
-        return WorkflowReader::of(ctx)?.default_pipeline().await;
+        return WorkflowReader::of(ctx)?
+            .default_pipeline(aphel_sdk::deals::RECORD_TYPE)
+            .await;
     }
     let workflow: Vec<Pipeline> = WorkflowReader::of(ctx)?
-        .list_pipelines()
+        .list_pipelines(aphel_sdk::deals::RECORD_TYPE)
         .await?
         .into_iter()
         .filter(|pipeline| pipeline.is_active && pipeline_visible(scope, pipeline))

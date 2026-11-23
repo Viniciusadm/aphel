@@ -68,6 +68,7 @@ pub struct ApiTokenResponse {
     #[schema(example = "203.0.113.10")]
     pub last_used_ip: Option<String>,
     pub revoked_at: Option<String>,
+    pub pairing_expires_at: Option<String>,
     #[schema(example = "2026-10-20T13:45:00Z")]
     pub created_at: String,
 }
@@ -85,6 +86,7 @@ impl From<ApiToken> for ApiTokenResponse {
             last_used_at: token.last_used_at.map(timestamp),
             last_used_ip: token.last_used_ip,
             revoked_at: token.revoked_at.map(timestamp),
+            pairing_expires_at: token.pairing_expires_at.map(timestamp),
             created_at: timestamp(token.created_at),
         }
     }
@@ -127,4 +129,34 @@ impl From<ApiTokenScope> for ApiTokenScopeResponse {
             access: scope.access().as_str().to_owned(),
         }
     }
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct DevicePairingResponse {
+    pub device: ApiTokenResponse,
+    #[schema(example = "K7XM-Q2PD")]
+    pub pairing_code: String,
+}
+
+impl From<crate::application::api_tokens::DevicePairing> for DevicePairingResponse {
+    fn from(pairing: crate::application::api_tokens::DevicePairing) -> Self {
+        Self {
+            pairing_code: pairing.code.expose().to_owned(),
+            device: pairing.token.into(),
+        }
+    }
+}
+
+#[derive(Debug, serde::Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PairDeviceRequest {
+    #[schema(example = "K7XM-Q2PD")]
+    pub code: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PairedDeviceResponse {
+    pub id: String,
+    #[schema(example = "TV da recepção")]
+    pub name: String,
 }

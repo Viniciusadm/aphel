@@ -46,7 +46,13 @@ export {
   type ContractComponentProps,
 } from '@/kernel/modules/contract-components'
 export { ContractComponent, type ContractComponentRenderProps } from '@/kernel/modules/ContractComponent'
-export { useChangeFeed, type ChangeFeedOptions, type PluginChange } from '@/kernel/modules/change-feed'
+export {
+  useChangeFeed,
+  useRecordChanges,
+  type ChangeFeedOptions,
+  type PluginChange,
+  type RecordChange,
+} from '@/kernel/modules/change-feed'
 export type { RecordSlotProps, SlotName, SlotProps, SlotPropsMap } from '@/kernel/modules/slots'
 export { api, apiRequest, ApiError, isApiError } from '@/api'
 export { appBase, appPath, appUrl, onSiteSurface, publicUrl } from './app-base'
@@ -54,6 +60,7 @@ export { useSession } from '@/app/session/session-context'
 export { ConfirmDialog, ErrorBoundary, PageLoader, errorMessage, notifyError, notifySuccess } from '@/components/feedback'
 export { PhoneFieldInput } from '@/components/fields/LazyPhoneFieldInput'
 export type { PhoneFieldInputProps } from '@/components/fields/PhoneFieldInput'
+export * from './deals'
 export * from './mobile'
 export * from './period'
 export * from './platform'

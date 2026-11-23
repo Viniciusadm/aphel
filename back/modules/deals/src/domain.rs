@@ -68,8 +68,8 @@ impl DealStatus {
     pub(crate) fn for_stage(kind: StageKind) -> Self {
         match kind {
             StageKind::Open => Self::Open,
-            StageKind::Won => Self::Won,
-            StageKind::Lost => Self::Lost,
+            StageKind::Done => Self::Won,
+            StageKind::Canceled => Self::Lost,
         }
     }
 }

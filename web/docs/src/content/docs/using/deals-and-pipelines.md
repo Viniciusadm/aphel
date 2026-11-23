@@ -114,11 +114,12 @@ Administrators with `settings.manage` open **Settings > Sales workflow** (under 
 - **Deactivate** a pipeline to stop creating or moving deals into it; its deals stay where they are.
 - **Deleting** a pipeline moves its deals to another pipeline you choose, mapping each stage to a target stage.
 - **Teams with access**: restrict a pipeline to some teams. With no team selected, everyone sees it. Administrators always see every pipeline.
+- Each pipeline belongs to one kind of record. Deals have their own pipelines, and every other record type that moves through stages (a custom object with stages, for example) has its own; pick the record type at the top of the pipelines page.
 - You can have up to 50 pipelines, with up to 50 stages each. Reorder pipelines with the move buttons.
 
 ### Stages
 
-Each stage has a **Name**, a **Probability (%)** from 0 to 100 and a **Kind**: **In progress** (open), **Won** or **Lost**.
+Each stage has a **Name**, a **Probability (%)** from 0 to 100 and a **Kind**: **In progress** (open), **Won** or **Lost**. Other record types name the closing kinds **Done** and **Canceled** and do not use probability.
 
 - A pipeline must keep at least one active open, won and lost stage.
 - The kind of a stage cannot change while it has deals.

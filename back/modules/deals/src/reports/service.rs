@@ -135,7 +135,7 @@ async fn visible_pipeline_id(
         };
     }
     Ok(store
-        .list_pipelines()
+        .list_pipelines(aphel_sdk::deals::RECORD_TYPE)
         .await?
         .into_iter()
         .filter(|pipeline| pipeline.is_active && pipeline_visible(ctx.scope, pipeline))

@@ -89,9 +89,6 @@ impl JobHandler for Tick {
     }
 
     async fn handle(&self, _context: &JobContext, _payload: Value) -> Result<(), AppError> {
-        if let Err(error) = crate::changes::prune(&self.pool).await {
-            tracing::warn!(error = %error, "could not prune the plugin change feed");
-        }
         let snapshot = registry::current(&self.pool).await?;
         let now = Utc::now();
         for plugin in &snapshot.plugins {

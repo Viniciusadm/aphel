@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { API_BASE_URL } from '@/api'
 
-export interface PluginChange {
+export interface RecordChange {
   seq: number
   event_type: string
   record_type: string | null
@@ -10,16 +10,19 @@ export interface PluginChange {
   occurred_at: string
 }
 
+export type PluginChange = RecordChange
+
 export interface ChangeFeedOptions {
   enabled?: boolean
   since?: number
   onReset?: () => void
 }
 
-export function useChangeFeed(
-  pluginKey: string,
-  onChange: (change: PluginChange) => void,
-  { enabled = true, since = 0, onReset }: ChangeFeedOptions = {},
+function useChangeStream(
+  url: string,
+  onChange: (change: RecordChange) => void,
+  enabled: boolean,
+  onReset?: () => void,
 ) {
   const handlers = useRef({ onChange, onReset })
   useEffect(() => {
@@ -27,11 +30,10 @@ export function useChangeFeed(
   })
   useEffect(() => {
     if (!enabled || typeof EventSource === 'undefined') return
-    const url = `${API_BASE_URL}/v1/wasm-runtime/${encodeURIComponent(pluginKey)}/changes/stream?since=${since}`
     const source = new EventSource(url, { withCredentials: true })
     const handleChange = (event: MessageEvent<string>) => {
       try {
-        handlers.current.onChange(JSON.parse(event.data) as PluginChange)
+        handlers.current.onChange(JSON.parse(event.data) as RecordChange)
       } catch {
         handlers.current.onReset?.()
       }
@@ -44,5 +46,32 @@ export function useChangeFeed(
       source.removeEventListener('reset', handleReset)
       source.close()
     }
-  }, [pluginKey, enabled, since])
+  }, [url, enabled])
+}
+
+export function useChangeFeed(
+  pluginKey: string,
+  onChange: (change: PluginChange) => void,
+  { enabled = true, since = 0, onReset }: ChangeFeedOptions = {},
+) {
+  useChangeStream(
+    `${API_BASE_URL}/v1/wasm-runtime/${encodeURIComponent(pluginKey)}/changes/stream?since=${since}`,
+    onChange,
+    enabled,
+    onReset,
+  )
+}
+
+export function useRecordChanges(
+  recordTypes: readonly string[],
+  onChange: (change: RecordChange) => void,
+  { enabled = true, onReset }: Omit<ChangeFeedOptions, 'since'> = {},
+) {
+  const types = [...recordTypes].sort().join(',')
+  useChangeStream(
+    `${API_BASE_URL}/v1/changes/stream?record_types=${encodeURIComponent(types)}`,
+    onChange,
+    enabled && types !== '',
+    onReset,
+  )
 }

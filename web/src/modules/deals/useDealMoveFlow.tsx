@@ -64,7 +64,7 @@ export function useDealMoveFlow(
 
   const proceed = useCallback(
     (request: DealMoveRequest) => {
-      if (request.to.kind === 'lost' && !request.lostReasonId) {
+      if (request.to.kind === 'canceled' && !request.lostReasonId) {
         setState({ request, step: 'lost', missing: [] })
         return
       }

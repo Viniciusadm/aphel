@@ -1219,6 +1219,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/business-calendars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["business_calendars_list"];
+        put?: never;
+        post: operations["business_calendars_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/business-calendars/{calendar_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["business_calendars_get"];
+        put?: never;
+        post?: never;
+        delete: operations["business_calendars_delete"];
+        options?: never;
+        head?: never;
+        patch: operations["business_calendars_update"];
+        trace?: never;
+    };
     "/api/v1/calendar": {
         parameters: {
             query?: never;
@@ -1285,6 +1317,39 @@ export interface paths {
         head?: never;
         /** @description Partially updates a product (permission `catalog_items.update`) and publishes `product.updated` with the changes. Omitted properties stay unchanged and `null` clears an optional one (`price: null` means `0.00`). Deactivating a product (`is_active: false`) only hides it from new deal items; existing items keep their copied name, price and unit. Send `If-Match` with the `updated_at` you read to avoid overwriting someone else's change. */
         patch: operations["products_update"];
+        trace?: never;
+    };
+    "/api/v1/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["changes_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/changes/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The change feed as Server-Sent Events: each entry is an event `change` with the JSON of one item of `GET /changes` and `id` = `seq`; `reset` asks the client to reload. Starts at `since`, the `Last-Event-ID` header or the current position. The server closes the stream after 5 minutes; `EventSource` reconnects with `Last-Event-ID`. */
+        get: operations["changes_stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/communication/opt-outs": {
@@ -1547,7 +1612,7 @@ export interface paths {
         delete: operations["custom_objects_delete"];
         options?: never;
         head?: never;
-        /** @description Updates labels, icon, color, `owner_enabled`, `staged` (adds the `workflow.staged` trait and a `stage` text field so the object gets a Stages board over the workflow pipelines; turning it off keeps the field and the values), `is_active` (inactive objects disappear from the navigation, the API and every generic feature, keeping their data) or `title_field_key` (an active custom text, e-mail, phone or URL field; existing titles are recomputed). The key never changes. Publishes `custom_object.updated`. */
+        /** @description Updates labels, icon, color, `owner_enabled`, `staged` (adds the `workflow.staged` trait and a `stage` text field so the object gets a Stages board over its own pipelines (a default pipeline is created when it has none); turning it off keeps the field and the values), `is_active` (inactive objects disappear from the navigation, the API and every generic feature, keeping their data) or `title_field_key` (an active custom text, e-mail, phone or URL field; existing titles are recomputed). The key never changes. Publishes `custom_object.updated`. */
         patch: operations["custom_objects_update"];
         trace?: never;
     };
@@ -1921,6 +1986,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["deals_win"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["devices_list"];
+        put?: never;
+        post: operations["devices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/pairing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["devices_pairing_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["devices_revoke"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5891,6 +6004,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/devices/forget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Public. Removes the device cookie from this browser. The device itself stays active until an administrator revokes it. */
+        post: operations["devices_forget"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/devices/pair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Public. Pairs this browser with a device using the code shown to the administrator. Sets the `aphel_device` cookie (HttpOnly); from then on the browser reads with the device's scopes without a user session. Needs `X-Requested-With: aphel`. */
+        post: operations["devices_pair"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/esign/webhook": {
         parameters: {
             query?: never;
@@ -9704,6 +9851,7 @@ export interface components {
             last_used_ip?: string | null;
             /** @example Website integration */
             name: string;
+            pairing_expires_at?: string | null;
             revoked_at?: string | null;
             /**
              * @example [
@@ -10182,7 +10330,7 @@ export interface components {
             min_notice_minutes?: number | null;
             /** @example America/Sao_Paulo */
             timezone?: string | null;
-            weekly_hours?: components["schemas"]["BookingWeeklyInterval"][] | null;
+            weekly_hours?: components["schemas"]["WeeklyHoursEntry"][] | null;
         };
         BookingAvailabilityResponse: {
             /** Format: int32 */
@@ -10200,7 +10348,7 @@ export interface components {
             timezone: string;
             updated_at?: string | null;
             user_id: string;
-            weekly_hours: components["schemas"]["BookingWeeklyInterval"][];
+            weekly_hours: components["schemas"]["WeeklyHoursEntry"][];
         };
         BookingContactFieldResponse: {
             is_custom: boolean;
@@ -10212,17 +10360,6 @@ export interface components {
         BookingReference: {
             id: string;
             name: string;
-        };
-        BookingWeeklyInterval: {
-            /** @example 18:00 */
-            end: string;
-            /** @example 09:00 */
-            start: string;
-            /**
-             * Format: int32
-             * @example 1
-             */
-            weekday: number;
         };
         BulkActionRequest: {
             /** @enum {string} */
@@ -10328,6 +10465,25 @@ export interface components {
         };
         /** @enum {string} */
         BundlePricing: "fixed" | "sum";
+        BusinessCalendarClosure: {
+            /** @example 2026-12-25 */
+            date: string;
+            /** @example Natal */
+            name: string;
+            yearly?: boolean;
+        };
+        BusinessCalendarResponse: {
+            closures: components["schemas"]["BusinessCalendarClosure"][];
+            created_at: string;
+            id: string;
+            is_default: boolean;
+            name: string;
+            team_ids: string[];
+            /** @example America/Sao_Paulo */
+            timezone: string;
+            updated_at: string;
+            weekly_hours: components["schemas"]["WeeklyHoursEntry"][];
+        };
         /** @enum {string} */
         ButtonStyle: "solid" | "outline";
         /** @enum {string} */
@@ -10728,6 +10884,7 @@ export interface components {
             /** @example size_11_50 */
             size_range?: string | null;
             source?: string | null;
+            tax_id?: string | null;
             /** @example https://www.acme.com.br */
             website?: string | null;
         } & {
@@ -10770,6 +10927,7 @@ export interface components {
             possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
             size_range?: string | null;
             source?: string | null;
+            tax_id?: string | null;
             /** @example 2026-10-20T13:45:00Z */
             updated_at: string;
             website?: string | null;
@@ -10881,6 +11039,7 @@ export interface components {
             /** @example (11) 3333-4444 */
             phone?: string | null;
             source?: string | null;
+            tax_id?: string | null;
         } & {
             [key: string]: unknown;
         };
@@ -10923,6 +11082,7 @@ export interface components {
             phone?: string | null;
             possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
             source?: string | null;
+            tax_id?: string | null;
             /** @example 2026-10-20T13:45:00Z */
             updated_at: string;
         } & {
@@ -11267,6 +11427,8 @@ export interface components {
         CreatePipelineRequest: {
             /** @example Rentals */
             name: string;
+            /** @example deal */
+            record_type: string;
             stages?: components["schemas"]["NewStageRequest"][];
             team_ids?: string[];
         };
@@ -11791,6 +11953,7 @@ export interface components {
                 last_used_ip?: string | null;
                 /** @example Website integration */
                 name: string;
+                pairing_expires_at?: string | null;
                 revoked_at?: string | null;
                 /**
                  * @example [
@@ -11981,7 +12144,7 @@ export interface components {
                 timezone: string;
                 updated_at?: string | null;
                 user_id: string;
-                weekly_hours: components["schemas"]["BookingWeeklyInterval"][];
+                weekly_hours: components["schemas"]["WeeklyHoursEntry"][];
             };
         };
         Data_BulkOperationResponse: {
@@ -12010,6 +12173,20 @@ export interface components {
                 /** Format: int64 */
                 total: number;
                 updated_at: string;
+            };
+        };
+        Data_BusinessCalendarResponse: {
+            data: {
+                closures: components["schemas"]["BusinessCalendarClosure"][];
+                created_at: string;
+                id: string;
+                is_default: boolean;
+                name: string;
+                team_ids: string[];
+                /** @example America/Sao_Paulo */
+                timezone: string;
+                updated_at: string;
+                weekly_hours: components["schemas"]["WeeklyHoursEntry"][];
             };
         };
         Data_CalendarConnectUrl: {
@@ -12214,6 +12391,7 @@ export interface components {
                 possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
                 size_range?: string | null;
                 source?: string | null;
+                tax_id?: string | null;
                 /** @example 2026-10-20T13:45:00Z */
                 updated_at: string;
                 website?: string | null;
@@ -12304,6 +12482,7 @@ export interface components {
                 phone?: string | null;
                 possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
                 source?: string | null;
+                tax_id?: string | null;
                 /** @example 2026-10-20T13:45:00Z */
                 updated_at: string;
             } & {
@@ -12498,6 +12677,13 @@ export interface components {
                 remaining_percent: string;
             };
         };
+        Data_DevicePairingResponse: {
+            data: {
+                device: components["schemas"]["ApiTokenResponse"];
+                /** @example K7XM-Q2PD */
+                pairing_code: string;
+            };
+        };
         Data_DisqualificationReasonResponse: {
             data: {
                 created_at: string;
@@ -12632,7 +12818,6 @@ export interface components {
             data: {
                 automatic: boolean;
                 cnpj?: string | null;
-                cnpj_field?: string | null;
                 company_id: string;
                 /** @example brasilapi_then_receitaws */
                 source_mode: string;
@@ -13659,6 +13844,13 @@ export interface components {
                 valid: boolean;
             };
         };
+        Data_PairedDeviceResponse: {
+            data: {
+                id: string;
+                /** @example TV da recepção */
+                name: string;
+            };
+        };
         Data_PasswordChangedResponse: {
             data: {
                 /**
@@ -13701,6 +13893,8 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                /** @example deal */
+                record_type: string;
                 stages: components["schemas"]["PipelineStageResponse"][];
                 team_ids: string[];
                 updated_at: string;
@@ -14901,6 +15095,34 @@ export interface components {
                 updated_at: string;
             }[];
         };
+        Data_Vec_ApiTokenResponse: {
+            data: {
+                /** @example 2026-10-20T13:45:00Z */
+                created_at: string;
+                created_by: string;
+                created_by_name?: string | null;
+                /** @example 2027-01-31T23:59:59Z */
+                expires_at?: string | null;
+                /** @example 0192a1b2-0000-7000-8000-000000000001 */
+                id: string;
+                last_used_at?: string | null;
+                /** @example 203.0.113.10 */
+                last_used_ip?: string | null;
+                /** @example Website integration */
+                name: string;
+                pairing_expires_at?: string | null;
+                revoked_at?: string | null;
+                /**
+                 * @example [
+                 *       "people:read",
+                 *       "people:write"
+                 *     ]
+                 */
+                scopes: string[];
+                /** @example aphel_3f9a1c2b */
+                token_prefix: string;
+            }[];
+        };
         Data_Vec_ApiTokenScopeResponse: {
             data: {
                 /** @example read */
@@ -14984,6 +15206,20 @@ export interface components {
             data: {
                 id: string;
                 name: string;
+            }[];
+        };
+        Data_Vec_BusinessCalendarResponse: {
+            data: {
+                closures: components["schemas"]["BusinessCalendarClosure"][];
+                created_at: string;
+                id: string;
+                is_default: boolean;
+                name: string;
+                team_ids: string[];
+                /** @example America/Sao_Paulo */
+                timezone: string;
+                updated_at: string;
+                weekly_hours: components["schemas"]["WeeklyHoursEntry"][];
             }[];
         };
         Data_Vec_CallOutcomeResponse: {
@@ -15456,6 +15692,8 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                /** @example deal */
+                record_type: string;
                 stages: components["schemas"]["PipelineStageResponse"][];
                 team_ids: string[];
                 updated_at: string;
@@ -16258,6 +16496,11 @@ export interface components {
         };
         /** @enum {string} */
         DeviceKindDto: "desktop" | "mobile" | "tablet" | "bot" | "unknown";
+        DevicePairingResponse: {
+            device: components["schemas"]["ApiTokenResponse"];
+            /** @example K7XM-Q2PD */
+            pairing_code: string;
+        };
         DeviceResponse: {
             /** @example Chrome */
             browser?: string | null;
@@ -16575,7 +16818,6 @@ export interface components {
         EnrichmentCompanyOverview: {
             automatic: boolean;
             cnpj?: string | null;
-            cnpj_field?: string | null;
             company_id: string;
             /** @example brasilapi_then_receitaws */
             source_mode: string;
@@ -19156,6 +19398,7 @@ export interface components {
                 last_used_ip?: string | null;
                 /** @example Website integration */
                 name: string;
+                pairing_expires_at?: string | null;
                 revoked_at?: string | null;
                 /**
                  * @example [
@@ -19433,6 +19676,7 @@ export interface components {
                 possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
                 size_range?: string | null;
                 source?: string | null;
+                tax_id?: string | null;
                 /** @example 2026-10-20T13:45:00Z */
                 updated_at: string;
                 website?: string | null;
@@ -19504,6 +19748,7 @@ export interface components {
                 phone?: string | null;
                 possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
                 source?: string | null;
+                tax_id?: string | null;
                 /** @example 2026-10-20T13:45:00Z */
                 updated_at: string;
             } & {
@@ -20148,6 +20393,8 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                /** @example deal */
+                record_type: string;
                 stages: components["schemas"]["PipelineStageResponse"][];
                 team_ids: string[];
                 updated_at: string;
@@ -20735,6 +20982,15 @@ export interface components {
             }[];
             meta: components["schemas"]["PageMeta"];
         };
+        PairDeviceRequest: {
+            /** @example K7XM-Q2PD */
+            code: string;
+        };
+        PairedDeviceResponse: {
+            id: string;
+            /** @example TV da recepção */
+            name: string;
+        };
         PasswordChangedResponse: {
             /**
              * Format: int64
@@ -20828,6 +21084,8 @@ export interface components {
             name: string;
             /** Format: int32 */
             position: number;
+            /** @example deal */
+            record_type: string;
             stages: components["schemas"]["PipelineStageResponse"][];
             team_ids: string[];
             updated_at: string;
@@ -20870,6 +21128,8 @@ export interface components {
             is_default: boolean;
             /** @example Sales pipeline */
             name: string;
+            /** @example deal */
+            record_type: string;
         };
         /** @enum {string} */
         PlanActionResponse: "create" | "update" | "skip_conflict" | "unchanged";
@@ -22402,6 +22662,16 @@ export interface components {
             status: components["schemas"]["AutomationStepStatus"];
             step_id: string;
         };
+        SaveBusinessCalendarRequest: {
+            closures?: components["schemas"]["BusinessCalendarClosure"][] | null;
+            is_default?: boolean | null;
+            /** @example Atendimento */
+            name?: string | null;
+            team_ids?: string[] | null;
+            /** @example America/Sao_Paulo */
+            timezone?: string | null;
+            weekly_hours?: components["schemas"]["WeeklyHoursEntry"][] | null;
+        };
         SaveDashboardLayoutRequest: {
             compare_to_previous?: boolean;
             period: components["schemas"]["DashboardLayoutPeriod"];
@@ -23071,7 +23341,7 @@ export interface components {
             updated_by?: string | null;
         };
         /** @enum {string} */
-        StageKind: "open" | "won" | "lost";
+        StageKind: "open" | "done" | "canceled";
         StageRemovalRequest: {
             target_stage_id?: string | null;
         };
@@ -24019,6 +24289,17 @@ export interface components {
         WebhookEndpointWithSecretResponse: components["schemas"]["WebhookEndpointResponse"] & {
             /** @example whsec_9c1e0d7a4b2f6e8d0a1b3c5d7e9f1a2b4c6d8e0f1a3b5c7d9e1f2a4b6c8d0e2f4a */
             signing_secret: string;
+        };
+        WeeklyHoursEntry: {
+            /** @example 18:00 */
+            end: string;
+            /** @example 09:00 */
+            start: string;
+            /**
+             * Format: int32
+             * @example 1
+             */
+            weekday: number;
         };
         WidgetDataResponse: {
             data: Record<string, never>;
@@ -27173,7 +27454,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Audit log entries of the organization, most recent first. `caused_by` is set when the change was made by an automation run (automation, run, depth and the chain of automations that led to it) */
+            /** @description Audit log entries of the organization, most recent first. Without `audit.read`, the history of one record (`record_type` and `record_id`) is returned when the caller can read that record; changes to fields hidden from the caller are masked. `caused_by` is set when the change was made by an automation run (automation, run, depth and the chain of automations that led to it) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -27191,7 +27472,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Missing `audit.read` (`permission_denied`) */
+            /** @description Missing `audit.read` and not a readable record's history (`permission_denied`) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -29943,6 +30224,316 @@ export interface operations {
             };
         };
     };
+    business_calendars_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Business calendars, the default first. Any member can read them. Without calendars, business time uses Monday to Friday, 09:00 to 18:00 in the organization time zone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_BusinessCalendarResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    business_calendars_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBusinessCalendarRequest"];
+            };
+        };
+        responses: {
+            /** @description Calendar created (`business_calendar.created`). Omitted hours default to Monday to Friday, 09:00 to 18:00, and the time zone to the organization's. The first calendar becomes the default; `is_default` moves the default to this one. A team listed in `team_ids` leaves any other calendar */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_BusinessCalendarResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`, `insufficient_scope`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Another calendar has this name (`business_calendar_name_taken`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid name, time zone, hours, closed days or teams (`validation_error`), or the organization already has the maximum number of calendars (`too_many_business_calendars`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    business_calendars_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Calendar id */
+                calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Calendar with its weekly hours, closed days and teams. Any member can read it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_BusinessCalendarResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Calendar not found (`business_calendar_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    business_calendars_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Calendar id */
+                calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Calendar deleted (`business_calendar.deleted`); its teams fall back to a parent team's calendar or the default */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`, `insufficient_scope`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Calendar not found (`business_calendar_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The default calendar cannot be deleted (`business_calendar_default_required`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    business_calendars_update: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description `updated_at` of the calendar as read (ISO-8601, quotes optional); the update fails with 409 when it changed since */
+                "If-Match"?: string | null;
+            };
+            path: {
+                /** @description Calendar id */
+                calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBusinessCalendarRequest"];
+            };
+        };
+        responses: {
+            /** @description Calendar updated (`business_calendar.updated`); omitted properties stay unchanged and `weekly_hours`, `closures` and `team_ids` replace the whole list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_BusinessCalendarResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`, `insufficient_scope`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Calendar not found (`business_calendar_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Another calendar has this name (`business_calendar_name_taken`) or the calendar changed since the `If-Match` version (`version_conflict`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid fields (`validation_error`) or `is_default: false` on the default calendar (`business_calendar_default_required`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     calendar_get: {
         parameters: {
             query: {
@@ -30354,6 +30945,99 @@ export interface operations {
             };
             /** @description Invalid system or custom fields or malformed `If-Match` (`validation_error`), or fields the role cannot write (`field_not_accessible`, `field_read_only`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    changes_list: {
+        parameters: {
+            query?: {
+                /** @example deals.deal,custom.ticket */
+                record_types?: string;
+                since?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Changes after `since` (records written, deleted or restored and other domain events), oldest first, up to `limit` (default and maximum 500). Only changes of records the caller can read are returned; values are never included, so clients fetch the record again. Without `since`, the page is empty and `next` is the current position. `reset` means the feed was pruned past `since` (24 hours of retention) and the client should reload */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangesPage"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid parameters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    changes_stream: {
+        parameters: {
+            query?: {
+                /** @example deals.deal,custom.ticket */
+                record_types?: string;
+                since?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/event-stream of changes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -33771,6 +34455,276 @@ export interface operations {
                 };
             };
             /** @description The pipeline has no active won stage (`validation_error`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    devices_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paired screens and other unattended devices, active ones first. Needs `settings.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_ApiTokenResponse"];
+                };
+            };
+            /** @description Missing or invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    devices_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateApiTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Device created (`api_token.created`) with a pairing code valid for 15 minutes. Type the code on the screen (`POST /public/devices/pair`); the device then reads with the chosen scopes, limited to your own permissions, and can never write. Needs `settings.manage` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DevicePairingResponse"];
+                };
+            };
+            /** @description Missing or invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid name, scopes or expiry (`validation_error`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    devices_pairing_code: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Device id */
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description New pairing code valid for 15 minutes (`api_token.pairing_issued`). Pairing again signs out the screen that used the device before */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DevicePairingResponse"];
+                };
+            };
+            /** @description Missing or invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Device not found or revoked (`api_token_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    devices_revoke: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Device id */
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Device revoked (`api_token.revoked`); its screen is signed out at the next request */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ApiTokenResponse"];
+                };
+            };
+            /** @description Missing or invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Device not found (`api_token_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -55347,6 +56301,117 @@ export interface operations {
             };
         };
     };
+    devices_forget: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cookie cleared */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    devices_pair: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PairDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description Paired (`api_token.paired`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_PairedDeviceResponse"];
+                };
+            };
+            /** @description Invalid or expired code (`invalid_pairing_code`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `X-Requested-With: aphel` (`csrf_header_missing`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description More than 10 attempts in 15 minutes from this IP (`rate_limited`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     esign_public_webhook: {
         parameters: {
             query?: never;
@@ -71066,7 +72131,9 @@ export interface operations {
     };
     pipelines_list: {
         parameters: {
-            query?: {
+            query: {
+                /** @example deal */
+                record_type: string;
                 page?: number;
                 per_page?: number;
             };
@@ -71076,7 +72143,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Pipelines of the organization in order with their stages (active and inactive) and the number of records in each stage. Pipelines restricted to teams (`team_ids`) only show up for members of those teams (sub-teams included) and for users with `settings.manage` */
+            /** @description Pipelines of one record type (`record_type`, e.g. `deal` or `custom.ticket`) in order with their stages (active and inactive) and the number of records in each stage. Pipelines restricted to teams (`team_ids`) only show up for members of those teams (sub-teams included) and for users with `settings.manage` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -71103,7 +72170,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Invalid pagination (`validation_error`) */
+            /** @description The record type does not move through stages or invalid pagination (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -20,8 +20,10 @@ use aphel_sdk::configuration::{
     PackageIssue, PlanAction, PlanChange, PlanItem, UnavailableFields, assign_keys,
 };
 use aphel_sdk::platform::application::fields::{FieldDefinitionRepository, RecordTypeRegistry};
+use aphel_sdk::platform::application::shared::RecordType;
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
+use aphel_sdk::workflow::WorkflowTraits;
 
 pub use aphel_sdk::workflow::configuration::{PIPELINES_SECTION, stage_item_key};
 const PIPELINE_KIND: &str = "pipeline";
@@ -50,7 +52,7 @@ pub async fn keyed_pipelines<K>(
 where
     K: ConfigKeyRepository,
 {
-    let all = workflow.list_pipelines().await?;
+    let all = workflow.all_pipelines().await?;
     let stored = keys
         .keys(ConfigReferenceKind::new("workflow.pipeline"))
         .await?;
@@ -133,11 +135,14 @@ where
         at: DateTime<Utc>,
     ) -> Result<Vec<PipelinePlan>, AppError> {
         let existing = keyed_pipelines(&self.workflow, &self.keys).await?;
-        let last_position = existing
-            .iter()
-            .map(|(pipeline, _)| pipeline.position)
-            .max()
-            .unwrap_or(-1);
+        let last_position = |record_type: &str| {
+            existing
+                .iter()
+                .filter(|(pipeline, _)| pipeline.record_type == record_type)
+                .map(|(pipeline, _)| pipeline.position)
+                .max()
+                .unwrap_or(-1)
+        };
         let mut used: BTreeSet<Uuid> = BTreeSet::new();
         let mut plans = Vec::new();
         for entry in package {
@@ -154,23 +159,33 @@ where
                 .or_else(|| {
                     entry.default.then(|| {
                         existing.iter().find(|(pipeline, keyed)| {
-                            pipeline.is_default && !keyed.explicit && !used.contains(&pipeline.id)
+                            pipeline.record_type == entry.record_type
+                                && pipeline.is_default
+                                && !keyed.explicit
+                                && !used.contains(&pipeline.id)
                         })
                     })?
                 });
             let Some((current, _)) = matched else {
                 let created_before = plans
                     .iter()
-                    .filter(|plan: &&PipelinePlan| plan.is_new)
+                    .filter(|plan: &&PipelinePlan| {
+                        plan.is_new && plan.pipeline.record_type == entry.record_type
+                    })
                     .count();
                 let becomes_default = entry.default
-                    && !existing.iter().any(|(pipeline, _)| pipeline.is_default)
-                    && !plans.iter().any(|plan| plan.pipeline.is_default);
+                    && !existing.iter().any(|(pipeline, _)| {
+                        pipeline.record_type == entry.record_type && pipeline.is_default
+                    })
+                    && !plans.iter().any(|plan| {
+                        plan.pipeline.record_type == entry.record_type && plan.pipeline.is_default
+                    });
                 let pipeline = Pipeline {
                     id: Uuid::now_v7(),
+                    record_type: entry.record_type.clone(),
                     name,
                     is_default: becomes_default,
-                    position: last_position + 1 + created_before as i32,
+                    position: last_position(&entry.record_type) + 1 + created_before as i32,
                     is_active: true,
                     team_ids: Vec::new(),
                     created_at: at,
@@ -464,6 +479,7 @@ where
                 .collect();
             workflow.push(PackagePipeline {
                 key: keyed.key,
+                record_type: pipeline.record_type,
                 name: pipeline.name,
                 default: pipeline.is_default,
                 stages,
@@ -488,12 +504,18 @@ where
         let record_fields = self.record_field_keys(package).await?;
         let mut issues = Vec::new();
         let mut pipeline_keys = BTreeSet::new();
-        if workflow.iter().filter(|pipeline| pipeline.default).count() > 1 {
-            issues.push(PackageIssue::new(
-                "",
-                "multiple_defaults",
-                "only one pipeline can be the default",
-            ));
+        let mut defaults = BTreeSet::new();
+        for pipeline in workflow.iter().filter(|pipeline| pipeline.default) {
+            if !defaults.insert(pipeline.record_type.as_str()) {
+                issues.push(PackageIssue::new(
+                    "",
+                    "multiple_defaults",
+                    format!(
+                        "only one pipeline of {} can be the default",
+                        pipeline.record_type
+                    ),
+                ));
+            }
         }
         if workflow.len() > MAX_PACKAGE_PIPELINES {
             issues.push(PackageIssue::new(
@@ -524,20 +546,43 @@ where
                     format!("a pipeline can have at most {MAX_PACKAGE_STAGES} stages"),
                 ));
             }
-            let kinds: BTreeSet<&str> = pipeline
-                .stages
-                .iter()
-                .map(|stage| stage.kind.as_str())
-                .collect();
-            if !["open", "won", "lost"]
-                .iter()
-                .all(|kind| kinds.contains(kind))
-            {
-                issues.push(PackageIssue::new(
-                    format!("{path}.stages"),
-                    "missing_closing_stages",
-                    "a pipeline needs at least one open, one won and one lost stage",
-                ));
+            let mapping = RecordType::parse(&pipeline.record_type)
+                .ok()
+                .and_then(|record_type| self.registry.get(&record_type))
+                .and_then(|definition| definition.capabilities.stage_mapping());
+            match mapping {
+                None => issues.push(PackageIssue::new(
+                    format!("{path}.record_type"),
+                    "invalid_record_type",
+                    "must be a record type that moves through stages",
+                )),
+                Some(mapping) => {
+                    let kinds: BTreeSet<&str> = pipeline
+                        .stages
+                        .iter()
+                        .map(|stage| stage.kind.as_str())
+                        .collect();
+                    if !mapping
+                        .required_kinds
+                        .iter()
+                        .all(|kind| kinds.contains(kind.as_str()))
+                    {
+                        let required: Vec<&str> = mapping
+                            .required_kinds
+                            .iter()
+                            .map(StageKind::as_str)
+                            .collect();
+                        issues.push(PackageIssue::new(
+                            format!("{path}.stages"),
+                            "missing_closing_stages",
+                            format!(
+                                "a pipeline of {} needs stages of each kind: {}",
+                                pipeline.record_type,
+                                required.join(", ")
+                            ),
+                        ));
+                    }
+                }
             }
             let mut stage_keys = BTreeSet::new();
             for (stage_index, stage) in pipeline.stages.iter().enumerate() {
@@ -559,7 +604,7 @@ where
                     issues.push(PackageIssue::new(
                         format!("{stage_path}.kind"),
                         "invalid_stage_kind",
-                        "must be open, won or lost",
+                        "must be open, done or canceled",
                     ));
                 }
                 if valid_probability(stage.probability).is_none() {

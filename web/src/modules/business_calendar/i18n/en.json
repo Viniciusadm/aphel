@@ -1,4 +1,6 @@
 {
+  "name": "Business hours",
+  "description": "Working hours, holidays and closed days of the organization and its teams, to count deadlines in business time.",
   "settings": {
     "label": "Business hours",
     "description": "Working hours, holidays and closed days of the organization and of each team, used to count deadlines in business time."

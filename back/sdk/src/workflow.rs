@@ -66,9 +66,13 @@ impl WorkflowRecordTypes for RecordType {
 
 #[async_trait]
 pub trait WorkflowCatalog: Send + Sync {
-    async fn pipelines(&self, pool: &Db) -> Result<Vec<Pipeline>, AppError>;
+    async fn pipelines(&self, pool: &Db, record_type: &str) -> Result<Vec<Pipeline>, AppError>;
     async fn pipeline(&self, pool: &Db, id: Uuid) -> Result<Option<Pipeline>, AppError>;
-    async fn default_pipeline(&self, pool: &Db) -> Result<Option<Pipeline>, AppError>;
+    async fn default_pipeline(
+        &self,
+        pool: &Db,
+        record_type: &str,
+    ) -> Result<Option<Pipeline>, AppError>;
     async fn stages(&self, pool: &Db, pipeline: Uuid) -> Result<Vec<PipelineStage>, AppError>;
     async fn stages_for_pipelines(
         &self,
@@ -99,14 +103,14 @@ impl WorkflowReader {
     pub fn of(ctx: &Ctx<'_>) -> Result<Self, AppError> {
         Self::new(ctx.pool().clone(), ctx.services())
     }
-    pub async fn list_pipelines(&self) -> Result<Vec<Pipeline>, AppError> {
-        self.catalog.pipelines(&self.pool).await
+    pub async fn list_pipelines(&self, record_type: &str) -> Result<Vec<Pipeline>, AppError> {
+        self.catalog.pipelines(&self.pool, record_type).await
     }
     pub async fn find_pipeline(&self, id: Uuid) -> Result<Option<Pipeline>, AppError> {
         self.catalog.pipeline(&self.pool, id).await
     }
-    pub async fn default_pipeline(&self) -> Result<Option<Pipeline>, AppError> {
-        self.catalog.default_pipeline(&self.pool).await
+    pub async fn default_pipeline(&self, record_type: &str) -> Result<Option<Pipeline>, AppError> {
+        self.catalog.default_pipeline(&self.pool, record_type).await
     }
     pub async fn list_stages(&self, id: Uuid) -> Result<Vec<PipelineStage>, AppError> {
         self.catalog.stages(&self.pool, id).await
@@ -159,7 +163,11 @@ pub struct PipelineView {
 
 #[async_trait]
 pub trait WorkflowViews: Send + Sync {
-    async fn list_pipelines(&self, ctx: &Ctx<'_>) -> Result<Vec<PipelineView>, AppError>;
+    async fn list_pipelines(
+        &self,
+        ctx: &Ctx<'_>,
+        record_type: &str,
+    ) -> Result<Vec<PipelineView>, AppError>;
 }
 pub fn views() -> Result<std::sync::Arc<dyn WorkflowViews>, AppError> {
     aphel_kernel::modules::app()

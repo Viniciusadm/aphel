@@ -76,6 +76,7 @@ impl Module for WasmRuntimeModule {
             .migration(Migration::new(7, "plugin module conflicts", include_str!("../migrations/0007_create_plugins_module_conflicts.sql")))
             .migration(Migration::new(8, "plugin packs", include_str!("../migrations/0008_create_plugins_packs.sql")))
             .migration(Migration::new(9, "plugin pack resources", include_str!("../migrations/0009_create_plugins_pack_resources.sql")))
+            .migration(Migration::new(10, "drop plugin change feed", include_str!("../migrations/0010_drop_plugins_changes.sql")))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -112,7 +113,6 @@ impl Module for WasmRuntimeModule {
             Box::pin(hooks::removed(ctx, manifest::HOOK_PURGED, removed))
         })
         .consumer(|env| Arc::new(events::PluginEventsConsumer::new(env.pool.clone())))
-        .consumer(|env| Arc::new(changes::ChangeFeedConsumer::new(env.pool.clone())))
         .job(|env| committed::Run::shared(env.pool.clone()))
         .job(|env| events::Run::shared(env.pool.clone()))
         .job(|env| effects::Run::shared(env.pool.clone()))

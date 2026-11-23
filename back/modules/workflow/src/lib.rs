@@ -1,6 +1,7 @@
 mod catalog;
 mod config_references;
 mod dashboard;
+mod defaults;
 pub mod domain;
 pub(crate) mod exposed_operations;
 pub(crate) mod guidance;
@@ -56,6 +57,11 @@ impl Module for WorkflowModule {
                 1,
                 "create workflow",
                 include_str!("../migrations/0001_create_pipelines.sql"),
+            ))
+            .migration(Migration::new(
+                2,
+                "pipelines per record type",
+                include_str!("../migrations/0002_pipelines_per_record_type.sql"),
             ))
     }
 
@@ -259,6 +265,19 @@ impl Module for WorkflowModule {
         )
         .on(RecordValidating, STAGE_CHECKLIST_PRIORITY, |ctx, args| {
             Box::pin(hooks::check_stage_checklist(ctx, args))
+        })
+        .on(
+            RecordValidating,
+            STAGE_REQUIREMENTS_PRIORITY,
+            |ctx, args| Box::pin(hooks::check_pipeline_owner(ctx, args)),
+        )
+        .on(
+            RecordValidating,
+            STAGE_REQUIREMENTS_PRIORITY,
+            |ctx, args| Box::pin(hooks::check_completion_team(ctx, args)),
+        )
+        .consumer(|env| {
+            defaults::DefaultPipelines::shared(env.pool.clone(), env.record_types.clone())
         })
         .openapi_tag(http::TAG, "Pipelines, stages and lost reasons")
         .routes(|_| http::router().merge(guidance::http::router()));

@@ -10,6 +10,7 @@
     "workflow": [
       {
         "key": "default",
+        "record_type": "deals.deal",
         "name": "Default workflow",
         "default": true,
         "stages": [
@@ -40,13 +41,13 @@
           {
             "key": "completed",
             "name": "Completed",
-            "kind": "won",
+            "kind": "done",
             "probability": 100
           },
           {
             "key": "cancelled",
             "name": "Cancelled",
-            "kind": "lost",
+            "kind": "canceled",
             "probability": 0
           }
         ]

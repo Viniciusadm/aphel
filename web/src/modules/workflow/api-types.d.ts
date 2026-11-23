@@ -383,7 +383,7 @@ export interface components {
             rotting_days?: number | null;
         };
         /** @enum {string} */
-        StageKind: "open" | "won" | "lost";
+        StageKind: "open" | "done" | "canceled";
         UpdatePipelineRequest: {
             name?: string | null;
             team_ids?: string[] | null;
@@ -424,6 +424,8 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                /** @example deal */
+                record_type: string;
                 stages: components["schemas"]["PipelineStageResponse"][];
                 team_ids: string[];
                 updated_at: string;
@@ -471,6 +473,8 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                /** @example deal */
+                record_type: string;
                 stages: components["schemas"]["PipelineStageResponse"][];
                 team_ids: string[];
                 updated_at: string;
@@ -485,6 +489,8 @@ export interface components {
             name: string;
             /** Format: int32 */
             position: number;
+            /** @example deal */
+            record_type: string;
             stages: components["schemas"]["PipelineStageResponse"][];
             team_ids: string[];
             updated_at: string;
@@ -492,6 +498,8 @@ export interface components {
         CreatePipelineRequest: {
             /** @example Rentals */
             name: string;
+            /** @example deal */
+            record_type: string;
             stages?: components["schemas"]["NewStageRequest"][];
             team_ids?: string[];
         };
@@ -512,6 +520,8 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                /** @example deal */
+                record_type: string;
                 stages: components["schemas"]["PipelineStageResponse"][];
                 team_ids: string[];
                 updated_at: string;
@@ -1653,7 +1663,9 @@ export interface operations {
     };
     pipelines_list: {
         parameters: {
-            query?: {
+            query: {
+                /** @example deal */
+                record_type: string;
                 page?: number;
                 per_page?: number;
             };
@@ -1663,7 +1675,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Pipelines of the organization in order with their stages (active and inactive) and the number of records in each stage. Pipelines restricted to teams (`team_ids`) only show up for members of those teams (sub-teams included) and for users with `settings.manage` */
+            /** @description Pipelines of one record type (`record_type`, e.g. `deal` or `custom.ticket`) in order with their stages (active and inactive) and the number of records in each stage. Pipelines restricted to teams (`team_ids`) only show up for members of those teams (sub-teams included) and for users with `settings.manage` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1690,7 +1702,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Invalid pagination (`validation_error`) */
+            /** @description The record type does not move through stages or invalid pagination (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;

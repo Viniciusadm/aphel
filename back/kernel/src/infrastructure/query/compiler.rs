@@ -98,8 +98,25 @@ pub fn push_record_scope_keyed(
         .owner_column
         .as_deref()
         .map(|column| aliased(alias, column));
+    let team = definition
+        .team_column
+        .as_deref()
+        .map(|column| aliased(alias, column))
+        .filter(|_| !team_ids.is_empty());
     builder.push(" AND (");
+    if let Some(team) = &team {
+        builder.push(format!("{team} IN ("));
+        let mut teams = builder.separated(", ");
+        for id in team_ids {
+            teams.push_bind(id.as_str().to_owned());
+        }
+        builder.push(")");
+        if owner.is_some() {
+            builder.push(" OR ");
+        }
+    }
     match owner {
+        None if team.is_some() => {}
         None => {
             builder.push("1 = 0");
         }

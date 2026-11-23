@@ -204,13 +204,7 @@ pub(crate) fn deal_capabilities() -> EntityTraits {
             state_field: "status".into(),
             active_states: vec!["open".into()],
         })
-        .staged(aphel_sdk::workflow::StagedMapping {
-            rotting: true,
-            state_field: Some("status".to_owned()),
-            active_state: Some("open".to_owned()),
-            completed_states: vec!["won".to_owned()],
-            ..Default::default()
-        })
+        .staged(deal_stages())
         .personal_data()
         .notifies()
         .automatable()
@@ -352,6 +346,46 @@ pub(crate) fn deal_definition() -> Result<EntityDefinition, AppError> {
         .relation(activities_relation())
         .system_fields(aphel_sdk::money::base_currency_fields()?);
     Ok(with_fields(definition, timestamps()?))
+}
+
+fn deal_stages() -> aphel_sdk::workflow::StagedMapping {
+    use aphel_sdk::workflow::{DefaultStage, StageKind, StagedMapping};
+    StagedMapping {
+        rotting: true,
+        state_field: Some("status".to_owned()),
+        active_state: Some("open".to_owned()),
+        completed_states: vec!["won".to_owned()],
+        required_kinds: StageKind::ALL.to_vec(),
+        probability: true,
+        lost_reasons: true,
+        default_stages: vec![
+            DefaultStage::new(StageKind::Open, 10, &[("pt-BR", "Início"), ("en", "Start")]),
+            DefaultStage::new(
+                StageKind::Open,
+                25,
+                &[("pt-BR", "Análise"), ("en", "Review")],
+            ),
+            DefaultStage::new(
+                StageKind::Open,
+                50,
+                &[("pt-BR", "Preparação"), ("en", "Preparation")],
+            ),
+            DefaultStage::new(
+                StageKind::Open,
+                75,
+                &[("pt-BR", "Em andamento"), ("en", "In progress")],
+            ),
+            DefaultStage::new(StageKind::Done, 100, &[("pt-BR", "Ganho"), ("en", "Won")]),
+            DefaultStage::new(
+                StageKind::Canceled,
+                0,
+                &[("pt-BR", "Perdido"), ("en", "Lost")],
+            ),
+        ],
+        ..StagedMapping::default()
+    }
+    .with_kind_label(StageKind::Done, &[("pt-BR", "Ganho"), ("en", "Won")])
+    .with_kind_label(StageKind::Canceled, &[("pt-BR", "Perdido"), ("en", "Lost")])
 }
 
 pub struct DealsModule;

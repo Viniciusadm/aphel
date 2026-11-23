@@ -18,7 +18,8 @@ export function useWeekSummary() {
     }
     return groups
       .map(({ from, to, hours }) => {
-        const label = from === to ? t(`summary.day.${from}`) : `${t(`summary.day.${from}`)}–${t(`summary.day.${to}`)}`
+        const day = (weekday: number) => t(`summary.day.${weekday}` as 'summary.day.1')
+        const label = from === to ? day(from) : `${day(from)}–${day(to)}`
         return `${label} ${hours}`
       })
       .join(' · ')

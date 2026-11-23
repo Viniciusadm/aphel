@@ -7,6 +7,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import type { PipelineStage, StageKind } from './types'
+import { STAGE_KINDS, useStageKindLabel, type StagedTrait } from './staged'
 
 import { CheckboxList, type CheckboxListItem } from './CheckboxList'
 import { StageGuidanceEditor } from './guidance/StageGuidanceEditor'
@@ -31,6 +32,7 @@ function useRequirableFields(): CheckboxListItem[] {
 }
 
 export interface StageDialogProps {
+  staged: StagedTrait
   open: boolean
   stage?: PipelineStage
   pending?: boolean
@@ -38,9 +40,8 @@ export interface StageDialogProps {
   onSubmit: (values: StageFormValues) => void
 }
 
-const KINDS: StageKind[] = ['open', 'won', 'lost']
-
-function StageForm({ stage, pending, onOpenChange, onSubmit }: Omit<StageDialogProps, 'open'>) {
+function StageForm({ stage, staged, pending, onOpenChange, onSubmit }: Omit<StageDialogProps, 'open'>) {
+  const kindLabel = useStageKindLabel(staged)
   const { t } = useTranslation('workflow', { keyPrefix: 'editor' })
   const { t: tp } = useTranslation('workflow')
   const requirable = useRequirableFields()
@@ -100,6 +101,7 @@ function StageForm({ stage, pending, onOpenChange, onSubmit }: Omit<StageDialogP
         />
         </>}
       </Field>
+      {staged.probability && (
       <Field label={t('settings.stages.probability')} error={probabilityError ? t('settings.stages.probabilityInvalid') : undefined}>
         {(control) => <>
           <Input placeholder={t('placeholders.probability')}
@@ -114,6 +116,7 @@ function StageForm({ stage, pending, onOpenChange, onSubmit }: Omit<StageDialogP
         />
         </>}
       </Field>
+      )}
       <Field label={t('settings.stages.kind')}>
         {(control) => <>
           <NativeSelect
@@ -123,9 +126,9 @@ function StageForm({ stage, pending, onOpenChange, onSubmit }: Omit<StageDialogP
           onChange={(event) => setKind(event.target.value as StageKind)}
           className="w-full"
         >
-          {KINDS.map((value) => (
+          {STAGE_KINDS.map((value) => (
             <option key={value} value={value}>
-              {t(`kind.${value}`)}
+              {kindLabel(value)}
             </option>
           ))}
         </NativeSelect>

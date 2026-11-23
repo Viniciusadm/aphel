@@ -9,6 +9,7 @@ import type authNamespace from './pt-BR/auth.json'
 import type automationsNamespace from '../modules/automations/i18n/pt-BR.json'
 import type bookingNamespace from '../modules/booking/i18n/pt-BR.json'
 import type bulkActionsNamespace from '../modules/bulk_actions/i18n/pt-BR.json'
+import type businessCalendarNamespace from '../modules/business_calendar/i18n/pt-BR.json'
 import type calendarNamespace from '../modules/calendar/i18n/pt-BR.json'
 import type catalogItemsNamespace from '../modules/catalog_items/i18n/pt-BR.json'
 import type commandPaletteNamespace from './pt-BR/command-palette.json'
@@ -93,6 +94,7 @@ import type validationMessagesNamespace from './pt-BR/validation-messages.json'
 import type validationRulesNamespace from './pt-BR/validation-rules.json'
 import type webhooksNamespace from '../modules/webhooks/i18n/pt-BR.json'
 import type workflowNamespace from '../modules/workflow/i18n/pt-BR.json'
+import type workingHoursNamespace from './pt-BR/working-hours.json'
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -108,6 +110,7 @@ declare module 'i18next' {
       automations: typeof automationsNamespace
       booking: typeof bookingNamespace
       bulk_actions: typeof bulkActionsNamespace
+      business_calendar: typeof businessCalendarNamespace
       calendar: typeof calendarNamespace
       catalog_items: typeof catalogItemsNamespace
       'command-palette': typeof commandPaletteNamespace
@@ -192,6 +195,7 @@ declare module 'i18next' {
       'validation-rules': typeof validationRulesNamespace
       webhooks: typeof webhooksNamespace
       workflow: typeof workflowNamespace
+      'working-hours': typeof workingHoursNamespace
     }
   }
 }

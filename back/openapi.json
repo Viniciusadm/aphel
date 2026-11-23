@@ -4535,7 +4535,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Audit log entries of the organization, most recent first. `caused_by` is set when the change was made by an automation run (automation, run, depth and the chain of automations that led to it)",
+            "description": "Audit log entries of the organization, most recent first. Without `audit.read`, the history of one record (`record_type` and `record_id`) is returned when the caller can read that record; changes to fields hidden from the caller are masked. `caused_by` is set when the change was made by an automation run (automation, run, depth and the chain of automations that led to it)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4555,7 +4555,7 @@
             }
           },
           "403": {
-            "description": "Missing `audit.read` (`permission_denied`)",
+            "description": "Missing `audit.read` and not a readable record's history (`permission_denied`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -8373,6 +8373,425 @@
         "x-aphel-module": "bulk_actions"
       }
     },
+    "/api/v1/business-calendars": {
+      "get": {
+        "tags": [
+          "business-calendars"
+        ],
+        "operationId": "business_calendars_list",
+        "responses": {
+          "200": {
+            "description": "Business calendars, the default first. Any member can read them. Without calendars, business time uses Monday to Friday, 09:00 to 18:00 in the organization time zone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_BusinessCalendarResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "business_calendar"
+      },
+      "post": {
+        "tags": [
+          "business-calendars"
+        ],
+        "operationId": "business_calendars_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBusinessCalendarRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Calendar created (`business_calendar.created`). Omitted hours default to Monday to Friday, 09:00 to 18:00, and the time zone to the organization's. The first calendar becomes the default; `is_default` moves the default to this one. A team listed in `team_ids` leaves any other calendar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_BusinessCalendarResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`, `insufficient_scope`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another calendar has this name (`business_calendar_name_taken`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid name, time zone, hours, closed days or teams (`validation_error`), or the organization already has the maximum number of calendars (`too_many_business_calendars`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "business_calendar"
+      }
+    },
+    "/api/v1/business-calendars/{calendar_id}": {
+      "get": {
+        "tags": [
+          "business-calendars"
+        ],
+        "operationId": "business_calendars_get",
+        "parameters": [
+          {
+            "name": "calendar_id",
+            "in": "path",
+            "description": "Calendar id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calendar with its weekly hours, closed days and teams. Any member can read it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_BusinessCalendarResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Calendar not found (`business_calendar_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "business_calendar"
+      },
+      "delete": {
+        "tags": [
+          "business-calendars"
+        ],
+        "operationId": "business_calendars_delete",
+        "parameters": [
+          {
+            "name": "calendar_id",
+            "in": "path",
+            "description": "Calendar id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Calendar deleted (`business_calendar.deleted`); its teams fall back to a parent team's calendar or the default"
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`, `insufficient_scope`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Calendar not found (`business_calendar_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The default calendar cannot be deleted (`business_calendar_default_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "business_calendar"
+      },
+      "patch": {
+        "tags": [
+          "business-calendars"
+        ],
+        "operationId": "business_calendars_update",
+        "parameters": [
+          {
+            "name": "calendar_id",
+            "in": "path",
+            "description": "Calendar id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "`updated_at` of the calendar as read (ISO-8601, quotes optional); the update fails with 409 when it changed since",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBusinessCalendarRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Calendar updated (`business_calendar.updated`); omitted properties stay unchanged and `weekly_hours`, `closures` and `team_ids` replace the whole list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_BusinessCalendarResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`, `insufficient_scope`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Calendar not found (`business_calendar_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another calendar has this name (`business_calendar_name_taken`) or the calendar changed since the `If-Match` version (`version_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields (`validation_error`) or `is_default: false` on the default calendar (`business_calendar_default_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "business_calendar"
+      }
+    },
     "/api/v1/calendar": {
       "get": {
         "tags": [
@@ -9060,6 +9479,170 @@
           }
         ],
         "x-aphel-module": "catalog_items"
+      }
+    },
+    "/api/v1/changes": {
+      "get": {
+        "tags": [
+          "changes"
+        ],
+        "operationId": "changes_list",
+        "parameters": [
+          {
+            "name": "record_types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "deals.deal,custom.ticket"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Changes after `since` (records written, deleted or restored and other domain events), oldest first, up to `limit` (default and maximum 500). Only changes of records the caller can read are returned; values are never included, so clients fetch the record again. Without `since`, the page is empty and `next` is the current position. `reset` means the feed was pruned past `since` (24 hours of retention) and the client should reload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
+      }
+    },
+    "/api/v1/changes/stream": {
+      "get": {
+        "tags": [
+          "changes"
+        ],
+        "description": "The change feed as Server-Sent Events: each entry is an event `change` with the JSON of one item of `GET /changes` and `id` = `seq`; `reset` asks the client to reload. Starts at `since`, the `Last-Event-ID` header or the current position. The server closes the stream after 5 minutes; `EventSource` reconnects with `Last-Event-ID`.",
+        "operationId": "changes_stream",
+        "parameters": [
+          {
+            "name": "record_types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "deals.deal,custom.ticket"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/event-stream of changes"
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
       }
     },
     "/api/v1/communication/opt-outs": {
@@ -10660,7 +11243,7 @@
         "tags": [
           "custom-objects"
         ],
-        "description": "Updates labels, icon, color, `owner_enabled`, `staged` (adds the `workflow.staged` trait and a `stage` text field so the object gets a Stages board over the workflow pipelines; turning it off keeps the field and the values), `is_active` (inactive objects disappear from the navigation, the API and every generic feature, keeping their data) or `title_field_key` (an active custom text, e-mail, phone or URL field; existing titles are recomputed). The key never changes. Publishes `custom_object.updated`.",
+        "description": "Updates labels, icon, color, `owner_enabled`, `staged` (adds the `workflow.staged` trait and a `stage` text field so the object gets a Stages board over its own pipelines (a default pipeline is created when it has none); turning it off keeps the field and the values), `is_active` (inactive objects disappear from the navigation, the API and every generic feature, keeping their data) or `title_field_key` (an active custom text, e-mail, phone or URL field; existing titles are recomputed). The key never changes. Publishes `custom_object.updated`.",
         "operationId": "custom_objects_update",
         "parameters": [
           {
@@ -14022,6 +14605,374 @@
           }
         ],
         "x-aphel-module": "deals"
+      }
+    },
+    "/api/v1/devices": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "operationId": "devices_list",
+        "responses": {
+          "200": {
+            "description": "Paired screens and other unattended devices, active ones first. Needs `settings.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ApiTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
+      },
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "operationId": "devices_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Device created (`api_token.created`) with a pairing code valid for 15 minutes. Type the code on the screen (`POST /public/devices/pair`); the device then reads with the chosen scopes, limited to your own permissions, and can never write. Needs `settings.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DevicePairingResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid name, scopes or expiry (`validation_error`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
+      }
+    },
+    "/api/v1/devices/{device_id}/pairing": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "operationId": "devices_pairing_code",
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "description": "Device id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New pairing code valid for 15 minutes (`api_token.pairing_issued`). Pairing again signs out the screen that used the device before",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DevicePairingResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Device not found or revoked (`api_token_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
+      }
+    },
+    "/api/v1/devices/{device_id}/revoke": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "operationId": "devices_revoke",
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "description": "Device id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device revoked (`api_token.revoked`); its screen is signed out at the next request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ApiTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Device not found (`api_token_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
       }
     },
     "/api/v1/duplicates": {
@@ -44316,6 +45267,147 @@
         "x-aphel-module": "booking"
       }
     },
+    "/api/v1/public/devices/forget": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "description": "Public. Removes the device cookie from this browser. The device itself stays active until an administrator revokes it.",
+        "operationId": "devices_forget",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Cookie cleared"
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "kernel"
+      }
+    },
+    "/api/v1/public/devices/pair": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "description": "Public. Pairs this browser with a device using the code shown to the administrator. Sets the `aphel_device` cookie (HttpOnly); from then on the browser reads with the device's scopes without a user session. Needs `X-Requested-With: aphel`.",
+        "operationId": "devices_pair",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Paired (`api_token.paired`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_PairedDeviceResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired code (`invalid_pairing_code`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `X-Requested-With: aphel` (`csrf_header_missing`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 10 attempts in 15 minutes from this IP (`rate_limited`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "kernel"
+      }
+    },
     "/api/v1/public/esign/webhook": {
       "post": {
         "tags": [
@@ -66857,6 +67949,15 @@
         "operationId": "pipelines_list",
         "parameters": [
           {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "deal"
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,
@@ -66882,7 +67983,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Pipelines of the organization in order with their stages (active and inactive) and the number of records in each stage. Pipelines restricted to teams (`team_ids`) only show up for members of those teams (sub-teams included) and for users with `settings.manage`",
+            "description": "Pipelines of one record type (`record_type`, e.g. `deal` or `custom.ticket`) in order with their stages (active and inactive) and the number of records in each stage. Pipelines restricted to teams (`team_ids`) only show up for members of those teams (sub-teams included) and for users with `settings.manage`",
             "content": {
               "application/json": {
                 "schema": {
@@ -66912,7 +68013,7 @@
             }
           },
           "422": {
-            "description": "Invalid pagination (`validation_error`)",
+            "description": "The record type does not move through stages or invalid pagination (`validation_error`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -70255,6 +71356,12 @@
             "type": "string",
             "example": "Website integration"
           },
+          "pairing_expires_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "revoked_at": {
             "type": [
               "string",
@@ -72241,7 +73348,7 @@
               "null"
             ],
             "items": {
-              "$ref": "#/components/schemas/BookingWeeklyInterval"
+              "$ref": "#/components/schemas/WeeklyHoursEntry"
             }
           }
         },
@@ -72307,7 +73414,7 @@
           "weekly_hours": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/BookingWeeklyInterval"
+              "$ref": "#/components/schemas/WeeklyHoursEntry"
             }
           }
         }
@@ -72347,32 +73454,6 @@
             "type": "string"
           }
         }
-      },
-      "BookingWeeklyInterval": {
-        "type": "object",
-        "required": [
-          "weekday",
-          "start",
-          "end"
-        ],
-        "properties": {
-          "end": {
-            "type": "string",
-            "example": "18:00"
-          },
-          "start": {
-            "type": "string",
-            "example": "09:00"
-          },
-          "weekday": {
-            "type": "integer",
-            "format": "int32",
-            "example": 1,
-            "maximum": 7,
-            "minimum": 1
-          }
-        },
-        "additionalProperties": false
       },
       "BulkActionRequest": {
         "oneOf": [
@@ -72785,6 +73866,80 @@
           "fixed",
           "sum"
         ]
+      },
+      "BusinessCalendarClosure": {
+        "type": "object",
+        "required": [
+          "date",
+          "name"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-25"
+          },
+          "name": {
+            "type": "string",
+            "example": "Natal"
+          },
+          "yearly": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BusinessCalendarResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "timezone",
+          "weekly_hours",
+          "closures",
+          "team_ids",
+          "is_default",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "closures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessCalendarClosure"
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "team_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timezone": {
+            "type": "string",
+            "example": "America/Sao_Paulo"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "weekly_hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyHoursEntry"
+            }
+          }
+        }
       },
       "ButtonStyle": {
         "type": "string",
@@ -74450,6 +75605,12 @@
               "null"
             ]
           },
+          "tax_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "website": {
             "type": [
               "string",
@@ -74644,6 +75805,12 @@
             ]
           },
           "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tax_id": {
             "type": [
               "string",
               "null"
@@ -75085,6 +76252,12 @@
               "string",
               "null"
             ]
+          },
+          "tax_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": {}
@@ -75287,6 +76460,12 @@
             }
           },
           "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tax_id": {
             "type": [
               "string",
               "null"
@@ -76593,12 +77772,17 @@
       "CreatePipelineRequest": {
         "type": "object",
         "required": [
+          "record_type",
           "name"
         ],
         "properties": {
           "name": {
             "type": "string",
             "example": "Rentals"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "deal"
           },
           "stages": {
             "type": "array",
@@ -78535,6 +79719,12 @@
                 "type": "string",
                 "example": "Website integration"
               },
+              "pairing_expires_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "revoked_at": {
                 "type": [
                   "string",
@@ -79342,7 +80532,7 @@
               "weekly_hours": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/BookingWeeklyInterval"
+                  "$ref": "#/components/schemas/WeeklyHoursEntry"
                 }
               }
             }
@@ -79440,6 +80630,67 @@
               },
               "updated_at": {
                 "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Data_BusinessCalendarResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "timezone",
+              "weekly_hours",
+              "closures",
+              "team_ids",
+              "is_default",
+              "created_at",
+              "updated_at"
+            ],
+            "properties": {
+              "closures": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BusinessCalendarClosure"
+                }
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_default": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              },
+              "team_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "timezone": {
+                "type": "string",
+                "example": "America/Sao_Paulo"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "weekly_hours": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WeeklyHoursEntry"
+                }
               }
             }
           }
@@ -80344,6 +81595,12 @@
                   "null"
                 ]
               },
+              "tax_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "updated_at": {
                 "type": "string",
                 "example": "2026-10-20T13:45:00Z"
@@ -80728,6 +81985,12 @@
                 }
               },
               "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tax_id": {
                 "type": [
                   "string",
                   "null"
@@ -81563,6 +82826,30 @@
           }
         }
       },
+      "Data_DevicePairingResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "device",
+              "pairing_code"
+            ],
+            "properties": {
+              "device": {
+                "$ref": "#/components/schemas/ApiTokenResponse"
+              },
+              "pairing_code": {
+                "type": "string",
+                "example": "K7XM-Q2PD"
+              }
+            }
+          }
+        }
+      },
       "Data_DisqualificationReasonResponse": {
         "type": "object",
         "required": [
@@ -82094,12 +83381,6 @@
                 "type": "boolean"
               },
               "cnpj": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "cnpj_field": {
                 "type": [
                   "string",
                   "null"
@@ -86063,6 +87344,30 @@
           }
         }
       },
+      "Data_PairedDeviceResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "example": "TV da recepção"
+              }
+            }
+          }
+        }
+      },
       "Data_PasswordChangedResponse": {
         "type": "object",
         "required": [
@@ -86196,6 +87501,7 @@
             "type": "object",
             "required": [
               "id",
+              "record_type",
               "name",
               "is_default",
               "position",
@@ -86225,6 +87531,10 @@
               "position": {
                 "type": "integer",
                 "format": "int32"
+              },
+              "record_type": {
+                "type": "string",
+                "example": "deal"
               },
               "stages": {
                 "type": "array",
@@ -90902,6 +92212,97 @@
           }
         }
       },
+      "Data_Vec_ApiTokenResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "token_prefix",
+                "scopes",
+                "created_by",
+                "created_at"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "example": "2026-10-20T13:45:00Z"
+                },
+                "created_by": {
+                  "type": "string"
+                },
+                "created_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expires_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "2027-01-31T23:59:59Z"
+                },
+                "id": {
+                  "type": "string",
+                  "example": "0192a1b2-0000-7000-8000-000000000001"
+                },
+                "last_used_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "last_used_ip": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "203.0.113.10"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Website integration"
+                },
+                "pairing_expires_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "revoked_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": [
+                    "people:read",
+                    "people:write"
+                  ]
+                },
+                "token_prefix": {
+                  "type": "string",
+                  "example": "aphel_3f9a1c2b"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_ApiTokenScopeResponse": {
         "type": "object",
         "required": [
@@ -91233,6 +92634,70 @@
                 },
                 "name": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_BusinessCalendarResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "timezone",
+                "weekly_hours",
+                "closures",
+                "team_ids",
+                "is_default",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "closures": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BusinessCalendarClosure"
+                  }
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "is_default": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "team_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "timezone": {
+                  "type": "string",
+                  "example": "America/Sao_Paulo"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "weekly_hours": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WeeklyHoursEntry"
+                  }
                 }
               }
             }
@@ -93044,6 +94509,7 @@
               "type": "object",
               "required": [
                 "id",
+                "record_type",
                 "name",
                 "is_default",
                 "position",
@@ -93073,6 +94539,10 @@
                 "position": {
                   "type": "integer",
                   "format": "int32"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "deal"
                 },
                 "stages": {
                   "type": "array",
@@ -96172,6 +97642,22 @@
           "unknown"
         ]
       },
+      "DevicePairingResponse": {
+        "type": "object",
+        "required": [
+          "device",
+          "pairing_code"
+        ],
+        "properties": {
+          "device": {
+            "$ref": "#/components/schemas/ApiTokenResponse"
+          },
+          "pairing_code": {
+            "type": "string",
+            "example": "K7XM-Q2PD"
+          }
+        }
+      },
       "DeviceResponse": {
         "type": "object",
         "required": [
@@ -97342,12 +98828,6 @@
             "type": "boolean"
           },
           "cnpj": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "cnpj_field": {
             "type": [
               "string",
               "null"
@@ -107190,6 +108670,12 @@
                   "type": "string",
                   "example": "Website integration"
                 },
+                "pairing_expires_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "revoked_at": {
                   "type": [
                     "string",
@@ -108441,6 +109927,12 @@
                     "null"
                   ]
                 },
+                "tax_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "updated_at": {
                   "type": "string",
                   "example": "2026-10-20T13:45:00Z"
@@ -108779,6 +110271,12 @@
                   }
                 },
                 "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tax_id": {
                   "type": [
                     "string",
                     "null"
@@ -111382,6 +112880,7 @@
               "type": "object",
               "required": [
                 "id",
+                "record_type",
                 "name",
                 "is_default",
                 "position",
@@ -111411,6 +112910,10 @@
                 "position": {
                   "type": "integer",
                   "format": "int32"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "deal"
                 },
                 "stages": {
                   "type": "array",
@@ -113659,6 +115162,35 @@
           }
         }
       },
+      "PairDeviceRequest": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "K7XM-Q2PD"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PairedDeviceResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "TV da recepção"
+          }
+        }
+      },
       "PasswordChangedResponse": {
         "type": "object",
         "required": [
@@ -113961,6 +115493,7 @@
         "type": "object",
         "required": [
           "id",
+          "record_type",
           "name",
           "is_default",
           "position",
@@ -113990,6 +115523,10 @@
           "position": {
             "type": "integer",
             "format": "int32"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "deal"
           },
           "stages": {
             "type": "array",
@@ -114095,6 +115632,7 @@
         "type": "object",
         "required": [
           "id",
+          "record_type",
           "name",
           "is_default",
           "is_active"
@@ -114112,6 +115650,10 @@
           "name": {
             "type": "string",
             "example": "Sales pipeline"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "deal"
           }
         }
       },
@@ -120223,6 +121765,59 @@
           }
         }
       },
+      "SaveBusinessCalendarRequest": {
+        "type": "object",
+        "properties": {
+          "closures": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/BusinessCalendarClosure"
+            }
+          },
+          "is_default": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Atendimento"
+          },
+          "team_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "America/Sao_Paulo"
+          },
+          "weekly_hours": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WeeklyHoursEntry"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "SaveDashboardLayoutRequest": {
         "type": "object",
         "required": [
@@ -122650,8 +124245,8 @@
         "type": "string",
         "enum": [
           "open",
-          "won",
-          "lost"
+          "done",
+          "canceled"
         ]
       },
       "StageRemovalRequest": {
@@ -126513,6 +128108,32 @@
           }
         ]
       },
+      "WeeklyHoursEntry": {
+        "type": "object",
+        "required": [
+          "weekday",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "end": {
+            "type": "string",
+            "example": "18:00"
+          },
+          "start": {
+            "type": "string",
+            "example": "09:00"
+          },
+          "weekday": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1,
+            "maximum": 7,
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      },
       "WidgetDataResponse": {
         "type": "object",
         "required": [
@@ -126741,6 +128362,16 @@
       "x-aphel-module": "kernel"
     },
     {
+      "name": "devices",
+      "description": "Unattended screens (such as TV panels) paired with a code; they read with their own scopes and never write",
+      "x-aphel-module": "kernel"
+    },
+    {
+      "name": "changes",
+      "description": "Feed of record changes for live screens: polling or Server-Sent Events, filtered by what the caller can read",
+      "x-aphel-module": "kernel"
+    },
+    {
       "name": "files",
       "description": "File uploads, downloads and record attachments",
       "x-aphel-module": "kernel"
@@ -126799,6 +128430,11 @@
       "name": "automations",
       "description": "No-code automations: triggers, conditions and actions over records, versions, dry runs and run history",
       "x-aphel-module": "automations"
+    },
+    {
+      "name": "business-calendars",
+      "description": "Working hours and closed days of the organization and its teams, used to count business time",
+      "x-aphel-module": "business_calendar"
     },
     {
       "name": "calendar",

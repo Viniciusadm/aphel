@@ -14,16 +14,19 @@ export type LostReasonsPage = Schemas['Page_LostReasonResponse']
 
 export const pipelinesKeys = {
   all: ['workflow'] as const,
-  list: () => [...pipelinesKeys.all, 'list'] as const,
+  list: (recordType: string) => [...pipelinesKeys.all, 'list', recordType] as const,
   lostReasons: (includeInactive: boolean) => [...pipelinesKeys.all, 'lost-reasons', includeInactive] as const,
 }
 
-export function usePipelines() {
+export function usePipelines(recordType: string) {
   const active = useIsModuleActive('workflow')
   return useQuery({
-    queryKey: [...pipelinesKeys.list(), active],
+    queryKey: [...pipelinesKeys.list(recordType), active],
     queryFn: async (): Promise<Pipeline[]> =>
-      active ? (await api.get<PipelinesPage>('/v1/workflow', { query: { per_page: 100 } })).data : [],
+      active
+        ? (await api.get<PipelinesPage>('/v1/workflow', { query: { record_type: recordType, per_page: 100 } })).data
+        : [],
+    enabled: recordType !== '',
     staleTime: 60_000,
   })
 }

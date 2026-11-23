@@ -41,6 +41,30 @@ where
         let filter = parse_filter(query)?;
         self.repository.list(&filter, window).await
     }
+
+    pub async fn list_readable_record(
+        &self,
+        query: AuditLogQuery,
+        window: ListWindow,
+    ) -> Result<Listing<AuditLogView>, AppError> {
+        let filter = parse_filter(query)?;
+        if filter.record_type.is_none() || filter.record_id.is_none() {
+            return Err(AppError::invalid_fields(
+                "invalid audit log filters",
+                vec![FieldViolation::new(
+                    "record_id",
+                    "without audit.read, ask for the history of one record (record_type and record_id)",
+                )],
+            ));
+        }
+        self.repository.list(&filter, window).await
+    }
+
+    pub fn record_of(query: &AuditLogQuery) -> Option<(RecordType, Uuid)> {
+        let record_type = RecordType::parse(present(query.record_type.clone())?).ok()?;
+        let record_id = Uuid::parse_str(&present(query.record_id.clone())?).ok()?;
+        Some((record_type, record_id))
+    }
 }
 
 fn present(value: Option<String>) -> Option<String> {

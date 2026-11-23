@@ -176,6 +176,7 @@
     "workflow": [
       {
         "key": "novos_projetos",
+        "record_type": "deals.deal",
         "name": "Novos projetos",
         "default": true,
         "stages": [
@@ -213,19 +214,20 @@
           {
             "key": "ganho",
             "name": "Fechado",
-            "kind": "won",
+            "kind": "done",
             "probability": 100
           },
           {
             "key": "perdido",
             "name": "Perdido",
-            "kind": "lost",
+            "kind": "canceled",
             "probability": 0
           }
         ]
       },
       {
         "key": "renovacoes",
+        "record_type": "deals.deal",
         "name": "Renovações",
         "stages": [
           {
@@ -255,13 +257,13 @@
           {
             "key": "renovado",
             "name": "Renovado",
-            "kind": "won",
+            "kind": "done",
             "probability": 100
           },
           {
             "key": "nao_renovado",
             "name": "Não renovado",
-            "kind": "lost",
+            "kind": "canceled",
             "probability": 0
           }
         ]
@@ -563,6 +565,9 @@
                           "key": "name"
                         },
                         {
+                          "key": "tax_id"
+                        },
+                        {
                           "key": "website"
                         },
                         {
@@ -630,6 +635,9 @@
                       "fields": [
                         {
                           "key": "name"
+                        },
+                        {
+                          "key": "tax_id"
                         },
                         {
                           "key": "website"

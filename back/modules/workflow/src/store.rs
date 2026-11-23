@@ -13,7 +13,7 @@ use aphel_sdk::platform::infrastructure::repositories::mapper::{
     invalid_column, naive, parse_uuid, utc,
 };
 
-const PIPELINE_COLUMNS: &str = "id, name, is_default, position, is_active, created_at, updated_at, \
+const PIPELINE_COLUMNS: &str = "id, record_type, name, is_default, position, is_active, created_at, updated_at, \
      (SELECT GROUP_CONCAT(pt.team_id ORDER BY pt.team_id SEPARATOR ',') FROM workflow_teams pt \
      WHERE pt.pipeline_id = workflow.id) AS team_ids";
 const STAGE_COLUMNS: &str = "id, pipeline_id, name, position, probability, rotting_days, kind, is_active, created_at, updated_at, \
@@ -52,6 +52,7 @@ fn keys_json(keys: &[String]) -> Option<String> {
 fn pipeline_from_row(row: &MySqlRow) -> Result<Pipeline, AppError> {
     Ok(Pipeline {
         id: parse_uuid(&row.try_get::<String, _>("id")?, "workflow.id")?,
+        record_type: row.try_get("record_type")?,
         name: row.try_get("name")?,
         is_default: row.try_get("is_default")?,
         position: row.try_get("position")?,
@@ -139,10 +140,20 @@ impl PipelineStore {
         Self::new(ctx.pool().clone())
     }
 
-    pub async fn list_pipelines(&self) -> Result<Vec<Pipeline>, AppError> {
+    pub async fn list_pipelines(&self, record_type: &str) -> Result<Vec<Pipeline>, AppError> {
         let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
-            "SELECT {PIPELINE_COLUMNS} FROM workflow \
+            "SELECT {PIPELINE_COLUMNS} FROM workflow WHERE record_type = ? \
              ORDER BY position, id"
+        )))
+        .bind(record_type)
+        .fetch_all(&self.pool)
+        .await?;
+        rows.iter().map(pipeline_from_row).collect()
+    }
+
+    pub async fn all_pipelines(&self) -> Result<Vec<Pipeline>, AppError> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {PIPELINE_COLUMNS} FROM workflow ORDER BY record_type, position, id"
         )))
         .fetch_all(&self.pool)
         .await?;
@@ -159,11 +170,12 @@ impl PipelineStore {
         row.as_ref().map(pipeline_from_row).transpose()
     }
 
-    pub async fn default_pipeline(&self) -> Result<Option<Pipeline>, AppError> {
+    pub async fn default_pipeline(&self, record_type: &str) -> Result<Option<Pipeline>, AppError> {
         let row = sqlx::query(sqlx::AssertSqlSafe(format!(
-            "SELECT {PIPELINE_COLUMNS} FROM workflow WHERE is_active \
+            "SELECT {PIPELINE_COLUMNS} FROM workflow WHERE record_type = ? AND is_active \
              ORDER BY is_default DESC, position, id LIMIT 1"
         )))
+        .bind(record_type)
         .fetch_optional(&self.pool)
         .await?;
         row.as_ref().map(pipeline_from_row).transpose()
@@ -290,10 +302,11 @@ impl PipelineStore {
         pipeline: &Pipeline,
     ) -> Result<(), AppError> {
         sqlx::query(
-            "INSERT INTO workflow (id, name, is_default, position, is_active, created_at, updated_at) \
-             VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO workflow (id, record_type, name, is_default, position, is_active, created_at, updated_at) \
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(pipeline.id.to_string())
+        .bind(&pipeline.record_type)
         .bind(&pipeline.name)
         .bind(pipeline.is_default)
         .bind(pipeline.position)
@@ -337,10 +350,11 @@ impl PipelineStore {
     pub(crate) async fn set_default_pipeline(
         &self,
         tx: &mut Tx,
-        pipeline_id: Uuid,
+        pipeline: &Pipeline,
     ) -> Result<(), AppError> {
-        sqlx::query("UPDATE workflow SET is_default = (id = ?)")
-            .bind(pipeline_id.to_string())
+        sqlx::query("UPDATE workflow SET is_default = (id = ?) WHERE record_type = ?")
+            .bind(pipeline.id.to_string())
+            .bind(&pipeline.record_type)
             .execute(&mut **tx)
             .await?;
         Ok(())

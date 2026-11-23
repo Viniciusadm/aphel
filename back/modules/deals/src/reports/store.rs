@@ -92,7 +92,11 @@ impl BuiltinReportStore {
     ) -> Result<Option<ReportPipeline>, AppError> {
         let pipeline = match pipeline_id {
             Some(id) => self.workflow.find_pipeline(id).await?,
-            None => self.workflow.default_pipeline().await?,
+            None => {
+                self.workflow
+                    .default_pipeline(aphel_sdk::deals::RECORD_TYPE)
+                    .await?
+            }
         };
         let Some(pipeline) = pipeline else {
             return Ok(None);

@@ -33,8 +33,8 @@ export type DealAction =
 
 function doneKey(action: DealAction): DealAction['type'] {
   if (action.type !== 'move' || action.request.pipelineId) return action.type
-  if (action.request.to.kind === 'won') return 'win'
-  if (action.request.to.kind === 'lost') return 'lose'
+  if (action.request.to.kind === 'done') return 'win'
+  if (action.request.to.kind === 'canceled') return 'lose'
   return action.type
 }
 
@@ -80,7 +80,7 @@ export function useDealRunner(record: RecordItem) {
   const queryClient = useQueryClient()
   const { hasPermission } = useSession()
   const deal = record as unknown as Deal
-  const workflow = usePipelines()
+  const workflow = usePipelines(DEAL_RECORD_TYPE)
   const [losing, setLosing] = useState(false)
   const canUpdate = hasPermission('deals.update')
 
@@ -110,15 +110,15 @@ export function useDealRunner(record: RecordItem) {
   const pipeline = workflow.data?.find((item) => item.id === deal.pipeline_id)
   const allStages = pipeline?.stages ?? []
   const currentStage = allStages.find((stage) => stage.id === deal.stage_id)
-  const wonStage = closingStage(allStages, 'won')
-  const lostStage = closingStage(allStages, 'lost')
+  const wonStage = closingStage(allStages, 'done')
+  const lostStage = closingStage(allStages, 'canceled')
 
   const win = () => {
     if (!wonStage) {
       action.mutate({ type: 'win' })
       return
     }
-    flow.start(deal, { id: wonStage.id, name: wonStage.name, kind: 'won' }, { from: currentStage, target: wonStage })
+    flow.start(deal, { id: wonStage.id, name: wonStage.name, kind: 'done' }, { from: currentStage, target: wonStage })
   }
 
   const lose = () => {
@@ -126,7 +126,7 @@ export function useDealRunner(record: RecordItem) {
       setLosing(true)
       return
     }
-    flow.start(deal, { id: lostStage.id, name: lostStage.name, kind: 'lost' }, { from: currentStage, target: lostStage })
+    flow.start(deal, { id: lostStage.id, name: lostStage.name, kind: 'canceled' }, { from: currentStage, target: lostStage })
   }
 
   const moveTo = (stage: PipelineStage) =>

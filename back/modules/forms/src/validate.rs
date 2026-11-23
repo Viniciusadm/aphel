@@ -77,7 +77,7 @@ pub(crate) async fn workflow(
     scope: &AccessScope,
 ) -> Result<Vec<LeadFormPipelineOption>, AppError> {
     let workflow = aphel_sdk::workflow::views()?
-        .list_pipelines(&ctx.with_scope(scope))
+        .list_pipelines(&ctx.with_scope(scope), aphel_sdk::deals::RECORD_TYPE)
         .await?;
     Ok(workflow
         .into_iter()

@@ -10,6 +10,7 @@
     "workflow": [
       {
         "key": "default",
+        "record_type": "deals.deal",
         "name": "Funil padrão",
         "default": true,
         "stages": [
@@ -40,13 +41,13 @@
           {
             "key": "completed",
             "name": "Concluída",
-            "kind": "won",
+            "kind": "done",
             "probability": 100
           },
           {
             "key": "cancelled",
             "name": "Cancelada",
-            "kind": "lost",
+            "kind": "canceled",
             "probability": 0
           }
         ]

@@ -274,6 +274,7 @@ pub struct RateLimits {
     pub two_factor: SharedRateLimiter,
     pub password_change: SharedRateLimiter,
     pub sso: SharedRateLimiter,
+    pub device_pairing: SharedRateLimiter,
 }
 
 impl Default for RateLimits {
@@ -287,6 +288,11 @@ impl Default for RateLimits {
             ),
             two_factor: SharedRateLimiter::new("auth.two_factor", 10, Duration::from_secs(15 * 60)),
             sso: SharedRateLimiter::new("auth.sso", 30, Duration::from_secs(5 * 60)),
+            device_pairing: SharedRateLimiter::new(
+                "auth.device_pairing",
+                10,
+                Duration::from_secs(15 * 60),
+            ),
             password_change: SharedRateLimiter::new(
                 "auth.password_change",
                 5,

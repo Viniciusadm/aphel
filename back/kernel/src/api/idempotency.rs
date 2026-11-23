@@ -133,6 +133,7 @@ fn credential_scope(context: &AuthContext) -> String {
     let owner = match &context.credential {
         Credential::Session(_) => format!("user:{}", context.user.id.as_str()),
         Credential::ApiToken(token_id) => format!("token:{token_id}"),
+        Credential::Device(token_id) => format!("device:{token_id}"),
     };
     Sha256SecureTokens.digest(&format!("idempotency:{owner}"))
 }

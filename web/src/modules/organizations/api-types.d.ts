@@ -231,6 +231,7 @@ export interface components {
                 possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
                 size_range?: string | null;
                 source?: string | null;
+                tax_id?: string | null;
                 /** @example 2026-10-20T13:45:00Z */
                 updated_at: string;
                 website?: string | null;
@@ -285,6 +286,7 @@ export interface components {
             possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
             size_range?: string | null;
             source?: string | null;
+            tax_id?: string | null;
             /** @example 2026-10-20T13:45:00Z */
             updated_at: string;
             website?: string | null;
@@ -316,6 +318,7 @@ export interface components {
             /** @example size_11_50 */
             size_range?: string | null;
             source?: string | null;
+            tax_id?: string | null;
             /** @example https://www.acme.com.br */
             website?: string | null;
         } & {
@@ -368,6 +371,7 @@ export interface components {
                 possible_duplicates?: components["schemas"]["DuplicateMatchResponse"][] | null;
                 size_range?: string | null;
                 source?: string | null;
+                tax_id?: string | null;
                 /** @example 2026-10-20T13:45:00Z */
                 updated_at: string;
                 website?: string | null;

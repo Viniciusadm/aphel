@@ -1,3 +1,4 @@
+import { DEAL_RECORD_TYPE } from "../deals";
 import type {
   ApprovalBox,
   ApprovalMoment,
@@ -19,7 +20,6 @@ export const MIN_DUE_HOURS = 1;
 export const MAX_DUE_HOURS = 2160;
 export const APPROVALS_TAB_KEY = "approvals";
 export const QUOTE_RECORD_TYPE = "quotes.quote";
-export const DEAL_RECORD_TYPE = "deals.deal";
 export const STAGE_RECORD_TYPES = [DEAL_RECORD_TYPE];
 export const CORE_RECORD_TYPES = [
   "people.person",

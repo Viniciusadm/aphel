@@ -162,7 +162,7 @@ pub(crate) async fn pipeline(
             .await?
             .filter(|pipeline| aphel_sdk::workflow::pipeline_visible(scope, pipeline)),
         None => store
-            .list_pipelines()
+            .list_pipelines(aphel_sdk::deals::RECORD_TYPE)
             .await?
             .into_iter()
             .filter(|pipeline| {

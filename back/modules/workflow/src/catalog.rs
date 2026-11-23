@@ -6,14 +6,22 @@ use uuid::Uuid;
 pub(crate) struct NativeWorkflowCatalog;
 #[async_trait::async_trait]
 impl WorkflowCatalog for NativeWorkflowCatalog {
-    async fn pipelines(&self, pool: &Db) -> Result<Vec<Pipeline>, AppError> {
-        PipelineStore::new(pool.clone()).list_pipelines().await
+    async fn pipelines(&self, pool: &Db, record_type: &str) -> Result<Vec<Pipeline>, AppError> {
+        PipelineStore::new(pool.clone())
+            .list_pipelines(record_type)
+            .await
     }
     async fn pipeline(&self, pool: &Db, id: Uuid) -> Result<Option<Pipeline>, AppError> {
         PipelineStore::new(pool.clone()).find_pipeline(id).await
     }
-    async fn default_pipeline(&self, pool: &Db) -> Result<Option<Pipeline>, AppError> {
-        PipelineStore::new(pool.clone()).default_pipeline().await
+    async fn default_pipeline(
+        &self,
+        pool: &Db,
+        record_type: &str,
+    ) -> Result<Option<Pipeline>, AppError> {
+        PipelineStore::new(pool.clone())
+            .default_pipeline(record_type)
+            .await
     }
     async fn stages(&self, pool: &Db, id: Uuid) -> Result<Vec<PipelineStage>, AppError> {
         PipelineStore::new(pool.clone()).list_stages(id).await
@@ -66,7 +74,8 @@ impl aphel_sdk::workflow::WorkflowViews for NativeWorkflowCatalog {
     async fn list_pipelines(
         &self,
         ctx: &aphel_kernel::Ctx<'_>,
+        record_type: &str,
     ) -> Result<Vec<aphel_sdk::workflow::PipelineView>, aphel_kernel::errors::AppError> {
-        crate::service::list_pipelines(ctx).await
+        crate::service::list_pipelines(ctx, record_type).await
     }
 }

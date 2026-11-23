@@ -141,7 +141,7 @@ interface PolicyRowProps {
 function PolicyRow({ policy, first, last, busy, onMoveUp, onMoveDown, onToggle, onEdit, onRemove }: PolicyRowProps) {
   const { t } = useTranslation('approvals')
   const recordTypeLabel = useRecordTypeLabel()
-  const workflow = usePipelines()
+  const workflow = usePipelines(policy.record_type)
   const stage = policy.target_id
     ? workflow.data?.flatMap((pipeline) => pipeline.stages).find((item) => item.id === policy.target_id)
     : undefined
