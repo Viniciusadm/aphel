@@ -33,6 +33,10 @@ impl MySqlRecordQueryExecutor {
     }
 }
 
+pub async fn organization_timezone(pool: &MySqlPool) -> Result<Tz, AppError> {
+    MySqlRecordQueryExecutor::new(pool.clone()).timezone().await
+}
+
 impl MySqlRecordQueryExecutor {
     async fn count(&self, scope: &AccessScope, plan: &QueryPlan) -> Result<u64, AppError> {
         let mut count = build_query(scope, plan, Projection::Count)?;

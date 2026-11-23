@@ -1,0 +1,25 @@
+{
+  "weekdays": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "closed": "Closed",
+  "start": "Start",
+  "end": "End",
+  "until": "to",
+  "addInterval": "Add interval",
+  "removeInterval": "Remove interval",
+  "timezone": "Time zone",
+  "validation": {
+    "time": "Use the HH:MM format.",
+    "intervalOrder": "The end must be after the start.",
+    "overlap": "This interval overlaps another one on the same day.",
+    "tooManyIntervals": "Use at most 28 intervals a week.",
+    "timezone": "Enter a valid time zone, such as America/Sao_Paulo."
+  }
+}

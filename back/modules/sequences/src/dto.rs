@@ -2,12 +2,13 @@ use chrono::{DateTime, SecondsFormat, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
-use crate::domain::{EnrollmentSource, EnrollmentStatus, ExitReason, StepKind, format_clock};
+use crate::domain::{EnrollmentSource, EnrollmentStatus, ExitReason, StepKind};
 use crate::{
     EnrollmentCounts, EnrollmentFilter, EnrollmentView, SaveSequenceCommand, SequenceListQuery,
     SequenceMetrics, SequenceStep, SequenceSummary, StepInput, StepMetrics,
 };
 use aphel_kernel::domain::UserId;
+use aphel_sdk::calendar::working_time::clock_text as format_clock;
 use aphel_sdk::platform::api::dto::common::double_option;
 
 fn timestamp(value: DateTime<Utc>) -> String {

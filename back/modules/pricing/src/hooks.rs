@@ -15,7 +15,6 @@ use aphel_kernel::Ctx;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::line_items::round_money;
-use aphel_sdk::money::organization_today;
 
 pub use aphel_sdk::pricing::{
     BundleExpander, DiscountLimits, PriceListResolver, bundle_expander, discount_limits,
@@ -206,8 +205,10 @@ impl BundleExpander for CatalogBundleExpander {
             Some(id) => CatalogPriceListResolver.find(ctx, id).await?,
             None => None,
         };
-        let timezone = bundles.timezone().await?;
-        let on = organization_today(&timezone, ctx.now());
+        let on = ctx
+            .now()
+            .with_timezone(&ctx.organization_timezone().await?)
+            .date_naive();
         let mut components = Vec::new();
         for item in &bundle.components {
             let Some(product) = products

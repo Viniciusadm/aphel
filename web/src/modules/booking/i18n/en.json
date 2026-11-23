@@ -24,11 +24,6 @@
     "slugTaken": "This address is already in use."
   },
   "validation": {
-    "time": "Use the HH:MM format.",
-    "intervalOrder": "The end must be after the start.",
-    "overlap": "This interval overlaps another one on the same day.",
-    "tooManyIntervals": "Use at most 28 intervals per week.",
-    "timezone": "Enter a valid time zone.",
     "minNotice": "Enter a value between 0 and 43200 minutes.",
     "maxPerDay": "Enter a value between 1 and 50 or leave it empty.",
     "buffer": "Enter a value between 0 and 240 minutes.",
@@ -41,15 +36,6 @@
     "tooManyQuestions": "Use at most 10 questions.",
     "slug": "Use only lowercase letters, numbers and hyphens.",
     "locationValue": "Enter the meeting location."
-  },
-  "weekdays": {
-    "1": "Monday",
-    "2": "Tuesday",
-    "3": "Wednesday",
-    "4": "Thursday",
-    "5": "Friday",
-    "6": "Saturday",
-    "7": "Sunday"
   },
   "kinds": {
     "personal": "Personal",
@@ -85,11 +71,6 @@
     "weeklyHours": "Weekly hours",
     "weeklyHoursHint": "Set the intervals in which you accept meetings. Days without intervals are unavailable.",
     "unavailable": "Unavailable",
-    "start": "Start",
-    "end": "End",
-    "until": "to",
-    "addInterval": "Add interval",
-    "removeInterval": "Remove interval",
     "minNotice": "Minimum notice (minutes)",
     "minNoticeHint": "Minimum time between booking and the start of the meeting.",
     "maxPerDay": "Maximum meetings per day",

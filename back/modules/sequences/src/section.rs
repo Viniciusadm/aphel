@@ -1,3 +1,4 @@
+use aphel_sdk::calendar::working_time::clock_text as format_clock;
 use aphel_sdk::configuration::ConfigReferenceKind;
 use std::collections::{BTreeSet, HashMap};
 
@@ -7,9 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::domain::{
-    DEFAULT_DAILY_LIMIT, MAX_DAILY_LIMIT, SendWindow, format_clock, normalize_sequence_name,
-};
+use crate::domain::{DEFAULT_DAILY_LIMIT, MAX_DAILY_LIMIT, SendWindow, normalize_sequence_name};
 use crate::store::SequenceStore;
 use crate::{SequenceStep, SequenceView, StepInput, parse_window, validate_steps};
 use aphel_kernel::errors::{AppError, FieldViolation};

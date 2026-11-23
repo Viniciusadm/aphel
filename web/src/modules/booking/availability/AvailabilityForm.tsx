@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { notifySuccess } from '@/components/feedback'
@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input'
 import { useSaveAvailability } from '../api'
 import { matchServerField, serverFieldViolations } from '../lib/errors'
 import { FieldMessage } from '../lib/FieldMessage'
-import { TimeZoneInput } from '../lib/TimeZoneInput'
+import { TimeZoneInput } from '@/components/fields/TimeZoneInput'
+import { WeeklyHoursInput } from '@/components/fields/WeeklyHoursInput'
 import type { BookingAvailabilityResponse } from '../types'
 import {
   MAX_BUFFER_MINUTES,
@@ -22,7 +23,6 @@ import {
   toRequest,
   type AvailabilityFormValues,
 } from './form'
-import { WeeklyHoursEditor } from './WeeklyHoursEditor'
 import { Field } from '@/components/ui/field'
 import { SettingsCard, WIDE_FIELD } from '@/sdk/settings'
 
@@ -111,7 +111,26 @@ export function AvailabilityForm({ userId, availability }: AvailabilityFormProps
           </Field>
         </div>
         <div className={WIDE_FIELD}>
-          <WeeklyHoursEditor control={control} errors={errors} />
+          <Controller
+            control={control}
+            name="intervals"
+            render={({ field }) => (
+              <WeeklyHoursInput
+                label={t('availability.weeklyHours')}
+                hint={t('availability.weeklyHoursHint')}
+                emptyDayLabel={t('availability.unavailable')}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                issues={{
+                  root: errors.intervals?.message ?? errors.intervals?.root?.message,
+                  items: Array.isArray(errors.intervals)
+                    ? errors.intervals.map((item) => item && { start: item.start?.message, end: item.end?.message })
+                    : undefined,
+                }}
+              />
+            )}
+          />
         </div>
       </SettingsCard>
       <SettingsCard title={t('availability.sections.rules')} description={t('availability.sections.rulesHint')}>

@@ -1,6 +1,6 @@
 import { useId, useMemo, type ComponentProps } from 'react'
 import { Input } from '@/components/ui/input'
-import { availableTimeZones } from './format'
+import { availableTimeZones } from '@/lib/working-hours'
 
 export type TimeZoneInputProps = Omit<ComponentProps<typeof Input>, 'list' | 'type'>
 
@@ -9,12 +9,7 @@ export function TimeZoneInput(props: TimeZoneInputProps) {
   const zones = useMemo(() => availableTimeZones(), [])
   return (
     <>
-      <Input
-        {...props}
-        list={zones.length > 0 ? listId : undefined}
-        autoComplete="off"
-        spellCheck={false}
-      />
+      <Input {...props} list={zones.length > 0 ? listId : undefined} autoComplete="off" spellCheck={false} />
       {zones.length > 0 && (
         <datalist id={listId}>
           {zones.map((zone) => (

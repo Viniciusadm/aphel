@@ -1,0 +1,89 @@
+{
+  "settings": {
+    "label": "Business hours",
+    "description": "Working hours, holidays and closed days of the organization and of each team, used to count deadlines in business time."
+  },
+  "list": {
+    "title": "Business hours",
+    "description": "The default calendar applies to the whole organization. Teams with different hours use the calendar that lists them; child teams follow the team above.",
+    "new": "New calendar",
+    "default": "Default",
+    "allTeams": "All others",
+    "columns": {
+      "name": "Name",
+      "hours": "Hours",
+      "closures": "Closed days",
+      "teams": "Teams",
+      "actions": "Actions"
+    },
+    "edit": "Edit {{name}}",
+    "editShort": "Edit",
+    "actions": "More actions for {{name}}",
+    "makeDefault": "Make default",
+    "remove": "Delete"
+  },
+  "summary": {
+    "closed": "No working hours",
+    "day": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    }
+  },
+  "empty": {
+    "title": "No calendars",
+    "description": "Until a calendar exists, deadlines count Monday to Friday, 09:00 to 18:00, in the organization time zone."
+  },
+  "edit": {
+    "back": "Business hours",
+    "newTitle": "New calendar",
+    "description": "Set when the team works. Outside these hours and on closed days, deadlines stand still.",
+    "save": "Save",
+    "notFoundTitle": "Calendar not found",
+    "notFoundDescription": "It may have been deleted. Go back to the list and pick another one.",
+    "calendarTitle": "Calendar",
+    "calendarDescription": "Name, time zone and whether this is the calendar of the whole organization.",
+    "name": "Name",
+    "namePlaceholder": "E.g. Support, On call",
+    "timezone": "Time zone",
+    "timezoneHint": "The hours below apply in this time zone.",
+    "default": "Default calendar",
+    "defaultHint": "Applies to the organization and to teams that are not in another calendar.",
+    "defaultLocked": "This is the default calendar. To change it, make another one the default.",
+    "hoursTitle": "Working hours",
+    "hoursDescription": "Working intervals on each weekday. Days without intervals are closed.",
+    "hours": "Weekly hours",
+    "closuresTitle": "Holidays and closed days",
+    "closuresDescription": "Days without work. Tick \"Every year\" for fixed dates such as Christmas.",
+    "noClosures": "No closed days.",
+    "closureDate": "Date",
+    "closureName": "Reason",
+    "closureNamePlaceholder": "E.g. Christmas",
+    "closureYearly": "Every year",
+    "addClosure": "Add closed day",
+    "removeClosure": "Remove {{name}}",
+    "teamsTitle": "Teams",
+    "teamsDescription": "Teams that follow this calendar. A team can only be in one calendar; choosing it here removes it from the other one.",
+    "teams": "Teams",
+    "required": "Fill in this field.",
+    "invalidTimezone": "Enter a valid time zone, such as America/Sao_Paulo.",
+    "duplicateDate": "This date is already in the list.",
+    "nameTaken": "Another calendar already has this name."
+  },
+  "removeDialog": {
+    "title": "Delete calendar?",
+    "description": "The teams of \"{{name}}\" will follow the calendar of the team above or the default.",
+    "confirm": "Delete"
+  },
+  "toasts": {
+    "created": "Calendar created",
+    "updated": "Calendar saved",
+    "removed": "Calendar deleted",
+    "defaultChanged": "\"{{name}}\" is now the default calendar",
+    "conflict": "Someone changed this calendar. Reload the page to see the current version."
+  }
+}

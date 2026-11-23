@@ -34,6 +34,7 @@ recommended = [
   "validation_rules",
   "config_packages",
   "calendar",
+  "business_calendar",
   "tasks",
   "workflow",
   "money",

@@ -1,4 +1,6 @@
-use chrono::{DateTime, NaiveDateTime, TimeZone, Utc};
+use aphel_sdk::calendar::working_time::WorkingTime;
+use aphel_sdk::calendar::{CalendarSelector, business_time};
+use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -72,20 +74,20 @@ pub(crate) fn is_definitive(error: &AppError) -> bool {
     )
 }
 
-fn local_now(tz: Tz, now: DateTime<Utc>) -> NaiveDateTime {
-    now.with_timezone(&tz).naive_local()
-}
-
-fn to_utc(tz: Tz, local: NaiveDateTime) -> DateTime<Utc> {
-    tz.from_local_datetime(&local)
-        .earliest()
-        .map(|value| value.with_timezone(&Utc))
-        .unwrap_or_else(|| Utc.from_utc_datetime(&local))
+async fn send_time(
+    ctx: &Ctx<'_>,
+    sequence: &SequenceView,
+    tz: Tz,
+) -> Result<WorkingTime, AppError> {
+    let window = sequence.window.working_time(tz);
+    Ok(match business_time(ctx, CalendarSelector::Default).await? {
+        Some(organization) => window.closed_on(&organization.closed_days()),
+        None => window,
+    })
 }
 
 fn day_start(tz: Tz, now: DateTime<Utc>) -> DateTime<Utc> {
-    let local = local_now(tz, now);
-    to_utc(tz, local.date().and_time(chrono::NaiveTime::MIN))
+    aphel_sdk::calendar::local_day(tz, now).1
 }
 
 enum Outcome {
@@ -122,10 +124,10 @@ pub(crate) async fn process(
     };
     let tz = directory.timezone().await?;
     if step.kind == StepKind::Wait {
-        let next = to_utc(
-            tz,
-            crate::domain::add_business_days(local_now(tz, now), step.wait_days),
-        );
+        let next = send_time(ctx, &sequence, tz)
+            .await?
+            .add_working_days(now, step.wait_days)
+            .unwrap_or_else(|| now + chrono::Duration::days(i64::from(step.wait_days)));
         return advance(ctx, &enrollment, &sequence, None, next, now).await;
     }
     if let Some(run) = enrollments.find_run(enrollment.id, position).await? {
@@ -179,10 +181,13 @@ pub(crate) async fn process(
         if directory.has_objection(&address_hash(&email.to)).await? {
             return exit(ctx, &enrollment, ExitReason::Objection, now).await;
         }
-        let local = local_now(tz, now);
-        let opening = sequence.window.next_opening(local);
-        if opening > local {
-            return reschedule(ctx, &enrollment, to_utc(tz, opening)).await;
+        let window = send_time(ctx, &sequence, tz).await?;
+        let next_day = window
+            .next_day_open(now)
+            .unwrap_or_else(|| now + chrono::Duration::days(1));
+        let opening = window.next_open(now).unwrap_or(next_day);
+        if opening > now {
+            return reschedule(ctx, &enrollment, opening).await;
         }
         let today = day_start(tz, now);
         if enrollments
@@ -190,12 +195,7 @@ pub(crate) async fn process(
             .await?
             > 0
         {
-            return reschedule(
-                ctx,
-                &enrollment,
-                to_utc(tz, sequence.window.next_day_opening(local)),
-            )
-            .await;
+            return reschedule(ctx, &enrollment, next_day).await;
         }
         let Some(mailbox_id) = directory
             .sendable_mailbox(&enrollment.enrolled_by, enrollment.mailbox_id)
@@ -208,12 +208,7 @@ pub(crate) async fn process(
             .await?
             >= u64::from(sequence.daily_limit)
         {
-            return reschedule(
-                ctx,
-                &enrollment,
-                to_utc(tz, sequence.window.next_day_opening(local)),
-            )
-            .await;
+            return reschedule(ctx, &enrollment, next_day).await;
         }
         let run = new_run(&enrollment, &step, Some(mailbox_id), now);
         if !claim(ctx, &run).await? {

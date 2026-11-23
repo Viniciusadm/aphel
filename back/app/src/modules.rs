@@ -125,6 +125,8 @@ pub fn compiled() -> Vec<Box<dyn Module>> {
         #[cfg(feature = "plugins")]
         Box::new(module_calendar::CalendarModule),
         #[cfg(feature = "plugins")]
+        Box::new(module_business_calendar::BusinessCalendarModule),
+        #[cfg(feature = "plugins")]
         Box::new(module_documents::DocumentsModule),
         #[cfg(feature = "plugins")]
         Box::new(module_site::SiteModule),

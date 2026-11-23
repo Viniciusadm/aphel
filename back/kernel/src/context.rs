@@ -309,6 +309,10 @@ impl<'a> Ctx<'a> {
         MySqlRecordQueryPorts::new(self.pool.clone(), self.registry.clone())
     }
 
+    pub async fn organization_timezone(&self) -> Result<chrono_tz::Tz, AppError> {
+        crate::infrastructure::query::organization_timezone(&self.pool).await
+    }
+
     pub fn pipeline(&self) -> MySqlRecordPipeline {
         MySqlRecordPipeline::new(self.pool.clone(), self.registry.clone())
     }

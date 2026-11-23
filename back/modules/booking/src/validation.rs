@@ -1,24 +1,20 @@
 use std::collections::HashSet;
 
 use chrono::{DateTime, Utc};
-use chrono_tz::Tz;
 
 use crate::{
     Availability, ContactFieldOption, MAX_BUFFER_MINUTES, MAX_DESCRIPTION_CHARS,
     MAX_DURATION_MINUTES, MAX_HORIZON_DAYS, MAX_LOCATION_CHARS, MAX_MIN_NOTICE_MINUTES,
     MAX_NAME_CHARS, MAX_PER_DAY, MAX_QUESTION_LABEL, MAX_QUESTIONS, MAX_SLOT_INTERVAL_MINUTES,
-    MAX_SLUG_CHARS, MAX_WEEKLY_INTERVALS, MIN_DURATION_MINUTES, MIN_SLUG_CHARS, Question,
-    QuestionInput, QuestionKind, RESERVED_SLUGS, SaveAvailabilityCommand, WeeklyInterval,
-    WeeklyIntervalInput, parse_clock,
+    MAX_SLUG_CHARS, MIN_DURATION_MINUTES, MIN_SLUG_CHARS, Question, QuestionInput, QuestionKind,
+    RESERVED_SLUGS, SaveAvailabilityCommand,
 };
 use aphel_kernel::errors::{AppError, FieldViolation};
+pub(crate) use aphel_sdk::calendar::working_time::parse_timezone;
+use aphel_sdk::calendar::working_time::validate_weekly_hours;
 
 pub(crate) fn invalid(violations: Vec<FieldViolation>) -> AppError {
     AppError::invalid_fields("invalid booking settings", violations)
-}
-
-pub(crate) fn parse_timezone(value: &str) -> Option<Tz> {
-    value.trim().parse::<Tz>().ok()
 }
 
 pub(crate) fn parse_instant(value: &str) -> Option<DateTime<Utc>> {
@@ -43,59 +39,6 @@ fn bounded(
     value.clamp(min, max)
 }
 
-pub(crate) fn weekly_hours(
-    inputs: &[WeeklyIntervalInput],
-    violations: &mut Vec<FieldViolation>,
-) -> Vec<WeeklyInterval> {
-    if inputs.len() > MAX_WEEKLY_INTERVALS {
-        violations.push(FieldViolation::new(
-            "weekly_hours",
-            format!("at most {MAX_WEEKLY_INTERVALS} intervals"),
-        ));
-        return Vec::new();
-    }
-    let mut intervals = Vec::new();
-    for (index, input) in inputs.iter().enumerate() {
-        let field = format!("weekly_hours.{index}");
-        if !(1..=7).contains(&input.weekday) {
-            violations.push(FieldViolation::new(
-                format!("{field}.weekday"),
-                "must be between 1 (Monday) and 7 (Sunday)",
-            ));
-            continue;
-        }
-        let (Some(start_minute), Some(end_minute)) =
-            (parse_clock(&input.start), parse_clock(&input.end))
-        else {
-            violations.push(FieldViolation::new(
-                field,
-                "start and end must be times in the HH:MM format",
-            ));
-            continue;
-        };
-        if start_minute >= end_minute {
-            violations.push(FieldViolation::new(field, "end must be after start"));
-            continue;
-        }
-        intervals.push(WeeklyInterval {
-            weekday: input.weekday,
-            start_minute,
-            end_minute,
-        });
-    }
-    intervals.sort_by_key(|interval| (interval.weekday, interval.start_minute));
-    for pair in intervals.windows(2) {
-        if pair[0].weekday == pair[1].weekday && pair[1].start_minute < pair[0].end_minute {
-            violations.push(FieldViolation::new(
-                "weekly_hours",
-                "intervals of the same weekday cannot overlap",
-            ));
-            break;
-        }
-    }
-    intervals
-}
-
 pub(crate) fn apply_availability(
     mut availability: Availability,
     command: &SaveAvailabilityCommand,
@@ -111,7 +54,7 @@ pub(crate) fn apply_availability(
         }
     }
     if let Some(inputs) = &command.weekly_hours {
-        availability.weekly = weekly_hours(inputs, &mut violations);
+        availability.weekly = validate_weekly_hours("weekly_hours", inputs, &mut violations);
     }
     if let Some(value) = command.min_notice_minutes {
         availability.min_notice_minutes = bounded(

@@ -1,0 +1,25 @@
+{
+  "weekdays": {
+    "1": "Segunda-feira",
+    "2": "Terça-feira",
+    "3": "Quarta-feira",
+    "4": "Quinta-feira",
+    "5": "Sexta-feira",
+    "6": "Sábado",
+    "7": "Domingo"
+  },
+  "closed": "Fechado",
+  "start": "Início",
+  "end": "Fim",
+  "until": "até",
+  "addInterval": "Adicionar intervalo",
+  "removeInterval": "Remover intervalo",
+  "timezone": "Fuso horário",
+  "validation": {
+    "time": "Use o formato HH:MM.",
+    "intervalOrder": "O fim precisa ser depois do início.",
+    "overlap": "Este intervalo se sobrepõe a outro do mesmo dia.",
+    "tooManyIntervals": "Use no máximo 28 intervalos por semana.",
+    "timezone": "Informe um fuso horário válido, como America/Sao_Paulo."
+  }
+}

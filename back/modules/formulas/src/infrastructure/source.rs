@@ -32,12 +32,6 @@ impl MySqlFormulaSource {
     }
 }
 
-fn parse_timezone(timezone: Option<String>) -> Tz {
-    timezone
-        .and_then(|timezone| timezone.parse::<Tz>().ok())
-        .unwrap_or(chrono_tz::UTC)
-}
-
 fn push_ids(builder: &mut QueryBuilder<MySql>, ids: &[Uuid]) {
     builder.push("(");
     let mut separated = builder.separated(", ");
@@ -134,11 +128,7 @@ fn push_value_join(
 #[async_trait]
 impl FormulaSource for MySqlFormulaSource {
     async fn timezone(&self) -> Result<Tz, AppError> {
-        let timezone: Option<String> =
-            sqlx::query_scalar("SELECT timezone FROM organization_settings WHERE id = 1")
-                .fetch_optional(&self.pool)
-                .await?;
-        Ok(parse_timezone(timezone))
+        aphel_sdk::platform::infrastructure::query::organization_timezone(&self.pool).await
     }
 
     async fn formula_record_types(&self) -> Result<Vec<RecordType>, AppError> {

@@ -20,24 +20,3 @@ export function publicBookingUrl(bookingPath: string): string {
   return publicUrl(bookingPath)
 }
 
-export function availableTimeZones(): string[] {
-  const intl = Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] }
-  try {
-    return intl.supportedValuesOf ? intl.supportedValuesOf('timeZone') : []
-  } catch {
-    return []
-  }
-}
-
-export function isValidTimeZone(timeZone: string): boolean {
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone })
-    return true
-  } catch {
-    return false
-  }
-}
-
-export function browserTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-}

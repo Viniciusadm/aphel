@@ -61,6 +61,7 @@ enrichment = { path = "modules/enrichment" }
 messaging = { path = "modules/messaging" }
 
 calendar = { path = "modules/calendar" }
+business_calendar = { path = "modules/business_calendar" }
 
 documents = { path = "modules/documents" }
 site = { path = "modules/site" }

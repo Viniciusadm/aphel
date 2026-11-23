@@ -12,11 +12,12 @@ use uuid::Uuid;
 
 use crate::{
     Availability, Booking, BookingFilter, BookingStatus, HostProfile, LocationKind, MeetingType,
-    MeetingTypeFilter, OrganizationProfile, Question, QuestionKind, WeeklyInterval, parse_clock,
+    MeetingTypeFilter, OrganizationProfile, Question, QuestionKind,
 };
 use aphel_kernel::Ctx;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
+use aphel_sdk::calendar::working_time::{WeeklyHoursEntry, WeeklyInterval, entries, from_entries};
 use aphel_sdk::platform::application::organization_admin::Listing;
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::RecordScopeFilter;
@@ -72,36 +73,13 @@ fn utc(row: &MySqlRow, column: &str) -> Result<DateTime<Utc>, AppError> {
     Ok(mapper::utc(value))
 }
 
-fn weekly_json(intervals: &[WeeklyInterval]) -> Json<Value> {
-    Json(Value::Array(
-        intervals
-            .iter()
-            .map(|interval| {
-                json!({
-                    "weekday": interval.weekday,
-                    "start": interval.start_text(),
-                    "end": interval.end_text(),
-                })
-            })
-            .collect(),
-    ))
+fn weekly_json(intervals: &[WeeklyInterval]) -> Json<Vec<WeeklyHoursEntry>> {
+    Json(entries(intervals))
 }
 
-fn weekly_from(value: &Value) -> Vec<WeeklyInterval> {
-    value
-        .as_array()
-        .map(|items| {
-            items
-                .iter()
-                .filter_map(|item| {
-                    Some(WeeklyInterval {
-                        weekday: u8::try_from(item.get("weekday")?.as_u64()?).ok()?,
-                        start_minute: parse_clock(item.get("start")?.as_str()?)?,
-                        end_minute: parse_clock(item.get("end")?.as_str()?)?,
-                    })
-                })
-                .collect()
-        })
+fn weekly_from(value: Value) -> Vec<WeeklyInterval> {
+    serde_json::from_value::<Vec<WeeklyHoursEntry>>(value)
+        .map(|entries| from_entries(&entries))
         .unwrap_or_default()
 }
 
@@ -157,7 +135,7 @@ fn availability_from(row: &MySqlRow) -> Result<Availability, AppError> {
         timezone: timezone
             .parse::<Tz>()
             .map_err(|_| mapper::invalid_column("booking_availability.timezone", &timezone))?,
-        weekly: weekly_from(&weekly),
+        weekly: weekly_from(weekly),
         min_notice_minutes: minutes(row, "min_notice_minutes")?,
         max_per_day: max_per_day.and_then(|value| u32::try_from(value).ok()),
         buffer_before_minutes: minutes(row, "buffer_before_minutes")?,

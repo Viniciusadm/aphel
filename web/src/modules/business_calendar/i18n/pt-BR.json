@@ -1,0 +1,89 @@
+{
+  "settings": {
+    "label": "Horários de funcionamento",
+    "description": "Expediente, feriados e dias fechados da empresa e de cada equipe, usados para contar prazos em horário útil."
+  },
+  "list": {
+    "title": "Horários de funcionamento",
+    "description": "O calendário padrão vale para toda a empresa. Equipes com horário diferente usam o calendário em que estão listadas; equipes filhas seguem o da equipe acima.",
+    "new": "Novo calendário",
+    "default": "Padrão",
+    "allTeams": "Todas as outras",
+    "columns": {
+      "name": "Nome",
+      "hours": "Expediente",
+      "closures": "Dias fechados",
+      "teams": "Equipes",
+      "actions": "Ações"
+    },
+    "edit": "Editar {{name}}",
+    "editShort": "Editar",
+    "actions": "Mais ações de {{name}}",
+    "makeDefault": "Tornar padrão",
+    "remove": "Excluir"
+  },
+  "summary": {
+    "closed": "Sem expediente",
+    "day": {
+      "1": "Seg",
+      "2": "Ter",
+      "3": "Qua",
+      "4": "Qui",
+      "5": "Sex",
+      "6": "Sáb",
+      "7": "Dom"
+    }
+  },
+  "empty": {
+    "title": "Nenhum calendário",
+    "description": "Enquanto não houver calendário, os prazos contam de segunda a sexta, das 09:00 às 18:00, no fuso da empresa."
+  },
+  "edit": {
+    "back": "Horários de funcionamento",
+    "newTitle": "Novo calendário",
+    "description": "Defina quando a equipe atende. Fora desses horários e nos dias fechados, os prazos ficam parados.",
+    "save": "Salvar",
+    "notFoundTitle": "Calendário não encontrado",
+    "notFoundDescription": "Ele pode ter sido excluído. Volte à lista e escolha outro.",
+    "calendarTitle": "Calendário",
+    "calendarDescription": "Nome, fuso horário e se este é o calendário da empresa toda.",
+    "name": "Nome",
+    "namePlaceholder": "Ex.: Atendimento, Plantão",
+    "timezone": "Fuso horário",
+    "timezoneHint": "Os horários abaixo valem neste fuso.",
+    "default": "Calendário padrão",
+    "defaultHint": "Vale para a empresa e para as equipes que não estão em outro calendário.",
+    "defaultLocked": "Este é o calendário padrão. Para trocar, marque outro como padrão.",
+    "hoursTitle": "Expediente",
+    "hoursDescription": "Intervalos de atendimento em cada dia da semana. Dias sem intervalo ficam fechados.",
+    "hours": "Horários da semana",
+    "closuresTitle": "Feriados e dias fechados",
+    "closuresDescription": "Dias sem expediente. Marque \"Todo ano\" para datas fixas, como o Natal.",
+    "noClosures": "Nenhum dia fechado.",
+    "closureDate": "Data",
+    "closureName": "Motivo",
+    "closureNamePlaceholder": "Ex.: Natal",
+    "closureYearly": "Todo ano",
+    "addClosure": "Adicionar dia fechado",
+    "removeClosure": "Remover {{name}}",
+    "teamsTitle": "Equipes",
+    "teamsDescription": "Equipes que seguem este calendário. Uma equipe só pode estar em um calendário; ao escolhê-la aqui, ela sai do outro.",
+    "teams": "Equipes",
+    "required": "Preencha este campo.",
+    "invalidTimezone": "Informe um fuso horário válido, como America/Sao_Paulo.",
+    "duplicateDate": "Esta data já está na lista.",
+    "nameTaken": "Já existe um calendário com este nome."
+  },
+  "removeDialog": {
+    "title": "Excluir calendário?",
+    "description": "As equipes de \"{{name}}\" passam a seguir o calendário da equipe acima ou o padrão.",
+    "confirm": "Excluir"
+  },
+  "toasts": {
+    "created": "Calendário criado",
+    "updated": "Calendário salvo",
+    "removed": "Calendário excluído",
+    "defaultChanged": "\"{{name}}\" agora é o calendário padrão",
+    "conflict": "Alguém alterou este calendário. Recarregue a página para ver a versão atual."
+  }
+}

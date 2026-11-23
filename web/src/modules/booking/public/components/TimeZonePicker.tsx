@@ -2,8 +2,8 @@ import { Globe } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { TimeZoneInput } from '@/modules/booking/lib/TimeZoneInput'
-import { isValidTimeZone } from '@/modules/booking/lib/format'
+import { TimeZoneInput } from '@/components/fields/TimeZoneInput'
+import { isValidTimeZone } from '@/lib/working-hours'
 import { timeZoneLabel } from '../lib/time'
 
 interface TimeZonePickerProps {

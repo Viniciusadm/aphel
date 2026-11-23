@@ -788,14 +788,6 @@ impl BundleStore {
             .is_empty())
     }
 
-    pub(crate) async fn timezone(&self) -> Result<String, AppError> {
-        let timezone: Option<String> =
-            sqlx::query_scalar("SELECT timezone FROM organization_settings WHERE id = 1")
-                .fetch_optional(&self.pool)
-                .await?;
-        Ok(timezone.unwrap_or_default())
-    }
-
     pub(crate) async fn save(
         &self,
         tx: &mut Tx,

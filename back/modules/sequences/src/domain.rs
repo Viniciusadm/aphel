@@ -1,6 +1,6 @@
-use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, NaiveTime, Weekday};
+use aphel_sdk::calendar::working_time::{MINUTES_PER_DAY, WeeklyInterval, WorkingTime};
+use chrono_tz::Tz;
 
-pub(crate) const MINUTES_PER_DAY: u16 = 24 * 60;
 pub(crate) const DEFAULT_WINDOW_START: u16 = 8 * 60;
 pub(crate) const DEFAULT_WINDOW_END: u16 = 18 * 60;
 pub(crate) const DEFAULT_DAILY_LIMIT: u32 = 50;
@@ -202,74 +202,19 @@ impl SendWindow {
         })
     }
 
-    fn start_time(&self) -> NaiveTime {
-        minute_time(self.start_minute)
+    pub(crate) fn working_time(&self, timezone: Tz) -> WorkingTime {
+        WorkingTime::new(
+            timezone,
+            (1..=5)
+                .map(|weekday| WeeklyInterval {
+                    weekday,
+                    start_minute: self.start_minute,
+                    end_minute: self.end_minute,
+                })
+                .collect(),
+            &[],
+        )
     }
-
-    fn contains(&self, time: NaiveTime) -> bool {
-        let minute = minute_of(time);
-        minute >= self.start_minute && minute < self.end_minute
-    }
-
-    pub(crate) fn next_opening(&self, local: NaiveDateTime) -> NaiveDateTime {
-        let date = local.date();
-        if is_business_day(date) {
-            if self.contains(local.time()) {
-                return local;
-            }
-            if minute_of(local.time()) < self.start_minute {
-                return date.and_time(self.start_time());
-            }
-        }
-        next_business_day(date).and_time(self.start_time())
-    }
-
-    pub(crate) fn next_day_opening(&self, local: NaiveDateTime) -> NaiveDateTime {
-        next_business_day(local.date()).and_time(self.start_time())
-    }
-}
-
-fn minute_of(time: NaiveTime) -> u16 {
-    let seconds = time.signed_duration_since(NaiveTime::MIN).num_seconds();
-    u16::try_from(seconds / 60).unwrap_or(MINUTES_PER_DAY - 1)
-}
-
-fn minute_time(minute: u16) -> NaiveTime {
-    NaiveTime::MIN + Duration::minutes(i64::from(minute.min(MINUTES_PER_DAY - 1)))
-}
-
-pub(crate) fn parse_clock(value: &str) -> Option<u16> {
-    let (hours, minutes) = value.trim().split_once(':')?;
-    let hours: u16 = hours.parse().ok()?;
-    let minutes: u16 = minutes.parse().ok()?;
-    if minutes >= 60 || hours > 24 || (hours == 24 && minutes > 0) {
-        return None;
-    }
-    Some(hours * 60 + minutes)
-}
-
-pub(crate) fn format_clock(minute: u16) -> String {
-    format!("{:02}:{:02}", minute / 60, minute % 60)
-}
-
-pub(crate) fn is_business_day(date: NaiveDate) -> bool {
-    !matches!(date.weekday(), Weekday::Sat | Weekday::Sun)
-}
-
-pub(crate) fn next_business_day(date: NaiveDate) -> NaiveDate {
-    let mut next = date + Duration::days(1);
-    while !is_business_day(next) {
-        next += Duration::days(1);
-    }
-    next
-}
-
-pub(crate) fn add_business_days(local: NaiveDateTime, days: u32) -> NaiveDateTime {
-    let mut date = local.date();
-    for _ in 0..days {
-        date = next_business_day(date);
-    }
-    date.and_time(local.time())
 }
 
 pub(crate) fn normalize_sequence_name(value: &str) -> Result<String, &'static str> {

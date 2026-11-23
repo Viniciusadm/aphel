@@ -5,6 +5,9 @@ use serde_json::{Map, Value};
 use uuid::Uuid;
 
 use aphel_kernel::domain::UserId;
+use aphel_sdk::calendar::working_time::{
+    WeeklyHoursEntry, WeeklyInterval, WorkingTime, business_week,
+};
 use aphel_sdk::platform::application::organization_admin::ListWindow;
 use aphel_sdk::platform::application::shared::RecordType;
 use aphel_sdk::platform::domain::access::RecordScopeFilter;
@@ -32,8 +35,6 @@ pub(crate) const ACTIVITY_TYPE_KEY: &str = "meeting";
 pub(crate) const TOKEN_KEY_OWNER: &str = "booking";
 pub(crate) const TOKEN_KEY_NAME: &str = "booking_token_key";
 
-pub(crate) const DEFAULT_START_MINUTE: u16 = 9 * 60;
-pub(crate) const DEFAULT_END_MINUTE: u16 = 18 * 60;
 pub(crate) const DEFAULT_MIN_NOTICE_MINUTES: u32 = 240;
 pub(crate) const DEFAULT_HORIZON_DAYS: u32 = 60;
 pub(crate) const DEFAULT_SLOT_INTERVAL_MINUTES: u32 = 30;
@@ -44,7 +45,6 @@ pub(crate) const MAX_MIN_NOTICE_MINUTES: u32 = 60 * 24 * 30;
 pub(crate) const MAX_PER_DAY: u32 = 50;
 pub(crate) const MAX_BUFFER_MINUTES: u32 = 240;
 pub(crate) const MAX_HORIZON_DAYS: u32 = 365;
-pub(crate) const MAX_WEEKLY_INTERVALS: usize = 28;
 pub(crate) const MAX_QUESTIONS: usize = 10;
 pub(crate) const MAX_QUESTION_LABEL: usize = 200;
 pub(crate) const MAX_ANSWER_CHARS: usize = 2000;
@@ -68,41 +68,6 @@ pub(crate) const MAPPABLE_CONTACT_FIELDS: [&str; 7] = [
     "address_country",
 ];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-pub(crate) struct WeeklyInterval {
-    pub(crate) weekday: u8,
-    pub(crate) start_minute: u16,
-    pub(crate) end_minute: u16,
-}
-
-impl WeeklyInterval {
-    pub(crate) fn start_text(&self) -> String {
-        clock_text(self.start_minute)
-    }
-
-    pub(crate) fn end_text(&self) -> String {
-        clock_text(self.end_minute)
-    }
-}
-
-pub(crate) fn clock_text(minute: u16) -> String {
-    format!("{:02}:{:02}", minute / 60, minute % 60)
-}
-
-pub(crate) fn parse_clock(value: &str) -> Option<u16> {
-    let (hours, minutes) = value.trim().split_once(':')?;
-    if hours.len() != 2 || minutes.len() != 2 {
-        return None;
-    }
-    let hours: u16 = hours.parse().ok()?;
-    let minutes: u16 = minutes.parse().ok()?;
-    match (hours, minutes) {
-        (24, 0) => Some(24 * 60),
-        (0..=23, 0..=59) => Some(hours * 60 + minutes),
-        _ => None,
-    }
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Availability {
     pub(crate) user_id: UserId,
@@ -118,17 +83,15 @@ pub(crate) struct Availability {
 }
 
 impl Availability {
+    pub(crate) fn working_time(&self) -> WorkingTime {
+        WorkingTime::new(self.timezone, self.weekly.clone(), &[])
+    }
+
     pub(crate) fn defaults(user_id: UserId, timezone: Tz) -> Self {
         Self {
             user_id,
             timezone,
-            weekly: (1..=5)
-                .map(|weekday| WeeklyInterval {
-                    weekday,
-                    start_minute: DEFAULT_START_MINUTE,
-                    end_minute: DEFAULT_END_MINUTE,
-                })
-                .collect(),
+            weekly: business_week(),
             min_notice_minutes: DEFAULT_MIN_NOTICE_MINUTES,
             max_per_day: None,
             buffer_before_minutes: 0,
@@ -158,14 +121,7 @@ impl From<&Availability> for AvailabilitySnapshot {
             weekly_hours: availability
                 .weekly
                 .iter()
-                .map(|interval| {
-                    format!(
-                        "{} {}-{}",
-                        interval.weekday,
-                        interval.start_text(),
-                        interval.end_text()
-                    )
-                })
+                .map(WeeklyInterval::summary)
                 .collect(),
             min_notice_minutes: availability.min_notice_minutes,
             max_per_day: availability.max_per_day,
@@ -376,16 +332,9 @@ pub(crate) struct ContactFieldOption {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub(crate) struct WeeklyIntervalInput {
-    pub(crate) weekday: u8,
-    pub(crate) start: String,
-    pub(crate) end: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(crate) struct SaveAvailabilityCommand {
     pub(crate) timezone: Option<String>,
-    pub(crate) weekly_hours: Option<Vec<WeeklyIntervalInput>>,
+    pub(crate) weekly_hours: Option<Vec<WeeklyHoursEntry>>,
     pub(crate) min_notice_minutes: Option<u32>,
     pub(crate) max_per_day: Option<Option<u32>>,
     pub(crate) buffer_before_minutes: Option<u32>,

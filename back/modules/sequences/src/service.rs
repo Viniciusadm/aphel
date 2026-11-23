@@ -1,4 +1,5 @@
 use aphel_contract_crm::{CrmPermissions, CrmRecordTypes};
+use aphel_sdk::calendar::working_time::{clock_text as format_clock, parse_clock};
 use std::collections::{HashMap, HashSet};
 
 use chrono::{DateTime, Utc};
@@ -7,8 +8,7 @@ use uuid::Uuid;
 
 use crate::domain::{
     DEFAULT_DAILY_LIMIT, EnrollmentSource, EnrollmentStatus, ExitReason, MAX_DAILY_LIMIT,
-    MAX_STEPS, MAX_WAIT_DAYS, SendWindow, StepKind, format_clock, normalize_sequence_name,
-    parse_clock,
+    MAX_STEPS, MAX_WAIT_DAYS, SendWindow, StepKind, normalize_sequence_name,
 };
 use crate::store::{DirectoryStore, EnrollmentStore, SequenceStore};
 use crate::{

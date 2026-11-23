@@ -17,6 +17,11 @@ pub const DESCRIPTOR: ContractDescriptor = ContractDescriptor {
             KeyKind::ExtensionPoint,
             "Owner-provided busy intervals for a member",
         ),
+        KeyEntry::new(
+            "calendar.working_time",
+            KeyKind::ExtensionPoint,
+            "Working hours and closed days of the organization, of a calendar or of a team, for business-time arithmetic",
+        ),
     ],
 };
 

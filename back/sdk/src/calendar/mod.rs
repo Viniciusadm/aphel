@@ -55,3 +55,31 @@ pub fn local_day(
         .unwrap_or(start + chrono::Duration::days(1));
     (date, start, end)
 }
+
+pub mod working_time;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CalendarSelector {
+    Default,
+    Calendar(uuid::Uuid),
+    Team(uuid::Uuid),
+}
+
+#[async_trait]
+pub trait BusinessCalendars: Send + Sync {
+    async fn working_time(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        selector: CalendarSelector,
+    ) -> Result<working_time::WorkingTime, AppError>;
+}
+
+pub async fn business_time(
+    ctx: &crate::Ctx<'_>,
+    selector: CalendarSelector,
+) -> Result<Option<working_time::WorkingTime>, AppError> {
+    match ctx.app().contributions::<dyn BusinessCalendars>().first() {
+        Some(calendars) => calendars.working_time(ctx, selector).await.map(Some),
+        None => Ok(None),
+    }
+}

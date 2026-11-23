@@ -28,4 +28,3 @@ export interface BookingFilters {
 
 export const LOCATION_KINDS: MeetingLocationKind[] = ['none', 'video', 'address', 'phone']
 export const QUESTION_KINDS: MeetingQuestionKind[] = ['text', 'long_text']
-export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const

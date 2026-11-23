@@ -6,23 +6,13 @@ use utoipa::{IntoParams, ToSchema};
 use crate::{
     Availability, BookCommand, Booking, BookingListQuery, BookingStatus, ContactFieldOption,
     LocationKind, MeetingType, PublicBooking, PublicMeetingType, Question, QuestionInput,
-    QuestionKind, SaveAvailabilityCommand, SaveMeetingTypeCommand, Slot, WeeklyIntervalInput,
+    QuestionKind, SaveAvailabilityCommand, SaveMeetingTypeCommand, Slot,
 };
+use aphel_sdk::calendar::working_time::{WeeklyHoursEntry, entries};
 use aphel_sdk::platform::api::dto::common::double_option;
 
 fn timestamp(value: DateTime<Utc>) -> String {
     value.to_rfc3339_opts(SecondsFormat::Secs, true)
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct BookingWeeklyInterval {
-    #[schema(minimum = 1, maximum = 7, example = 1)]
-    pub(crate) weekday: u8,
-    #[schema(example = "09:00")]
-    pub(crate) start: String,
-    #[schema(example = "18:00")]
-    pub(crate) end: String,
 }
 
 #[derive(Debug, Default, Deserialize, IntoParams)]
@@ -36,7 +26,7 @@ pub(crate) struct BookingUserParams {
 pub(crate) struct BookingAvailabilityRequest {
     #[schema(example = "America/Sao_Paulo")]
     pub(crate) timezone: Option<String>,
-    pub(crate) weekly_hours: Option<Vec<BookingWeeklyInterval>>,
+    pub(crate) weekly_hours: Option<Vec<WeeklyHoursEntry>>,
     #[schema(example = 240)]
     pub(crate) min_notice_minutes: Option<u32>,
     #[serde(default, deserialize_with = "double_option")]
@@ -58,16 +48,7 @@ impl BookingAvailabilityRequest {
     ) -> SaveAvailabilityCommand {
         SaveAvailabilityCommand {
             timezone: self.timezone,
-            weekly_hours: self.weekly_hours.map(|intervals| {
-                intervals
-                    .into_iter()
-                    .map(|interval| WeeklyIntervalInput {
-                        weekday: interval.weekday,
-                        start: interval.start,
-                        end: interval.end,
-                    })
-                    .collect()
-            }),
+            weekly_hours: self.weekly_hours,
             min_notice_minutes: self.min_notice_minutes,
             max_per_day: self.max_per_day,
             buffer_before_minutes: self.buffer_before_minutes,
@@ -84,7 +65,7 @@ pub(crate) struct BookingAvailabilityResponse {
     pub(crate) user_id: String,
     #[schema(example = "America/Sao_Paulo")]
     pub(crate) timezone: String,
-    pub(crate) weekly_hours: Vec<BookingWeeklyInterval>,
+    pub(crate) weekly_hours: Vec<WeeklyHoursEntry>,
     pub(crate) min_notice_minutes: u32,
     pub(crate) max_per_day: Option<u32>,
     pub(crate) buffer_before_minutes: u32,
@@ -99,15 +80,7 @@ impl From<Availability> for BookingAvailabilityResponse {
         Self {
             user_id: availability.user_id.into_inner(),
             timezone: availability.timezone.name().to_owned(),
-            weekly_hours: availability
-                .weekly
-                .iter()
-                .map(|interval| BookingWeeklyInterval {
-                    weekday: interval.weekday,
-                    start: interval.start_text(),
-                    end: interval.end_text(),
-                })
-                .collect(),
+            weekly_hours: entries(&availability.weekly),
             min_notice_minutes: availability.min_notice_minutes,
             max_per_day: availability.max_per_day,
             buffer_before_minutes: availability.buffer_before_minutes,

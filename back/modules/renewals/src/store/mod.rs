@@ -133,13 +133,7 @@ impl RenewalStore {
     }
 
     pub(crate) async fn timezone(&self) -> Result<Tz, AppError> {
-        let timezone: Option<String> =
-            sqlx::query_scalar("SELECT timezone FROM organization_settings WHERE id = 1")
-                .fetch_optional(&self.pool)
-                .await?;
-        Ok(timezone
-            .and_then(|timezone| timezone.parse::<Tz>().ok())
-            .unwrap_or(chrono_tz::UTC))
+        aphel_sdk::platform::infrastructure::query::organization_timezone(&self.pool).await
     }
 
     pub(crate) async fn member_scope(
