@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { MaskedInput } from '@/components/ui/masked-input'
 import { isTextMaskKind } from '@/lib/text-mask'
-import { recordsKeys, useOrganizationUsers } from '../api'
+import { recordsKeys, useOrganizationTeams, useOrganizationUsers } from '../api'
 import { getRecordResource, recordPath, recordTitle } from '../resources'
 import type { RecordItem } from '../types'
 import { fieldConfig, valueFieldType } from '../fields'
@@ -29,7 +29,7 @@ interface Choice {
   label: string
 }
 
-const CHOICE_TYPES = new Set(['select', 'multi_select', 'user'])
+const CHOICE_TYPES = new Set(['select', 'multi_select', 'user', 'team'])
 
 function textOf(value: unknown): string {
   if (value === null || value === undefined) return ''
@@ -44,6 +44,10 @@ function dateOf(value: unknown): string {
 function useChoices(field: FieldDefinition): Choice[] {
   const { t } = useTranslation('records-table')
   const users = useOrganizationUsers()
+  const teams = useOrganizationTeams()
+  if (field.field_type === 'team') {
+    return (teams.data ?? []).map((team) => ({ value: team.id, label: team.name }))
+  }
   if (field.field_type === 'user') {
     return [
       { value: CURRENT_USER_VALUE, label: t('filters.me') },
@@ -127,6 +131,7 @@ function ScalarInput({ field, value, label, onChange }: ScalarInputProps) {
     case 'select':
     case 'multi_select':
     case 'user':
+    case 'team':
       return (
         <NativeSelect
           aria-label={label}

@@ -1,10 +1,13 @@
 pub mod dto;
 pub use dto::*;
 pub mod rotting;
+mod staged_table;
+mod staged_table_store;
 use aphel_kernel::application::access::Authorizer;
 pub use aphel_kernel::application::shared::parse_uuid as parse_id;
 use aphel_kernel::database::Db;
 use aphel_kernel::domain::access::{AccessScope, Permission};
+pub use staged_table::StagedTable;
 pub const PIPELINE_NOT_FOUND: &str = "pipeline_not_found";
 use crate::fields::EntityTraits;
 use crate::shared::RecordType;
@@ -127,6 +130,35 @@ impl WorkflowReader {
     pub async fn find_lost_reason(&self, id: Uuid) -> Result<Option<LostReason>, AppError> {
         self.catalog.lost_reason(&self.pool, id).await
     }
+    pub async fn record_location(
+        &self,
+        record_type: &str,
+        id: Uuid,
+    ) -> Result<Option<StageLocation>, AppError> {
+        let sources = aphel_kernel::modules::app().contributions::<dyn StagedRecordSource>();
+        if let Some(source) = sources
+            .iter()
+            .find(|source| source.record_type().as_str() == record_type)
+        {
+            return source.location(&self.pool, id).await;
+        }
+        for source in &sources {
+            if let Some(location) = source.location(&self.pool, id).await? {
+                return Ok(Some(location));
+            }
+        }
+        Ok(None)
+    }
+    pub async fn record_stage(
+        &self,
+        record_type: &str,
+        id: Uuid,
+    ) -> Result<Option<PipelineStage>, AppError> {
+        match self.record_location(record_type, id).await? {
+            Some(location) => self.find_stage(location.stage_id).await,
+            None => Ok(None),
+        }
+    }
 }
 
 pub fn sees_every_pipeline(scope: &AccessScope) -> bool {
@@ -184,4 +216,61 @@ pub fn views() -> Result<std::sync::Arc<dyn WorkflowViews>, AppError> {
 pub mod configuration;
 pub fn pipeline_not_found() -> AppError {
     AppError::not_found_code(PIPELINE_NOT_FOUND, "pipeline was not found")
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StageChange {
+    pub from: Option<Uuid>,
+    pub to: Option<Uuid>,
+}
+
+pub fn changed_field<'a>(
+    changes: &'a [aphel_kernel::application::shared::FieldChange],
+    field: &str,
+) -> Option<&'a aphel_kernel::application::shared::FieldChange> {
+    let custom = format!(
+        "{}.{field}",
+        aphel_kernel::application::fields::CUSTOM_FIELDS_PREFIX
+    );
+    changes
+        .iter()
+        .find(|change| change.field == field || change.field == custom)
+}
+
+pub fn record_value<'a>(
+    values: &'a serde_json::Value,
+    field: &str,
+) -> Option<&'a serde_json::Value> {
+    values.get(field).or_else(|| {
+        values
+            .get(aphel_kernel::application::fields::CUSTOM_FIELDS_PREFIX)?
+            .get(field)
+    })
+}
+
+fn uuid_value(value: Option<&serde_json::Value>) -> Option<Uuid> {
+    value
+        .and_then(serde_json::Value::as_str)
+        .and_then(|text| Uuid::parse_str(text).ok())
+}
+
+pub fn stage_change(args: &aphel_kernel::records::ChangedRecord) -> Option<StageChange> {
+    use aphel_kernel::application::fields::WriteMode;
+    let mapping = args
+        .registry
+        .get(&args.record_type)?
+        .capabilities
+        .stage_mapping()?;
+    match args.mode {
+        WriteMode::Create => Some(StageChange {
+            from: None,
+            to: uuid_value(record_value(&args.values, &mapping.stage_field)),
+        }),
+        WriteMode::Update => {
+            changed_field(&args.changes, &mapping.stage_field).map(|change| StageChange {
+                from: uuid_value(Some(&change.old)),
+                to: uuid_value(Some(&change.new)),
+            })
+        }
+    }
 }

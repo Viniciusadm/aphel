@@ -23,9 +23,14 @@ const routeSchema = z
     values: z.string().refine((text) => splitValues(text).length > 0, 'validation.routeValues'),
     teamId: z.string(),
     userIds: z.array(z.string()),
+    queue: z.boolean(),
   })
   .refine((route) => route.teamId !== NO_TEAM || route.userIds.length > 0, {
     message: 'validation.routeTarget',
+    path: ['teamId'],
+  })
+  .refine((route) => !route.queue || route.teamId !== NO_TEAM, {
+    message: 'validation.queueTeam',
     path: ['teamId'],
   })
 
@@ -101,7 +106,7 @@ export function emptyMember(): MemberFormValues {
 }
 
 export function emptyRoute(): RouteFormValues {
-  return { values: '', teamId: NO_TEAM, userIds: [] }
+  return { values: '', teamId: NO_TEAM, userIds: [], queue: false }
 }
 
 export function defaultValues(rule: DistributionRule | null, recordType: string): RuleFormValues {
@@ -126,6 +131,7 @@ export function defaultValues(rule: DistributionRule | null, recordType: string)
       values: route.values.join(', '),
       teamId: route.team_id ?? NO_TEAM,
       userIds: route.user_ids,
+      queue: route.queue,
     })),
   }
 }
@@ -152,7 +158,8 @@ export function toRequest(values: RuleFormValues, creating: boolean): Distributi
           routes: values.routes.map((route) => ({
             values: splitValues(route.values),
             team_id: route.teamId === NO_TEAM ? null : route.teamId,
-            user_ids: route.userIds,
+            user_ids: route.queue ? [] : route.userIds,
+            queue: route.queue,
           })),
         }
       : null,

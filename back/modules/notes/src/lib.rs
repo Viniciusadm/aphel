@@ -62,6 +62,11 @@ impl Module for NotesModule {
                 "create notes",
                 include_str!("../migrations/0001_create_notes.sql"),
             ))
+            .migration(Migration::new(
+                2,
+                "add note threads",
+                include_str!("../migrations/0002_add_note_threads.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {

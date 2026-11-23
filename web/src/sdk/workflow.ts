@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { api, type components } from '@/api'
+import { useTranslation } from 'react-i18next'
 import { useIsModuleActive } from '@/kernel/modules/registry'
+import { entityLabel, useEntities, type EntityDescriptor } from './entities'
 
 type Schemas = components['schemas']
 
@@ -59,4 +61,42 @@ export function requiredStageFields(from: PipelineStage | undefined, to: Pipelin
     if (!keys.includes(key)) keys.push(key)
   }
   return keys
+}
+
+export const STAGED_TRAIT = 'workflow.staged'
+
+export interface StagedTrait {
+  required_kinds?: StageKind[]
+  kind_labels?: Record<string, Record<string, string>>
+  probability?: boolean
+  lost_reasons?: boolean
+}
+
+export interface StagedRecordType {
+  recordType: string
+  label: string
+  trait: StagedTrait
+}
+
+export function stagedTraitOf(entity: EntityDescriptor): StagedTrait | null {
+  const value = entity.traits[STAGED_TRAIT]
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as StagedTrait) : null
+}
+
+export function useStagedRecordTypes(): { data: StagedRecordType[]; isPending: boolean } {
+  const { i18n } = useTranslation()
+  const entities = useEntities()
+  const data = (entities.data ?? []).flatMap((entity) => {
+    const trait = stagedTraitOf(entity)
+    return trait && entity.access.read
+      ? [{ recordType: entity.record_type, label: entityLabel(entity, i18n.language, entity.record_type), trait }]
+      : []
+  })
+  return { data, isPending: entities.isPending }
+}
+
+export function useIsStaged(recordType: string): boolean {
+  const entities = useEntities()
+  const entity = entities.data?.find((item) => item.record_type === recordType)
+  return Boolean(entity && stagedTraitOf(entity))
 }

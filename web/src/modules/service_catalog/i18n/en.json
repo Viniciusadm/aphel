@@ -1,0 +1,20 @@
+{
+  "name": "Service catalog",
+  "description": "The services the company handles, with responsible team, priority, required information and instructions for the AI.",
+  "settings": {
+    "label": "Services",
+    "description": "What the company handles, who takes care of it and how AI may help."
+  },
+  "list": {
+    "title": "Services",
+    "description": "Each ticket can point to a service; the team and priority come from here.",
+    "new": "New service",
+    "emptyTitle": "No services",
+    "emptyDescription": "Add the services the company handles, such as a bill copy or a password reset."
+  },
+  "dialog": {
+    "createTitle": "New service",
+    "editTitle": "Edit service",
+    "description": "Required information: one per line. The instructions for the AI guide automatic service and the assistant."
+  }
+}

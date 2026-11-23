@@ -1,0 +1,26 @@
+{
+  "name": "Dependencies",
+  "description": "Records that depend on others: closing waits while a dependency is open, and people are told when it finishes.",
+  "title": "Dependencies",
+  "blocked_one": "Blocked by {{count}} open record: it can only be completed after it.",
+  "blocked_other": "Blocked by {{count}} open records: it can only be completed after them.",
+  "free": "Nothing blocks completion.",
+  "add": "Add dependency",
+  "kind": "Kind of record",
+  "dependsOn": "Depends on",
+  "dependsOnHelp": "Pick the record that has to finish before this one.",
+  "cancel": "Cancel",
+  "dependsOnTitle": "Depends on",
+  "noneDependsOn": "It depends on no record.",
+  "blocksTitle": "Blocks",
+  "remove": "Remove dependency",
+  "untitled": "Untitled",
+  "hidden": "A record you cannot see",
+  "errors": {
+    "dependency_cycle": "That record already depends on this one, directly or indirectly.",
+    "dependency_not_staged": "Only records with stages can have dependencies.",
+    "too_many_dependencies": "The limit of 50 dependencies was reached.",
+    "generic": "Could not add the dependency.",
+    "open": "Records this one depends on are still open. Complete them first (see Dependencies)."
+  }
+}

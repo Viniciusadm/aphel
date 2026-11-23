@@ -211,6 +211,7 @@ fn decode(field: &FieldDefinition, row: &MySqlRow) -> Result<Option<FieldValue>,
             .map(FieldValue::Option),
         FieldType::MultiSelect
         | FieldType::User
+        | FieldType::Team
         | FieldType::Record
         | FieldType::References
         | FieldType::File

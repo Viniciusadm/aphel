@@ -4,7 +4,8 @@
     "yes": "Yes",
     "no": "No",
     "unknownUser": "Removed user",
-    "openFile": "Open file"
+    "openFile": "Open file",
+    "unknownTeam": "Removed team"
   },
   "dev": {
     "title": "Demo records",

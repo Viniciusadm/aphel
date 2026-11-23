@@ -34,6 +34,7 @@ export const recordsKeys = {
   detail: (recordType: string, id: string) => [...recordsKeys.all, recordType, 'detail', id] as const,
   lookup: (recordType: string) => [...recordsKeys.all, recordType, 'lookup'] as const,
   users: () => [...recordsKeys.all, 'users'] as const,
+  teams: () => [...recordsKeys.all, 'teams'] as const,
 }
 
 function fieldsPath(recordType: string) {
@@ -56,6 +57,7 @@ export const recordsApi = {
     }
     return users
   },
+  listTeams: () => api.get<TeamReference[]>('/v1/directory/teams'),
 }
 
 export function useFieldSchema(recordType: string, enabled = true) {
@@ -64,6 +66,20 @@ export function useFieldSchema(recordType: string, enabled = true) {
     queryFn: () => recordsApi.schema(recordType),
     enabled: enabled && recordType !== '',
     staleTime: 60_000,
+  })
+}
+
+export interface TeamReference {
+  id: string
+  name: string
+  parent_id: string | null
+}
+
+export function useOrganizationTeams() {
+  return useQuery({
+    queryKey: recordsKeys.teams(),
+    queryFn: () => recordsApi.listTeams().catch(() => [] as TeamReference[]),
+    staleTime: 5 * 60_000,
   })
 }
 

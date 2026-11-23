@@ -45,6 +45,7 @@ aphel-contract-line-items = { path = "contracts/line_items" }
 aphel-contract-money = { path = "contracts/money" }
 aphel-contract-calendar = { path = "contracts/calendar" }
 aphel-contract-ai = { path = "contracts/ai" }
+aphel-contract-dependencies = { path = "contracts/dependencies" }
 aphel-contract-workflow = { path = "contracts/workflow" }
 aphel-contract-party = { path = "contracts/party" }
 aphel-contract-crm = { path = "contracts/crm" }

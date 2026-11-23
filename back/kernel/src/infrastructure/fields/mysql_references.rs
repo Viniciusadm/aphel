@@ -39,6 +39,23 @@ impl ReferenceChecker for MySqlReferenceChecker {
             .collect())
     }
 
+    async fn existing_teams(&self, team_ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
+        if team_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut builder = QueryBuilder::new("SELECT id FROM teams WHERE id IN (");
+        let mut ids = builder.separated(", ");
+        for id in team_ids {
+            ids.push_bind(id.to_string());
+        }
+        builder.push(")");
+        let found: Vec<String> = builder.build_query_scalar().fetch_all(&self.pool).await?;
+        Ok(found
+            .into_iter()
+            .filter_map(|id| Uuid::parse_str(&id).ok())
+            .collect())
+    }
+
     async fn existing_records(
         &self,
         scope: &AccessScope,

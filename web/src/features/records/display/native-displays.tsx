@@ -5,7 +5,7 @@ import type { FieldDisplayProps } from '@/kernel/modules/field-types'
 import { fileDownloadUrl } from '@/features/files'
 import { fieldConfig } from '../fields'
 import { useRecordFormatting } from '../formatting'
-import { OptionChip, RecordValue, UserValue } from './FieldValueDisplay'
+import { OptionChip, RecordValue, TeamValue, UserValue } from './FieldValueDisplay'
 import { formatFieldText, optionFor } from './values'
 
 export function CheckboxValue({ value }: FieldDisplayProps) {
@@ -38,6 +38,10 @@ export function MultiSelectValue({ field, value }: FieldDisplayProps) {
 
 export function UserFieldValue({ value }: FieldDisplayProps) {
   return <UserValue userId={String(value)} />
+}
+
+export function TeamFieldValue({ value }: FieldDisplayProps) {
+  return <TeamValue teamId={String(value)} />
 }
 
 export function RecordFieldValue({ field, value }: FieldDisplayProps) {

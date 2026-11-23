@@ -1,0 +1,71 @@
+{
+  "name": "SLA",
+  "description": "Prazos de primeira resposta e de resolução em horário útil, com pausas, níveis de atenção e avisos de estouro.",
+  "settings": { "label": "Prazos (SLA)", "description": "Metas de primeira resposta e de resolução por tipo de registro." },
+  "metrics": { "first_response": "Primeira resposta", "resolution": "Resolução" },
+  "metricHelp": {
+    "first_response": "Até a primeira resposta ao cliente. Termina também quando o registro é concluído.",
+    "resolution": "Até o registro ser concluído. Volta a contar se for reaberto."
+  },
+  "levels": { "normal": "No prazo", "warning": "Atenção", "critical": "Crítico", "breached": "Vencido" },
+  "states": { "running": "Contando", "paused": "Pausado", "met": "Cumprido", "breached": "Vencido", "canceled": "Cancelado" },
+  "duration": {
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos",
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "both": "{{hours}} h {{minutes}} min"
+  },
+  "section": {
+    "title": "Prazos",
+    "due": "Vence em {{at}}",
+    "paused": "Pausado enquanto aguarda",
+    "completed": "Concluído em {{at}}",
+    "workingTime": "Contados em horário útil."
+  },
+  "policies": {
+    "title": "Prazos (SLA)",
+    "description": "A primeira política ativa cujas regras batem com um registro novo define os prazos dele.",
+    "new": "Nova política",
+    "emptyTitle": "Nenhuma política",
+    "emptyDescription": "Crie uma política com os prazos de primeira resposta e de resolução.",
+    "inactive": "Desativada",
+    "createTitle": "Nova política de prazo",
+    "editTitle": "Editar política de prazo",
+    "formDescription": "Os prazos contam só no horário útil do calendário escolhido. Registros já abertos mantêm os prazos com que começaram.",
+    "name": "Nome",
+    "recordType": "Tipo de registro",
+    "calendar": "Calendário",
+    "calendarHelp": "Sem escolha, usa o calendário da equipe do registro ou o da empresa.",
+    "calendarDefault": "Da equipe ou da empresa",
+    "position": "Ordem",
+    "positionHelp": "Políticas com número menor são conferidas primeiro.",
+    "active": "Ativa",
+    "targets": "Metas",
+    "hours": "Horas",
+    "minutes": "Minutos",
+    "warning": "Atenção em (%)",
+    "critical": "Crítico em (%)",
+    "rules": "Quando aplicar",
+    "rulesHelp": "Sem regras, vale para todos os registros do tipo. Com regras, só para os que batem com todas.",
+    "addRule": "Adicionar regra…",
+    "removeRule": "Remover regra",
+    "paused": "Situações que pausam o prazo",
+    "pausedHelp": "Enquanto o registro estiver numa delas, o prazo não corre (por exemplo, aguardando o cliente).",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "saved": "Política salva",
+    "delete": "Excluir",
+    "deleted": "Política excluída",
+    "deleteTitle": "Excluir {{name}}?",
+    "deleteDescription": "Os prazos dos registros que usam esta política também são apagados.",
+    "errors": {
+      "name": "Informe o nome.",
+      "target": "Ligue ao menos uma meta.",
+      "nameTaken": "Já existe uma política com esse nome.",
+      "conflict": "Outra pessoa mudou esta política. Feche e abra de novo.",
+      "generic": "Não foi possível salvar. Confira os campos."
+    }
+  }
+}

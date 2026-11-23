@@ -20,6 +20,7 @@ import type consoleNamespace from './pt-BR/console.json'
 import type dashboardNamespace from '../modules/dashboard/i18n/pt-BR.json'
 import type dealsNamespace from '../modules/deals/i18n/pt-BR.json'
 import type dealsRevenueNamespace from '../modules/deals_revenue/i18n/pt-BR.json'
+import type dependenciesNamespace from '../modules/dependencies/i18n/pt-BR.json'
 import type duplicatesNamespace from '../modules/duplicates/i18n/pt-BR.json'
 import type emailNamespace from '../modules/email/i18n/pt-BR.json'
 import type enrichmentNamespace from '../modules/enrichment/i18n/pt-BR.json'
@@ -77,15 +78,18 @@ import type searchNamespace from './pt-BR/search.json'
 import type securityNamespace from './pt-BR/security.json'
 import type segmentsNamespace from '../modules/segments/i18n/pt-BR.json'
 import type sequencesNamespace from '../modules/sequences/i18n/pt-BR.json'
+import type serviceCatalogNamespace from '../modules/service_catalog/i18n/pt-BR.json'
 import type settingsNamespace from './pt-BR/settings.json'
 import type setupNamespace from './pt-BR/setup.json'
 import type sharingNamespace from './pt-BR/sharing.json'
 import type siteNamespace from '../modules/site/i18n/pt-BR.json'
+import type slaNamespace from '../modules/sla/i18n/pt-BR.json'
 import type ssoNamespace from '../modules/sso/i18n/pt-BR.json'
 import type systemNamespace from './pt-BR/system.json'
 import type taggingNamespace from '../modules/tagging/i18n/pt-BR.json'
 import type tasksNamespace from '../modules/tasks/i18n/pt-BR.json'
 import type telephonyNamespace from '../modules/telephony/i18n/pt-BR.json'
+import type ticketsNamespace from '../modules/tickets/i18n/pt-BR.json'
 import type timelineNamespace from '../modules/timeline/i18n/pt-BR.json'
 import type trashNamespace from '../modules/trash/i18n/pt-BR.json'
 import type twoFactorNamespace from './pt-BR/two-factor.json'
@@ -121,6 +125,7 @@ declare module 'i18next' {
       dashboard: typeof dashboardNamespace
       deals: typeof dealsNamespace
       deals_revenue: typeof dealsRevenueNamespace
+      dependencies: typeof dependenciesNamespace
       duplicates: typeof duplicatesNamespace
       email: typeof emailNamespace
       enrichment: typeof enrichmentNamespace
@@ -178,15 +183,18 @@ declare module 'i18next' {
       security: typeof securityNamespace
       segments: typeof segmentsNamespace
       sequences: typeof sequencesNamespace
+      service_catalog: typeof serviceCatalogNamespace
       settings: typeof settingsNamespace
       setup: typeof setupNamespace
       sharing: typeof sharingNamespace
       site: typeof siteNamespace
+      sla: typeof slaNamespace
       sso: typeof ssoNamespace
       system: typeof systemNamespace
       tagging: typeof taggingNamespace
       tasks: typeof tasksNamespace
       telephony: typeof telephonyNamespace
+      tickets: typeof ticketsNamespace
       timeline: typeof timelineNamespace
       trash: typeof trashNamespace
       'two-factor': typeof twoFactorNamespace

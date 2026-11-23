@@ -1,0 +1,26 @@
+{
+  "name": "Dependências",
+  "description": "Registros que dependem de outros: impede concluir enquanto houver dependência aberta e avisa quando ela termina.",
+  "title": "Dependências",
+  "blocked_one": "Bloqueado por {{count}} registro em aberto: só pode ser concluído depois dele.",
+  "blocked_other": "Bloqueado por {{count}} registros em aberto: só pode ser concluído depois deles.",
+  "free": "Nada bloqueia a conclusão.",
+  "add": "Adicionar dependência",
+  "kind": "Tipo de registro",
+  "dependsOn": "Depende de",
+  "dependsOnHelp": "Escolha o registro que precisa terminar antes deste.",
+  "cancel": "Cancelar",
+  "dependsOnTitle": "Depende de",
+  "noneDependsOn": "Não depende de nenhum registro.",
+  "blocksTitle": "Bloqueia",
+  "remove": "Remover dependência",
+  "untitled": "Sem título",
+  "hidden": "Registro que você não pode ver",
+  "errors": {
+    "dependency_cycle": "Esse registro já depende deste, direta ou indiretamente.",
+    "dependency_not_staged": "Só registros com etapas podem ter dependências.",
+    "too_many_dependencies": "Limite de 50 dependências atingido.",
+    "generic": "Não foi possível adicionar a dependência.",
+    "open": "Ainda há registros dos quais este depende em aberto. Conclua-os antes (veja em Dependências)."
+  }
+}

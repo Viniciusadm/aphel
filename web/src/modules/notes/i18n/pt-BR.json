@@ -86,5 +86,14 @@
   },
   "keybindings": {
     "save": "Salvar a nota"
+  },
+  "thread": {
+    "show_one": "Ver {{count}} resposta",
+    "show_other": "Ver {{count}} respostas",
+    "hide": "Esconder respostas",
+    "reply": "Responder",
+    "send": "Responder",
+    "sent": "Resposta enviada",
+    "label": "Respostas"
   }
 }

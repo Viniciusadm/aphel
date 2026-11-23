@@ -101,8 +101,23 @@ pub async fn list(
     ctx.scope.require(&Permission::NOTES_READ)?;
     let record = RecordRef::parse(&query.record_type, &query.record_id)?;
     require_readable_record(ctx, &record).await?;
+    let parent = match query
+        .parent_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+    {
+        Some(id) => {
+            let parent = visible(ctx, id).await?;
+            if parent.record != record {
+                return Err(note_not_found());
+            }
+            Some(parent.id)
+        }
+        None => None,
+    };
     NoteStore::of(ctx)
-        .list_visible(ctx.scope, &record, window)
+        .list_visible(ctx.scope, &record, parent, window)
         .await
 }
 
@@ -124,13 +139,35 @@ pub async fn create(ctx: &Ctx<'_>, command: CreateNoteCommand) -> Result<NoteVie
         ));
     }
     require_readable_record(ctx, &record).await?;
+    let parent = match command
+        .parent_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+    {
+        Some(id) => {
+            let parent = visible(ctx, id).await?;
+            if parent.record != record {
+                return Err(AppError::invalid_fields(
+                    "invalid note",
+                    vec![FieldViolation::new(
+                        "parent_id",
+                        "a reply must belong to the same record as its note",
+                    )],
+                ));
+            }
+            Some(parent)
+        }
+        None => None,
+    };
     let mut violations = Vec::new();
     let body = normalize_note_body(&command.body)
         .map_err(|message| violations.push(FieldViolation::new("body", message)))
         .ok();
-    let visibility = match command.visibility.as_deref() {
-        Some(value) => parse_visibility(value, &mut violations),
-        None => Some(NoteVisibility::default()),
+    let visibility = match (&parent, command.visibility.as_deref()) {
+        (Some(parent), _) => Some(parent.visibility),
+        (None, Some(value)) => parse_visibility(value, &mut violations),
+        (None, None) => Some(NoteVisibility::default()),
     };
     let (Some(body), Some(visibility), true) = (body, visibility, violations.is_empty()) else {
         return Err(AppError::invalid_fields("invalid note", violations));
@@ -138,8 +175,9 @@ pub async fn create(ctx: &Ctx<'_>, command: CreateNoteCommand) -> Result<NoteVie
     let data = NoteData {
         body,
         visibility,
-        pinned: command.pinned.unwrap_or(false),
+        pinned: parent.is_none() && command.pinned.unwrap_or(false),
     };
+    let parent_id = parent.map(|parent| parent.parent_id.unwrap_or(parent.id));
     validate_mentions(ctx, &data.body, &[]).await?;
     let mentions = announced_mentions(&data, None);
     let now = ctx.now();
@@ -151,7 +189,7 @@ pub async fn create(ctx: &Ctx<'_>, command: CreateNoteCommand) -> Result<NoteVie
     )?;
     let mut tx = ctx.begin().await?;
     NoteStore::of(ctx)
-        .insert(&mut tx, ctx.scope, id, &record, &data, now)
+        .insert(&mut tx, ctx.scope, id, (&record, parent_id), &data, now)
         .await?;
     publish(
         ctx,

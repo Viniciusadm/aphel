@@ -50,7 +50,7 @@ pub fn operators_for(field_type: FieldType) -> Vec<FilterOperator> {
             .into_iter()
             .chain(RELATIVE_DATES)
             .collect(),
-        FieldType::Select | FieldType::User | FieldType::Record => {
+        FieldType::Select | FieldType::User | FieldType::Team | FieldType::Record => {
             vec![Eq, Neq, In, NotIn, IsEmpty, IsNotEmpty]
         }
         FieldType::MultiSelect | FieldType::References => vec![In, NotIn, IsEmpty, IsNotEmpty],

@@ -297,6 +297,7 @@ async fn create_notes(
                 body: body.to_owned(),
                 visibility: None,
                 pinned: None,
+                parent_id: None,
                 ip,
             },
         )

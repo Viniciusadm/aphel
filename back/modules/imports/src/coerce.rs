@@ -10,8 +10,14 @@ use aphel_sdk::platform::domain::fields::{FieldDefinition, FieldType, validate_v
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum CellValue {
     Value(Value),
-    UserEmail(String),
+    Member(MemberKind, String),
     RecordLabel { target: String, label: String },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum MemberKind {
+    UserEmail,
+    TeamName,
 }
 
 const TRUE_WORDS: &[&str] = &["sim", "s", "yes", "y", "true", "1", "x", "verdadeiro", "v"];
@@ -59,9 +65,16 @@ pub(crate) fn coerce_cell(
             if Uuid::parse_str(text).is_ok() {
                 CellValue::Value(Value::String(text.to_owned()))
             } else if text.contains('@') {
-                CellValue::UserEmail(text.to_lowercase())
+                CellValue::Member(MemberKind::UserEmail, text.to_lowercase())
             } else {
                 return Err("must be the email of a member of the organization".to_owned());
+            }
+        }
+        FieldType::Team => {
+            if Uuid::parse_str(text).is_ok() {
+                CellValue::Value(Value::String(text.to_owned()))
+            } else {
+                CellValue::Member(MemberKind::TeamName, text.to_owned())
             }
         }
         FieldType::Record => {

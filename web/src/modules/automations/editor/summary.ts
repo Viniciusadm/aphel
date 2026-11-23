@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { countConditions, describeNode, type FieldSchema, type FilterNode, isFilterGroup, useOrganizationUsers, useRecordFormatting } from '@/sdk'
+import { countConditions, describeNode, type FieldSchema, type FilterNode, isFilterGroup, useSummaryContext } from '@/sdk'
 import { parseDuration } from '../lib/durations'
 import { useAutomationLabels } from '../lib/labels'
 import type { AutomationCatalog, StepSpec } from '../types'
@@ -22,13 +22,11 @@ export function useDurationText() {
 
 export function useFilterText(schema: FieldSchema | undefined) {
   const { t } = useTranslation('automations')
-  const { t: tableT } = useTranslation('records-table')
-  const formatting = useRecordFormatting()
-  const users = useOrganizationUsers()
+  const context = useSummaryContext(schema)
   return useCallback(
     (filter: FilterNode | null | undefined) => {
       if (!filter || countConditions(filter) === 0) return t('summary.noConditions')
-      if (!schema) return t('summary.conditions', { count: countConditions(filter) })
+      if (!context) return t('summary.conditions', { count: countConditions(filter) })
       const nodes = isFilterGroup(filter) ? filter.conditions : [filter]
       const joiner = isFilterGroup(filter) && filter.op === 'or' ? t('summary.or') : t('summary.and')
       const parts = nodes.map((node) => {
@@ -37,11 +35,11 @@ export function useFilterText(schema: FieldSchema | undefined) {
             node.related.relationship === 'tasks' ? t('conditions.activitiesRelation').toLowerCase() : node.related.relationship
           return node.related.none ? t('summary.relatedNone', { relation }) : t('summary.relatedExists', { relation })
         }
-        return describeNode(node, { schema, t: tableT, formatting, users: users.data ?? [] })
+        return describeNode(node, context)
       })
       return parts.join(` ${joiner} `)
     },
-    [formatting, schema, t, tableT, users.data],
+    [context, t],
   )
 }
 

@@ -80,7 +80,8 @@
   "errors": {
     "defaultPipelineRequired": "The default pipeline cannot be deactivated or deleted, and an inactive pipeline cannot be the default. Choose another default pipeline first.",
     "pipelineHasRecords": "The pipeline has records. Choose a target pipeline to move them to.",
-    "pipelineLimitReached": "The organization reached the pipeline limit."
+    "pipelineLimitReached": "The organization reached the pipeline limit.",
+    "completionByTeam": "Only the responsible team can complete or cancel this record."
   },
   "editor": {
     "settings": {

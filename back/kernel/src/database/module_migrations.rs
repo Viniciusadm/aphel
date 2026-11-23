@@ -151,9 +151,11 @@ pub async fn apply_grants(
             .iter()
             .any(|entry| entry.item.permission == grant.permission && entry.item.record_scoped);
         for role in &grant.roles {
-            let scope = match (*role, record_scoped && !grant.organization_wide) {
-                (_, false) | ("admin", true) => "organization",
-                ("manager", true) => "team",
+            let scope = match (*role, record_scoped, grant.reach) {
+                (_, false, _)
+                | ("admin", _, _)
+                | (_, _, crate::modules::GrantReach::Organization) => "organization",
+                ("manager", _, _) | (_, _, crate::modules::GrantReach::Team) => "team",
                 _ => "own",
             };
             granted += sqlx::query(

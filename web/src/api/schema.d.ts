@@ -2056,6 +2056,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dependencies_list"];
+        put?: never;
+        post: operations["dependencies_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dependencies/{dependency_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["dependencies_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices": {
         parameters: {
             query?: never;
@@ -2098,6 +2130,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["devices_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/directory/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["directory_teams_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7886,6 +7934,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sla/clocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sla_clocks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sla/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sla_policies_list"];
+        put?: never;
+        post: operations["sla_policies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sla/policies/{policy_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["sla_policies_delete"];
+        options?: never;
+        head?: never;
+        patch: operations["sla_policies_update"];
+        trace?: never;
+    };
     "/api/v1/sso/status": {
         parameters: {
             query?: never;
@@ -9618,6 +9714,14 @@ export interface components {
             role_id?: string | null;
             user_id: string;
         };
+        AddDependencyRequest: {
+            depends_on_id: string;
+            /** @example tickets.ticket */
+            depends_on_type: string;
+            record_id: string;
+            /** @example tickets.ticket */
+            record_type: string;
+        };
         /** @enum {string} */
         AggregateDurationUnit: "days" | "hours";
         AggregateFieldResponse: {
@@ -10946,6 +11050,23 @@ export interface components {
             display_name?: string | null;
             id: string;
         };
+        ClockResponse: {
+            completed_at?: string | null;
+            due_at: string;
+            /** @example warning */
+            level: string;
+            /** @example resolution */
+            metric: string;
+            paused_at?: string | null;
+            /** Format: int32 */
+            paused_minutes: number;
+            policy_id: string;
+            started_at: string;
+            /** @example running */
+            state: string;
+            /** Format: int32 */
+            target_minutes: number;
+        };
         CompanyContactResponse: {
             contact: components["schemas"]["ContactSummaryResponse"];
             is_primary: boolean;
@@ -11565,6 +11686,7 @@ export interface components {
         };
         CreateNoteRequest: {
             body: string;
+            parent_id?: string | null;
             pinned?: boolean | null;
             record_id: string;
             /** @example people.person */
@@ -12847,6 +12969,15 @@ export interface components {
                 remaining_percent: string;
             };
         };
+        Data_DependencyOverview: {
+            data: {
+                dependents: components["schemas"]["DependencyItem"][];
+                depends_on: components["schemas"]["DependencyItem"][];
+                open: number;
+                record_id: string;
+                record_type: string;
+            };
+        };
         Data_DevicePairingResponse: {
             data: {
                 device: components["schemas"]["ApiTokenResponse"];
@@ -13861,10 +13992,13 @@ export interface components {
                 body: string;
                 created_at: string;
                 id: string;
+                parent_id?: string | null;
                 pinned: boolean;
                 record_id: string;
                 /** @example people.person */
                 record_type: string;
+                /** Format: int32 */
+                reply_count: number;
                 updated_at: string;
                 visibility: components["schemas"]["NoteVisibility"];
             };
@@ -14156,6 +14290,33 @@ export interface components {
                 ungranted_roles: string[];
                 updated_at: string;
                 version: string;
+            };
+        };
+        Data_PolicyResponse: {
+            data: {
+                calendar_id?: string | null;
+                created_at: string;
+                id: string;
+                is_active: boolean;
+                /**
+                 * @example {
+                 *       "priority": [
+                 *         "urgent",
+                 *         "high"
+                 *       ]
+                 *     }
+                 */
+                match_rules: {
+                    [key: string]: string[];
+                };
+                name: string;
+                paused_stage_ids: string[];
+                /** Format: int32 */
+                position: number;
+                /** @example tickets.ticket */
+                record_type: string;
+                targets: components["schemas"]["TargetBody"][];
+                updated_at: string;
             };
         };
         Data_PreferencesResponse: {
@@ -15437,6 +15598,25 @@ export interface components {
                 secrets: components["schemas"]["ChannelField"][];
             }[];
         };
+        Data_Vec_ClockResponse: {
+            data: {
+                completed_at?: string | null;
+                due_at: string;
+                /** @example warning */
+                level: string;
+                /** @example resolution */
+                metric: string;
+                paused_at?: string | null;
+                /** Format: int32 */
+                paused_minutes: number;
+                policy_id: string;
+                started_at: string;
+                /** @example running */
+                state: string;
+                /** Format: int32 */
+                target_minutes: number;
+            }[];
+        };
         Data_Vec_CustomObjectAdminResponse: {
             data: (components["schemas"]["CustomObjectResponse"] & {
                 /** Format: int64 */
@@ -15489,6 +15669,14 @@ export interface components {
                 /** Format: int32 */
                 position: number;
                 updated_at: string;
+            }[];
+        };
+        Data_Vec_DirectoryTeamResponse: {
+            data: {
+                id: string;
+                /** @example Financeiro */
+                name: string;
+                parent_id?: string | null;
             }[];
         };
         Data_Vec_DiscountLimitResponse: {
@@ -15917,6 +16105,33 @@ export interface components {
                 options_from?: null | components["schemas"]["SettingOptionsSource"];
                 type: string;
                 value: Record<string, never>;
+            }[];
+        };
+        Data_Vec_PolicyResponse: {
+            data: {
+                calendar_id?: string | null;
+                created_at: string;
+                id: string;
+                is_active: boolean;
+                /**
+                 * @example {
+                 *       "priority": [
+                 *         "urgent",
+                 *         "high"
+                 *       ]
+                 *     }
+                 */
+                match_rules: {
+                    [key: string]: string[];
+                };
+                name: string;
+                paused_stage_ids: string[];
+                /** Format: int32 */
+                position: number;
+                /** @example tickets.ticket */
+                record_type: string;
+                targets: components["schemas"]["TargetBody"][];
+                updated_at: string;
             }[];
         };
         Data_Vec_PriceListItemResponse: {
@@ -16675,6 +16890,30 @@ export interface components {
         };
         /** @example 15000.00 */
         DecimalInput: string | number;
+        DependencyItem: {
+            created_at: string;
+            id: string;
+            open: boolean;
+            record_id: string;
+            /** @example tickets.ticket */
+            record_type: string;
+            stage?: null | components["schemas"]["DependencyStage"];
+            title?: string | null;
+            visible: boolean;
+        };
+        DependencyOverview: {
+            dependents: components["schemas"]["DependencyItem"][];
+            depends_on: components["schemas"]["DependencyItem"][];
+            open: number;
+            record_id: string;
+            record_type: string;
+        };
+        DependencyStage: {
+            id: string;
+            /** @example open */
+            kind: string;
+            name: string;
+        };
         DesignPreviewInput: {
             content: string;
             path: string;
@@ -16693,6 +16932,12 @@ export interface components {
             kind: components["schemas"]["DeviceKindDto"];
             /** @example Windows */
             os?: string | null;
+        };
+        DirectoryTeamResponse: {
+            id: string;
+            /** @example Financeiro */
+            name: string;
+            parent_id?: string | null;
         };
         DirectoryUserResponse: {
             display_name: string;
@@ -18243,6 +18488,7 @@ export interface components {
             user_id: string;
         };
         LeadDistributionRouteRequest: {
+            queue?: boolean;
             team_id?: string | null;
             user_ids?: string[];
             /**
@@ -18254,6 +18500,7 @@ export interface components {
             values: string[];
         };
         LeadDistributionRouteResponse: {
+            queue: boolean;
             team_id?: string | null;
             user_ids: string[];
             values: string[];
@@ -19193,10 +19440,13 @@ export interface components {
             body: string;
             created_at: string;
             id: string;
+            parent_id?: string | null;
             pinned: boolean;
             record_id: string;
             /** @example people.person */
             record_type: string;
+            /** Format: int32 */
+            reply_count: number;
             updated_at: string;
             visibility: components["schemas"]["NoteVisibility"];
         };
@@ -20531,10 +20781,13 @@ export interface components {
                 body: string;
                 created_at: string;
                 id: string;
+                parent_id?: string | null;
                 pinned: boolean;
                 record_id: string;
                 /** @example people.person */
                 record_type: string;
+                /** Format: int32 */
+                reply_count: number;
                 updated_at: string;
                 visibility: components["schemas"]["NoteVisibility"];
             }[];
@@ -21483,6 +21736,31 @@ export interface components {
             options_from?: null | components["schemas"]["SettingOptionsSource"];
             type: string;
             value: Record<string, never>;
+        };
+        PolicyResponse: {
+            calendar_id?: string | null;
+            created_at: string;
+            id: string;
+            is_active: boolean;
+            /**
+             * @example {
+             *       "priority": [
+             *         "urgent",
+             *         "high"
+             *       ]
+             *     }
+             */
+            match_rules: {
+                [key: string]: string[];
+            };
+            name: string;
+            paused_stage_ids: string[];
+            /** Format: int32 */
+            position: number;
+            /** @example tickets.ticket */
+            record_type: string;
+            targets: components["schemas"]["TargetBody"][];
+            updated_at: string;
         };
         PreferencesResponse: {
             effective_ui_plugin?: string | null;
@@ -22894,6 +23172,19 @@ export interface components {
         SaveLayoutRequest: {
             layout: components["schemas"]["FormLayout"];
         };
+        SavePolicyRequest: {
+            calendar_id?: string | null;
+            is_active?: boolean | null;
+            match_rules?: {
+                [key: string]: string[];
+            } | null;
+            name?: string | null;
+            paused_stage_ids?: string[] | null;
+            /** Format: int32 */
+            position?: number | null;
+            record_type?: string | null;
+            targets?: components["schemas"]["TargetBody"][] | null;
+        };
         SavedViewResponse: {
             can_edit: boolean;
             columns: string[];
@@ -23727,6 +24018,25 @@ export interface components {
         TaggingResponse: {
             changed: boolean;
             tags: components["schemas"]["TagSummary"][];
+        };
+        TargetBody: {
+            /**
+             * Format: int32
+             * @example 90
+             */
+            critical_percent: number;
+            /** @example resolution */
+            metric: string;
+            /**
+             * Format: int32
+             * @example 480
+             */
+            minutes: number;
+            /**
+             * Format: int32
+             * @example 70
+             */
+            warning_percent: number;
         };
         TeamMemberRequest: {
             is_manager?: boolean;
@@ -35019,6 +35329,150 @@ export interface operations {
             };
         };
     };
+    dependencies_list: {
+        parameters: {
+            query: {
+                /** @example tickets.ticket */
+                record_type: string;
+                record_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Records this one depends on and records that depend on it, each with its current stage. `open` counts the dependencies not yet done or canceled; while it is above 0 the record cannot move to a done stage. Records you cannot read come with `visible: false` and no title */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DependencyOverview"];
+                };
+            };
+            /** @description Record not found or not readable (`record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    dependencies_add: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddDependencyRequest"];
+            };
+        };
+        responses: {
+            /** @description The record now depends on the other one (`dependency.added`). Both must have stages. Adding the same pair again changes nothing */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DependencyOverview"];
+                };
+            };
+            /** @description One of the records is not found, or you cannot edit the first or read the second (`record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The pair would form a cycle (`dependency_cycle`), a record has no stages (`dependency_not_staged`) or already has 50 dependencies (`too_many_dependencies`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    dependencies_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Dependency id */
+                dependency_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dependency removed (`dependency.removed`) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dependency not found or you cannot edit its record (`dependency_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     devices_list: {
         parameters: {
             query?: never;
@@ -35271,6 +35725,44 @@ export interface operations {
             };
             /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    directory_teams_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every team by name, with its parent, for team pickers and for showing team names on records */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_DirectoryTeamResponse"];
+                };
+            };
+            /** @description Missing or invalid session */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -48970,6 +49462,7 @@ export interface operations {
                 /** @example people.person */
                 record_type: string;
                 record_id: string;
+                parent_id?: string;
                 page?: number;
                 per_page?: number;
             };
@@ -65539,6 +66032,245 @@ export interface operations {
             };
             /** @description Missing or invalid session */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    sla_clocks_list: {
+        parameters: {
+            query: {
+                /** @example tickets.ticket */
+                record_type: string;
+                record_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SLA clocks of a record you can read: target, due time in working hours, pauses, state (`running`, `paused`, `met`, `breached`, `canceled`) and level (`normal`, `warning`, `critical`, `breached`), refreshed every minute */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_ClockResponse"];
+                };
+            };
+            /** @description Record not found or not readable (`record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    sla_policies_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SLA policies by kind of record and position. The first active policy whose rules match a new record starts its clocks. Needs `settings.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_PolicyResponse"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    sla_policies_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePolicyRequest"];
+            };
+        };
+        responses: {
+            /** @description Policy created (`sla_policy.created`). `match_rules` maps a field to accepted values (empty or absent = any); `targets` lists `first_response` and/or `resolution` with minutes of working time and the attention and critical percentages; `paused_stage_ids` are open stages where the clocks stop (waiting for the requester, for example); `calendar_id` picks a business calendar, otherwise the calendar of the record's team or of the company is used */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_PolicyResponse"];
+                };
+            };
+            /** @description Name taken (`sla_policy_name_taken`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid fields (`validation_error`) or 200 policies already (`too_many_sla_policies`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    sla_policies_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Policy id */
+                policy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Policy and its clocks removed (`sla_policy.deleted`) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Policy not found (`sla_policy_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    sla_policies_update: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description `updated_at` as read */
+                "If-Match"?: string | null;
+            };
+            path: {
+                /** @description Policy id */
+                policy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePolicyRequest"];
+            };
+        };
+        responses: {
+            /** @description Policy updated (`sla_policy.updated`). Clocks already running keep the targets they started with */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_PolicyResponse"];
+                };
+            };
+            /** @description Policy not found (`sla_policy_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Name taken (`sla_policy_name_taken`) or changed since (`version_conflict`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid fields (`validation_error`) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

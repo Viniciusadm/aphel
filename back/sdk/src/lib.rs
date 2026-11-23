@@ -88,7 +88,10 @@ pub mod fields {
 mod record_includes;
 mod record_labels;
 
+mod record_access;
+
 pub mod records {
+    pub use crate::record_access::{RecordAccess, accessible_record};
     pub use crate::record_includes::{RecordIncludeSource, RecordIncludes, record_includes};
     pub use crate::record_labels::{
         VisibleRecordLabel, visible_record_ids, visible_record_label, visible_record_labels,
@@ -154,8 +157,12 @@ pub mod files {
 
 pub mod ai;
 pub mod approvals;
+pub mod dependencies;
 pub mod email;
 pub mod pricing;
+pub mod service_catalog;
+pub mod sla;
+pub mod tickets;
 
 pub mod tokens;
 

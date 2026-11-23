@@ -85,7 +85,9 @@
     "routeUsers": "Usuários",
     "routeLabel": "Rota {{index}}",
     "notFound": "Regra não encontrada",
-    "selectRecordType": "Escolha uma entidade"
+    "selectRecordType": "Escolha uma entidade",
+    "routeQueue": "Só colocar na fila da equipe",
+    "routeQueueHelp": "Define a equipe responsável e deixa o registro sem responsável, para alguém da equipe pegar."
   },
   "validation": {
     "nameRequired": "Informe o nome.",
@@ -100,7 +102,8 @@
     "routingField": "Escolha o campo do roteamento.",
     "routesRequired": "Adicione ao menos uma rota.",
     "routeValues": "Informe ao menos um valor.",
-    "routeTarget": "Escolha uma equipe ou ao menos um usuário."
+    "routeTarget": "Escolha uma equipe ou ao menos um usuário.",
+    "queueTeam": "Escolha a equipe da fila."
   },
   "simulation": {
     "title": "Simular: {{name}}",

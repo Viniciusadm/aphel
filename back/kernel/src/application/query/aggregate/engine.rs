@@ -621,6 +621,7 @@ where
                 GroupLabels::Options(options)
             }
             FieldType::User => GroupLabels::Lookup(LabelSource::Users),
+            FieldType::Team => GroupLabels::Lookup(LabelSource::Teams),
             FieldType::Record => {
                 let Some(record_type) = &definition.config.target_record_type else {
                     return GroupLabels::Raw;

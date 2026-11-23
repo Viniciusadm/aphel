@@ -113,6 +113,7 @@ pub(crate) struct UpdateNoteCommand {
 pub struct ListNotesQuery {
     pub record_type: String,
     pub record_id: String,
+    pub parent_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -120,6 +121,8 @@ pub struct NoteView {
     pub id: Uuid,
     pub author: Option<UserReference>,
     pub(crate) record: RecordRef,
+    pub parent_id: Option<Uuid>,
+    pub reply_count: u32,
     pub body: String,
     pub visibility: NoteVisibility,
     pub pinned: bool,

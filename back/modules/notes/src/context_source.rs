@@ -22,6 +22,7 @@ impl RelatedRecordSource for ContextSource {
             ListNotesQuery {
                 record_type: parent.record_type.as_str().to_owned(),
                 record_id: parent.record_id.to_string(),
+                parent_id: None,
             },
             ListWindow { offset: 0, limit },
         )

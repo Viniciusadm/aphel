@@ -1,0 +1,41 @@
+CREATE TABLE sla_policies (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    name VARCHAR(140) NOT NULL,
+    record_type VARCHAR(100) NOT NULL,
+    match_rules JSON NOT NULL,
+    calendar_id CHAR(36) NULL,
+    paused_stage_ids JSON NOT NULL,
+    targets JSON NOT NULL,
+    position INT NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    UNIQUE KEY uq_sla_policies_name (name),
+    KEY idx_sla_policies_type (record_type, is_active, position)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE sla_clocks (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    policy_id CHAR(36) NOT NULL,
+    record_type VARCHAR(100) NOT NULL,
+    record_id CHAR(36) NOT NULL,
+    metric VARCHAR(40) NOT NULL,
+    target_minutes INT UNSIGNED NOT NULL,
+    warning_percent TINYINT UNSIGNED NOT NULL,
+    critical_percent TINYINT UNSIGNED NOT NULL,
+    calendar_id CHAR(36) NULL,
+    team_id CHAR(36) NULL,
+    started_at DATETIME(6) NOT NULL,
+    due_at DATETIME(6) NOT NULL,
+    paused_at DATETIME(6) NULL,
+    paused_minutes INT UNSIGNED NOT NULL DEFAULT 0,
+    completed_at DATETIME(6) NULL,
+    state VARCHAR(20) NOT NULL,
+    level VARCHAR(20) NOT NULL,
+    breach_announced BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at DATETIME(6) NOT NULL,
+    UNIQUE KEY uq_sla_clocks_record_metric (record_type, record_id, metric),
+    KEY idx_sla_clocks_running (state, due_at),
+    KEY idx_sla_clocks_policy (policy_id),
+    CONSTRAINT fk_sla_clocks_policy FOREIGN KEY (policy_id) REFERENCES sla_policies (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

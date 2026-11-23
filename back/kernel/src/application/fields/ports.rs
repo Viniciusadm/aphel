@@ -174,6 +174,7 @@ pub trait CustomFieldValueRepository: Send + Sync {
 #[async_trait]
 pub trait ReferenceChecker: Send + Sync {
     async fn existing_users(&self, user_ids: &[UserId]) -> Result<Vec<UserId>, AppError>;
+    async fn existing_teams(&self, team_ids: &[Uuid]) -> Result<Vec<Uuid>, AppError>;
     async fn existing_records(
         &self,
         scope: &AccessScope,

@@ -67,6 +67,7 @@ fn system_value(
             .map(FieldValue::Text),
         FieldType::MultiSelect
         | FieldType::User
+        | FieldType::Team
         | FieldType::Record
         | FieldType::References
         | FieldType::File

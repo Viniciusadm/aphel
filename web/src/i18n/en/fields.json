@@ -43,6 +43,7 @@
     "email": "Email",
     "phone": "Phone",
     "user": "User",
+    "team": "Team",
     "record": "Related record",
     "formula": "Formula (calculated field)"
   },

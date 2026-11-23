@@ -369,9 +369,41 @@ where
             }
         }
 
+        let teams: Vec<(&FieldDefinition, Uuid)> = writes
+            .iter()
+            .filter_map(|(write, _)| match write {
+                PendingWrite::Set(definition, FieldValue::Record(id))
+                    if definition.field_type.base_type() == FieldType::Team =>
+                {
+                    Some((definition, *id))
+                }
+                _ => None,
+            })
+            .collect();
+        if !teams.is_empty() {
+            let ids: Vec<Uuid> = teams.iter().map(|(_, id)| *id).collect();
+            let existing: BTreeSet<Uuid> = self
+                .ports
+                .references()
+                .existing_teams(&ids)
+                .await?
+                .into_iter()
+                .collect();
+            for (definition, id) in &teams {
+                if !existing.contains(id) {
+                    violations.push(FieldViolation::new(
+                        custom_field_path(definition.key.as_str()),
+                        FieldValueError::ReferenceNotFound.message(),
+                    ));
+                }
+            }
+        }
+
         let mut records: BTreeMap<String, Vec<(&FieldDefinition, Uuid)>> = BTreeMap::new();
         for (write, _) in writes {
-            if let PendingWrite::Set(definition, FieldValue::Record(id)) = write {
+            if let PendingWrite::Set(definition, FieldValue::Record(id)) = write
+                && definition.field_type.base_type() != FieldType::Team
+            {
                 let target = definition
                     .config
                     .target_record_type

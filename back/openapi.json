@@ -15094,6 +15094,216 @@
         "x-aphel-module": "deals"
       }
     },
+    "/api/v1/dependencies": {
+      "get": {
+        "tags": [
+          "dependencies"
+        ],
+        "operationId": "dependencies_list",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "tickets.ticket"
+          },
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Records this one depends on and records that depend on it, each with its current stage. `open` counts the dependencies not yet done or canceled; while it is above 0 the record cannot move to a done stage. Records you cannot read come with `visible: false` and no title",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DependencyOverview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or not readable (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "dependencies"
+      },
+      "post": {
+        "tags": [
+          "dependencies"
+        ],
+        "operationId": "dependencies_add",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddDependencyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The record now depends on the other one (`dependency.added`). Both must have stages. Adding the same pair again changes nothing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DependencyOverview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "One of the records is not found, or you cannot edit the first or read the second (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The pair would form a cycle (`dependency_cycle`), a record has no stages (`dependency_not_staged`) or already has 50 dependencies (`too_many_dependencies`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "dependencies"
+      }
+    },
+    "/api/v1/dependencies/{dependency_id}": {
+      "delete": {
+        "tags": [
+          "dependencies"
+        ],
+        "operationId": "dependencies_remove",
+        "parameters": [
+          {
+            "name": "dependency_id",
+            "in": "path",
+            "description": "Dependency id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Dependency removed (`dependency.removed`)"
+          },
+          "404": {
+            "description": "Dependency not found or you cannot edit its record (`dependency_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "dependencies"
+      }
+    },
     "/api/v1/devices": {
       "get": {
         "tags": [
@@ -15432,6 +15642,55 @@
           },
           "422": {
             "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
+      }
+    },
+    "/api/v1/directory/teams": {
+      "get": {
+        "tags": [
+          "directory"
+        ],
+        "operationId": "directory_teams_list",
+        "responses": {
+          "200": {
+            "description": "Every team by name, with its parent, for team pickers and for showing team names on records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_DirectoryTeamResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session",
             "content": {
               "application/json": {
                 "schema": {
@@ -34733,6 +34992,14 @@
             "name": "record_id",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "parent_id",
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -58294,6 +58561,355 @@
         "x-aphel-module": "site"
       }
     },
+    "/api/v1/sla/clocks": {
+      "get": {
+        "tags": [
+          "sla"
+        ],
+        "operationId": "sla_clocks_list",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "tickets.ticket"
+          },
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SLA clocks of a record you can read: target, due time in working hours, pauses, state (`running`, `paused`, `met`, `breached`, `canceled`) and level (`normal`, `warning`, `critical`, `breached`), refreshed every minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ClockResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or not readable (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "sla"
+      }
+    },
+    "/api/v1/sla/policies": {
+      "get": {
+        "tags": [
+          "sla"
+        ],
+        "operationId": "sla_policies_list",
+        "responses": {
+          "200": {
+            "description": "SLA policies by kind of record and position. The first active policy whose rules match a new record starts its clocks. Needs `settings.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_PolicyResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "sla"
+      },
+      "post": {
+        "tags": [
+          "sla"
+        ],
+        "operationId": "sla_policies_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Policy created (`sla_policy.created`). `match_rules` maps a field to accepted values (empty or absent = any); `targets` lists `first_response` and/or `resolution` with minutes of working time and the attention and critical percentages; `paused_stage_ids` are open stages where the clocks stop (waiting for the requester, for example); `calendar_id` picks a business calendar, otherwise the calendar of the record's team or of the company is used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_PolicyResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Name taken (`sla_policy_name_taken`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields (`validation_error`) or 200 policies already (`too_many_sla_policies`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "sla"
+      }
+    },
+    "/api/v1/sla/policies/{policy_id}": {
+      "delete": {
+        "tags": [
+          "sla"
+        ],
+        "operationId": "sla_policies_delete",
+        "parameters": [
+          {
+            "name": "policy_id",
+            "in": "path",
+            "description": "Policy id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Policy and its clocks removed (`sla_policy.deleted`)"
+          },
+          "404": {
+            "description": "Policy not found (`sla_policy_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "sla"
+      },
+      "patch": {
+        "tags": [
+          "sla"
+        ],
+        "operationId": "sla_policies_update",
+        "parameters": [
+          {
+            "name": "policy_id",
+            "in": "path",
+            "description": "Policy id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "`updated_at` as read",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Policy updated (`sla_policy.updated`). Clocks already running keep the targets they started with",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_PolicyResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Policy not found (`sla_policy_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Name taken (`sla_policy_name_taken`) or changed since (`version_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "sla"
+      }
+    },
     "/api/v1/sso/status": {
       "get": {
         "tags": [
@@ -70711,6 +71327,32 @@
         },
         "additionalProperties": false
       },
+      "AddDependencyRequest": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id",
+          "depends_on_type",
+          "depends_on_id"
+        ],
+        "properties": {
+          "depends_on_id": {
+            "type": "string"
+          },
+          "depends_on_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          }
+        },
+        "additionalProperties": false
+      },
       "AggregateDurationUnit": {
         "type": "string",
         "enum": [
@@ -75998,6 +76640,64 @@
           }
         }
       },
+      "ClockResponse": {
+        "type": "object",
+        "required": [
+          "metric",
+          "policy_id",
+          "target_minutes",
+          "started_at",
+          "due_at",
+          "paused_minutes",
+          "state",
+          "level"
+        ],
+        "properties": {
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due_at": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "example": "warning"
+          },
+          "metric": {
+            "type": "string",
+            "example": "resolution"
+          },
+          "paused_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paused_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "policy_id": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "example": "running"
+          },
+          "target_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
       "CompanyContactResponse": {
         "type": "object",
         "required": [
@@ -78488,6 +79188,12 @@
         "properties": {
           "body": {
             "type": "string"
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "pinned": {
             "type": [
@@ -83676,6 +84382,48 @@
           }
         }
       },
+      "Data_DependencyOverview": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "record_type",
+              "record_id",
+              "depends_on",
+              "dependents",
+              "open"
+            ],
+            "properties": {
+              "dependents": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DependencyItem"
+                }
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DependencyItem"
+                }
+              },
+              "open": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "record_id": {
+                "type": "string"
+              },
+              "record_type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "Data_DevicePairingResponse": {
         "type": "object",
         "required": [
@@ -87617,6 +88365,7 @@
               "id",
               "record_type",
               "record_id",
+              "reply_count",
               "body",
               "visibility",
               "pinned",
@@ -87650,6 +88399,12 @@
               "id": {
                 "type": "string"
               },
+              "parent_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "pinned": {
                 "type": "boolean"
               },
@@ -87659,6 +88414,11 @@
               "record_type": {
                 "type": "string",
                 "example": "people.person"
+              },
+              "reply_count": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
               },
               "updated_at": {
                 "type": "string"
@@ -88778,6 +89538,90 @@
                 }
               }
             ]
+          }
+        }
+      },
+      "Data_PolicyResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "record_type",
+              "match_rules",
+              "paused_stage_ids",
+              "targets",
+              "position",
+              "is_active",
+              "created_at",
+              "updated_at"
+            ],
+            "properties": {
+              "calendar_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_active": {
+                "type": "boolean"
+              },
+              "match_rules": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "propertyNames": {
+                  "type": "string"
+                },
+                "example": {
+                  "priority": [
+                    "urgent",
+                    "high"
+                  ]
+                }
+              },
+              "name": {
+                "type": "string"
+              },
+              "paused_stage_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "position": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "record_type": {
+                "type": "string",
+                "example": "tickets.ticket"
+              },
+              "targets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TargetBody"
+                }
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -93727,6 +94571,75 @@
           }
         }
       },
+      "Data_Vec_ClockResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "metric",
+                "policy_id",
+                "target_minutes",
+                "started_at",
+                "due_at",
+                "paused_minutes",
+                "state",
+                "level"
+              ],
+              "properties": {
+                "completed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "due_at": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "string",
+                  "example": "warning"
+                },
+                "metric": {
+                  "type": "string",
+                  "example": "resolution"
+                },
+                "paused_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "paused_minutes": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                },
+                "policy_id": {
+                  "type": "string"
+                },
+                "started_at": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "example": "running"
+                },
+                "target_minutes": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_CustomObjectAdminResponse": {
         "type": "object",
         "required": [
@@ -93916,6 +94829,39 @@
                 },
                 "updated_at": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_DirectoryTeamResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Financeiro"
+                },
+                "parent_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -95649,6 +96595,93 @@
                 },
                 "value": {
                   "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_PolicyResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "record_type",
+                "match_rules",
+                "paused_stage_ids",
+                "targets",
+                "position",
+                "is_active",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "calendar_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "match_rules": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "example": {
+                    "priority": [
+                      "urgent",
+                      "high"
+                    ]
+                  }
+                },
+                "name": {
+                  "type": "string"
+                },
+                "paused_stage_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "position": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "tickets.ticket"
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TargetBody"
+                  }
+                },
+                "updated_at": {
+                  "type": "string"
                 }
               }
             }
@@ -98523,6 +99556,108 @@
         ],
         "example": "15000.00"
       },
+      "DependencyItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "record_type",
+          "record_id",
+          "visible",
+          "open",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DependencyStage"
+              }
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visible": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DependencyOverview": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id",
+          "depends_on",
+          "dependents",
+          "open"
+        ],
+        "properties": {
+          "dependents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyItem"
+            }
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyItem"
+            }
+          },
+          "open": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string"
+          }
+        }
+      },
+      "DependencyStage": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "example": "open"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "DesignPreviewInput": {
         "type": "object",
         "required": [
@@ -98590,6 +99725,28 @@
               "null"
             ],
             "example": "Windows"
+          }
+        }
+      },
+      "DirectoryTeamResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Financeiro"
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -104426,6 +105583,9 @@
           "values"
         ],
         "properties": {
+          "queue": {
+            "type": "boolean"
+          },
           "team_id": {
             "type": [
               "string",
@@ -104455,9 +105615,13 @@
         "type": "object",
         "required": [
           "values",
-          "user_ids"
+          "user_ids",
+          "queue"
         ],
         "properties": {
+          "queue": {
+            "type": "boolean"
+          },
           "team_id": {
             "type": [
               "string",
@@ -108144,6 +109308,7 @@
           "id",
           "record_type",
           "record_id",
+          "reply_count",
           "body",
           "visibility",
           "pinned",
@@ -108177,6 +109342,12 @@
           "id": {
             "type": "string"
           },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "pinned": {
             "type": "boolean"
           },
@@ -108186,6 +109357,11 @@
           "record_type": {
             "type": "string",
             "example": "people.person"
+          },
+          "reply_count": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
           },
           "updated_at": {
             "type": "string"
@@ -113590,6 +114766,7 @@
                 "id",
                 "record_type",
                 "record_id",
+                "reply_count",
                 "body",
                 "visibility",
                 "pinned",
@@ -113623,6 +114800,12 @@
                 "id": {
                   "type": "string"
                 },
+                "parent_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "pinned": {
                   "type": "boolean"
                 },
@@ -113632,6 +114815,11 @@
                 "record_type": {
                   "type": "string",
                   "example": "people.person"
+                },
+                "reply_count": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
                 },
                 "updated_at": {
                   "type": "string"
@@ -117376,6 +118564,82 @@
           },
           "value": {
             "type": "object"
+          }
+        }
+      },
+      "PolicyResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "record_type",
+          "match_rules",
+          "paused_stage_ids",
+          "targets",
+          "position",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "calendar_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "match_rules": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "example": {
+              "priority": [
+                "urgent",
+                "high"
+              ]
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "paused_stage_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetBody"
+            }
+          },
+          "updated_at": {
+            "type": "string"
           }
         }
       },
@@ -122856,6 +124120,76 @@
           }
         }
       },
+      "SavePolicyRequest": {
+        "type": "object",
+        "properties": {
+          "calendar_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "match_rules": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paused_stage_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "record_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targets": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TargetBody"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "SavedViewResponse": {
         "type": "object",
         "required": [
@@ -125939,6 +127273,40 @@
             }
           }
         }
+      },
+      "TargetBody": {
+        "type": "object",
+        "required": [
+          "metric",
+          "minutes",
+          "warning_percent",
+          "critical_percent"
+        ],
+        "properties": {
+          "critical_percent": {
+            "type": "integer",
+            "format": "int32",
+            "example": 90,
+            "minimum": 0
+          },
+          "metric": {
+            "type": "string",
+            "example": "resolution"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32",
+            "example": 480,
+            "minimum": 0
+          },
+          "warning_percent": {
+            "type": "integer",
+            "format": "int32",
+            "example": 70,
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
       },
       "TeamMemberRequest": {
         "type": "object",
@@ -129716,6 +131084,11 @@
       "x-aphel-module": "ai"
     },
     {
+      "name": "dependencies",
+      "description": "Dependencies between records: what blocks what, and the guard on closing",
+      "x-aphel-module": "dependencies"
+    },
+    {
       "name": "enrichment",
       "description": "Company enrichment by CNPJ from public sources",
       "x-aphel-module": "enrichment"
@@ -129759,6 +131132,11 @@
       "name": "proposals",
       "description": "Proposal templates and PDF proposals generated from deals",
       "x-aphel-module": "proposals"
+    },
+    {
+      "name": "sla",
+      "description": "SLA policies and the deadline clocks of records",
+      "x-aphel-module": "sla"
     }
   ]
 }

@@ -20,6 +20,7 @@ const pipelinesModule = defineModule({
   register(app) {
     app.provideComponent('workflow.RottingBadge', RottingBadge)
     app.traitListView({ trait: 'workflow.staged', key: 'stages', label: 'stagedBoard.view', icon: Kanban, render: StagedBoard })
+    app.ruleError('stage_completion_by_team', () => i18n.t('errors.completionByTeam', { ns: 'workflow' }))
     app.ruleError('stage_checklist_incomplete', (messages) =>
       i18n.t('guidance.errors.checklistIncomplete', { ns: 'workflow', items: messages.join(', ') }),
     )

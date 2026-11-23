@@ -402,6 +402,16 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `pipeline_not_found` | 404 | Pipeline was not found. |
 | `workflow_catalog_unavailable` | 503 | Workflow metadata is not enabled. |
 
+### Dependencies (`dependencies`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `dependencies_open` | 422 | A record this one depends on is still open, so it cannot move to a done stage. |
+| `dependency_cycle` | 422 | The dependency would make a record depend on itself, directly or through other records. |
+| `dependency_not_found` | 404 | Dependency not found, or you cannot edit its record. |
+| `dependency_not_staged` | 422 | Only records with stages can take part in a dependency. |
+| `too_many_dependencies` | 422 | A record can depend on at most 50 records. |
+
 ### Duplicates (`duplicates`)
 
 | Code | Status | Meaning |
@@ -750,6 +760,14 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `invalid_grant` | 422 | The authorization was revoked or expired. |
 | `not_a_member` | 403 | The user is not an active member of the organization. |
 
+### SLA (`sla`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `sla_policy_name_taken` | 409 | Another SLA policy has this name. |
+| `sla_policy_not_found` | 404 | SLA policy not found. |
+| `too_many_sla_policies` | 422 | The organization reached the limit of 200 SLA policies. |
+
 ### Tags (`tagging`)
 
 | Code | Status | Meaning |
@@ -788,6 +806,13 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `calendar_provider_unavailable` | 503 | The calendar provider is not enabled. |
 | `last_active_activity_type` | 409 | The organization needs at least one active activity type. |
 | `task_transactions_unavailable` | 503 | Task transactions are not enabled. |
+
+### Tickets (`tickets`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `ticket_parent_closed` | 422 | Sub-tickets can only be opened from an open ticket; reopen the parent first. |
+| `ticket_parent_locked` | 422 | The parent of a ticket cannot change. |
 
 ### Trash (`trash`)
 

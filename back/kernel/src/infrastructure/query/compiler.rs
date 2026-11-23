@@ -365,7 +365,7 @@ fn push_predicate(
             if field_type.is_textual()
                 || matches!(
                     field_type,
-                    FieldType::Select | FieldType::User | FieldType::Record
+                    FieldType::Select | FieldType::User | FieldType::Team | FieldType::Record
                 )
             {
                 builder.push(format!("({column} IS NOT NULL AND {column} <> '')"));

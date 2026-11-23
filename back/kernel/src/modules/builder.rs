@@ -118,18 +118,26 @@ pub struct PermissionEntry<'a> {
 
 impl PermissionEntry<'_> {
     pub fn grant_to(self, roles: impl IntoIterator<Item = &'static str>) {
-        self.grant(roles, false);
+        self.grant(roles, super::catalog::GrantReach::RoleDefault);
+    }
+
+    pub fn grant_team_wide_to(self, roles: impl IntoIterator<Item = &'static str>) {
+        self.grant(roles, super::catalog::GrantReach::Team);
     }
 
     pub fn grant_organization_wide_to(self, roles: impl IntoIterator<Item = &'static str>) {
-        self.grant(roles, true);
+        self.grant(roles, super::catalog::GrantReach::Organization);
     }
 
-    fn grant(self, roles: impl IntoIterator<Item = &'static str>, organization_wide: bool) {
+    fn grant(
+        self,
+        roles: impl IntoIterator<Item = &'static str>,
+        reach: super::catalog::GrantReach,
+    ) {
         let grant = PermissionGrant {
             permission: self.permission,
             roles: roles.into_iter().collect(),
-            organization_wide,
+            reach,
         };
         let contribution = self.builder.contribution(DEFAULT_PRIORITY, grant);
         self.builder.catalog.grants.push(contribution);

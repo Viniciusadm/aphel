@@ -13,6 +13,7 @@ import {
   type FilterOperator,
   type UserReference,
 } from '../types'
+import type { TeamReference } from '../api'
 import { CURRENT_USER_VALUE, countConditions, operandOf } from './model'
 
 type TableT = TFunction<'records-table'>
@@ -31,10 +32,11 @@ export interface SummaryContext {
   t: TableT
   formatting: RecordFormatting
   users: UserReference[]
+  teams: TeamReference[]
 }
 
 export function describeValue(field: FieldDefinition | undefined, value: unknown, context: SummaryContext): string {
-  const { t, formatting, users } = context
+  const { t, formatting, users, teams } = context
   if (value === null || value === undefined) return ''
   if (!field) return String(value)
   switch (valueFieldType(field)) {
@@ -43,6 +45,8 @@ export function describeValue(field: FieldDefinition | undefined, value: unknown
     case 'user':
       if (value === CURRENT_USER_VALUE) return t('filters.meValue')
       return users.find((user) => user.id === value)?.display_name ?? String(value)
+    case 'team':
+      return teams.find((team) => team.id === value)?.name ?? String(value)
     case 'date':
       return formatDate(value, formatting) || String(value)
     case 'datetime':

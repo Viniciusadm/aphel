@@ -8,6 +8,7 @@ pub struct CreateNoteCommand {
     pub body: String,
     pub visibility: Option<String>,
     pub pinned: Option<bool>,
+    pub parent_id: Option<String>,
     pub ip: Option<String>,
 }
 

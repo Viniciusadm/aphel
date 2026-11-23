@@ -1,0 +1,31 @@
+{
+  "name": "Tickets",
+  "description": "Requests handled by teams: requester, channel, service, team and assignee, priority and stage, with sub-tickets between teams.",
+  "nav": "Tickets",
+  "createAction": {
+    "label": "Ticket"
+  },
+  "list": {
+    "title": "Tickets",
+    "description": "Requests from customers and between teams, with the stage and deadline of each one.",
+    "new": "New ticket",
+    "emptyTitle": "No tickets",
+    "emptyDescription": "Tickets opened from the channels or by the team show up here."
+  },
+  "dialog": {
+    "title": "New ticket",
+    "description": "Picking the service fills in the team and the priority."
+  },
+  "detail": {
+    "back": "Tickets",
+    "subticket": "Open sub-ticket"
+  },
+  "subticket": {
+    "title": "Open sub-ticket",
+    "description": "Ask another team for something. This ticket can only be resolved after the sub-ticket is finished."
+  },
+  "errors": {
+    "parentClosed": "This ticket is already resolved or canceled. Reopen it before opening a sub-ticket.",
+    "parentLocked": "The parent ticket cannot change. Open a new sub-ticket from the right ticket."
+  }
+}

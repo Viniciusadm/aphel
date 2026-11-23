@@ -18,8 +18,8 @@ use crate::service::{
 use crate::store::{ImportStore, RecordLookups};
 use crate::{
     DuplicateKey, DuplicateStrategy, IMPORT_BATCH_SIZE, IMPORT_COMPLETED, IMPORT_FAILED,
-    IMPORT_RECORD_TYPE, ImportJob, ImportRow, ImportStatus, RecordValues, RowAction, RowError,
-    RowOutcome, RowStatus, create_record, normalize_label, update_record,
+    IMPORT_RECORD_TYPE, ImportJob, ImportRow, ImportStatus, MemberKind, RecordValues, RowAction,
+    RowError, RowOutcome, RowStatus, create_record, normalize_label, update_record,
 };
 use aphel_kernel::context::Ctx;
 use aphel_kernel::errors::AppError;
@@ -454,24 +454,33 @@ pub(super) async fn resolve(
 ) -> Result<(), AppError> {
     let scope = ctx.scope;
     let lookups = RecordLookups::of(ctx);
-    for user in std::mem::take(&mut planned.users) {
-        let found = match cache.users.get(&user.email) {
+    for member in std::mem::take(&mut planned.members) {
+        let cache_key = (member.kind, member.text.clone());
+        let found = match cache.members.get(&cache_key) {
             Some(found) => found.clone(),
             None => {
-                let found = lookups
-                    .find_member_by_email(&user.email)
-                    .await?
-                    .map(|id| id.as_str().to_owned());
-                cache.users.insert(user.email.clone(), found.clone());
+                let found = match member.kind {
+                    MemberKind::UserEmail => lookups
+                        .find_member_by_email(&member.text)
+                        .await?
+                        .map(|id| id.as_str().to_owned()),
+                    MemberKind::TeamName => lookups.find_team_by_name(&member.text).await?,
+                };
+                cache.members.insert(cache_key, found.clone());
                 found
             }
         };
         match found {
-            Some(id) => planned.set(&user.key, user.is_system, Value::String(id)),
+            Some(id) => planned.set(&member.key, member.is_system, Value::String(id)),
             None => planned.errors.push(RowError {
-                field: Some(user.key.clone()),
-                column: user.column.clone(),
-                message: format!("no active member has the email {}", user.email),
+                field: Some(member.key.clone()),
+                column: member.column.clone(),
+                message: match member.kind {
+                    MemberKind::UserEmail => {
+                        format!("no active member has the email {}", member.text)
+                    }
+                    MemberKind::TeamName => format!("no team is named {}", member.text),
+                },
             }),
         }
     }

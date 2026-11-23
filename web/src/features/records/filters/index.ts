@@ -37,4 +37,5 @@ export {
   type DraftRelated,
 } from './model'
 export { describeCondition, describeNode, operatorLabel, type SummaryContext } from './summary'
+export { useSummaryContext } from './useSummaryContext'
 export { ValueInput, type ValueInputProps } from './ValueInput'

@@ -42,5 +42,25 @@
   "Revised at": {
     "pt-BR": "Atualizado em",
     "en": "Revised at"
+  },
+  "Priority": {
+    "pt-BR": "Prioridade",
+    "en": "Priority"
+  },
+  "Low": {
+    "pt-BR": "Baixa",
+    "en": "Low"
+  },
+  "Normal": {
+    "pt-BR": "Normal",
+    "en": "Normal"
+  },
+  "High": {
+    "pt-BR": "Alta",
+    "en": "High"
+  },
+  "Urgent": {
+    "pt-BR": "Urgente",
+    "en": "Urgent"
   }
 }

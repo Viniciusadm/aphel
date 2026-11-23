@@ -22,7 +22,7 @@ pub mod unified_catalog;
 pub mod worker;
 
 pub use builder::{App, AppBuilder, Contribution, LoadedModule, RouteMount, RuntimeBatch};
-pub use catalog::{Catalog, OpenApiTag, PermissionGrant};
+pub use catalog::{Catalog, GrantReach, OpenApiTag, PermissionGrant};
 pub use command::{CommandResult, ModuleCommand, connect_with_modules};
 pub use enabled::EnabledModules;
 pub use global::{app, install_app, try_app};

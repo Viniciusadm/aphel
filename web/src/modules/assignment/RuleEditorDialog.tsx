@@ -39,6 +39,7 @@ import {
 import { useLeadDistributionText, type LeadDistributionKey } from './text'
 import { Page } from '@/components/ui/page'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 
 interface RuleEditorDialogProps {
@@ -301,6 +302,18 @@ function RoutingEditor({ control, errors, users, recordType }: RoutingEditorProp
                     </>}
                   </Field>
                 </div>
+                <Controller
+                  control={control}
+                  name={`routes.${index}.queue`}
+                  render={({ field: input }) => (
+                    <ToggleField
+                      label={t('editor.routeQueue')}
+                      description={t('editor.routeQueueHelp')}
+                      checked={input.value}
+                      onCheckedChange={input.onChange}
+                    />
+                  )}
+                />
                 <Controller
                   control={control}
                   name={`routes.${index}.userIds`}

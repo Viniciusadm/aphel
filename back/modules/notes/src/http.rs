@@ -277,6 +277,8 @@ pub struct NoteResponse {
     #[schema(example = "people.person")]
     pub(crate) record_type: String,
     pub(crate) record_id: String,
+    pub(crate) parent_id: Option<String>,
+    pub(crate) reply_count: u32,
     pub(crate) author_id: Option<String>,
     pub(crate) author: Option<UserReferenceResponse>,
     #[schema(example = "**Meeting** scheduled for Friday.")]
@@ -293,6 +295,8 @@ impl From<NoteView> for NoteResponse {
             id: note.id.to_string(),
             record_type: note.record.record_type.as_str().to_owned(),
             record_id: note.record.record_id.to_string(),
+            parent_id: note.parent_id.map(|parent| parent.to_string()),
+            reply_count: note.reply_count,
             author_id: note.author_id().map(|author| author.as_str().to_owned()),
             author: note.author.map(Into::into),
             body: note.body,
@@ -310,6 +314,7 @@ pub(crate) struct NotesQueryParams {
     #[param(example = "people.person")]
     pub(crate) record_type: String,
     pub(crate) record_id: String,
+    pub(crate) parent_id: Option<String>,
 }
 
 impl From<NotesQueryParams> for ListNotesQuery {
@@ -317,6 +322,7 @@ impl From<NotesQueryParams> for ListNotesQuery {
         Self {
             record_type: params.record_type,
             record_id: params.record_id,
+            parent_id: params.parent_id,
         }
     }
 }
@@ -330,6 +336,7 @@ pub(crate) struct CreateNoteRequest {
     pub(crate) body: String,
     pub(crate) visibility: Option<NoteVisibilitySchema>,
     pub(crate) pinned: Option<bool>,
+    pub(crate) parent_id: Option<String>,
 }
 
 impl CreateNoteRequest {
@@ -342,6 +349,7 @@ impl CreateNoteRequest {
                 .visibility
                 .map(|visibility| NoteVisibility::from(visibility).as_str().to_owned()),
             pinned: self.pinned,
+            parent_id: self.parent_id,
             ip,
         }
     }

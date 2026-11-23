@@ -108,6 +108,7 @@ export interface components {
         /** @enum {string} */
         LeadDistributionStrategy: "round_robin" | "weighted" | "least_loaded";
         LeadDistributionRouteResponse: {
+            queue: boolean;
             team_id?: string | null;
             user_ids: string[];
             values: string[];
@@ -221,6 +222,7 @@ export interface components {
             routes: components["schemas"]["LeadDistributionRouteRequest"][];
         };
         LeadDistributionRouteRequest: {
+            queue?: boolean;
             team_id?: string | null;
             user_ids?: string[];
             /**

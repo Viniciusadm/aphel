@@ -129,6 +129,7 @@ pub fn json_formula_value(
         },
         FieldType::MultiSelect
         | FieldType::User
+        | FieldType::Team
         | FieldType::Record
         | FieldType::References
         | FieldType::File

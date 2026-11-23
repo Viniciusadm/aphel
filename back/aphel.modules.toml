@@ -63,10 +63,15 @@ messaging = { path = "modules/messaging" }
 calendar = { path = "modules/calendar" }
 business_calendar = { path = "modules/business_calendar" }
 
+service_catalog = { path = "modules/service_catalog" }
+dependencies = { path = "modules/dependencies" }
+tickets = { path = "modules/tickets" }
+sla = { path = "modules/sla" }
+
 documents = { path = "modules/documents" }
 site = { path = "modules/site" }
 publication = { path = "modules/publication" }
 media = { path = "modules/media" }
 
 [build]
-blueprints = ["agency", "consultancy", "crm", "freelancer", "other", "real_estate", "saas", "sales"]
+blueprints = ["agency", "consultancy", "crm", "freelancer", "other", "real_estate", "saas", "sales", "service_desk"]

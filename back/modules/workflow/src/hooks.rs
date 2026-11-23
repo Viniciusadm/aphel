@@ -19,19 +19,13 @@ use aphel_sdk::platform::infrastructure::fields::{
     MySqlCustomFieldPorts, MySqlFieldDefinitionRepository,
 };
 
-fn field_value<'a>(values: &'a Value, field: &str) -> Option<&'a Value> {
-    values
-        .get(field)
-        .or_else(|| values.get(CUSTOM_FIELDS_PREFIX)?.get(field))
-}
+use aphel_sdk::workflow::{record_value as field_value, stage_change};
 
 fn field_change<'a>(
     write: &'a aphel_sdk::platform::application::fields::RecordWrite<'_>,
     field: &str,
 ) -> Option<&'a aphel_sdk::platform::application::shared::FieldChange> {
-    write
-        .changed(field)
-        .or_else(|| write.changed(&format!("{CUSTOM_FIELDS_PREFIX}.{field}")))
+    aphel_sdk::workflow::changed_field(write.changes, field)
 }
 
 fn uuid_of(value: Option<&Value>) -> Option<Uuid> {
@@ -165,23 +159,10 @@ pub(crate) async fn check_stage_requirements(
     ctx: &mut HookCtx<'_>,
     args: &ChangedRecord,
 ) -> Result<(), AppError> {
-    let Some(mapping) = args
-        .registry
-        .get(&args.record_type)
-        .and_then(|definition| definition.capabilities.stage_mapping())
-    else {
+    let Some(change) = stage_change(args) else {
         return Ok(());
     };
-    let stage_field = mapping.stage_field.as_str();
-    let write = args.write();
-    let (from_id, to_id) = match args.mode {
-        WriteMode::Create => (None, uuid_of(field_value(&args.values, stage_field))),
-        WriteMode::Update => match field_change(&write, stage_field) {
-            Some(change) => (uuid_of(Some(&change.old)), uuid_of(Some(&change.new))),
-            None => return Ok(()),
-        },
-    };
-    let Some(to_id) = to_id else {
+    let (from_id, Some(to_id)) = (change.from, change.to) else {
         return Ok(());
     };
     let workflow = PipelineStore::new(ctx.pool.clone());
@@ -298,15 +279,10 @@ pub(crate) async fn check_completion_team(
         return Ok(());
     }
     let stage_field = mapping.stage_field.as_str();
-    let write = args.write();
-    let target = match args.mode {
-        WriteMode::Create => return Ok(()),
-        WriteMode::Update => match field_change(&write, stage_field) {
-            Some(change) => uuid_of(Some(&change.new)),
-            None => return Ok(()),
-        },
-    };
-    let Some(target) = target else {
+    if args.mode == WriteMode::Create {
+        return Ok(());
+    }
+    let Some(target) = stage_change(args).and_then(|change| change.to) else {
         return Ok(());
     };
     let Some(stage) = PipelineStore::new(ctx.pool.clone())
@@ -342,4 +318,107 @@ pub(crate) async fn check_completion_team(
             "only members of the responsible team can move the record to this stage",
         )],
     ))
+}
+
+fn missing(values: &serde_json::Map<String, Value>, field: &str) -> bool {
+    values.get(field).is_none_or(Value::is_null)
+}
+
+pub(crate) async fn fill_stage(
+    ctx: &mut HookCtx<'_>,
+    mut saving: aphel_kernel::records::SavingRecord,
+) -> Result<aphel_kernel::records::SavingRecord, AppError> {
+    let Some(definition) = saving.registry.get(&saving.record_type) else {
+        return Ok(saving);
+    };
+    let Some(mapping) = definition.capabilities.stage_mapping() else {
+        return Ok(saving);
+    };
+    let system = |key: &str| {
+        definition
+            .system_fields
+            .iter()
+            .any(|field| field.key.as_str() == key)
+    };
+    if mapping.state_field.is_some()
+        || !system(&mapping.stage_field)
+        || !system(&mapping.pipeline_field)
+    {
+        return Ok(saving);
+    }
+    let entered_at = definition
+        .system_fields
+        .iter()
+        .any(|field| field.key.as_str() == mapping.entered_at_field)
+        .then_some(mapping.entered_at_field.as_str());
+    let store = PipelineStore::new(ctx.pool.clone());
+    let values = &mut saving.draft.values;
+    let chosen_stage = uuid_of(values.get(&mapping.stage_field));
+    if let Some(stage_id) = chosen_stage {
+        if let Some(stage) = store.find_stage(stage_id).await? {
+            values.insert(
+                mapping.pipeline_field.clone(),
+                Value::String(stage.pipeline_id.to_string()),
+            );
+        }
+        if let Some(field) = entered_at
+            && missing(values, field)
+        {
+            values.insert(
+                field.to_owned(),
+                Value::String(chrono::Utc::now().to_rfc3339()),
+            );
+        }
+        return Ok(saving);
+    }
+    if saving.draft.mode != WriteMode::Create || !missing(values, &mapping.stage_field) {
+        return Ok(saving);
+    }
+    let record_type = saving.record_type.as_str().to_owned();
+    let mut pipeline = match uuid_of(values.get(&mapping.pipeline_field)) {
+        Some(id) => store.find_pipeline(id).await?,
+        None => store.default_pipeline(&record_type).await?,
+    };
+    if pipeline.is_none() {
+        let scope = aphel_sdk::platform::domain::access::AccessScope::system();
+        let system = aphel_kernel::Ctx::from_parts(
+            &scope,
+            ctx.pool.clone(),
+            saving.registry.clone(),
+            std::sync::Arc::new(
+                aphel_sdk::platform::infrastructure::events::MySqlEventPublisher::new(),
+            ),
+            std::sync::Arc::new(aphel_sdk::platform::infrastructure::audit::MySqlAuditLog::new()),
+        );
+        crate::defaults::ensure_default_pipeline(&system, &record_type).await?;
+        pipeline = store.default_pipeline(&record_type).await?;
+    }
+    let Some(pipeline) = pipeline else {
+        return Ok(saving);
+    };
+    let stages = store.list_stages(pipeline.id).await?;
+    let Some(stage) = stages
+        .iter()
+        .find(|stage| stage.is_active && stage.kind == aphel_sdk::workflow::StageKind::Open)
+    else {
+        return Ok(saving);
+    };
+    let values = &mut saving.draft.values;
+    values.insert(
+        mapping.pipeline_field.clone(),
+        Value::String(pipeline.id.to_string()),
+    );
+    values.insert(
+        mapping.stage_field.clone(),
+        Value::String(stage.id.to_string()),
+    );
+    if let Some(field) = entered_at
+        && missing(values, field)
+    {
+        values.insert(
+            field.to_owned(),
+            Value::String(chrono::Utc::now().to_rfc3339()),
+        );
+    }
+    Ok(saving)
 }

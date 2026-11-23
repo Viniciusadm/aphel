@@ -13,6 +13,7 @@ pub enum FieldType {
     Email,
     Phone,
     User,
+    Team,
     Record,
     References,
     File,
@@ -51,7 +52,7 @@ impl ValueColumn {
 }
 
 impl FieldType {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 19] = [
         Self::Text,
         Self::LongText,
         Self::Number,
@@ -65,6 +66,7 @@ impl FieldType {
         Self::Email,
         Self::Phone,
         Self::User,
+        Self::Team,
         Self::Record,
         Self::References,
         Self::File,
@@ -87,6 +89,7 @@ impl FieldType {
             Self::Email => "email",
             Self::Phone => "phone",
             Self::User => "user",
+            Self::Team => "team",
             Self::Record => "record",
             Self::References => "references",
             Self::File => "file",
@@ -123,6 +126,7 @@ impl FieldType {
             | Self::Email
             | Self::Phone
             | Self::User
+            | Self::Team
             | Self::Record
             | Self::File
             | Self::Image => ValueColumn::Text,
@@ -161,6 +165,7 @@ impl FieldType {
             Self::MultiSelect
                 | Self::LongText
                 | Self::User
+                | Self::Team
                 | Self::Record
                 | Self::References
                 | Self::File

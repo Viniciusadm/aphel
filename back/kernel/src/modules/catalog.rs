@@ -12,7 +12,14 @@ pub struct OpenApiTag {
 pub struct PermissionGrant {
     pub permission: Permission,
     pub roles: Vec<&'static str>,
-    pub organization_wide: bool,
+    pub reach: GrantReach,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GrantReach {
+    RoleDefault,
+    Team,
+    Organization,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

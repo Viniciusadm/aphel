@@ -61,6 +61,10 @@ import enrichmentModule from '@modules/enrichment'
 import messagingModule from '@modules/messaging'
 import calendarModule from '@modules/calendar'
 import businessCalendarModule from '@modules/business_calendar'
+import serviceCatalogModule from '@modules/service_catalog'
+import dependenciesModule from '@modules/dependencies'
+import ticketsModule from '@modules/tickets'
+import slaModule from '@modules/sla'
 import siteModule from '@modules/site'
 import mediaModule from '@modules/media'
 
@@ -127,6 +131,10 @@ export const MODULES: WebModule[] = [
   messagingModule,
   calendarModule,
   businessCalendarModule,
+  serviceCatalogModule,
+  dependenciesModule,
+  ticketsModule,
+  slaModule,
   siteModule,
   mediaModule,
 ]

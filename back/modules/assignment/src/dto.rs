@@ -243,6 +243,8 @@ pub(crate) struct LeadDistributionRouteRequest {
     pub(crate) team_id: Option<String>,
     #[serde(default)]
     pub(crate) user_ids: Vec<String>,
+    #[serde(default)]
+    pub(crate) queue: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
@@ -310,6 +312,7 @@ impl LeadDistributionRuleRequest {
                             values: route.values,
                             team_id: route.team_id,
                             user_ids: route.user_ids,
+                            queue: route.queue,
                         })
                         .collect(),
                 })
@@ -337,6 +340,7 @@ pub(crate) struct LeadDistributionRouteResponse {
     pub(crate) values: Vec<String>,
     pub(crate) team_id: Option<String>,
     pub(crate) user_ids: Vec<String>,
+    pub(crate) queue: bool,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -408,6 +412,7 @@ impl From<RuleView> for LeadDistributionRuleResponse {
                         values: route.values,
                         team_id: route.team_id.map(TeamId::into_inner),
                         user_ids: route.user_ids.into_iter().map(UserId::into_inner).collect(),
+                        queue: route.queue,
                     })
                     .collect(),
             }),

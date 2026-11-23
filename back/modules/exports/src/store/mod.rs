@@ -286,6 +286,25 @@ impl RecordLabelStore {
         Ok(labels)
     }
 
+    pub(crate) async fn team_labels(
+        &self,
+        team_ids: &[String],
+    ) -> Result<HashMap<String, String>, AppError> {
+        let mut labels = HashMap::new();
+        for chunk in team_ids.chunks(LABEL_CHUNK) {
+            let mut builder = QueryBuilder::new("SELECT t.id, t.name FROM teams t WHERE t.id IN (");
+            let mut ids = builder.separated(", ");
+            for id in chunk {
+                ids.push_bind(id.clone());
+            }
+            builder.push(")");
+            for row in builder.build().fetch_all(&self.pool).await? {
+                labels.insert(row.try_get("id")?, row.try_get("name")?);
+            }
+        }
+        Ok(labels)
+    }
+
     pub(crate) async fn record_labels(
         &self,
         record_type: &str,

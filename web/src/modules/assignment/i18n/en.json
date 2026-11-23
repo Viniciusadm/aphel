@@ -85,7 +85,9 @@
     "routeUsers": "Users",
     "routeLabel": "Route {{index}}",
     "notFound": "Rule not found",
-    "selectRecordType": "Choose an entity"
+    "selectRecordType": "Choose an entity",
+    "routeQueue": "Only queue it for the team",
+    "routeQueueHelp": "Sets the responsible team and leaves the record without an assignee for someone in the team to pick up."
   },
   "validation": {
     "nameRequired": "Enter the name.",
@@ -100,7 +102,8 @@
     "routingField": "Choose the routing field.",
     "routesRequired": "Add at least one route.",
     "routeValues": "Enter at least one value.",
-    "routeTarget": "Choose a team or at least one user."
+    "routeTarget": "Choose a team or at least one user.",
+    "queueTeam": "Pick the team of the queue."
   },
   "simulation": {
     "title": "Simulate: {{name}}",

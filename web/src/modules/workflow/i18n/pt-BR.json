@@ -80,7 +80,8 @@
   "errors": {
     "defaultPipelineRequired": "O funil padrão não pode ser desativado nem excluído, e um funil inativo não pode ser o padrão. Escolha outro funil padrão antes.",
     "pipelineHasRecords": "O funil tem registros. Escolha um funil de destino para movê-los.",
-    "pipelineLimitReached": "A organização atingiu o limite de funis."
+    "pipelineLimitReached": "A organização atingiu o limite de funis.",
+    "completionByTeam": "Só a equipe responsável pode concluir ou cancelar este registro."
   },
   "editor": {
     "settings": {

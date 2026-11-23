@@ -88,10 +88,16 @@ pub fn system_roles() -> Vec<SystemRole> {
                     });
                 }
                 let grant = grants.iter().find(|grant| grant.roles.contains(&role))?;
-                let scope = if !definition.record_scoped || grant.organization_wide {
-                    RecordScope::Organization
-                } else {
-                    default_scope
+                let scope = match (definition.record_scoped, grant.reach) {
+                    (false, _) | (_, crate::modules::GrantReach::Organization) => {
+                        RecordScope::Organization
+                    }
+                    (true, crate::modules::GrantReach::Team)
+                        if default_scope == RecordScope::Own =>
+                    {
+                        RecordScope::Team
+                    }
+                    _ => default_scope,
                 };
                 Some(PermissionGrant {
                     permission: definition.permission.clone(),

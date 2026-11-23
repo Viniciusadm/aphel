@@ -66,6 +66,15 @@ impl RecordLookups {
         })
         .transpose()
     }
+    pub async fn find_team_by_name(&self, name: &str) -> Result<Option<String>, AppError> {
+        Ok(
+            sqlx::query_scalar("SELECT id FROM teams WHERE name = ? ORDER BY id LIMIT 1")
+                .bind(name.trim())
+                .fetch_optional(&self.pool)
+                .await?,
+        )
+    }
+
     pub async fn find_record_by_label(
         &self,
         scope: &AccessScope,

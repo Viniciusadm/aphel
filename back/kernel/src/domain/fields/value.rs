@@ -234,7 +234,7 @@ pub fn validate_native_value(
                 UserId::new(id.to_string()).map_err(|_| FieldValueError::InvalidReference)?,
             )
         }
-        FieldType::Record | FieldType::File | FieldType::Image => {
+        FieldType::Team | FieldType::Record | FieldType::File | FieldType::Image => {
             FieldValue::Record(parse_uuid(expect_text(raw)?)?)
         }
         FieldType::Document => {

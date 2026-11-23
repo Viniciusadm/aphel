@@ -1,7 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { Loader2, MessageSquareText, Sparkles } from 'lucide-react'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,7 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
-import { describeCondition, type FilterNode, isFilterCondition, isFilterGroup, isFilterRelated, type SummaryContext, useFieldSchema, useOrganizationUsers, useRecordFormatting } from '@/sdk'
+import { describeCondition, type FilterNode, isFilterCondition, isFilterGroup, isFilterRelated, type SummaryContext, useFieldSchema, useSummaryContext } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { SlotProps } from '@/kernel/modules/slots'
 import { AI_KEY, aiApi, featureReady, useAiStatus } from './api'
@@ -136,12 +135,9 @@ function QueryDialog({ recordType, filter, applyFilter, onOpenChange }: QueryDia
 }
 
 function FilterPreview({ recordType, filter }: { recordType: string; filter: FilterNode }) {
-  const { t } = useTranslation('records-table')
   const schema = useFieldSchema(recordType)
-  const users = useOrganizationUsers()
-  const formatting = useRecordFormatting()
-  if (!schema.data) return null
-  const context: SummaryContext = { schema: schema.data, t, formatting, users: users.data ?? [] }
+  const context = useSummaryContext(schema.data)
+  if (!context) return null
   return <FilterNodeView node={filter} context={context} />
 }
 

@@ -1,0 +1,5 @@
+key = "dependencies"
+name = "Dependencies"
+version = "0.1.0"
+layer = "capability"
+runtime = "native"

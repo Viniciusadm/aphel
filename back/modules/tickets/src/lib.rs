@@ -1,0 +1,269 @@
+mod hooks;
+mod notifications;
+mod store;
+
+use std::sync::Arc;
+
+use aphel_contract_crm::CrmRecordTypes;
+use aphel_kernel::errors::AppError;
+use aphel_kernel::modules::{AppBuilder, DEFAULT_PRIORITY, Manifest, Migration, Module};
+use aphel_kernel::records::{RecordSaved, RecordSaving, RecordValidating};
+use aphel_sdk::platform::application::fields::builtin::{
+    field, priority_field, record_field, timestamps, with_fields,
+};
+use aphel_sdk::platform::application::fields::{
+    EntityDefinition, EntityTraits, LocalizedLabels, RecordRelation,
+};
+use aphel_sdk::platform::application::shared::RecordType;
+use aphel_sdk::platform::domain::access::{Permission, PermissionDefinition};
+use aphel_sdk::platform::domain::fields::FieldType;
+use aphel_sdk::platform::modules::builder::APHEL_VERSION;
+use aphel_sdk::records::GenericRecordHandler;
+use aphel_sdk::tickets::{CREATE, DELETE, KEY, READ, TICKET, UPDATE};
+use aphel_sdk::workflow::{
+    DefaultStage, StageKind, StagedMapping, StagedTable, WorkflowRecordTypes, WorkflowTraits,
+};
+
+pub(crate) const TABLE: &str = "tickets";
+
+pub(crate) fn labels(key: &str) -> LocalizedLabels {
+    LocalizedLabels::from_catalog(include_str!("../locales/labels.json"), key)
+}
+
+fn managed(
+    key: &str,
+    label: &str,
+    field_type: FieldType,
+) -> Result<aphel_sdk::platform::application::fields::SystemField, AppError> {
+    Ok(field(key, labels(label), field_type)?.owner_managed())
+}
+
+fn stage(kind: StageKind, probability: u8, pt: &str, en: &str) -> DefaultStage {
+    DefaultStage::new(kind, probability, &[("pt-BR", pt), ("en", en)])
+}
+
+fn mapping() -> StagedMapping {
+    StagedMapping {
+        required_kinds: vec![StageKind::Open, StageKind::Done, StageKind::Canceled],
+        completion_by_team: true,
+        default_stages: vec![
+            stage(StageKind::Open, 0, "Novo", "New"),
+            stage(StageKind::Open, 0, "Em atendimento", "In progress"),
+            stage(
+                StageKind::Open,
+                0,
+                "Aguardando solicitante",
+                "Waiting for requester",
+            ),
+            stage(
+                StageKind::Open,
+                0,
+                "Aguardando outro setor",
+                "Waiting for another team",
+            ),
+            stage(StageKind::Done, 0, "Resolvido", "Resolved"),
+            stage(StageKind::Canceled, 0, "Cancelado", "Canceled"),
+        ],
+        ..StagedMapping::default()
+    }
+    .with_kind_label(
+        StageKind::Done,
+        &[("pt-BR", "Resolvido"), ("en", "Resolved")],
+    )
+    .with_kind_label(
+        StageKind::Canceled,
+        &[("pt-BR", "Cancelado"), ("en", "Canceled")],
+    )
+}
+
+pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
+    let record_type = RecordType::from_static(TICKET);
+    let mut channel = field("channel", labels("Channel"), FieldType::Select)?;
+    for (value, label) in [
+        ("whatsapp", "WhatsApp"),
+        ("email", "Email"),
+        ("phone", "Phone"),
+        ("web", "Web"),
+        ("internal", "Internal"),
+        ("other", "Other"),
+    ] {
+        channel = channel.with_option(value, labels(label), None);
+    }
+    let definition =
+        EntityDefinition::new(record_type.clone(), TABLE, Permission::from_static(READ))
+            .events("ticket")
+            .capabilities(
+                EntityTraits::default()
+                    .with_trait(aphel_sdk::tagging::TAGGABLE)
+                    .relatable()
+                    .importable()
+                    .exportable()
+                    .staged(mapping())
+                    .notifies()
+                    .automatable()
+                    .validation_rules()
+                    .web_path("tickets")
+                    .localized_labels(labels("Tickets"))
+                    .related_record("requester_id", RecordType::CONTACT)
+                    .related_record("organization_id", RecordType::COMPANY)
+                    .free_text_fields(&["description"]),
+            )
+            .update_permission(Permission::from_static(UPDATE))
+            .title_field("subject")
+            .owner_column("owner_id")
+            .team_column("team_id")
+            .soft_delete_column("deleted_at")
+            .archive_column("archived_at")
+            .system_field(managed("number", "Number", FieldType::Number)?.searchable())
+            .system_field(
+                field("subject", labels("Subject"), FieldType::Text)?
+                    .required()
+                    .searchable(),
+            )
+            .system_field(
+                field("description", labels("Description"), FieldType::LongText)?.searchable(),
+            )
+            .system_field(record_field(
+                "requester_id",
+                labels("Requester"),
+                RecordType::CONTACT.as_str(),
+            )?)
+            .system_field(record_field(
+                "organization_id",
+                labels("Organization"),
+                RecordType::COMPANY.as_str(),
+            )?)
+            .system_field(channel)
+            .system_field(record_field(
+                "service_id",
+                labels("Service"),
+                aphel_sdk::service_catalog::SERVICE,
+            )?)
+            .system_field(field(
+                "team_id",
+                labels("Responsible team"),
+                FieldType::Team,
+            )?)
+            .system_field(field("owner_id", labels("Assignee"), FieldType::User)?)
+            .system_field(priority_field("priority", None)?)
+            .system_field(record_field(
+                "pipeline_id",
+                labels("Pipeline"),
+                RecordType::PIPELINE.as_str(),
+            )?)
+            .system_field(record_field(
+                "stage_id",
+                labels("Stage"),
+                RecordType::PIPELINE_STAGE.as_str(),
+            )?)
+            .system_field(managed(
+                "stage_entered_at",
+                "In stage since",
+                FieldType::DateTime,
+            )?)
+            .system_field(record_field("parent_id", labels("Parent ticket"), TICKET)?)
+            .system_field(record_field("root_id", labels("Root ticket"), TICKET)?.owner_managed())
+            .system_field(managed(
+                "first_response_at",
+                "First response at",
+                FieldType::DateTime,
+            )?)
+            .system_field(managed("resolved_at", "Resolved at", FieldType::DateTime)?)
+            .system_field(managed("closed_at", "Closed at", FieldType::DateTime)?)
+            .system_field(managed(
+                "reopened_count",
+                "Times reopened",
+                FieldType::Number,
+            )?)
+            .system_field(managed("created_by", "Created by", FieldType::User)?)
+            .relation(RecordRelation::has_many(
+                "subtickets",
+                labels("Subtickets"),
+                record_type.clone(),
+                "parent_id",
+            ))
+            .relation(RecordRelation::belongs_to(
+                "requester",
+                labels("Requester"),
+                RecordType::CONTACT,
+                "requester_id",
+            ))
+            .relation(RecordRelation::belongs_to(
+                "organization",
+                labels("Organization"),
+                RecordType::COMPANY,
+                "organization_id",
+            ));
+    Ok(with_fields(definition, timestamps()?)
+        .generic_mutations(
+            Permission::from_static(CREATE),
+            Permission::from_static(DELETE),
+        )
+        .handler(Arc::new(GenericRecordHandler::new(record_type))))
+}
+
+pub struct TicketsModule;
+
+impl Module for TicketsModule {
+    fn manifest(&self) -> Manifest {
+        Manifest::new(KEY, "Tickets", APHEL_VERSION)
+            .description(
+                "Requests handled by teams: requester, channel, service, responsible team and assignee, priority and stage, sub-tickets between teams that block the parent until they are done",
+            )
+            .depends_on("workflow", "*")
+            .depends_on("people", "*")
+            .depends_on("organizations", "*")
+            .depends_on("service_catalog", "*")
+            .depends_on("dependencies", "*")
+            .owned_tables(&[TABLE, "ticket_sequence"])
+            .migration(Migration::new(
+                1,
+                "create tickets",
+                include_str!("../migrations/0001_create_tickets.sql"),
+            ))
+    }
+
+    fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        let definition = definition()?;
+        app.contribute::<dyn aphel_sdk::workflow::StagedRecordSource>(Arc::new(StagedTable::of(
+            &definition,
+        )?));
+        app.entity(definition);
+        app.filter(RecordSaving, DEFAULT_PRIORITY, |ctx, saving| {
+            Box::pin(hooks::prepare(ctx, saving))
+        })
+        .on(RecordValidating, DEFAULT_PRIORITY, |ctx, args| {
+            Box::pin(hooks::validate(ctx, args))
+        })
+        .on(RecordSaved, DEFAULT_PRIORITY, |ctx, args| {
+            Box::pin(hooks::after_save(ctx, args))
+        });
+        app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(Arc::new(
+            notifications::TicketNotifications,
+        ));
+        app.contribute::<dyn aphel_sdk::notifications::NotificationTexts>(Arc::new(
+            notifications::TicketNotificationTexts,
+        ));
+        for kind in [
+            notifications::TICKET_ASSIGNED,
+            notifications::SUBTICKET_RESOLVED,
+        ] {
+            app.contribute(Arc::new(
+                aphel_sdk::notifications::NotificationKindDefinition::new(kind)
+                    .email_by_default()
+                    .push_by_default(),
+            ));
+        }
+        for permission in [READ, CREATE, UPDATE] {
+            app.permission(PermissionDefinition::record(Permission::from_static(
+                permission,
+            )))
+            .grant_team_wide_to(["admin", "manager", "member"]);
+        }
+        app.permission(PermissionDefinition::record(Permission::from_static(
+            DELETE,
+        )))
+        .grant_to(["admin", "manager"]);
+        Ok(())
+    }
+}

@@ -1,94 +1,9 @@
 use aphel_kernel::errors::AppError;
-use aphel_sdk::platform::application::fields::EntityDefinition;
 use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::database::transaction::Tx;
-use aphel_sdk::platform::domain::access::{AccessScope, RecordScopeFilter};
-use aphel_sdk::platform::infrastructure::query::compiler::push_record_scope;
 use chrono::NaiveDateTime;
 use sqlx::{MySql, QueryBuilder};
 use uuid::Uuid;
-
-pub(crate) async fn stage_counts(
-    pool: &Db,
-    scope: &AccessScope,
-    definition: &EntityDefinition,
-    visibility: &RecordScopeFilter,
-    pipeline_id: Uuid,
-) -> Result<Vec<(String, i64)>, AppError> {
-    let mut query = QueryBuilder::<MySql>::new(
-        "SELECT r.stage_id, COUNT(*) FROM deals r WHERE r.deleted_at IS NULL AND r.pipeline_id = ",
-    );
-    query.push_bind(pipeline_id.to_string());
-    push_record_scope(&mut query, scope, definition, visibility);
-    query.push(" GROUP BY r.stage_id");
-    Ok(query
-        .build_query_as::<(String, i64)>()
-        .fetch_all(pool)
-        .await?)
-}
-
-pub(crate) enum UsageColumn {
-    Stage,
-    Pipeline,
-}
-
-pub(crate) async fn usage(
-    pool: &Db,
-    column: UsageColumn,
-    id: Uuid,
-) -> Result<(i64, u64), AppError> {
-    let sql = match column {
-        UsageColumn::Stage => {
-            "SELECT COUNT(*), CAST(COALESCE(SUM(deleted_at IS NULL), 0) AS UNSIGNED) FROM deals WHERE stage_id = ?"
-        }
-        UsageColumn::Pipeline => {
-            "SELECT COUNT(*), CAST(COALESCE(SUM(deleted_at IS NULL), 0) AS UNSIGNED) FROM deals WHERE pipeline_id = ?"
-        }
-    };
-    Ok(sqlx::query_as(sql)
-        .bind(id.to_string())
-        .fetch_one(pool)
-        .await?)
-}
-
-pub(crate) async fn location(pool: &Db, id: Uuid) -> Result<Option<(String, String)>, AppError> {
-    Ok(sqlx::query_as(
-        "SELECT pipeline_id, stage_id FROM deals WHERE id = ? AND deleted_at IS NULL",
-    )
-    .bind(id.to_string())
-    .fetch_optional(pool)
-    .await?)
-}
-
-pub(crate) async fn lock_stage(
-    tx: &mut Tx,
-    stage_id: Uuid,
-) -> Result<Vec<(String, bool)>, AppError> {
-    Ok(sqlx::query_as(
-        "SELECT id, deleted_at IS NOT NULL FROM deals WHERE stage_id = ? ORDER BY id FOR UPDATE",
-    )
-    .bind(stage_id.to_string())
-    .fetch_all(&mut **tx)
-    .await?)
-}
-
-pub(crate) async fn move_stage(
-    tx: &mut Tx,
-    from: Uuid,
-    to: Uuid,
-    pipeline_id: Uuid,
-    at: NaiveDateTime,
-) -> Result<(), AppError> {
-    sqlx::query("UPDATE deals SET stage_id = ?, pipeline_id = ?, stage_entered_at = ?, updated_at = ? WHERE stage_id = ?")
-        .bind(to.to_string())
-        .bind(pipeline_id.to_string())
-        .bind(at)
-        .bind(at)
-        .bind(from.to_string())
-        .execute(&mut **tx)
-        .await?;
-    Ok(())
-}
 
 pub(crate) async fn title_and_owner(
     pool: &Db,

@@ -6,8 +6,8 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use crate::{
-    CellValue, DuplicateKey, ImportTarget, RecordValues, RowError, RowOutcome, check_value,
-    coerce_cell,
+    CellValue, DuplicateKey, ImportTarget, MemberKind, RecordValues, RowError, RowOutcome,
+    check_value, coerce_cell,
 };
 use aphel_sdk::platform::application::custom_objects::resolve_relation;
 
@@ -26,7 +26,7 @@ pub(super) enum ResolveMode {
 
 #[derive(Debug, Default)]
 pub(super) struct ResolutionCache {
-    pub(super) users: HashMap<String, Option<String>>,
+    pub(super) members: HashMap<(MemberKind, String), Option<String>>,
     pub(super) records: HashMap<(String, String), Option<Uuid>>,
     pub(super) creatable: HashMap<String, Option<CreationPlan>>,
 }
@@ -38,10 +38,11 @@ pub(super) struct CreationPlan {
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct PendingUser {
+pub(super) struct PendingMember {
     pub(super) key: String,
     pub(super) is_system: bool,
-    pub(super) email: String,
+    pub(super) kind: MemberKind,
+    pub(super) text: String,
     pub(super) column: Option<String>,
 }
 
@@ -67,7 +68,7 @@ pub(super) enum PreparedRow {
 #[derive(Debug, Default)]
 pub(super) struct PlannedRow {
     pub(super) values: RecordValues,
-    pub(super) users: Vec<PendingUser>,
+    pub(super) members: Vec<PendingMember>,
     pub(super) records: Vec<PendingRecord>,
     pub(super) errors: Vec<RowError>,
 }
@@ -109,7 +110,7 @@ impl PlannedRow {
     fn has(&self, key: &str) -> bool {
         self.values.system.contains_key(key)
             || self.values.custom.contains_key(key)
-            || self.users.iter().any(|user| user.key == key)
+            || self.members.iter().any(|member| member.key == key)
             || self.records.iter().any(|record| record.key == key)
     }
 }
@@ -176,10 +177,11 @@ impl RowEvaluator<'_> {
                     Ok(()) => planned.set(key, field.is_system(), value),
                     Err(message) => planned.errors.push(error(message)),
                 },
-                Ok(Some(CellValue::UserEmail(email))) => planned.users.push(PendingUser {
+                Ok(Some(CellValue::Member(kind, text))) => planned.members.push(PendingMember {
                     key: key.clone(),
                     is_system: field.is_system(),
-                    email,
+                    kind,
+                    text,
                     column,
                 }),
                 Ok(Some(CellValue::RecordLabel { target, label })) => {

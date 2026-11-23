@@ -200,6 +200,7 @@ fn routes_json(routing: Option<&Routing>) -> Option<Json<Value>> {
                         "values": route.values,
                         "team_id": route.team_id.as_ref().map(TeamId::as_str),
                         "user_ids": route.user_ids.iter().map(UserId::as_str).collect::<Vec<_>>(),
+                        "queue": route.queue,
                     })
                 })
                 .collect(),
@@ -237,6 +238,7 @@ fn route_from_json(value: &Value) -> Result<Route, AppError> {
         values,
         team_id,
         user_ids,
+        queue: value.get("queue").and_then(Value::as_bool).unwrap_or(false),
     })
 }
 

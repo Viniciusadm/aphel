@@ -169,7 +169,7 @@ fn decode(field: &FieldDefinition, row: &MySqlRow) -> Result<Option<FieldValue>,
             .try_get::<Option<String>, _>("value_text")?
             .and_then(|id| UserId::new(id).ok())
             .map(FieldValue::User),
-        FieldType::Record | FieldType::File | FieldType::Image => row
+        FieldType::Team | FieldType::Record | FieldType::File | FieldType::Image => row
             .try_get::<Option<String>, _>("value_text")?
             .and_then(|id| Uuid::parse_str(&id).ok())
             .map(FieldValue::Record),

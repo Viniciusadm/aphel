@@ -20,6 +20,7 @@ import {
 } from './api'
 import { NoteCard } from './components/NoteCard'
 import { NoteEditor } from './components/NoteEditor'
+import { NoteThread } from './components/NoteThread'
 import { noteErrorKey } from './lib/errors'
 
 export interface NotesTabProps {
@@ -48,6 +49,16 @@ export function NotesTab({ recordType, recordId, readOnly = false, className }: 
     try {
       await create.mutateAsync({ body, visibility })
       toast({ title: t('tab.created'), variant: 'success' })
+    } catch (error) {
+      fail(error)
+      throw error
+    }
+  }
+
+  const onReply = async (note: Note, body: string) => {
+    try {
+      await create.mutateAsync({ body, parent_id: note.id })
+      toast({ title: t('thread.sent'), variant: 'success' })
     } catch (error) {
       fail(error)
       throw error
@@ -134,7 +145,18 @@ export function NotesTab({ recordType, recordId, readOnly = false, className }: 
               onSave={onSave}
               onTogglePin={onTogglePin}
               onDelete={onDelete}
-            />
+            >
+              <NoteThread
+                note={note}
+                target={target}
+                canReply={canCreate}
+                pending={busy}
+                onReply={onReply}
+                onSave={onSave}
+                onTogglePin={onTogglePin}
+                onDelete={onDelete}
+              />
+            </NoteCard>
           ))}
         </ul>
       )}

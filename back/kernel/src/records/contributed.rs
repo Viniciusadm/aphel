@@ -66,7 +66,7 @@ fn normalize(field_type: FieldType, value: &Value) -> Result<Value, &'static str
         (FieldType::Number | FieldType::Currency, _) => Err("must be a number"),
         (FieldType::Checkbox, Value::Bool(_)) => Ok(value.clone()),
         (FieldType::Checkbox, _) => Err("must be true or false"),
-        (FieldType::Record | FieldType::User, Value::String(text)) => {
+        (FieldType::Record | FieldType::User | FieldType::Team, Value::String(text)) => {
             let text = text.trim();
             if text.is_empty() {
                 Ok(Value::Null)
@@ -76,7 +76,7 @@ fn normalize(field_type: FieldType, value: &Value) -> Result<Value, &'static str
                 Err("must be a record id")
             }
         }
-        (FieldType::Record | FieldType::User, _) => Err("must be a record id"),
+        (FieldType::Record | FieldType::User | FieldType::Team, _) => Err("must be a record id"),
         (_, Value::String(text)) => {
             let text = text.trim();
             Ok(if text.is_empty() {

@@ -1,0 +1,130 @@
+mod store;
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use uuid::Uuid;
+
+use aphel_kernel::errors::AppError;
+use aphel_kernel::modules::{AppBuilder, Manifest, Migration, Module};
+use aphel_sdk::platform::application::fields::builtin::{
+    field, priority_field, timestamps, with_fields,
+};
+use aphel_sdk::platform::application::fields::{EntityDefinition, EntityTraits, LocalizedLabels};
+use aphel_sdk::platform::application::shared::RecordType;
+use aphel_sdk::platform::database::Db;
+use aphel_sdk::platform::domain::access::{Permission, PermissionDefinition};
+use aphel_sdk::platform::domain::fields::FieldType;
+use aphel_sdk::platform::modules::builder::APHEL_VERSION;
+use aphel_sdk::records::GenericRecordHandler;
+use aphel_sdk::service_catalog::{
+    CatalogService, EXECUTION_ASSISTED, EXECUTION_AUTONOMOUS, EXECUTION_MANUAL, KEY, MANAGE, READ,
+    SERVICE, ServiceCatalog,
+};
+
+const TABLE: &str = "service_catalog_services";
+
+fn labels(key: &str) -> LocalizedLabels {
+    LocalizedLabels::from_catalog(include_str!("../locales/labels.json"), key)
+}
+
+fn definition() -> Result<EntityDefinition, AppError> {
+    let read = Permission::from_static(READ);
+    let manage = Permission::from_static(MANAGE);
+    let record_type = RecordType::from_static(SERVICE);
+    let default_priority =
+        priority_field("default_priority", Some(labels("Default priority")))?.required();
+    let definition = EntityDefinition::new(record_type.clone(), TABLE, read)
+        .events("service_catalog.service")
+        .capabilities(EntityTraits::default().localized_labels(labels("Services")))
+        .generic_mutations(manage.clone(), manage.clone())
+        .update_permission(manage)
+        .title_field("name")
+        .archive_column("archived_at")
+        .system_field(
+            field("name", labels("Name"), FieldType::Text)?
+                .required()
+                .searchable(),
+        )
+        .system_field(
+            field("description", labels("Description"), FieldType::LongText)?.searchable(),
+        )
+        .system_field(field(
+            "team_id",
+            labels("Responsible team"),
+            FieldType::Team,
+        )?)
+        .system_field(default_priority)
+        .system_field(
+            field(
+                "execution_mode",
+                labels("Execution mode"),
+                FieldType::Select,
+            )?
+            .required()
+            .with_option(EXECUTION_MANUAL, labels("Manual"), Some("#6e7781"))
+            .with_option(
+                EXECUTION_ASSISTED,
+                labels("Assisted by AI"),
+                Some("#1f6feb"),
+            )
+            .with_option(
+                EXECUTION_AUTONOMOUS,
+                labels("Autonomous AI"),
+                Some("#8250df"),
+            ),
+        )
+        .system_field(field(
+            "required_info",
+            labels("Required information"),
+            FieldType::LongText,
+        )?)
+        .system_field(field(
+            "ai_instructions",
+            labels("Instructions for the AI"),
+            FieldType::LongText,
+        )?);
+    Ok(with_fields(definition, timestamps()?)
+        .handler(Arc::new(GenericRecordHandler::new(record_type))))
+}
+
+struct Catalog;
+
+#[async_trait]
+impl ServiceCatalog for Catalog {
+    async fn find(&self, pool: &Db, id: Uuid) -> Result<Option<CatalogService>, AppError> {
+        store::find(pool, id).await
+    }
+
+    async fn active(&self, pool: &Db) -> Result<Vec<CatalogService>, AppError> {
+        store::active(pool).await
+    }
+}
+
+pub struct ServiceCatalogModule;
+
+impl Module for ServiceCatalogModule {
+    fn manifest(&self) -> Manifest {
+        Manifest::new(KEY, "Service catalog", APHEL_VERSION)
+            .description(
+                "The services a company handles: description, responsible team, default priority, the information each one needs, instructions for the AI and how it may run (manual, assisted or autonomous)",
+            )
+            .owned_tables(&[TABLE])
+            .migration(Migration::new(
+                1,
+                "create service catalog",
+                include_str!("../migrations/0001_create_service_catalog.sql"),
+            ))
+    }
+
+    fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        app.entity(definition()?);
+        app.provide::<dyn ServiceCatalog>(Arc::new(Catalog));
+        app.permission(PermissionDefinition::record(Permission::from_static(READ)))
+            .grant_to(["admin", "manager", "member"]);
+        app.permission(PermissionDefinition::administrative(
+            Permission::from_static(MANAGE),
+        ));
+        Ok(())
+    }
+}

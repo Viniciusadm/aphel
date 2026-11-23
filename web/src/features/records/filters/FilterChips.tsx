@@ -4,12 +4,11 @@ import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { useOrganizationUsers } from '../api'
-import { useRecordFormatting } from '../formatting'
 import { isFilterCondition, isFilterGroup, type FieldSchema, type FilterNode } from '../types'
 import { findExtension, useFilterSchema } from './extensions'
 import { removeTopLevelNode, topLevelNodes } from './model'
-import { describeNode, type SummaryContext } from './summary'
+import { describeNode } from './summary'
+import { useSummaryContext } from './useSummaryContext'
 
 export interface FilterChipsProps {
   schema: FieldSchema
@@ -21,12 +20,10 @@ export interface FilterChipsProps {
 export function FilterChips({ schema: baseSchema, filter, onChange, className }: FilterChipsProps) {
   const { t } = useTranslation('records-table')
   const { schema, extensions } = useFilterSchema(baseSchema)
-  const formatting = useRecordFormatting()
-  const users = useOrganizationUsers()
+  const context = useSummaryContext(schema)
   const nodes = topLevelNodes(filter)
-  if (nodes.length === 0) return null
+  if (nodes.length === 0 || !context) return null
 
-  const context: SummaryContext = { schema, t, formatting, users: users.data ?? [] }
   const joiner = filter && isFilterGroup(filter) && filter.op === 'or' ? t('filters.or') : t('filters.and')
 
   return (

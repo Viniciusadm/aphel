@@ -13,7 +13,7 @@ use crate::store::{DistributionStore, PickRecord};
 use aphel_contract_automation::application::AutomationGateway;
 use aphel_contract_automation::application::templates::CUSTOM_FIELDS_KEY;
 use aphel_kernel::Ctx;
-use aphel_kernel::domain::UserId;
+use aphel_kernel::domain::{TeamId, UserId};
 use aphel_kernel::errors::AppError;
 use aphel_kernel::records::PendingCommit;
 use aphel_sdk::platform::application::shared::RecordRef;
@@ -106,8 +106,13 @@ impl SkipCause {
 pub enum AssignOutcome {
     Assigned {
         recipient: Recipient,
+        team_id: Option<TeamId>,
         selection: RouteSelection,
         reused: bool,
+    },
+    Queued {
+        team_id: TeamId,
+        selection: RouteSelection,
     },
     Skipped(SkipCause),
 }
@@ -116,9 +121,56 @@ impl AssignOutcome {
     pub fn user_id(&self) -> Option<&UserId> {
         match self {
             Self::Assigned { recipient, .. } => Some(&recipient.user_id),
+            Self::Queued { .. } | Self::Skipped(_) => None,
+        }
+    }
+
+    pub fn team_id(&self) -> Option<&TeamId> {
+        match self {
+            Self::Assigned { team_id, .. } => team_id.as_ref(),
+            Self::Queued { team_id, .. } => Some(team_id),
             Self::Skipped(_) => None,
         }
     }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Assignee {
+    pub user_id: Option<UserId>,
+    pub team: Option<(String, TeamId)>,
+}
+
+impl Assignee {
+    pub(crate) fn user(user_id: UserId) -> Self {
+        Self {
+            user_id: Some(user_id),
+            team: None,
+        }
+    }
+
+    pub(crate) fn values(&self, owner_field: &str) -> Map<String, Value> {
+        let mut values = Map::new();
+        if let Some(user_id) = &self.user_id {
+            values.insert(
+                owner_field.to_owned(),
+                Value::String(user_id.as_str().to_owned()),
+            );
+        }
+        if let Some((field, team_id)) = &self.team {
+            values.insert(field.clone(), Value::String(team_id.as_str().to_owned()));
+        }
+        values
+    }
+}
+
+fn team_field(ctx: &Ctx<'_>, record_type: &str) -> Option<String> {
+    let definition = ctx.registry().require(record_type).ok()?;
+    let column = definition.team_column.as_deref()?;
+    definition
+        .system_fields
+        .iter()
+        .find(|field| field.column == column)
+        .map(|field| field.key.as_str().to_owned())
 }
 
 pub struct AssignRequest<'a> {
@@ -416,7 +468,11 @@ pub(crate) async fn preview(
 
 #[async_trait]
 pub trait OwnerWriter: Send + Sync {
-    async fn write(&self, tx: &mut Tx, user_id: UserId) -> Result<Option<PendingCommit>, AppError>;
+    async fn write(
+        &self,
+        tx: &mut Tx,
+        assignee: Assignee,
+    ) -> Result<Option<PendingCommit>, AppError>;
 }
 
 pub(crate) struct CreateOwner<'a> {
@@ -450,13 +506,14 @@ impl<'a> CreateOwner<'a> {
 
 #[async_trait]
 impl OwnerWriter for CreateOwner<'_> {
-    async fn write(&self, tx: &mut Tx, user_id: UserId) -> Result<Option<PendingCommit>, AppError> {
+    async fn write(
+        &self,
+        tx: &mut Tx,
+        assignee: Assignee,
+    ) -> Result<Option<PendingCommit>, AppError> {
         let mut body = self.body.clone();
         if let Some(object) = body.as_object_mut() {
-            object.insert(
-                self.owner_field.to_owned(),
-                Value::String(user_id.into_inner()),
-            );
+            object.extend(assignee.values(self.owner_field));
         }
         let pending = self
             .ctx
@@ -485,7 +542,7 @@ impl OwnerWriter for PickOnly {
     async fn write(
         &self,
         _tx: &mut Tx,
-        _user_id: UserId,
+        _assignee: Assignee,
     ) -> Result<Option<PendingCommit>, AppError> {
         Ok(None)
     }
@@ -531,10 +588,13 @@ pub async fn assign(
             .next()
             .map(|status| status.name)
             .unwrap_or_default();
-        let pending = owner.write(&mut tx, user_id.clone()).await?;
+        let pending = owner
+            .write(&mut tx, Assignee::user(user_id.clone()))
+            .await?;
         commit(ctx, tx, pending).await?;
         return Ok(AssignOutcome::Assigned {
             recipient: Recipient { user_id, name },
+            team_id: None,
             selection: RouteSelection::Members,
             reused: true,
         });
@@ -546,6 +606,32 @@ pub async fn assign(
     let pool = resolve_pool(&store, &rule, request.values, now).await?;
     if pool.selection == RouteSelection::Unassigned {
         return Ok(AssignOutcome::Skipped(SkipCause::Unrouted));
+    }
+    let route = pool.selection.route_index().and_then(|index| {
+        rule.routing
+            .as_ref()
+            .and_then(|routing| routing.routes.get(index))
+    });
+    let team = route
+        .and_then(|route| route.team_id.clone())
+        .and_then(|team_id| team_field(ctx, &rule.record_type).map(|field| (field, team_id)));
+    if route.is_some_and(|route| route.queue)
+        && let Some((field, team_id)) = team.clone()
+    {
+        let pending = owner
+            .write(
+                &mut tx,
+                Assignee {
+                    user_id: None,
+                    team: Some((field, team_id.clone())),
+                },
+            )
+            .await?;
+        commit(ctx, tx, pending).await?;
+        return Ok(AssignOutcome::Queued {
+            team_id,
+            selection: pool.selection,
+        });
     }
     let users: Vec<UserId> = pool
         .members
@@ -562,7 +648,15 @@ pub async fn assign(
     let index = pick(rule.strategy, &mut candidates, next)
         .ok_or(AppError::Internal("no candidate was picked".to_owned()))?;
     let chosen = candidates[index].user_id.clone();
-    let pending = owner.write(&mut tx, chosen.clone()).await?;
+    let pending = owner
+        .write(
+            &mut tx,
+            Assignee {
+                user_id: Some(chosen.clone()),
+                team: team.clone(),
+            },
+        )
+        .await?;
     let credits = if rule.strategy == DistributionStrategy::Weighted {
         candidates
             .iter()
@@ -594,6 +688,7 @@ pub async fn assign(
             name: pool.name_of(&chosen),
             user_id: chosen,
         },
+        team_id: team.map(|(_, team_id)| team_id),
         selection: pool.selection,
         reused: false,
     })
@@ -620,6 +715,7 @@ pub(crate) struct DistributionOutcome {
     pub(crate) rule: Option<RuleStatus>,
     pub(crate) user_id: Option<String>,
     pub(crate) user_name: Option<String>,
+    pub(crate) team_id: Option<String>,
     pub(crate) selection: Option<RouteSelection>,
     pub(crate) reused: bool,
     pub(crate) skipped: Option<SkipCause>,
@@ -641,9 +737,12 @@ struct AutomationOwner<'a> {
 
 #[async_trait]
 impl OwnerWriter for AutomationOwner<'_> {
-    async fn write(&self, tx: &mut Tx, user_id: UserId) -> Result<Option<PendingCommit>, AppError> {
-        let mut values = Map::new();
-        values.insert(self.field.to_owned(), Value::String(user_id.into_inner()));
+    async fn write(
+        &self,
+        tx: &mut Tx,
+        assignee: Assignee,
+    ) -> Result<Option<PendingCommit>, AppError> {
+        let values = assignee.values(self.field);
         self.ctx
             .registry()
             .handler(self.record.record_type.as_str())?
@@ -701,6 +800,7 @@ pub(crate) async fn distribute(
             Ok(match outcome {
                 AssignOutcome::Assigned {
                     recipient: assigned,
+                    team_id,
                     selection,
                     reused,
                 } => {
@@ -708,11 +808,17 @@ pub(crate) async fn distribute(
                     DistributionOutcome {
                         user_id,
                         user_name,
+                        team_id: team_id.map(TeamId::into_inner),
                         selection: Some(selection),
                         reused,
                         ..DistributionOutcome::default()
                     }
                 }
+                AssignOutcome::Queued { team_id, selection } => DistributionOutcome {
+                    team_id: Some(team_id.into_inner()),
+                    selection: Some(selection),
+                    ..DistributionOutcome::default()
+                },
                 AssignOutcome::Skipped(cause) => DistributionOutcome {
                     skipped: Some(cause),
                     ..DistributionOutcome::default()

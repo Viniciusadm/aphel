@@ -91,6 +91,7 @@ pub(crate) struct Route {
     pub(crate) values: Vec<String>,
     pub(crate) team_id: Option<TeamId>,
     pub(crate) user_ids: Vec<UserId>,
+    pub(crate) queue: bool,
 }
 
 impl Route {

@@ -16,6 +16,7 @@ export const FIELD_TYPES = [
   'email',
   'phone',
   'user',
+  'team',
   'record',
   'formula',
 ] as const satisfies readonly FieldType[]

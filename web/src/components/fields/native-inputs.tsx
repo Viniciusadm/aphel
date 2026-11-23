@@ -16,6 +16,7 @@ import { PhoneFieldInput } from './LazyPhoneFieldInput'
 import { RecordFieldInput } from './RecordFieldInput'
 import { SelectFieldInput } from './SelectFieldInput'
 import { TextFieldInput } from './TextFieldInput'
+import { TeamFieldInput } from './TeamFieldInput'
 import { UserFieldInput } from './UserFieldInput'
 import { normalizeList, normalizeText, selectableOptions } from './lib/options'
 import { toNumber } from './lib/number'
@@ -130,6 +131,11 @@ export function NativePhoneInput(props: FieldInputProps) {
 export function NativeUserInput(props: FieldInputProps) {
   const { value, base, clearable } = split(props)
   return <UserFieldInput {...base} value={normalizeText(value)} clearable={clearable} />
+}
+
+export function NativeTeamInput(props: FieldInputProps) {
+  const { value, base, clearable } = split(props)
+  return <TeamFieldInput {...base} value={normalizeText(value)} clearable={clearable} />
 }
 
 export function NativeRecordInput(props: FieldInputProps) {

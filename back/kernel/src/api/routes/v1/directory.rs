@@ -4,8 +4,8 @@ use axum::extract::{Query, State};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
-use crate::api::dto::common::{ErrorEnvelope, Page};
-use crate::api::dto::directory::{DirectoryParams, DirectoryUserResponse};
+use crate::api::dto::common::{Data, ErrorEnvelope, Page};
+use crate::api::dto::directory::{DirectoryParams, DirectoryTeamResponse, DirectoryUserResponse};
 use crate::api::error::ApiError;
 use crate::api::extractors::{AuthContext, Pagination, PaginationQuery};
 use crate::api::state::AppState;
@@ -17,7 +17,9 @@ use crate::infrastructure::repositories::mysql_directory::MySqlUserDirectory;
 pub const TAG: &str = "directory";
 
 pub fn router() -> OpenApiRouter<AppState> {
-    OpenApiRouter::new().routes(routes!(list_users))
+    OpenApiRouter::new()
+        .routes(routes!(list_users))
+        .routes(routes!(list_teams))
 }
 
 #[utoipa::path(
@@ -54,4 +56,25 @@ async fn list_users(
         listing.total,
         pagination,
     )))
+}
+
+#[utoipa::path(
+    get,
+    path = "/directory/teams",
+    tag = TAG,
+    operation_id = "directory_teams_list",
+    security(("session_cookie" = [])),
+    responses(
+        (status = 200, description = "Every team by name, with its parent, for team pickers and for showing team names on records", body = Data<Vec<DirectoryTeamResponse>>),
+        (status = 401, description = "Missing or invalid session", body = ErrorEnvelope),
+    )
+)]
+async fn list_teams(
+    State(state): State<AppState>,
+    _auth: AuthContext,
+) -> Result<Json<Data<Vec<DirectoryTeamResponse>>>, ApiError> {
+    let teams = DirectoryUseCases::new(MySqlUserDirectory::new(state.db()?))
+        .list_teams()
+        .await?;
+    Ok(Json(Data::new(teams.into_iter().map(Into::into).collect())))
 }

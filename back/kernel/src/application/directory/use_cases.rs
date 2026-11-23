@@ -1,4 +1,4 @@
-use crate::application::directory::{DirectoryQuery, DirectoryUser, UserDirectory};
+use crate::application::directory::{DirectoryQuery, DirectoryTeam, DirectoryUser, UserDirectory};
 use crate::application::organization_admin::{ListWindow, Listing};
 use crate::errors::AppError;
 
@@ -35,5 +35,9 @@ where
         self.directory
             .list_active(&DirectoryQuery { search }, window)
             .await
+    }
+
+    pub async fn list_teams(&self) -> Result<Vec<DirectoryTeam>, AppError> {
+        self.directory.teams().await
     }
 }

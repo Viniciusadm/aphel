@@ -11,7 +11,6 @@ use crate::service::{
     self, AssignOutcome, AssignRequest, OwnerWriter, RuleListQuery, flatten_values,
 };
 use aphel_kernel::Ctx;
-use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::modules::{OperationFuture, operation_input};
 use aphel_kernel::records::{PendingCommit, RecordCtx, RecordTypeHandler};
@@ -76,13 +75,17 @@ struct OwnerUpdate<'a> {
 
 #[async_trait]
 impl OwnerWriter for OwnerUpdate<'_> {
-    async fn write(&self, tx: &mut Tx, user_id: UserId) -> Result<Option<PendingCommit>, AppError> {
+    async fn write(
+        &self,
+        tx: &mut Tx,
+        assignee: service::Assignee,
+    ) -> Result<Option<PendingCommit>, AppError> {
         self.handler
             .update_in_tx(
                 &RecordCtx::from_runtime(self.scope, self.state),
                 tx,
                 self.record_id,
-                json!({ OWNER_FIELD: user_id.into_inner() }),
+                Value::Object(assignee.values(OWNER_FIELD)),
             )
             .await
     }
@@ -138,15 +141,26 @@ fn assign<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
         Ok(match outcome {
             AssignOutcome::Assigned {
                 recipient,
+                team_id,
                 selection,
                 reused,
             } => json!({
                 "rule_id": rule_id,
                 "user_id": recipient.user_id.into_inner(),
                 "user_name": recipient.name,
+                "team_id": team_id.map(|team| team.into_inner()),
                 "selection": selection.as_str(),
                 "route_index": selection.route_index(),
                 "reused": reused,
+                "skipped": Value::Null,
+            }),
+            AssignOutcome::Queued { team_id, selection } => json!({
+                "rule_id": rule_id,
+                "user_id": Value::Null,
+                "team_id": team_id.into_inner(),
+                "selection": selection.as_str(),
+                "route_index": selection.route_index(),
+                "reused": false,
                 "skipped": Value::Null,
             }),
             AssignOutcome::Skipped(cause) => json!({

@@ -49,6 +49,8 @@ pub(crate) struct PackageRoute {
     pub(crate) team: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) users: Vec<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) queue: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -300,6 +302,7 @@ fn build_rule(
                         .collect(),
                     team_id,
                     user_ids,
+                    queue: route.queue,
                 })
             })
             .collect(),
@@ -375,6 +378,7 @@ fn snapshot(rule: &DistributionRule, directory: &Directory) -> Vec<(String, Valu
                         .cloned()
                         .unwrap_or_else(|| team_id.as_str().to_owned())),
                     "users": route.user_ids.iter().map(email).collect::<Vec<_>>(),
+                    "queue": route.queue,
                 })).collect::<Vec<_>>(),
             }))),
         ),
@@ -413,6 +417,7 @@ fn export_rule(rule: DistributionRule, directory: &Directory) -> PackageRule {
                         .as_ref()
                         .and_then(|team_id| directory.names_by_team.get(team_id).cloned()),
                     users: route.user_ids.iter().filter_map(email).collect(),
+                    queue: route.queue,
                 })
                 .collect(),
         }),

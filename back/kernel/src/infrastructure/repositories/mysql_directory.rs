@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use sqlx::{MySql, MySqlPool, QueryBuilder, Row};
 
-use crate::application::directory::{DirectoryQuery, DirectoryUser, UserDirectory};
+use crate::application::directory::{DirectoryQuery, DirectoryTeam, DirectoryUser, UserDirectory};
 use crate::application::organization_admin::{ListWindow, Listing};
 use crate::application::query::{LIKE_ESCAPE, escape_like};
 use crate::domain::UserId;
@@ -71,5 +71,20 @@ impl UserDirectory for MySqlUserDirectory {
             items,
             total: total as u64,
         })
+    }
+
+    async fn teams(&self) -> Result<Vec<DirectoryTeam>, AppError> {
+        sqlx::query("SELECT id, name, parent_team_id AS parent_id FROM teams ORDER BY name, id")
+            .fetch_all(&self.pool)
+            .await?
+            .iter()
+            .map(|row| {
+                Ok(DirectoryTeam {
+                    id: row.try_get("id")?,
+                    name: row.try_get("name")?,
+                    parent_id: row.try_get("parent_id")?,
+                })
+            })
+            .collect()
     }
 }

@@ -1,0 +1,58 @@
+key = "service_desk"
+name = "Service desk"
+version = "1.0.0"
+description = "Requests from customers and between teams: tickets with services, responsible teams, sub-tickets that block the parent, SLA deadlines in working hours, internal notes and the customer conversation."
+
+[plugins]
+required = [
+  "people",
+  "organizations",
+  "workflow",
+  "service_catalog",
+  "dependencies",
+  "tickets",
+  "sla",
+  "notes",
+  "messaging",
+  "ai",
+  "integrations",
+  "exports",
+  "org_export",
+]
+recommended = [
+  "business_calendar",
+  "assignment",
+  "automations",
+  "notifications",
+  "followers",
+  "timeline",
+  "dashboard",
+  "tasks",
+  "email",
+  "telephony",
+  "imports",
+  "bulk_actions",
+  "duplicates",
+  "trash",
+  "privacy",
+  "objects",
+  "search",
+  "saved_views",
+  "record_layouts",
+  "formulas",
+  "validation_rules",
+  "config_packages",
+  "tagging",
+  "reports",
+]
+
+[navigation]
+home = "/"
+
+[[navigation.sections]]
+key = "work"
+label = { "pt-BR" = "Meu trabalho", en = "My work" }
+
+[[navigation.sections]]
+key = "records"
+label = { "pt-BR" = "Atendimento", en = "Service" }

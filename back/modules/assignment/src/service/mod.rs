@@ -52,6 +52,7 @@ pub(crate) struct RouteInput {
     pub(crate) values: Vec<String>,
     pub(crate) team_id: Option<String>,
     pub(crate) user_ids: Vec<String>,
+    pub(crate) queue: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -129,6 +130,7 @@ fn snapshot(rule: &DistributionRule) -> Value {
                 "values": route.values,
                 "team_id": route.team_id.as_ref().map(TeamId::as_str),
                 "user_ids": route.user_ids.iter().map(UserId::as_str).collect::<Vec<_>>(),
+                "queue": route.queue,
             })).collect::<Vec<_>>(),
         })),
     })
@@ -295,6 +297,12 @@ fn parse_routing(input: &RoutingInput, violations: &mut Vec<FieldViolation>) -> 
                 user_ids.push(user_id);
             }
         }
+        if route.queue && team_id.is_none() {
+            violations.push(FieldViolation::new(
+                format!("{path}.queue"),
+                "a route that only sets the team must name the team",
+            ));
+        }
         if team_id.is_none() && user_ids.is_empty() && route.team_id.is_none() {
             violations.push(FieldViolation::new(
                 path.clone(),
@@ -305,6 +313,7 @@ fn parse_routing(input: &RoutingInput, violations: &mut Vec<FieldViolation>) -> 
             values,
             team_id,
             user_ids,
+            queue: route.queue,
         });
     }
     Some(Routing {

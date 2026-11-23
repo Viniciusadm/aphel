@@ -1,0 +1,20 @@
+{
+  "name": "Catálogo de serviços",
+  "description": "Os serviços que a empresa atende, com equipe responsável, prioridade, informações necessárias e instruções para a IA.",
+  "settings": {
+    "label": "Serviços",
+    "description": "O que a empresa atende, quem cuida e como a IA pode ajudar."
+  },
+  "list": {
+    "title": "Serviços",
+    "description": "Cada chamado pode apontar um serviço; a equipe e a prioridade vêm daqui.",
+    "new": "Novo serviço",
+    "emptyTitle": "Nenhum serviço",
+    "emptyDescription": "Cadastre os serviços que a empresa atende, como segunda via de boleto ou troca de senha."
+  },
+  "dialog": {
+    "createTitle": "Novo serviço",
+    "editTitle": "Editar serviço",
+    "description": "Informações necessárias: uma por linha. As instruções para a IA orientam o atendimento automático e o assistente."
+  }
+}

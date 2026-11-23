@@ -1,0 +1,71 @@
+{
+  "name": "SLA",
+  "description": "First response and resolution deadlines in working time, with pauses, attention levels and breach alerts.",
+  "settings": { "label": "Deadlines (SLA)", "description": "First response and resolution targets by kind of record." },
+  "metrics": { "first_response": "First response", "resolution": "Resolution" },
+  "metricHelp": {
+    "first_response": "Until the first answer to the customer. It also ends when the record is completed.",
+    "resolution": "Until the record is completed. It counts again if the record is reopened."
+  },
+  "levels": { "normal": "On time", "warning": "Attention", "critical": "Critical", "breached": "Overdue" },
+  "states": { "running": "Running", "paused": "Paused", "met": "Met", "breached": "Missed", "canceled": "Canceled" },
+  "duration": {
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "both": "{{hours}} h {{minutes}} min"
+  },
+  "section": {
+    "title": "Deadlines",
+    "due": "Due {{at}}",
+    "paused": "Paused while waiting",
+    "completed": "Completed {{at}}",
+    "workingTime": "Counted in working hours."
+  },
+  "policies": {
+    "title": "Deadlines (SLA)",
+    "description": "The first active policy whose rules match a new record sets its deadlines.",
+    "new": "New policy",
+    "emptyTitle": "No policies",
+    "emptyDescription": "Create a policy with first response and resolution deadlines.",
+    "inactive": "Inactive",
+    "createTitle": "New deadline policy",
+    "editTitle": "Edit deadline policy",
+    "formDescription": "Deadlines count only in the working hours of the chosen calendar. Records already open keep the deadlines they started with.",
+    "name": "Name",
+    "recordType": "Kind of record",
+    "calendar": "Calendar",
+    "calendarHelp": "Without a choice, the calendar of the record's team or of the company is used.",
+    "calendarDefault": "Team's or company's",
+    "position": "Order",
+    "positionHelp": "Policies with a lower number are checked first.",
+    "active": "Active",
+    "targets": "Targets",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "warning": "Attention at (%)",
+    "critical": "Critical at (%)",
+    "rules": "When it applies",
+    "rulesHelp": "Without rules it applies to every record of the kind. With rules, only to those matching all of them.",
+    "addRule": "Add rule…",
+    "removeRule": "Remove rule",
+    "paused": "Stages that pause the deadline",
+    "pausedHelp": "While the record is in one of them the deadline does not run (waiting for the customer, for example).",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Policy saved",
+    "delete": "Delete",
+    "deleted": "Policy deleted",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteDescription": "The deadlines of records that use this policy are deleted too.",
+    "errors": {
+      "name": "Enter a name.",
+      "target": "Turn on at least one target.",
+      "nameTaken": "A policy with this name already exists.",
+      "conflict": "Someone else changed this policy. Close and open it again.",
+      "generic": "Could not save. Check the fields."
+    }
+  }
+}

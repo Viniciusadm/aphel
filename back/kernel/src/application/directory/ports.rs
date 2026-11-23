@@ -11,6 +11,13 @@ pub struct DirectoryUser {
     pub email: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DirectoryTeam {
+    pub id: String,
+    pub name: String,
+    pub parent_id: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct DirectoryQuery {
     pub search: Option<String>,
@@ -23,4 +30,6 @@ pub trait UserDirectory: Send + Sync {
         query: &DirectoryQuery,
         window: ListWindow,
     ) -> Result<Listing<DirectoryUser>, AppError>;
+
+    async fn teams(&self) -> Result<Vec<DirectoryTeam>, AppError>;
 }

@@ -4,10 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
-import { useFieldSchema, useOrganizationUsers } from '../api'
+import { useFieldSchema } from '../api'
 import { useAggregateSchema, type AggregateRelation } from '../aggregates'
 import { valueFieldType } from '../fields'
-import { useRecordFormatting } from '../formatting'
 import type { FieldDefinition, FieldSchema, FilterOperator, LogicalOperator } from '../types'
 import { findExtension, type FilterFieldExtension } from './extensions'
 import { FieldPicker } from './FieldPicker'
@@ -31,6 +30,7 @@ import {
 } from './model'
 import { NativeSelect } from './NativeSelect'
 import { describeNode, operatorLabel } from './summary'
+import { useSummaryContext } from './useSummaryContext'
 import { ValueInput } from './ValueInput'
 
 export interface FilterBuilderProps {
@@ -337,18 +337,14 @@ function RelatedEditor({ node, context, onRemove }: RelatedEditorProps) {
   )
 }
 
+const EMPTY_SCHEMA = { record_type: '', fields: [], operators: [] }
+
 function RelatedSummary({ node }: { node: DraftRelated }) {
   const { t } = useTranslation('records-table')
-  const formatting = useRecordFormatting()
-  const users = useOrganizationUsers()
+  const context = useSummaryContext(EMPTY_SCHEMA)
   const filter = node.original?.related.filter
-  if (!filter) return <p className="text-sm text-muted-foreground">{t('filters.relatedUnavailable')}</p>
-  const summary = describeNode(filter, {
-    schema: { record_type: '', fields: [], operators: [] },
-    t,
-    formatting,
-    users: users.data ?? [],
-  })
+  if (!filter || !context) return <p className="text-sm text-muted-foreground">{t('filters.relatedUnavailable')}</p>
+  const summary = describeNode(filter, context)
   return (
     <p className="text-sm text-muted-foreground">
       {t('filters.relatedReadOnly', { summary })}

@@ -16,7 +16,11 @@ pub fn column_type(field_type: FieldType) -> &'static str {
         FieldType::Url => "VARCHAR(2048)",
         FieldType::Email => "VARCHAR(320)",
         FieldType::Phone => "VARCHAR(32)",
-        FieldType::User | FieldType::Record | FieldType::File | FieldType::Image => "CHAR(36)",
+        FieldType::User
+        | FieldType::Team
+        | FieldType::Record
+        | FieldType::File
+        | FieldType::Image => "CHAR(36)",
         FieldType::Custom { .. } => unreachable!("native field representation"),
     }
 }
@@ -162,7 +166,7 @@ pub fn managed_schema(definition: &EntityDefinition) -> Result<Vec<String>, AppE
                     FieldType::Text => field.config.max_length.unwrap_or(1024),
                     FieldType::Email => 320,
                     FieldType::Select => 64,
-                    FieldType::User | FieldType::Record => 36,
+                    FieldType::User | FieldType::Team | FieldType::Record => 36,
                     FieldType::Phone => 32,
                     _ => 16,
                 };

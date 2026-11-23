@@ -11,7 +11,6 @@ use aphel_sdk::assignment::AssignmentTraits;
 use aphel_sdk::line_items::LineItemTraits;
 use aphel_sdk::money::MoneyTraits;
 use aphel_sdk::workflow::WorkflowRecordTypes;
-mod workflow_source;
 use aphel_sdk::workflow::WorkflowTraits;
 mod rotting;
 use aphel_contract_automation::AutomationBuilder;
@@ -496,7 +495,7 @@ impl Module for DealsModule {
         ));
         app.provide::<dyn aphel_sdk::deals::DealFinancials>(Arc::new(financials::Financials));
         app.contribute::<dyn aphel_sdk::workflow::StagedRecordSource>(std::sync::Arc::new(
-            workflow_source::DealStages,
+            aphel_sdk::workflow::StagedTable::of(&deal_definition()?.events("deal"))?,
         ));
         app.extend(RecordType::DEAL.as_str(), |deal| {
             let mut items = aphel_sdk::platform::application::fields::ItemTable::new(

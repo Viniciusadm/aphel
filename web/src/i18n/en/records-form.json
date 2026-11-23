@@ -53,7 +53,8 @@
     "fileReplace": "Replace file",
     "fileRemove": "Remove file",
     "fileUploading": "Uploading…",
-    "fileCurrent": "Attached file"
+    "fileCurrent": "Attached file",
+    "unknownTeam": "Unknown team"
   },
   "validation": {
     "required": "This field is required.",

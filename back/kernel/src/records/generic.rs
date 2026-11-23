@@ -324,8 +324,13 @@ impl GenericRecordHandler {
                     normalized.insert(field.key().to_owned(), Value::Null);
                 }
                 Ok(Some(value)) => {
-                    self.check_reference(&ctx, tx, &field.definition, &value)
-                        .await?;
+                    let unchanged = before["values"].get(field.key())
+                        == draft.values.get(field.key())
+                        && mode == WriteMode::Update;
+                    if !unchanged {
+                        self.check_reference(&ctx, tx, &field.definition, &value)
+                            .await?;
+                    }
                     normalized.insert(
                         field.key().to_owned(),
                         value_to_json(&field.definition, &value),
@@ -440,6 +445,15 @@ impl GenericRecordHandler {
                 .existing_users(std::slice::from_ref(id))
                 .await?
                 .is_empty(),
+            FieldValue::Record(id)
+                if field.field_type.base_type() == crate::domain::fields::FieldType::Team =>
+            {
+                !fields
+                    .references()
+                    .existing_teams(std::slice::from_ref(id))
+                    .await?
+                    .is_empty()
+            }
             FieldValue::Record(id) if !field.field_type.is_file() => {
                 let key = field.config.target_record_type.as_deref().ok_or_else(|| {
                     AppError::Validation("reference target is required".to_owned())

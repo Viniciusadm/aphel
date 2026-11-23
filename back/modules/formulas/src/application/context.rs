@@ -24,6 +24,7 @@ pub fn kind_of(field_type: FieldType) -> Option<ValueKind> {
         FieldType::Checkbox => Some(ValueKind::Bool),
         FieldType::MultiSelect
         | FieldType::User
+        | FieldType::Team
         | FieldType::Record
         | FieldType::References
         | FieldType::File

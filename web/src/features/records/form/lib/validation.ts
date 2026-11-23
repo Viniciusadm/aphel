@@ -184,6 +184,7 @@ export function validateFieldValue(
       return null
     }
     case 'user':
+    case 'team':
     case 'record':
       return typeof value === 'string' ? null : { code: 'reference' }
     case 'formula':

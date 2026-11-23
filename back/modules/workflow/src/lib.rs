@@ -276,6 +276,11 @@ impl Module for WorkflowModule {
             STAGE_REQUIREMENTS_PRIORITY,
             |ctx, args| Box::pin(hooks::check_completion_team(ctx, args)),
         )
+        .filter(
+            aphel_kernel::records::RecordSaving,
+            STAGE_REQUIREMENTS_PRIORITY,
+            |ctx, saving| Box::pin(hooks::fill_stage(ctx, saving)),
+        )
         .consumer(|env| {
             defaults::DefaultPipelines::shared(env.pool.clone(), env.record_types.clone())
         })

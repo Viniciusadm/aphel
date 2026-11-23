@@ -4,7 +4,8 @@ import { Link } from 'react-router'
 import { api } from '@/api'
 import { Avatar } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
-import { recordsKeys, useOrganizationUsers } from '../api'
+import { recordsKeys, useOrganizationTeams, useOrganizationUsers } from '../api'
+import { TeamLabel } from '@/components/fields/TeamFieldInput'
 import { useFieldTypeRenderers, type FieldDisplayProps } from '@/kernel/modules/field-types'
 import { asValueField, isFormulaField } from '../fields'
 import { useRecordFormatting } from '../formatting'
@@ -41,6 +42,13 @@ export function UserValue({ userId }: { userId: string }) {
       <span className="truncate">{name}</span>
     </span>
   )
+}
+
+export function TeamValue({ teamId }: { teamId: string }) {
+  const { t } = useTranslation('records')
+  const teams = useOrganizationTeams()
+  const name = teams.data?.find((team) => team.id === teamId)?.name ?? t('values.unknownTeam')
+  return <TeamLabel name={name} />
 }
 
 export function RecordValue({ recordType, recordId }: { recordType: string; recordId: string }) {

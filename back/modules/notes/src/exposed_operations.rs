@@ -44,6 +44,7 @@ fn list<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
             ListNotesQuery {
                 record_type: input.record_type,
                 record_id: input.record_id,
+                parent_id: None,
             },
             input.page.window(),
         )

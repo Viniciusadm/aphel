@@ -53,7 +53,8 @@
     "fileReplace": "Trocar arquivo",
     "fileRemove": "Remover arquivo",
     "fileUploading": "Enviando…",
-    "fileCurrent": "Arquivo anexado"
+    "fileCurrent": "Arquivo anexado",
+    "unknownTeam": "Equipe desconhecida"
   },
   "validation": {
     "required": "Campo obrigatório.",

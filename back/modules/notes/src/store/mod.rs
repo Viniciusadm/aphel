@@ -22,6 +22,7 @@ use aphel_sdk::platform::infrastructure::fields::mysql_definitions::uuid_column;
 use aphel_sdk::platform::infrastructure::repositories::mapper::{self, user_reference};
 
 const NOTE_SELECT: &str = "SELECT n.id, n.author_id, au.display_name AS author_name, n.record_type, n.record_id, \
+     n.parent_id, (SELECT COUNT(*) FROM notes r WHERE r.parent_id = n.id AND r.deleted_at IS NULL) AS reply_count, \
      n.body, n.visibility, n.pinned, n.created_at, n.updated_at \
      FROM notes n LEFT JOIN users au ON au.id = n.author_id ";
 
@@ -36,6 +37,18 @@ pub fn note_from_row(row: &MySqlRow) -> Result<NoteView, AppError> {
         author: user_reference(row, "author_id", "author_name")?,
         record: RecordRef::parse(&record_type, &record_id)
             .map_err(|_| mapper::invalid_column("record_type", &record_type))?,
+        parent_id: match row.try_get::<Option<String>, _>("parent_id") {
+            Ok(parent) => parent
+                .map(|parent| mapper::parse_uuid(&parent, "notes.parent_id"))
+                .transpose()?,
+            Err(sqlx::Error::ColumnNotFound(_)) => None,
+            Err(error) => return Err(error.into()),
+        },
+        reply_count: match row.try_get::<i64, _>("reply_count") {
+            Ok(count) => u32::try_from(count).unwrap_or(u32::MAX),
+            Err(sqlx::Error::ColumnNotFound(_)) => 0,
+            Err(error) => return Err(error.into()),
+        },
         body: row.try_get("body")?,
         visibility: NoteVisibility::parse(&visibility)
             .ok_or_else(|| mapper::invalid_column("visibility", &visibility))?,
@@ -66,18 +79,19 @@ impl NoteStore {
         tx: &mut Tx,
         scope: &AccessScope,
         id: Uuid,
-        record: &RecordRef,
+        (record, parent_id): (&RecordRef, Option<Uuid>),
         data: &NoteData,
         now: DateTime<Utc>,
     ) -> Result<(), AppError> {
         sqlx::query(
-            "INSERT INTO notes (id, author_id, record_type, record_id, body, visibility, pinned, created_at, updated_at) \
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO notes (id, author_id, record_type, record_id, parent_id, body, visibility, pinned, created_at, updated_at) \
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(id.to_string())
         .bind(scope.user_id().as_str())
         .bind(record.record_type.as_str())
         .bind(record.record_id.to_string())
+        .bind(parent_id.map(|parent| parent.to_string()))
         .bind(&data.body)
         .bind(data.visibility.as_str())
         .bind(data.pinned)
@@ -166,23 +180,36 @@ impl NoteStore {
         &self,
         scope: &AccessScope,
         record: &RecordRef,
+        parent: Option<Uuid>,
         window: ListWindow,
     ) -> Result<Listing<NoteView>, AppError> {
-        let filter = "n.record_type = ? AND n.record_id = ? \
-             AND n.deleted_at IS NULL AND (n.visibility = 'team' OR n.author_id = ?)";
+        let (thread, order) = match parent {
+            Some(_) => ("n.parent_id = ?", "n.created_at, n.id"),
+            None => (
+                "n.parent_id IS NULL AND ? IS NULL",
+                "n.pinned DESC, n.created_at DESC, n.id DESC",
+            ),
+        };
+        let filter = format!(
+            "n.record_type = ? AND n.record_id = ? AND {thread} \
+             AND n.deleted_at IS NULL AND (n.visibility = 'team' OR n.author_id = ?)"
+        );
+        let parent = parent.map(|parent| parent.to_string());
         let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
             "SELECT COUNT(*) FROM notes n WHERE {filter}"
         )))
         .bind(record.record_type.as_str())
         .bind(record.record_id.to_string())
+        .bind(parent.clone())
         .bind(scope.user_id().as_str())
         .fetch_one(&self.pool)
         .await?;
         let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
-            "{NOTE_SELECT} WHERE {filter} ORDER BY n.pinned DESC, n.created_at DESC, n.id DESC LIMIT ? OFFSET ?"
+            "{NOTE_SELECT} WHERE {filter} ORDER BY {order} LIMIT ? OFFSET ?"
         )))
         .bind(record.record_type.as_str())
         .bind(record.record_id.to_string())
+        .bind(parent)
         .bind(scope.user_id().as_str())
         .bind(window.limit)
         .bind(window.offset)

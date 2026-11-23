@@ -455,6 +455,10 @@ async fn labels(
         let ids: Vec<String> = references.users.into_iter().collect();
         labels.users = store.user_labels(&ids).await?;
     }
+    if !references.teams.is_empty() {
+        let ids: Vec<String> = references.teams.into_iter().collect();
+        labels.teams = store.team_labels(&ids).await?;
+    }
     for (record_type, ids) in references.records {
         let ids: Vec<Uuid> = ids.into_iter().collect();
         let ids = if ctx.registry().require(&record_type).is_ok() {

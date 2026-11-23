@@ -201,11 +201,7 @@ pub(crate) fn activity_definition() -> Result<EntityDefinition, AppError> {
                 .with_option("canceled", crate::labels("Canceled"), Some("#6e7781")),
         )
         .system_field(
-            field("priority", crate::labels("Priority"), FieldType::Select)?
-                .with_option("low", crate::labels("Low"), Some("#6e7781"))
-                .with_option("normal", crate::labels("Normal"), Some("#1f6feb"))
-                .with_option("high", crate::labels("High"), Some("#bf8700"))
-                .with_option("urgent", crate::labels("Urgent"), Some("#cf222e")),
+            aphel_sdk::platform::application::fields::builtin::priority_field("priority", None)?,
         )
         .system_field(field(
             "due_at",

@@ -1,5 +1,5 @@
 import { Lock, Pencil, Pin, PinOff, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/feedback'
 import { Badge } from '@/components/ui/badge'
@@ -24,9 +24,10 @@ export interface NoteCardProps {
   onSave: (note: Note, body: string, visibility: NoteVisibility) => Promise<void>
   onTogglePin: (note: Note) => void
   onDelete: (note: Note) => Promise<void>
+  children?: ReactNode
 }
 
-export function NoteCard({ note, pending = false, onSave, onTogglePin, onDelete }: NoteCardProps) {
+export function NoteCard({ note, pending = false, onSave, onTogglePin, onDelete, children }: NoteCardProps) {
   const { t } = useTranslation('notes')
   const formatting = useRecordFormatting()
   const { isAuthor, canEdit, canDelete } = useNotePermissions(note)
@@ -63,7 +64,7 @@ export function NoteCard({ note, pending = false, onSave, onTogglePin, onDelete 
           <div className="flex gap-1">
             {canEdit && (
               <>
-                <Button
+                {!note.parent_id && <Button
                   size="sm"
                   variant="ghost"
                   disabled={pending}
@@ -72,7 +73,7 @@ export function NoteCard({ note, pending = false, onSave, onTogglePin, onDelete 
                   title={t(note.pinned ? 'card.unpin' : 'card.pin')}
                 >
                   {note.pinned ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}
-                </Button>
+                </Button>}
                 <Button
                   size="sm"
                   variant="ghost"
@@ -113,6 +114,7 @@ export function NoteCard({ note, pending = false, onSave, onTogglePin, onDelete 
       ) : (
         <Markdown source={source} />
       )}
+      {children}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

@@ -18,6 +18,7 @@ export interface NoteTarget {
 export const notesKeys = {
   all: ['notes'] as const,
   forRecord: (target: NoteTarget) => [...notesKeys.all, target.recordType, target.recordId] as const,
+  thread: (target: NoteTarget, parentId: string) => [...notesKeys.forRecord(target), 'thread', parentId] as const,
 }
 
 function notePath(id: string, suffix = '') {
@@ -29,6 +30,15 @@ export const notesApi = {
     api.get<NotePage>('/v1/notes', {
       query: { record_type: target.recordType, record_id: target.recordId, per_page: NOTES_PAGE_SIZE },
     }),
+  replies: (target: NoteTarget, parentId: string) =>
+    api.get<NotePage>('/v1/notes', {
+      query: {
+        record_type: target.recordType,
+        record_id: target.recordId,
+        parent_id: parentId,
+        per_page: NOTES_PAGE_SIZE,
+      },
+    }),
   create: (request: CreateNoteRequest) => api.post<Note>('/v1/notes', request),
   update: (id: string, request: UpdateNoteRequest) => api.patch<Note>(notePath(id), request),
   setPinned: (id: string, pinned: boolean) => api.post<Note>(notePath(id, pinned ? '/pin' : '/unpin')),
@@ -38,6 +48,14 @@ export const notesApi = {
 
 export function useRecordNotes(target: NoteTarget) {
   return useQuery({ queryKey: notesKeys.forRecord(target), queryFn: () => notesApi.list(target) })
+}
+
+export function useNoteReplies(target: NoteTarget, parentId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: notesKeys.thread(target, parentId),
+    queryFn: () => notesApi.replies(target, parentId),
+    enabled,
+  })
 }
 
 function useInvalidateNotes(target: NoteTarget) {

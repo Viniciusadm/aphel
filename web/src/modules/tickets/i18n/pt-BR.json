@@ -1,0 +1,31 @@
+{
+  "name": "Chamados",
+  "description": "Pedidos atendidos pelas equipes: solicitante, canal, serviço, equipe e responsável, prioridade e situação, com subchamados entre equipes.",
+  "nav": "Chamados",
+  "createAction": {
+    "label": "Chamado"
+  },
+  "list": {
+    "title": "Chamados",
+    "description": "Pedidos de clientes e entre equipes, com a situação e o prazo de cada um.",
+    "new": "Novo chamado",
+    "emptyTitle": "Nenhum chamado",
+    "emptyDescription": "Os chamados abertos pelos canais ou pela equipe aparecem aqui."
+  },
+  "dialog": {
+    "title": "Novo chamado",
+    "description": "Ao escolher o serviço, a equipe e a prioridade são preenchidas sozinhas."
+  },
+  "detail": {
+    "back": "Chamados",
+    "subticket": "Abrir subchamado"
+  },
+  "subticket": {
+    "title": "Abrir subchamado",
+    "description": "Pede algo a outra equipe. Este chamado só pode ser resolvido depois que o subchamado terminar."
+  },
+  "errors": {
+    "parentClosed": "Este chamado já foi resolvido ou cancelado. Reabra-o antes de abrir um subchamado.",
+    "parentLocked": "O chamado principal não pode mudar. Abra um novo subchamado a partir do chamado certo."
+  }
+}

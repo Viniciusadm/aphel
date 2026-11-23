@@ -81,12 +81,14 @@ pub(crate) fn resolve_columns(
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(crate) struct References {
     pub(crate) users: BTreeSet<String>,
+    pub(crate) teams: BTreeSet<String>,
     pub(crate) records: BTreeMap<String, BTreeSet<Uuid>>,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(crate) struct LabelSet {
     pub(crate) users: HashMap<String, String>,
+    pub(crate) teams: HashMap<String, String>,
     pub(crate) records: HashMap<(String, Uuid), String>,
 }
 
@@ -112,6 +114,9 @@ pub(crate) fn collect_references(
             match field.field_type.base_type() {
                 FieldType::User => references
                     .users
+                    .extend(texts(value).into_iter().map(str::to_owned)),
+                FieldType::Team => references
+                    .teams
                     .extend(texts(value).into_iter().map(str::to_owned)),
                 FieldType::Record => {
                     if let Some(target) = &field.config.target_record_type {
@@ -226,6 +231,12 @@ pub(crate) fn format_cell(
         FieldType::User => match value {
             Value::String(id) => {
                 ExportCell::Text(labels.users.get(id).cloned().unwrap_or_else(|| id.clone()))
+            }
+            other => ExportCell::Text(other.to_string()),
+        },
+        FieldType::Team => match value {
+            Value::String(id) => {
+                ExportCell::Text(labels.teams.get(id).cloned().unwrap_or_else(|| id.clone()))
             }
             other => ExportCell::Text(other.to_string()),
         },

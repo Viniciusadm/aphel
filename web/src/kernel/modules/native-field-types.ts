@@ -15,6 +15,7 @@ import {
   NativeSelectInput,
   NativeTextInput,
   NativeUrlInput,
+  NativeTeamInput,
   NativeUserInput,
 } from '@/components/fields/native-inputs'
 import { TextValue } from '@/features/records/display/FieldValueDisplay'
@@ -28,6 +29,7 @@ import {
   PhoneValue,
   RecordFieldValue,
   SelectValue,
+  TeamFieldValue,
   UrlValue,
   UserFieldValue,
 } from '@/features/records/display/native-displays'
@@ -48,6 +50,7 @@ export function installNativeFieldTypes() {
     email: { Input: NativeEmailInput, Display: EmailValue },
     phone: { Input: NativePhoneInput, Display: PhoneValue },
     user: { Input: NativeUserInput, Display: UserFieldValue },
+    team: { Input: NativeTeamInput, Display: TeamFieldValue },
     record: { Input: NativeRecordInput, Display: RecordFieldValue },
     file: { Input: NativeFileInput, Display: FileValue },
     image: { Input: NativeImageInput, Display: FileValue },

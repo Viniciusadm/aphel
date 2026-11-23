@@ -177,6 +177,7 @@ dependencies = [
  "aphel-mod-dashboard",
  "aphel-mod-deals",
  "aphel-mod-deals-revenue",
+ "aphel-mod-dependencies",
  "aphel-mod-documents",
  "aphel-mod-duplicates",
  "aphel-mod-email",
@@ -218,11 +219,14 @@ dependencies = [
  "aphel-mod-search",
  "aphel-mod-segments",
  "aphel-mod-sequences",
+ "aphel-mod-service-catalog",
  "aphel-mod-site",
+ "aphel-mod-sla",
  "aphel-mod-sso",
  "aphel-mod-tagging",
  "aphel-mod-tasks",
  "aphel-mod-telephony",
+ "aphel-mod-tickets",
  "aphel-mod-timeline",
  "aphel-mod-trash",
  "aphel-mod-validation-rules",
@@ -376,6 +380,13 @@ dependencies = [
  "chrono",
  "rust_decimal",
  "uuid",
+]
+
+[[package]]
+name = "aphel-contract-dependencies"
+version = "0.1.1"
+dependencies = [
+ "aphel-contract",
 ]
 
 [[package]]
@@ -941,6 +952,23 @@ dependencies = [
  "chrono-tz",
  "rust_decimal",
  "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "aphel-mod-dependencies"
+version = "0.1.1"
+dependencies = [
+ "aphel-kernel",
+ "aphel-sdk",
+ "async-trait",
+ "axum",
+ "chrono",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "utoipa",
+ "utoipa-axum",
  "uuid",
 ]
 
@@ -1825,6 +1853,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "aphel-mod-service-catalog"
+version = "0.1.1"
+dependencies = [
+ "aphel-kernel",
+ "aphel-sdk",
+ "async-trait",
+ "sqlx",
+ "uuid",
+]
+
+[[package]]
 name = "aphel-mod-site"
 version = "0.1.1"
 dependencies = [
@@ -1855,6 +1894,25 @@ dependencies = [
  "utoipa-axum",
  "uuid",
  "zip",
+]
+
+[[package]]
+name = "aphel-mod-sla"
+version = "0.1.1"
+dependencies = [
+ "aphel-kernel",
+ "aphel-sdk",
+ "async-trait",
+ "axum",
+ "chrono",
+ "chrono-tz",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tracing",
+ "utoipa",
+ "utoipa-axum",
+ "uuid",
 ]
 
 [[package]]
@@ -1939,6 +1997,20 @@ dependencies = [
  "sqlx",
  "utoipa",
  "utoipa-axum",
+ "uuid",
+]
+
+[[package]]
+name = "aphel-mod-tickets"
+version = "0.1.1"
+dependencies = [
+ "aphel-contract-crm",
+ "aphel-kernel",
+ "aphel-sdk",
+ "async-trait",
+ "chrono",
+ "serde_json",
+ "sqlx",
  "uuid",
 ]
 
@@ -2102,6 +2174,7 @@ dependencies = [
  "aphel-contract-catalog-items",
  "aphel-contract-configuration",
  "aphel-contract-deals",
+ "aphel-contract-dependencies",
  "aphel-contract-documents",
  "aphel-contract-email",
  "aphel-contract-exports",

@@ -47,6 +47,7 @@ impl AssignByRule {
             "field": Self::field(config),
             "user_id": outcome.user_id,
             "user_name": outcome.user_name,
+            "team_id": outcome.team_id,
             "selection": outcome.selection.map(|selection| selection.as_str()),
             "route_index": outcome.selection.and_then(|selection| selection.route_index()),
             "reused": outcome.reused,

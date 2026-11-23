@@ -86,5 +86,14 @@
   },
   "keybindings": {
     "save": "Save the note"
+  },
+  "thread": {
+    "show_one": "Show {{count}} reply",
+    "show_other": "Show {{count}} replies",
+    "hide": "Hide replies",
+    "reply": "Reply",
+    "send": "Reply",
+    "sent": "Reply sent",
+    "label": "Replies"
   }
 }

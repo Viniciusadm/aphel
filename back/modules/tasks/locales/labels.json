@@ -27,10 +27,6 @@
     "pt-BR": "Situação",
     "en": "Status"
   },
-  "Priority": {
-    "pt-BR": "Prioridade",
-    "en": "Priority"
-  },
   "Due date": {
     "pt-BR": "Prazo",
     "en": "Due date"
@@ -78,22 +74,6 @@
   "Canceled": {
     "pt-BR": "Cancelada",
     "en": "Canceled"
-  },
-  "Low": {
-    "pt-BR": "Baixa",
-    "en": "Low"
-  },
-  "Normal": {
-    "pt-BR": "Normal",
-    "en": "Normal"
-  },
-  "High": {
-    "pt-BR": "Alta",
-    "en": "High"
-  },
-  "Urgent": {
-    "pt-BR": "Urgente",
-    "en": "Urgent"
   },
   "Activity types": {
     "pt-BR": "Tipos de atividade",

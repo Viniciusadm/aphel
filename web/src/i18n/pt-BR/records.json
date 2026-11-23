@@ -4,7 +4,8 @@
     "yes": "Sim",
     "no": "Não",
     "unknownUser": "Usuário removido",
-    "openFile": "Abrir arquivo"
+    "openFile": "Abrir arquivo",
+    "unknownTeam": "Equipe removida"
   },
   "dev": {
     "title": "Registros de demonstração",

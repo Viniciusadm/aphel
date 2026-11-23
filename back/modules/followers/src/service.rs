@@ -11,15 +11,10 @@ use aphel_kernel::Ctx;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::notifications::RecordFollowerSource;
-use aphel_sdk::platform::application::access::Authorizer;
 use aphel_sdk::platform::application::organization_admin::{ListWindow, Listing};
-use aphel_sdk::platform::application::record_sharing::{RecordDirectory, record_not_found};
+use aphel_sdk::platform::application::record_sharing::record_not_found;
 use aphel_sdk::platform::application::shared::RecordRef;
-use aphel_sdk::platform::infrastructure::record_sharing::MySqlRecordDirectory;
-
-fn directory(ctx: &Ctx<'_>) -> MySqlRecordDirectory {
-    MySqlRecordDirectory::new(ctx.pool().clone())
-}
+use aphel_sdk::records::RecordAccess;
 
 pub(crate) async fn followers(
     ctx: &Ctx<'_>,
@@ -128,17 +123,7 @@ async fn readable(
     record_type: &str,
     record_id: &str,
 ) -> Result<RecordRef, AppError> {
-    let definition = ctx.registry().require(record_type)?;
-    if !aphel_sdk::records::enabled(ctx, &definition.record_type) {
-        return Err(record_not_found());
-    }
-    let visibility = ctx.scope.record_filter(&definition.read_permission)?;
-    let id = Uuid::parse_str(record_id.trim()).map_err(|_| record_not_found())?;
-    directory(ctx)
-        .header(ctx.scope, definition, &visibility, id)
-        .await?
-        .ok_or_else(record_not_found)?;
-    Ok(RecordRef::new(definition.record_type.clone(), id))
+    aphel_sdk::records::accessible_record(ctx, record_type, record_id, RecordAccess::Read).await
 }
 
 pub(crate) struct FollowerSource;
