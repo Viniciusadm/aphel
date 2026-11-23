@@ -2,68 +2,111 @@ mod config;
 mod context;
 mod exposed_operations;
 mod features;
+mod gateway;
 mod http;
+mod http_config;
 mod model;
+mod profiles;
 mod provider;
 mod query;
 mod records;
 mod service;
 mod store;
 
+use std::sync::Arc;
+
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
 use crate::config::{
-    DEFAULT_DAILY_LIMIT, DEFAULT_MODEL, DEFAULT_USER_HOURLY_LIMIT, Feature, SETTING_API_KEY,
-    SETTING_BASE_URL, SETTING_DAILY_LIMIT, SETTING_MODEL, SETTING_PROVIDER,
-    SETTING_SEND_PERSONAL_DATA, SETTING_USER_HOURLY_LIMIT, has_valid_scheme,
+    DEFAULT_DAILY_LIMIT, DEFAULT_USER_HOURLY_LIMIT, MAX_KEEP_PROMPTS_DAYS, SETTING_DAILY_LIMIT,
+    SETTING_KEEP_PROMPTS_DAYS, SETTING_SEND_PERSONAL_DATA, SETTING_USER_HOURLY_LIMIT, TASK_COMPOSE,
+    TASK_NEXT_ACTIONS, TASK_QUERY, TASK_SUMMARY,
 };
-use crate::provider::{AnthropicProvider, DeepSeekProvider, OpenAiCompatibleProvider};
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::modules::{
-    AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind, SettingOption,
+    AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind,
 };
+use aphel_sdk::ai::{AiGateway, AiTask, AiTier, PLUGIN_TASK};
+use aphel_sdk::platform::application::jobs::ScheduledJobDefinition;
+use aphel_sdk::platform::application::shared::{JobContext, JobHandler};
+use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::{Permission, PermissionDefinition};
 
 pub(crate) const KEY: &str = "ai";
-pub(crate) const VERSION: &str = "0.1.0";
+pub(crate) const VERSION: &str = "0.2.0";
 pub(crate) const TAG: &str = "ai";
 pub(crate) const USE_PERMISSION: &str = "ai.use";
 pub(crate) const VIEW_USAGE_PERMISSION: &str = "ai.view_usage";
 pub(crate) const USE: Permission = Permission::from_static(USE_PERMISSION);
 pub(crate) const VIEW_USAGE: Permission = Permission::from_static(VIEW_USAGE_PERMISSION);
+const PAYLOAD_PRUNE_JOB: &str = "ai.prune_payloads";
+const PAYLOAD_PRUNE_CRON: &str = "0 15 3 * * *";
+
+const TASKS: [AiTask; 5] = [
+    AiTask::new(
+        TASK_SUMMARY,
+        AiTier::Strong,
+        "Resumo do registro",
+        "Record summary",
+    ),
+    AiTask::new(
+        TASK_NEXT_ACTIONS,
+        AiTier::Strong,
+        "Sugestões de próximas ações",
+        "Next action suggestions",
+    ),
+    AiTask::new(
+        TASK_COMPOSE,
+        AiTier::Strong,
+        "Assistente de redação",
+        "Writing assistant",
+    ),
+    AiTask::new(
+        TASK_QUERY,
+        AiTier::Fast,
+        "Consulta em linguagem natural",
+        "Natural language query",
+    ),
+    AiTask::new(
+        PLUGIN_TASK,
+        AiTier::Strong,
+        "Uso por plugins",
+        "Use by plugins",
+    ),
+];
 
 pub struct AiModule;
 
-fn feature_setting(feature: Feature, label: &'static str) -> SettingField {
-    SettingField::new(feature.setting_key(), label, SettingKind::Boolean).default_value(json!(true))
+struct PayloadPrune {
+    pool: Db,
 }
 
-struct AiSettingsTester;
-
 #[async_trait]
-impl aphel_sdk::points::ModuleSettingsTester for AiSettingsTester {
-    fn module(&self) -> &'static str {
-        KEY
+impl JobHandler for PayloadPrune {
+    fn kind(&self) -> &str {
+        PAYLOAD_PRUNE_JOB
     }
 
-    async fn test(
-        &self,
-        ctx: &aphel_kernel::context::Ctx<'_>,
-        settings: &serde_json::Map<String, Value>,
-    ) -> Result<aphel_sdk::points::SettingsTestOutcome, AppError> {
-        let (ok, code, message) = crate::config::test_settings(ctx, settings).await?;
-        Ok(aphel_sdk::points::SettingsTestOutcome { ok, code, message })
+    async fn handle(&self, _context: &JobContext, _payload: Value) -> Result<(), AppError> {
+        store::config::prune_payloads(&self.pool).await?;
+        Ok(())
     }
+}
+
+fn payload_prune_schedule() -> ScheduledJobDefinition {
+    ScheduledJobDefinition::new(PAYLOAD_PRUNE_JOB, PAYLOAD_PRUNE_CRON)
+        .expect("the AI payload prune cron expression is valid")
+        .with_max_attempts(1)
 }
 
 #[async_trait]
 impl Module for AiModule {
     fn manifest(&self) -> Manifest {
-        let mut manifest = Manifest::new(KEY, "AI assistant", VERSION)
+        let mut manifest = Manifest::new(KEY, "AI", VERSION)
             .description(
-                "Summaries, next-step suggestions, a writing assistant and natural language queries with a configurable AI provider",
+                "AI for the whole platform: providers and models with prices, routing by task with fallback, limits, a cost log, transcription, embeddings, and the record summary, next actions, writing and query assistants",
             )
             .requires_aphel("0.1.0")
             .optional("deals")
@@ -78,56 +121,16 @@ impl Module for AiModule {
         manifest
             .setting(
                 SettingField::new(
-                    SETTING_PROVIDER,
-                    "Provedor",
-                    SettingKind::Select {
-                        options: vec![
-                            SettingOption {
-                                value: AnthropicProvider::NAME,
-                                label: "Anthropic (Claude)",
-                            },
-                            SettingOption {
-                                value: DeepSeekProvider::NAME,
-                                label: "DeepSeek",
-                            },
-                            SettingOption {
-                                value: OpenAiCompatibleProvider::NAME,
-                                label: "Compatível com OpenAI (OpenAI, Ollama, LM Studio)",
-                            },
-                        ],
-                    },
-                )
-                .required()
-                .default_value(json!(AnthropicProvider::NAME))
-                .help("Serviço que recebe os dados enviados pela IA"),
-            )
-            .setting(
-                SettingField::new(SETTING_BASE_URL, "URL do provedor", SettingKind::Url).help(
-                    "Vazio usa https://api.anthropic.com, https://api.deepseek.com ou https://api.openai.com/v1. Para Ollama local: http://localhost:11434/v1",
-                ),
-            )
-            .setting(
-                SettingField::new(SETTING_MODEL, "Modelo", SettingKind::Text)
-                    .required()
-                    .default_value(json!(DEFAULT_MODEL))
-                    .help("Ex.: claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5, deepseek-v4-flash, deepseek-v4-pro, gpt-4o-mini, llama3.1"),
-            )
-            .setting(
-                SettingField::new(SETTING_API_KEY, "Chave de API", SettingKind::Secret)
-                    .help("Opcional para servidores locais compatíveis com OpenAI"),
-            )
-            .setting(
-                SettingField::new(
                     SETTING_DAILY_LIMIT,
                     "Limite diário de chamadas",
                     SettingKind::Number {
                         min: Some(1),
-                        max: Some(100_000),
+                        max: Some(1_000_000),
                     },
                 )
                 .required()
                 .default_value(json!(DEFAULT_DAILY_LIMIT))
-                .help("Chamadas ao provedor por dia"),
+                .help("Chamadas aos provedores por dia, somando todas as tarefas"),
             )
             .setting(
                 SettingField::new(
@@ -139,7 +142,8 @@ impl Module for AiModule {
                     },
                 )
                 .required()
-                .default_value(json!(DEFAULT_USER_HOURLY_LIMIT)),
+                .default_value(json!(DEFAULT_USER_HOURLY_LIMIT))
+                .help("Chamadas feitas pelo sistema (automações, atendimento automático) não entram neste limite"),
             )
             .setting(
                 SettingField::new(
@@ -150,64 +154,63 @@ impl Module for AiModule {
                 .default_value(json!(true))
                 .help("Desligado, campos marcados como dados pessoais (nome, e-mail, telefone…) e nomes de pessoas não são enviados. Campos sensíveis nunca são enviados"),
             )
-            .setting(feature_setting(Feature::Summary, "Resumo do registro"))
-            .setting(feature_setting(
-                Feature::NextActions,
-                "Sugestões de próximas ações",
-            ))
-            .setting(feature_setting(Feature::Compose, "Assistente de redação"))
-            .setting(feature_setting(
-                Feature::Query,
-                "Consulta em linguagem natural",
-            ))
-            .setting(feature_setting(
-                Feature::Plugin,
-                "Uso por plugins",
-            ))
+            .setting(
+                SettingField::new(
+                    SETTING_KEEP_PROMPTS_DAYS,
+                    "Guardar pedidos e respostas (dias)",
+                    SettingKind::Number {
+                        min: Some(0),
+                        max: Some(i64::from(MAX_KEEP_PROMPTS_DAYS)),
+                    },
+                )
+                .default_value(json!(0))
+                .help("0 não guarda o conteúdo enviado à IA. Acima de 0, o pedido e a resposta de cada chamada ficam disponíveis para revisão por esse número de dias"),
+            )
             .migration(Migration::new(
                 1,
                 "create ai call log and daily usage",
                 include_str!("../migrations/0001_ai.sql"),
             ))
+            .migration(Migration::new(
+                2,
+                "providers, models and routing",
+                include_str!("../migrations/0002_providers_and_routes.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        app.contract(aphel_sdk::ai::DESCRIPTOR);
+        for task in TASKS {
+            app.contribute(Arc::new(task));
+        }
+        app.provide::<dyn AiGateway>(Arc::new(gateway::Gateway));
         app.openapi_tag(
             TAG,
-            "AI assistant: record summaries, next actions, writing help and natural language queries",
+            "AI: providers, models, routing by task, usage and cost, and the record assistants",
         )
-        .routes(|_| http::router());
+        .routes(|_| http::router().merge(http_config::router()))
+        .job(|env| {
+            Arc::new(PayloadPrune {
+                pool: env.pool.clone(),
+            })
+        })
+        .schedule(payload_prune_schedule());
         app.permission(PermissionDefinition::administrative(USE));
         app.permission(PermissionDefinition::administrative(VIEW_USAGE));
         exposed_operations::register(app);
-        app.contribute::<dyn aphel_sdk::points::ModuleSettingsTester>(std::sync::Arc::new(
-            AiSettingsTester,
-        ));
         Ok(())
     }
 
     fn validate_settings(&self, settings: &Value) -> Vec<FieldViolation> {
         let mut violations = Vec::new();
-        if let Some(url) = settings
-            .get(SETTING_BASE_URL)
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|url| !url.is_empty())
-            && !has_valid_scheme(url)
-        {
-            violations.push(FieldViolation::new(
-                SETTING_BASE_URL,
-                "must start with http:// or https://",
-            ));
-        }
         if settings
-            .get(SETTING_MODEL)
-            .and_then(Value::as_str)
-            .is_some_and(|model| model.trim().chars().count() > 120)
+            .get(SETTING_KEEP_PROMPTS_DAYS)
+            .and_then(Value::as_f64)
+            .is_some_and(|days| days < 0.0 || days > f64::from(MAX_KEEP_PROMPTS_DAYS))
         {
             violations.push(FieldViolation::new(
-                SETTING_MODEL,
-                "must have at most 120 characters",
+                SETTING_KEEP_PROMPTS_DAYS,
+                format!("must be between 0 and {MAX_KEEP_PROMPTS_DAYS}"),
             ));
         }
         violations
@@ -216,7 +219,7 @@ impl Module for AiModule {
     async fn export_data(&self, ctx: &mut ModuleCtx<'_>) -> Result<Value, AppError> {
         let totals = store::totals_since(ctx.pool, store::thirty_days_ago()).await?;
         Ok(json!({
-            "note": "ai_calls holds only call metadata; prompts and answers are never stored",
+            "note": "ai_calls holds call metadata and cost; prompts and answers are kept in ai_call_payloads only when keep_prompts_days is above 0",
             "last_30_days": {
                 "calls": totals.calls,
                 "errors": totals.errors,

@@ -1,7 +1,7 @@
 import { AlertCircle } from 'lucide-react'
 import { Link } from 'react-router'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
-import { AI_KEY, AI_PATH, aiErrorDetail, aiErrorKey, providerLabelKey } from './api'
+import { AI_KEY, AI_PATH, aiErrorDetail, aiErrorKey } from './api'
 import { Alert } from '@/components/ui/alert'
 
 export function AiErrorMessage({ error }: { error: unknown }) {
@@ -22,7 +22,7 @@ export function AiFooter({ provider, model }: { provider: string; model: string 
   const t = useModuleTranslation(AI_KEY)
   return (
     <p className="text-xs text-muted-foreground">
-      {t('footer.generatedBy', { model, provider: t(providerLabelKey(provider)) })}{' '}
+      {t('footer.generatedBy', { model, provider })}{' '}
       <Link className="underline underline-offset-2" to={AI_PATH}>
         {t('footer.whatIsSent')}
       </Link>

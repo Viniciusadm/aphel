@@ -1,18 +1,18 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use chrono::{NaiveDate, Utc};
 use chrono_tz::Tz;
 use serde_json::Value;
 use uuid::Uuid;
 
-use crate::config::{self, AiSettings, Feature};
-use crate::provider::{AiProvider, AiRequest, AiResponse};
-use crate::store::{self, NewCall};
+use crate::config::AiSettings;
+use crate::gateway::Gateway;
 use aphel_kernel::context::Ctx;
 use aphel_kernel::errors::AppError;
+use aphel_sdk::ai::{AiCallOptions, AiGateway, AiOutcome, AiRequest};
 use aphel_sdk::platform::api::rate_limit::{SlidingWindowLimiter, shared_hit};
 use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::platform::infrastructure::repositories::mysql_organization_profile::find_organization;
@@ -42,7 +42,7 @@ pub(crate) fn actor_id(scope: &AccessScope) -> Uuid {
     Uuid::parse_str(scope.user_id().as_str()).unwrap_or_else(|_| Uuid::nil())
 }
 
-async fn allow(key: &str, limit: u32, window: Duration) -> Result<bool, AppError> {
+pub(crate) async fn allow(key: &str, limit: u32, window: Duration) -> Result<bool, AppError> {
     static LIMITERS: OnceLock<Mutex<HashMap<String, Arc<SlidingWindowLimiter>>>> = OnceLock::new();
     let limiter = {
         let mut limiters = LIMITERS
@@ -71,22 +71,24 @@ pub(crate) fn error_code(error: &AppError) -> &'static str {
     }
 }
 
+pub(crate) async fn today(ctx: &Ctx<'_>) -> Result<NaiveDate, AppError> {
+    Ok(Utc::now()
+        .with_timezone(&ctx.organization_timezone().await?)
+        .date_naive())
+}
+
 pub(crate) struct AiSession {
     pub(crate) settings: AiSettings,
-    pub(crate) provider: Arc<dyn AiProvider>,
     pub(crate) organization: OrganizationInfo,
+    task: &'static str,
 }
 
 impl AiSession {
-    pub(crate) async fn open(ctx: &Ctx<'_>, feature: Feature) -> Result<Self, AppError> {
-        let settings = AiSettings::load(ctx).await?;
-        settings.require_feature(feature)?;
-        let provider = config::provider(ctx, &settings).await?;
-        let organization = organization(ctx).await?;
+    pub(crate) async fn open(ctx: &Ctx<'_>, task: &'static str) -> Result<Self, AppError> {
         Ok(Self {
-            settings,
-            provider,
-            organization,
+            settings: AiSettings::load(ctx).await?,
+            organization: organization(ctx).await?,
+            task,
         })
     }
 
@@ -100,67 +102,17 @@ impl AiSession {
         language_name(&self.organization.locale)
     }
 
-    pub(crate) fn provider_name(&self) -> String {
-        self.provider.name().to_owned()
-    }
-
-    pub(crate) fn model(&self) -> String {
-        self.provider.model().to_owned()
-    }
-
     pub(crate) async fn complete(
         &self,
         ctx: &Ctx<'_>,
-        feature: Feature,
+        record: Option<(&str, &str)>,
         request: AiRequest,
-    ) -> Result<AiResponse, AppError> {
-        let user_id = actor_id(ctx.scope);
-        if !allow(
-            &format!("user:{user_id}"),
-            self.settings.user_hourly_limit,
-            Duration::from_secs(3600),
-        )
-        .await?
-        {
-            return Err(AppError::too_many_requests_code(
-                USER_LIMIT_REACHED,
-                "you reached your hourly limit of AI requests, try again later",
-            ));
+    ) -> Result<AiOutcome, AppError> {
+        let mut options = AiCallOptions::task(self.task);
+        if let Some((record_type, record_id)) = record {
+            options = options.about(record_type, record_id);
         }
-        if !store::reserve_call(ctx.pool(), self.today(), self.settings.daily_limit).await? {
-            return Err(AppError::too_many_requests_code(
-                LIMIT_REACHED,
-                "the organization reached its daily limit of AI requests",
-            ));
-        }
-        let started = Instant::now();
-        let result = self.provider.complete(request).await;
-        let duration_ms = u32::try_from(started.elapsed().as_millis()).unwrap_or(u32::MAX);
-        let (status, input_tokens, output_tokens, error_code) = match &result {
-            Ok(response) => (
-                "success",
-                response.input_tokens,
-                response.output_tokens,
-                None,
-            ),
-            Err(error) => ("error", None, None, Some(error_code(error))),
-        };
-        store::record_call(
-            ctx.pool(),
-            NewCall {
-                user_id: Some(user_id),
-                feature: feature.as_str(),
-                provider: self.provider.name(),
-                model: self.provider.model(),
-                status,
-                input_tokens,
-                output_tokens,
-                duration_ms,
-                error_code,
-            },
-        )
-        .await?;
-        result
+        Gateway.complete(ctx, options, request).await
     }
 }
 

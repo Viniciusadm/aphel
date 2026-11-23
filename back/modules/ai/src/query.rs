@@ -4,9 +4,8 @@ use crate::records;
 use aphel_kernel::context::Ctx;
 use aphel_kernel::errors::{AppError, CodedKind, FieldViolation};
 
-use crate::config::Feature;
-use crate::provider::{AiMessage, AiRequest};
 use crate::service::{AiSession, json_object};
+use aphel_sdk::ai::{AiMessage, AiRequest};
 
 pub(crate) const QUERY_INVALID: &str = "ai_query_invalid";
 pub(crate) const QUERY_UNANSWERABLE: &str = "ai_query_unanswerable";
@@ -340,6 +339,8 @@ pub(crate) struct GeneratedQuery {
     pub(crate) filter: Value,
     pub(crate) total: u64,
     pub(crate) explanation: String,
+    pub(crate) provider: String,
+    pub(crate) model: String,
 }
 
 enum Attempt {
@@ -376,6 +377,8 @@ async fn check(
             filter,
             total,
             explanation,
+            provider: String::new(),
+            model: String::new(),
         })),
         Err(error) => match validation_details(&error) {
             Some((message, fields)) => Ok(Attempt::Invalid(describe_engine_error(message, fields))),
@@ -398,15 +401,22 @@ pub(crate) async fn generate(
     ))];
     let mut last_problem = String::new();
     for attempt in 0..2 {
-        let response = session
+        let outcome = session
             .complete(
                 ctx,
-                Feature::Query,
+                None,
                 AiRequest::new(system.clone(), messages.clone(), MAX_TOKENS).temperature(0.0),
             )
             .await?;
+        let response = outcome.response;
         match check(ctx, record_type, &fields, &response.text).await? {
-            Attempt::Valid(query) => return Ok(query),
+            Attempt::Valid(query) => {
+                return Ok(GeneratedQuery {
+                    provider: outcome.provider,
+                    model: outcome.model,
+                    ..query
+                });
+            }
             Attempt::Unanswerable(explanation) => {
                 return Err(AppError::validation_code(
                     QUERY_UNANSWERABLE,

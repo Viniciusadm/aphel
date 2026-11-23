@@ -240,14 +240,16 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
+| `ai_capability_unsupported` | 503 | The routed model or its provider cannot do this kind of request (for example embeddings on an Anthropic provider). |
 | `ai_empty_response` | 503 | The AI provider returned an empty answer. |
-| `ai_feature_disabled` | 403 | The requested AI feature is turned off in the module settings. |
 | `ai_invalid_calls_query` | 422 | The query parameter that filters AI calls must be a positive integer. |
 | `ai_invalid_instruction` | 422 | The writing assistant request has invalid fields. |
 | `ai_invalid_prompt` | 422 | The prompt has invalid fields. |
 | `ai_invalid_response` | 503 | The AI provider answered with something the module could not use. |
 | `ai_limit_reached` | 429 | The organization reached its daily limit of AI requests. |
-| `ai_not_configured` | 503 | The AI provider is not configured yet. |
+| `ai_not_configured` | 503 | No active model is routed for this AI task, or none of the routed models answered. |
+| `ai_profile_name_taken` | 409 | Another AI provider already has this name. |
+| `ai_profile_not_found` | 404 | AI provider not found. |
 | `ai_provider_auth_failed` | 503 | The AI provider rejected the configured credentials. |
 | `ai_provider_error` | 503 | The AI provider could not be reached or answered with an error. |
 | `ai_provider_rate_limited` | 429 | The AI provider is rate limiting this organization, try again later. |
@@ -257,10 +259,14 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `ai_query_unanswerable` | 422 | The question could not be turned into a query over the record fields. |
 | `ai_record_not_found` | 404 | Record not found. |
 | `ai_refused` | 422 | The AI model declined this request. |
+| `ai_task_disabled` | 403 | The AI task is turned off in the AI routing. |
+| `ai_unavailable` | 503 | The AI module is not enabled, so another module could not call AI. |
+| `ai_unknown_task` | 422 | No module declares this AI task. |
 | `ai_unsupported_record_type` | 422 | The record type is not supported by the AI feature. |
 | `ai_user_limit_reached` | 429 | You reached your hourly limit of AI requests, try again later. |
 | `invalid_filter` | 422 | The filter is not valid for the record type. |
 | `organization_not_found` | 404 | Organization not found. |
+| `too_many_ai_profiles` | 422 | The organization reached the limit of 20 AI providers. |
 
 ### Approvals (`approvals`)
 

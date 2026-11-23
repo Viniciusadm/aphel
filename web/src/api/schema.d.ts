@@ -210,6 +210,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_profiles_list"];
+        put?: never;
+        post: operations["ai_profiles_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/profiles/{profile_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ai_profiles_delete"];
+        options?: never;
+        head?: never;
+        patch: operations["ai_profiles_update"];
+        trace?: never;
+    };
+    "/api/v1/ai/profiles/{profile_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ai_profiles_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ai/query": {
         parameters: {
             query?: never;
@@ -220,6 +268,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ai_query"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/routing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_routing_get"];
+        put: operations["ai_routing_replace"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9706,12 +9770,15 @@ export interface components {
             title: string;
         };
         AiCall: {
+            /** Format: int32 */
+            attempt: number;
+            correlation_id?: string | null;
+            /** @example 0.000412 */
+            cost_usd?: string | null;
             created_at: string;
             /** Format: int32 */
             duration_ms: number;
             error_code?: string | null;
-            /** @example summary */
-            feature: string;
             id: string;
             /** Format: int32 */
             input_tokens?: number | null;
@@ -9719,8 +9786,12 @@ export interface components {
             /** Format: int32 */
             output_tokens?: number | null;
             provider: string;
+            record_id?: string | null;
+            record_type?: string | null;
             /** @example success */
             status: string;
+            /** @example ai.summary */
+            task: string;
             user_id?: string | null;
         };
         AiCallList: {
@@ -9756,17 +9827,49 @@ export interface components {
             sources: components["schemas"]["AiSource"][];
             text: string;
         };
-        AiFeatureFlags: {
-            compose: boolean;
-            next_actions: boolean;
-            query: boolean;
-            summary: boolean;
+        AiModelBody: {
+            /** @example 0.003 */
+            audio_minute_price?: string | null;
+            /**
+             * @example [
+             *       "chat",
+             *       "tools",
+             *       "structured"
+             *     ]
+             */
+            capabilities: string[];
+            /** @example 0.27 */
+            input_price?: string | null;
+            label?: string | null;
+            /** @example deepseek-v4-flash */
+            model: string;
+            /** @example 1.10 */
+            output_price?: string | null;
         };
         AiNextActions: {
             model: string;
             provider: string;
             sources: components["schemas"]["AiSource"][];
             suggestions: components["schemas"]["AiActionSuggestion"][];
+        };
+        AiProfileResponse: {
+            api_key_configured: boolean;
+            /** @example https://api.deepseek.com */
+            base_url: string;
+            created_at: string;
+            id: string;
+            is_active: boolean;
+            models: components["schemas"]["AiModelBody"][];
+            /** @example DeepSeek */
+            name: string;
+            /** @example openai_compatible */
+            protocol: string;
+            updated_at: string;
+        };
+        AiProfileTestResult: {
+            code: string;
+            message: string;
+            ok: boolean;
         };
         AiQueryRequest: {
             /** @example open deals above 10k with no activity in the last 30 days */
@@ -9787,6 +9890,16 @@ export interface components {
             /** @example people.person */
             record_type: string;
         };
+        AiRouteBody: {
+            enabled?: boolean;
+            model_ids: string[];
+            /** @example tier:fast */
+            target: string;
+        };
+        AiRouting: {
+            tasks: components["schemas"]["AiTaskInfo"][];
+            tiers: components["schemas"]["AiRouteBody"][];
+        };
         AiSource: {
             label?: string | null;
             record_id: string;
@@ -9794,24 +9907,24 @@ export interface components {
             record_type: string;
         };
         AiStatus: {
-            api_key_configured: boolean;
-            /** @example https://api.anthropic.com */
-            base_url: string;
             configured: boolean;
             /** Format: int32 */
             daily_limit: number;
-            features: components["schemas"]["AiFeatureFlags"];
-            /** @example claude-sonnet-5-5 */
-            model: string;
-            /** @example anthropic */
-            provider: string;
+            providers: components["schemas"]["AiStatusProvider"][];
             /** Format: int32 */
             remaining_today: number;
             send_personal_data: boolean;
+            tasks: components["schemas"]["AiTaskStatus"][];
             /** Format: int32 */
             used_today: number;
             /** Format: int32 */
             user_hourly_limit: number;
+        };
+        AiStatusProvider: {
+            /** @example https://api.deepseek.com */
+            base_url: string;
+            /** @example DeepSeek */
+            name: string;
         };
         AiSummary: {
             model: string;
@@ -9819,9 +9932,43 @@ export interface components {
             sources: components["schemas"]["AiSource"][];
             text: string;
         };
+        AiTaskInfo: {
+            enabled: boolean;
+            /** @example ai.summary */
+            key: string;
+            /**
+             * @example {
+             *       "en": "Record summary",
+             *       "pt-BR": "Resumo do registro"
+             *     }
+             */
+            labels: {
+                [key: string]: string;
+            };
+            model_ids: string[];
+            /** @example strong */
+            tier: string;
+        };
+        AiTaskStatus: {
+            enabled: boolean;
+            /** @example ai.summary */
+            key: string;
+            /**
+             * @example {
+             *       "en": "Record summary",
+             *       "pt-BR": "Resumo do registro"
+             *     }
+             */
+            labels: {
+                [key: string]: string;
+            };
+            routed: boolean;
+        };
         AiUsageTotals: {
             /** Format: int64 */
             calls: number;
+            /** @example 1.25 */
+            cost_usd: string;
             /** Format: int64 */
             errors: number;
             /** Format: int64 */
@@ -11898,6 +12045,29 @@ export interface components {
                 suggestions: components["schemas"]["AiActionSuggestion"][];
             };
         };
+        Data_AiProfileResponse: {
+            data: {
+                api_key_configured: boolean;
+                /** @example https://api.deepseek.com */
+                base_url: string;
+                created_at: string;
+                id: string;
+                is_active: boolean;
+                models: components["schemas"]["AiModelBody"][];
+                /** @example DeepSeek */
+                name: string;
+                /** @example openai_compatible */
+                protocol: string;
+                updated_at: string;
+            };
+        };
+        Data_AiProfileTestResult: {
+            data: {
+                code: string;
+                message: string;
+                ok: boolean;
+            };
+        };
         Data_AiQueryResult: {
             data: {
                 explanation: string;
@@ -11908,22 +12078,22 @@ export interface components {
                 total: number;
             };
         };
+        Data_AiRouting: {
+            data: {
+                tasks: components["schemas"]["AiTaskInfo"][];
+                tiers: components["schemas"]["AiRouteBody"][];
+            };
+        };
         Data_AiStatus: {
             data: {
-                api_key_configured: boolean;
-                /** @example https://api.anthropic.com */
-                base_url: string;
                 configured: boolean;
                 /** Format: int32 */
                 daily_limit: number;
-                features: components["schemas"]["AiFeatureFlags"];
-                /** @example claude-sonnet-5-5 */
-                model: string;
-                /** @example anthropic */
-                provider: string;
+                providers: components["schemas"]["AiStatusProvider"][];
                 /** Format: int32 */
                 remaining_today: number;
                 send_personal_data: boolean;
+                tasks: components["schemas"]["AiTaskStatus"][];
                 /** Format: int32 */
                 used_today: number;
                 /** Format: int32 */
@@ -15092,6 +15262,22 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                updated_at: string;
+            }[];
+        };
+        Data_Vec_AiProfileResponse: {
+            data: {
+                api_key_configured: boolean;
+                /** @example https://api.deepseek.com */
+                base_url: string;
+                created_at: string;
+                id: string;
+                is_active: boolean;
+                models: components["schemas"]["AiModelBody"][];
+                /** @example DeepSeek */
+                name: string;
+                /** @example openai_compatible */
+                protocol: string;
                 updated_at: string;
             }[];
         };
@@ -22446,6 +22632,9 @@ export interface components {
             /** @example deals.deal */
             record_type: string;
         };
+        ReplaceAiRoutingRequest: {
+            routes: components["schemas"]["AiRouteBody"][];
+        };
         ReplacePriceListItemsRequest: {
             items: components["schemas"]["PriceListItemRequest"][];
         };
@@ -22661,6 +22850,16 @@ export interface components {
             started_at: string;
             status: components["schemas"]["AutomationStepStatus"];
             step_id: string;
+        };
+        SaveAiProfileRequest: {
+            /** @example sk-... */
+            api_key?: string | null;
+            base_url?: string | null;
+            is_active?: boolean | null;
+            models?: components["schemas"]["AiModelBody"][] | null;
+            name?: string | null;
+            /** @example openai_compatible */
+            protocol?: string | null;
         };
         SaveBusinessCalendarRequest: {
             closures?: components["schemas"]["BusinessCalendarClosure"][] | null;
@@ -23561,6 +23760,9 @@ export interface components {
             /** @example voip.twilio */
             key: string;
             label: string;
+        };
+        TestAiProfileRequest: {
+            model_id?: string | null;
         };
         TestIntegrationRequest: {
             send_test_email?: boolean;
@@ -25071,8 +25273,8 @@ export interface operations {
     ai_calls: {
         parameters: {
             query?: {
-                /** @description summary, next_actions, compose, query or plugin */
-                feature?: string;
+                /** @description Task key, such as ai.summary or ai_fields.classify */
+                task?: string;
                 /** @description success or error */
                 status?: string;
                 /** @description Page (from 1) */
@@ -25086,7 +25288,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Log of AI calls, newest first: who, feature, provider, model, status, tokens, duration and error code. Prompts and answers are never stored. `meta` adds today's usage, the daily limit and totals of the last 30 days */
+            /** @description Log of AI calls, newest first: who, task, provider, model, status, tokens, cost in USD (from the model prices), duration, error code, related record and correlation. One row per attempt: a fallback to the next routed model adds a row with a higher `attempt`. Prompts and answers are kept only when keep_prompts_days is set. `meta` adds today's usage, the daily limit and totals of the last 30 days */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -25104,7 +25306,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Invalid feature, status or pagination (`ai_invalid_calls_query`) */
+            /** @description Invalid task, status or pagination (`ai_invalid_calls_query`) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -25149,7 +25351,7 @@ export interface operations {
                     "application/json": components["schemas"]["Data_AiComposition"];
                 };
             };
-            /** @description Missing `ai.use` (`permission_denied`) or feature turned off (`ai_feature_disabled`) */
+            /** @description Missing `ai.use` (`permission_denied`) or task turned off (`ai_task_disabled`) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -25230,7 +25432,7 @@ export interface operations {
                     "application/json": components["schemas"]["Data_AiNextActions"];
                 };
             };
-            /** @description Missing `ai.use` or read access (`permission_denied`), or feature turned off (`ai_feature_disabled`) */
+            /** @description Missing `ai.use` or read access (`permission_denied`), or task turned off (`ai_task_disabled`) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -25286,6 +25488,269 @@ export interface operations {
             };
         };
     };
+    ai_profiles_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description AI providers with their models and prices (USD per million tokens, per audio minute). Keys are never returned, only `api_key_configured`. Needs `settings.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_AiProfileResponse"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_profiles_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAiProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude) or `openai_compatible` (OpenAI, DeepSeek, Ollama...). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_AiProfileResponse"];
+                };
+            };
+            /** @description Another provider has this name (`ai_profile_name_taken`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid fields (`validation_error`) or too many providers (`too_many_ai_profiles`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_profiles_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Provider id */
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Provider, its key and models removed (`ai_profile.deleted`); routes that used its models skip them */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Provider not found (`ai_profile_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_profiles_update: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description `updated_at` as read */
+                "If-Match"?: string | null;
+            };
+            path: {
+                /** @description Provider id */
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAiProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Provider updated (`ai_profile.updated`); omitted properties stay; `models` replaces the list (models keep their id by name); an empty `api_key` removes the key */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_AiProfileResponse"];
+                };
+            };
+            /** @description Provider not found (`ai_profile_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Name taken (`ai_profile_name_taken`) or changed since (`version_conflict`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid fields (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_profiles_test: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Provider id */
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestAiProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Result of a tiny request to one model of the provider (the first one when `model_id` is omitted); never counted in the usage limits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_AiProfileTestResult"];
+                };
+            };
+            /** @description Provider not found (`ai_profile_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     ai_query: {
         parameters: {
             query?: never;
@@ -25311,7 +25776,7 @@ export interface operations {
                     "application/json": components["schemas"]["Data_AiQueryResult"];
                 };
             };
-            /** @description Missing `ai.use` or read access to the record type (`permission_denied`), or feature turned off (`ai_feature_disabled`) */
+            /** @description Missing `ai.use` or read access to the record type (`permission_denied`), or task turned off (`ai_task_disabled`) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -25358,6 +25823,86 @@ export interface operations {
             };
         };
     };
+    ai_routing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ordered models of each tier (fast, strong, long_context, embedding, transcription) and every known task with its default tier, whether it is on and its own models (empty = follow the tier). The first model that answers wins; the next ones are fallbacks */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_AiRouting"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_routing_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceAiRoutingRequest"];
+            };
+        };
+        responses: {
+            /** @description Routing replaced (`ai_routing.updated`). Targets are `tier:<tier>` or `task:<task key>`; a task with `enabled: false` is refused with `ai_task_disabled` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_AiRouting"];
+                };
+            };
+            /** @description Unknown target or model, or a model without the capability of its tier (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     ai_status: {
         parameters: {
             query?: never;
@@ -25367,7 +25912,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Whether the AI provider is configured, which provider, URL and model receive the data, which features are on, the daily limit and today's usage. Never returns the API key, only `api_key_configured` */
+            /** @description Whether AI is set up, which tasks are on and routed to a model, the daily limit and today's usage */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -25430,7 +25975,7 @@ export interface operations {
                     "application/json": components["schemas"]["Data_AiSummary"];
                 };
             };
-            /** @description Missing `ai.use` or read access (`permission_denied`), or feature turned off (`ai_feature_disabled`) */
+            /** @description Missing `ai.use` or read access (`permission_denied`), or task turned off (`ai_task_disabled`) */
             403: {
                 headers: {
                     [name: string]: unknown;

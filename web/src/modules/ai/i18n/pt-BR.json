@@ -1,74 +1,78 @@
 {
   "name": "Assistente de IA",
-  "description": "Resumos, sugestões de próximas ações, assistente de redação e consulta em linguagem natural com um provedor de IA configurável",
+  "description": "Provedores e modelos de IA com preços, roteamento por tarefa com reserva, limites, custo, e os assistentes de resumo, próximas ações, redação e consulta",
   "nav": "Assistente de IA",
   "settings": {
-    "provider": {
-      "label": "Provedor",
-      "help": "Serviço que recebe os dados enviados pela IA",
-      "options": {
-        "anthropic": "Anthropic (Claude)",
-        "openai_compatible": "Compatível com OpenAI (OpenAI, Ollama, LM Studio)",
-        "deepseek": "DeepSeek"
-      }
-    },
-    "base_url": {
-      "label": "URL do provedor",
-      "help": "Vazio usa https://api.anthropic.com, https://api.deepseek.com ou https://api.openai.com/v1. Para Ollama local: http://localhost:11434/v1"
-    },
-    "model": {
-      "label": "Modelo",
-      "help": "Ex.: claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5, deepseek-v4-flash, deepseek-v4-pro, gpt-4o-mini, llama3.1"
-    },
-    "api_key": {
-      "label": "Chave de API",
-      "help": "Opcional para servidores locais compatíveis com OpenAI"
-    },
     "daily_limit": {
       "label": "Limite diário de chamadas",
-      "help": "Chamadas ao provedor por organização por dia"
+      "help": "Chamadas aos provedores por dia, somando todas as tarefas"
     },
     "user_hourly_limit": {
       "label": "Limite por usuário por hora",
-      "help": "Chamadas ao provedor por usuário a cada hora"
+      "help": "Chamadas feitas pelo sistema (automações, atendimento automático) não entram neste limite"
     },
     "send_personal_data": {
       "label": "Enviar dados pessoais",
       "help": "Desligado, campos marcados como dados pessoais (nome, e-mail, telefone…) e nomes de pessoas não são enviados. Campos sensíveis nunca são enviados"
     },
-    "feature_summary": {
-      "label": "Resumo do registro",
-      "help": "Resume o histórico e os dados de contatos, empresas e oportunidades"
-    },
-    "feature_next_actions": {
-      "label": "Sugestões de próximas ações",
-      "help": "Sugere as próximas atividades a partir do histórico do registro"
-    },
-    "feature_compose": {
-      "label": "Assistente de redação",
-      "help": "Ajuda a escrever e revisar e-mails e notas"
-    },
-    "feature_query": {
-      "label": "Consulta em linguagem natural",
-      "help": "Transforma perguntas em filtros de listagem"
-    },
-    "feature_plugin": {
-      "label": "Uso por plugins",
-      "help": "Permite que plugins instalados chamem a IA, contando nos mesmos limites e no registro"
-    },
-    "testResults": {
-      "ok": "O provedor respondeu.",
-      "ai_not_configured": "Informe a chave de API para testar.",
-      "ai_provider_error": "O provedor respondeu com erro: {{detail}}",
-      "ai_provider_auth_failed": "O provedor recusou a chave informada.",
-      "ai_provider_timeout": "O provedor demorou demais para responder.",
-      "error": "{{detail}}"
+    "keep_prompts_days": {
+      "label": "Guardar pedidos e respostas (dias)",
+      "help": "0 não guarda o conteúdo enviado à IA. Acima de 0, o pedido e a resposta de cada chamada ficam guardados por esse número de dias para revisão"
     }
   },
   "providers": {
-    "anthropic": "Anthropic (Claude)",
-    "openai_compatible": "Compatível com OpenAI",
-    "deepseek": "DeepSeek"
+    "title": "Provedores",
+    "description": "Serviços de IA e os modelos de cada um, com o preço para calcular o custo.",
+    "add": "Outro provedor",
+    "emptyTitle": "Nenhum provedor",
+    "emptyDescription": "Comece por OpenAI, DeepSeek ou Anthropic com os botões acima, ou cadastre outro serviço compatível.",
+    "inactive": "Desativado",
+    "noKey": "Sem chave",
+    "test": "Testar",
+    "testing": "Testando…",
+    "testOk": "O provedor respondeu.",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "cancel": "Cancelar",
+    "deleted": "Provedor excluído",
+    "saved": "Provedor salvo",
+    "deleteTitle": "Excluir {{name}}?",
+    "deleteDescription": "A chave e os modelos são apagados. As tarefas que usavam esses modelos passam a usar os próximos da lista.",
+    "createTitle": "Novo provedor",
+    "editTitle": "Editar provedor",
+    "formDescription": "A chave fica guardada criptografada e nunca é mostrada de novo.",
+    "saving": "Salvando…",
+    "save": "Salvar",
+    "name": "Nome",
+    "protocol": "Tipo de API",
+    "protocolHelp": "OpenAI, DeepSeek, Ollama e similares usam a API compatível com OpenAI",
+    "baseUrl": "Endereço",
+    "baseUrlHelp": "Vazio usa o endereço padrão do tipo de API",
+    "apiKey": "Chave de API",
+    "apiKeyHelp": "Opcional para servidores locais",
+    "apiKeyKeep": "Já configurada. Deixe vazio para manter",
+    "active": "Ativo",
+    "activeHelp": "Desativado, nenhuma tarefa usa este provedor",
+    "models": "Modelos",
+    "modelsHelp": "Preços em dólar por milhão de tokens (e por minuto de áudio). Confira os valores na página de preços do provedor.",
+    "model": "Modelo",
+    "modelLabel": "Nome de exibição",
+    "removeModel": "Remover modelo",
+    "capabilities": "O que o modelo faz",
+    "addModel": "Adicionar modelo",
+    "prices": {
+      "input_price": "Entrada (US$/milhão)",
+      "output_price": "Saída (US$/milhão)",
+      "audio_minute_price": "Áudio (US$/minuto)"
+    },
+    "errors": {
+      "nameTaken": "Já existe um provedor com esse nome.",
+      "tooMany": "Limite de provedores atingido.",
+      "conflict": "Outra pessoa mudou este provedor. Feche e abra de novo.",
+      "generic": "Não foi possível salvar. Confira os campos.",
+      "nameRequired": "Informe o nome.",
+      "price": "Use só números nos preços, por exemplo 0.27."
+    }
   },
   "features": {
     "summary": "Resumo do registro",
@@ -79,10 +83,8 @@
   },
   "disclosure": {
     "title": "O que é enviado e para onde",
-    "intro": "A IA só é chamada quando alguém clica em um botão de IA. Os dados vão para o serviço abaixo, sempre com as permissões de quem pediu: registros, campos e notas que a pessoa não pode ver nunca são enviados.",
+    "intro": "A IA só é chamada quando alguém usa um recurso de IA. Os dados vão para os serviços abaixo, sempre com as permissões de quem pediu: registros, campos e notas que a pessoa não pode ver nunca são enviados.",
     "provider": "Serviço",
-    "url": "Endereço",
-    "model": "Modelo",
     "personalData": "Dados pessoais",
     "personalOn": "Enviados (nome, e-mail, telefone e outros campos marcados como pessoais)",
     "personalOff": "Não enviados (campos pessoais e nomes de pessoas ficam de fora)",
@@ -95,7 +97,7 @@
     },
     "neverSensitive": "Campos marcados como sensíveis nunca são enviados.",
     "neverHidden": "Campos ocultos para o seu papel e registros fora da sua visibilidade nunca são enviados.",
-    "neverStored": "O Aphel não guarda o texto enviado nem a resposta: o registro de chamadas tem só metadados (quem, recurso, modelo, tokens, duração, erro).",
+    "neverStored": "Por padrão o Aphel não guarda o texto enviado nem a resposta: o registro de chamadas tem só metadados (quem, tarefa, modelo, tokens, custo, duração, erro). Um administrador pode ligar a guarda por alguns dias para revisão.",
     "untrusted": "A IA pode errar. Revise o texto, as sugestões e o filtro antes de usar."
   },
   "sources": {
@@ -131,12 +133,11 @@
   "errors": {
     "generic": "Não foi possível falar com a IA agora. Tente de novo.",
     "permission_denied": "Você não tem permissão para isso.",
-    "ai_not_configured": "A IA ainda não foi configurada. Peça a um administrador para configurar o provedor em Configurações › Módulos.",
-    "ai_feature_disabled": "Este recurso de IA está desligado nesta organização.",
+    "ai_not_configured": "A IA ainda não foi configurada. Peça a um administrador para cadastrar um provedor e escolher os modelos em Integrações › Assistente de IA.",
     "ai_limit_reached": "A organização atingiu o limite diário de chamadas de IA.",
     "ai_user_limit_reached": "Você atingiu seu limite de chamadas de IA por hora. Tente mais tarde.",
     "ai_provider_error": "O provedor de IA falhou. Tente de novo em instantes.",
-    "ai_provider_auth_failed": "O provedor de IA recusou a chave configurada. Peça a um administrador para revisar a configuração.",
+    "ai_provider_auth_failed": "O provedor de IA recusou a chave configurada. Peça a um administrador para revisar o provedor.",
     "ai_provider_rate_limited": "O provedor de IA está limitando as chamadas. Tente mais tarde.",
     "ai_provider_timeout": "O provedor de IA demorou demais para responder.",
     "ai_refused": "O modelo de IA recusou este pedido.",
@@ -145,12 +146,15 @@
     "ai_record_not_found": "Registro não encontrado.",
     "ai_query_invalid": "A IA não conseguiu montar um filtro válido para essa pergunta.",
     "ai_query_no_fields": "Não há campos filtráveis disponíveis para você neste tipo de registro.",
-    "ai_query_unanswerable": "Essa pergunta não pode virar um filtro."
+    "ai_query_unanswerable": "Essa pergunta não pode virar um filtro.",
+    "ai_task_disabled": "Este recurso de IA está desligado nesta organização.",
+    "ai_unknown_task": "Este recurso de IA não existe mais.",
+    "ai_capability_unsupported": "O modelo escolhido não faz esse tipo de tarefa. Peça a um administrador para revisar o roteamento da IA."
   },
   "tab": {
     "label": "IA",
     "notConfiguredTitle": "IA não configurada",
-    "notConfiguredDescription": "Um administrador precisa escolher o provedor e o modelo em Configurações › Módulos › Assistente de IA.",
+    "notConfiguredDescription": "Um administrador precisa cadastrar um provedor e escolher os modelos em Integrações › Assistente de IA.",
     "allOffTitle": "Recursos desligados",
     "allOffDescription": "O resumo e as sugestões de próximas ações estão desligados nesta organização."
   },
@@ -261,24 +265,24 @@
   },
   "page": {
     "title": "Assistente de IA",
-    "description": "Provedor configurado, uso do dia e o que exatamente cada recurso envia.",
+    "description": "Provedores, modelos, roteamento, uso e custo, e o que cada recurso envia.",
     "noAccessTitle": "Sem acesso",
-    "noAccessDescription": "Você precisa da permissão de usar a IA ou de ver o uso da IA.",
+    "noAccessDescription": "Você precisa da permissão de usar a IA, de ver o uso da IA ou de gerenciar configurações.",
     "status": "Situação",
     "configured": "Configurada",
     "notConfigured": "Não configurada",
-    "notConfiguredHelp": "Escolha o provedor, o modelo e a chave de API em Configurações › Módulos › Assistente de IA.",
+    "notConfiguredHelp": "Cadastre um provedor na aba Provedores e escolha os modelos na aba Roteamento.",
     "usedToday": "Chamadas hoje",
     "usage": "{{used}} de {{limit}}",
     "userLimit_one": "Limite por pessoa: {{count}} chamada por hora.",
     "userLimit_other": "Limite por pessoa: {{count}} chamadas por hora.",
-    "menuDescription": "Situação do provedor, uso e registro de chamadas."
+    "menuDescription": "Provedores, modelos, roteamento, uso e custo."
   },
   "log": {
     "title": "Registro de chamadas",
-    "description": "Só metadados: o texto enviado e a resposta não são guardados.",
-    "feature": "Recurso",
-    "allFeatures": "Todos os recursos",
+    "description": "Uma linha por tentativa. O texto só fica guardado quando a opção de guardar pedidos está ligada.",
+    "feature": "Tarefa",
+    "allFeatures": "Todas as tarefas",
     "status": "Situação",
     "allStatuses": "Todas",
     "statuses": {
@@ -289,7 +293,8 @@
       "calls": "Chamadas (30 dias)",
       "errors": "Erros (30 dias)",
       "inputTokens": "Tokens de entrada",
-      "outputTokens": "Tokens de saída"
+      "outputTokens": "Tokens de saída",
+      "cost": "Custo (30 dias)"
     },
     "emptyTitle": "Nenhuma chamada",
     "emptyDescription": "As chamadas à IA aparecem aqui.",
@@ -298,10 +303,11 @@
     "duration": "{{seconds}} s",
     "previous": "Página anterior",
     "next": "Próxima página",
-    "page": "{{page}} de {{pages}}"
+    "page": "{{page}} de {{pages}}",
+    "fallback": "Reserva {{attempt}}"
   },
   "settingsPanel": {
-    "intro": "Antes de habilitar, confira o que cada recurso envia ao provedor escolhido."
+    "intro": "Provedores, modelos e roteamento ficam em Integrações › Assistente de IA. Antes de habilitar, confira o que cada recurso envia."
   },
   "keybindings": {
     "composeRun": "Gerar texto com o assistente"
@@ -328,7 +334,69 @@
       "attention": "Atenção"
     },
     "action": "Abrir",
-    "model": "Modelo {{model}}.",
-    "missing": "Falta informar a chave do provedor de IA."
+    "model": "Provedores: {{model}}.",
+    "missing": "Falta cadastrar um provedor e escolher os modelos."
+  },
+  "tabs": {
+    "overview": "Visão geral",
+    "providers": "Provedores",
+    "routing": "Roteamento",
+    "usage": "Uso e custo"
+  },
+  "protocols": {
+    "openai_compatible": "Compatível com OpenAI",
+    "anthropic": "Anthropic (Claude)"
+  },
+  "capabilities": {
+    "chat": "Conversa",
+    "tools": "Ferramentas",
+    "structured": "Saída estruturada",
+    "embeddings": "Embeddings",
+    "transcription": "Transcrição"
+  },
+  "tiers": {
+    "fast": {
+      "label": "Rápido",
+      "help": "Tarefas curtas e frequentes, como classificar e preencher campos. Prefira um modelo barato."
+    },
+    "strong": {
+      "label": "Forte",
+      "help": "Respostas e resumos de qualidade. Prefira um modelo melhor."
+    },
+    "long_context": {
+      "label": "Contexto longo",
+      "help": "Conversas e históricos grandes."
+    },
+    "embedding": {
+      "label": "Embeddings",
+      "help": "Busca por significado na base de conhecimento."
+    },
+    "transcription": {
+      "label": "Transcrição",
+      "help": "Áudios de clientes viram texto; o áudio é apagado depois."
+    }
+  },
+  "routing": {
+    "emptyTitle": "Nenhum modelo cadastrado",
+    "emptyDescription": "Cadastre um provedor com modelos na aba Provedores.",
+    "tiersTitle": "Níveis",
+    "tiersDescription": "Cada tarefa usa os modelos do seu nível. O primeiro da lista responde; os seguintes entram se ele falhar.",
+    "tasksTitle": "Tarefas",
+    "tasksDescription": "Ligue ou desligue cada uso da IA. Para uma tarefa usar modelos próprios em vez dos do nível, escolha-os aqui.",
+    "noModel": "Nenhum modelo: as tarefas deste nível não funcionam.",
+    "followTier": "Usa os modelos do nível.",
+    "taskEnabled": "Ligar {{task}}",
+    "missingModel": "Modelo removido",
+    "primary": "Principal",
+    "fallback": "Reserva",
+    "moveUp": "Subir",
+    "moveDown": "Descer",
+    "remove": "Remover",
+    "add": "Adicionar modelo…",
+    "saved": "Roteamento salvo",
+    "error": "Não foi possível salvar o roteamento.",
+    "discard": "Descartar",
+    "saving": "Salvando…",
+    "save": "Salvar roteamento"
   }
 }

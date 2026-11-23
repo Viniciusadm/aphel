@@ -11,7 +11,7 @@ import {activitiesApi, useActivityTypes} from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { RecordTabRenderProps } from '@/kernel/modules/define'
 import { useInvalidateActivitiesForRecord } from './tasks'
-import { AI_KEY, aiApi, useAiStatus, type AiActionSuggestion } from './api'
+import { AI_KEY, aiApi, featureReady, useAiStatus, type AiActionSuggestion } from './api'
 import { AiErrorMessage, AiFooter } from './AiNotice'
 import { Sources } from './Sources'
 
@@ -44,9 +44,9 @@ export function RecordAiTab({ recordType, recordId }: RecordTabRenderProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      {status.data.features.summary && <SummarySection recordType={recordType} recordId={recordId} />}
-      {status.data.features.next_actions && <NextActionsSection recordType={recordType} recordId={recordId} />}
-      {!status.data.features.summary && !status.data.features.next_actions && (
+      {featureReady(status.data, 'summary') && <SummarySection recordType={recordType} recordId={recordId} />}
+      {featureReady(status.data, 'next_actions') && <NextActionsSection recordType={recordType} recordId={recordId} />}
+      {!featureReady(status.data, 'summary') && !featureReady(status.data, 'next_actions') && (
         <EmptyState icon={Sparkles} title={t('tab.allOffTitle')} description={t('tab.allOffDescription')} />
       )}
     </div>

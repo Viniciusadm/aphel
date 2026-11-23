@@ -5,15 +5,15 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::USE;
-use crate::config::Feature;
+use crate::config::{TASK_COMPOSE, TASK_NEXT_ACTIONS, TASK_SUMMARY};
 use crate::context::ensure_context_type;
 use crate::features::{self, PromptRequest};
 use crate::model::{AiComposeRequest, AiRecordRequest};
-use crate::provider::AiMessage;
 use crate::service::AiSession;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{OperationFuture, operation_input, operation_output};
+use aphel_sdk::ai::{AiMessage, PLUGIN_TASK};
 use aphel_sdk::platform::application::access::Authorizer;
 
 #[derive(Deserialize)]
@@ -74,7 +74,7 @@ fn complete<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
     Box::pin(async move {
         ctx.scope.require(&USE)?;
         let request = operation_input::<CompleteInput>(input)?.into_request()?;
-        let session = AiSession::open(ctx, Feature::Plugin).await?;
+        let session = AiSession::open(ctx, PLUGIN_TASK).await?;
         let completion = features::complete(ctx, &session, request).await?;
         Ok(json!({
             "text": completion.text,
@@ -91,7 +91,7 @@ fn summary<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
         let request: AiRecordRequest = operation_input(input)?;
         ctx.scope.require(&USE)?;
         ensure_context_type(ctx, &request.record_type)?;
-        let session = AiSession::open(ctx, Feature::Summary).await?;
+        let session = AiSession::open(ctx, TASK_SUMMARY).await?;
         operation_output(
             features::summary(ctx, &session, &request.record_type, &request.record_id).await?,
         )
@@ -103,7 +103,7 @@ fn next_actions<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
         let request: AiRecordRequest = operation_input(input)?;
         ctx.scope.require(&USE)?;
         ensure_context_type(ctx, &request.record_type)?;
-        let session = AiSession::open(ctx, Feature::NextActions).await?;
+        let session = AiSession::open(ctx, TASK_NEXT_ACTIONS).await?;
         operation_output(
             features::next_actions(ctx, &session, &request.record_type, &request.record_id).await?,
         )
@@ -118,7 +118,7 @@ fn compose<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
         if let Some(record_type) = &request.record_type {
             ensure_context_type(ctx, record_type)?;
         }
-        let session = AiSession::open(ctx, Feature::Compose).await?;
+        let session = AiSession::open(ctx, TASK_COMPOSE).await?;
         operation_output(features::compose(ctx, &session, request).await?)
     })
 }

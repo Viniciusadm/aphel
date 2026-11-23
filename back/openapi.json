@@ -1011,9 +1011,9 @@
         "operationId": "ai_calls",
         "parameters": [
           {
-            "name": "feature",
+            "name": "task",
             "in": "query",
-            "description": "summary, next_actions, compose, query or plugin",
+            "description": "Task key, such as ai.summary or ai_fields.classify",
             "required": false,
             "schema": {
               "type": "string"
@@ -1053,7 +1053,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Log of AI calls, newest first: who, feature, provider, model, status, tokens, duration and error code. Prompts and answers are never stored. `meta` adds today's usage, the daily limit and totals of the last 30 days",
+            "description": "Log of AI calls, newest first: who, task, provider, model, status, tokens, cost in USD (from the model prices), duration, error code, related record and correlation. One row per attempt: a fallback to the next routed model adds a row with a higher `attempt`. Prompts and answers are kept only when keep_prompts_days is set. `meta` adds today's usage, the daily limit and totals of the last 30 days",
             "content": {
               "application/json": {
                 "schema": {
@@ -1073,7 +1073,7 @@
             }
           },
           "422": {
-            "description": "Invalid feature, status or pagination (`ai_invalid_calls_query`)",
+            "description": "Invalid task, status or pagination (`ai_invalid_calls_query`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1144,7 +1144,7 @@
             }
           },
           "403": {
-            "description": "Missing `ai.use` (`permission_denied`) or feature turned off (`ai_feature_disabled`)",
+            "description": "Missing `ai.use` (`permission_denied`) or task turned off (`ai_task_disabled`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1255,7 +1255,7 @@
             }
           },
           "403": {
-            "description": "Missing `ai.use` or read access (`permission_denied`), or feature turned off (`ai_feature_disabled`)",
+            "description": "Missing `ai.use` or read access (`permission_denied`), or task turned off (`ai_task_disabled`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1326,6 +1326,387 @@
         "x-aphel-module": "ai"
       }
     },
+    "/api/v1/ai/profiles": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "operationId": "ai_profiles_list",
+        "responses": {
+          "200": {
+            "description": "AI providers with their models and prices (USD per million tokens, per audio minute). Keys are never returned, only `api_key_configured`. Needs `settings.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_AiProfileResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      },
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "operationId": "ai_profiles_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAiProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude) or `openai_compatible` (OpenAI, DeepSeek, Ollama...). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_AiProfileResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another provider has this name (`ai_profile_name_taken`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields (`validation_error`) or too many providers (`too_many_ai_profiles`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai/profiles/{profile_id}": {
+      "delete": {
+        "tags": [
+          "ai"
+        ],
+        "operationId": "ai_profiles_delete",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Provider id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Provider, its key and models removed (`ai_profile.deleted`); routes that used its models skip them"
+          },
+          "404": {
+            "description": "Provider not found (`ai_profile_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      },
+      "patch": {
+        "tags": [
+          "ai"
+        ],
+        "operationId": "ai_profiles_update",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Provider id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "`updated_at` as read",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAiProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Provider updated (`ai_profile.updated`); omitted properties stay; `models` replaces the list (models keep their id by name); an empty `api_key` removes the key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_AiProfileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Provider not found (`ai_profile_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Name taken (`ai_profile_name_taken`) or changed since (`version_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai/profiles/{profile_id}/test": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "operationId": "ai_profiles_test",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Provider id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestAiProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Result of a tiny request to one model of the provider (the first one when `model_id` is omitted); never counted in the usage limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_AiProfileTestResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Provider not found (`ai_profile_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
     "/api/v1/ai/query": {
       "post": {
         "tags": [
@@ -1366,7 +1747,7 @@
             }
           },
           "403": {
-            "description": "Missing `ai.use` or read access to the record type (`permission_denied`), or feature turned off (`ai_feature_disabled`)",
+            "description": "Missing `ai.use` or read access to the record type (`permission_denied`), or task turned off (`ai_task_disabled`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1427,6 +1808,112 @@
         "x-aphel-module": "ai"
       }
     },
+    "/api/v1/ai/routing": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "operationId": "ai_routing_get",
+        "responses": {
+          "200": {
+            "description": "Ordered models of each tier (fast, strong, long_context, embedding, transcription) and every known task with its default tier, whether it is on and its own models (empty = follow the tier). The first model that answers wins; the next ones are fallbacks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_AiRouting"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      },
+      "put": {
+        "tags": [
+          "ai"
+        ],
+        "operationId": "ai_routing_replace",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceAiRoutingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Routing replaced (`ai_routing.updated`). Targets are `tier:<tier>` or `task:<task key>`; a task with `enabled: false` is refused with `ai_task_disabled`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_AiRouting"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown target or model, or a model without the capability of its tier (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
     "/api/v1/ai/status": {
       "get": {
         "tags": [
@@ -1435,7 +1922,7 @@
         "operationId": "ai_status",
         "responses": {
           "200": {
-            "description": "Whether the AI provider is configured, which provider, URL and model receive the data, which features are on, the daily limit and today's usage. Never returns the API key, only `api_key_configured`",
+            "description": "Whether AI is set up, which tasks are on and routed to a model, the daily limit and today's usage",
             "content": {
               "application/json": {
                 "schema": {
@@ -1526,7 +2013,7 @@
             }
           },
           "403": {
-            "description": "Missing `ai.use` or read access (`permission_denied`), or feature turned off (`ai_feature_disabled`)",
+            "description": "Missing `ai.use` or read access (`permission_denied`), or task turned off (`ai_task_disabled`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -70831,14 +71318,33 @@
         "type": "object",
         "required": [
           "id",
-          "feature",
+          "task",
           "provider",
           "model",
           "status",
           "duration_ms",
+          "attempt",
           "created_at"
         ],
         "properties": {
+          "attempt": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "correlation_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cost_usd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "0.000412"
+          },
           "created_at": {
             "type": "string"
           },
@@ -70852,10 +71358,6 @@
               "string",
               "null"
             ]
-          },
-          "feature": {
-            "type": "string",
-            "example": "summary"
           },
           "id": {
             "type": "string"
@@ -70882,9 +71384,25 @@
           "provider": {
             "type": "string"
           },
+          "record_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "status": {
             "type": "string",
             "example": "success"
+          },
+          "task": {
+            "type": "string",
+            "example": "ai.summary"
           },
           "user_id": {
             "type": [
@@ -71021,26 +71539,54 @@
           }
         }
       },
-      "AiFeatureFlags": {
+      "AiModelBody": {
         "type": "object",
         "required": [
-          "summary",
-          "next_actions",
-          "compose",
-          "query"
+          "model",
+          "capabilities"
         ],
         "properties": {
-          "compose": {
-            "type": "boolean"
+          "audio_minute_price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "0.003"
           },
-          "next_actions": {
-            "type": "boolean"
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "chat",
+              "tools",
+              "structured"
+            ]
           },
-          "query": {
-            "type": "boolean"
+          "input_price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "0.27"
           },
-          "summary": {
-            "type": "boolean"
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "example": "deepseek-v4-flash"
+          },
+          "output_price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1.10"
           }
         }
       },
@@ -71070,6 +71616,74 @@
             "items": {
               "$ref": "#/components/schemas/AiActionSuggestion"
             }
+          }
+        }
+      },
+      "AiProfileResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "protocol",
+          "base_url",
+          "is_active",
+          "api_key_configured",
+          "models",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "api_key_configured": {
+            "type": "boolean"
+          },
+          "base_url": {
+            "type": "string",
+            "example": "https://api.deepseek.com"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiModelBody"
+            }
+          },
+          "name": {
+            "type": "string",
+            "example": "DeepSeek"
+          },
+          "protocol": {
+            "type": "string",
+            "example": "openai_compatible"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "AiProfileTestResult": {
+        "type": "object",
+        "required": [
+          "ok",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
           }
         }
       },
@@ -71135,6 +71749,49 @@
           }
         }
       },
+      "AiRouteBody": {
+        "type": "object",
+        "required": [
+          "target",
+          "model_ids"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "model_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "target": {
+            "type": "string",
+            "example": "tier:fast"
+          }
+        }
+      },
+      "AiRouting": {
+        "type": "object",
+        "required": [
+          "tiers",
+          "tasks"
+        ],
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiTaskInfo"
+            }
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiRouteBody"
+            }
+          }
+        }
+      },
       "AiSource": {
         "type": "object",
         "required": [
@@ -71161,25 +71818,15 @@
         "type": "object",
         "required": [
           "configured",
-          "api_key_configured",
-          "provider",
-          "base_url",
-          "model",
+          "providers",
           "daily_limit",
           "used_today",
           "remaining_today",
           "user_hourly_limit",
           "send_personal_data",
-          "features"
+          "tasks"
         ],
         "properties": {
-          "api_key_configured": {
-            "type": "boolean"
-          },
-          "base_url": {
-            "type": "string",
-            "example": "https://api.anthropic.com"
-          },
           "configured": {
             "type": "boolean"
           },
@@ -71188,16 +71835,11 @@
             "format": "int32",
             "minimum": 0
           },
-          "features": {
-            "$ref": "#/components/schemas/AiFeatureFlags"
-          },
-          "model": {
-            "type": "string",
-            "example": "claude-sonnet-5-5"
-          },
-          "provider": {
-            "type": "string",
-            "example": "anthropic"
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiStatusProvider"
+            }
           },
           "remaining_today": {
             "type": "integer",
@@ -71206,6 +71848,12 @@
           },
           "send_personal_data": {
             "type": "boolean"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiTaskStatus"
+            }
           },
           "used_today": {
             "type": "integer",
@@ -71216,6 +71864,23 @@
             "type": "integer",
             "format": "int32",
             "minimum": 0
+          }
+        }
+      },
+      "AiStatusProvider": {
+        "type": "object",
+        "required": [
+          "name",
+          "base_url"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "example": "https://api.deepseek.com"
+          },
+          "name": {
+            "type": "string",
+            "example": "DeepSeek"
           }
         }
       },
@@ -71245,19 +71910,100 @@
           }
         }
       },
+      "AiTaskInfo": {
+        "type": "object",
+        "required": [
+          "key",
+          "tier",
+          "labels",
+          "enabled",
+          "model_ids"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string",
+            "example": "ai.summary"
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "example": {
+              "en": "Record summary",
+              "pt-BR": "Resumo do registro"
+            }
+          },
+          "model_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tier": {
+            "type": "string",
+            "example": "strong"
+          }
+        }
+      },
+      "AiTaskStatus": {
+        "type": "object",
+        "required": [
+          "key",
+          "labels",
+          "enabled",
+          "routed"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string",
+            "example": "ai.summary"
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "example": {
+              "en": "Record summary",
+              "pt-BR": "Resumo do registro"
+            }
+          },
+          "routed": {
+            "type": "boolean"
+          }
+        }
+      },
       "AiUsageTotals": {
         "type": "object",
         "required": [
           "calls",
           "errors",
           "input_tokens",
-          "output_tokens"
+          "output_tokens",
+          "cost_usd"
         ],
         "properties": {
           "calls": {
             "type": "integer",
             "format": "int64",
             "minimum": 0
+          },
+          "cost_usd": {
+            "type": "string",
+            "example": "1.25"
           },
           "errors": {
             "type": "integer",
@@ -79520,6 +80266,90 @@
           }
         }
       },
+      "Data_AiProfileResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "protocol",
+              "base_url",
+              "is_active",
+              "api_key_configured",
+              "models",
+              "created_at",
+              "updated_at"
+            ],
+            "properties": {
+              "api_key_configured": {
+                "type": "boolean"
+              },
+              "base_url": {
+                "type": "string",
+                "example": "https://api.deepseek.com"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_active": {
+                "type": "boolean"
+              },
+              "models": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AiModelBody"
+                }
+              },
+              "name": {
+                "type": "string",
+                "example": "DeepSeek"
+              },
+              "protocol": {
+                "type": "string",
+                "example": "openai_compatible"
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Data_AiProfileTestResult": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "ok",
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
       "Data_AiQueryResult": {
         "type": "object",
         "required": [
@@ -79557,6 +80387,35 @@
           }
         }
       },
+      "Data_AiRouting": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "tiers",
+              "tasks"
+            ],
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AiTaskInfo"
+                }
+              },
+              "tiers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AiRouteBody"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_AiStatus": {
         "type": "object",
         "required": [
@@ -79567,25 +80426,15 @@
             "type": "object",
             "required": [
               "configured",
-              "api_key_configured",
-              "provider",
-              "base_url",
-              "model",
+              "providers",
               "daily_limit",
               "used_today",
               "remaining_today",
               "user_hourly_limit",
               "send_personal_data",
-              "features"
+              "tasks"
             ],
             "properties": {
-              "api_key_configured": {
-                "type": "boolean"
-              },
-              "base_url": {
-                "type": "string",
-                "example": "https://api.anthropic.com"
-              },
               "configured": {
                 "type": "boolean"
               },
@@ -79594,16 +80443,11 @@
                 "format": "int32",
                 "minimum": 0
               },
-              "features": {
-                "$ref": "#/components/schemas/AiFeatureFlags"
-              },
-              "model": {
-                "type": "string",
-                "example": "claude-sonnet-5-5"
-              },
-              "provider": {
-                "type": "string",
-                "example": "anthropic"
+              "providers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AiStatusProvider"
+                }
               },
               "remaining_today": {
                 "type": "integer",
@@ -79612,6 +80456,12 @@
               },
               "send_personal_data": {
                 "type": "boolean"
+              },
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AiTaskStatus"
+                }
               },
               "used_today": {
                 "type": "integer",
@@ -92203,6 +93053,66 @@
                 "position": {
                   "type": "integer",
                   "format": "int32"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_AiProfileResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "protocol",
+                "base_url",
+                "is_active",
+                "api_key_configured",
+                "models",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "api_key_configured": {
+                  "type": "boolean"
+                },
+                "base_url": {
+                  "type": "string",
+                  "example": "https://api.deepseek.com"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AiModelBody"
+                  }
+                },
+                "name": {
+                  "type": "string",
+                  "example": "DeepSeek"
+                },
+                "protocol": {
+                  "type": "string",
+                  "example": "openai_compatible"
                 },
                 "updated_at": {
                   "type": "string"
@@ -120928,6 +121838,21 @@
           }
         }
       },
+      "ReplaceAiRoutingRequest": {
+        "type": "object",
+        "required": [
+          "routes"
+        ],
+        "properties": {
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiRouteBody"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "ReplacePriceListItemsRequest": {
         "type": "object",
         "required": [
@@ -121764,6 +122689,53 @@
             "type": "string"
           }
         }
+      },
+      "SaveAiProfileRequest": {
+        "type": "object",
+        "properties": {
+          "api_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "sk-..."
+          },
+          "base_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "models": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AiModelBody"
+            }
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protocol": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "openai_compatible"
+          }
+        },
+        "additionalProperties": false
       },
       "SaveBusinessCalendarRequest": {
         "type": "object",
@@ -125092,6 +126064,18 @@
             "type": "string"
           }
         }
+      },
+      "TestAiProfileRequest": {
+        "type": "object",
+        "properties": {
+          "model_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "TestIntegrationRequest": {
         "type": "object",
@@ -128728,7 +129712,7 @@
     },
     {
       "name": "ai",
-      "description": "AI assistant: record summaries, next actions, writing help and natural language queries",
+      "description": "AI: providers, models, routing by task, usage and cost, and the record assistants",
       "x-aphel-module": "ai"
     },
     {

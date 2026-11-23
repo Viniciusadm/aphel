@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { describeCondition, type FilterNode, isFilterCondition, isFilterGroup, isFilterRelated, type SummaryContext, useFieldSchema, useOrganizationUsers, useRecordFormatting } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { SlotProps } from '@/kernel/modules/slots'
-import { AI_KEY, aiApi, useAiStatus } from './api'
+import { AI_KEY, aiApi, featureReady, useAiStatus } from './api'
 import { AiErrorMessage, AiFooter } from './AiNotice'
 import { Field } from '@/components/ui/field'
 
@@ -26,7 +26,7 @@ export function QueryTool(props: SlotProps<'record.list.toolbar'>) {
   const t = useModuleTranslation(AI_KEY)
   const status = useAiStatus()
   const [open, setOpen] = useState(false)
-  if (!status.data?.configured || !status.data.features.query) return null
+  if (!featureReady(status.data, 'query')) return null
 
   return (
     <>

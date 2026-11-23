@@ -8,23 +8,93 @@ export const VIEW_USAGE_PERMISSION = 'ai.view_usage'
 export const AI_RECORD_TYPES = ['people.person', 'organizations.organization', 'deals.deal']
 export const CALLS_PER_PAGE = 20
 export const AI_FEATURES = ['summary', 'next_actions', 'compose', 'query'] as const
+export const FEATURE_TASKS: Record<AiFeature, string> = {
+  summary: 'ai.summary',
+  next_actions: 'ai.next_actions',
+  compose: 'ai.compose',
+  query: 'ai.query',
+}
+export const AI_TIERS = ['fast', 'strong', 'long_context', 'embedding', 'transcription'] as const
+export const AI_CAPABILITIES = ['chat', 'tools', 'structured', 'embeddings', 'transcription'] as const
+export const AI_PROTOCOLS = ['openai_compatible', 'anthropic'] as const
 
 export type AiFeature = (typeof AI_FEATURES)[number]
-export type AiProviderName = 'anthropic' | 'deepseek' | 'openai_compatible'
+export type AiTier = (typeof AI_TIERS)[number]
+export type AiCapability = (typeof AI_CAPABILITIES)[number]
+export type AiProtocol = (typeof AI_PROTOCOLS)[number]
 export type ComposeContext = 'note' | 'email' | 'message'
+
+export interface AiTaskStatus {
+  key: string
+  labels: Record<string, string>
+  enabled: boolean
+  routed: boolean
+}
 
 export interface AiStatus {
   configured: boolean
-  api_key_configured: boolean
-  provider: AiProviderName
-  base_url: string
-  model: string
+  providers: { name: string; base_url: string }[]
   daily_limit: number
   used_today: number
   remaining_today: number
   user_hourly_limit: number
   send_personal_data: boolean
-  features: Record<AiFeature, boolean>
+  tasks: AiTaskStatus[]
+}
+
+export function featureReady(status: AiStatus | undefined, feature: AiFeature): boolean {
+  const task = status?.tasks.find((item) => item.key === FEATURE_TASKS[feature])
+  return Boolean(task?.enabled && task.routed)
+}
+
+export interface AiModel {
+  id?: string | null
+  model: string
+  label?: string | null
+  capabilities: AiCapability[]
+  input_price?: string | null
+  output_price?: string | null
+  audio_minute_price?: string | null
+}
+
+export interface AiProfile {
+  id: string
+  name: string
+  protocol: AiProtocol
+  base_url: string
+  is_active: boolean
+  api_key_configured: boolean
+  models: AiModel[]
+  created_at: string
+  updated_at: string
+}
+
+export interface SaveAiProfile {
+  name?: string
+  protocol?: AiProtocol
+  base_url?: string
+  api_key?: string
+  is_active?: boolean
+  models?: AiModel[]
+}
+
+export interface AiRoute {
+  target: string
+  model_ids: string[]
+  enabled: boolean
+}
+
+export interface AiTaskInfo {
+  key: string
+  tier: AiTier
+  labels: Record<string, string>
+  enabled: boolean
+  model_ids: string[]
+}
+
+export interface AiRouting {
+  tiers: AiRoute[]
+  tasks: AiTaskInfo[]
 }
 
 export interface AiSource {
@@ -76,7 +146,7 @@ export interface AiComposeRequest {
 export interface AiCall {
   id: string
   user_id: string | null
-  feature: AiFeature
+  task: string
   provider: string
   model: string
   status: 'success' | 'error'
@@ -84,6 +154,10 @@ export interface AiCall {
   output_tokens: number | null
   duration_ms: number
   error_code: string | null
+  record_type: string | null
+  record_id: string | null
+  attempt: number
+  cost_usd: string | null
   created_at: string
 }
 
@@ -92,6 +166,7 @@ export interface AiUsageTotals {
   errors: number
   input_tokens: number
   output_tokens: number
+  cost_usd: string
 }
 
 export interface AiCallList {
@@ -107,7 +182,7 @@ export interface AiCallList {
 }
 
 export interface AiCallFilters {
-  feature: AiFeature | null
+  task: string | null
   status: 'success' | 'error' | null
   page: number
 }
@@ -118,6 +193,8 @@ export const aiKeys = {
   all: [AI_KEY] as const,
   status: () => [...aiKeys.all, 'status'] as const,
   calls: (filters: AiCallFilters) => [...aiKeys.all, 'calls', filters] as const,
+  profiles: () => [...aiKeys.all, 'profiles'] as const,
+  routing: () => [...aiKeys.all, 'routing'] as const,
 }
 
 export const aiApi = {
@@ -132,12 +209,31 @@ export const aiApi = {
   calls: (filters: AiCallFilters) =>
     api.get<AiCallList>(`${BASE}/calls`, {
       query: {
-        feature: filters.feature ?? undefined,
+        task: filters.task ?? undefined,
         status: filters.status ?? undefined,
         page: filters.page,
         per_page: CALLS_PER_PAGE,
       },
     }),
+  profiles: () => api.get<AiProfile[]>(`${BASE}/profiles`),
+  createProfile: (body: SaveAiProfile) => api.post<AiProfile>(`${BASE}/profiles`, body),
+  updateProfile: (id: string, body: SaveAiProfile, version: string) =>
+    api.patch<AiProfile>(`${BASE}/profiles/${encodeURIComponent(id)}`, body, { headers: { 'If-Match': version } }),
+  deleteProfile: (id: string) => api.delete<void>(`${BASE}/profiles/${encodeURIComponent(id)}`),
+  testProfile: (id: string, modelId?: string) =>
+    api.post<{ ok: boolean; code: string; message: string }>(`${BASE}/profiles/${encodeURIComponent(id)}/test`, {
+      model_id: modelId ?? null,
+    }),
+  routing: () => api.get<AiRouting>(`${BASE}/routing`),
+  saveRouting: (routes: AiRoute[]) => api.put<AiRouting>(`${BASE}/routing`, { routes }),
+}
+
+export function useAiProfiles(enabled = true) {
+  return useQuery({ queryKey: aiKeys.profiles(), queryFn: aiApi.profiles, enabled })
+}
+
+export function useAiRouting(enabled = true) {
+  return useQuery({ queryKey: aiKeys.routing(), queryFn: aiApi.routing, enabled })
 }
 
 export function useAiStatus(enabled = true) {
@@ -155,7 +251,9 @@ export function useAiCalls(filters: AiCallFilters, enabled = true) {
 
 const KNOWN_ERRORS = new Set([
   'ai_not_configured',
-  'ai_feature_disabled',
+  'ai_task_disabled',
+  'ai_unknown_task',
+  'ai_capability_unsupported',
   'ai_limit_reached',
   'ai_user_limit_reached',
   'ai_provider_error',
@@ -171,12 +269,6 @@ const KNOWN_ERRORS = new Set([
   'ai_query_unanswerable',
   'permission_denied',
 ])
-
-export function providerLabelKey(provider: string): string {
-  if (provider === 'openai_compatible') return 'providers.openai_compatible'
-  if (provider === 'deepseek') return 'providers.deepseek'
-  return 'providers.anthropic'
-}
 
 export function aiErrorKey(error: unknown): string {
   if (isApiError(error) && KNOWN_ERRORS.has(error.code)) return `errors.${error.code}`

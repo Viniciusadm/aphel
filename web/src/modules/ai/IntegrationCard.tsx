@@ -14,7 +14,7 @@ export function AiCard() {
       description={t('card.description')}
       state={state}
       stateLabel={t(`card.state.${state}`)}
-      detail={status?.configured ? t('card.model', { model: status.model }) : t('card.missing')}
+      detail={status?.configured ? t('card.model', { model: status.providers.map((provider) => provider.name).join(', ') }) : t('card.missing')}
       to="/integrations/ai"
       actionLabel={t('card.action')}
     />

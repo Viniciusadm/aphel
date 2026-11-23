@@ -1,74 +1,78 @@
 {
   "name": "AI assistant",
-  "description": "Summaries, next-action suggestions, writing assistant and natural-language search with a configurable AI provider",
+  "description": "AI providers and models with prices, routing by task with fallback, limits, cost, and the summary, next actions, writing and query assistants",
   "nav": "AI assistant",
   "settings": {
-    "provider": {
-      "label": "Provider",
-      "help": "Service that receives the data sent by the AI features",
-      "options": {
-        "anthropic": "Anthropic (Claude)",
-        "openai_compatible": "OpenAI-compatible (OpenAI, Ollama, LM Studio)",
-        "deepseek": "DeepSeek"
-      }
-    },
-    "base_url": {
-      "label": "Provider URL",
-      "help": "Empty uses https://api.anthropic.com, https://api.deepseek.com or https://api.openai.com/v1. For a local Ollama: http://localhost:11434/v1"
-    },
-    "model": {
-      "label": "Model",
-      "help": "E.g. claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5, deepseek-v4-flash, deepseek-v4-pro, gpt-4o-mini, llama3.1"
-    },
-    "api_key": {
-      "label": "API key",
-      "help": "Optional for local OpenAI-compatible servers"
-    },
     "daily_limit": {
       "label": "Daily call limit",
-      "help": "Provider calls per organization per day"
+      "help": "Provider calls per day, across all tasks"
     },
     "user_hourly_limit": {
       "label": "Per-user hourly limit",
-      "help": "Provider calls per user per hour"
+      "help": "Calls made by the system (automations, automatic service) do not count toward this limit"
     },
     "send_personal_data": {
       "label": "Send personal data",
       "help": "When off, fields marked as personal data (name, e-mail, phone…) and people's names are not sent. Sensitive fields are never sent"
     },
-    "feature_summary": {
-      "label": "Record summary",
-      "help": "Summarizes the history and data of people, organizations and deals"
-    },
-    "feature_next_actions": {
-      "label": "Next-action suggestions",
-      "help": "Suggests the next tasks from the record history"
-    },
-    "feature_compose": {
-      "label": "Writing assistant",
-      "help": "Helps write and revise e-mails and notes"
-    },
-    "feature_query": {
-      "label": "Natural-language search",
-      "help": "Turns questions into list filters"
-    },
-    "feature_plugin": {
-      "label": "Plugin use",
-      "help": "Lets installed plugins call the AI, counted in the same limits and log"
-    },
-    "testResults": {
-      "ok": "The provider answered.",
-      "ai_not_configured": "Enter the API key to test.",
-      "ai_provider_error": "The provider answered with an error: {{detail}}",
-      "ai_provider_auth_failed": "The provider rejected the key.",
-      "ai_provider_timeout": "The provider took too long to answer.",
-      "error": "{{detail}}"
+    "keep_prompts_days": {
+      "label": "Keep requests and answers (days)",
+      "help": "0 keeps nothing sent to the AI. Above 0, each call's request and answer are kept for that many days for review"
     }
   },
   "providers": {
-    "anthropic": "Anthropic (Claude)",
-    "openai_compatible": "OpenAI-compatible",
-    "deepseek": "DeepSeek"
+    "title": "Providers",
+    "description": "AI services and their models, with prices to compute cost.",
+    "add": "Other provider",
+    "emptyTitle": "No providers",
+    "emptyDescription": "Start with OpenAI, DeepSeek or Anthropic using the buttons above, or add another compatible service.",
+    "inactive": "Inactive",
+    "noKey": "No key",
+    "test": "Test",
+    "testing": "Testing…",
+    "testOk": "The provider answered.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "deleted": "Provider deleted",
+    "saved": "Provider saved",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteDescription": "The key and models are removed. Tasks that used these models move on to the next ones in their list.",
+    "createTitle": "New provider",
+    "editTitle": "Edit provider",
+    "formDescription": "The key is stored encrypted and never shown again.",
+    "saving": "Saving…",
+    "save": "Save",
+    "name": "Name",
+    "protocol": "API type",
+    "protocolHelp": "OpenAI, DeepSeek, Ollama and similar use the OpenAI compatible API",
+    "baseUrl": "Address",
+    "baseUrlHelp": "Empty uses the API type's default address",
+    "apiKey": "API key",
+    "apiKeyHelp": "Optional for local servers",
+    "apiKeyKeep": "Already set. Leave empty to keep it",
+    "active": "Active",
+    "activeHelp": "When inactive, no task uses this provider",
+    "models": "Models",
+    "modelsHelp": "Prices in US dollars per million tokens (and per audio minute). Check the provider's pricing page.",
+    "model": "Model",
+    "modelLabel": "Display name",
+    "removeModel": "Remove model",
+    "capabilities": "What the model does",
+    "addModel": "Add model",
+    "prices": {
+      "input_price": "Input (US$/million)",
+      "output_price": "Output (US$/million)",
+      "audio_minute_price": "Audio (US$/minute)"
+    },
+    "errors": {
+      "nameTaken": "A provider with this name already exists.",
+      "tooMany": "Provider limit reached.",
+      "conflict": "Someone else changed this provider. Close and open it again.",
+      "generic": "Could not save. Check the fields.",
+      "nameRequired": "Enter a name.",
+      "price": "Use only numbers in prices, for example 0.27."
+    }
   },
   "features": {
     "summary": "Record summary",
@@ -79,10 +83,8 @@
   },
   "disclosure": {
     "title": "What is sent and where",
-    "intro": "The AI is only called when someone clicks an AI button. Data goes to the service below, always with the permissions of who asked: records, fields and notes that person cannot see are never sent.",
+    "intro": "AI is called only when someone uses an AI feature. Data goes to the services below, always with the permissions of whoever asked: records, fields and notes that person cannot see are never sent.",
     "provider": "Service",
-    "url": "Address",
-    "model": "Model",
     "personalData": "Personal data",
     "personalOn": "Sent (name, e-mail, phone and other fields marked as personal)",
     "personalOff": "Not sent (personal fields and people's names are left out)",
@@ -95,7 +97,7 @@
     },
     "neverSensitive": "Fields marked as sensitive are never sent.",
     "neverHidden": "Fields hidden from your role and records outside your visibility are never sent.",
-    "neverStored": "Aphel does not store the text sent or the answer: the call log only has metadata (who, feature, model, tokens, duration, error).",
+    "neverStored": "By default Aphel keeps neither the text sent nor the answer: the call log holds only metadata (who, task, model, tokens, cost, duration, error). An administrator can keep them for a few days for review.",
     "untrusted": "AI can be wrong. Review the text, suggestions and filter before using them."
   },
   "sources": {
@@ -131,12 +133,11 @@
   "errors": {
     "generic": "Could not reach the AI right now. Try again.",
     "permission_denied": "You don't have permission for this.",
-    "ai_not_configured": "The AI is not configured yet. Ask an administrator to set up the provider in Settings › Modules.",
-    "ai_feature_disabled": "This AI feature is turned off for this organization.",
+    "ai_not_configured": "AI is not set up yet. Ask an administrator to add a provider and pick models in Integrations › AI assistant.",
     "ai_limit_reached": "The organization reached its daily AI call limit.",
     "ai_user_limit_reached": "You reached your hourly AI call limit. Try again later.",
     "ai_provider_error": "The AI provider failed. Try again in a moment.",
-    "ai_provider_auth_failed": "The AI provider rejected the configured key. Ask an administrator to review the configuration.",
+    "ai_provider_auth_failed": "The AI provider refused the configured key. Ask an administrator to review the provider.",
     "ai_provider_rate_limited": "The AI provider is rate limiting calls. Try again later.",
     "ai_provider_timeout": "The AI provider took too long to answer.",
     "ai_refused": "The AI model declined this request.",
@@ -145,12 +146,15 @@
     "ai_record_not_found": "Record not found.",
     "ai_query_invalid": "The AI could not build a valid filter for this question.",
     "ai_query_no_fields": "There are no filterable fields available to you on this record type.",
-    "ai_query_unanswerable": "This question cannot be turned into a filter."
+    "ai_query_unanswerable": "This question cannot be turned into a filter.",
+    "ai_task_disabled": "This AI feature is turned off in this organization.",
+    "ai_unknown_task": "This AI feature no longer exists.",
+    "ai_capability_unsupported": "The chosen model cannot do this kind of task. Ask an administrator to review the AI routing."
   },
   "tab": {
     "label": "AI",
     "notConfiguredTitle": "AI not configured",
-    "notConfiguredDescription": "An administrator needs to choose the provider and model in Settings › Modules › AI assistant.",
+    "notConfiguredDescription": "An administrator needs to add a provider and pick models in Integrations › AI assistant.",
     "allOffTitle": "Features turned off",
     "allOffDescription": "Summary and next-action suggestions are turned off for this organization."
   },
@@ -261,24 +265,24 @@
   },
   "page": {
     "title": "AI assistant",
-    "description": "Configured provider, today's usage and exactly what each feature sends.",
+    "description": "Providers, models, routing, usage and cost, and what each feature sends.",
     "noAccessTitle": "No access",
-    "noAccessDescription": "You need the permission to use the AI or to view AI usage.",
+    "noAccessDescription": "You need permission to use AI, view AI usage or manage settings.",
     "status": "Status",
     "configured": "Configured",
     "notConfigured": "Not configured",
-    "notConfiguredHelp": "Choose the provider, model and API key in Settings › Modules › AI assistant.",
+    "notConfiguredHelp": "Add a provider in the Providers tab and pick models in the Routing tab.",
     "usedToday": "Calls today",
     "usage": "{{used}} of {{limit}}",
     "userLimit_one": "Per-person limit: {{count}} call per hour.",
     "userLimit_other": "Per-person limit: {{count}} calls per hour.",
-    "menuDescription": "Provider status, usage and call log."
+    "menuDescription": "Providers, models, routing, usage and cost."
   },
   "log": {
     "title": "Call log",
-    "description": "Metadata only: the text sent and the answer are not stored.",
-    "feature": "Feature",
-    "allFeatures": "All features",
+    "description": "One row per attempt. Text is kept only when keeping requests is turned on.",
+    "feature": "Task",
+    "allFeatures": "All tasks",
     "status": "Status",
     "allStatuses": "All",
     "statuses": {
@@ -289,7 +293,8 @@
       "calls": "Calls (30 days)",
       "errors": "Errors (30 days)",
       "inputTokens": "Input tokens",
-      "outputTokens": "Output tokens"
+      "outputTokens": "Output tokens",
+      "cost": "Cost (30 days)"
     },
     "emptyTitle": "No calls",
     "emptyDescription": "AI calls show up here.",
@@ -298,10 +303,11 @@
     "duration": "{{seconds}} s",
     "previous": "Previous page",
     "next": "Next page",
-    "page": "{{page}} of {{pages}}"
+    "page": "{{page}} of {{pages}}",
+    "fallback": "Fallback {{attempt}}"
   },
   "settingsPanel": {
-    "intro": "Before enabling, check what each feature sends to the chosen provider."
+    "intro": "Providers, models and routing are in Integrations › AI assistant. Before enabling, check what each feature sends."
   },
   "keybindings": {
     "composeRun": "Generate text with the assistant"
@@ -328,7 +334,69 @@
       "attention": "Needs attention"
     },
     "action": "Open",
-    "model": "Model {{model}}.",
-    "missing": "The AI provider key is missing."
+    "model": "Providers: {{model}}.",
+    "missing": "Add a provider and pick models."
+  },
+  "tabs": {
+    "overview": "Overview",
+    "providers": "Providers",
+    "routing": "Routing",
+    "usage": "Usage and cost"
+  },
+  "protocols": {
+    "openai_compatible": "OpenAI compatible",
+    "anthropic": "Anthropic (Claude)"
+  },
+  "capabilities": {
+    "chat": "Chat",
+    "tools": "Tools",
+    "structured": "Structured output",
+    "embeddings": "Embeddings",
+    "transcription": "Transcription"
+  },
+  "tiers": {
+    "fast": {
+      "label": "Fast",
+      "help": "Short, frequent tasks such as classifying and filling fields. Prefer a cheap model."
+    },
+    "strong": {
+      "label": "Strong",
+      "help": "Quality answers and summaries. Prefer a better model."
+    },
+    "long_context": {
+      "label": "Long context",
+      "help": "Large conversations and histories."
+    },
+    "embedding": {
+      "label": "Embeddings",
+      "help": "Search by meaning in the knowledge base."
+    },
+    "transcription": {
+      "label": "Transcription",
+      "help": "Customer audio becomes text; the audio is deleted afterwards."
+    }
+  },
+  "routing": {
+    "emptyTitle": "No models yet",
+    "emptyDescription": "Add a provider with models in the Providers tab.",
+    "tiersTitle": "Tiers",
+    "tiersDescription": "Each task uses the models of its tier. The first in the list answers; the next ones step in if it fails.",
+    "tasksTitle": "Tasks",
+    "tasksDescription": "Turn each AI use on or off. To make a task use its own models instead of its tier's, pick them here.",
+    "noModel": "No model: tasks of this tier do not work.",
+    "followTier": "Uses the tier's models.",
+    "taskEnabled": "Turn on {{task}}",
+    "missingModel": "Removed model",
+    "primary": "Primary",
+    "fallback": "Fallback",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "add": "Add model…",
+    "saved": "Routing saved",
+    "error": "Could not save the routing.",
+    "discard": "Discard",
+    "saving": "Saving…",
+    "save": "Save routing"
   }
 }

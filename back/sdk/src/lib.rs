@@ -152,6 +152,7 @@ pub mod files {
     pub use aphel_kernel::infrastructure::storage::references::delete_unreferenced_files;
 }
 
+pub mod ai;
 pub mod approvals;
 pub mod email;
 pub mod pricing;

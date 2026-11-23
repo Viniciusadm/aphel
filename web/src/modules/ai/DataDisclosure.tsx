@@ -1,7 +1,7 @@
 import { ShieldCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
-import { AI_FEATURES, AI_KEY, providerLabelKey, type AiStatus } from './api'
+import { AI_FEATURES, AI_KEY, FEATURE_TASKS, type AiStatus } from './api'
 
 export interface DataDisclosureProps {
   status?: AiStatus
@@ -21,12 +21,19 @@ export function DataDisclosure({ status, compact = false }: DataDisclosureProps)
       </div>
       {status && (
         <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
-          <dt className="text-muted-foreground">{t('disclosure.provider')}</dt>
-          <dd className="break-words">{t(providerLabelKey(status.provider))}</dd>
-          <dt className="text-muted-foreground">{t('disclosure.url')}</dt>
-          <dd className="font-mono text-xs break-all">{status.base_url}</dd>
-          <dt className="text-muted-foreground">{t('disclosure.model')}</dt>
-          <dd className="font-mono text-xs break-all">{status.model || '—'}</dd>
+          {status.providers.length === 0 ? (
+            <>
+              <dt className="text-muted-foreground">{t('disclosure.provider')}</dt>
+              <dd>—</dd>
+            </>
+          ) : (
+            status.providers.map((provider) => (
+              <div key={provider.name} className="contents">
+                <dt className="text-muted-foreground">{provider.name}</dt>
+                <dd className="font-mono text-xs break-all">{provider.base_url}</dd>
+              </div>
+            ))
+          )}
           <dt className="text-muted-foreground">{t('disclosure.personalData')}</dt>
           <dd>{t(status.send_personal_data ? 'disclosure.personalOn' : 'disclosure.personalOff')}</dd>
         </dl>
@@ -36,7 +43,7 @@ export function DataDisclosure({ status, compact = false }: DataDisclosureProps)
           <li key={feature} className="grid gap-0.5 rounded-md border px-3 py-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium">{t(`features.${feature}`)}</span>
-              {status && !status.features[feature] && <Badge variant="secondary">{t('disclosure.off')}</Badge>}
+              {status && !status.tasks.find((task) => task.key === FEATURE_TASKS[feature])?.enabled && <Badge variant="secondary">{t('disclosure.off')}</Badge>}
             </div>
             <p className="text-xs text-muted-foreground">{t(`disclosure.sends.${feature}`)}</p>
           </li>

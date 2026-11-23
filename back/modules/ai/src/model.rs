@@ -3,29 +3,33 @@ use serde_json::Value;
 use utoipa::ToSchema;
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
-pub(crate) struct AiFeatureFlags {
-    pub(crate) summary: bool,
-    pub(crate) next_actions: bool,
-    pub(crate) compose: bool,
-    pub(crate) query: bool,
+pub(crate) struct AiTaskStatus {
+    #[schema(example = "ai.summary")]
+    pub(crate) key: String,
+    #[schema(example = json!({"pt-BR": "Resumo do registro", "en": "Record summary"}))]
+    pub(crate) labels: std::collections::BTreeMap<String, String>,
+    pub(crate) enabled: bool,
+    pub(crate) routed: bool,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct AiStatusProvider {
+    #[schema(example = "DeepSeek")]
+    pub(crate) name: String,
+    #[schema(example = "https://api.deepseek.com")]
+    pub(crate) base_url: String,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub(crate) struct AiStatus {
     pub(crate) configured: bool,
-    pub(crate) api_key_configured: bool,
-    #[schema(example = "anthropic")]
-    pub(crate) provider: String,
-    #[schema(example = "https://api.anthropic.com")]
-    pub(crate) base_url: String,
-    #[schema(example = "claude-sonnet-5-5")]
-    pub(crate) model: String,
+    pub(crate) providers: Vec<AiStatusProvider>,
     pub(crate) daily_limit: u32,
     pub(crate) used_today: u32,
     pub(crate) remaining_today: u32,
     pub(crate) user_hourly_limit: u32,
     pub(crate) send_personal_data: bool,
-    pub(crate) features: AiFeatureFlags,
+    pub(crate) tasks: Vec<AiTaskStatus>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -125,8 +129,8 @@ pub(crate) struct AiQueryResult {
 pub(crate) struct AiCall {
     pub(crate) id: String,
     pub(crate) user_id: Option<String>,
-    #[schema(example = "summary")]
-    pub(crate) feature: String,
+    #[schema(example = "ai.summary")]
+    pub(crate) task: String,
     pub(crate) provider: String,
     pub(crate) model: String,
     #[schema(example = "success")]
@@ -135,6 +139,12 @@ pub(crate) struct AiCall {
     pub(crate) output_tokens: Option<u32>,
     pub(crate) duration_ms: u32,
     pub(crate) error_code: Option<String>,
+    pub(crate) record_type: Option<String>,
+    pub(crate) record_id: Option<String>,
+    pub(crate) correlation_id: Option<String>,
+    pub(crate) attempt: u8,
+    #[schema(example = "0.000412")]
+    pub(crate) cost_usd: Option<String>,
     pub(crate) created_at: String,
 }
 
@@ -144,6 +154,8 @@ pub(crate) struct AiUsageTotals {
     pub(crate) errors: u64,
     pub(crate) input_tokens: u64,
     pub(crate) output_tokens: u64,
+    #[schema(example = "1.25")]
+    pub(crate) cost_usd: String,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

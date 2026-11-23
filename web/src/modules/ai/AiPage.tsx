@@ -16,15 +16,22 @@ import {
   CALLS_PER_PAGE,
   USE_PERMISSION,
   VIEW_USAGE_PERMISSION,
+  featureReady,
   useAiCalls,
   useAiStatus,
   type AiCallFilters,
-  type AiFeature,
   type AiStatus,
+  type AiTaskStatus,
 } from './api'
 import { DataDisclosure } from './DataDisclosure'
+import { ProvidersPanel } from './ProvidersPanel'
+import { RoutingPanel } from './RoutingPanel'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { UrlTabs, type UrlTab } from '@/components/ui/url-tabs'
+import { SETTINGS_MANAGE } from '@/sdk'
+
+
 
 const ALL = 'all'
 
@@ -33,34 +40,42 @@ export function AiPage() {
   const { hasPermission } = useSession()
   const canUse = hasPermission(USE_PERMISSION)
   const canViewUsage = hasPermission(VIEW_USAGE_PERMISSION)
-  const status = useAiStatus(canUse || canViewUsage)
+  const canManage = hasPermission(SETTINGS_MANAGE)
+  const status = useAiStatus(canUse || canViewUsage || canManage)
 
-  if (!canUse && !canViewUsage) {
+  if (!canUse && !canViewUsage && !canManage) {
     return <EmptyState icon={Lock} title={t('page.noAccessTitle')} description={t('page.noAccessDescription')} />
   }
+
+  const overview = status.isPending ? (
+    <Skeleton className="h-40 w-full" />
+  ) : status.isError ? (
+    <ErrorState onRetry={() => void status.refetch()} />
+  ) : (
+    <div className="grid gap-4">
+      <StatusCard status={status.data} />
+      <WhereToUse status={status.data} />
+      <DataDisclosure status={status.data} />
+    </div>
+  )
+  const tabs: UrlTab[] = [{ key: 'overview', label: t('tabs.overview'), content: overview }]
+  if (canManage) {
+    tabs.push({ key: 'providers', label: t('tabs.providers'), content: <ProvidersPanel /> })
+    tabs.push({ key: 'routing', label: t('tabs.routing'), content: <RoutingPanel /> })
+  }
+  if (canViewUsage) tabs.push({ key: 'usage', label: t('tabs.usage'), content: <CallLog tasks={status.data?.tasks ?? []} /> })
 
   return (
     <Page>
       <PageHeader title={t('page.title')} description={t('page.description')} />
-      {status.isPending ? (
-        <Skeleton className="h-40 w-full" />
-      ) : status.isError ? (
-        <ErrorState onRetry={() => void status.refetch()} />
-      ) : (
-        <>
-          <StatusCard status={status.data} />
-          <WhereToUse status={status.data} />
-          <DataDisclosure status={status.data} />
-        </>
-      )}
-      {canViewUsage && <CallLog />}
+      <UrlTabs tabs={tabs} />
     </Page>
   )
 }
 
 function WhereToUse({ status }: { status: AiStatus }) {
   const t = useModuleTranslation(AI_KEY)
-  const features = AI_FEATURES.filter((feature) => status.features[feature])
+  const features = AI_FEATURES.filter((feature) => featureReady(status, feature))
   if (features.length === 0) return null
   return (
     <section className="grid gap-3" aria-label={t('where.title')}>
@@ -116,11 +131,20 @@ function StatusCard({ status }: { status: AiStatus }) {
   )
 }
 
-function CallLog() {
+function CallLog({ tasks }: { tasks: AiTaskStatus[] }) {
   const t = useModuleTranslation(AI_KEY)
+  const locale = activeLocale()
+  const taskLabel = (key: string) => {
+    const task = tasks.find((item) => item.key === key)
+    return task?.labels[locale] ?? task?.labels['pt-BR'] ?? key
+  }
+  const money = (value: string | null | undefined) =>
+    value == null
+      ? '—'
+      : Number(value).toLocaleString(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 })
   const formatting = useRecordFormatting()
   const users = useOrganizationUsers()
-  const [filters, setFilters] = useState<AiCallFilters>({ feature: null, status: null, page: 1 })
+  const [filters, setFilters] = useState<AiCallFilters>({ task: null, status: null, page: 1 })
   const calls = useAiCalls(filters)
   const userName = (id: string | null) =>
     (id && users.data?.find((user) => user.id === id)?.display_name) || t('log.unknownUser')
@@ -134,17 +158,19 @@ function CallLog() {
           <p className="text-sm text-muted-foreground">{t('log.description')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <NativeSelect value={filters.feature ?? ALL}
-            onValueChange={(value) =>
-              setFilters((current) => ({ ...current, page: 1, feature: value === ALL ? null : (value as AiFeature) }))
-            } className="w-44" aria-label={t('log.feature')}>
+          {tasks.length > 0 && (
+            <NativeSelect value={filters.task ?? ALL}
+              onValueChange={(value) =>
+                setFilters((current) => ({ ...current, page: 1, task: value === ALL ? null : value }))
+              } className="w-56" aria-label={t('log.feature')}>
               <option value={ALL}>{t('log.allFeatures')}</option>
-              {AI_FEATURES.map((feature) => (
-                <option key={feature} value={feature}>
-                  {t(`features.${feature}`)}
+              {tasks.map((task) => (
+                <option key={task.key} value={task.key}>
+                  {taskLabel(task.key)}
                 </option>
               ))}
             </NativeSelect>
+          )}
           <NativeSelect value={filters.status ?? ALL}
             onValueChange={(value) =>
               setFilters((current) => ({
@@ -160,7 +186,7 @@ function CallLog() {
         </div>
       </div>
       {calls.data && (
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {(
             [
               ['calls', calls.data.meta.last_30_days.calls],
@@ -171,9 +197,13 @@ function CallLog() {
           ).map(([key, value]) => (
             <div key={key} className="rounded-md border bg-card px-3 py-2">
               <dt className="text-xs text-muted-foreground">{t(`log.totals.${key}`)}</dt>
-              <dd className="text-lg font-semibold tabular-nums">{value.toLocaleString(activeLocale())}</dd>
+              <dd className="text-lg font-semibold tabular-nums">{value.toLocaleString(locale)}</dd>
             </div>
           ))}
+          <div className="rounded-md border bg-card px-3 py-2">
+            <dt className="text-xs text-muted-foreground">{t('log.totals.cost')}</dt>
+            <dd className="text-lg font-semibold tabular-nums">{money(calls.data.meta.last_30_days.cost_usd)}</dd>
+          </div>
         </dl>
       )}
       {calls.isPending ? (
@@ -191,20 +221,23 @@ function CallLog() {
             <li key={call.id} className="grid gap-1 rounded-md border bg-card px-3 py-2 text-sm sm:grid-cols-[1fr_auto] sm:items-center">
               <div className="grid min-w-0 gap-0.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{t(`features.${call.feature}`)}</span>
+                  <span className="font-medium">{taskLabel(call.task)}</span>
+                  {call.attempt > 1 && <Badge variant="outline">{t('log.fallback', { attempt: call.attempt })}</Badge>}
                   <Badge variant={call.status === 'success' ? 'secondary' : 'destructive'}>
                     {t(`log.statuses.${call.status}`)}
                   </Badge>
                   {call.error_code && <code className="text-xs text-muted-foreground">{call.error_code}</code>}
                 </div>
                 <p className="truncate text-xs text-muted-foreground">
-                  {userName(call.user_id)} · {formatDateTime(call.created_at, formatting)} · {call.model}
+                  {userName(call.user_id)} · {formatDateTime(call.created_at, formatting)} · {call.provider} · {call.model}
                 </p>
               </div>
               <p className="text-xs text-muted-foreground tabular-nums sm:text-right">
                 {t('log.tokens', { input: call.input_tokens ?? '—', output: call.output_tokens ?? '—' })}
                 {' · '}
                 {t('log.duration', { seconds: (call.duration_ms / 1000).toFixed(1) })}
+                {' · '}
+                {money(call.cost_usd)}
               </p>
             </li>
           ))}
