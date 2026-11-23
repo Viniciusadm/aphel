@@ -10,8 +10,7 @@ use crate::sources::{self, CNPJ_NOT_FOUND, Fetched, SOURCE_RATE_LIMITED};
 use crate::store::{self, LookupRow, NewFieldSource};
 use crate::support::{self, actor_id, allow};
 use crate::{
-    CNPJ_FIELD_SETTING, COMPANY, COMPANY_ENRICHED, DATA_ITEMS, KEY, SOURCE_SETTING, USE, cnpj,
-    data_item,
+    CNPJ_FIELD, COMPANY, COMPANY_ENRICHED, DATA_ITEMS, KEY, SOURCE_SETTING, USE, cnpj, data_item,
 };
 use aphel_kernel::context::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
@@ -20,6 +19,7 @@ use aphel_sdk::platform::application::shared::{
     Actor, AuditEntry, AuditLog, DomainEvent, EventPublisher, FieldChange, RecordRef, RecordType,
 };
 use aphel_sdk::platform::domain::access::Permission;
+use aphel_sdk::platform::domain::fields::TextMask;
 use aphel_sdk::platform::modules::module_settings;
 
 pub(crate) const COMPANY_NOT_FOUND: &str = "company_not_found";
@@ -82,10 +82,8 @@ fn setting_text(settings: &Value, key: &str) -> Option<String> {
 fn mapping(settings: &Value) -> Vec<(String, String, &'static str)> {
     let mut used = BTreeSet::new();
     let mut result = Vec::new();
-    if let Some(field) = setting_text(settings, CNPJ_FIELD_SETTING) {
-        used.insert(field.clone());
-        result.push((CNPJ_ITEM.to_owned(), field, "CNPJ"));
-    }
+    used.insert(CNPJ_FIELD.to_owned());
+    result.push((CNPJ_ITEM.to_owned(), CNPJ_FIELD.to_owned(), "CNPJ"));
     for item in DATA_ITEMS {
         if let Some(field) = setting_text(settings, item.setting)
             && used.insert(field.clone())
@@ -201,12 +199,10 @@ pub(crate) async fn lookup(
         .map(|value| value.trim().to_owned())
         .filter(|value| !value.is_empty())
         .or_else(|| {
-            setting_text(&settings, CNPJ_FIELD_SETTING).and_then(|field| {
-                current_value(&record, &field)
-                    .as_str()
-                    .map(str::to_owned)
-                    .filter(|value| !value.trim().is_empty())
-            })
+            current_value(&record, CNPJ_FIELD)
+                .as_str()
+                .map(str::to_owned)
+                .filter(|value| !value.trim().is_empty())
         })
         .ok_or_else(|| {
             AppError::invalid_fields_code(
@@ -215,7 +211,7 @@ pub(crate) async fn lookup(
                 vec![FieldViolation::new("cnpj", "informe o CNPJ")],
             )
         })?;
-    let normalized = cnpj::normalize(&raw).ok_or_else(|| {
+    let normalized = TextMask::Cnpj.normalize(&raw).map_err(|_| {
         AppError::invalid_fields_code(
             INVALID_CNPJ,
             "CNPJ inválido",

@@ -78,7 +78,7 @@ These apply to every route.
 
 ## Error codes by area
 
-The tables below list every code that the platform and the built-in modules define: 556 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
+The tables below list every code that the platform and the built-in modules define: 561 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
 
 ### Platform
 
@@ -153,6 +153,7 @@ The tables below list every code that the platform and the built-in modules defi
 | `not_invited` | 409 | This member has no pending invitation. |
 | `operation_key_taken` | 422 | An operation with that key is already provided natively. |
 | `option_value_taken` | 409 | The field already has an option with that value. |
+| `party_identifier_taken` | 422 | Another contact or company already has this CPF or CNPJ. |
 | `payload_too_large` | 413 | The request body is larger than this route accepts. |
 | `permission_already_registered` | 409 | Another owner already registered the permission. |
 | `permission_denied` | 403 | The caller lacks the permission, or the record is outside the caller's record scope. |
@@ -305,6 +306,15 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `booking_slot_unavailable` | 409 | This time is no longer available; pick another one. |
 | `meeting_type_not_found` | 404 | Meeting type was not found. |
 | `meeting_type_slug_taken` | 409 | Another booking link already uses this address. |
+
+### Business calendars (`business_calendar`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `business_calendar_default_required` | 422 | The default calendar cannot be deleted or unmarked; make another calendar the default first. |
+| `business_calendar_name_taken` | 409 | Another business calendar already has that name. |
+| `business_calendar_not_found` | 404 | The business calendar was not found. |
+| `too_many_business_calendars` | 422 | The organization reached the maximum number of business calendars (50). |
 
 ### Bulk actions (`bulk_actions`)
 

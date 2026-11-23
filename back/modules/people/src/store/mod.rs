@@ -33,7 +33,7 @@ use aphel_sdk::platform::infrastructure::repositories::mapper::{
 use aphel_sdk::platform::records::load_contributed;
 
 const CONTACT_COLUMNS: &str = "r.id, r.owner_id, r.company_id, r.first_name, r.last_name, r.email, \
-     r.phone, r.mobile, r.job_title, r.source, r.notes, r.created_by, r.archived_at, r.created_at, \
+     r.phone, r.mobile, r.tax_id, r.job_title, r.source, r.notes, r.created_by, r.archived_at, r.created_at, \
      r.updated_at, u.display_name AS owner_display_name, r.last_contacted_at, r.last_email_received_at, \
      r.last_email_sent_at, r.interaction_count, r.last_contacted_by";
 
@@ -53,6 +53,7 @@ fn contact_from_row(row: &MySqlRow) -> Result<ContactView, AppError> {
                 email: row.try_get("email")?,
                 phone: row.try_get("phone")?,
                 mobile: row.try_get("mobile")?,
+                tax_id: row.try_get("tax_id")?,
                 job_title: row.try_get("job_title")?,
                 company_id,
                 owner_id: optional_user(row, "owner_id")?,
@@ -294,10 +295,10 @@ impl<'a> ContactStore<'a> {
         let address = &data.address;
         sqlx::query(
             "INSERT INTO people (id, owner_id, company_id, first_name, last_name, \
-             email, phone, mobile, job_title, address_street, address_number, address_complement, \
+             email, phone, mobile, tax_id, job_title, address_street, address_number, address_complement, \
              address_district, address_city, address_state, address_postal_code, address_country, \
              source, notes, created_by, created_at, updated_at) \
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(contact.id.to_string())
         .bind(data.owner_id.as_ref().map(UserId::as_str))
@@ -307,6 +308,7 @@ impl<'a> ContactStore<'a> {
         .bind(&data.email)
         .bind(&data.phone)
         .bind(&data.mobile)
+        .bind(&data.tax_id)
         .bind(&data.job_title)
         .bind(&address.street)
         .bind(&address.number)
@@ -336,7 +338,7 @@ impl<'a> ContactStore<'a> {
         let address = &data.address;
         sqlx::query(
             "UPDATE people SET owner_id = ?, company_id = ?, first_name = ?, last_name = ?, \
-             email = ?, phone = ?, mobile = ?, job_title = ?, address_street = ?, address_number = ?, \
+             email = ?, phone = ?, mobile = ?, tax_id = ?, job_title = ?, address_street = ?, address_number = ?, \
              address_complement = ?, address_district = ?, address_city = ?, address_state = ?, \
              address_postal_code = ?, address_country = ?, source = ?, notes = ?, updated_at = ? \
              WHERE id = ? AND deleted_at IS NULL",
@@ -348,6 +350,7 @@ impl<'a> ContactStore<'a> {
         .bind(&data.email)
         .bind(&data.phone)
         .bind(&data.mobile)
+        .bind(&data.tax_id)
         .bind(&data.job_title)
         .bind(&address.street)
         .bind(&address.number)

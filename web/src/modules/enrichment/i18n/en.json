@@ -12,10 +12,6 @@
         "receitaws": "ReceitaWS only (limit of 3 lookups per minute)"
       }
     },
-    "cnpj_field": {
-      "label": "CNPJ field",
-      "help": "Company text field holding the CNPJ; without it, the CNPJ is typed on lookup"
-    },
     "automatic": {
       "label": "Allow automatic enrichment",
       "help": "Only with this on can the automation action \"Enrich company by CNPJ\" fill fields without a click"

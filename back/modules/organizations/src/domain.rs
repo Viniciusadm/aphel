@@ -52,6 +52,7 @@ pub struct CompanyData {
     pub size_range: Option<String>,
     pub phone: Option<String>,
     pub email: Option<String>,
+    pub tax_id: Option<String>,
     pub owner_id: Option<UserId>,
     pub address: Address,
     pub description: Option<String>,
@@ -94,6 +95,7 @@ pub struct CompanyInput {
     pub size_range: Patch<String>,
     pub phone: Patch<String>,
     pub email: Patch<String>,
+    pub tax_id: Patch<String>,
     pub owner_id: Patch<String>,
     pub address: AddressInput,
     pub description: Patch<String>,
@@ -126,6 +128,7 @@ impl CompanyInput {
             size_range: value_patch(values, "size_range"),
             phone: value_patch(values, "phone"),
             email: value_patch(values, "email"),
+            tax_id: value_patch(values, "tax_id"),
             owner_id: value_patch(values, "owner_id"),
             address: AddressInput::from_values(values),
             description: value_patch(values, "description"),
@@ -144,6 +147,7 @@ impl CompanyInput {
         provided_key(&mut keys, "size_range", self.size_range.is_some());
         provided_key(&mut keys, "phone", self.phone.is_some());
         provided_key(&mut keys, "email", self.email.is_some());
+        provided_key(&mut keys, "tax_id", self.tax_id.is_some());
         provided_key(&mut keys, "owner_id", self.owner_id.is_some());
         self.address.provided_keys(&mut keys);
         provided_key(&mut keys, "description", self.description.is_some());
@@ -168,6 +172,7 @@ pub fn company_snapshot(data: &CompanyData) -> Value {
     insert_text(&mut map, "size_range", data.size_range.as_deref());
     insert_text(&mut map, "phone", data.phone.as_deref());
     insert_text(&mut map, "email", data.email.as_deref());
+    insert_text(&mut map, "tax_id", data.tax_id.as_deref());
     insert_text(
         &mut map,
         "owner_id",
@@ -222,6 +227,13 @@ pub(crate) fn apply_company_input(
     }
     if let Some(value) = input.email {
         data.email = validator.email("email", value);
+    }
+    if let Some(value) = input.tax_id {
+        data.tax_id = validator.masked(
+            "tax_id",
+            value,
+            aphel_sdk::platform::domain::fields::TextMask::Cnpj,
+        );
     }
     if let Some(value) = input.owner_id {
         data.owner_id = validator.user("owner_id", value);

@@ -12,10 +12,6 @@
         "receitaws": "Somente ReceitaWS (limite de 3 consultas por minuto)"
       }
     },
-    "cnpj_field": {
-      "label": "Campo do CNPJ",
-      "help": "Campo de texto da empresa que guarda o CNPJ; sem ele, o CNPJ é digitado na consulta"
-    },
     "automatic": {
       "label": "Permitir enriquecimento automático",
       "help": "Só com esta opção ligada a ação de automação \"Enriquecer empresa pelo CNPJ\" preenche campos sem clique"

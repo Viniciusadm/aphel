@@ -25,7 +25,7 @@ use aphel_sdk::platform::infrastructure::repositories::mapper::{
 use aphel_sdk::platform::records::load_contributed;
 
 const COMPANY_COLUMNS: &str = "r.id, r.owner_id, r.name, r.domain, r.website, r.industry, r.size_range, \
-     r.phone, r.email, r.description, r.source, r.parent_company_id, r.created_by, r.archived_at, r.created_at, \
+     r.phone, r.email, r.tax_id, r.description, r.source, r.parent_company_id, r.created_by, r.archived_at, r.created_at, \
      r.updated_at, u.display_name AS owner_display_name, r.last_contacted_at, \
      r.last_email_received_at, r.last_email_sent_at, r.interaction_count, r.last_contacted_by";
 
@@ -51,6 +51,7 @@ fn company_from_row(row: &MySqlRow) -> Result<CompanyView, AppError> {
                 size_range: row.try_get("size_range")?,
                 phone: row.try_get("phone")?,
                 email: row.try_get("email")?,
+                tax_id: row.try_get("tax_id")?,
                 owner_id: optional_user(row, "owner_id")?,
                 address: address_from_row(row)?,
                 description: row.try_get("description")?,
@@ -147,10 +148,10 @@ impl CompanyStore {
         let address = &data.address;
         sqlx::query(
             "INSERT INTO organizations (id, owner_id, name, domain, website, industry, \
-             size_range, phone, email, address_street, address_number, address_complement, \
+             size_range, phone, email, tax_id, address_street, address_number, address_complement, \
              address_district, address_city, address_state, address_postal_code, address_country, \
              description, source, parent_company_id, created_by, created_at, updated_at) \
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(company.id.to_string())
         .bind(data.owner_id.as_ref().map(UserId::as_str))
@@ -161,6 +162,7 @@ impl CompanyStore {
         .bind(&data.size_range)
         .bind(&data.phone)
         .bind(&data.email)
+        .bind(&data.tax_id)
         .bind(&address.street)
         .bind(&address.number)
         .bind(&address.complement)
@@ -190,7 +192,7 @@ impl CompanyStore {
         let address = &data.address;
         sqlx::query(
             "UPDATE organizations SET owner_id = ?, name = ?, domain = ?, website = ?, industry = ?, \
-             size_range = ?, phone = ?, email = ?, address_street = ?, address_number = ?, \
+             size_range = ?, phone = ?, email = ?, tax_id = ?, address_street = ?, address_number = ?, \
              address_complement = ?, address_district = ?, address_city = ?, address_state = ?, \
              address_postal_code = ?, address_country = ?, description = ?, source = ?, \
              parent_company_id = ?, updated_at = ? \
@@ -204,6 +206,7 @@ impl CompanyStore {
         .bind(&data.size_range)
         .bind(&data.phone)
         .bind(&data.email)
+        .bind(&data.tax_id)
         .bind(&address.street)
         .bind(&address.number)
         .bind(&address.complement)

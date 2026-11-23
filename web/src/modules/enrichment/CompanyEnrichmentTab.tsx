@@ -81,7 +81,7 @@ export function CompanyEnrichmentTab({ recordId, readOnly }: RecordTabRenderProp
     return labels
   }, [schema.data])
 
-  const valid = cnpj.trim() === '' ? Boolean(overview.data?.cnpj_field) : normalizeCnpj(cnpj) !== null
+  const valid = cnpj.trim() === '' ? Boolean(overview.data?.cnpj) : normalizeCnpj(cnpj) !== null
 
   const search = async (event: FormEvent) => {
     event.preventDefault()

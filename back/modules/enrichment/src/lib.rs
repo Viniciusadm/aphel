@@ -33,7 +33,7 @@ const PUBLIC_EVENTS: &[PublicEventDefinition] = &[event(
     "Fields of the company were filled from a public CNPJ lookup",
 )];
 pub(crate) const SOURCE_SETTING: &str = "source";
-pub(crate) const CNPJ_FIELD_SETTING: &str = "cnpj_field";
+pub(crate) const CNPJ_FIELD: &str = "tax_id";
 pub(crate) const AUTOMATIC_SETTING: &str = "automatic";
 
 pub(crate) const COMPANY: &str = aphel_contract_crm::keys::COMPANY;
@@ -196,17 +196,6 @@ impl EnrichmentModule {
                 )
                 .required()
                 .default_value(json!(sources::BRASILAPI_THEN_RECEITAWS)),
-            )
-            .setting(
-                SettingField::new(
-                    CNPJ_FIELD_SETTING,
-                    "Campo do CNPJ",
-                    SettingKind::Field {
-                        record_type: COMPANY,
-                        field_types: vec!["text"],
-                    },
-                )
-                .help("Campo de texto da empresa que guarda o CNPJ; sem ele, o CNPJ é digitado na consulta"),
             )
             .setting(
                 SettingField::new(

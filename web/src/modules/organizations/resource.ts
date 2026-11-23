@@ -11,10 +11,10 @@ export const companyResource = registerRecordResource({
   createPermission: 'organizations.create',
   updatePermission: 'organizations.update',
   basePath: '/v1/organizations',
-  summaryFields: ['domain', 'website', 'email', 'phone', 'owner_id', 'industry'],
+  summaryFields: ['tax_id', 'domain', 'website', 'email', 'phone', 'owner_id', 'industry'],
   titleField: 'name',
   subtitleField: 'domain',
   detailPath: (id) => `${COMPANIES_PATH}/${encodeURIComponent(id)}`,
 })
 
-export const COMPANY_CREATE_LAYOUT = ['name', 'domain', 'website', 'email', 'phone', 'owner_id']
+export const COMPANY_CREATE_LAYOUT = ['name', 'tax_id', 'domain', 'website', 'email', 'phone', 'owner_id']

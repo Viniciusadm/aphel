@@ -114,6 +114,11 @@
       "obs",
       "notas",
       "comentarios"
+    ],
+    "tax_id": [
+      "cpf",
+      "documento",
+      "cpf do contato"
     ]
   },
   "label_creation": false

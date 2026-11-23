@@ -30,5 +30,13 @@
   "Country": {
     "pt-BR": "País",
     "en": "Country"
+  },
+  "CPF": {
+    "pt-BR": "CPF",
+    "en": "CPF"
+  },
+  "CNPJ": {
+    "pt-BR": "CNPJ",
+    "en": "CNPJ"
   }
 }

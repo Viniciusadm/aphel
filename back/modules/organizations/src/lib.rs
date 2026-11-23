@@ -2,7 +2,8 @@ mod context_source;
 mod merges;
 use aphel_sdk::imports::ImportTraits;
 use aphel_sdk::party::{
-    ContactPoint, ContactPointKind, ContactPoints, PartyTraits, address_fields, phone_field,
+    ContactPoint, ContactPointKind, ContactPoints, PartyTraits, address_fields, identifier_field,
+    phone_field,
 };
 pub mod domain;
 pub mod hierarchy;
@@ -108,10 +109,13 @@ pub(crate) fn company_capabilities() -> EntityTraits {
         .bulk_fields(COMPANY_BULK_FIELDS)
         .web_path("organizations")
         .localized_labels(crate::labels("Companies"))
-        .with_contact_points(ContactPoints::new([
-            ContactPoint::new("domain", ContactPointKind::Web),
-            ContactPoint::new("email", ContactPointKind::Email),
-        ]))
+        .with_contact_points(
+            ContactPoints::new([
+                ContactPoint::new("domain", ContactPointKind::Web),
+                ContactPoint::new("email", ContactPointKind::Email),
+            ])
+            .identified_by("tax_id", aphel_sdk::party::directory::CNPJ),
+        )
         .label_alias("domain", LabelNormalization::Domain)
         .free_text_fields(&["description"])
         .locked_fields(&["name"])
@@ -154,6 +158,10 @@ pub(crate) fn company_definition() -> Result<EntityDefinition, AppError> {
     )
     .system_field(phone_field("phone", crate::labels("Phone"))?)
     .system_field(field("email", crate::labels("Email"), FieldType::Email)?.searchable())
+    .system_field(identifier_field(
+        "tax_id",
+        aphel_sdk::party::directory::CNPJ,
+    )?)
     .system_field(field("owner_id", crate::labels("Owner"), FieldType::User)?);
     let definition = with_fields(definition, address_fields()?)
         .system_field(field(
@@ -216,6 +224,19 @@ impl Module for OrganizationsModule {
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        app.on(
+            aphel_kernel::records::RecordValidating,
+            aphel_kernel::modules::DEFAULT_PRIORITY,
+            |ctx, changed| {
+                Box::pin(async move {
+                    if changed.record_type == RecordType::COMPANY {
+                        aphel_sdk::party::directory::ensure_unique_identifiers(ctx.pool, changed)
+                            .await?;
+                    }
+                    Ok(())
+                })
+            },
+        );
         app.contribute::<dyn aphel_sdk::merges::MergeOwner>(std::sync::Arc::new(merges::Owner));
         app.contribute::<dyn aphel_sdk::email::EmailEngagementProjection>(std::sync::Arc::new(
             email_engagement::Projection,

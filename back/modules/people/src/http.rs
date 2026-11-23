@@ -550,6 +550,7 @@ pub(crate) struct ContactRequest {
     #[serde(default, deserialize_with = "double_option")]
     #[schema(value_type = Option<String>, example = "(11) 98888-7777")]
     pub(crate) mobile: Option<Option<String>>,
+    pub(crate) tax_id: Option<Option<String>>,
     #[serde(default, deserialize_with = "double_option")]
     #[schema(value_type = Option<String>)]
     pub(crate) job_title: Option<Option<String>>,
@@ -609,6 +610,7 @@ impl ContactRequest {
                 email: self.email,
                 phone: self.phone,
                 mobile: self.mobile,
+                tax_id: self.tax_id,
                 job_title: self.job_title,
                 company_id: self.company_id,
                 owner_id: self.owner_id,
@@ -659,6 +661,7 @@ pub struct ContactResponse {
     pub(crate) email: Option<String>,
     pub(crate) phone: Option<String>,
     pub(crate) mobile: Option<String>,
+    pub(crate) tax_id: Option<String>,
     pub(crate) job_title: Option<String>,
     pub(crate) company_id: Option<String>,
     pub(crate) owner_id: Option<String>,
@@ -711,6 +714,7 @@ impl From<ContactDetails> for ContactResponse {
             email: data.email,
             phone: data.phone,
             mobile: data.mobile,
+            tax_id: data.tax_id,
             job_title: data.job_title,
             company_id: data.company_id.map(|id| id.to_string()),
             owner_id: data.owner_id.map(|id| id.into_inner()),

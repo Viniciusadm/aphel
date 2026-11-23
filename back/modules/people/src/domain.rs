@@ -81,6 +81,7 @@ pub struct ContactData {
     pub email: Option<String>,
     pub phone: Option<String>,
     pub mobile: Option<String>,
+    pub tax_id: Option<String>,
     pub job_title: Option<String>,
     pub company_id: Option<Uuid>,
     pub owner_id: Option<UserId>,
@@ -184,6 +185,7 @@ pub struct ContactInput {
     pub email: Patch<String>,
     pub phone: Patch<String>,
     pub mobile: Patch<String>,
+    pub tax_id: Patch<String>,
     pub job_title: Patch<String>,
     pub company_id: Patch<String>,
     pub owner_id: Patch<String>,
@@ -222,6 +224,7 @@ impl ContactInput {
             email: value_patch(values, "email"),
             phone: value_patch(values, "phone"),
             mobile: value_patch(values, "mobile"),
+            tax_id: value_patch(values, "tax_id"),
             job_title: value_patch(values, "job_title"),
             company_id: value_patch(values, "company_id"),
             owner_id: value_patch(values, "owner_id"),
@@ -244,6 +247,7 @@ impl ContactInput {
         provided_key(&mut keys, "email", self.email.is_some());
         provided_key(&mut keys, "phone", self.phone.is_some());
         provided_key(&mut keys, "mobile", self.mobile.is_some());
+        provided_key(&mut keys, "tax_id", self.tax_id.is_some());
         provided_key(&mut keys, "job_title", self.job_title.is_some());
         provided_key(&mut keys, "company_id", self.company_id.is_some());
         provided_key(&mut keys, "owner_id", self.owner_id.is_some());
@@ -263,6 +267,7 @@ pub fn contact_snapshot(data: &ContactData) -> Value {
     insert_text(&mut map, "email", data.email.as_deref());
     insert_text(&mut map, "phone", data.phone.as_deref());
     insert_text(&mut map, "mobile", data.mobile.as_deref());
+    insert_text(&mut map, "tax_id", data.tax_id.as_deref());
     insert_text(&mut map, "job_title", data.job_title.as_deref());
     insert_text(
         &mut map,
@@ -300,6 +305,13 @@ pub fn apply_contact_input(
     }
     if let Some(value) = input.mobile {
         data.mobile = validator.phone("mobile", value);
+    }
+    if let Some(value) = input.tax_id {
+        data.tax_id = validator.masked(
+            "tax_id",
+            value,
+            aphel_sdk::platform::domain::fields::TextMask::Cpf,
+        );
     }
     if let Some(value) = input.job_title {
         data.job_title = validator.text("job_title", value, 140);

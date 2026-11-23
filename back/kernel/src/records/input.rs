@@ -120,6 +120,18 @@ impl InputValidator {
             .ok()
     }
 
+    pub fn masked(
+        &mut self,
+        field: &str,
+        value: Option<String>,
+        mask: crate::domain::fields::TextMask,
+    ) -> Option<String> {
+        let text = blank_to_none(value)?;
+        mask.normalize(&text)
+            .map_err(|_| self.violation(field, format!("must be a valid {}", mask.as_str())))
+            .ok()
+    }
+
     pub fn phone(&mut self, field: &str, value: Option<String>) -> Option<String> {
         let text = blank_to_none(value)?;
         normalize_phone(&text, DEFAULT_PHONE_COUNTRY)

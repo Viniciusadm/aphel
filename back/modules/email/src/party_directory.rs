@@ -1,4 +1,5 @@
 use crate::sync::ContactMatch;
+use aphel_sdk::party::directory::{PartyLookup, PartyQuery, find_parties};
 use aphel_sdk::platform::application::fields::{CustomFieldPorts, FieldSet};
 use aphel_sdk::platform::application::organization_admin::ListWindow;
 use aphel_sdk::platform::application::query::{
@@ -22,128 +23,46 @@ async fn readable(ctx: &Ctx<'_>, record_type: &str, field: &str) -> Result<bool,
             .is_hidden(field),
     )
 }
+
 pub(crate) async fn contacts(
     ctx: &Ctx<'_>,
     addresses: &[String],
     include_archived: bool,
 ) -> Result<Vec<ContactMatch>, AppError> {
-    if addresses.is_empty() || !readable(ctx, aphel_sdk::people::RECORD_TYPE, "email").await? {
-        return Ok(Vec::new());
-    }
-    let addresses: Vec<_> = addresses
-        .iter()
-        .map(|address| address.to_lowercase())
-        .collect::<std::collections::BTreeSet<_>>()
+    let query = PartyQuery::new(PartyLookup::Email(addresses.to_vec()))
+        .of_type(RecordType::parse(aphel_sdk::people::RECORD_TYPE)?)
+        .excluding_archived(!include_archived);
+    Ok(find_parties(ctx, &query)
+        .await?
         .into_iter()
-        .collect();
-    let mut matches = Vec::new();
-    for batch in addresses.chunks(100) {
-        let mut offset = 0;
-        loop {
-            let listing = aphel_sdk::record_context::list(
-                ctx,
-                aphel_sdk::people::RECORD_TYPE,
-                RecordQuery {
-                    filter: Some(Filter::condition("email", FilterOperator::In, json!(batch))),
-                    sort: vec![SortSpec::asc("created_at"), SortSpec::asc("id")],
-                    archived: if include_archived {
-                        ArchivedFilter::Include
-                    } else {
-                        ArchivedFilter::Exclude
-                    },
-                    window: ListWindow {
-                        offset,
-                        limit: 1000,
-                    },
-                    ..Default::default()
-                },
-            )
-            .await?;
-            let count = listing.items.len();
-            for record in listing.items {
-                if let Some((address, contact_id)) =
-                    record.get("email").and_then(Value::as_str).zip(
-                        record
-                            .get("id")
-                            .and_then(Value::as_str)
-                            .and_then(|id| Uuid::parse_str(id).ok()),
-                    )
-                {
-                    matches.push(ContactMatch {
-                        address: address.to_lowercase(),
-                        contact_id,
-                    });
-                }
-            }
-            if count < 1000 {
-                break;
-            }
-            offset += 1000;
-        }
-    }
-    Ok(matches)
+        .map(|found| ContactMatch {
+            address: found.value,
+            contact_id: found.record.record_id,
+        })
+        .collect())
 }
+
 pub(crate) async fn party_records(
     ctx: &Ctx<'_>,
     addresses: &[String],
 ) -> Result<Vec<aphel_sdk::platform::application::shared::RecordRef>, AppError> {
-    use aphel_sdk::party::{ContactPointKind, PartyTraits};
-    use aphel_sdk::platform::application::shared::RecordRef;
-    if addresses.is_empty() {
-        return Ok(Vec::new());
-    }
-    let addresses: Vec<String> = addresses
-        .iter()
-        .map(|address| address.to_lowercase())
-        .collect::<std::collections::BTreeSet<_>>()
+    let mut query = PartyQuery::new(PartyLookup::Email(addresses.to_vec()));
+    query.record_types = Some(
+        ctx.registry()
+            .definitions()
+            .filter(|definition| definition.record_type.as_str() != aphel_sdk::people::RECORD_TYPE)
+            .map(|definition| definition.record_type.clone())
+            .collect(),
+    );
+    let mut records: Vec<_> = find_parties(ctx, &query)
+        .await?
         .into_iter()
+        .map(|found| found.record)
         .collect();
-    let targets: Vec<(RecordType, String)> = ctx
-        .registry()
-        .definitions()
-        .filter(|definition| definition.record_type.as_str() != aphel_sdk::people::RECORD_TYPE)
-        .filter_map(|definition| {
-            let field = definition
-                .capabilities
-                .contact_points()?
-                .fields(ContactPointKind::Email)
-                .next()?
-                .to_owned();
-            Some((definition.record_type.clone(), field))
-        })
-        .collect();
-    let mut records = Vec::new();
-    for (record_type, field) in targets {
-        if !readable(ctx, record_type.as_str(), &field).await? {
-            continue;
-        }
-        for batch in addresses.chunks(100) {
-            let listing = aphel_sdk::record_context::list(
-                ctx,
-                record_type.as_str(),
-                RecordQuery {
-                    filter: Some(Filter::condition(&field, FilterOperator::In, json!(batch))),
-                    window: ListWindow {
-                        offset: 0,
-                        limit: 1000,
-                    },
-                    ..Default::default()
-                },
-            )
-            .await?;
-            for record in listing.items {
-                if let Some(id) = record
-                    .get("id")
-                    .and_then(Value::as_str)
-                    .and_then(|id| Uuid::parse_str(id).ok())
-                {
-                    records.push(RecordRef::new(record_type.clone(), id));
-                }
-            }
-        }
-    }
+    records.dedup();
     Ok(records)
 }
+
 pub(crate) async fn company_by_domain(
     ctx: &Ctx<'_>,
     domain: &str,

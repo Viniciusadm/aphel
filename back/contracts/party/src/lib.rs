@@ -16,7 +16,7 @@ pub const DESCRIPTOR: ContractDescriptor = ContractDescriptor {
         KeyEntry::new(
             "party.contact_points",
             KeyKind::ExtensionPoint,
-            "Entity field mappings for party email, phone and web contact points",
+            "Entity field mappings for party email, phone and web contact points and for identifiers such as CPF or CNPJ",
         ),
         KeyEntry::new(
             "party.capture_defaults",
@@ -48,22 +48,51 @@ impl ContactPoint {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PartyIdentifier {
+    pub field: String,
+    pub scheme: String,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ContactPoints {
     points: Vec<ContactPoint>,
+    identifiers: Vec<PartyIdentifier>,
 }
 impl ContactPoints {
     pub fn new(points: impl IntoIterator<Item = ContactPoint>) -> Self {
         Self {
             points: points.into_iter().collect(),
+            identifiers: Vec::new(),
         }
+    }
+    pub fn identified_by(mut self, field: impl Into<String>, scheme: impl Into<String>) -> Self {
+        self.identifiers.push(PartyIdentifier {
+            field: field.into(),
+            scheme: scheme.into(),
+        });
+        self
+    }
+    pub fn identifiers(&self) -> &[PartyIdentifier] {
+        &self.identifiers
+    }
+    pub fn identifier_fields(&self, scheme: &str) -> impl Iterator<Item = &str> {
+        self.identifiers
+            .iter()
+            .filter(move |identifier| identifier.scheme == scheme)
+            .map(|identifier| identifier.field.as_str())
     }
     pub fn columns(&self) -> Vec<String> {
         let mut columns = Vec::new();
-        for point in &self.points {
-            if !columns.contains(&point.field) {
-                columns.push(point.field.clone());
+        for field in self
+            .points
+            .iter()
+            .map(|point| &point.field)
+            .chain(self.identifiers.iter().map(|identifier| &identifier.field))
+        {
+            if !columns.contains(field) {
+                columns.push(field.clone());
             }
         }
         columns

@@ -1,7 +1,10 @@
 use crate::AppError;
 use crate::fields::{EntityTraits, LocalizedLabels, SystemField};
+pub mod directory;
+
 pub use aphel_contract_party::{
     CONTACT_POINTS, CONTRACT, ContactPoint, ContactPointKind, ContactPoints, DESCRIPTOR,
+    PartyIdentifier,
 };
 use aphel_kernel::application::fields::builtin::field;
 use aphel_kernel::domain::fields::{FieldConfig, FieldType, TextMask};
@@ -34,7 +37,7 @@ impl PartyTraits for EntityTraits {
     }
 }
 fn labels(key: &str) -> LocalizedLabels {
-    LocalizedLabels::from_catalog(include_str!("../locales/party.json"), key)
+    LocalizedLabels::from_catalog(include_str!("../../locales/party.json"), key)
 }
 
 pub fn phone_field(
@@ -47,6 +50,17 @@ pub fn phone_field(
             default_country: Some("BR".to_owned()),
             ..FieldConfig::default()
         }))
+}
+
+pub fn identifier_field(key: &str, scheme: &str) -> Result<SystemField, AppError> {
+    let field = field(key, labels(&scheme.to_uppercase()), FieldType::Text)?.searchable();
+    Ok(match directory::identifier_mask(scheme) {
+        Some(mask) => field.with_config(FieldConfig {
+            mask: Some(mask),
+            ..FieldConfig::default()
+        }),
+        None => field,
+    })
 }
 
 pub fn address_fields() -> Result<Vec<SystemField>, AppError> {

@@ -7,7 +7,8 @@ use aphel_sdk::imports::ImportTraits;
 mod birthdays;
 mod dashboard;
 use aphel_sdk::party::{
-    ContactPoint, ContactPointKind, ContactPoints, PartyTraits, address_fields, phone_field,
+    ContactPoint, ContactPointKind, ContactPoints, PartyTraits, address_fields, identifier_field,
+    phone_field,
 };
 pub mod domain;
 pub mod http;
@@ -115,11 +116,14 @@ pub(crate) fn contact_capabilities() -> EntityTraits {
         .bulk_fields(CONTACT_BULK_FIELDS)
         .web_path("people")
         .localized_labels(crate::labels("Contacts"))
-        .with_contact_points(ContactPoints::new([
-            ContactPoint::new("email", ContactPointKind::Email),
-            ContactPoint::new("mobile", ContactPointKind::Phone),
-            ContactPoint::new("phone", ContactPointKind::Phone),
-        ]))
+        .with_contact_points(
+            ContactPoints::new([
+                ContactPoint::new("email", ContactPointKind::Email),
+                ContactPoint::new("mobile", ContactPointKind::Phone),
+                ContactPoint::new("phone", ContactPointKind::Phone),
+            ])
+            .identified_by("tax_id", aphel_sdk::party::directory::CPF),
+        )
         .label_alias("email", LabelNormalization::Lowercase)
         .related_record("company_id", RecordType::COMPANY)
         .free_text_fields(&["notes"])
@@ -172,6 +176,7 @@ pub(crate) fn contact_definition() -> Result<EntityDefinition, AppError> {
             )
             .system_field(phone_field("phone", crate::labels("Phone"))?.personal())
             .system_field(phone_field("mobile", crate::labels("Mobile"))?.personal())
+            .system_field(identifier_field("tax_id", aphel_sdk::party::directory::CPF)?.personal())
             .system_field(field(
                 "job_title",
                 crate::labels("Job title"),
@@ -223,6 +228,19 @@ impl Module for PeopleModule {
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        app.on(
+            aphel_kernel::records::RecordValidating,
+            aphel_kernel::modules::DEFAULT_PRIORITY,
+            |ctx, changed| {
+                Box::pin(async move {
+                    if changed.record_type == RecordType::CONTACT {
+                        aphel_sdk::party::directory::ensure_unique_identifiers(ctx.pool, changed)
+                            .await?;
+                    }
+                    Ok(())
+                })
+            },
+        );
         app.on(aphel_kernel::records::RecordPurged, 10, |ctx, args| {
             Box::pin(async move {
                 if args.record_type == RecordType::COMPANY {

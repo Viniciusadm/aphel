@@ -101,6 +101,11 @@
     ],
     "description": [
       "descricao"
+    ],
+    "tax_id": [
+      "cnpj",
+      "cnpj da empresa",
+      "documento"
     ]
   },
   "label_creation": true

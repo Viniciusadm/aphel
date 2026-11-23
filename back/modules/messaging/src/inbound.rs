@@ -11,9 +11,6 @@ use crate::{MESSAGE_RECEIVED, error_code};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_kernel::records::RecordCtx;
-use aphel_sdk::platform::application::query::{
-    Filter, FilterOperator, RecordQuery, RecordQueryEngine,
-};
 use aphel_sdk::platform::application::shared::{
     Actor, AuditEntry, DomainEvent, FieldChange, RecordRef, RecordType,
 };
@@ -129,42 +126,23 @@ async fn contact_by_peer(
     scope: &AccessScope,
     kind: ChannelKind,
     peer: &str,
-    field_keys: &[String],
 ) -> Option<Uuid> {
-    use aphel_sdk::party::PartyTraits;
+    use aphel_sdk::party::ContactPointKind;
+    use aphel_sdk::party::directory::{PartyLookup, PartyQuery, find_party};
     let provider = aphel_sdk::messaging::channel_provider(kind.as_str()).ok()?;
-    let mapping = ctx
-        .registry()
-        .get(&RecordType::CONTACT)?
-        .capabilities
-        .contact_points()?;
-    let keys: Vec<&str> = mapping
-        .fields(provider.contact_kind())
-        .filter(|key| field_keys.iter().any(|field| field == key))
-        .collect();
-    if keys.is_empty() {
-        return None;
-    }
-    let conditions: Vec<Filter> = keys
-        .iter()
-        .map(|key| Filter::condition(*key, FilterOperator::Eq, json!(peer)))
-        .collect();
-    RecordQueryEngine::new(&ctx.query())
-        .query(
-            scope,
-            RecordType::CONTACT.as_str(),
-            RecordQuery {
-                filter: Some(Filter::or(conditions)),
-                window: aphel_sdk::platform::application::organization_admin::ListWindow {
-                    offset: 0,
-                    limit: 1,
-                },
-                ..RecordQuery::default()
-            },
-        )
-        .await
-        .ok()
-        .and_then(|page| page.items.into_iter().next())
+    let lookup = match provider.contact_kind() {
+        ContactPointKind::Email => PartyLookup::Email(vec![peer.to_owned()]),
+        ContactPointKind::Phone => PartyLookup::Phone(vec![peer.to_owned()]),
+        ContactPointKind::Web => return None,
+    };
+    find_party(
+        &ctx.with_scope(scope),
+        &PartyQuery::new(lookup).of_type(RecordType::CONTACT),
+    )
+    .await
+    .ok()
+    .flatten()
+    .map(|record| record.record_id)
 }
 
 async fn create_contact(
@@ -201,8 +179,7 @@ async fn resolve_contact(
             .collect(),
         Err(_) => Vec::new(),
     };
-    if let Some(id) = contact_by_peer(ctx, scope, channel.kind.clone(), &message.from, &keys).await
-    {
+    if let Some(id) = contact_by_peer(ctx, scope, channel.kind.clone(), &message.from).await {
         return Ok(Some(id));
     }
     if !actor::creates_unknown_contacts(ctx).await?

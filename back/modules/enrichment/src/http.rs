@@ -11,7 +11,7 @@ use uuid::Uuid;
 
 use crate::service::{self, Applied, Lookup, ProposalItem};
 use crate::store::{self, FieldSourceRow};
-use crate::{AUTOMATIC_SETTING, CNPJ_FIELD_SETTING, COMPANY, SOURCE_SETTING, USE, cnpj};
+use crate::{AUTOMATIC_SETTING, CNPJ_FIELD, COMPANY, SOURCE_SETTING, USE, cnpj};
 use aphel_kernel::context::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::state::AppState;
@@ -78,7 +78,6 @@ impl From<FieldSourceRow> for EnrichmentFieldSource {
 #[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct EnrichmentCompanyOverview {
     pub(crate) company_id: String,
-    pub(crate) cnpj_field: Option<String>,
     pub(crate) cnpj: Option<String>,
     #[schema(example = "brasilapi_then_receitaws")]
     pub(crate) source_mode: String,
@@ -197,27 +196,14 @@ async fn company_overview(
         Uuid::parse_str(company_id.trim()).map_err(|_| service::company_not_found())?;
     let record = service::load_company(&ctx, company_id).await?;
     let settings = service::settings(&ctx).await?;
-    let cnpj_field = settings
-        .get(CNPJ_FIELD_SETTING)
+    let cnpj = record
+        .get(CNPJ_FIELD)
         .and_then(Value::as_str)
-        .filter(|key| !key.is_empty())
-        .map(str::to_owned);
-    let cnpj = cnpj_field.as_ref().and_then(|field| {
-        record
-            .get(field)
-            .or_else(|| {
-                record
-                    .get("custom_fields")
-                    .and_then(|custom| custom.get(field))
-            })
-            .and_then(Value::as_str)
-            .map(str::to_owned)
-    });
+        .map(cnpj::format);
     let sources = store::field_sources(ctx.pool(), COMPANY, company_id).await?;
     Ok(Json(Data {
         data: EnrichmentCompanyOverview {
             company_id: company_id.to_string(),
-            cnpj_field,
             cnpj,
             source_mode: settings
                 .get(SOURCE_SETTING)

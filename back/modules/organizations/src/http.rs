@@ -335,6 +335,7 @@ pub(crate) struct CompanyRequest {
     #[serde(default, deserialize_with = "double_option")]
     #[schema(value_type = Option<String>)]
     pub(crate) email: Option<Option<String>>,
+    pub(crate) tax_id: Option<Option<String>>,
     #[serde(default, deserialize_with = "double_option")]
     #[schema(value_type = Option<String>)]
     pub(crate) owner_id: Option<Option<String>>,
@@ -393,6 +394,7 @@ impl CompanyRequest {
                 size_range: self.size_range,
                 phone: self.phone,
                 email: self.email,
+                tax_id: self.tax_id,
                 owner_id: self.owner_id,
                 address: AddressInput {
                     street: self.address_street,
@@ -426,6 +428,7 @@ pub(crate) struct CompanyResponse {
     pub(crate) size_range: Option<String>,
     pub(crate) phone: Option<String>,
     pub(crate) email: Option<String>,
+    pub(crate) tax_id: Option<String>,
     pub(crate) owner_id: Option<String>,
     pub(crate) address_street: Option<String>,
     pub(crate) address_number: Option<String>,
@@ -476,6 +479,7 @@ impl From<CompanyDetails> for CompanyResponse {
             size_range: data.size_range,
             phone: data.phone,
             email: data.email,
+            tax_id: data.tax_id,
             owner_id: data.owner_id.map(|id| id.into_inner()),
             address_street: address.street,
             address_number: address.number,
