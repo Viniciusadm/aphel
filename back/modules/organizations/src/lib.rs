@@ -221,6 +221,11 @@ impl Module for OrganizationsModule {
                 "company detached parent",
                 include_str!("../migrations/0002_company_detached_parent.sql"),
             ))
+            .migration(Migration::new(
+                3,
+                "add tax id",
+                include_str!("../migrations/0003_add_tax_id.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {

@@ -225,6 +225,11 @@ impl Module for PeopleModule {
                 "create people",
                 include_str!("../migrations/0001_create_people.sql"),
             ))
+            .migration(Migration::new(
+                2,
+                "add tax id",
+                include_str!("../migrations/0002_add_tax_id.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
