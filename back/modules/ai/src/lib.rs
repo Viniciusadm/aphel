@@ -47,7 +47,13 @@ pub(crate) const VIEW_USAGE: Permission = Permission::from_static(VIEW_USAGE_PER
 const PAYLOAD_PRUNE_JOB: &str = "ai.prune_payloads";
 const PAYLOAD_PRUNE_CRON: &str = "0 15 3 * * *";
 
-const TASKS: [AiTask; 5] = [
+const TASKS: [AiTask; 6] = [
+    AiTask::new(
+        aphel_sdk::ai::TRANSCRIBE_TASK,
+        AiTier::Transcription,
+        "Transcrição de áudio",
+        "Audio transcription",
+    ),
     AiTask::new(
         TASK_SUMMARY,
         AiTier::Strong,

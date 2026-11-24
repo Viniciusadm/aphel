@@ -25,6 +25,76 @@
         "name": "Comercial"
       }
     ],
+    "task_types": [
+      {
+        "key": "call",
+        "name": "Ligação",
+        "icon": "phone",
+        "color": "#1f6feb",
+        "system": true
+      },
+      {
+        "key": "meeting",
+        "name": "Reunião",
+        "icon": "users",
+        "color": "#8250df",
+        "system": true
+      },
+      {
+        "key": "email",
+        "name": "E-mail",
+        "icon": "mail",
+        "color": "#0969da",
+        "system": true
+      },
+      {
+        "key": "message",
+        "name": "Mensagem",
+        "icon": "message-circle",
+        "color": "#1a7f37",
+        "system": true
+      },
+      {
+        "key": "visit",
+        "name": "Visita",
+        "icon": "map-pin",
+        "color": "#bf8700",
+        "system": true
+      },
+      {
+        "key": "task",
+        "name": "Tarefa",
+        "icon": "check-square",
+        "color": "#6e7781",
+        "system": true
+      }
+    ],
+    "call_outcomes": [
+      {
+        "key": "answered",
+        "name": "Atendeu",
+        "connected": true,
+        "system": true
+      },
+      {
+        "key": "voicemail",
+        "name": "Caixa postal",
+        "connected": false,
+        "system": true
+      },
+      {
+        "key": "no_answer",
+        "name": "Sem resposta",
+        "connected": false,
+        "system": true
+      },
+      {
+        "key": "wrong_number",
+        "name": "Número errado",
+        "connected": false,
+        "system": true
+      }
+    ],
     "business_calendars": [
       {
         "key": "horario_comercial",

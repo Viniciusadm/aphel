@@ -25,6 +25,76 @@
         "name": "Sales"
       }
     ],
+    "task_types": [
+      {
+        "key": "call",
+        "name": "Call",
+        "icon": "phone",
+        "color": "#1f6feb",
+        "system": true
+      },
+      {
+        "key": "meeting",
+        "name": "Meeting",
+        "icon": "users",
+        "color": "#8250df",
+        "system": true
+      },
+      {
+        "key": "email",
+        "name": "Email",
+        "icon": "mail",
+        "color": "#0969da",
+        "system": true
+      },
+      {
+        "key": "message",
+        "name": "Message",
+        "icon": "message-circle",
+        "color": "#1a7f37",
+        "system": true
+      },
+      {
+        "key": "visit",
+        "name": "Visit",
+        "icon": "map-pin",
+        "color": "#bf8700",
+        "system": true
+      },
+      {
+        "key": "task",
+        "name": "Task",
+        "icon": "check-square",
+        "color": "#6e7781",
+        "system": true
+      }
+    ],
+    "call_outcomes": [
+      {
+        "key": "answered",
+        "name": "Answered",
+        "connected": true,
+        "system": true
+      },
+      {
+        "key": "voicemail",
+        "name": "Voicemail",
+        "connected": false,
+        "system": true
+      },
+      {
+        "key": "no_answer",
+        "name": "No answer",
+        "connected": false,
+        "system": true
+      },
+      {
+        "key": "wrong_number",
+        "name": "Wrong number",
+        "connected": false,
+        "system": true
+      }
+    ],
     "business_calendars": [
       {
         "key": "business_hours",

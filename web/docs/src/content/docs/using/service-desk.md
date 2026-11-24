@@ -66,6 +66,7 @@ When the `service_desk` blueprint is installed, its configuration package (see [
 | Area | What comes installed |
 | --- | --- |
 | Teams | Front desk, Technical support, Billing and Sales |
+| Activities and calls | Activity types (call, meeting, email and others) and call outcomes (answered, voicemail, no answer, wrong number), needed to log calls |
 | Business hours | One calendar in the `America/Sao_Paulo` time zone, used as the default |
 | Ticket pipeline | The default pipeline of tickets |
 | Services | General question, Complaint, Invoice copy, Billing and payment, Technical issue, Access and password, New order and plan change, Cancellation, each with its team and instructions for the AI |
@@ -76,6 +77,7 @@ When the `service_desk` blueprint is installed, its configuration package (see [
 | Knowledge base | Four starter articles, such as business hours and the cancellation policy |
 | Dashboard | A board for the TV |
 | Automations | The two requester notices described above |
+| Approvals | A policy that asks an administrator to approve the actions of AI agents in autonomous mode |
 
 After installing, before opening the service desk to customers:
 

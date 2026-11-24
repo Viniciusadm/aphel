@@ -10,7 +10,7 @@ Aphel does not ship a phone provider. A plugin connects one: it receives the pro
 ## What the plugin declares
 
 ```toml
-requires = ["tasks.read", "tasks.create", "tasks.update"]
+requires = ["tasks.read", "tasks.create", "tasks.update", "people.read", "organizations.read"]
 operations = ["telephony.event"]
 
 [http]
@@ -27,7 +27,7 @@ path = "/webhooks/calls"
 public = true
 ```
 
-- `telephony.event` writes calls as activities, so the plugin needs the activity permissions.
+- `telephony.event` writes calls as activities, so the plugin needs the activity permissions. Finding the caller by phone number reads contacts and companies with the plugin's own permissions: without `people.read` and `organizations.read` the call is logged without a caller.
 - `allowed_hosts` lists the host the recordings are downloaded from.
 - The public route has no signed-in caller. Check the request yourself, for example with a shared secret (see [Public routes](/_aphel/docs/plugins/routes/#public-routes)).
 
@@ -112,7 +112,7 @@ export_plugin!(Voip);
 
 Things to know:
 
-- **Audio formats.** Files stored through `upload-file` go through the file API's type check, which accepts **MP3** (`audio/mpeg`) among audio formats. Ask the provider for MP3 recordings.
+- **Audio formats.** Files stored through `upload-file` go through the file API's type check, which accepts MP3, M4A, OGG, WAV and WebM audio.
 - **Time limit.** A route has 10 seconds. A long recording may not download in time; in that case answer the webhook first and fetch the recording on the provider's "recording ready" callback, which usually comes separately.
 - **Transcription.** When `recording_file_id` is set and the **Transcrever gravações de ligações** setting of the `telephony` module is on, a background job transcribes the file with the AI task `ai.transcribe`, stores the text on the call and publishes `call.transcribed`. By default the audio file is deleted afterwards (**Guardar a gravação depois de transcrita** keeps it). Without an AI module or with the setting off, the call shows the transcript status `skipped`.
 - **Retries.** Providers retry webhooks. Because the operation is keyed by `provider_call_id`, repeating an event updates the same call instead of logging a second one.
