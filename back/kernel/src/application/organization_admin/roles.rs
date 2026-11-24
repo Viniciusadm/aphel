@@ -318,7 +318,7 @@ pub fn organization_catalog(scope: &AccessScope) -> Vec<PermissionDefinition> {
         .collect()
 }
 
-fn validate_grants(
+pub fn validate_grants(
     catalog: &[PermissionDefinition],
     inputs: Vec<GrantInput>,
     violations: &mut Vec<FieldViolation>,
@@ -352,7 +352,7 @@ fn validate_grants(
 
 const RESERVED_KEY_PREFIX: &str = "platform_";
 
-fn is_reserved_key(key: &RoleKey) -> bool {
+pub fn is_reserved_key(key: &RoleKey) -> bool {
     key.as_str().starts_with(RESERVED_KEY_PREFIX)
 }
 

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use sqlx::MySqlPool;
 
-use crate::application::sections::{FieldsSection, TeamsSection};
+use crate::application::sections::{FieldsSection, RolesSection, TeamsSection};
 use crate::application::{
     ConfigPackagePorts, ConfigSection, ConfigSectionRegistry, UnavailableFields,
 };
@@ -15,7 +15,7 @@ use aphel_sdk::platform::infrastructure::fields::{
 };
 use aphel_sdk::platform::infrastructure::jobs::MySqlJobQueue;
 use aphel_sdk::platform::infrastructure::platform::{SharedAuditLog, SharedEventPublisher};
-use aphel_sdk::platform::infrastructure::repositories::MySqlTeamRepository;
+use aphel_sdk::platform::infrastructure::repositories::{MySqlRoleRepository, MySqlTeamRepository};
 use aphel_sdk::platform::infrastructure::transactions::MySqlTransactionManager;
 
 pub use aphel_sdk::configuration::{ConfigSectionBuild, ConfigSectionFactory};
@@ -34,6 +34,10 @@ pub fn builtin_sections(
             MySqlJobQueue::new(pool.clone()),
         )),
     )];
+    sections.push((
+        4,
+        Arc::new(RolesSection::new(MySqlRoleRepository::new(pool.clone()))),
+    ));
     sections.push((
         5,
         Arc::new(TeamsSection::new(

@@ -7,6 +7,22 @@
   "author": "Aphel",
   "locale": "en",
   "sections": {
+    "roles": [
+      {
+        "key": "manager",
+        "grants": {
+          "organizations.read": "organization",
+          "people.read": "organization"
+        }
+      },
+      {
+        "key": "member",
+        "grants": {
+          "organizations.read": "organization",
+          "people.read": "organization"
+        }
+      }
+    ],
     "teams": [
       {
         "key": "front_desk",

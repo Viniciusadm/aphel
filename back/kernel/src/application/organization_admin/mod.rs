@@ -7,4 +7,5 @@ pub(crate) mod use_cases;
 
 pub use commands::*;
 pub use ports::*;
+pub use roles::{is_reserved_key, organization_catalog, validate_grants};
 pub use use_cases::*;

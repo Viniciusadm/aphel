@@ -73,6 +73,7 @@ Each section is owned by a module. If the module is disabled, the section is ski
 | `forecast` | Forecast settings |
 | `pipeline_renewals` | Renewal pipelines |
 | `call_outcomes` | Call outcomes |
+| `roles` | Roles and the scope of the permissions the package lists (members are not carried) |
 | `teams` | Teams and their parent team (members are not carried) |
 | `business_calendars` | Business hours, closed days and the teams that follow each calendar |
 | `services` | Service catalog |
@@ -90,6 +91,7 @@ These sections carry the setup of a service desk. Items in them point to each ot
 
 | Section | Item | Notes |
 | --- | --- | --- |
+| `roles` | `{ key, name?, grants: { <permission>: own\|team\|organization } }` | Matched by role key (`manager`, `member` or a custom key). Only the permissions listed are set or changed; the others the role already has stay. A new role needs `name`. The administrator role cannot be changed (`role_locked`); unknown permissions (`unknown_permission`) mean the module that provides them is off. Administrative permissions are always organization-wide. Applied before every other section. |
 | `teams` | `{ key, name, parent? }` | `parent` is the key of another team. Members are never added or removed. Reference kind `teams.team`. |
 | `business_calendars` | `{ key, name, timezone, weekly_hours: [{ weekday, start, end }], closures: [{ date, name, yearly }], teams: [team keys], default }` | `timezone` is an IANA name such as `America/Sao_Paulo`, `weekday` goes from 1 (Monday) to 7, dates are `YYYY-MM-DD`. A team can follow only one calendar. At most one calendar is `default`; applying never removes the default flag from the current default calendar, and a new calendar becomes the default when the organization has none. Reference kind `business_calendar.calendar`. |
 | `services` | `{ key, name, description?, team?, default_priority, execution_mode, required_info: [lines], ai_instructions? }` | `default_priority` is `low`, `normal` (default), `high` or `urgent`; `execution_mode` is `manual` (default), `assisted` or `autonomous`. Export carries active services only; applying a package to an archived service brings it back. Reference kind `service_catalog.service`. |

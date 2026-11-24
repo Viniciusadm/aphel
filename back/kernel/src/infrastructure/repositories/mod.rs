@@ -5,6 +5,7 @@ pub(crate) mod mysql_members;
 pub(crate) mod mysql_organization_admin;
 pub mod mysql_organization_profile;
 pub(crate) mod mysql_roles;
+pub use mysql_roles::MySqlRoleRepository;
 pub(crate) mod mysql_sessions;
 pub(crate) mod mysql_teams;
 pub use mysql_teams::MySqlTeamRepository;

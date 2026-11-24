@@ -29,7 +29,7 @@ pub struct MySqlRoleRepository {
 }
 
 impl MySqlRoleRepository {
-    pub(crate) fn new(pool: MySqlPool) -> Self {
+    pub fn new(pool: MySqlPool) -> Self {
         Self { pool }
     }
 

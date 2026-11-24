@@ -145,11 +145,11 @@ pub(super) fn require_any(scope: &AccessScope, permissions: &[Permission]) -> Re
     ))
 }
 
-pub(super) fn bounded_name(value: &str) -> Option<String> {
+pub fn bounded_name(value: &str) -> Option<String> {
     let name = value.trim();
     (!name.is_empty() && name.chars().count() <= MAX_NAME_LENGTH).then(|| name.to_owned())
 }
 
-pub(super) fn name_message() -> String {
+pub fn name_message() -> String {
     format!("must have between 1 and {MAX_NAME_LENGTH} characters")
 }
