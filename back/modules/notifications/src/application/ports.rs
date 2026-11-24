@@ -11,7 +11,9 @@ use crate::domain::{NotificationChannel, NotificationCursor, NotificationKind};
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::application::security::Clock;
-use aphel_sdk::platform::application::shared::{JobQueue, RecordRef, TransactionManager};
+use aphel_sdk::platform::application::shared::{
+    EventPublisher, JobQueue, RecordRef, TransactionManager,
+};
 use aphel_sdk::platform::domain::access::AccessScope;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -115,6 +117,7 @@ pub trait NotificationPorts: Send + Sync {
     type Directory: NotificationDirectory;
     type Jobs: JobQueue<<Self::Transactions as TransactionManager>::Tx>;
     type Clock: Clock;
+    type Events: EventPublisher<<Self::Transactions as TransactionManager>::Tx>;
 
     fn transactions(&self) -> &Self::Transactions;
     fn notifications(&self) -> &Self::Notifications;
@@ -122,4 +125,5 @@ pub trait NotificationPorts: Send + Sync {
     fn directory(&self) -> &Self::Directory;
     fn jobs(&self) -> &Self::Jobs;
     fn clock(&self) -> &Self::Clock;
+    fn events(&self) -> &Self::Events;
 }

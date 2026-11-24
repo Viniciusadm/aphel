@@ -9,11 +9,14 @@ pub const CHANGES_PRUNE_CRON: &str = "0 20 * * * *";
 pub const CHANGES_RETENTION_HOURS: i64 = 24;
 pub const CHANGES_MAX_PAGE: u32 = 500;
 pub const MAX_FIELDS: usize = 100;
+pub const CHANGE_AUDIENCE_KEY: &str = "audience_user_id";
+pub const MAX_EVENT_PREFIXES: usize = 10;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ChangeFilter {
     pub record_types: Vec<String>,
     pub event_prefixes: Vec<String>,
+    pub audience: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -22,6 +25,7 @@ pub struct NewChange {
     pub event_type: String,
     pub record_type: Option<String>,
     pub record_id: Option<String>,
+    pub audience_user_id: Option<String>,
     pub fields: Vec<String>,
     pub occurred_at: NaiveDateTime,
 }
@@ -51,6 +55,14 @@ pub struct ChangesPage {
     pub data: Vec<ChangeResponse>,
     pub next: u64,
     pub reset: bool,
+}
+
+pub fn change_audience(payload: &Value) -> Option<String> {
+    payload
+        .get(CHANGE_AUDIENCE_KEY)
+        .and_then(Value::as_str)
+        .filter(|value| uuid::Uuid::parse_str(value).is_ok())
+        .map(str::to_owned)
 }
 
 pub fn changed_fields(payload: &Value) -> Vec<String> {

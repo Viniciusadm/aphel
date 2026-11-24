@@ -131,7 +131,7 @@ The table lists every tag of the OpenAPI document, the module that contributes i
 | `auth` | `kernel` | 11 | Authentication, sessions and invitations |
 | `directory` | `kernel` | 1 | Directory of the active organization's users, readable by every member |
 | `field-permissions` | `kernel` | 2 | Field permissions per role: hidden, read only or editable |
-| `files` | `kernel` | 5 | File uploads, downloads and record attachments |
+| `files` | `kernel` | 6 | File uploads, downloads, record attachments and temporary public links |
 | `health` | `kernel` | 3 | Service health |
 | `installer` | `kernel` | 6 | First-run installation wizard |
 | `members` | `kernel` | 10 | Members and invitations of the active organization |

@@ -17,13 +17,14 @@ use crate::errors::AppError;
 
 pub async fn insert(pool: &MySqlPool, change: NewChange) -> Result<(), AppError> {
     sqlx::query(
-        "INSERT IGNORE INTO record_changes (event_id, event_type, record_type, record_id, fields, occurred_at) \
-         VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT IGNORE INTO record_changes (event_id, event_type, record_type, record_id, audience_user_id, fields, occurred_at) \
+         VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(change.event_id)
     .bind(change.event_type)
     .bind(change.record_type)
     .bind(change.record_id)
+    .bind(change.audience_user_id)
     .bind(Json(change.fields))
     .bind(change.occurred_at)
     .execute(pool)
@@ -42,6 +43,17 @@ pub async fn prune(pool: &MySqlPool, retention_hours: i64) -> Result<u64, AppErr
 }
 
 fn push_filter(builder: &mut QueryBuilder<MySql>, filter: &ChangeFilter) {
+    match &filter.audience {
+        Some(user_id) => {
+            builder
+                .push(" AND (audience_user_id IS NULL OR audience_user_id = ")
+                .push_bind(user_id.clone())
+                .push(")");
+        }
+        None => {
+            builder.push(" AND audience_user_id IS NULL");
+        }
+    }
     if filter.record_types.is_empty() && filter.event_prefixes.is_empty() {
         return;
     }

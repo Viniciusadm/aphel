@@ -13,6 +13,18 @@ use aphel_sdk::platform::application::shared::{FieldChange, RecordRef};
 
 pub(crate) struct Links;
 
+pub(crate) fn conversation_payload(conversation: &crate::store::StoredConversation) -> Value {
+    json!({
+        "conversation_id": conversation.id,
+        "channel_id": conversation.channel_id,
+        "peer": conversation.peer,
+        "peer_name": conversation.peer_name,
+        "status": conversation.status,
+        "assignee_user_id": conversation.assignee_user_id,
+        "links": links_payload(conversation),
+    })
+}
+
 #[async_trait]
 impl ConversationLinks for Links {
     async fn link(
@@ -32,15 +44,8 @@ impl ConversationLinks for Links {
         let old = links_payload(&conversation);
         conversation.links.push(record.clone());
         let new = links_payload(&conversation);
-        let payload = json!({
-            "conversation_id": conversation.id,
-            "channel_id": conversation.channel_id,
-            "peer": conversation.peer,
-            "status": conversation.status,
-            "assignee_user_id": conversation.assignee_user_id,
-            "links": new,
-            "changes": [{ "field": "links", "old": old, "new": new }],
-        });
+        let mut payload = conversation_payload(&conversation);
+        payload["changes"] = json!([{ "field": "links", "old": old, "new": new }]);
         publish_on_records(
             ctx,
             &mut tx,

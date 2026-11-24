@@ -283,6 +283,18 @@ Each active custom object publishes these events, with `custom.<key>` replaced b
 
 A runtime plugin that lists an event in `[[emits]]` of its manifest can publish `plugin.<key>.<name>` with the host `emit` call. The webhooks module recognizes every `plugin.*` event type as a public event. Plugin events are also automation triggers. How to declare and emit them is described in [Events](/_aphel/docs/plugins/events/).
 
+## Change feed
+
+Screens that must stay current read the change feed instead of polling. `GET /api/v1/changes` lists the changes after `since` and `GET /api/v1/changes/stream` streams them as Server-Sent Events (event `change`, `id` equal to `seq`, event `reset` when the client must reload). Entries never carry values: they say which event happened (`event_type`), on which record when there is one, and which fields changed, and the client fetches what it needs again.
+
+| Parameter | Meaning |
+| --- | --- |
+| `record_types` | Comma-separated record types, for example `deals.deal,tickets.ticket`. |
+| `events` | Up to 10 comma-separated event type prefixes, for example `message.,conversation.`. Combined with `record_types` by OR. |
+| `since` | Position to start after; the stream also resumes from `Last-Event-ID`. |
+
+Changes of records only reach users who can read the record. An event whose payload carries `audience_user_id` reaches only that user: notifications publish `notification.created` this way, so each person's bell updates without seeing anyone else's. The feed keeps 24 hours.
+
 ## Outgoing webhooks
 
 An **endpoint** is a URL plus the list of event types it receives. Managing endpoints needs the permission `settings.manage`.

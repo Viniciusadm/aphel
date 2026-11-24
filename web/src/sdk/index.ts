@@ -48,6 +48,8 @@ export {
 export { ContractComponent, type ContractComponentRenderProps } from '@/kernel/modules/ContractComponent'
 export {
   useChangeFeed,
+  useEventChanges,
+  useLiveInvalidation,
   useRecordChanges,
   type ChangeFeedOptions,
   type PluginChange,

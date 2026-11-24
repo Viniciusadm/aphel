@@ -10026,6 +10026,412 @@
         "x-aphel-module": "booking"
       }
     },
+    "/api/v1/bots/conversations/{id}/sessions": {
+      "get": {
+        "tags": [
+          "bots"
+        ],
+        "operationId": "bots_conversation_sessions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the bot did in one conversation, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_BotSessionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `bots.read` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "bots"
+      }
+    },
+    "/api/v1/bots/flows": {
+      "get": {
+        "tags": [
+          "bots"
+        ],
+        "operationId": "bots_flows_list",
+        "responses": {
+          "200": {
+            "description": "Every bot, in the order they are tried for a channel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_BotFlowResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `bots.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "bots"
+      },
+      "post": {
+        "tags": [
+          "bots"
+        ],
+        "operationId": "bots_flows_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BotFlowInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Bot created (`bots.flow_created`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_BotFlowResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `bots.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing texts, unknown menus or agents, repeated keys or unreadable conditions (`bots_invalid_flow`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "bots"
+      }
+    },
+    "/api/v1/bots/flows/{id}": {
+      "put": {
+        "tags": [
+          "bots"
+        ],
+        "operationId": "bots_flows_update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BotFlowInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Bot replaced (`bots.flow_updated`); conversations already with the bot keep going with the new version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_BotFlowResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `bots.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bot not found (`bots_flow_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Someone changed it in the meantime (`bots_flow_changed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid bot (`bots_invalid_flow`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "bots"
+      },
+      "delete": {
+        "tags": [
+          "bots"
+        ],
+        "operationId": "bots_flows_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Bot removed (`bots.flow_deleted`); conversations it was handling pass to people on their next message"
+          },
+          "403": {
+            "description": "Missing `bots.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bot not found (`bots_flow_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "bots"
+      }
+    },
+    "/api/v1/bots/sessions": {
+      "get": {
+        "tags": [
+          "bots"
+        ],
+        "operationId": "bots_sessions_recent",
+        "responses": {
+          "200": {
+            "description": "The latest bot conversations with every step, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_BotSessionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `bots.read` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "bots"
+      }
+    },
     "/api/v1/bulk-operations": {
       "get": {
         "tags": [
@@ -11636,6 +12042,15 @@
             "example": "deals.deal,custom.ticket"
           },
           {
+            "name": "events",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "message.,conversation."
+          },
+          {
             "name": "since",
             "in": "query",
             "required": false,
@@ -11658,7 +12073,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Changes after `since` (records written, deleted or restored and other domain events), oldest first, up to `limit` (default and maximum 500). Only changes of records the caller can read are returned; values are never included, so clients fetch the record again. Without `since`, the page is empty and `next` is the current position. `reset` means the feed was pruned past `since` (24 hours of retention) and the client should reload",
+            "description": "Changes after `since` (records written, deleted or restored and other domain events; `events` keeps only event types starting with one of up to 10 comma-separated prefixes, combined with `record_types` by OR; changes addressed to one user reach only that user), oldest first, up to `limit` (default and maximum 500). Only changes of records the caller can read are returned; values are never included, so clients fetch the record again. Without `since`, the page is empty and `next` is the current position. `reset` means the feed was pruned past `since` (24 hours of retention) and the client should reload",
             "content": {
               "application/json": {
                 "schema": {
@@ -11725,6 +12140,15 @@
               "type": "string"
             },
             "example": "deals.deal,custom.ticket"
+          },
+          {
+            "name": "events",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "message.,conversation."
           },
           {
             "name": "since",
@@ -34779,6 +35203,106 @@
         "x-aphel-module": "messaging"
       }
     },
+    "/api/v1/messaging/conversations/{id}/take-over": {
+      "post": {
+        "tags": [
+          "messaging"
+        ],
+        "operationId": "messaging_take_over",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The automatic handler (a bot) stops answering and the conversation is assigned to the person when it had no assignee. Publishes `conversation.released`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ConversationSummary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `messaging.reply` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown conversation (`messaging_conversation_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "messaging"
+      }
+    },
     "/api/v1/messaging/providers": {
       "get": {
         "tags": [
@@ -48064,6 +48588,44 @@
           }
         },
         "x-aphel-module": "esign"
+      }
+    },
+    "/api/v1/public/files/{token}": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "operationId": "files_public_download",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "Signed, expiring link token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File content of a temporary public link that a module issued (for example a media file a messaging provider downloads to deliver it)",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "404": {
+            "description": "Unknown, expired or tampered link, or the file no longer exists (`file_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "kernel"
       }
     },
     "/api/v1/public/forms/forms/{public_id}": {
@@ -76849,6 +77411,405 @@
           }
         }
       },
+      "BotFlowDefinition": {
+        "type": "object",
+        "required": [
+          "fallback",
+          "handoff_message",
+          "profiles",
+          "menus"
+        ],
+        "properties": {
+          "fallback": {
+            "type": "string"
+          },
+          "greeting": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "handoff_keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "handoff_message": {
+            "type": "string"
+          },
+          "idle_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "max_misses": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "menus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BotMenu"
+            }
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BotProfile"
+            }
+          }
+        }
+      },
+      "BotFlowInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "definition",
+          "enabled"
+        ],
+        "properties": {
+          "channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "definition": {
+            "$ref": "#/components/schemas/BotFlowDefinition"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "example": "Atendimento WhatsApp"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "BotFlowResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "channel_ids",
+          "definition",
+          "position",
+          "enabled",
+          "version"
+        ],
+        "properties": {
+          "channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "definition": {
+            "$ref": "#/components/schemas/BotFlowDefinition"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Atendimento WhatsApp"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "BotMenu": {
+        "type": "object",
+        "required": [
+          "key",
+          "text",
+          "options"
+        ],
+        "properties": {
+          "button": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "example": "main"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BotMenuOption"
+            }
+          },
+          "text": {
+            "type": "string",
+            "example": "Como posso ajudar?"
+          }
+        }
+      },
+      "BotMenuOption": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/BotOptionAction"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "example": "boleto"
+          },
+          "label": {
+            "type": "string",
+            "example": "2ª via de boleto"
+          }
+        }
+      },
+      "BotOptionAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "menu",
+              "type"
+            ],
+            "properties": {
+              "menu": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "menu"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "text",
+              "type"
+            ],
+            "properties": {
+              "end": {
+                "type": "boolean"
+              },
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "message"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "agent_id",
+              "type"
+            ],
+            "properties": {
+              "agent_id": {
+                "type": "string"
+              },
+              "goal": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "agent"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "open_ticket": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "handoff"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "BotProfile": {
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "menu"
+        ],
+        "properties": {
+          "condition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FilterNode"
+              }
+            ]
+          },
+          "key": {
+            "type": "string",
+            "example": "customers"
+          },
+          "menu": {
+            "type": "string",
+            "example": "main"
+          },
+          "name": {
+            "type": "string",
+            "example": "Clientes"
+          }
+        }
+      },
+      "BotSessionResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "flow_id",
+          "flow_name",
+          "conversation_id",
+          "status",
+          "started_at",
+          "steps"
+        ],
+        "properties": {
+          "conversation_id": {
+            "type": "string"
+          },
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "flow_id": {
+            "type": "string"
+          },
+          "flow_name": {
+            "type": "string",
+            "example": "Atendimento WhatsApp"
+          },
+          "id": {
+            "type": "string"
+          },
+          "outcome_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profile_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "example": "handoff"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BotStepResponse"
+            }
+          }
+        }
+      },
+      "BotStepResponse": {
+        "type": "object",
+        "required": [
+          "position",
+          "kind",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "input": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "example": "choice"
+          },
+          "output": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "BulkActionRequest": {
         "oneOf": [
           {
@@ -80169,6 +81130,13 @@
           },
           "created_at": {
             "type": "string"
+          },
+          "handler": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "bots"
           },
           "id": {
             "type": "string"
@@ -84255,6 +85223,56 @@
           }
         }
       },
+      "Data_BotFlowResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "channel_ids",
+              "definition",
+              "position",
+              "enabled",
+              "version"
+            ],
+            "properties": {
+              "channel_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "definition": {
+                "$ref": "#/components/schemas/BotFlowDefinition"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "example": "Atendimento WhatsApp"
+              },
+              "position": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "version": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
       "Data_BulkOperationResponse": {
         "type": "object",
         "required": [
@@ -85783,6 +86801,13 @@
               },
               "created_at": {
                 "type": "string"
+              },
+              "handler": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "bots"
               },
               "id": {
                 "type": "string"
@@ -97015,6 +98040,130 @@
           }
         }
       },
+      "Data_Vec_BotFlowResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "channel_ids",
+                "definition",
+                "position",
+                "enabled",
+                "version"
+              ],
+              "properties": {
+                "channel_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "definition": {
+                  "$ref": "#/components/schemas/BotFlowDefinition"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Atendimento WhatsApp"
+                },
+                "position": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "version": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_BotSessionResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "flow_id",
+                "flow_name",
+                "conversation_id",
+                "status",
+                "started_at",
+                "steps"
+              ],
+              "properties": {
+                "conversation_id": {
+                  "type": "string"
+                },
+                "ended_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "flow_id": {
+                  "type": "string"
+                },
+                "flow_name": {
+                  "type": "string",
+                  "example": "Atendimento WhatsApp"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "outcome_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "profile_key": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "started_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "status": {
+                  "type": "string",
+                  "example": "handoff"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BotStepResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_BusinessCalendarResponse": {
         "type": "object",
         "required": [
@@ -101076,7 +102225,8 @@
                 "label",
                 "description",
                 "effect",
-                "runs_in_assisted_mode"
+                "runs_in_assisted_mode",
+                "for_customers"
               ],
               "properties": {
                 "description": {
@@ -101085,6 +102235,9 @@
                 "effect": {
                   "type": "string",
                   "example": "read"
+                },
+                "for_customers": {
+                  "type": "boolean"
                 },
                 "key": {
                   "type": "string",
@@ -115660,6 +116813,13 @@
                 },
                 "created_at": {
                   "type": "string"
+                },
+                "handler": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "bots"
                 },
                 "id": {
                   "type": "string"
@@ -131365,7 +132525,8 @@
           "label",
           "description",
           "effect",
-          "runs_in_assisted_mode"
+          "runs_in_assisted_mode",
+          "for_customers"
         ],
         "properties": {
           "description": {
@@ -131374,6 +132535,9 @@
           "effect": {
             "type": "string",
             "example": "read"
+          },
+          "for_customers": {
+            "type": "boolean"
           },
           "key": {
             "type": "string",
@@ -134878,6 +136042,11 @@
       "name": "sla",
       "description": "SLA policies and the deadline clocks of records",
       "x-aphel-module": "sla"
+    },
+    {
+      "name": "bots",
+      "description": "Bots: flows on the messaging channels and what they did in each conversation",
+      "x-aphel-module": "bots"
     }
   ]
 }

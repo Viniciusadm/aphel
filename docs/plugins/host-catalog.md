@@ -129,6 +129,9 @@ Writing operations are refused inside hooks (409 `plugin_write_in_hook`). Each o
 | `tasks.create` | tasks | write | no | Create a task: { title, activity_type_id, due_at?, owner_id?, record_type?, record_id?, description?, duration_minutes? } -> { id } |
 | `tasks.types` | tasks | read | — | Active task types: {} -> { items: [{ id, key, name }] } |
 | `telephony.log` | telephony | write | yes | Log a call as an activity: { outcome_key, record_type?, record_id?, direction?: inbound\|outbound, duration_seconds?, phone_number?, recording_url?, title?, notes?, occurred_at?, provider?, provider_call_id?, custom_fields? } -> the activity |
+| `tickets.mine` | tickets | read | — | Tickets of the customer the conversation is with, newest first: { open_only? } -> { items: [{ number, subject, service, stage, situation, priority, created_at, updated_at, resolved_at }] } |
+| `tickets.open` | tickets | write | no | Open a ticket for the customer of the conversation and link it to the conversation: { subject, description? } -> { number, subject } |
+| `tickets.status` | tickets | read | — | Where one ticket of the customer stands, by its number: { number } -> { number, subject, service, stage, situation, priority, created_at, updated_at, resolved_at } |
 | `timeline.kinds` | timeline | read | — | Available timeline kinds and localized labels: { record_type, record_id } |
 | `timeline.page` | timeline | read | — | Owner-authorized record timeline, newest first: { record_type, record_id, cursor?, kinds?: comma-separated contributed keys, per_page? } -> { data, meta: { next_cursor } } |
 | `workflow.list` | workflow | read | — | Pipelines of a record type visible to the actor, with their stages: { record_type } -> { data } |

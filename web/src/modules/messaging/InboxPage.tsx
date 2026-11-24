@@ -23,6 +23,7 @@ import {
   peerLabel,
   useChannels,
   useConversations,
+  useMessagingLiveUpdates,
   type AssigneeFilter,
   type Conversation,
   type ConversationFilters,
@@ -52,6 +53,7 @@ export function InboxPage() {
   const canView = hasPermission(VIEW_PERMISSION)
   const channels = useChannels(canView)
   const conversations = useConversations(filters, canView)
+  useMessagingLiveUpdates(canView)
 
   if (!canView) {
     return <EmptyState icon={Lock} title={t('inbox.noAccessTitle')} description={t('inbox.noAccessDescription')} />

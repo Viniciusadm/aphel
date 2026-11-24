@@ -12,7 +12,6 @@ export type NotificationChannel = components['schemas']['NotificationChannel']
 export type NotificationPreference = components['schemas']['NotificationPreferenceItem']
 export type NotificationPreferences = components['schemas']['NotificationPreferencesResponse']
 
-export const UNREAD_POLL_INTERVAL_MS = 30_000
 export const NOTIFICATIONS_PAGE_SIZE = 20
 
 export const notificationsKeys = {
@@ -39,8 +38,6 @@ export function useUnreadNotificationCount() {
   return useQuery({
     queryKey: notificationsKeys.unreadCount(),
     queryFn: notificationsApi.unreadCount,
-    refetchInterval: UNREAD_POLL_INTERVAL_MS,
-    refetchIntervalInBackground: false,
     select: (response) => response.count,
   })
 }

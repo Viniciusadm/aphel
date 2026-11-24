@@ -12,7 +12,10 @@ use crate::api::dto::common::ErrorEnvelope;
 use crate::api::error::ApiError;
 use crate::api::extractors::AuthContext;
 use crate::api::state::AppState;
-use crate::application::shared::{CHANGES_MAX_PAGE as MAX_PAGE, ChangeFilter, ChangesPage};
+use crate::application::shared::{
+    CHANGES_MAX_PAGE as MAX_PAGE, ChangeFilter, ChangesPage, MAX_EVENT_PREFIXES,
+};
+use crate::domain::access::AccessScope;
 use crate::errors::AppError;
 use crate::infrastructure::events::{
     change_page as page, change_stream, current_change_seq as current_seq,
@@ -31,25 +34,43 @@ pub fn router() -> OpenApiRouter<AppState> {
 pub struct ChangesParams {
     #[param(example = "deals.deal,custom.ticket")]
     pub record_types: Option<String>,
+    #[param(example = "message.,conversation.")]
+    pub events: Option<String>,
     #[serde(default)]
     pub since: Option<u64>,
     pub limit: Option<u32>,
 }
 
+fn list(value: Option<&str>) -> Vec<String> {
+    value
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
 impl ChangesParams {
-    fn filter(&self) -> ChangeFilter {
-        ChangeFilter {
-            record_types: self
-                .record_types
-                .as_deref()
-                .unwrap_or_default()
-                .split(',')
-                .map(str::trim)
-                .filter(|value| !value.is_empty())
-                .map(str::to_owned)
-                .collect(),
-            event_prefixes: Vec::new(),
+    fn filter(&self, scope: &AccessScope) -> Result<ChangeFilter, AppError> {
+        let event_prefixes = list(self.events.as_deref());
+        let valid = event_prefixes.len() <= MAX_EVENT_PREFIXES
+            && event_prefixes.iter().all(|prefix| {
+                prefix.len() <= 100
+                    && prefix
+                        .chars()
+                        .all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || matches!(character, '.' | '_'))
+            });
+        if !valid {
+            return Err(AppError::Validation(format!(
+                "events must be at most {MAX_EVENT_PREFIXES} lowercase event type prefixes"
+            )));
         }
+        Ok(ChangeFilter {
+            record_types: list(self.record_types.as_deref()),
+            event_prefixes,
+            audience: Some(scope.user_id().as_str().to_owned()),
+        })
     }
 }
 
@@ -68,7 +89,7 @@ async fn start(state: &AppState, since: Option<u64>) -> Result<u64, AppError> {
     security(("session_cookie" = [])),
     params(ChangesParams),
     responses(
-        (status = 200, description = "Changes after `since` (records written, deleted or restored and other domain events), oldest first, up to `limit` (default and maximum 500). Only changes of records the caller can read are returned; values are never included, so clients fetch the record again. Without `since`, the page is empty and `next` is the current position. `reset` means the feed was pruned past `since` (24 hours of retention) and the client should reload", body = ChangesPage),
+        (status = 200, description = "Changes after `since` (records written, deleted or restored and other domain events; `events` keeps only event types starting with one of up to 10 comma-separated prefixes, combined with `record_types` by OR; changes addressed to one user reach only that user), oldest first, up to `limit` (default and maximum 500). Only changes of records the caller can read are returned; values are never included, so clients fetch the record again. Without `since`, the page is empty and `next` is the current position. `reset` means the feed was pruned past `since` (24 hours of retention) and the client should reload", body = ChangesPage),
         (status = 401, description = "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)", body = ErrorEnvelope),
         (status = 422, description = "Invalid parameters (`validation_error`)", body = ErrorEnvelope),
     )
@@ -87,7 +108,7 @@ async fn list_changes(
             &pool,
             &registry,
             &tenant.scope,
-            &params.filter(),
+            &params.filter(&tenant.scope)?,
             since,
             params.limit.unwrap_or(MAX_PAGE),
         )
@@ -124,7 +145,7 @@ async fn stream_changes(
         state.db()?,
         state.registry().await?,
         tenant.scope.clone(),
-        params.filter(),
+        params.filter(&tenant.scope)?,
         since,
     ))
 }

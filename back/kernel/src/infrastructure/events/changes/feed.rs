@@ -13,7 +13,7 @@ use crate::application::jobs::ScheduledJobDefinition;
 use crate::application::shared::{
     CHANGES_CONSUMER, CHANGES_MAX_PAGE as MAX_PAGE, CHANGES_PRUNE_CRON, CHANGES_PRUNE_JOB,
     CHANGES_RETENTION_HOURS as RETENTION_HOURS, ChangeFilter, ChangeResponse, ChangesPage,
-    NewChange, changed_fields,
+    NewChange, change_audience, changed_fields,
 };
 use crate::application::shared::{
     DomainEvent, EventConsumer, JobContext, JobHandler, RecordRef, RecordType,
@@ -56,6 +56,7 @@ impl EventConsumer for ChangeFeedConsumer {
                     .record
                     .as_ref()
                     .map(|record| record.record_id.to_string()),
+                audience_user_id: change_audience(&event.payload),
                 fields: changed_fields(&event.payload),
                 occurred_at: event.occurred_at.naive_utc(),
             },

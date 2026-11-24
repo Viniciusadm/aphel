@@ -62,6 +62,43 @@ export function useChangeFeed(
   )
 }
 
+export function useEventChanges(
+  eventPrefixes: readonly string[],
+  onChange: (change: RecordChange) => void,
+  { enabled = true, onReset }: Omit<ChangeFeedOptions, 'since'> = {},
+) {
+  const prefixes = [...eventPrefixes].sort().join(',')
+  useChangeStream(
+    `${API_BASE_URL}/v1/changes/stream?events=${encodeURIComponent(prefixes)}`,
+    onChange,
+    enabled && prefixes !== '',
+    onReset,
+  )
+}
+
+export function useLiveInvalidation(
+  eventPrefixes: readonly string[],
+  invalidate: () => void,
+  { enabled = true, delayMs = 400 }: { enabled?: boolean; delayMs?: number } = {},
+) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const latest = useRef(invalidate)
+  useEffect(() => {
+    latest.current = invalidate
+  })
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current)
+    },
+    [],
+  )
+  const schedule = () => {
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => latest.current(), delayMs)
+  }
+  useEventChanges(eventPrefixes, schedule, { enabled, onReset: schedule })
+}
+
 export function useRecordChanges(
   recordTypes: readonly string[],
   onChange: (change: RecordChange) => void,

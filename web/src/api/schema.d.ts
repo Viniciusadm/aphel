@@ -1491,6 +1491,70 @@ export interface paths {
         patch: operations["booking_meeting_types_update"];
         trace?: never;
     };
+    "/api/v1/bots/conversations/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bots_conversation_sessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bots/flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bots_flows_list"];
+        put?: never;
+        post: operations["bots_flows_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bots/flows/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["bots_flows_update"];
+        post?: never;
+        delete: operations["bots_flows_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bots/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bots_sessions_recent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bulk-operations": {
         parameters: {
             query?: never;
@@ -4733,6 +4797,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/conversations/{id}/take-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["messaging_take_over"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messaging/providers": {
         parameters: {
             query?: never;
@@ -6465,6 +6545,22 @@ export interface paths {
         put?: never;
         /** @description Receives Clicksign webhooks. No session: the body must be signed with the webhook secret configured in the module (`Content-Hmac: sha256=<hex(hmac_sha256(secret, raw body))>`). Idempotent by body: repeated deliveries answer `duplicate`. Updates the signer and request status and publishes `esign.signed`, `esign.refused`, `esign.cancelled`, `esign.completed` or `esign.expired` on the deal. */
         post: operations["esign_public_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/files/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["files_public_download"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10976,6 +11072,111 @@ export interface components {
             id: string;
             name: string;
         };
+        BotFlowDefinition: {
+            fallback: string;
+            greeting?: string | null;
+            handoff_keywords?: string[];
+            handoff_message: string;
+            /** Format: int32 */
+            idle_minutes?: number;
+            /** Format: int32 */
+            max_misses?: number;
+            menus: components["schemas"]["BotMenu"][];
+            profiles: components["schemas"]["BotProfile"][];
+        };
+        BotFlowInput: {
+            channel_ids?: string[];
+            definition: components["schemas"]["BotFlowDefinition"];
+            enabled: boolean;
+            /** @example Atendimento WhatsApp */
+            name: string;
+            /** Format: int32 */
+            position?: number;
+            /** Format: int32 */
+            version?: number | null;
+        };
+        BotFlowResponse: {
+            channel_ids: string[];
+            definition: components["schemas"]["BotFlowDefinition"];
+            enabled: boolean;
+            id: string;
+            /** @example Atendimento WhatsApp */
+            name: string;
+            /** Format: int32 */
+            position: number;
+            /** Format: int32 */
+            version: number;
+        };
+        BotMenu: {
+            button?: string | null;
+            /** @example main */
+            key: string;
+            options: components["schemas"]["BotMenuOption"][];
+            /** @example Como posso ajudar? */
+            text: string;
+        };
+        BotMenuOption: {
+            action: components["schemas"]["BotOptionAction"];
+            description?: string | null;
+            /** @example boleto */
+            key: string;
+            /** @example 2ª via de boleto */
+            label: string;
+        };
+        BotOptionAction: {
+            menu: string;
+            /** @enum {string} */
+            type: "menu";
+        } | {
+            end?: boolean;
+            text: string;
+            /** @enum {string} */
+            type: "message";
+        } | {
+            agent_id: string;
+            goal?: string | null;
+            /** @enum {string} */
+            type: "agent";
+        } | {
+            open_ticket?: boolean;
+            /** @enum {string} */
+            type: "handoff";
+        };
+        BotProfile: {
+            condition?: null | components["schemas"]["FilterNode"];
+            /** @example customers */
+            key: string;
+            /** @example main */
+            menu: string;
+            /** @example Clientes */
+            name: string;
+        };
+        BotSessionResponse: {
+            conversation_id: string;
+            /** Format: date-time */
+            ended_at?: string | null;
+            flow_id: string;
+            /** @example Atendimento WhatsApp */
+            flow_name: string;
+            id: string;
+            outcome_note?: string | null;
+            profile_key?: string | null;
+            /** Format: date-time */
+            started_at: string;
+            /** @example handoff */
+            status: string;
+            steps: components["schemas"]["BotStepResponse"][];
+        };
+        BotStepResponse: {
+            /** Format: date-time */
+            created_at: string;
+            input?: string | null;
+            /** @example choice */
+            kind: string;
+            output?: Record<string, never> | null;
+            /** Format: int32 */
+            position: number;
+        };
         BulkActionRequest: {
             /** @enum {string} */
             action: "assign_owner";
@@ -11774,6 +11975,8 @@ export interface components {
             assignee_user_id?: string | null;
             channel: components["schemas"]["ConversationChannel"];
             created_at: string;
+            /** @example bots */
+            handler?: string | null;
             id: string;
             last_message_at: string;
             last_message_direction?: string | null;
@@ -12846,6 +13049,20 @@ export interface components {
                 weekly_hours: components["schemas"]["WeeklyHoursEntry"][];
             };
         };
+        Data_BotFlowResponse: {
+            data: {
+                channel_ids: string[];
+                definition: components["schemas"]["BotFlowDefinition"];
+                enabled: boolean;
+                id: string;
+                /** @example Atendimento WhatsApp */
+                name: string;
+                /** Format: int32 */
+                position: number;
+                /** Format: int32 */
+                version: number;
+            };
+        };
         Data_BulkOperationResponse: {
             data: {
                 /** @example assign_owner */
@@ -13201,6 +13418,8 @@ export interface components {
                 assignee_user_id?: string | null;
                 channel: components["schemas"]["ConversationChannel"];
                 created_at: string;
+                /** @example bots */
+                handler?: string | null;
                 id: string;
                 last_message_at: string;
                 last_message_direction?: string | null;
@@ -16103,6 +16322,38 @@ export interface components {
                 name: string;
             }[];
         };
+        Data_Vec_BotFlowResponse: {
+            data: {
+                channel_ids: string[];
+                definition: components["schemas"]["BotFlowDefinition"];
+                enabled: boolean;
+                id: string;
+                /** @example Atendimento WhatsApp */
+                name: string;
+                /** Format: int32 */
+                position: number;
+                /** Format: int32 */
+                version: number;
+            }[];
+        };
+        Data_Vec_BotSessionResponse: {
+            data: {
+                conversation_id: string;
+                /** Format: date-time */
+                ended_at?: string | null;
+                flow_id: string;
+                /** @example Atendimento WhatsApp */
+                flow_name: string;
+                id: string;
+                outcome_note?: string | null;
+                profile_key?: string | null;
+                /** Format: date-time */
+                started_at: string;
+                /** @example handoff */
+                status: string;
+                steps: components["schemas"]["BotStepResponse"][];
+            }[];
+        };
         Data_Vec_BusinessCalendarResponse: {
             data: {
                 closures: components["schemas"]["BusinessCalendarClosure"][];
@@ -17175,6 +17426,7 @@ export interface components {
                 description: string;
                 /** @example read */
                 effect: string;
+                for_customers: boolean;
                 /** @example knowledge.search */
                 key: string;
                 /** @example Busca na base de conhecimento */
@@ -20953,6 +21205,8 @@ export interface components {
                 assignee_user_id?: string | null;
                 channel: components["schemas"]["ConversationChannel"];
                 created_at: string;
+                /** @example bots */
+                handler?: string | null;
                 id: string;
                 last_message_at: string;
                 last_message_direction?: string | null;
@@ -25028,6 +25282,7 @@ export interface components {
             description: string;
             /** @example read */
             effect: string;
+            for_customers: boolean;
             /** @example knowledge.search */
             key: string;
             /** @example Busca na base de conhecimento */
@@ -32806,6 +33061,304 @@ export interface operations {
             };
         };
     };
+    bots_conversation_sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Conversation id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the bot did in one conversation, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_BotSessionResponse"];
+                };
+            };
+            /** @description Missing `bots.read` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    bots_flows_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every bot, in the order they are tried for a channel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_BotFlowResponse"];
+                };
+            };
+            /** @description Missing `bots.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    bots_flows_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BotFlowInput"];
+            };
+        };
+        responses: {
+            /** @description Bot created (`bots.flow_created`) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_BotFlowResponse"];
+                };
+            };
+            /** @description Missing `bots.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing texts, unknown menus or agents, repeated keys or unreadable conditions (`bots_invalid_flow`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    bots_flows_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BotFlowInput"];
+            };
+        };
+        responses: {
+            /** @description Bot replaced (`bots.flow_updated`); conversations already with the bot keep going with the new version */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_BotFlowResponse"];
+                };
+            };
+            /** @description Missing `bots.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Bot not found (`bots_flow_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Someone changed it in the meantime (`bots_flow_changed`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid bot (`bots_invalid_flow`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    bots_flows_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bot removed (`bots.flow_deleted`); conversations it was handling pass to people on their next message */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing `bots.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Bot not found (`bots_flow_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    bots_sessions_recent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The latest bot conversations with every step, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_BotSessionResponse"];
+                };
+            };
+            /** @description Missing `bots.read` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     bulk_operations_list: {
         parameters: {
             query?: {
@@ -33869,6 +34422,8 @@ export interface operations {
             query?: {
                 /** @example deals.deal,custom.ticket */
                 record_types?: string;
+                /** @example message.,conversation. */
+                events?: string;
                 since?: number;
                 limit?: number;
             };
@@ -33878,7 +34433,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Changes after `since` (records written, deleted or restored and other domain events), oldest first, up to `limit` (default and maximum 500). Only changes of records the caller can read are returned; values are never included, so clients fetch the record again. Without `since`, the page is empty and `next` is the current position. `reset` means the feed was pruned past `since` (24 hours of retention) and the client should reload */
+            /** @description Changes after `since` (records written, deleted or restored and other domain events; `events` keeps only event types starting with one of up to 10 comma-separated prefixes, combined with `record_types` by OR; changes addressed to one user reach only that user), oldest first, up to `limit` (default and maximum 500). Only changes of records the caller can read are returned; values are never included, so clients fetch the record again. Without `since`, the page is empty and `next` is the current position. `reset` means the feed was pruned past `since` (24 hours of retention) and the client should reload */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -33921,6 +34476,8 @@ export interface operations {
             query?: {
                 /** @example deals.deal,custom.ticket */
                 record_types?: string;
+                /** @example message.,conversation. */
+                events?: string;
                 since?: number;
                 limit?: number;
             };
@@ -50144,6 +50701,77 @@ export interface operations {
             };
         };
     };
+    messaging_take_over: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Conversation id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The automatic handler (a bot) stops answering and the conversation is assigned to the person when it had no assignee. Publishes `conversation.released` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ConversationSummary"];
+                };
+            };
+            /** @description Missing `messaging.reply` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown conversation (`messaging_conversation_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     messaging_providers: {
         parameters: {
             query?: never;
@@ -59669,6 +60297,38 @@ export interface operations {
             };
             /** @description Webhook secret not configured (`esign_webhook_not_configured`) or no member able to act for the request (`esign_owner_unavailable`) */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    files_public_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Signed, expiring link token */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File content of a temporary public link that a module issued (for example a media file a messaging provider downloads to deliver it) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Unknown, expired or tampered link, or the file no longer exists (`file_not_found`) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

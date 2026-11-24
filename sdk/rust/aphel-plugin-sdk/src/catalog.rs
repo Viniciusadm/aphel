@@ -92,6 +92,9 @@ pub mod operations {
     pub const TASKS_CREATE: &str = "tasks.create";
     pub const TASKS_TYPES: &str = "tasks.types";
     pub const TELEPHONY_LOG: &str = "telephony.log";
+    pub const TICKETS_MINE: &str = "tickets.mine";
+    pub const TICKETS_OPEN: &str = "tickets.open";
+    pub const TICKETS_STATUS: &str = "tickets.status";
     pub const TIMELINE_KINDS: &str = "timeline.kinds";
     pub const TIMELINE_PAGE: &str = "timeline.page";
     pub const WORKFLOW_LIST: &str = "workflow.list";

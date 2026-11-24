@@ -7,10 +7,14 @@ use crate::application::{
     preferences_of,
 };
 use crate::domain::NotificationChannel;
+
+pub const NOTIFICATION_CREATED: &str = "notification.created";
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::application::mail::MailLocale;
 use aphel_sdk::platform::application::security::Clock;
-use aphel_sdk::platform::application::shared::{Job, JobQueue, TransactionManager};
+use aphel_sdk::platform::application::shared::{
+    Actor, CHANGE_AUDIENCE_KEY, DomainEvent, EventPublisher, Job, JobQueue, TransactionManager,
+};
 
 pub const NOTIFICATION_EMAIL_JOB: &str = "notification.email";
 
@@ -76,6 +80,18 @@ where
     if !ports.notifications().insert(&mut tx, &notification).await? {
         return Ok(DispatchOutcome::Duplicate);
     }
+    ports
+        .events()
+        .publish(
+            &mut tx,
+            DomainEvent::new(Actor::System, NOTIFICATION_CREATED, notification.created_at)
+                .with_payload(json!({
+                    CHANGE_AUDIENCE_KEY: notification.user_id.as_str(),
+                    "notification_id": notification.id,
+                    "kind": notification.kind.as_str(),
+                })),
+        )
+        .await?;
     if email {
         ports
             .jobs()

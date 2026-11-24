@@ -8,6 +8,7 @@ use crate::infrastructure::{
 };
 use aphel_sdk::platform::application::fields::RecordTypeRegistry;
 use aphel_sdk::platform::infrastructure::auth::SystemClock;
+use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
 use aphel_sdk::platform::infrastructure::platform::SharedJobQueue;
 use aphel_sdk::platform::infrastructure::transactions::MySqlTransactionManager;
 
@@ -18,6 +19,7 @@ pub struct MySqlNotificationPorts {
     preferences: MySqlNotificationPreferenceRepository,
     directory: MySqlNotificationDirectory,
     jobs: SharedJobQueue,
+    events: MySqlEventPublisher,
 }
 
 impl MySqlNotificationPorts {
@@ -28,6 +30,7 @@ impl MySqlNotificationPorts {
             preferences: MySqlNotificationPreferenceRepository::new(pool.clone()),
             directory: MySqlNotificationDirectory::new(pool, registry),
             jobs,
+            events: MySqlEventPublisher::new(),
         }
     }
 }
@@ -39,6 +42,7 @@ impl NotificationPorts for MySqlNotificationPorts {
     type Directory = MySqlNotificationDirectory;
     type Jobs = SharedJobQueue;
     type Clock = SystemClock;
+    type Events = MySqlEventPublisher;
 
     fn transactions(&self) -> &Self::Transactions {
         &self.transactions
@@ -62,5 +66,9 @@ impl NotificationPorts for MySqlNotificationPorts {
 
     fn clock(&self) -> &Self::Clock {
         &SystemClock
+    }
+
+    fn events(&self) -> &Self::Events {
+        &self.events
     }
 }

@@ -18,6 +18,7 @@ pub(crate) async fn filter(pool: &Db, plugin: &str) -> Result<ChangeFilter, AppE
     Ok(ChangeFilter {
         record_types,
         event_prefixes: vec![format!("{PLUGIN_EVENT_PREFIX}{plugin}.")],
+        audience: None,
     })
 }
 

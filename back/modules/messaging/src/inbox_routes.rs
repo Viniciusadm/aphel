@@ -506,14 +506,7 @@ where
     {
         store::add_link(&mut tx, conversation.id, record).await?;
     }
-    let mut payload = json!({
-        "conversation_id": conversation.id,
-        "channel_id": conversation.channel_id,
-        "peer": conversation.peer,
-        "status": conversation.status,
-        "assignee_user_id": conversation.assignee_user_id,
-        "links": links_payload(&conversation),
-    });
+    let mut payload = crate::links::conversation_payload(&conversation);
     if let Value::Object(map) = &mut payload {
         map.insert(
             "changes".to_owned(),

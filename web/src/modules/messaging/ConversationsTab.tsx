@@ -6,7 +6,14 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime, useRecordFormatting } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { RecordTabRenderProps } from '@/kernel/modules/define'
-import { MESSAGING_KEY, inboxPath, peerLabel, useConversations, type ConversationFilters } from './api'
+import {
+  MESSAGING_KEY,
+  inboxPath,
+  peerLabel,
+  useConversations,
+  useMessagingLiveUpdates,
+  type ConversationFilters,
+} from './api'
 import { ChannelIcon, StatusBadge } from './shared'
 
 export function ConversationsTab({ recordType, recordId }: RecordTabRenderProps) {
@@ -22,6 +29,7 @@ export function ConversationsTab({ recordType, recordId }: RecordTabRenderProps)
     linked: { record_type: recordType, record_id: recordId },
   }
   const conversations = useConversations(filters)
+  useMessagingLiveUpdates()
 
   return (
     <section className="flex flex-col gap-3" aria-label={t('tab.title')}>

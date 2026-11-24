@@ -2,6 +2,7 @@ import type { components } from '@/api/schema'
 import i18n from '@/i18n'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api'
+import { useLiveInvalidation } from '@/sdk'
 
 export const MESSAGING_KEY = 'messaging'
 export const VIEW_PERMISSION = 'messaging.view'
@@ -9,7 +10,6 @@ export const REPLY_PERMISSION = 'messaging.reply'
 export const MANAGE_CHANNELS_PERMISSION = 'messaging.manage_channels'
 export const CONVERSATIONS_PER_PAGE = 25
 export const CONVERSATION_STATUSES = ['open', 'pending', 'resolved'] as const
-export const POLL_INTERVAL_MS = 20_000
 
 export type ChannelKind = string
 export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number]
@@ -208,7 +208,6 @@ export function useConversations(filters: ConversationFilters, enabled = true) {
     queryFn: () => messagingApi.conversations(filters),
     enabled,
     placeholderData: keepPreviousData,
-    refetchInterval: POLL_INTERVAL_MS,
   })
 }
 
@@ -217,7 +216,15 @@ export function useConversation(id: string | null) {
     queryKey: messagingKeys.conversation(id ?? ''),
     queryFn: () => messagingApi.conversation(id ?? ''),
     enabled: id !== null,
-    refetchInterval: POLL_INTERVAL_MS,
+  })
+}
+
+export const LIVE_EVENTS = ['message.', 'conversation.'] as const
+
+export function useMessagingLiveUpdates(enabled = true) {
+  const queryClient = useQueryClient()
+  useLiveInvalidation(LIVE_EVENTS, () => void queryClient.invalidateQueries({ queryKey: messagingKeys.conversations() }), {
+    enabled,
   })
 }
 

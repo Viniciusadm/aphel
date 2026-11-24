@@ -29,6 +29,6 @@ pub use values::{is_access_denied, money_text, normalize_currency_code, parse_uu
 
 pub use change_feed::{
     CHANGES_CONSUMER, CHANGES_MAX_PAGE, CHANGES_PRUNE_CRON, CHANGES_PRUNE_JOB,
-    CHANGES_RETENTION_HOURS, ChangeFilter, ChangeResponse, ChangesPage, NewChange, StoredChange,
-    changed_fields,
+    CHANGE_AUDIENCE_KEY, CHANGES_RETENTION_HOURS, ChangeFilter, ChangeResponse, ChangesPage,
+    MAX_EVENT_PREFIXES, NewChange, StoredChange, change_audience, changed_fields,
 };
