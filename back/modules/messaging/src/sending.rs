@@ -432,6 +432,7 @@ pub(crate) async fn deliver(
     let credentials = channels::load_credentials(ctx, &channel).await?;
     let outgoing = outgoing(ctx, &channel, &conversation, &message).await?;
     let context = ChannelContext {
+        channel_id: channel.id,
         config: &channel.config,
         credentials: &credentials,
     };

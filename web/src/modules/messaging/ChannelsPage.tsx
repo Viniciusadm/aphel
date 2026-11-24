@@ -44,6 +44,7 @@ export function ChannelsPage() {
   const channels = useChannels(canManage)
   const providers = useChannelProviders(canManage)
   const invalidate = useInvalidateMessaging()
+  const runTest = useChannelTest()
   const [editing, setEditing] = useState<Editing | null>(null)
   const [deleting, setDeleting] = useState<Channel | null>(null)
   const [webhookOf, setWebhookOf] = useState<Channel | null>(null)
@@ -137,6 +138,7 @@ export function ChannelsPage() {
           setEditing(null)
           void invalidate()
           notifySuccess(t(created ? 'channels.created' : 'channels.saved', { name: channel.name }))
+          if (channel.is_active) void runTest(channel.id).then(() => invalidate())
         }}
       />
       <ConfirmDialog
@@ -175,23 +177,13 @@ function ChannelRow({
   const t = useModuleTranslation(MESSAGING_KEY)
   const formatting = useRecordFormatting()
   const [testing, setTesting] = useState(false)
+  const runTest = useChannelTest()
 
   const test = async () => {
     setTesting(true)
     try {
-      const result = await messagingApi.testChannel(channel.id)
-      if (result.ok) {
-        notifySuccess(t('channels.testOk'), { description: result.detail ?? undefined })
-      } else {
-        notifyError(null, {
-          title: result.error_code
-            ? t(`errors.${result.error_code}`, { defaultValue: result.message ?? t('channels.testFailed') })
-            : t('channels.testFailed'),
-        })
-      }
+      await runTest(channel.id)
       onTested()
-    } catch (error) {
-      notifyError(error)
     } finally {
       setTesting(false)
     }
@@ -208,7 +200,7 @@ function ChannelRow({
         </div>
       </TableCell>
       <TableCell className="hidden md:table-cell">
-        {t(channel.kind === 'email' ? 'kinds.email' : channel.kind === 'whatsapp' ? 'kinds.whatsapp' : 'kinds.other')}
+        <ChannelKindLabel kind={channel.kind} />
       </TableCell>
       <TableCell className="hidden whitespace-nowrap text-muted-foreground tabular-nums lg:table-cell">{channel.address || '—'}</TableCell>
       <TableCell>
@@ -289,4 +281,31 @@ function WebhookDialog({ channel, onClose }: { channel: Channel | null; onClose:
       </DialogContent>
     </Dialog>
   )
+}
+
+function ChannelKindLabel({ kind }: { kind: string }) {
+  const t = useModuleTranslation(MESSAGING_KEY)
+  const providers = useChannelProviders()
+  const provider = providers.data?.find((item) => item.key === kind)
+  return <>{provider ? channelText(provider.label) : t('kinds.other')}</>
+}
+
+function useChannelTest() {
+  const t = useModuleTranslation(MESSAGING_KEY)
+  return async (channelId: string) => {
+    try {
+      const result = await messagingApi.testChannel(channelId)
+      if (result.ok) {
+        notifySuccess(t('channels.testOk'), { description: result.detail ?? undefined })
+      } else {
+        notifyError(null, {
+          title: result.error_code
+            ? t(`errors.${result.error_code}`, { defaultValue: result.message ?? t('channels.testFailed') })
+            : t('channels.testFailed'),
+        })
+      }
+    } catch (error) {
+      notifyError(error)
+    }
+  }
 }

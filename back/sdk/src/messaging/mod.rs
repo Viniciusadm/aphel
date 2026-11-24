@@ -70,6 +70,9 @@ pub trait MessagingChannel: Send + Sync {
             "this channel cannot download media",
         ))
     }
+    fn webhook_url(&self, _public_base_url: &str, _channel_id: uuid::Uuid) -> Option<String> {
+        None
+    }
     fn source(&self) -> Option<String> {
         None
     }

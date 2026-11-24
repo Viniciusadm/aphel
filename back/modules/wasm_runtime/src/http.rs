@@ -2242,6 +2242,32 @@ const PLUGIN_RESPONSE_HEADERS: [&str; 6] = [
     "content-language",
 ];
 const PRIVATE_NO_STORE: &str = "private, no-store";
+const MAX_DECODED_BODY: u64 = 4 * 1024 * 1024;
+
+fn decoded_body(headers: &HeaderMap, body: Bytes) -> Result<Bytes, AppError> {
+    let gzip = headers
+        .get(header::CONTENT_ENCODING)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.trim().eq_ignore_ascii_case("gzip"));
+    if !gzip || body.is_empty() {
+        return Ok(body);
+    }
+    let mut decoded = Vec::new();
+    std::io::Read::read_to_end(
+        &mut std::io::Read::take(
+            flate2::read::GzDecoder::new(body.as_ref()),
+            MAX_DECODED_BODY + 1,
+        ),
+        &mut decoded,
+    )
+    .map_err(|_| AppError::Validation("the gzip body is invalid".to_owned()))?;
+    if decoded.len() as u64 > MAX_DECODED_BODY {
+        return Err(AppError::Validation(
+            "the decoded body is too large".to_owned(),
+        ));
+    }
+    Ok(Bytes::from(decoded))
+}
 
 fn apply_plugin_headers(response: &mut Response, declared: &[(String, String)], personal: bool) {
     let headers = response.headers_mut();
@@ -2303,6 +2329,7 @@ pub(crate) async fn serve_route(
         })?;
         scope.require(&permission)?;
     }
+    let body = decoded_body(&headers, body)?;
     let body_json = if body.is_empty() {
         Value::Null.to_string()
     } else {

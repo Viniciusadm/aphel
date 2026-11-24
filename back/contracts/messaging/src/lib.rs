@@ -110,6 +110,7 @@ impl fmt::Display for ChannelError {
 }
 
 pub struct ChannelContext<'a> {
+    pub channel_id: uuid::Uuid,
     pub config: &'a Value,
     pub credentials: &'a ChannelCredentials,
 }
@@ -333,4 +334,6 @@ pub struct ChannelDefinition {
     pub fields: Vec<ChannelField>,
     pub secrets: Vec<ChannelField>,
     pub defaults: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub webhook_path: Option<String>,
 }

@@ -1,4 +1,4 @@
-use aphel_sdk::messaging::channel_provider;
+use aphel_sdk::messaging::{channel_provider, channel_providers as channel_provider_list};
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -18,8 +18,7 @@ use crate::model::{ChannelRequest, ChannelResponse, ChannelTestResult};
 use crate::store::{self, StoredChannel};
 use crate::text::{self, timestamp};
 use crate::{
-    CHANNEL_CREATED, CHANNEL_DELETED, CHANNEL_UPDATED, MANAGE_CHANNELS, PUBLIC_WHATSAPP_PATH, TAG,
-    VIEW, can, user_uuid,
+    CHANNEL_CREATED, CHANNEL_DELETED, CHANNEL_UPDATED, MANAGE_CHANNELS, TAG, VIEW, can, user_uuid,
 };
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
@@ -53,13 +52,10 @@ fn parse_id(value: &str) -> Result<Uuid, AppError> {
 }
 
 pub(crate) fn webhook_url(ctx: &Ctx<'_>, channel: &StoredChannel) -> Option<String> {
-    (channel.kind == ChannelKind::parse("whatsapp").expect("channel key")).then(|| {
-        format!(
-            "{}{PUBLIC_WHATSAPP_PATH}/{}",
-            ctx.runtime().public_base_url().get().trim_end_matches('/'),
-            channel.id
-        )
-    })
+    channel_provider(channel.kind.as_str()).ok()?.webhook_url(
+        ctx.runtime().public_base_url().get().trim_end_matches('/'),
+        channel.id,
+    )
 }
 
 async fn response(
@@ -616,6 +612,7 @@ async fn test_channel(
         .ok_or_else(channel_not_found)?;
     let credentials = channels::load_credentials(&ctx, &channel).await?;
     let context = ChannelContext {
+        channel_id: channel.id,
         config: &channel.config,
         credentials: &credentials,
     };
@@ -647,13 +644,10 @@ async fn test_channel(
 
 #[utoipa::path(get,path="/messaging/providers",tag=TAG,operation_id="messaging_providers",security(("session_cookie"=[])),responses((status=200,description="Enabled channel provider definitions with localized labels and configuration metadata; credentials are never included",body=Data<Vec<aphel_sdk::messaging::ChannelDefinition>>)))]
 async fn list_providers(
-    State(state): State<AppState>,
     auth: AuthContext,
 ) -> Result<Json<Data<Vec<aphel_sdk::messaging::ChannelDefinition>>>, ApiError> {
     auth.scope.require(&MANAGE_CHANNELS)?;
-    let providers = state
-        .app
-        .contributions::<dyn aphel_sdk::messaging::MessagingChannel>()
+    let providers = channel_provider_list()
         .into_iter()
         .map(|provider| provider.definition())
         .collect();

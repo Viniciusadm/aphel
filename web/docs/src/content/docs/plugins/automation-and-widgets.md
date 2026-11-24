@@ -206,6 +206,27 @@ data = { size = "small" }
 
 `point` is the dotted name of an extension point, `name` is unique within that point, `title` is optional and `data` is static data given to the point. The module that owns the point calls your backend through `on-contribution(point, name, input-json)`, which returns JSON. A call for a contribution that the manifest does not declare answers `404 plugin_contribution_unknown`. Which points exist and what they pass and expect is defined by the module that owns them.
 
+### Messaging channels (`messaging.channel`)
+
+With the `messaging` module on, a contribution to `messaging.channel` adds a channel kind to the shared inbox, next to WhatsApp and email. `name` becomes the channel kind and `data` describes it:
+
+| Key | Meaning |
+| --- | --- |
+| `label` | Localized name, for example `{ "pt-BR" = "WhatsApp (Z-API Omni)", en = "..." }`. |
+| `family` | `whatsapp` applies WhatsApp rules: 24-hour reply window (only templates after it), message size, buttons and lists. Omit it for plain text channels. |
+| `contact_kind` | `phone` (default), `email` or `web`: how senders are matched to contacts. |
+| `fields`, `secrets` | Configuration fields and credentials shown in the channel dialog: `{ key, input_type, required, label, hint, options }`. Credentials stay in the vault and only reach the plugin in calls. |
+| `defaults` | Default values of `fields`. |
+| `webhook_path` | Path of a public route of the plugin, with `{channel_id}` where the channel id goes. The channel shows the full address and the plugin receives it. |
+
+`on-contribution` receives `{ op, channel_id, webhook_url, config, credentials }` plus `message` for `send` and `media_ref` for `fetch_media`, and answers:
+
+- `test`: check the credentials and prepare the provider, for example by registering the webhook; returns `{ detail }`. It runs after the channel is saved and from the channel list.
+- `send`: deliver `message` (`to`, `body`, `content` with `type` `text`, `media`, `buttons`, `list` or `template`, and `media` with base64 bytes) and return `{ external_id }`.
+- `fetch_media`: download an attachment received with `media_ref` and return `{ mime_type, filename?, base64 }`.
+
+Answer `{ error: { code, message, permanent } }` for a known failure: `permanent: true` stops retries. Received messages and delivery statuses go back through the `messaging.ingest` operation (declare it in `operations`), which only the plugin that contributes the channel kind may call for its channels. Public routes accept gzip bodies (`Content-Encoding: gzip`), and `body_raw` holds the decoded bytes for signature checks.
+
 ## Privacy requests
 
 Privacy requests (export, anonymize, delete a data subject's data) are handled by Aphel for its own records and for your entities. If you keep personal data elsewhere, for example in key-value storage or an external service, opt in to be asked.

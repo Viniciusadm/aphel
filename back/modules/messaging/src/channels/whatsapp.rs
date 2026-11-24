@@ -107,6 +107,13 @@ async fn read_json(
 
 #[async_trait]
 impl MessagingChannel for WhatsappChannel {
+    fn webhook_url(&self, public_base_url: &str, channel_id: uuid::Uuid) -> Option<String> {
+        Some(format!(
+            "{public_base_url}{}/{channel_id}",
+            crate::PUBLIC_WHATSAPP_PATH
+        ))
+    }
+
     fn definition(&self) -> aphel_sdk::messaging::ChannelDefinition {
         serde_json::from_str(include_str!("../../locales/messaging-whatsapp.json"))
             .expect("valid channel definition")

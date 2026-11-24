@@ -47,9 +47,22 @@ impl RuntimeChannel {
         })
     }
 
-    fn input(&self, operation: &str, context: &ChannelContext<'_>) -> Map<String, Value> {
+    fn input(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        operation: &str,
+        context: &ChannelContext<'_>,
+    ) -> Map<String, Value> {
         let mut input = Map::new();
         input.insert("op".to_owned(), json!(operation));
+        input.insert("channel_id".to_owned(), json!(context.channel_id));
+        input.insert(
+            "webhook_url".to_owned(),
+            json!(self.webhook_url(
+                ctx.runtime().public_base_url().get().trim_end_matches('/'),
+                context.channel_id,
+            )),
+        );
         input.insert("config".to_owned(), context.config.clone());
         input.insert(
             "credentials".to_owned(),
@@ -200,7 +213,7 @@ impl MessagingChannel for RuntimeChannel {
         ctx: &crate::Ctx<'_>,
         context: &ChannelContext<'_>,
     ) -> Result<String, ChannelError> {
-        let output = self.call(ctx, self.input("test", context)).await?;
+        let output = self.call(ctx, self.input(ctx, "test", context)).await?;
         Ok(output
             .get("detail")
             .and_then(Value::as_str)
@@ -216,7 +229,7 @@ impl MessagingChannel for RuntimeChannel {
         context: &ChannelContext<'_>,
         message: &OutgoingMessage,
     ) -> Result<SentMessage, ChannelError> {
-        let mut input = self.input("send", context);
+        let mut input = self.input(ctx, "send", context);
         input.insert(
             "message".to_owned(),
             serde_json::to_value(message).unwrap_or(Value::Null),
@@ -240,7 +253,7 @@ impl MessagingChannel for RuntimeChannel {
         context: &ChannelContext<'_>,
         media_ref: &str,
     ) -> Result<FetchedMedia, ChannelError> {
-        let mut input = self.input("fetch_media", context);
+        let mut input = self.input(ctx, "fetch_media", context);
         input.insert("media_ref".to_owned(), json!(media_ref));
         let output = self.call(ctx, input).await?;
         let bytes = output
@@ -262,6 +275,16 @@ impl MessagingChannel for RuntimeChannel {
                 .map(str::to_owned),
             bytes,
         })
+    }
+
+    fn webhook_url(&self, public_base_url: &str, channel_id: uuid::Uuid) -> Option<String> {
+        let path = self.definition.webhook_path.as_deref()?;
+        let source = self.contribution.source.as_deref()?;
+        Some(format!(
+            "{public_base_url}/api/v1/public/p/{source}/{}",
+            path.trim_start_matches('/')
+                .replace("{channel_id}", &channel_id.to_string())
+        ))
     }
 
     fn source(&self) -> Option<String> {

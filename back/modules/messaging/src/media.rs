@@ -124,6 +124,7 @@ async fn fetch(
         .ok_or_else(|| AppError::Validation("the attachment has no media".to_owned()))?;
     let credentials = channels::load_credentials(ctx, channel).await?;
     let context = ChannelContext {
+        channel_id: channel.id,
         config: &channel.config,
         credentials: &credentials,
     };

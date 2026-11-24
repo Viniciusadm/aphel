@@ -170,6 +170,7 @@ async fn poll_channel(ctx: &Ctx<'_>, channel: &StoredChannel) -> Result<Option<S
     };
     let credentials = channels::load_credentials(ctx, channel).await?;
     let context = ChannelContext {
+        channel_id: channel.id,
         config: &channel.config,
         credentials: &credentials,
     };
