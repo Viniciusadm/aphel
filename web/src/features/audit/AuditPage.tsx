@@ -17,7 +17,7 @@ import { AuditFiltersForm } from './AuditFiltersForm'
 import { ChangeList } from './ChangeList'
 import { filtersFromSearch, hasFilters, pageFromSearch, toSearch, type AuditFilters } from './lib/filters'
 import { recordTypeLabel } from './lib/labels'
-import { useRecordTypeOptions } from '@/features/settings/fields/lib/record-types'
+import { entityLabel as entityLabelOf, useEntities } from '@/sdk/entities'
 import { PageHeader } from '@/components/ui/page-header'
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Page } from '@/components/ui/page'
@@ -113,8 +113,10 @@ function AuditRow({ log, onFilterActor }: { log: AuditLog; onFilterActor: (actor
   const { t } = useTranslation('audit')
   const format = useDateTimeFormat()
   const recordLabelKey = log.record_type ? recordTypeLabel(log.record_type) : undefined
-  const entityOptions = useRecordTypeOptions()
-  const entityLabel = entityOptions.find((option) => option.value === log.record_type)?.label
+  const { i18n } = useTranslation()
+  const entities = useEntities()
+  const entity = entities.data?.find((candidate) => candidate.record_type === log.record_type)
+  const entityLabel = entity ? entityLabelOf(entity, i18n.language, entity.record_type) : undefined
 
   return (
     <tr className="border-t align-top">

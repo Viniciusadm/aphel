@@ -3,8 +3,7 @@
   "description": "Personalize os campos de cada tipo de registro: nomes, tipos, regras, opções e ordem.",
   "create": "Novo campo",
   "recordTypes": {
-    "label": "Tipos de registro",
-    "quote": "Cotações"
+    "label": "Tipos de registro"
   },
   "types": {
     "text": "Texto",

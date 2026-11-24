@@ -10,5 +10,9 @@
   "Page": {
     "pt-BR": "Página do site",
     "en": "Page"
+  },
+  "Site customers": {
+    "pt-BR": "Clientes do site",
+    "en": "Site customers"
   }
 }

@@ -152,6 +152,7 @@ pub(crate) fn quote_definition() -> Result<EntityDefinition, AppError> {
             .capabilities(
                 EntityTraits::default()
                     .validation_rules()
+                    .localized_labels(labels("Quotes"))
                     .singular_labels(labels("Quote")),
             )
             .update_permission(Permission::QUOTES_UPDATE)

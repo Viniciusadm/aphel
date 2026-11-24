@@ -30,6 +30,7 @@ pub const DEFAULT_RESTORE_ORDER: u8 = 6;
 pub const WEB_PATH_TRAIT: &str = "ui.web_path";
 pub const PLURAL_LABELS_TRAIT: &str = "ui.plural_labels";
 pub const SINGULAR_LABELS_TRAIT: &str = "ui.singular_labels";
+pub const PRIMARY_TYPE_TRAIT: &str = "ui.primary_type";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EntityTraits {
@@ -87,6 +88,10 @@ impl EntityTraits {
 
     pub fn validation_rules(self) -> Self {
         self.with_trait("validation_rules.subject")
+    }
+
+    pub fn primary_type(self) -> Self {
+        self.with_trait(PRIMARY_TYPE_TRAIT)
     }
 
     pub fn bulk_fields(mut self, fields: &[&str]) -> Self {

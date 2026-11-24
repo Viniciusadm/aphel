@@ -59,6 +59,7 @@ fn definition() -> Result<EntityDefinition, AppError> {
         .managed(ASSET)
         .capabilities(
             EntityTraits::default()
+                .primary_type()
                 .localized_labels(labels("Files"))
                 .singular_labels(labels("File")),
         )
@@ -117,6 +118,7 @@ fn folder_definition() -> Result<EntityDefinition, AppError> {
         .managed(FOLDER)
         .capabilities(
             EntityTraits::default()
+                .primary_type()
                 .localized_labels(labels("Folders"))
                 .singular_labels(labels("Folder")),
         )

@@ -5,9 +5,9 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { NativeSelect } from '@/sdk'
+import { NativeSelect, useRecordTypeName } from '@/sdk'
 import { useLifecycleReport } from './api'
-import { DEFAULT_REPORT_DAYS, LEADS_PATH } from './constants'
+import { DEFAULT_REPORT_DAYS, LEADS_PATH, LIFECYCLE_RECORD_TYPES } from './constants'
 import type { LifecycleRecordType, LifecycleReport, LifecycleStageReport } from './types'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
@@ -26,6 +26,7 @@ function defaultPeriod(): { from: string; to: string } {
 
 export function LifecycleReportPage() {
   const { t } = useTranslation('leads')
+  const typeName = useRecordTypeName()
   const [recordType, setRecordType] = useState<LifecycleRecordType>('people.person')
   const [period, setPeriod] = useState(defaultPeriod)
   const query = useMemo(() => ({ record_type: recordType, ...period }), [recordType, period])
@@ -45,8 +46,11 @@ export function LifecycleReportPage() {
             value={recordType}
             onChange={(event) => setRecordType(event.target.value as LifecycleRecordType)}
           >
-            <option value="contact">{t('report.recordTypes.contact')}</option>
-            <option value="company">{t('report.recordTypes.company')}</option>
+            {LIFECYCLE_RECORD_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {typeName(type, { plural: true })}
+              </option>
+            ))}
           </NativeSelect>}
         </Field>
         <Field label={t('report.from')}>

@@ -20,9 +20,8 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { RecordTypeSelect, RequirePermission, SETTINGS_MANAGE, useFieldSchema } from '@/sdk'
 import { useInvalidateValidationRules, useValidationRules, validationRulesApi } from '@/modules/validation_rules/ui/api'
-import { VALIDATION_RULES_PATH } from '@/modules/validation_rules/ui/routes'
+import { VALIDATION_RULES_PATH, VALIDATION_RULES_TRAIT } from '@/modules/validation_rules/ui/routes'
 import type { ValidationRule } from '@/modules/validation_rules/ui/types'
-import { useIsModuleActive } from '@/kernel/modules/registry'
 
 export function ValidationRulesPage() {
   return (
@@ -34,8 +33,6 @@ export function ValidationRulesPage() {
 
 function ValidationRulesSettings() {
   const { t } = useTranslation('validation-rules')
-  const { t: tFields } = useTranslation('fields')
-  const quotesActive = useIsModuleActive('quotes')
   const navigate = useNavigate()
   const { recordType = '' } = useParams()
   const rules = useValidationRules(recordType)
@@ -92,7 +89,7 @@ function ValidationRulesSettings() {
               value={recordType}
               label={t('recordType')}
               to={(type) => `${VALIDATION_RULES_PATH}/${type}`}
-              extraTypes={quotesActive ? [{ value: 'quotes.quote', label: tFields('recordTypes.quote') }] : []}
+              trait={VALIDATION_RULES_TRAIT}
             />
             {create}
           </>

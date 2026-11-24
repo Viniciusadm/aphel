@@ -109,6 +109,7 @@ impl Module for MoneyModule {
             .capabilities(
                 EntityTraits::default()
                     .with_trait("records.global")
+                    .primary_type()
                     .localized_labels(aphel_sdk::platform::application::fields::LocalizedLabels(
                         std::collections::BTreeMap::from([
                             ("en".into(), "Exchange rates".into()),

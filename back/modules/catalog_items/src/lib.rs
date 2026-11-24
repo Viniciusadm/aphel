@@ -68,6 +68,7 @@ pub(crate) fn product_definition() -> Result<EntityDefinition, AppError> {
                     .validation_rules()
                     .bulk_fields(PRODUCT_BULK_FIELDS)
                     .web_path("catalog-items")
+                    .primary_type()
                     .localized_labels(crate::labels("Products"))
                     .singular_labels(crate::labels("Product"))
                     .label_alias("code", LabelNormalization::Exact)

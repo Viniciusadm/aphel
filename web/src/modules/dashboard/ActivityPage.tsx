@@ -10,7 +10,7 @@ import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Skeleton } from '@/components/ui/skeleton'
-import { entityLabel, useEntities } from '@/sdk/entities'
+import { entityLabel, PRIMARY_TYPE_TRAIT, useEntities } from '@/sdk/entities'
 import { NativeSelect, useOrganizationUsers, useRecordFormatting } from '@/sdk'
 import { useActivity } from './api'
 import { ActivityEventRow } from './widgets/RecentActivityWidget'
@@ -132,7 +132,7 @@ export function ActivityPage() {
         <NativeSelect aria-label={t('activity.recordType')} className="w-full sm:w-48" value={recordType} onChange={(event) => update('type', event.target.value)}>
           <option value="">{t('activity.allTypes')}</option>
           {(entities.data ?? [])
-            .filter((entity) => entity.access.read && 'ui.plural_labels' in entity.traits)
+            .filter((entity) => entity.access.read && PRIMARY_TYPE_TRAIT in entity.traits)
             .map((entity) => (
               <option key={entity.record_type} value={entity.record_type}>
                 {entityLabel(entity, i18n.language, entity.record_type)}

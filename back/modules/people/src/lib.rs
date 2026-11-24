@@ -115,6 +115,7 @@ pub(crate) fn contact_capabilities() -> EntityTraits {
         .validation_rules()
         .bulk_fields(CONTACT_BULK_FIELDS)
         .web_path("people")
+        .primary_type()
         .localized_labels(crate::labels("Contacts"))
         .singular_labels(crate::labels("Contact"))
         .with_contact_points(

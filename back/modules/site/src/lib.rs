@@ -58,7 +58,11 @@ fn customer_entity() -> Result<EntityDefinition, AppError> {
         CUSTOMERS_READ.clone(),
     )
     .events(aphel_contract_site::CUSTOMER_RECORD_TYPE)
-    .capabilities(EntityTraits::default().singular_labels(pages::labels("Site customer")))
+    .capabilities(
+        EntityTraits::default()
+            .localized_labels(pages::labels("Site customers"))
+            .singular_labels(pages::labels("Site customer")),
+    )
     .title_field("name")
     .soft_delete_column("deleted_at")
     .system_field(

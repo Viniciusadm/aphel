@@ -40,6 +40,7 @@ fn definition() -> Result<EntityDefinition, AppError> {
         .events("service_catalog.service")
         .capabilities(
             EntityTraits::default()
+                .primary_type()
                 .localized_labels(labels("Services"))
                 .singular_labels(labels("Service"))
                 .free_text_fields(&["description", "ai_instructions"]),

@@ -71,6 +71,7 @@ pub(crate) fn register(app: &mut AppBuilder) -> Result<(), AppError> {
     let definition = declaration()?
         .definition(PAGE_ENTITY, Permission::from_static(PAGE_READ))?
         .with_trait("ui.plural_labels", labels("Pages"))
+        .with_trait("ui.primary_type", ())
         .with_trait("ui.singular_labels", labels("Page"))
         .handler(Arc::new(GenericRecordHandler::new(record_type)));
     app.entity(definition);

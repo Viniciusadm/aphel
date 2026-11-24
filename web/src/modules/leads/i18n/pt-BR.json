@@ -85,16 +85,6 @@
     "title": "Conversão do ciclo de vida",
     "description": "Quantos registros entraram em cada estágio no período, quantos avançaram e quanto tempo ficaram em cada um. Considera só os registros que você pode ver.",
     "recordType": "Registros",
-    "recordTypes": {
-      "contact": "Contatos",
-      "company": "Empresas",
-      "people": {
-        "person": "Contatos"
-      },
-      "organizations": {
-        "organization": "Empresas"
-      }
-    },
     "from": "De",
     "to": "Até",
     "empty": "Nenhum estágio configurado",

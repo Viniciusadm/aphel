@@ -22,5 +22,17 @@
   "Lost reason": {
     "pt-BR": "Motivo de perda",
     "en": "Lost reason"
+  },
+  "Funnels": {
+    "pt-BR": "Funis",
+    "en": "Funnels"
+  },
+  "Stages": {
+    "pt-BR": "Etapas",
+    "en": "Stages"
+  },
+  "Lost reasons": {
+    "pt-BR": "Motivos de perda",
+    "en": "Lost reasons"
   }
 }

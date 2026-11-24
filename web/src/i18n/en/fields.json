@@ -3,8 +3,7 @@
   "description": "Customize the fields of each record type: names, types, rules, options and order.",
   "create": "New field",
   "recordTypes": {
-    "label": "Record types",
-    "quote": "Quotes"
+    "label": "Record types"
   },
   "types": {
     "text": "Text",

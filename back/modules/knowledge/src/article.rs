@@ -57,6 +57,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
         .definition(ARTICLE, Permission::from_static(READ))?
         .team_column("team_id")
         .with_trait("ui.plural_labels", labels("Articles"))
+        .with_trait("ui.primary_type", ())
         .with_trait("ui.singular_labels", labels("Article"))
         .handler(Arc::new(GenericRecordHandler::new(
             RecordType::from_static(ARTICLE),

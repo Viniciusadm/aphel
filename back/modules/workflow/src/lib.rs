@@ -131,6 +131,7 @@ impl Module for WorkflowModule {
                 .capabilities(
                     aphel_sdk::platform::application::fields::EntityTraits::default()
                         .with_trait("records.global")
+                        .localized_labels(crate::labels("Funnels"))
                         .singular_labels(crate::labels("Funnel")),
                 )
                 .title_field("name")
@@ -162,6 +163,7 @@ impl Module for WorkflowModule {
                 .capabilities(
                     aphel_sdk::platform::application::fields::EntityTraits::default()
                         .with_trait("records.global")
+                        .localized_labels(crate::labels("Stages"))
                         .singular_labels(crate::labels("Stage")),
                 )
                 .title_field("name")
@@ -193,6 +195,7 @@ impl Module for WorkflowModule {
                 .capabilities(
                     aphel_sdk::platform::application::fields::EntityTraits::default()
                         .with_trait("records.global")
+                        .localized_labels(crate::labels("Lost reasons"))
                         .singular_labels(crate::labels("Lost reason")),
                 )
                 .title_field("name")

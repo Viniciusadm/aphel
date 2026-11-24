@@ -7,18 +7,18 @@ interface RecordTypeSelectProps {
   value: string
   label: string
   to: (recordType: string) => string
-  extraTypes?: { value: string; label: string }[]
+  trait?: string
 }
 
-export function RecordTypeSelect({ value, label, to, extraTypes = [] }: RecordTypeSelectProps) {
+export function RecordTypeSelect({ value, label, to, trait }: RecordTypeSelectProps) {
   const navigate = useNavigate()
   const objects = useCustomObjectsAdmin()
 
-  const core = useRecordTypeOptions()
+  const core = useRecordTypeOptions(trait)
   const custom = (objects.data ?? [])
     .filter((object) => (object.is_active && !object.is_internal) || object.record_type === value)
     .map((object) => ({ value: object.record_type, label: object.label_plural }))
-  const known = [...core, ...extraTypes, ...custom].filter(
+  const known = [...core, ...custom].filter(
     (option, index, all) => all.findIndex((other) => other.value === option.value) === index,
   )
   const options = known.some((option) => option.value === value) ? known : [...known, { value, label: value }]

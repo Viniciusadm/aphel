@@ -85,16 +85,6 @@
     "title": "Lifecycle conversion",
     "description": "How many records entered each stage in the period, how many moved forward and how long they stayed in each one. Only records you can see are counted.",
     "recordType": "Records",
-    "recordTypes": {
-      "contact": "Contacts",
-      "company": "Companies",
-      "people": {
-        "person": "Contacts"
-      },
-      "organizations": {
-        "organization": "Companies"
-      }
-    },
     "from": "From",
     "to": "To",
     "empty": "No stage configured",

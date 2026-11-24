@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/api'
 
+export const PRIMARY_TYPE_TRAIT = 'ui.primary_type'
+
 export interface EntityDescriptor {
   key: string
   record_type: string

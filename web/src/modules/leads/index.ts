@@ -1,13 +1,12 @@
 import { History, Route, UserPlus } from 'lucide-react'
 import { defineModule } from '@/kernel/modules/define'
-import { CONTACT_RECORD_TYPE, LEADS_PATH, LIFECYCLE_MANAGE_PERMISSION, LIFECYCLE_TAB_KEY } from './constants'
+import { CONTACT_RECORD_TYPE, LEADS_PATH, LIFECYCLE_MANAGE_PERMISSION, LIFECYCLE_RECORD_TYPES, LIFECYCLE_TAB_KEY } from './constants'
 import { LeadRecordActions } from './LeadRecordActions'
 import { LeadsReportLibraryCard } from './ReportLibraryCard'
 import { LeadsQuickFilter } from './LeadsQuickFilter'
 import { LifecycleRecordTab } from './LifecycleHistoryTab'
 import { leadsRoutes, lifecycleSettingsRoute } from './routes'
 
-const LIFECYCLE_RECORD_TYPES = ['people.person', 'organizations.organization']
 
 const leadsModule = defineModule({
   key: 'leads',
@@ -26,7 +25,7 @@ const leadsModule = defineModule({
       permission: LIFECYCLE_MANAGE_PERMISSION,
       routes: [lifecycleSettingsRoute],
     })
-    app.recordSection(LIFECYCLE_RECORD_TYPES, {
+    app.recordSection([...LIFECYCLE_RECORD_TYPES], {
       key: LIFECYCLE_TAB_KEY,
       group: 'insights',
       label: 'history.tab',

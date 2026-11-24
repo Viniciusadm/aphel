@@ -112,6 +112,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
                     .automatable()
                     .validation_rules()
                     .web_path("tickets")
+                    .primary_type()
                     .localized_labels(labels("Tickets"))
                     .singular_labels(labels("Ticket"))
                     .related_record("requester_id", RecordType::CONTACT)

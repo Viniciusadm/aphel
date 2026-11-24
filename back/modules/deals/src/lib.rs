@@ -210,6 +210,7 @@ pub(crate) fn deal_capabilities() -> EntityTraits {
         .validation_rules()
         .bulk_fields(DEAL_BULK_FIELDS)
         .web_path("deals")
+        .primary_type()
         .localized_labels(crate::labels("Deals"))
         .singular_labels(crate::labels("Deal"))
         .related_record("contact_id", RecordType::CONTACT)

@@ -1,11 +1,12 @@
 import { type FilterNode } from '@/sdk'
-import type { TransitionTrigger } from './types'
+import type { LifecycleRecordType, TransitionTrigger } from './types'
 
 export const LEADS_PATH = '/leads'
 export const LEADS_REPORT_PATH = '/leads/report'
 export const LIFECYCLE_SETTINGS_PATH = 'lifecycle'
 export const LIFECYCLE_MANAGE_PERMISSION = 'lifecycle.manage'
 export const CONTACT_RECORD_TYPE = 'people.person'
+export const LIFECYCLE_RECORD_TYPES: readonly LifecycleRecordType[] = [CONTACT_RECORD_TYPE, 'organizations.organization']
 export const LIFECYCLE_STAGE_FIELD = 'lifecycle_stage'
 export const LEAD_STAGE = 'lead'
 export const QUALIFIED_STAGE = 'qualified'
