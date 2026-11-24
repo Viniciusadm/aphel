@@ -133,24 +133,6 @@
       "createdAt": "Iniciada em",
       "details": "Detalhes"
     },
-    "recordTypes": {
-      "contact": "Contatos",
-      "company": "Empresas",
-      "deal": "Oportunidades",
-      "product": "Produtos",
-      "people": {
-        "person": "Contatos"
-      },
-      "organizations": {
-        "organization": "Empresas"
-      },
-      "deals": {
-        "deal": "Oportunidades"
-      },
-      "catalog_items": {
-        "item": "Produtos"
-      }
-    },
     "counts": "{{succeeded}} alterados, {{issues}} não alterados de {{total}}",
     "open": "Ver relatório",
     "detailTitle": "Ação em massa",

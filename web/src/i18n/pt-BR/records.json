@@ -8,7 +8,8 @@
     "unknownTeam": "Equipe removida",
     "record": "Registro",
     "noAccess": "{{type}} sem acesso",
-    "missingRecord": "{{type}} indisponível"
+    "missingRecord": "{{type}} indisponível",
+    "records": "Registros"
   },
   "dev": {
     "title": "Registros de demonstração",

@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { Download, FileDown, LoaderCircle } from 'lucide-react'
-import { type ArchivedMode, fileDownloadUrl, sortToParam, useCustomObjectLabel } from '@/sdk'
+import { type ArchivedMode, fileDownloadUrl, sortToParam, useRecordTypeName } from '@/sdk'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/components/feedback'
@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { isExportable, useExportJob, useRequestExport, type ExportFormat } from './api'
+import { useExportJob, useRequestExport, type ExportFormat } from './api'
 import { orderedColumns, useCurrentListConfig } from './exportColumns'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { ToggleField } from '@/components/ui/toggle-field'
@@ -43,7 +43,7 @@ interface ExportDialogContentProps {
 }
 
 function ExportDialogContent({ recordType, archived, onClose }: ExportDialogContentProps) {
-  const { t } = useTranslation('exports')
+  const { t, i18n } = useTranslation('exports')
   const { config, fields, search } = useCurrentListConfig(recordType)
   const [format, setFormat] = useState<ExportFormat>('csv')
   const [selected, setSelected] = useState<Set<string> | null>(null)
@@ -51,8 +51,7 @@ function ExportDialogContent({ recordType, archived, onClose }: ExportDialogCont
   const [exportId, setExportId] = useState<string | null>(null)
   const request = useRequestExport()
   const job = useExportJob(exportId)
-  const customLabel = useCustomObjectLabel(recordType)
-  const typeLabel = isExportable(recordType) ? t(`recordTypes.${recordType}`) : (customLabel ?? recordType)
+  const typeLabel = useRecordTypeName()(recordType, { plural: true }).toLocaleLowerCase(i18n.language)
 
   const chosen = selected ?? new Set(config?.columns ?? [])
   const columns = config ? orderedColumns(config.columns, chosen, fields) : []

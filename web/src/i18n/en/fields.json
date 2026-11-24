@@ -4,30 +4,7 @@
   "create": "New field",
   "recordTypes": {
     "label": "Record types",
-    "contact": "Contacts",
-    "company": "Companies",
-    "deal": "Deals",
-    "activity": "Activities",
-    "product": "Products",
-    "quote": "Quotes",
-    "people": {
-      "person": "Contacts"
-    },
-    "organizations": {
-      "organization": "Companies"
-    },
-    "deals": {
-      "deal": "Deals"
-    },
-    "tasks": {
-      "task": "Activities"
-    },
-    "quotes": {
-      "quote": "Quotes"
-    },
-    "catalog_items": {
-      "item": "Products"
-    }
+    "quote": "Quotes"
   },
   "types": {
     "text": "Text",

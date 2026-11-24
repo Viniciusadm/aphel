@@ -6,32 +6,6 @@
     "pending_other": "{{count}} aprovações pendentes",
     "approvals": "Aprovações"
   },
-  "recordTypes": {
-    "contact": "Contato",
-    "company": "Empresa",
-    "deal": "Oportunidade",
-    "activity": "Atividade",
-    "product": "Produto",
-    "quote": "Cotação",
-    "people": {
-      "person": "Contato"
-    },
-    "organizations": {
-      "organization": "Empresa"
-    },
-    "deals": {
-      "deal": "Oportunidade"
-    },
-    "tasks": {
-      "task": "Atividade"
-    },
-    "quotes": {
-      "quote": "Cotação"
-    },
-    "catalog_items": {
-      "item": "Produto"
-    }
-  },
   "status": {
     "pending": "Pendente",
     "approved": "Aprovada",

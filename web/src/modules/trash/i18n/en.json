@@ -26,40 +26,6 @@
     "cancel": "Cancel"
   },
   "typeLabel": "Record type",
-  "recordType": {
-    "contact": "Contact",
-    "company": "Company",
-    "deal": "Deal",
-    "product": "Product",
-    "activity": "Activity",
-    "quote": "Quote"
-  },
-  "recordTypes": {
-    "contact": "Contacts",
-    "company": "Companies",
-    "deal": "Deals",
-    "product": "Products",
-    "activity": "Activities",
-    "quote": "Quotes",
-    "people": {
-      "person": "Contacts"
-    },
-    "organizations": {
-      "organization": "Companies"
-    },
-    "deals": {
-      "deal": "Deals"
-    },
-    "tasks": {
-      "task": "Activities"
-    },
-    "quotes": {
-      "quote": "Quotes"
-    },
-    "catalog_items": {
-      "item": "Products"
-    }
-  },
   "placeholders": {
     "retention": "E.g.: 30"
   },

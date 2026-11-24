@@ -10,7 +10,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { SegmentFilterSummary } from './SegmentFilterSummary'
-import { formatDateTime, useRecordFormatting } from '@/sdk'
+import { formatDateTime, useRecordFormatting, useRecordTypeName } from '@/sdk'
 import {SEGMENT_RECORD_TYPES, isSegmentRecordType, segmentReadPermission, segmentsApi, useInvalidateSegments, useSegments, type Segment, type SegmentRecordType} from '@/sdk'
 import { SegmentDialog } from './SegmentDialog'
 import { PageHeader } from '@/components/ui/page-header'
@@ -20,6 +20,7 @@ export const SEGMENT_TYPE_PARAM = 'type'
 
 export function SegmentsPage() {
   const { t } = useTranslation('segments')
+  const typeName = useRecordTypeName()
   const { hasPermission } = useSession()
   const [params, setParams] = useSearchParams()
   const readable = SEGMENT_RECORD_TYPES.filter((recordType) => hasPermission(segmentReadPermission(recordType)))
@@ -59,7 +60,7 @@ export function SegmentsPage() {
                   return next
                 })
               }
-              options={readable.map((candidate) => ({ value: candidate, label: t(`recordTypes.${candidate}`) }))}
+              options={readable.map((candidate) => ({ value: candidate, label: typeName(candidate, { plural: true }) }))}
             />
           </div>
           <SegmentList

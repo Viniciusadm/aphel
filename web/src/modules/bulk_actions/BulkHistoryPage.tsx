@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { NativeSelect } from '@/components/ui/native-select'
-import { formatDateTime, ListSkeleton, useRecordFormatting } from '@/sdk'
+import { formatDateTime, ListSkeleton, useRecordFormatting, useRecordTypeName } from '@/sdk'
 import { Pagination } from '@/components/ui/pagination'
 import { BulkActionSummary } from './BulkActionSummary'
 import { BulkResult } from './BulkResult'
@@ -52,8 +52,8 @@ export function BulkHistoryPage() {
     setSearchParams(next, { replace: true })
   }
 
-  const recordTypeLabel = (recordType: string) =>
-    t(`history.recordTypes.${recordType}`, { defaultValue: recordType })
+  const typeName = useRecordTypeName()
+  const recordTypeLabel = (recordType: string) => typeName(recordType, { plural: true })
   const actionLabel = (action: string) => t(`history.actionNames.${action}`, { defaultValue: action })
   const filtered = status !== ''
 

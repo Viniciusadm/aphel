@@ -1,40 +1,4 @@
 {
-  "recordTypes": {
-    "company": "Empresa",
-    "contact": "Contato",
-    "deal": "Oportunidade",
-    "product": "Produto",
-    "people": {
-      "person": "Contato"
-    },
-    "organizations": {
-      "organization": "Empresa"
-    },
-    "deals": {
-      "deal": "Oportunidade"
-    },
-    "catalog_items": {
-      "item": "Produto"
-    }
-  },
-  "recordTypesPlural": {
-    "company": "Empresas",
-    "contact": "Contatos",
-    "deal": "Oportunidades",
-    "product": "Produtos",
-    "people": {
-      "person": "Contatos"
-    },
-    "organizations": {
-      "organization": "Empresas"
-    },
-    "deals": {
-      "deal": "Oportunidades"
-    },
-    "catalog_items": {
-      "item": "Produtos"
-    }
-  },
   "errors": {
     "title": "Não foi possível concluir",
     "customObjectKeyTaken": "Já existe um objeto com essa chave. Escolha outra.",

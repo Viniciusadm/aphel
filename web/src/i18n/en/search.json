@@ -18,49 +18,5 @@
     "total_other": "{{count}} results",
     "more_one": "Showing {{shown}} of {{count}} result",
     "more_other": "Showing {{shown}} of {{count}} results"
-  },
-  "recordTypes": {
-    "contact": "Contact",
-    "company": "Company",
-    "deal": "Deal",
-    "activity": "Activity",
-    "product": "Product",
-    "people": {
-      "person": "Contact"
-    },
-    "organizations": {
-      "organization": "Company"
-    },
-    "deals": {
-      "deal": "Deal"
-    },
-    "tasks": {
-      "task": "Activity"
-    },
-    "catalog_items": {
-      "item": "Product"
-    }
-  },
-  "recordTypesPlural": {
-    "contact": "Contacts",
-    "company": "Companies",
-    "deal": "Deals",
-    "activity": "Activities",
-    "product": "Products",
-    "people": {
-      "person": "Contacts"
-    },
-    "organizations": {
-      "organization": "Companies"
-    },
-    "deals": {
-      "deal": "Deals"
-    },
-    "tasks": {
-      "task": "Activities"
-    },
-    "catalog_items": {
-      "item": "Products"
-    }
   }
 }

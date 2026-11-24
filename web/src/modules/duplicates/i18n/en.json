@@ -1,30 +1,6 @@
 {
   "name": "Duplicates",
   "description": "Duplicate detection rules, the duplicate queue and record merging",
-  "recordTypes": {
-    "contact": "Contacts",
-    "company": "Companies",
-    "deal": "Deals",
-    "product": "Products",
-    "people": {
-      "person": "Contacts"
-    },
-    "organizations": {
-      "organization": "Companies"
-    },
-    "deals": {
-      "deal": "Deals"
-    },
-    "catalog_items": {
-      "item": "Products"
-    }
-  },
-  "recordType": {
-    "contact": "Contact",
-    "company": "Company",
-    "deal": "Deal",
-    "product": "Product"
-  },
   "rules": {
     "email": "Same email",
     "phone": "Same phone",

@@ -1,27 +1,5 @@
 {
   "name": "Exportação de listas",
-  "recordTypes": {
-    "contact": "contatos",
-    "company": "empresas",
-    "deal": "oportunidades",
-    "activity": "atividades",
-    "product": "produtos",
-    "people": {
-      "person": "contatos"
-    },
-    "organizations": {
-      "organization": "empresas"
-    },
-    "deals": {
-      "deal": "oportunidades"
-    },
-    "tasks": {
-      "task": "atividades"
-    },
-    "catalog_items": {
-      "item": "produtos"
-    }
-  },
   "action": "Exportar",
   "title": "Exportar {{recordType}}",
   "description": "O arquivo usa o filtro, a busca e a ordenação atuais da lista e respeita os registros que você pode ver.",

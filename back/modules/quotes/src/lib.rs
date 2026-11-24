@@ -149,7 +149,11 @@ fn status_field() -> Result<SystemField, AppError> {
 pub(crate) fn quote_definition() -> Result<EntityDefinition, AppError> {
     Ok(
         EntityDefinition::new(QUOTE, QUOTES_TABLE, Permission::QUOTES_READ)
-            .capabilities(EntityTraits::default().validation_rules())
+            .capabilities(
+                EntityTraits::default()
+                    .validation_rules()
+                    .singular_labels(labels("Quote")),
+            )
             .update_permission(Permission::QUOTES_UPDATE)
             .title_field("title")
             .owner_column("owner_id")

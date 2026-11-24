@@ -13,20 +13,6 @@
   "fields": {
     "subject": "Subject"
   },
-  "recordTypes": {
-    "contact": "Contact",
-    "company": "Company",
-    "deal": "Deal",
-    "people": {
-      "person": "Contact"
-    },
-    "organizations": {
-      "organization": "Company"
-    },
-    "deals": {
-      "deal": "Deal"
-    }
-  },
   "visibility": {
     "private": {
       "label": "Private",

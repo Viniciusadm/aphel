@@ -6,32 +6,6 @@
     "pending_other": "{{count}} pending approvals",
     "approvals": "Approvals"
   },
-  "recordTypes": {
-    "contact": "Contact",
-    "company": "Company",
-    "deal": "Deal",
-    "activity": "Activity",
-    "product": "Product",
-    "quote": "Quote",
-    "people": {
-      "person": "Contact"
-    },
-    "organizations": {
-      "organization": "Company"
-    },
-    "deals": {
-      "deal": "Deal"
-    },
-    "tasks": {
-      "task": "Activity"
-    },
-    "quotes": {
-      "quote": "Quote"
-    },
-    "catalog_items": {
-      "item": "Product"
-    }
-  },
   "status": {
     "pending": "Pending",
     "approved": "Approved",

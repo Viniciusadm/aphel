@@ -1,20 +1,6 @@
 {
   "name": "Segments",
   "description": "Named dynamic filters of records, usable as the in_saved_filter filter condition",
-  "recordTypes": {
-    "contact": "Contacts",
-    "company": "Companies",
-    "deal": "Deals",
-    "people": {
-      "person": "Contacts"
-    },
-    "organizations": {
-      "organization": "Companies"
-    },
-    "deals": {
-      "deal": "Deals"
-    }
-  },
   "page": {
     "title": "Segments",
     "description": "Segments are named saved filters. Members are calculated on the fly, respecting what you can see.",

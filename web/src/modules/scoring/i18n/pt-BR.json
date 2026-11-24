@@ -4,20 +4,6 @@
   "description": "Modelos que classificam os registros em frio, morno e quente somando pontos de perfil e de comportamento.",
   "help": "O modelo principal de cada tipo aparece no campo Pontuação das listas e do registro. As notas são recalculadas a cada mudança no registro e uma vez por dia.",
   "new": "Novo modelo",
-  "recordTypes": {
-    "contact": "Contatos",
-    "company": "Empresas",
-    "deal": "Oportunidades",
-    "people": {
-      "person": "Contatos"
-    },
-    "organizations": {
-      "organization": "Empresas"
-    },
-    "deals": {
-      "deal": "Oportunidades"
-    }
-  },
   "bands": {
     "cold": "Frio",
     "warm": "Morno",

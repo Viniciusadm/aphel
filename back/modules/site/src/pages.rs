@@ -29,7 +29,7 @@ const LANDING_TEMPLATE: &str = include_str!("../templates_builtin/page@landing.j
 const STRUCTURED_DATA: &str = "{% set ns = namespace(items=[]) %}{% for block in (record.blocks | from_json) or [] %}{% if block.type == 'faq' %}{% for item in block['items'] %}{% if item.question and item.answer %}{% set ns.items = ns.items + [{'@type': 'Question', 'name': item.question, 'acceptedAnswer': {'@type': 'Answer', 'text': (item.answer | markdown) | string}}] %}{% endif %}{% endfor %}{% endif %}{% endfor %}{% if ns.items %}{{ {'@type': 'FAQPage', 'mainEntity': ns.items} | tojson }}{% endif %}";
 const SEO_IMAGE: &str = "{% set ns = namespace(url='') %}{% for block in (record.blocks | from_json) or [] %}{% if not ns.url and block.image %}{% for picture in record.images or [] %}{% if picture.id == block.image %}{% set ns.url = picture | image_url(1280) %}{% endif %}{% endfor %}{% endif %}{% endfor %}{{ ns.url }}";
 
-fn labels(key: &str) -> LocalizedLabels {
+pub(crate) fn labels(key: &str) -> LocalizedLabels {
     LocalizedLabels::from_catalog(include_str!("../locales/labels.json"), key)
 }
 
@@ -71,6 +71,7 @@ pub(crate) fn register(app: &mut AppBuilder) -> Result<(), AppError> {
     let definition = declaration()?
         .definition(PAGE_ENTITY, Permission::from_static(PAGE_READ))?
         .with_trait("ui.plural_labels", labels("Pages"))
+        .with_trait("ui.singular_labels", labels("Page"))
         .handler(Arc::new(GenericRecordHandler::new(record_type)));
     app.entity(definition);
     app.contribute(Arc::new(PublishableDeclaration {

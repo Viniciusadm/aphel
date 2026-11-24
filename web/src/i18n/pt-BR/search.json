@@ -18,49 +18,5 @@
     "total_other": "{{count}} resultados",
     "more_one": "Mostrando {{shown}} de {{count}} resultado",
     "more_other": "Mostrando {{shown}} de {{count}} resultados"
-  },
-  "recordTypes": {
-    "contact": "Contato",
-    "company": "Empresa",
-    "deal": "Oportunidade",
-    "activity": "Atividade",
-    "product": "Produto",
-    "people": {
-      "person": "Contato"
-    },
-    "organizations": {
-      "organization": "Empresa"
-    },
-    "deals": {
-      "deal": "Oportunidade"
-    },
-    "tasks": {
-      "task": "Atividade"
-    },
-    "catalog_items": {
-      "item": "Produto"
-    }
-  },
-  "recordTypesPlural": {
-    "contact": "Contatos",
-    "company": "Empresas",
-    "deal": "Oportunidades",
-    "activity": "Atividades",
-    "product": "Produtos",
-    "people": {
-      "person": "Contatos"
-    },
-    "organizations": {
-      "organization": "Empresas"
-    },
-    "deals": {
-      "deal": "Oportunidades"
-    },
-    "tasks": {
-      "task": "Atividades"
-    },
-    "catalog_items": {
-      "item": "Produtos"
-    }
   }
 }

@@ -11,38 +11,6 @@
     "requests": "Requests",
     "retention": "Retention"
   },
-  "recordTypes": {
-    "contact": "Contact",
-    "company": "Company",
-    "deal": "Deal",
-    "activity": "Activity",
-    "people": {
-      "person": "Contact"
-    },
-    "organizations": {
-      "organization": "Company"
-    },
-    "deals": {
-      "deal": "Deal"
-    },
-    "tasks": {
-      "task": "Activity"
-    }
-  },
-  "recordTypesPlural": {
-    "contact": "people",
-    "company": "organizations",
-    "deal": "deals",
-    "people": {
-      "person": "people"
-    },
-    "organizations": {
-      "organization": "organizations"
-    },
-    "deals": {
-      "deal": "deals"
-    }
-  },
   "subjectKinds": {
     "email": "email",
     "phone": "phone",

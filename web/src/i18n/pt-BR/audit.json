@@ -33,35 +33,11 @@
     "none": "—"
   },
   "recordTypes": {
-    "contact": "Contato",
-    "company": "Empresa",
-    "deal": "Oportunidade",
-    "activity": "Atividade",
-    "product": "Produto",
-    "note": "Nota",
     "file": "Arquivo",
     "member": "Membro",
     "role": "Papel",
     "team": "Equipe",
-    "organization": "Organização",
-    "people": {
-      "person": "Contato"
-    },
-    "organizations": {
-      "organization": "Empresa"
-    },
-    "deals": {
-      "deal": "Oportunidade"
-    },
-    "tasks": {
-      "task": "Atividade"
-    },
-    "notes": {
-      "note": "Nota"
-    },
-    "catalog_items": {
-      "item": "Produto"
-    }
+    "organization": "Organização"
   },
   "changes": {
     "label": "Campos alterados",

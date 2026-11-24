@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
 import { isCustomRecordType, useCustomObjects } from '@/sdk'
+import { useRecordTypeName } from '@/sdk/entities'
 export const CORE_EMAIL_RECORD_TYPES = ['people.person', 'organizations.organization', 'deals.deal'] as const
 
 export function supportsEmails(recordType: string): boolean {
@@ -13,16 +13,16 @@ export interface RecordTypeOption {
 }
 
 export function useEmailRecordTypes(): RecordTypeOption[] {
-  const { t } = useTranslation('email')
+  const typeName = useRecordTypeName()
   const objects = useCustomObjects()
   return useMemo(
     () => [
-      ...CORE_EMAIL_RECORD_TYPES.map((recordType) => ({ value: recordType, label: t(`recordTypes.${recordType}`) })),
+      ...CORE_EMAIL_RECORD_TYPES.map((recordType) => ({ value: recordType, label: typeName(recordType) })),
       ...(objects.data ?? [])
         .filter((object) => object.is_active)
         .map((object) => ({ value: object.record_type, label: object.label_singular })),
     ],
-    [t, objects.data],
+    [typeName, objects.data],
   )
 }
 

@@ -13,20 +13,6 @@
   "fields": {
     "subject": "Assunto"
   },
-  "recordTypes": {
-    "contact": "Contato",
-    "company": "Empresa",
-    "deal": "Oportunidade",
-    "people": {
-      "person": "Contato"
-    },
-    "organizations": {
-      "organization": "Empresa"
-    },
-    "deals": {
-      "deal": "Oportunidade"
-    }
-  },
   "visibility": {
     "private": {
       "label": "Privada",

@@ -1,20 +1,6 @@
 {
   "name": "Segmentos",
   "description": "Filtros dinâmicos nomeados de registros, que podem ser usados como condição \"em filtro salvo\".",
-  "recordTypes": {
-    "contact": "Contatos",
-    "company": "Empresas",
-    "deal": "Oportunidades",
-    "people": {
-      "person": "Contatos"
-    },
-    "organizations": {
-      "organization": "Empresas"
-    },
-    "deals": {
-      "deal": "Oportunidades"
-    }
-  },
   "page": {
     "title": "Segmentos",
     "description": "Segmentos são filtros salvos com nome. Os membros são calculados na hora, respeitando o que você pode ver.",

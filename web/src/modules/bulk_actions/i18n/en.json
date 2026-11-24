@@ -133,24 +133,6 @@
       "createdAt": "Started at",
       "details": "Details"
     },
-    "recordTypes": {
-      "contact": "Contacts",
-      "company": "Companies",
-      "deal": "Deals",
-      "product": "Products",
-      "people": {
-        "person": "Contacts"
-      },
-      "organizations": {
-        "organization": "Companies"
-      },
-      "deals": {
-        "deal": "Deals"
-      },
-      "catalog_items": {
-        "item": "Products"
-      }
-    },
     "counts": "{{succeeded}} changed, {{issues}} not changed of {{total}}",
     "open": "View report",
     "detailTitle": "Bulk action",

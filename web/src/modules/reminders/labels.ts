@@ -1,13 +1,7 @@
 import { useCallback } from 'react'
-import { useTranslation } from 'react-i18next'
-import { entityLabel, useEntities } from '@/sdk/entities'
+import { useRecordTypeName } from '@/sdk/entities'
 
 export function useRecordTypeLabel() {
-  const { i18n } = useTranslation()
-  const entities = useEntities()
-  return useCallback(
-    (recordType: string) =>
-      entityLabel(entities.data?.find((entity) => entity.record_type === recordType), i18n.language, recordType),
-    [entities.data, i18n.language],
-  )
+  const typeName = useRecordTypeName()
+  return useCallback((recordType: string) => typeName(recordType, { plural: true }), [typeName])
 }

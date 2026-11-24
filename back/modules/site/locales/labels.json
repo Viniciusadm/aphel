@@ -2,5 +2,13 @@
   "Pages": {
     "pt-BR": "Páginas do site",
     "en": "Site pages"
+  },
+  "Site customer": {
+    "pt-BR": "Cliente do site",
+    "en": "Site customer"
+  },
+  "Page": {
+    "pt-BR": "Página do site",
+    "en": "Page"
   }
 }

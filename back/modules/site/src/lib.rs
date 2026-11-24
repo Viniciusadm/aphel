@@ -42,7 +42,7 @@ const PATH_PRIORITY: i32 = 30;
 
 use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{AppBuilder, Manifest, Migration, Module, SiteRequestHandler};
-use aphel_sdk::platform::application::fields::{EntityDefinition, SystemField};
+use aphel_sdk::platform::application::fields::{EntityDefinition, EntityTraits, SystemField};
 use aphel_sdk::platform::domain::access::{Permission, PermissionDefinition};
 use aphel_sdk::platform::domain::fields::FieldType;
 use aphel_sdk::platform::modules::builder::APHEL_VERSION;
@@ -58,6 +58,7 @@ fn customer_entity() -> Result<EntityDefinition, AppError> {
         CUSTOMERS_READ.clone(),
     )
     .events(aphel_contract_site::CUSTOMER_RECORD_TYPE)
+    .capabilities(EntityTraits::default().singular_labels(pages::labels("Site customer")))
     .title_field("name")
     .soft_delete_column("deleted_at")
     .system_field(

@@ -10,7 +10,7 @@ import { RequestActions } from './components/RequestActions'
 import { RequestComments, RequestSummary } from './components/RequestSummary'
 import { ApprovalStatusBadge, OverdueBadge } from './components/StatusBadge'
 import {APPROVALS_PATH} from '@/sdk'
-import { useRecordTypeLabel } from './lib/labels'
+import { useRecordTypeName } from '@/sdk'
 import { recordPath } from './lib/record-link'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
@@ -19,7 +19,7 @@ export function ApprovalDetailPage() {
   const { t } = useTranslation('approvals')
   const { id } = useParams()
   const request = useApprovalRequest(id)
-  const recordTypeLabel = useRecordTypeLabel()
+  const recordTypeLabel = useRecordTypeName()
 
   if (request.isPending) return <PageLoader />
   if (request.isError) {

@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+import { useRecordTypeName } from '@/sdk/entities'
 import { useCustomObjects } from '@/sdk'
 import { SCORING_CORE_RECORD_TYPES } from './types'
 
@@ -9,12 +9,8 @@ export function isCoreScoringType(recordType: string): recordType is CoreRecordT
 }
 
 export function useScoringRecordTypeLabel() {
-  const { t } = useTranslation('scoring')
-  const objects = useCustomObjects()
-  return (recordType: string): string => {
-    if (isCoreScoringType(recordType)) return t(`recordTypes.${recordType}`)
-    return objects.data?.find((object) => object.record_type === recordType)?.label_plural ?? recordType
-  }
+  const typeName = useRecordTypeName()
+  return (recordType: string): string => typeName(recordType, { plural: true })
 }
 
 export function useScoringRecordTypes(current?: string): string[] {

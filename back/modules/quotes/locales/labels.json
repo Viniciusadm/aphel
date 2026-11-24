@@ -114,5 +114,9 @@
   "Expired": {
     "pt-BR": "Expirada",
     "en": "Expired"
+  },
+  "Quote": {
+    "pt-BR": "Cotação",
+    "en": "Quote"
   }
 }

@@ -1,27 +1,5 @@
 {
   "name": "List export",
-  "recordTypes": {
-    "contact": "people",
-    "company": "organizations",
-    "deal": "deals",
-    "activity": "tasks",
-    "product": "products",
-    "people": {
-      "person": "people"
-    },
-    "organizations": {
-      "organization": "organizations"
-    },
-    "deals": {
-      "deal": "deals"
-    },
-    "tasks": {
-      "task": "tasks"
-    },
-    "catalog_items": {
-      "item": "products"
-    }
-  },
   "action": "Export",
   "title": "Export {{recordType}}",
   "description": "The file uses the current filter, search and sort of the list and includes only the records you can see.",

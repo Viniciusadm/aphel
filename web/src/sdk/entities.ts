@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/api'
@@ -42,6 +43,24 @@ export function entityLabel(entity: EntityDescriptor | undefined, locale: string
 
 export function entitySingularLabel(entity: EntityDescriptor | undefined, locale: string, fallback: string): string {
   return localized(entity?.singular_labels, locale, entityLabel(entity, locale, fallback))
+}
+
+export interface RecordTypeNameOptions {
+  plural?: boolean
+}
+
+export function useRecordTypeName(): (recordType: string, options?: RecordTypeNameOptions) => string {
+  const { t, i18n } = useTranslation('records')
+  const entities = useEntities()
+  return useCallback(
+    (recordType: string, options?: RecordTypeNameOptions) => {
+      const entity = entities.data?.find((candidate) => candidate.record_type === recordType)
+      return options?.plural
+        ? entityLabel(entity, i18n.language, t('values.records'))
+        : entitySingularLabel(entity, i18n.language, t('values.record'))
+    },
+    [entities.data, i18n.language, t],
+  )
 }
 
 export function useEntityLabel(recordType: string): string {

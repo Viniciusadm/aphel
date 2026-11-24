@@ -1,40 +1,4 @@
 {
-  "recordTypes": {
-    "company": "Company",
-    "contact": "Contact",
-    "deal": "Deal",
-    "product": "Product",
-    "people": {
-      "person": "Contact"
-    },
-    "organizations": {
-      "organization": "Company"
-    },
-    "deals": {
-      "deal": "Deal"
-    },
-    "catalog_items": {
-      "item": "Product"
-    }
-  },
-  "recordTypesPlural": {
-    "company": "Companies",
-    "contact": "Contacts",
-    "deal": "Deals",
-    "product": "Products",
-    "people": {
-      "person": "Contacts"
-    },
-    "organizations": {
-      "organization": "Companies"
-    },
-    "deals": {
-      "deal": "Deals"
-    },
-    "catalog_items": {
-      "item": "Products"
-    }
-  },
   "errors": {
     "title": "Could not complete",
     "customObjectKeyTaken": "An object with this key already exists. Choose another one.",

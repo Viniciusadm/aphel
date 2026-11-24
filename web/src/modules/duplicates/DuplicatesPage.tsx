@@ -31,7 +31,7 @@ import {
 } from './api'
 import { DuplicateRulesCard } from './DuplicateRulesCard'
 import { mergePagePath } from './paths'
-import { ruleLabelKey, typeLabel } from './lib/labels'
+import { ruleLabelKey, useDuplicateTypeLabel } from './lib/labels'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 
@@ -47,6 +47,7 @@ export function DuplicatesPage() {
 
 function DuplicatesQueue({ types }: { types: DuplicateTypeInfo[] }) {
   const { t } = useTranslation('duplicates')
+  const typeLabel = useDuplicateTypeLabel()
   const { hasPermission } = useSession()
   const [searchParams, setSearchParams] = useSearchParams()
   const typeParam = searchParams.get('type')
@@ -124,7 +125,7 @@ function DuplicatesQueue({ types }: { types: DuplicateTypeInfo[] }) {
             >
               {types.map((type) => (
                 <option key={type.record_type} value={type.record_type}>
-                  {typeLabel(t, type)}
+                  {typeLabel(type)}
                 </option>
               ))}
             </NativeSelect>
@@ -167,7 +168,7 @@ function DuplicatesQueue({ types }: { types: DuplicateTypeInfo[] }) {
           </>
         )}
       </Page>
-      {canManage && <DuplicateRulesCard key={recordType} recordType={recordType} label={typeLabel(t, selected)} />}
+      {canManage && <DuplicateRulesCard key={recordType} recordType={recordType} label={typeLabel(selected)} />}
     </div>
   )
 }

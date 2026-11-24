@@ -10,5 +10,17 @@
   "Stalled since": {
     "pt-BR": "Parada desde",
     "en": "Stalled since"
+  },
+  "Funnel": {
+    "pt-BR": "Funil",
+    "en": "Funnel"
+  },
+  "Stage": {
+    "pt-BR": "Etapa",
+    "en": "Stage"
+  },
+  "Lost reason": {
+    "pt-BR": "Motivo de perda",
+    "en": "Lost reason"
   }
 }

@@ -1,4 +1,3 @@
-import { entityLabel, useEntities } from '@/sdk/entities'
 import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { Trash2 } from 'lucide-react'
 import { ConfirmDialog, notifySuccess } from '@/components/feedback'
@@ -9,7 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { fileDownloadUrl, formatDateTime, ListSkeleton, useRecordFormatting } from '@/sdk'
+import { fileDownloadUrl, formatDateTime, ListSkeleton, useRecordFormatting, useRecordTypeName } from '@/sdk'
 import { Pagination } from '@/components/ui/pagination'
 import {HISTORY_PAGE_SIZE, isRunning, useDeleteImport, useImportHistory, type ImportJob} from '@/sdk'
 import { PageHeader } from '@/components/ui/page-header'
@@ -27,16 +26,15 @@ const STATUS_VARIANTS: Record<string, BadgeVariant> = {
 }
 
 export function ImportHistoryPage() {
-  const { t, i18n } = useTranslation('imports')
-  const entities = useEntities()
+  const { t } = useTranslation('imports')
   const formatting = useRecordFormatting()
   const [page, setPage] = useState(1)
   const imports = useImportHistory(page)
   const remove = useDeleteImport()
   const [deleting, setDeleting] = useState<ImportJob | null>(null)
 
-  const recordTypeLabel = (recordType: string) =>
-    entityLabel(entities.data?.find((entity) => entity.record_type === recordType), i18n.language, recordType)
+  const typeName = useRecordTypeName()
+  const recordTypeLabel = (recordType: string) => typeName(recordType, { plural: true })
 
   const totalsText = (job: ImportJob) =>
     job.status === 'draft'

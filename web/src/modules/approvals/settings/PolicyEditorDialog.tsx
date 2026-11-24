@@ -16,7 +16,7 @@ import { FilterBuilder, NativeSelect, activeFields, emptyGroup, useCustomObjects
 import {approvalsApi, useApprovalMoments, usePolicyMutation, useQuoteRecordTypeAvailable} from '@/sdk'
 import {CONDITION_KINDS, CORE_RECORD_TYPES, DEAL_RECORD_TYPE, MAX_DUE_HOURS, MIN_DUE_HOURS, QUOTE_RECORD_TYPE} from '@/sdk'
 import {approvalErrorKey} from '@/sdk'
-import { useRecordTypeLabel } from '../lib/labels'
+import { useRecordTypeName } from '@/sdk'
 import type {ApprovalMoment, ApprovalPolicy, ConditionKind} from '@/sdk'
 import {
   availableMoments,
@@ -83,7 +83,7 @@ function PolicyForm({ policy, pipelineOfStage, onOpenChange }: PolicyFormProps) 
   const quoteAvailable = useQuoteRecordTypeAvailable()
   const workflow = usePipelines(draft.recordType)
   const schema = useFieldSchema(draft.recordType)
-  const recordTypeLabel = useRecordTypeLabel()
+  const recordTypeLabel = useRecordTypeName()
 
   const save = usePolicyMutation(async (next: PolicyDraft) => {
     const request = requestFromDraft(next, schema.data, creating)

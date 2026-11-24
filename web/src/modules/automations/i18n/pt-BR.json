@@ -56,24 +56,6 @@
     "publisher_unavailable": "Quem publicou não está mais disponível",
     "automation_inactive": "Automação inativa"
   },
-  "recordTypes": {
-    "contact": "Contato",
-    "company": "Empresa",
-    "deal": "Oportunidade",
-    "activity": "Tarefa",
-    "people": {
-      "person": "Contato"
-    },
-    "organizations": {
-      "organization": "Empresa"
-    },
-    "deals": {
-      "deal": "Oportunidade"
-    },
-    "tasks": {
-      "task": "Tarefa"
-    }
-  },
   "actionsBar": {
     "pause": "Pausar",
     "activate": "Ativar"

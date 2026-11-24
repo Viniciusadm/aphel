@@ -26,40 +26,6 @@
     "cancel": "Cancelar"
   },
   "typeLabel": "Tipo de registro",
-  "recordType": {
-    "contact": "Contato",
-    "company": "Empresa",
-    "deal": "Oportunidade",
-    "product": "Produto",
-    "activity": "Atividade",
-    "quote": "Cotação"
-  },
-  "recordTypes": {
-    "contact": "Contatos",
-    "company": "Empresas",
-    "deal": "Oportunidades",
-    "product": "Produtos",
-    "activity": "Atividades",
-    "quote": "Cotações",
-    "people": {
-      "person": "Contatos"
-    },
-    "organizations": {
-      "organization": "Empresas"
-    },
-    "deals": {
-      "deal": "Oportunidades"
-    },
-    "tasks": {
-      "task": "Atividades"
-    },
-    "quotes": {
-      "quote": "Cotações"
-    },
-    "catalog_items": {
-      "item": "Produtos"
-    }
-  },
   "placeholders": {
     "retention": "Ex.: 30"
   },

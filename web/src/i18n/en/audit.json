@@ -33,35 +33,11 @@
     "none": "—"
   },
   "recordTypes": {
-    "contact": "Contact",
-    "company": "Company",
-    "deal": "Deal",
-    "activity": "Activity",
-    "product": "Product",
-    "note": "Note",
     "file": "File",
     "member": "Member",
     "role": "Role",
     "team": "Team",
-    "organization": "Organization",
-    "people": {
-      "person": "Contact"
-    },
-    "organizations": {
-      "organization": "Company"
-    },
-    "deals": {
-      "deal": "Deal"
-    },
-    "tasks": {
-      "task": "Activity"
-    },
-    "notes": {
-      "note": "Note"
-    },
-    "catalog_items": {
-      "item": "Product"
-    }
+    "organization": "Organization"
   },
   "changes": {
     "label": "Changed fields",

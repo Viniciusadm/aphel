@@ -11,8 +11,8 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Pagination } from '@/components/ui/pagination'
 import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { fileDownloadUrl, formatDateTime, ListSkeleton, useCustomObjectLabel, useRecordFormatting } from '@/sdk'
-import { HISTORY_PAGE_SIZE, isExportable, isRunning, useDeleteExport, useExportHistory, type ExportJob } from './api'
+import { fileDownloadUrl, formatDateTime, ListSkeleton, useRecordFormatting, useRecordTypeName } from '@/sdk'
+import { HISTORY_PAGE_SIZE, isRunning, useDeleteExport, useExportHistory, type ExportJob } from './api'
 
 type BadgeVariant = 'secondary' | 'destructive' | 'success' | 'warning'
 
@@ -95,8 +95,7 @@ export function ExportHistoryPage() {
 function ExportRow({ job, onDelete }: { job: ExportJob; onDelete: () => void }) {
   const { t } = useTranslation('exports')
   const formatting = useRecordFormatting()
-  const customLabel = useCustomObjectLabel(job.record_type)
-  const typeLabel = isExportable(job.record_type) ? t(`recordTypes.${job.record_type}`) : (customLabel ?? job.record_type)
+  const typeLabel = useRecordTypeName()(job.record_type, { plural: true })
 
   return (
     <TableRow>

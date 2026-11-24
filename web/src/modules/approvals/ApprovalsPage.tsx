@@ -15,7 +15,7 @@ import { ApprovalStatusBadge } from './components/StatusBadge'
 import { NewRequestDialog } from './components/NewRequestDialog'
 import { RequestActions } from './components/RequestActions'
 import {APPROVAL_BOXES, APPROVAL_STATUSES, APPROVALS_MANAGE_PERMISSION, APPROVALS_PER_PAGE, approvalPath} from '@/sdk'
-import { useRecordTypeLabel } from './lib/labels'
+import { useRecordTypeName } from '@/sdk'
 import { recordPath } from './lib/record-link'
 import type {ApprovalBox, ApprovalRequest, ApprovalStatus} from '@/sdk'
 import { PageHeader } from '@/components/ui/page-header'
@@ -162,7 +162,7 @@ function ApprovalRequests({ canManage }: { canManage: boolean }) {
 function RequestsTable({ requests }: { requests: ApprovalRequest[] }) {
   const { t } = useTranslation('approvals')
   const formatting = useRecordFormatting()
-  const recordTypeLabel = useRecordTypeLabel()
+  const recordTypeLabel = useRecordTypeName()
   return (
     <Table>
       <TableHeader>

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useRecordTypeName } from '@/sdk/entities'
 import { relationshipRecordTypes, useCustomObjectsAdmin, type CustomObjectAdmin } from '@/modules/objects/ui/api'
 
 export interface TypeOption {
@@ -9,20 +9,20 @@ export interface TypeOption {
 }
 
 export function useRecordTypeLabels() {
-  const { t } = useTranslation('objects')
+  const typeName = useRecordTypeName()
   const objects = useCustomObjectsAdmin()
   const custom = useMemo(() => objects.data ?? [], [objects.data])
 
   const label = useCallback(
     (recordType: string, plural = false): string => {
       if (relationshipRecordTypes().includes(recordType)) {
-        return plural ? t(`recordTypesPlural.${recordType}`, { defaultValue: recordType }) : t(`recordTypes.${recordType}`, { defaultValue: recordType })
+        return typeName(recordType, { plural })
       }
       const object = custom.find((item) => item.record_type === recordType)
       if (!object) return recordType
       return plural ? object.label_plural : object.label_singular
     },
-    [t, custom],
+    [typeName, custom],
   )
 
   const options = useCallback(

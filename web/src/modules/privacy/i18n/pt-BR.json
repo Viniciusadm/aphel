@@ -11,38 +11,6 @@
     "requests": "Solicitações",
     "retention": "Retenção"
   },
-  "recordTypes": {
-    "contact": "Contato",
-    "company": "Empresa",
-    "deal": "Oportunidade",
-    "activity": "Atividade",
-    "people": {
-      "person": "Contato"
-    },
-    "organizations": {
-      "organization": "Empresa"
-    },
-    "deals": {
-      "deal": "Oportunidade"
-    },
-    "tasks": {
-      "task": "Atividade"
-    }
-  },
-  "recordTypesPlural": {
-    "contact": "contatos",
-    "company": "empresas",
-    "deal": "oportunidades",
-    "people": {
-      "person": "contatos"
-    },
-    "organizations": {
-      "organization": "empresas"
-    },
-    "deals": {
-      "deal": "oportunidades"
-    }
-  },
   "subjectKinds": {
     "email": "e-mail",
     "phone": "telefone",

@@ -12,7 +12,7 @@ import { toast } from '@/components/ui/toast-store'
 import { usePipelines } from '@/sdk'
 import {approvalsApi, useApprovalPolicies, usePolicyMutation} from '@/sdk'
 import {approvalErrorKey} from '@/sdk'
-import { useRecordTypeLabel } from '../lib/labels'
+import { useRecordTypeName } from '@/sdk'
 import type {ApprovalPolicy} from '@/sdk'
 import { PolicyEditorDialog } from './PolicyEditorDialog'
 import { PageHeader } from '@/components/ui/page-header'
@@ -140,7 +140,7 @@ interface PolicyRowProps {
 
 function PolicyRow({ policy, first, last, busy, onMoveUp, onMoveDown, onToggle, onEdit, onRemove }: PolicyRowProps) {
   const { t } = useTranslation('approvals')
-  const recordTypeLabel = useRecordTypeLabel()
+  const recordTypeLabel = useRecordTypeName()
   const workflow = usePipelines(policy.record_type)
   const stage = policy.target_id
     ? workflow.data?.flatMap((pipeline) => pipeline.stages).find((item) => item.id === policy.target_id)

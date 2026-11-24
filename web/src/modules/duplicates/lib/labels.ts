@@ -1,4 +1,6 @@
-import type { ParseKeys, TFunction } from 'i18next'
+import type { ParseKeys } from 'i18next'
+import { useCallback } from 'react'
+import { useRecordTypeName } from '@/sdk/entities'
 import type { DuplicateTypeInfo } from '../api'
 
 const RULE_KEYS: Record<string, ParseKeys<'duplicates'>> = {
@@ -10,17 +12,9 @@ const RULE_KEYS: Record<string, ParseKeys<'duplicates'>> = {
   identifier: 'rules.identifier',
 }
 
-const TYPE_KEYS: Record<string, ParseKeys<'duplicates'>> = {
-  contact: 'recordTypes.contact',
-  company: 'recordTypes.company',
-  deal: 'recordTypes.deal',
-  product: 'recordTypes.product',
-}
-
-export function typeLabel(t: TFunction<'duplicates'>, info: Pick<DuplicateTypeInfo, 'record_type' | 'label'>): string {
-  const key = TYPE_KEYS[info.record_type]
-  if (key) return t(key)
-  return info.label ?? info.record_type
+export function useDuplicateTypeLabel(): (info: Pick<DuplicateTypeInfo, 'record_type'>) => string {
+  const typeName = useRecordTypeName()
+  return useCallback((info: Pick<DuplicateTypeInfo, 'record_type'>) => typeName(info.record_type, { plural: true }), [typeName])
 }
 
 export function ruleLabelKey(rule: string): ParseKeys<'duplicates'> | undefined {

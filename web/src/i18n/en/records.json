@@ -8,7 +8,8 @@
     "unknownTeam": "Removed team",
     "record": "Record",
     "noAccess": "{{type}} without access",
-    "missingRecord": "{{type}} unavailable"
+    "missingRecord": "{{type}} unavailable",
+    "records": "Records"
   },
   "dev": {
     "title": "Demo records",

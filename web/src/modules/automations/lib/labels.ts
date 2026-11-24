@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useCustomObjects } from '@/sdk'
+import { useRecordTypeName } from '@/sdk/entities'
 import type { ActionCatalogEntry, AutomationCatalog, TriggerCatalogEntry } from '../types'
 
 export const CORE_RECORD_TYPES = ['people.person', 'organizations.organization', 'deals.deal', 'tasks.task'] as const
@@ -18,18 +18,10 @@ function humanize(value: string): string {
 
 export function useAutomationLabels(catalog?: AutomationCatalog) {
   const { t } = useTranslation('automations')
-  const objects = useCustomObjects()
   const translate = t as unknown as Translate
 
-  const recordTypeLabel = useCallback(
-    (recordType: string) => {
-      if ((CORE_RECORD_TYPES as readonly string[]).includes(recordType)) {
-        return translate(`recordTypes.${recordType}`)
-      }
-      return objects.data?.find((object) => object.record_type === recordType)?.label_singular ?? recordType
-    },
-    [objects.data, translate],
-  )
+  const typeName = useRecordTypeName()
+  const recordTypeLabel = useCallback((recordType: string) => typeName(recordType), [typeName])
 
   const triggerLabel = useCallback(
     (key: string, entry?: TriggerCatalogEntry) => {

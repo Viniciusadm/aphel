@@ -4,20 +4,6 @@
   "description": "Models that rate records as cold, warm or hot by adding up profile and behavior points.",
   "help": "The primary model of each type shows in the Score field of lists and records. Scores are recalculated whenever a record changes and once a day.",
   "new": "New model",
-  "recordTypes": {
-    "contact": "Contacts",
-    "company": "Companies",
-    "deal": "Deals",
-    "people": {
-      "person": "Contacts"
-    },
-    "organizations": {
-      "organization": "Companies"
-    },
-    "deals": {
-      "deal": "Deals"
-    }
-  },
   "bands": {
     "cold": "Cold",
     "warm": "Warm",

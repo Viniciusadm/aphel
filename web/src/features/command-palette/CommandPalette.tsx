@@ -14,7 +14,7 @@ import { useModuleCommands } from '@/kernel/modules/contributions'
 import { qualifiedLabel, useNavigationEntries } from '@/kernel/modules/navigation'
 import { useAdminAreas, useSettingsAreas, useSettingsGroups } from '@/kernel/modules/settings'
 import { cn } from '@/lib/utils'
-import { useRecordTypeOptions } from '@/features/settings/fields/lib/record-types'
+import { useRecordTypeName } from '@/sdk/entities'
 import { useCommandPalette } from './context'
 import type { CreateAction } from './create-actions'
 import { matchesQuery } from './matching'
@@ -121,11 +121,8 @@ function PaletteBody({ mode, onModeChange, contextCommands, createActions }: Pal
     window.setTimeout(run, 0)
   }
 
-  const entityOptions = useRecordTypeOptions()
-  const recordTypeLabel = useCallback(
-    (recordType: string) => entityOptions.find((option) => option.value === recordType)?.label ?? recordType,
-    [entityOptions],
-  )
+  const typeName = useRecordTypeName()
+  const recordTypeLabel = useCallback((recordType: string) => typeName(recordType, { plural: true }), [typeName])
 
   const baseCommands = useMemo<PaletteCommand[]>(() => {
     const create: PaletteCommand[] = createActions.map((action) => ({

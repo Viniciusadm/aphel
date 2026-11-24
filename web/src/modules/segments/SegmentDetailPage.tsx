@@ -7,7 +7,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Avatar } from '@/components/ui/avatar'
 import { SegmentFilterSummary } from './SegmentFilterSummary'
-import { getRecordResource } from '@/sdk'
+import { getRecordResource, useRecordTypeName } from '@/sdk'
 import { Pagination } from '@/components/ui/pagination'
 import {MEMBERS_PER_PAGE, isSegmentRecordType, useSegment, useSegmentMembers} from '@/sdk'
 import { SEGMENT_TYPE_PARAM } from './SegmentsPage'
@@ -16,6 +16,7 @@ import { PageHeader } from '@/components/ui/page-header'
 
 export function SegmentDetailPage() {
   const { t } = useTranslation('segments')
+  const typeName = useRecordTypeName()
   const { id = '' } = useParams()
   const segment = useSegment(id)
   const [page, setPage] = useState(1)
@@ -37,7 +38,7 @@ export function SegmentDetailPage() {
           <>
             {segment.data.description && <p>{segment.data.description}</p>}
             <p>
-              {isSegmentRecordType(recordType) && t(`recordTypes.${recordType}`)}
+              {typeName(recordType, { plural: true })}
               {' · '}
               {members.data ? t('page.count', { count: members.data.meta.total }) : t('detail.loading')}
             </p>

@@ -56,24 +56,6 @@
     "publisher_unavailable": "The publisher is no longer available",
     "automation_inactive": "Automation inactive"
   },
-  "recordTypes": {
-    "contact": "Contact",
-    "company": "Company",
-    "deal": "Deal",
-    "activity": "Task",
-    "people": {
-      "person": "Contact"
-    },
-    "organizations": {
-      "organization": "Company"
-    },
-    "deals": {
-      "deal": "Deal"
-    },
-    "tasks": {
-      "task": "Task"
-    }
-  },
   "actionsBar": {
     "pause": "Pause",
     "activate": "Activate"

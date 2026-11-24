@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { api } from '@/api'
 import { Avatar } from '@/components/ui/avatar'
 import { Skeleton } from '@/components/ui/skeleton'
-import { entitySingularLabel, useEntities } from '@/sdk/entities'
+import { useRecordTypeName } from '@/sdk/entities'
 import { cn } from '@/lib/utils'
 import { recordsKeys, useOrganizationTeams, useOrganizationUsers } from '../api'
 import { TeamLabel } from '@/components/fields/TeamFieldInput'
@@ -56,15 +56,11 @@ export function TeamValue({ teamId }: { teamId: string }) {
 }
 
 function UnavailableRecord({ recordType, recordId }: { recordType: string; recordId: string }) {
-  const { t, i18n } = useTranslation('records')
-  const entities = useEntities()
+  const { t } = useTranslation('records')
+  const typeName = useRecordTypeName()
   const access = useRecordAccess(recordType, recordId, true)
   if (access.isPending) return <Skeleton className="h-4 w-24" aria-hidden="true" />
-  const type = entitySingularLabel(
-    entities.data?.find((entity) => entity.record_type === recordType),
-    i18n.language,
-    t('values.record'),
-  )
+  const type = typeName(recordType)
   if (access.data && !access.data.exists) {
     return <span className="truncate text-muted-foreground">{t('values.missingRecord', { type })}</span>
   }

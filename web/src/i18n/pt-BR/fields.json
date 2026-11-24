@@ -4,30 +4,7 @@
   "create": "Novo campo",
   "recordTypes": {
     "label": "Tipos de registro",
-    "contact": "Contatos",
-    "company": "Empresas",
-    "deal": "Negócios",
-    "activity": "Atividades",
-    "product": "Produtos",
-    "quote": "Cotações",
-    "people": {
-      "person": "Contatos"
-    },
-    "organizations": {
-      "organization": "Empresas"
-    },
-    "deals": {
-      "deal": "Negócios"
-    },
-    "tasks": {
-      "task": "Atividades"
-    },
-    "quotes": {
-      "quote": "Cotações"
-    },
-    "catalog_items": {
-      "item": "Produtos"
-    }
+    "quote": "Cotações"
   },
   "types": {
     "text": "Texto",
