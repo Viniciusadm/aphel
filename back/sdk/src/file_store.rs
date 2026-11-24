@@ -62,6 +62,22 @@ pub async fn find(pool: &Db, file_id: Uuid) -> Result<Option<StoredFile>, AppErr
         .await
 }
 
+pub async fn public_url(
+    ctx: &crate::Ctx<'_>,
+    file_id: Uuid,
+    ttl: std::time::Duration,
+) -> Result<Option<String>, AppError> {
+    let Some(file) = find(ctx.pool(), file_id).await? else {
+        return Ok(None);
+    };
+    Ok(Some(
+        crate::runtime()
+            .unwrap_or_else(|_| ctx.runtime())
+            .public_file_url(&file, ttl)
+            .await?,
+    ))
+}
+
 pub async fn read_all(storage: &SharedFileStorage, key: &str) -> Result<Vec<u8>, AppError> {
     use futures::StreamExt;
     let mut stream = storage.get_stream(key).await?;

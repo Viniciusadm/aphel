@@ -1,5 +1,6 @@
 pub(crate) mod dynamic;
 pub mod mysql_files;
+pub(crate) mod public_link;
 pub(crate) mod object;
 pub mod references;
 

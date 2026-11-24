@@ -142,6 +142,8 @@ Settings that live in the database are edited under Settings in the app. They re
 | API tokens | Requests per window | 600 | 1 to 100000, per token. |
 | API tokens | Window | 60 s | 1 to 3600. |
 
+Files are downloaded only through authenticated endpoints, with one exception: a module can issue a temporary public link to one file (at most 7 days; messaging uses 1 hour so a provider such as Omni Z-API can fetch outgoing media). With S3 storage the link is a pre-signed bucket URL; with local disk it is `/api/v1/public/files/{token}`, a token sealed with `APP_ENCRYPTION_KEY` that expires on its own and cannot be altered.
+
 The Site screen exists only when the `site` module is enabled. It also previews a theme before it goes live (only in the browser that opens the preview, for 30 minutes), manages redirects added by hand (an old path to a site path or another website, permanent or temporary), lists the redirects of moved addresses (remove one to make the old address answer 404 again) and refreshes every page on demand.
 
 Changing the storage type does not copy existing files: they stay in the previous storage. Move them yourself before switching. The secret values in these settings are written to the audit log as `[redacted]`.

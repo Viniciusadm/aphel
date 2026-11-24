@@ -18,7 +18,8 @@ use crate::api::error::{ApiError, app_error};
 use crate::api::extractors::{AuthContext, ClientInfo, JsonBody, Pagination, PaginationQuery};
 use crate::api::state::AppState;
 use crate::application::files::{
-    AttachFileCommand, FileSettings, FileUseCases, UploadFileCommand, file_too_large,
+    AttachFileCommand, FileRepository, FileSettings, FileUseCases, UploadFileCommand,
+    file_too_large,
 };
 use crate::application::organization_admin::ListWindow;
 use crate::application::shared::RecordRef;
@@ -37,6 +38,45 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(download_file))
         .routes(routes!(list_attachments, attach_file))
         .routes(routes!(remove_attachment))
+}
+
+pub fn public_router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new().routes(routes!(public_file))
+}
+
+#[utoipa::path(
+    get,
+    path = "/public/files/{token}",
+    tag = TAG,
+    operation_id = "files_public_download",
+    params(("token" = String, Path, description = "Signed, expiring link token")),
+    responses(
+        (status = 200, description = "File content of a temporary public link that a module issued (for example a media file a messaging provider downloads to deliver it)", content_type = "application/octet-stream"),
+        (status = 404, description = "Unknown, expired or tampered link, or the file no longer exists (`file_not_found`)", body = ErrorEnvelope),
+    )
+)]
+async fn public_file(
+    State(state): State<AppState>,
+    Path(token): Path<String>,
+) -> Result<Response, ApiError> {
+    let not_found = || AppError::not_found_code("file_not_found", "file not found");
+    let file_id = crate::infrastructure::storage::public_link::open_file_link(
+        &state.encryption,
+        &token,
+        chrono::Utc::now(),
+    )
+    .ok_or_else(not_found)?;
+    let file = crate::infrastructure::storage::MySqlFileRepository::new(state.db()?)
+        .find_file(file_id)
+        .await?
+        .ok_or_else(not_found)?;
+    let content = state.storage.get_stream(&file.storage_key).await?;
+    Ok(file_download_response(
+        &file.original_name,
+        &file.mime_type,
+        file.size,
+        Body::from_stream(content),
+    )?)
 }
 
 pub async fn file_use_cases(

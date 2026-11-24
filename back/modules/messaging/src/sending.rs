@@ -283,6 +283,8 @@ pub(crate) async fn window_open(ctx: &Ctx<'_>, conversation_id: Uuid) -> Result<
         || reply_window_end(&channel, &conversation).is_some_and(|end| end >= text::now()))
 }
 
+const MEDIA_LINK_TTL: std::time::Duration = std::time::Duration::from_secs(60 * 60);
+
 fn content_preview(content: &OutgoingContent) -> String {
     match content {
         OutgoingContent::Media { filename, kind, .. } => {
@@ -342,6 +344,12 @@ async fn outgoing(
                 .unwrap_or_else(|| file.original_name.clone()),
             mime_type: file.mime_type.clone(),
             bytes: aphel_sdk::files::read_all(&ctx.storage()?, &file.storage_key).await?,
+            url: aphel_sdk::runtime()
+                .unwrap_or_else(|_| ctx.runtime())
+                .public_file_url(&file, MEDIA_LINK_TTL)
+                .await
+                .inspect_err(|error| tracing::warn!(%error, "no public link for outgoing media"))
+                .ok(),
         });
     }
     if channel_provider(channel.kind.as_str())?.uses_references()

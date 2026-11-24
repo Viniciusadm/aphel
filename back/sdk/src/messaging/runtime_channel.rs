@@ -58,10 +58,16 @@ impl RuntimeChannel {
         input.insert("channel_id".to_owned(), json!(context.channel_id));
         input.insert(
             "webhook_url".to_owned(),
-            json!(self.webhook_url(
-                ctx.runtime().public_base_url().get().trim_end_matches('/'),
-                context.channel_id,
-            )),
+            json!(
+                self.webhook_url(
+                    crate::runtime()
+                        .unwrap_or_else(|_| ctx.runtime())
+                        .public_base_url()
+                        .get()
+                        .trim_end_matches('/'),
+                    context.channel_id,
+                )
+            ),
         );
         input.insert("config".to_owned(), context.config.clone());
         input.insert(
@@ -230,9 +236,15 @@ impl MessagingChannel for RuntimeChannel {
         message: &OutgoingMessage,
     ) -> Result<SentMessage, ChannelError> {
         let mut input = self.input(ctx, "send", context);
+        let mut message = message.clone();
+        if let Some(media) = message.media.as_mut()
+            && media.url.is_some()
+        {
+            media.bytes = Vec::new();
+        }
         input.insert(
             "message".to_owned(),
-            serde_json::to_value(message).unwrap_or(Value::Null),
+            serde_json::to_value(&message).unwrap_or(Value::Null),
         );
         let output = self.call(ctx, input).await?;
         let external_id = output

@@ -1,7 +1,7 @@
 use aes_gcm::Aes256Gcm;
 use aes_gcm::aead::{Aead, KeyInit, Payload};
 use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
+use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use sha2::{Digest, Sha256};
 
 use crate::application::secrets::encryption_key_missing;
@@ -79,6 +79,37 @@ impl EncryptionKeyring {
             nonce: nonce.to_vec(),
             ciphertext,
         })
+    }
+
+    pub fn seal(&self, plaintext: &[u8], context: &[u8]) -> Result<String, AppError> {
+        let value = self.encrypt(plaintext, context)?;
+        let key_id = value.key_id.as_bytes();
+        let length = u8::try_from(key_id.len())
+            .map_err(|_| AppError::Internal("encryption key id is too long".to_owned()))?;
+        let mut bytes =
+            Vec::with_capacity(1 + key_id.len() + value.nonce.len() + value.ciphertext.len());
+        bytes.push(length);
+        bytes.extend_from_slice(key_id);
+        bytes.extend_from_slice(&value.nonce);
+        bytes.extend_from_slice(&value.ciphertext);
+        Ok(URL_SAFE_NO_PAD.encode(bytes))
+    }
+
+    pub fn open(&self, token: &str, context: &[u8]) -> Option<Vec<u8>> {
+        let bytes = URL_SAFE_NO_PAD.decode(token.trim()).ok()?;
+        let length = usize::from(*bytes.first()?);
+        let key_id = std::str::from_utf8(bytes.get(1..1 + length)?).ok()?;
+        let nonce = bytes.get(1 + length..1 + length + NONCE_BYTES)?;
+        let ciphertext = bytes.get(1 + length + NONCE_BYTES..)?;
+        self.decrypt(
+            &EncryptedValue {
+                key_id: key_id.to_owned(),
+                nonce: nonce.to_vec(),
+                ciphertext: ciphertext.to_vec(),
+            },
+            context,
+        )
+        .ok()
     }
 
     pub(crate) fn decrypt(

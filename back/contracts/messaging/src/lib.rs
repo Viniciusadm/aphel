@@ -190,6 +190,8 @@ pub struct OutgoingMedia {
     pub mime_type: String,
     #[serde(with = "base64_bytes")]
     pub bytes: Vec<u8>,
+    #[serde(default)]
+    pub url: Option<String>,
 }
 
 impl fmt::Debug for OutgoingMedia {
@@ -199,6 +201,7 @@ impl fmt::Debug for OutgoingMedia {
             .field("filename", &self.filename)
             .field("mime_type", &self.mime_type)
             .field("size", &self.bytes.len())
+            .field("url", &self.url.is_some())
             .finish()
     }
 }

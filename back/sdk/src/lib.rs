@@ -153,7 +153,7 @@ mod file_store;
 mod generated_files;
 pub mod files {
     pub use crate::file_store::{
-        delete_objects, discard, find, put_bytes, read_all, register, release,
+        delete_objects, discard, find, public_url, put_bytes, read_all, register, release,
     };
     pub use crate::generated_files::*;
     pub use aphel_kernel::infrastructure::storage::references::delete_unreferenced_files;

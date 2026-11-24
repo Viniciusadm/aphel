@@ -222,7 +222,7 @@ With the `messaging` module on, a contribution to `messaging.channel` adds a cha
 `on-contribution` receives `{ op, channel_id, webhook_url, config, credentials }` plus `message` for `send` and `media_ref` for `fetch_media`, and answers:
 
 - `test`: check the credentials and prepare the provider, for example by registering the webhook; returns `{ detail }`. It runs after the channel is saved and from the channel list.
-- `send`: deliver `message` (`to`, `body`, `content` with `type` `text`, `media`, `buttons`, `list` or `template`, and `media` with base64 bytes) and return `{ external_id }`.
+- `send`: deliver `message` (`to`, `body`, `content` with `type` `text`, `media`, `buttons`, `list` or `template`, and for media `media` with `kind`, `filename`, `mime_type` and `url`, a temporary public link valid for one hour that the provider can download; `bytes` in base64 comes only when no link could be made) and return `{ external_id }`.
 - `fetch_media`: download an attachment received with `media_ref` and return `{ mime_type, filename?, base64 }`.
 
 Answer `{ error: { code, message, permanent } }` for a known failure: `permanent: true` stops retries. Received messages and delivery statuses go back through the `messaging.ingest` operation (declare it in `operations`), which only the plugin that contributes the channel kind may call for its channels. Public routes accept gzip bodies (`Content-Encoding: gzip`), and `body_raw` holds the decoded bytes for signature checks.

@@ -386,6 +386,22 @@ impl Runtime {
         self.state.max_upload_bytes()
     }
 
+    pub async fn public_file_url(
+        &self,
+        file: &crate::application::files::StoredFile,
+        ttl: std::time::Duration,
+    ) -> Result<String, AppError> {
+        crate::infrastructure::storage::public_link::public_file_url(
+            &self.state.storage,
+            &self.state.encryption,
+            &self.public_base_url().get(),
+            file,
+            ttl,
+            chrono::Utc::now(),
+        )
+        .await
+    }
+
     pub fn mailer(&self) -> SharedMailer {
         self.state.mailer()
     }
