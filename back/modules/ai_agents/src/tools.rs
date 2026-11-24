@@ -11,8 +11,9 @@ use aphel_sdk::ai::{AiTool, truncate};
 const MAX_RESULT_CHARS: usize = 8_000;
 
 pub(crate) fn label(ctx: &Ctx<'_>, key: &str, locale: &str) -> String {
-    ctx.app()
-        .operation(key)
+    let entry = ctx.app().operation(key);
+    entry
+        .as_ref()
         .and_then(|entry| {
             entry
                 .spec
@@ -21,6 +22,11 @@ pub(crate) fn label(ctx: &Ctx<'_>, key: &str, locale: &str) -> String {
                 .map(|labels| labels.get(locale).to_owned())
         })
         .filter(|label| !label.is_empty())
+        .or_else(|| {
+            entry
+                .map(|entry| entry.spec.description.trim().to_owned())
+                .filter(|description| !description.is_empty())
+        })
         .unwrap_or_else(|| key.to_owned())
 }
 
