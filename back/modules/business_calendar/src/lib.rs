@@ -1,6 +1,8 @@
+mod config_references;
 mod domain;
 mod dto;
 mod http;
+mod section;
 mod service;
 mod store;
 
@@ -52,6 +54,14 @@ impl Module for BusinessCalendarModule {
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
         app.contribute::<dyn BusinessCalendars>(Arc::new(Calendars));
+        app.contribute::<dyn aphel_sdk::configuration::ConfigurationReferences>(Arc::new(
+            config_references::References,
+        ));
+        app.contribute(Arc::new(
+            aphel_sdk::configuration::ConfigSectionFactory::new(10, |pool, _registry| {
+                Arc::new(section::CalendarsSection::new(pool.clone()))
+            }),
+        ));
         app.openapi_tag(http::TAG, DESCRIPTION)
             .routes(|_| http::router());
         Ok(())

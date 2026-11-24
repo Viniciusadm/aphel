@@ -475,6 +475,17 @@ impl CustomFieldValueRepository for MySqlCustomFieldValueRepository {
         unique_values::release(tx, record, field_id).await
     }
 
+    async fn existing_teams_in(
+        &self,
+        tx: &mut Tx,
+        team_ids: &[Uuid],
+    ) -> Result<Option<Vec<Uuid>>, AppError> {
+        Ok(Some(
+            crate::infrastructure::fields::mysql_references::existing_teams_in(tx, team_ids)
+                .await?,
+        ))
+    }
+
     async fn existing_records_in(
         &self,
         tx: &mut Tx,

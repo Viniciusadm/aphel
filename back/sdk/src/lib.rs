@@ -166,6 +166,7 @@ pub mod approvals;
 pub mod dependencies;
 pub mod email;
 pub mod pricing;
+pub mod publication;
 pub mod service_catalog;
 pub mod sla;
 pub mod tickets;

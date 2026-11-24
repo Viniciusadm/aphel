@@ -69,6 +69,7 @@ impl Module for PublicationModule {
         app.contract(aphel_contract_publication::DESCRIPTOR);
         app.contribute::<dyn ApprovalMomentSource>(Arc::new(PublicationMoments));
         app.contribute::<dyn FileReferenceSource>(Arc::new(RevisionFiles));
+        app.provide::<dyn aphel_sdk::publication::Publisher>(Arc::new(Publisher));
         app.openapi_tag(
             http::TAG,
             "Immutable revisions of publishable records, publication requests (immediate, scheduled or waiting for approval) and withdrawal",
@@ -157,5 +158,20 @@ pub async fn probe(failures: &mut Vec<String>) {
             failures
                 .push("publication: background work must use its technical module actor".into());
         }
+    }
+}
+
+struct Publisher;
+
+#[async_trait::async_trait]
+impl aphel_sdk::publication::Publisher for Publisher {
+    async fn publish_in_tx(
+        &self,
+        ctx: &aphel_kernel::Ctx<'_>,
+        tx: &mut aphel_sdk::platform::database::transaction::Tx,
+        record: &aphel_sdk::platform::application::shared::RecordRef,
+        reason: &str,
+    ) -> Result<(), AppError> {
+        service::publish_in_tx(ctx, tx, record, reason).await
     }
 }

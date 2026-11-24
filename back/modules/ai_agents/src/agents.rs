@@ -61,6 +61,31 @@ pub(crate) async fn response(ctx: &Ctx<'_>, agent: Agent, locale: &str) -> Agent
 }
 
 async fn validate(ctx: &Ctx<'_>, input: &AgentInput, id: Option<Uuid>) -> Result<(), AppError> {
+    let mut violations = check(ctx.registry(), input);
+    let name = input.name.trim();
+    if violations.iter().all(|violation| violation.field != "name")
+        && store::name_taken(ctx.pool(), name, id).await?
+    {
+        violations.push(FieldViolation::new(
+            "name",
+            "another agent already uses this name",
+        ));
+    }
+    if violations.is_empty() {
+        Ok(())
+    } else {
+        Err(AppError::invalid_fields_code(
+            INVALID_AGENT,
+            "invalid AI agent",
+            violations,
+        ))
+    }
+}
+
+pub(crate) fn check(
+    registry: &aphel_sdk::platform::application::fields::RecordTypeRegistry,
+    input: &AgentInput,
+) -> Vec<FieldViolation> {
     let mut violations = Vec::new();
     let name = input.name.trim();
     if name.is_empty() || name.chars().count() > MAX_NAME_CHARS {
@@ -68,14 +93,8 @@ async fn validate(ctx: &Ctx<'_>, input: &AgentInput, id: Option<Uuid>) -> Result
             "name",
             format!("write a name with up to {MAX_NAME_CHARS} characters"),
         ));
-    } else if store::name_taken(ctx.pool(), name, id).await? {
-        violations.push(FieldViolation::new(
-            "name",
-            "another agent already uses this name",
-        ));
     }
-    if !ctx
-        .registry()
+    if !registry
         .require(&input.record_type)
         .is_ok_and(|definition| definition.title_field.is_some())
     {
@@ -100,7 +119,11 @@ async fn validate(ctx: &Ctx<'_>, input: &AgentInput, id: Option<Uuid>) -> Result
             "use fast, strong or long_context",
         ));
     }
-    let available: Vec<&'static str> = ctx.app().ai_tools().iter().map(|entry| entry.key).collect();
+    let available: Vec<&'static str> = aphel_sdk::platform::modules::app()
+        .ai_tools()
+        .iter()
+        .map(|entry| entry.key)
+        .collect();
     if let Some(unknown) = input
         .tools
         .iter()
@@ -119,18 +142,10 @@ async fn validate(ctx: &Ctx<'_>, input: &AgentInput, id: Option<Uuid>) -> Result
             "the conditions could not be read; build them again in the editor",
         ));
     }
-    if violations.is_empty() {
-        Ok(())
-    } else {
-        Err(AppError::invalid_fields_code(
-            INVALID_AGENT,
-            "invalid AI agent",
-            violations,
-        ))
-    }
+    violations
 }
 
-fn snapshot(agent: Option<&Agent>) -> Value {
+pub(crate) fn snapshot(agent: Option<&Agent>) -> Value {
     agent
         .map(|agent| {
             json!({
@@ -172,7 +187,7 @@ async fn announce(
     .await
 }
 
-fn build(id: Uuid, input: AgentInput, version: u32) -> Agent {
+pub(crate) fn build(id: Uuid, input: AgentInput, version: u32) -> Agent {
     let mut tools = input.tools;
     tools.sort();
     tools.dedup();

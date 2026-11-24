@@ -67,6 +67,9 @@ impl Module for ConfigPackagesModule {
             },
         ));
 
+        app.contribute::<dyn aphel_sdk::configuration::ConfigurationReferences>(
+            std::sync::Arc::new(crate::application::sections::TeamReferences),
+        );
         app.openapi_tag("config-packages", "Configuration packages")
             .routes(|_| http::router().merge(versions_http::router()));
         app.contribute::<dyn aphel_kernel::modules::ReferenceKeySource>(std::sync::Arc::new(

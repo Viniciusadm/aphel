@@ -73,6 +73,33 @@ Each section is owned by a module. If the module is disabled, the section is ski
 | `forecast` | Forecast settings |
 | `pipeline_renewals` | Renewal pipelines |
 | `call_outcomes` | Call outcomes |
+| `teams` | Teams and their parent team (members are not carried) |
+| `business_calendars` | Business hours, closed days and the teams that follow each calendar |
+| `services` | Service catalog |
+| `sla_policies` | SLA policies |
+| `knowledge_articles` | Knowledge base articles, as drafts or published |
+| `ai` | AI provider profiles, their models and the routing of tasks |
+| `ai_field_rules` | Fields the AI fills |
+| `ai_agents` | AI agents |
+| `bots` | Bots and their menus |
+| `dashboard_boards` | Dashboard boards |
+
+### Service desk and AI sections
+
+These sections carry the setup of a service desk. Items in them point to each other by key: a service names its team, an SLA policy names services, teams and a business calendar, a bot names an AI agent. A key must exist in the same package or already exist in the organization, otherwise the plan reports an issue.
+
+| Section | Item | Notes |
+| --- | --- | --- |
+| `teams` | `{ key, name, parent? }` | `parent` is the key of another team. Members are never added or removed. Reference kind `teams.team`. |
+| `business_calendars` | `{ key, name, timezone, weekly_hours: [{ weekday, start, end }], closures: [{ date, name, yearly }], teams: [team keys], default }` | `timezone` is an IANA name such as `America/Sao_Paulo`, `weekday` goes from 1 (Monday) to 7, dates are `YYYY-MM-DD`. A team can follow only one calendar. At most one calendar is `default`; applying never removes the default flag from the current default calendar, and a new calendar becomes the default when the organization has none. Reference kind `business_calendar.calendar`. |
+| `services` | `{ key, name, description?, team?, default_priority, execution_mode, required_info: [lines], ai_instructions? }` | `default_priority` is `low`, `normal` (default), `high` or `urgent`; `execution_mode` is `manual` (default), `assisted` or `autonomous`. Export carries active services only; applying a package to an archived service brings it back. Reference kind `service_catalog.service`. |
+| `sla_policies` | `{ key, name, record_type, match_rules: { field: [values] }, calendar?, paused_stages: ["pipeline/stage"], targets: [{ metric, minutes, warning_percent, critical_percent }], position, active }` | `record_type` must have stages. In `match_rules`, values of team, service, calendar, pipeline and stage fields are keys; other fields (priority, channel) keep their own values. `metric` is `first_response` or `resolution`. Reference kind `sla.policy`. |
+| `knowledge_articles` | `{ key, title, summary?, body, team?, published }` | The content is written to the draft. With `published: true` the article is also published in the same transaction, without an approval step; the revision and the publication record the reason `config_package`. `published: false` never withdraws an article that is already published. Reference kind `knowledge.article`. |
+| `ai` | `{ profiles: [{ key, name, protocol, base_url?, is_active, models: [{ model, label?, capabilities, input_price?, output_price?, audio_minute_price? }] }], routes: [{ target, models: [{ profile, model }], enabled }] }` | `protocol` is `openai_compatible` or `anthropic`. A route `target` is `tier:<level>` or `task:<task>`, and each model names a profile key. The API key never goes in a package: add it to each profile after installing. When `routes` is present, it replaces the current routes. |
+| `ai_field_rules` | `[{ record_type, field, kind, instructions?, threshold, enabled }]` | `kind` is `classify`, `extract` or `identify`; `threshold` goes from 0 to 100. |
+| `ai_agents` | `{ key, name, record_type, instructions?, conditions?, tools, tier, position, enabled }` | `tier` is `fast`, `strong` or `long_context`. Reference kind `ai_agents.agent`. |
+| `bots` | `{ key, name, position, enabled, definition }` | `definition` holds the greeting, menus, options and profiles. An option that talks with an AI agent names it with `"agent": "<agent key>"`. Channels are not carried: a new bot serves every channel, and an existing bot keeps its channels. |
+| `dashboard_boards` | `{ key, name, team?, period, rotation_seconds, refresh_seconds, pages: [{ title, widgets: [{ key, size, settings? }] }] }` | Named boards for wall screens. Without `team` the board covers the whole organization. `size` is `small`, `medium` or `large`; `period` is any preset except `custom`. Paired screens are not carried: pair them and pick the board on each screen. Reference kind `dashboard.board`. |
 
 ## Stable keys
 

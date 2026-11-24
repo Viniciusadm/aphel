@@ -1,3 +1,5 @@
+mod config_references;
+mod section;
 mod store;
 
 use std::sync::Arc;
@@ -124,6 +126,14 @@ impl Module for ServiceCatalogModule {
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
         app.entity(definition()?);
         app.provide::<dyn ServiceCatalog>(Arc::new(Catalog));
+        app.contribute::<dyn aphel_sdk::configuration::ConfigurationReferences>(Arc::new(
+            config_references::References,
+        ));
+        app.contribute(Arc::new(
+            aphel_sdk::configuration::ConfigSectionFactory::new(20, |pool, _registry| {
+                Arc::new(section::ServicesSection::new(pool.clone()))
+            }),
+        ));
         app.permission(PermissionDefinition::record(Permission::from_static(READ)))
             .grant_to(["admin", "manager", "member"]);
         app.permission(PermissionDefinition::administrative(

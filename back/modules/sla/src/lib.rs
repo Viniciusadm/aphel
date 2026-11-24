@@ -1,4 +1,5 @@
 mod ai_context;
+mod config_references;
 mod engine;
 mod hooks;
 mod http;
@@ -6,6 +7,7 @@ mod model;
 mod notifications;
 mod policies;
 mod runtime;
+mod section;
 mod store;
 
 use std::sync::Arc;
@@ -38,6 +40,17 @@ impl Module for SlaModule {
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
         app.provide::<dyn SlaMilestones>(Arc::new(hooks::Milestones));
         app.provide::<dyn aphel_sdk::sla::SlaReader>(Arc::new(hooks::Reader));
+        app.contribute::<dyn aphel_sdk::configuration::ConfigurationReferences>(Arc::new(
+            config_references::References,
+        ));
+        app.contribute(Arc::new(
+            aphel_sdk::configuration::ConfigSectionFactory::new(30, |pool, registry| {
+                Arc::new(section::PoliciesSection::new(
+                    pool.clone(),
+                    registry.clone(),
+                ))
+            }),
+        ));
         app.contribute::<dyn aphel_sdk::ai::AiContextSource>(Arc::new(ai_context::AiDeadlines));
         app.on(RecordSaved, DEFAULT_PRIORITY, |ctx, args| {
             Box::pin(hooks::on_saved(ctx, args))

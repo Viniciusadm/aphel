@@ -151,6 +151,13 @@ pub trait CustomFieldValueRepository: Send + Sync {
     ) -> Result<(), AppError> {
         Ok(())
     }
+    async fn existing_teams_in(
+        &self,
+        _tx: &mut Self::Tx,
+        _team_ids: &[Uuid],
+    ) -> Result<Option<Vec<Uuid>>, AppError> {
+        Ok(None)
+    }
     async fn existing_records_in(
         &self,
         _tx: &mut Self::Tx,

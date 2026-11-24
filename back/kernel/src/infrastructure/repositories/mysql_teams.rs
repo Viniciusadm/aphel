@@ -20,7 +20,7 @@ pub struct MySqlTeamRepository {
 }
 
 impl MySqlTeamRepository {
-    pub(crate) fn new(pool: MySqlPool) -> Self {
+    pub fn new(pool: MySqlPool) -> Self {
         Self { pool }
     }
 

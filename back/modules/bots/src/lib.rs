@@ -4,6 +4,7 @@ mod http;
 mod model;
 mod router;
 mod runtime;
+mod section;
 mod store;
 
 use std::sync::Arc;
@@ -47,6 +48,11 @@ impl Module for BotsModule {
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        app.contribute(std::sync::Arc::new(
+            aphel_sdk::configuration::ConfigSectionFactory::new(80, |pool, _| {
+                std::sync::Arc::new(section::FlowsSection::new(pool.clone()))
+            }),
+        ));
         app.contribute::<dyn ConversationRouter>(Arc::new(router::Router));
         app.consumer(|env| runtime::Consumer::shared(env.clone()));
         app.job(|env| Arc::new(runtime::Expire::new(env.clone())))

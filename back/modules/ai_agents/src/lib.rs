@@ -4,6 +4,7 @@ mod engine;
 mod http;
 mod model;
 mod runner;
+mod section;
 mod store;
 mod tools;
 
@@ -47,6 +48,13 @@ impl Module for AiAgentsModule {
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        app.contribute(Arc::new(aphel_sdk::configuration::ConfigSectionFactory::new(
+            60,
+            |pool, registry| Arc::new(section::AgentsSection::new(pool.clone(), registry.clone())),
+        )));
+        app.contribute::<dyn aphel_sdk::configuration::ConfigurationReferences>(Arc::new(
+            section::AgentReferences,
+        ));
         app.contribute(Arc::new(AiTask::new(
             ASSIST_TASK,
             AiTier::Strong,

@@ -1,8 +1,10 @@
 mod article;
 mod chunks;
+mod config_references;
 mod http;
 mod index;
 mod search;
+mod section;
 
 use std::sync::Arc;
 
@@ -63,6 +65,14 @@ impl Module for KnowledgeModule {
             "Knowledge base: search by meaning",
         )));
         app.contribute::<dyn AiVectorSource>(Arc::new(index::ArticleVectors));
+        app.contribute::<dyn aphel_sdk::configuration::ConfigurationReferences>(Arc::new(
+            config_references::References,
+        ));
+        app.contribute(Arc::new(
+            aphel_sdk::configuration::ConfigSectionFactory::new(70, |pool, _registry| {
+                Arc::new(section::ArticlesSection::new(pool.clone()))
+            }),
+        ));
         app.consumer(|env| index::IndexConsumer::shared(env.clone()));
         app.operation(
             OP_SEARCH,

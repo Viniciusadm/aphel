@@ -3,10 +3,619 @@
   "format_version": 1,
   "min_aphel_version": "0.1.0",
   "name": "Service desk",
-  "description": "Requester notices: ticket opened and ticket resolved confirmations in the same conversation the customer wrote in.",
+  "description": "Teams, business hours, services, SLA deadlines, AI providers and routes (without keys), copilot, virtual assistant, WhatsApp bot and requester notices. After installing, enter the AI provider keys and turn on the ones you use.",
   "author": "Aphel",
   "locale": "en",
   "sections": {
+    "teams": [
+      {
+        "key": "front_desk",
+        "name": "Front desk"
+      },
+      {
+        "key": "technical_support",
+        "name": "Technical support"
+      },
+      {
+        "key": "billing",
+        "name": "Billing"
+      },
+      {
+        "key": "sales",
+        "name": "Sales"
+      }
+    ],
+    "business_calendars": [
+      {
+        "key": "business_hours",
+        "name": "Business hours",
+        "timezone": "America/Sao_Paulo",
+        "weekly_hours": [
+          {
+            "weekday": 1,
+            "start": "08:00",
+            "end": "18:00"
+          },
+          {
+            "weekday": 2,
+            "start": "08:00",
+            "end": "18:00"
+          },
+          {
+            "weekday": 3,
+            "start": "08:00",
+            "end": "18:00"
+          },
+          {
+            "weekday": 4,
+            "start": "08:00",
+            "end": "18:00"
+          },
+          {
+            "weekday": 5,
+            "start": "08:00",
+            "end": "18:00"
+          }
+        ],
+        "closures": [
+          {
+            "date": "2027-01-01",
+            "name": "New Year's Day",
+            "yearly": true
+          },
+          {
+            "date": "2027-12-25",
+            "name": "Christmas Day",
+            "yearly": true
+          }
+        ],
+        "default": true
+      }
+    ],
+    "workflow": [
+      {
+        "key": "default_pipeline",
+        "name": "Default pipeline",
+        "record_type": "tickets.ticket",
+        "default": true,
+        "stages": [
+          {
+            "key": "new",
+            "kind": "open",
+            "name": "New",
+            "probability": 0
+          },
+          {
+            "key": "in_progress",
+            "kind": "open",
+            "name": "In progress",
+            "probability": 0
+          },
+          {
+            "key": "waiting_for_requester",
+            "kind": "open",
+            "name": "Waiting for requester",
+            "probability": 0
+          },
+          {
+            "key": "waiting_for_another_team",
+            "kind": "open",
+            "name": "Waiting for another team",
+            "probability": 0
+          },
+          {
+            "key": "resolved",
+            "kind": "done",
+            "name": "Resolved",
+            "probability": 0
+          },
+          {
+            "key": "canceled",
+            "kind": "canceled",
+            "name": "Canceled",
+            "probability": 0
+          }
+        ]
+      }
+    ],
+    "services": [
+      {
+        "key": "general_question",
+        "name": "General question",
+        "description": "Questions about products, deadlines, hours and how to do something.",
+        "team": "front_desk",
+        "default_priority": "normal",
+        "execution_mode": "assisted",
+        "required_info": [
+          "What the person wants to know"
+        ],
+        "ai_instructions": "Use when the person only wants information and nothing is broken or wrongly charged."
+      },
+      {
+        "key": "complaint",
+        "name": "Complaint",
+        "description": "Dissatisfaction with service, delivery or product.",
+        "team": "front_desk",
+        "default_priority": "high",
+        "execution_mode": "assisted",
+        "required_info": [
+          "What happened",
+          "When it happened",
+          "What the person expects"
+        ],
+        "ai_instructions": "Use when the person complains or is upset, even if they also ask for something else."
+      },
+      {
+        "key": "invoice_copy",
+        "name": "Invoice copy",
+        "description": "A new or updated invoice or payment slip.",
+        "team": "billing",
+        "default_priority": "normal",
+        "execution_mode": "assisted",
+        "required_info": [
+          "Tax ID of the account holder",
+          "Month or invoice number"
+        ],
+        "ai_instructions": "Use when the person asks for an invoice, a copy of a bill or payment details."
+      },
+      {
+        "key": "billing_issue",
+        "name": "Billing and payment",
+        "description": "Wrong charges, unrecognized payments, refunds and payment plans.",
+        "team": "billing",
+        "default_priority": "high",
+        "execution_mode": "assisted",
+        "required_info": [
+          "Tax ID of the account holder",
+          "Amount and date",
+          "Receipt, if any"
+        ],
+        "ai_instructions": "Use for wrong charges, payments not recorded, refunds or payment plans."
+      },
+      {
+        "key": "technical_issue",
+        "name": "Technical issue",
+        "description": "Something stopped working or works with errors.",
+        "team": "technical_support",
+        "default_priority": "high",
+        "execution_mode": "assisted",
+        "required_info": [
+          "What stopped working",
+          "Since when",
+          "Error message or picture"
+        ],
+        "ai_instructions": "Use when something does not work. If the person says everything is down, the priority is urgent."
+      },
+      {
+        "key": "access_password",
+        "name": "Access and password",
+        "description": "Password changes, locked users and new access.",
+        "team": "technical_support",
+        "default_priority": "normal",
+        "execution_mode": "assisted",
+        "required_info": [
+          "Login user or email"
+        ],
+        "ai_instructions": "Use for passwords, login, locked users or new access requests."
+      },
+      {
+        "key": "new_order",
+        "name": "New order and plan change",
+        "description": "New orders, quotes and plan changes.",
+        "team": "sales",
+        "default_priority": "normal",
+        "execution_mode": "assisted",
+        "required_info": [
+          "What the person wants to buy"
+        ],
+        "ai_instructions": "Use when the person wants to buy, subscribe, change plan or get a quote."
+      },
+      {
+        "key": "cancellation",
+        "name": "Cancellation",
+        "description": "Request to cancel a contract or service.",
+        "team": "sales",
+        "default_priority": "high",
+        "execution_mode": "assisted",
+        "required_info": [
+          "Tax ID of the account holder",
+          "Reason for cancelling"
+        ],
+        "ai_instructions": "Use when the person asks to cancel. Record the reason in their own words."
+      }
+    ],
+    "sla_policies": [
+      {
+        "key": "urgent",
+        "name": "Urgent",
+        "record_type": "tickets.ticket",
+        "match_rules": {
+          "priority": [
+            "urgent"
+          ]
+        },
+        "calendar": "business_hours",
+        "paused_stages": [
+          "default_pipeline/waiting_for_requester"
+        ],
+        "targets": [
+          {
+            "metric": "first_response",
+            "minutes": 30,
+            "warning_percent": 75,
+            "critical_percent": 90
+          },
+          {
+            "metric": "resolution",
+            "minutes": 240,
+            "warning_percent": 75,
+            "critical_percent": 90
+          }
+        ],
+        "position": 0,
+        "active": true
+      },
+      {
+        "key": "high",
+        "name": "High priority",
+        "record_type": "tickets.ticket",
+        "match_rules": {
+          "priority": [
+            "high"
+          ]
+        },
+        "calendar": "business_hours",
+        "paused_stages": [
+          "default_pipeline/waiting_for_requester"
+        ],
+        "targets": [
+          {
+            "metric": "first_response",
+            "minutes": 60,
+            "warning_percent": 75,
+            "critical_percent": 90
+          },
+          {
+            "metric": "resolution",
+            "minutes": 480,
+            "warning_percent": 75,
+            "critical_percent": 90
+          }
+        ],
+        "position": 1,
+        "active": true
+      },
+      {
+        "key": "standard",
+        "name": "Standard",
+        "record_type": "tickets.ticket",
+        "match_rules": {},
+        "calendar": "business_hours",
+        "paused_stages": [
+          "default_pipeline/waiting_for_requester"
+        ],
+        "targets": [
+          {
+            "metric": "first_response",
+            "minutes": 120,
+            "warning_percent": 75,
+            "critical_percent": 90
+          },
+          {
+            "metric": "resolution",
+            "minutes": 1440,
+            "warning_percent": 75,
+            "critical_percent": 90
+          }
+        ],
+        "position": 2,
+        "active": true
+      }
+    ],
+    "ai": {
+      "profiles": [
+        {
+          "key": "deepseek",
+          "name": "DeepSeek",
+          "protocol": "openai_compatible",
+          "base_url": "https://api.deepseek.com/v1",
+          "is_active": false,
+          "models": [
+            {
+              "model": "deepseek-chat",
+              "capabilities": [
+                "chat",
+                "tools",
+                "structured"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "openai",
+          "name": "OpenAI",
+          "protocol": "openai_compatible",
+          "base_url": "https://api.openai.com/v1",
+          "is_active": false,
+          "models": [
+            {
+              "model": "gpt-4.1-mini",
+              "capabilities": [
+                "chat",
+                "tools",
+                "structured"
+              ]
+            },
+            {
+              "model": "text-embedding-3-small",
+              "capabilities": [
+                "embeddings"
+              ]
+            },
+            {
+              "model": "whisper-1",
+              "capabilities": [
+                "transcription"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "anthropic",
+          "name": "Anthropic",
+          "protocol": "anthropic",
+          "base_url": "https://api.anthropic.com",
+          "is_active": false,
+          "models": [
+            {
+              "model": "claude-sonnet-5-5",
+              "capabilities": [
+                "chat",
+                "tools",
+                "structured"
+              ]
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "target": "tier:fast",
+          "models": [
+            {
+              "profile": "deepseek",
+              "model": "deepseek-chat"
+            },
+            {
+              "profile": "openai",
+              "model": "gpt-4.1-mini"
+            }
+          ]
+        },
+        {
+          "target": "tier:strong",
+          "models": [
+            {
+              "profile": "anthropic",
+              "model": "claude-sonnet-5-5"
+            },
+            {
+              "profile": "openai",
+              "model": "gpt-4.1-mini"
+            }
+          ]
+        },
+        {
+          "target": "tier:long_context",
+          "models": [
+            {
+              "profile": "anthropic",
+              "model": "claude-sonnet-5-5"
+            }
+          ]
+        },
+        {
+          "target": "tier:embedding",
+          "models": [
+            {
+              "profile": "openai",
+              "model": "text-embedding-3-small"
+            }
+          ]
+        },
+        {
+          "target": "tier:transcription",
+          "models": [
+            {
+              "profile": "openai",
+              "model": "whisper-1"
+            }
+          ]
+        }
+      ]
+    },
+    "ai_agents": [
+      {
+        "key": "ticket_copilot",
+        "name": "Ticket copilot",
+        "record_type": "tickets.ticket",
+        "instructions": "Help the team solve the ticket. Answer in short, friendly sentences. Search the knowledge base before suggesting a reply and never promise a deadline that is not in the ticket.",
+        "tools": [
+          "knowledge.search",
+          "notes.list",
+          "timeline.page"
+        ],
+        "tier": "strong",
+        "position": 0,
+        "enabled": true
+      },
+      {
+        "key": "virtual_assistant",
+        "name": "Virtual assistant",
+        "record_type": "people.person",
+        "instructions": "You answer customers on WhatsApp on behalf of the company. Be friendly and direct. Look up the customer's tickets before answering about progress. If you do not know, say you will pass them to someone on the team.",
+        "tools": [
+          "knowledge.search",
+          "tickets.mine",
+          "tickets.open",
+          "tickets.status"
+        ],
+        "tier": "strong",
+        "position": 1,
+        "enabled": true
+      }
+    ],
+    "bots": [
+      {
+        "key": "whatsapp",
+        "name": "WhatsApp service",
+        "position": 0,
+        "enabled": true,
+        "definition": {
+          "greeting": "Hi! I am the virtual assistant. I will help you here.",
+          "fallback": "I did not understand. Choose one of the options below.",
+          "handoff_message": "All right, I am passing you to someone on our team. Your request is already registered.",
+          "max_misses": 2,
+          "idle_minutes": 30,
+          "handoff_keywords": [
+            "agent",
+            "human",
+            "person",
+            "talk to someone"
+          ],
+          "profiles": [
+            {
+              "key": "everyone",
+              "name": "Everyone",
+              "condition": null,
+              "menu": "main"
+            }
+          ],
+          "menus": [
+            {
+              "key": "main",
+              "text": "How can I help?",
+              "button": "See options",
+              "options": [
+                {
+                  "key": "tickets",
+                  "label": "My tickets",
+                  "description": "Check progress or open a request",
+                  "action": {
+                    "type": "agent",
+                    "agent": "virtual_assistant",
+                    "goal": "Tell the customer the status of their tickets and, if they ask, open a new ticket."
+                  }
+                },
+                {
+                  "key": "invoice",
+                  "label": "Invoice copy",
+                  "description": null,
+                  "action": {
+                    "type": "agent",
+                    "agent": "virtual_assistant",
+                    "goal": "Open an invoice copy ticket with the tax ID and the month of the invoice."
+                  }
+                },
+                {
+                  "key": "hours",
+                  "label": "Business hours",
+                  "description": null,
+                  "action": {
+                    "type": "message",
+                    "text": "We answer Monday to Friday, 8 am to 6 pm, except public holidays.",
+                    "end": true
+                  }
+                },
+                {
+                  "key": "person",
+                  "label": "Talk to someone",
+                  "description": null,
+                  "action": {
+                    "type": "handoff",
+                    "open_ticket": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "knowledge_articles": [
+      {
+        "key": "business_hours",
+        "title": "Business hours",
+        "summary": "When the team answers and what happens outside business hours.",
+        "team": "front_desk",
+        "body": "We answer Monday to Friday, 8 am to 6 pm, except public holidays.\n\nMessages received outside business hours are recorded and answered on the next business day, in order of arrival. Urgent requests get priority when the day starts.",
+        "published": true
+      },
+      {
+        "key": "invoice_copy",
+        "title": "How to send an invoice copy",
+        "summary": "Steps to issue and send an updated invoice.",
+        "team": "billing",
+        "body": "1. Confirm the account holder's tax ID and the month of the invoice.\n2. Issue the copy in the billing system with the updated due date.\n3. Send the PDF or payment code in the customer's conversation.\n4. Resolve the ticket after sending.\n\nIf the invoice is already paid, ask for the receipt and open a billing ticket.",
+        "published": true
+      },
+      {
+        "key": "password_reset",
+        "title": "How to grant access or reset a password",
+        "summary": "What to check before granting a customer access.",
+        "team": "technical_support",
+        "body": "1. Confirm the login user or email.\n2. Check that the request comes from the account holder or someone they authorized.\n3. Send the password reset link to the registered email. Never send a password in the conversation.\n4. If the user is locked after failed attempts, unlock it and tell the person to use the link.",
+        "published": true
+      },
+      {
+        "key": "cancellation_policy",
+        "title": "Cancellation policy",
+        "summary": "How to handle a cancellation request.",
+        "team": "sales",
+        "body": "1. Record the reason in the customer's own words.\n2. Check contract fees or notice periods before answering.\n3. Offer an alternative only if it solves the stated reason.\n4. If the customer keeps the request, confirm the end date in writing in the conversation.",
+        "published": true
+      }
+    ],
+    "dashboard_boards": [
+      {
+        "key": "service_tv",
+        "name": "Service desk TV",
+        "period": "today",
+        "rotation_seconds": 20,
+        "refresh_seconds": 45,
+        "pages": [
+          {
+            "title": "Queue",
+            "widgets": [
+              {
+                "key": "tickets_queue",
+                "size": "large"
+              },
+              {
+                "key": "tickets_attention",
+                "size": "large",
+                "settings": {
+                  "limit": 8
+                }
+              }
+            ]
+          },
+          {
+            "title": "Operations",
+            "widgets": [
+              {
+                "key": "tickets_by_team",
+                "size": "large"
+              },
+              {
+                "key": "tickets_operations_brief",
+                "size": "medium"
+              }
+            ]
+          }
+        ]
+      }
+    ],
     "automations": [
       {
         "key": "ticket_opened_notice",

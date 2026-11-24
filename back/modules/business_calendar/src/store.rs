@@ -47,6 +47,24 @@ impl CalendarStore {
         }
     }
 
+    pub(crate) fn new(pool: MySqlPool) -> Self {
+        Self { pool }
+    }
+
+    pub(crate) async fn names(&self) -> Result<Vec<(Uuid, String)>, AppError> {
+        sqlx::query("SELECT id, name FROM business_calendars ORDER BY created_at, id")
+            .fetch_all(&self.pool)
+            .await?
+            .iter()
+            .map(|row| {
+                Ok((
+                    mapper::parse_uuid(&row.try_get::<String, _>("id")?, "business_calendars.id")?,
+                    row.try_get("name")?,
+                ))
+            })
+            .collect()
+    }
+
     pub(crate) async fn list(&self) -> Result<Vec<BusinessCalendar>, AppError> {
         let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {COLUMNS} FROM business_calendars ORDER BY is_default DESC, name, id"

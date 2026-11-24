@@ -58,49 +58,6 @@ async fn validate(
             Err(_) => push("channel_ids".into(), "choose channels from the list"),
         }
     }
-    let definition = &input.definition;
-    if !text_ok(&definition.fallback, MAX_TEXT) {
-        push(
-            "definition.fallback".into(),
-            "write what the bot says when it does not understand",
-        );
-    }
-    if !text_ok(&definition.handoff_message, MAX_TEXT) {
-        push(
-            "definition.handoff_message".into(),
-            "write what the bot says before passing to a person",
-        );
-    }
-    if definition
-        .greeting
-        .as_deref()
-        .is_some_and(|greeting| greeting.chars().count() > MAX_TEXT)
-    {
-        push(
-            "definition.greeting".into(),
-            "write at most 1000 characters",
-        );
-    }
-    if !(1..=5).contains(&definition.max_misses) {
-        push("definition.max_misses".into(), "use a number from 1 to 5");
-    }
-    if !(5..=1_440).contains(&definition.idle_minutes) {
-        push(
-            "definition.idle_minutes".into(),
-            "use between 5 minutes and 24 hours",
-        );
-    }
-    let menus: HashSet<&str> = definition
-        .menus
-        .iter()
-        .map(|menu| menu.key.as_str())
-        .collect();
-    if definition.menus.is_empty() {
-        push("definition.menus".into(), "create at least one menu");
-    }
-    if menus.len() != definition.menus.len() {
-        push("definition.menus".into(), "two menus have the same key");
-    }
     let agents: Option<HashSet<Uuid>> = match aphel_sdk::ai_agents::conversations(ctx.services()) {
         Some(service) => Some(
             service
@@ -112,94 +69,11 @@ async fn validate(
         ),
         None => None,
     };
-    for (index, menu) in definition.menus.iter().enumerate() {
-        let base = format!("definition.menus.{index}");
-        if !key_ok(&menu.key) {
-            push(format!("{base}.key"), "use letters, numbers, - or _");
-        }
-        if !text_ok(&menu.text, MAX_TEXT) {
-            push(format!("{base}.text"), "write the menu message");
-        }
-        if menu.options.is_empty() || menu.options.len() > MAX_OPTIONS {
-            push(format!("{base}.options"), "a menu has from 1 to 10 options");
-        }
-        let keys: HashSet<&str> = menu
-            .options
-            .iter()
-            .map(|option| option.key.as_str())
-            .collect();
-        if keys.len() != menu.options.len() {
-            push(format!("{base}.options"), "two options have the same key");
-        }
-        for (position, option) in menu.options.iter().enumerate() {
-            let field = format!("{base}.options.{position}");
-            if !key_ok(&option.key) {
-                push(format!("{field}.key"), "use letters, numbers, - or _");
-            }
-            if !text_ok(&option.label, MAX_LABEL) {
-                push(
-                    format!("{field}.label"),
-                    "write a label with up to 72 characters",
-                );
-            }
-            match &option.action {
-                OptionAction::Menu { menu: target } if !menus.contains(target.as_str()) => {
-                    push(format!("{field}.action"), "choose a menu that exists");
-                }
-                OptionAction::Message { text, .. } if !text_ok(text, MAX_TEXT) => {
-                    push(format!("{field}.action"), "write the message to send");
-                }
-                OptionAction::Agent { agent_id, .. } => match &agents {
-                    None => push(
-                        format!("{field}.action"),
-                        "turn on the AI agents module to talk with an agent",
-                    ),
-                    Some(found) if !found.contains(agent_id) => {
-                        push(format!("{field}.action"), "choose an active AI agent");
-                    }
-                    Some(_) => {}
-                },
-                _ => {}
-            }
-        }
-    }
-    if definition.profiles.is_empty() {
-        push("definition.profiles".into(), "create at least one profile");
-    }
-    let profiles: HashSet<&str> = definition
-        .profiles
-        .iter()
-        .map(|profile| profile.key.as_str())
-        .collect();
-    if profiles.len() != definition.profiles.len() {
-        push(
-            "definition.profiles".into(),
-            "two profiles have the same key",
-        );
-    }
-    for (index, profile) in definition.profiles.iter().enumerate() {
-        let base = format!("definition.profiles.{index}");
-        if !key_ok(&profile.key) {
-            push(format!("{base}.key"), "use letters, numbers, - or _");
-        }
-        if !text_ok(&profile.name, MAX_LABEL) {
-            push(format!("{base}.name"), "write the profile name");
-        }
-        if !menus.contains(profile.menu.as_str()) {
-            push(
-                format!("{base}.menu"),
-                "choose the menu this profile starts with",
-            );
-        }
-        if let Some(condition) = profile.condition.as_ref().filter(|value| !value.is_null())
-            && serde_json::from_value::<Filter>(condition.clone()).is_err()
-        {
-            push(
-                format!("{base}.condition"),
-                "the condition could not be read; build it again",
-            );
-        }
-    }
+    violations.extend(check_definition(&input.definition, &|id| match &agents {
+        None => Some("turn on the AI agents module to talk with an agent"),
+        Some(found) if !found.contains(&id) => Some("choose an active AI agent"),
+        Some(_) => None,
+    }));
     if violations.is_empty() {
         Ok(channels)
     } else {
@@ -249,7 +123,7 @@ async fn announce(
     .await
 }
 
-fn clean(definition: FlowDefinition) -> FlowDefinition {
+pub(crate) fn clean(definition: FlowDefinition) -> FlowDefinition {
     FlowDefinition {
         greeting: definition
             .greeting
@@ -350,4 +224,139 @@ pub(crate) async fn delete(ctx: &Ctx<'_>, id: &str) -> Result<(), AppError> {
     announce(ctx, &mut tx, "bots.flow_deleted", id, Some(&before), None).await?;
     tx.commit().await?;
     Ok(())
+}
+
+pub(crate) fn check_definition(
+    definition: &FlowDefinition,
+    agent: &dyn Fn(Uuid) -> Option<&'static str>,
+) -> Vec<FieldViolation> {
+    let mut violations = Vec::new();
+    let mut push =
+        |field: String, message: &str| violations.push(FieldViolation::new(field, message));
+    if !text_ok(&definition.fallback, MAX_TEXT) {
+        push(
+            "definition.fallback".into(),
+            "write what the bot says when it does not understand",
+        );
+    }
+    if !text_ok(&definition.handoff_message, MAX_TEXT) {
+        push(
+            "definition.handoff_message".into(),
+            "write what the bot says before passing to a person",
+        );
+    }
+    if definition
+        .greeting
+        .as_deref()
+        .is_some_and(|greeting| greeting.chars().count() > MAX_TEXT)
+    {
+        push(
+            "definition.greeting".into(),
+            "write at most 1000 characters",
+        );
+    }
+    if !(1..=5).contains(&definition.max_misses) {
+        push("definition.max_misses".into(), "use a number from 1 to 5");
+    }
+    if !(5..=1_440).contains(&definition.idle_minutes) {
+        push(
+            "definition.idle_minutes".into(),
+            "use between 5 minutes and 24 hours",
+        );
+    }
+    let menus: HashSet<&str> = definition
+        .menus
+        .iter()
+        .map(|menu| menu.key.as_str())
+        .collect();
+    if definition.menus.is_empty() {
+        push("definition.menus".into(), "create at least one menu");
+    }
+    if menus.len() != definition.menus.len() {
+        push("definition.menus".into(), "two menus have the same key");
+    }
+    for (index, menu) in definition.menus.iter().enumerate() {
+        let base = format!("definition.menus.{index}");
+        if !key_ok(&menu.key) {
+            push(format!("{base}.key"), "use letters, numbers, - or _");
+        }
+        if !text_ok(&menu.text, MAX_TEXT) {
+            push(format!("{base}.text"), "write the menu message");
+        }
+        if menu.options.is_empty() || menu.options.len() > MAX_OPTIONS {
+            push(format!("{base}.options"), "a menu has from 1 to 10 options");
+        }
+        let keys: HashSet<&str> = menu
+            .options
+            .iter()
+            .map(|option| option.key.as_str())
+            .collect();
+        if keys.len() != menu.options.len() {
+            push(format!("{base}.options"), "two options have the same key");
+        }
+        for (position, option) in menu.options.iter().enumerate() {
+            let field = format!("{base}.options.{position}");
+            if !key_ok(&option.key) {
+                push(format!("{field}.key"), "use letters, numbers, - or _");
+            }
+            if !text_ok(&option.label, MAX_LABEL) {
+                push(
+                    format!("{field}.label"),
+                    "write a label with up to 72 characters",
+                );
+            }
+            match &option.action {
+                OptionAction::Menu { menu: target } if !menus.contains(target.as_str()) => {
+                    push(format!("{field}.action"), "choose a menu that exists");
+                }
+                OptionAction::Message { text, .. } if !text_ok(text, MAX_TEXT) => {
+                    push(format!("{field}.action"), "write the message to send");
+                }
+                OptionAction::Agent { agent_id, .. } => {
+                    if let Some(message) = agent(*agent_id) {
+                        push(format!("{field}.action"), message);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    if definition.profiles.is_empty() {
+        push("definition.profiles".into(), "create at least one profile");
+    }
+    let profiles: HashSet<&str> = definition
+        .profiles
+        .iter()
+        .map(|profile| profile.key.as_str())
+        .collect();
+    if profiles.len() != definition.profiles.len() {
+        push(
+            "definition.profiles".into(),
+            "two profiles have the same key",
+        );
+    }
+    for (index, profile) in definition.profiles.iter().enumerate() {
+        let base = format!("definition.profiles.{index}");
+        if !key_ok(&profile.key) {
+            push(format!("{base}.key"), "use letters, numbers, - or _");
+        }
+        if !text_ok(&profile.name, MAX_LABEL) {
+            push(format!("{base}.name"), "write the profile name");
+        }
+        if !menus.contains(profile.menu.as_str()) {
+            push(
+                format!("{base}.menu"),
+                "choose the menu this profile starts with",
+            );
+        }
+        if let Some(condition) = profile.condition.as_ref().filter(|value| !value.is_null())
+            && serde_json::from_value::<Filter>(condition.clone()).is_err()
+        {
+            push(
+                format!("{base}.condition"),
+                "the condition could not be read; build it again",
+            );
+        }
+    }
+    violations
 }

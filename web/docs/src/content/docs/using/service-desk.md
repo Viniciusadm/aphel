@@ -47,3 +47,29 @@ They are installed as drafts: publish and activate them in Automations, where th
 ## TV panel
 
 The ticket widgets (queue, tickets by team, tickets needing attention and operations status) are safe for TVs. Build a board with them in **Boards** and pair the room's TV as described in [Boards and TVs](/_aphel/docs/using/dashboards-and-reports/#boards-and-tvs). Colors follow the SLA levels: at risk, critical and overdue.
+
+## Initial configuration
+
+When the `service_desk` blueprint is installed, its configuration package (see [Configuration packages](/_aphel/docs/admin/config-packages/)) sets up a working starting point:
+
+| Area | What comes installed |
+| --- | --- |
+| Teams | Front desk, Technical support, Billing and Sales |
+| Business hours | One calendar in the `America/Sao_Paulo` time zone, used as the default |
+| Ticket pipeline | The default pipeline of tickets |
+| Services | General question, Complaint, Invoice copy, Billing and payment, Technical issue, Access and password, New order and plan change, Cancellation, each with its team and instructions for the AI |
+| SLA | Three policies: urgent tickets (first response in 30 minutes, resolution in 4 hours), high priority (1 hour, 8 hours) and a standard policy for everything else (2 hours, 24 hours) |
+| AI | Provider profiles for DeepSeek, OpenAI and Anthropic, switched off and without API keys, and the routing of each model level |
+| AI agents | A ticket copilot and a virtual assistant for the bot |
+| Bot | A WhatsApp bot with a menu |
+| Knowledge base | Four starter articles, such as business hours and the cancellation policy |
+| Dashboard | A board for the TV |
+| Automations | The two requester notices described above |
+
+After installing, before opening the service desk to customers:
+
+1. In **Integrações › Assistente de IA**, add the API key of each provider you use, switch the profiles on and check the routing. Until then, nothing is filled or suggested by the AI.
+2. Connect the WhatsApp channel of the shared inbox. The bot serves every channel until you choose its channels.
+3. Review the teams and their members, the services, the business hours (holidays included) and the SLA targets, and adjust them to how your company works.
+4. Read the starter articles and the instructions of the AI agents and the bot, and rewrite them in your own terms.
+5. Publish and activate the requester notices in Automations.

@@ -7,6 +7,7 @@ mod learning;
 mod model;
 mod options;
 mod rules;
+mod section;
 mod store;
 
 use std::sync::Arc;
@@ -90,6 +91,11 @@ impl Module for AiFieldsModule {
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        app.contribute(Arc::new(
+            aphel_sdk::configuration::ConfigSectionFactory::new(50, |pool, registry| {
+                Arc::new(section::RulesSection::new(pool.clone(), registry.clone()))
+            }),
+        ));
         app.contribute(Arc::new(AiTask::new(
             FILL_TASK,
             AiTier::Fast,

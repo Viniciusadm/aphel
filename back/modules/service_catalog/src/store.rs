@@ -2,9 +2,12 @@ use sqlx::Row;
 use sqlx::mysql::MySqlRow;
 use uuid::Uuid;
 
+use chrono::{DateTime, Utc};
+
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::database::Db;
-use aphel_sdk::platform::infrastructure::repositories::mapper::parse_uuid;
+use aphel_sdk::platform::database::transaction::Tx;
+use aphel_sdk::platform::infrastructure::repositories::mapper::{naive, parse_uuid};
 use aphel_sdk::service_catalog::CatalogService;
 
 macro_rules! select {
@@ -59,4 +62,66 @@ pub(crate) async fn active(pool: &Db) -> Result<Vec<CatalogService>, AppError> {
     .iter()
     .map(service)
     .collect()
+}
+
+pub(crate) async fn all(pool: &Db) -> Result<Vec<CatalogService>, AppError> {
+    sqlx::query(concat!(select!(), "ORDER BY created_at, id"))
+        .fetch_all(pool)
+        .await?
+        .iter()
+        .map(service)
+        .collect()
+}
+
+fn required_info(service: &CatalogService) -> Option<String> {
+    (!service.required_info.is_empty()).then(|| service.required_info.join("\n"))
+}
+
+pub(crate) async fn insert(
+    tx: &mut Tx,
+    service: &CatalogService,
+    at: DateTime<Utc>,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "INSERT INTO service_catalog_services (id, name, description, team_id, default_priority, \
+         execution_mode, required_info, ai_instructions, created_at, updated_at) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(service.id.to_string())
+    .bind(&service.name)
+    .bind(&service.description)
+    .bind(service.team_id.map(|id| id.to_string()))
+    .bind(&service.default_priority)
+    .bind(&service.execution_mode)
+    .bind(required_info(service))
+    .bind(&service.ai_instructions)
+    .bind(naive(at))
+    .bind(naive(at))
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+pub(crate) async fn update(
+    tx: &mut Tx,
+    service: &CatalogService,
+    at: DateTime<Utc>,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "UPDATE service_catalog_services SET name = ?, description = ?, team_id = ?, \
+         default_priority = ?, execution_mode = ?, required_info = ?, ai_instructions = ?, \
+         archived_at = NULL, updated_at = ? WHERE id = ?",
+    )
+    .bind(&service.name)
+    .bind(&service.description)
+    .bind(service.team_id.map(|id| id.to_string()))
+    .bind(&service.default_priority)
+    .bind(&service.execution_mode)
+    .bind(required_info(service))
+    .bind(&service.ai_instructions)
+    .bind(naive(at))
+    .bind(service.id.to_string())
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
 }

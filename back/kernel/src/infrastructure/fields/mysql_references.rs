@@ -43,17 +43,11 @@ impl ReferenceChecker for MySqlReferenceChecker {
         if team_ids.is_empty() {
             return Ok(Vec::new());
         }
-        let mut builder = QueryBuilder::new("SELECT id FROM teams WHERE id IN (");
-        let mut ids = builder.separated(", ");
-        for id in team_ids {
-            ids.push_bind(id.to_string());
-        }
-        builder.push(")");
-        let found: Vec<String> = builder.build_query_scalar().fetch_all(&self.pool).await?;
-        Ok(found
-            .into_iter()
-            .filter_map(|id| Uuid::parse_str(&id).ok())
-            .collect())
+        let found: Vec<String> = teams_query(team_ids)
+            .build_query_scalar()
+            .fetch_all(&self.pool)
+            .await?;
+        Ok(parsed(found))
     }
 
     async fn existing_records(
@@ -99,6 +93,30 @@ fn parsed(found: Vec<String>) -> Vec<Uuid> {
         .into_iter()
         .filter_map(|id| Uuid::parse_str(&id).ok())
         .collect()
+}
+
+fn teams_query(team_ids: &[Uuid]) -> QueryBuilder<MySql> {
+    let mut builder = QueryBuilder::new("SELECT id FROM teams WHERE id IN (");
+    let mut ids = builder.separated(", ");
+    for id in team_ids {
+        ids.push_bind(id.to_string());
+    }
+    builder.push(")");
+    builder
+}
+
+pub(crate) async fn existing_teams_in(
+    tx: &mut Tx,
+    team_ids: &[Uuid],
+) -> Result<Vec<Uuid>, AppError> {
+    if team_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let found: Vec<String> = teams_query(team_ids)
+        .build_query_scalar()
+        .fetch_all(&mut **tx)
+        .await?;
+    Ok(parsed(found))
 }
 
 pub(crate) async fn existing_records_in(

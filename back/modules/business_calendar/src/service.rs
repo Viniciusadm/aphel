@@ -67,7 +67,10 @@ pub(crate) async fn get(ctx: &Ctx<'_>, id: &str) -> Result<BusinessCalendar, App
     CalendarStore::of(ctx).find(id).await?.ok_or_else(not_found)
 }
 
-fn closures(inputs: &[ClosureInput], violations: &mut Vec<FieldViolation>) -> Vec<Closure> {
+pub(crate) fn closures(
+    inputs: &[ClosureInput],
+    violations: &mut Vec<FieldViolation>,
+) -> Vec<Closure> {
     if inputs.len() > MAX_CLOSURES {
         violations.push(FieldViolation::new(
             "closures",

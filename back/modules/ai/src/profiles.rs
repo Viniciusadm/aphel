@@ -105,7 +105,11 @@ pub(crate) fn task_target(task: &str) -> String {
     format!("task:{task}")
 }
 
-fn embedding_route_changed(ctx: &Ctx<'_>, before: &[Route], after: &[Route]) -> bool {
+pub(crate) fn embedding_route_changed(
+    tasks: &[std::sync::Arc<aphel_sdk::ai::AiTask>],
+    before: &[Route],
+    after: &[Route],
+) -> bool {
     let first = |routes: &[Route], target: &str| {
         routes
             .iter()
@@ -114,7 +118,7 @@ fn embedding_route_changed(ctx: &Ctx<'_>, before: &[Route], after: &[Route]) -> 
     };
     std::iter::once(tier_target(AiTier::Embedding))
         .chain(
-            aphel_sdk::ai::tasks(ctx)
+            tasks
                 .iter()
                 .filter(|task| task.tier == AiTier::Embedding)
                 .map(|task| task_target(task.key)),
@@ -303,11 +307,10 @@ fn models(
     out
 }
 
-async fn apply(
-    ctx: &Ctx<'_>,
+pub(crate) fn validated(
     mut profile: AiProfile,
     command: &SaveProfileCommand,
-) -> Result<AiProfile, AppError> {
+) -> Result<AiProfile, Vec<FieldViolation>> {
     let mut violations = Vec::new();
     if let Some(name) = &command.name {
         let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -350,8 +353,18 @@ async fn apply(
         profile.models = models(&profile.models, inputs, &mut violations);
     }
     if !violations.is_empty() {
-        return Err(AppError::invalid_fields("invalid AI provider", violations));
+        return Err(violations);
     }
+    Ok(profile)
+}
+
+async fn apply(
+    ctx: &Ctx<'_>,
+    profile: AiProfile,
+    command: &SaveProfileCommand,
+) -> Result<AiProfile, AppError> {
+    let profile = validated(profile, command)
+        .map_err(|violations| AppError::invalid_fields("invalid AI provider", violations))?;
     if store::name_taken(ctx.pool(), &profile.name, Some(profile.id)).await? {
         return Err(AppError::conflict_code(
             PROFILE_NAME_TAKEN,
@@ -545,11 +558,66 @@ pub(crate) async fn replace_routes(
 ) -> Result<Vec<Route>, AppError> {
     require_manage(ctx)?;
     let profiles = list(ctx).await?;
+    let tasks = aphel_sdk::ai::tasks(ctx);
+    let routes = build_routes(&profiles, &tasks, &inputs)
+        .map_err(|violations| AppError::invalid_fields("invalid AI routing", violations))?;
+    let current: Vec<Route> = store::routes(ctx.pool()).await?;
+    let snapshot = |routes: &[Route]| {
+        routes
+            .iter()
+            .map(|route| {
+                (
+                    route.target.clone(),
+                    json!({
+                        "models": route.model_ids.iter().map(Uuid::to_string).collect::<Vec<_>>(),
+                        "enabled": route.enabled,
+                    }),
+                )
+            })
+            .collect::<serde_json::Map<String, serde_json::Value>>()
+    };
+    let changes = diff_changes(
+        &snapshot(&current),
+        &snapshot(&routes),
+        &DiffOptions::default(),
+    )?;
+    let reindex = embedding_route_changed(&tasks, &current, &routes);
+    let mut tx = ctx.begin().await?;
+    store::replace_routes(&mut tx, &routes).await?;
+    if reindex && !aphel_sdk::ai::vector_sources(ctx).is_empty() {
+        ctx.jobs()
+            .enqueue(&mut tx, crate::vectors::reindex_job())
+            .await?;
+    }
+    publish_mutation(
+        ctx.events(),
+        ctx.audit(),
+        &mut tx,
+        ctx.scope,
+        ctx.now(),
+        RecordMutation {
+            record: RecordRef::new(ROUTING_RECORD_TYPE, Uuid::nil()),
+            event_type: "ai_routing.updated",
+            payload: json!({ "routes": routes.len() }),
+            changes,
+            ip,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(routes)
+}
+
+pub(crate) fn build_routes(
+    profiles: &[AiProfile],
+    tasks: &[std::sync::Arc<aphel_sdk::ai::AiTask>],
+    inputs: &[RouteInput],
+) -> Result<Vec<Route>, Vec<FieldViolation>> {
     let known: HashMap<Uuid, &AiModel> = profiles
         .iter()
         .flat_map(|profile| profile.models.iter().map(|model| (model.id, model)))
         .collect();
-    let tasks: HashMap<String, AiTier> = aphel_sdk::ai::tasks(ctx)
+    let tasks: HashMap<String, AiTier> = tasks
         .iter()
         .map(|task| (task.key.to_owned(), task.tier))
         .collect();
@@ -620,51 +688,7 @@ pub(crate) async fn replace_routes(
         });
     }
     if !violations.is_empty() {
-        return Err(AppError::invalid_fields("invalid AI routing", violations));
+        return Err(violations);
     }
-    let current: Vec<Route> = store::routes(ctx.pool()).await?;
-    let snapshot = |routes: &[Route]| {
-        routes
-            .iter()
-            .map(|route| {
-                (
-                    route.target.clone(),
-                    json!({
-                        "models": route.model_ids.iter().map(Uuid::to_string).collect::<Vec<_>>(),
-                        "enabled": route.enabled,
-                    }),
-                )
-            })
-            .collect::<serde_json::Map<String, serde_json::Value>>()
-    };
-    let changes = diff_changes(
-        &snapshot(&current),
-        &snapshot(&routes),
-        &DiffOptions::default(),
-    )?;
-    let reindex = embedding_route_changed(ctx, &current, &routes);
-    let mut tx = ctx.begin().await?;
-    store::replace_routes(&mut tx, &routes).await?;
-    if reindex && !aphel_sdk::ai::vector_sources(ctx).is_empty() {
-        ctx.jobs()
-            .enqueue(&mut tx, crate::vectors::reindex_job())
-            .await?;
-    }
-    publish_mutation(
-        ctx.events(),
-        ctx.audit(),
-        &mut tx,
-        ctx.scope,
-        ctx.now(),
-        RecordMutation {
-            record: RecordRef::new(ROUTING_RECORD_TYPE, Uuid::nil()),
-            event_type: "ai_routing.updated",
-            payload: json!({ "routes": routes.len() }),
-            changes,
-            ip,
-        },
-    )
-    .await?;
-    tx.commit().await?;
     Ok(routes)
 }

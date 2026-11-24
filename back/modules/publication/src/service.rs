@@ -215,7 +215,20 @@ pub(crate) async fn capture(ctx: &Ctx<'_>, input: CaptureInput) -> Result<Revisi
     }
     let mut tx = ctx.begin().await?;
     lock_version(&mut tx, &target.entity.table, record_id, Some(expected)).await?;
-    let stored = snapshot::capture(&mut tx, ctx.pool(), ctx.registry(), &target.record)
+    let revision = capture_in(ctx, &mut tx, &target, Some(expected), note, Some(user)).await?;
+    tx.commit().await?;
+    Ok(revision)
+}
+
+async fn capture_in(
+    ctx: &Ctx<'_>,
+    tx: &mut Tx,
+    target: &Target<'_>,
+    draft_version: Option<DateTime<Utc>>,
+    note: Option<String>,
+    user: Option<String>,
+) -> Result<Revision, AppError> {
+    let stored = snapshot::capture(tx, ctx.pool(), ctx.registry(), &target.record)
         .await?
         .ok_or_else(record_not_found)?;
     let values = stored.get("values").cloned().unwrap_or(Value::Null);
@@ -238,30 +251,38 @@ pub(crate) async fn capture(ctx: &Ctx<'_>, input: CaptureInput) -> Result<Revisi
             "the content is too large to publish",
         ));
     }
-    store::lock_subject(&mut tx, &target.record).await?;
+    let draft_version = draft_version
+        .or_else(|| {
+            values
+                .get("updated_at")
+                .and_then(Value::as_str)
+                .and_then(|at| DateTime::parse_from_rfc3339(at).ok())
+                .map(|at| at.with_timezone(&Utc))
+        })
+        .unwrap_or_else(|| ctx.now());
+    store::lock_subject(tx, &target.record).await?;
     let revision = Revision {
         id: Uuid::now_v7(),
         record: target.record.clone(),
-        number: store::next_revision_number(&mut tx, &target.record).await?,
+        number: store::next_revision_number(tx, &target.record).await?,
         format: target.definition.format,
         payload_hash: hash(&payload),
         title: title_in(&payload, target.entity),
         payload,
-        draft_version: expected,
+        draft_version,
         note,
-        created_by: Some(user),
+        created_by: user,
         created_at: ctx.now(),
     };
-    store::insert_revision(&mut tx, &revision, &files).await?;
+    store::insert_revision(tx, &revision, &files).await?;
     publish(
         ctx,
-        &mut tx,
+        tx,
         &revision.record,
         REVISION_CAPTURED,
         json!({ "revision_id": revision.id.to_string(), "number": revision.number, "payload_hash": revision.payload_hash }),
     )
     .await?;
-    tx.commit().await?;
     Ok(revision)
 }
 
@@ -345,9 +366,10 @@ struct NewRequest {
     action: RequestAction,
     revision_id: Option<Uuid>,
     run_at: Option<DateTime<Utc>>,
-    user: String,
+    user: Option<String>,
     key: String,
     input_hash: String,
+    queued: bool,
 }
 
 async fn open_request(
@@ -363,6 +385,7 @@ async fn open_request(
         user,
         key,
         input_hash,
+        queued,
     } = new;
     let subject = store::lock_subject(tx, record).await?;
     supersede_open(
@@ -390,7 +413,7 @@ async fn open_request(
             RequestStatus::Ready
         },
         run_at,
-        requested_by: Some(user),
+        requested_by: user,
         idempotency_key: key,
         input_hash,
         attempts: 0,
@@ -399,7 +422,9 @@ async fn open_request(
         completed_at: None,
     };
     store::insert_request(tx, &request).await?;
-    enqueue(ctx, tx, &request).await?;
+    if queued {
+        enqueue(ctx, tx, &request).await?;
+    }
     publish(
         ctx,
         tx,
@@ -469,9 +494,10 @@ pub(crate) async fn request(
             action: RequestAction::Activate,
             revision_id: Some(revision_id),
             run_at,
-            user,
+            user: Some(user),
             key,
             input_hash,
+            queued: true,
         },
     )
     .await?;
@@ -506,9 +532,10 @@ pub(crate) async fn withdraw(
             action: RequestAction::Withdraw,
             revision_id: None,
             run_at: None,
-            user,
+            user: Some(user),
             key,
             input_hash,
+            queued: true,
         },
     )
     .await?;
@@ -764,4 +791,46 @@ pub(crate) async fn statuses(
                 .cloned(),
         })
         .collect())
+}
+
+pub(crate) async fn publish_in_tx(
+    ctx: &Ctx<'_>,
+    tx: &mut Tx,
+    record: &RecordRef,
+    reason: &str,
+) -> Result<(), AppError> {
+    let record_type = record.record_type.as_str();
+    let target = Target {
+        definition: definitions::find(ctx.registry(), record_type)?,
+        entity: ctx.registry().require(record_type)?,
+        record: record.clone(),
+    };
+    ctx.scope
+        .require(&publish_permission(&target.definition)?)?;
+    let user = (!ctx.scope.is_system()).then(|| ctx.scope.user_id().as_str().to_owned());
+    let revision = capture_in(
+        ctx,
+        tx,
+        &target,
+        None,
+        Some(reason.to_owned()),
+        user.clone(),
+    )
+    .await?;
+    let request = open_request(
+        ctx,
+        tx,
+        record,
+        NewRequest {
+            action: RequestAction::Activate,
+            revision_id: Some(revision.id),
+            run_at: None,
+            user,
+            key: format!("{reason}:{}", Uuid::now_v7()),
+            input_hash: hash(&json!({ "action": "activate", "revision_id": revision.id.to_string(), "reason": reason })),
+            queued: false,
+        },
+    )
+    .await?;
+    crate::activation::activate_now(ctx, tx, request, &target.definition, revision, reason).await
 }

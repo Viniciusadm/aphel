@@ -10,6 +10,7 @@ mod profiles;
 mod provider;
 mod query;
 mod records;
+mod section;
 mod service;
 mod store;
 mod vector_store;
@@ -191,6 +192,11 @@ impl Module for AiModule {
         app.provide::<dyn AiGateway>(Arc::new(gateway::Gateway));
         app.provide::<dyn AiRecordContexts>(Arc::new(context::Contexts));
         app.provide::<dyn AiVectorIndex>(Arc::new(vectors::Index));
+        app.contribute(Arc::new(
+            aphel_sdk::configuration::ConfigSectionFactory::new(40, |pool, _| {
+                Arc::new(section::AiSection::new(pool.clone()))
+            }),
+        ));
         app.openapi_tag(
             TAG,
             "AI: providers, models, routing by task, usage and cost, and the record assistants",

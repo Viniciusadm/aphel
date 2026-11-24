@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use sqlx::MySqlPool;
 
-use crate::application::sections::FieldsSection;
+use crate::application::sections::{FieldsSection, TeamsSection};
 use crate::application::{
     ConfigPackagePorts, ConfigSection, ConfigSectionRegistry, UnavailableFields,
 };
@@ -15,6 +15,7 @@ use aphel_sdk::platform::infrastructure::fields::{
 };
 use aphel_sdk::platform::infrastructure::jobs::MySqlJobQueue;
 use aphel_sdk::platform::infrastructure::platform::{SharedAuditLog, SharedEventPublisher};
+use aphel_sdk::platform::infrastructure::repositories::MySqlTeamRepository;
 use aphel_sdk::platform::infrastructure::transactions::MySqlTransactionManager;
 
 pub use aphel_sdk::configuration::{ConfigSectionBuild, ConfigSectionFactory};
@@ -33,6 +34,13 @@ pub fn builtin_sections(
             MySqlJobQueue::new(pool.clone()),
         )),
     )];
+    sections.push((
+        5,
+        Arc::new(TeamsSection::new(
+            MySqlTeamRepository::new(pool.clone()),
+            crate::infrastructure::mysql_keys::MySqlConfigKeyRepository::new(pool.clone()),
+        )),
+    ));
     let registry_types = registry.clone();
     let app = aphel_sdk::platform::modules::app();
     let mut unavailable = Vec::new();

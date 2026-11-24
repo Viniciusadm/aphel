@@ -4,19 +4,19 @@ use uuid::Uuid;
 
 use crate::definitions;
 use crate::domain::{
-    APPROVALS_UNAVAILABLE, NOTHING_PUBLISHED, PublicationRequest, REQUESTER_UNAUTHORIZED,
-    error_code, is_transient, revision_not_found,
+    APPROVALS_UNAVAILABLE, NOTHING_PUBLISHED, PublicationRequest, REQUESTER_UNAUTHORIZED, Revision,
+    Subject, error_code, is_transient, revision_not_found,
 };
 use crate::service::publish_permission;
 use crate::store;
 use aphel_contract_publication::{
-    ACTIVATE_MOMENT, ACTIVATED, MODULE, REQUEST_BLOCKED, REQUEST_FAILED, REQUEST_SUPERSEDED,
-    RequestAction, RequestStatus, STATE_PUBLISHED, STATE_WITHDRAWN, WITHDRAWN,
+    ACTIVATE_MOMENT, ACTIVATED, MODULE, PublishableDefinition, REQUEST_BLOCKED, REQUEST_FAILED,
+    REQUEST_SUPERSEDED, RequestAction, RequestStatus, STATE_PUBLISHED, STATE_WITHDRAWN, WITHDRAWN,
 };
 use aphel_kernel::Ctx;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
-use aphel_kernel::records::{RecordMutation, publish_mutation};
+use aphel_kernel::records::{PendingCommit, RecordMutation, publish_mutation};
 use aphel_sdk::approvals::{
     APPROVAL_PENDING, APPROVAL_REQUIRED, ApprovalCheckpoint, ApprovalMoment, ApprovalSubmission,
     SubmissionOutcome, approval_gate,
@@ -262,23 +262,7 @@ async fn attempt(request_id: Uuid, inline: Option<AccessScope>) -> Result<Step, 
                     Err(error) => return Err(error),
                 }
             }
-            let fields = found
-                .payload
-                .get("fields")
-                .and_then(Value::as_object)
-                .cloned()
-                .unwrap_or_default();
-            for mapping in &definition.fields {
-                values.insert(
-                    mapping.published.clone(),
-                    fields.get(&mapping.draft).cloned().unwrap_or(Value::Null),
-                );
-            }
-            values.insert(definition.state.clone(), json!(STATE_PUBLISHED));
-            values.insert(definition.revised_at.clone(), json!(timestamp));
-            if subject.first_published_at.is_none() {
-                values.insert(definition.published_at.clone(), json!(timestamp));
-            }
+            values = activation_values(&definition, &found, &subject, &timestamp);
             revision = Some(found);
         }
         RequestAction::Withdraw => {
@@ -293,23 +277,79 @@ async fn attempt(request_id: Uuid, inline: Option<AccessScope>) -> Result<Step, 
             values.insert(definition.state.clone(), json!(STATE_WITHDRAWN));
         }
     }
-    let execution = ExecutionContext::module(MODULE, "publication.activate", Some(&actor))?;
+    let pending = complete(
+        &ctx,
+        &mut tx,
+        &mut request,
+        &subject,
+        values,
+        revision.as_ref(),
+        &actor,
+        json!({}),
+    )
+    .await?;
+    tx.commit().await?;
+    pending.committed(&ctx).await;
+    Ok(Step::Done(RequestStatus::Completed))
+}
+
+fn activation_values(
+    definition: &PublishableDefinition,
+    revision: &Revision,
+    subject: &Subject,
+    timestamp: &str,
+) -> Map<String, Value> {
+    let fields = revision
+        .payload
+        .get("fields")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    let mut values = Map::new();
+    for mapping in &definition.fields {
+        values.insert(
+            mapping.published.clone(),
+            fields.get(&mapping.draft).cloned().unwrap_or(Value::Null),
+        );
+    }
+    values.insert(definition.state.clone(), json!(STATE_PUBLISHED));
+    values.insert(definition.revised_at.clone(), json!(timestamp));
+    if subject.first_published_at.is_none() {
+        values.insert(definition.published_at.clone(), json!(timestamp));
+    }
+    values
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn complete(
+    ctx: &Ctx<'_>,
+    tx: &mut Tx,
+    request: &mut PublicationRequest,
+    subject: &Subject,
+    values: Map<String, Value>,
+    revision: Option<&Revision>,
+    actor: &Actor,
+    extra: Value,
+) -> Result<PendingCommit, AppError> {
+    let state = aphel_sdk::runtime()?;
+    let now = ctx.now();
+    let execution = ExecutionContext::module(MODULE, "publication.activate", Some(actor))?;
     let handler = ctx
         .registry()
         .handler(request.record.record_type.as_str())?;
-    let record_ctx = RecordCtx::from_runtime(&scope, &state);
+    let record_ctx = RecordCtx::from_runtime(ctx.scope, &state);
     let pending = execution
         .scope(handler.update_in_tx(
             &record_ctx,
-            &mut tx,
+            tx,
             request.record.record_id,
             Value::Object(values),
         ))
         .await?
         .ok_or_else(crate::domain::record_not_found)?;
-    let active = revision.as_ref().map(|found| found.id);
+    let active = revision.map(|found| found.id);
     store::set_active(
-        &mut tx,
+        tx,
         &request.record,
         active,
         active.map(|_| subject.first_published_at.unwrap_or(now)),
@@ -319,23 +359,51 @@ async fn attempt(request_id: Uuid, inline: Option<AccessScope>) -> Result<Step, 
     request.status = RequestStatus::Completed;
     request.completed_at = Some(now);
     request.attempts += 1;
-    store::save_request(&mut tx, &request).await?;
+    store::save_request(tx, request).await?;
     let event = match request.action {
         RequestAction::Activate => ACTIVATED,
         RequestAction::Withdraw => WITHDRAWN,
     };
+    let mut payload = json!({ "payload_hash": revision.map(|found| found.payload_hash.clone()) });
+    if let (Some(target), Some(source)) = (payload.as_object_mut(), extra.as_object()) {
+        target.extend(source.clone());
+    }
     execution
-        .scope(emit(
-            &ctx,
-            &mut tx,
-            &request,
-            event,
-            json!({ "payload_hash": revision.as_ref().map(|found| found.payload_hash.clone()) }),
-        ))
+        .scope(emit(ctx, tx, request, event, payload))
         .await?;
-    tx.commit().await?;
-    pending.committed(&ctx).await;
-    Ok(Step::Done(RequestStatus::Completed))
+    Ok(pending)
+}
+
+pub(crate) async fn activate_now(
+    ctx: &Ctx<'_>,
+    tx: &mut Tx,
+    mut request: PublicationRequest,
+    definition: &PublishableDefinition,
+    revision: Revision,
+    reason: &str,
+) -> Result<(), AppError> {
+    let subject = store::lock_subject(tx, &request.record).await?;
+    let actor = Actor::from_scope(ctx.scope);
+    let scope = ctx.scope.clone().acting_as("module", MODULE);
+    let state = aphel_sdk::runtime()?;
+    let module_ctx = Ctx::from_state(state.as_ref(), &scope).await?;
+    let timestamp = module_ctx
+        .now()
+        .to_rfc3339_opts(SecondsFormat::Micros, true);
+    let values = activation_values(definition, &revision, &subject, &timestamp);
+    request.reason_code = Some(reason.chars().take(64).collect());
+    complete(
+        &module_ctx,
+        tx,
+        &mut request,
+        &subject,
+        values,
+        Some(&revision),
+        &actor,
+        json!({ "reason": reason }),
+    )
+    .await?;
+    Ok(())
 }
 
 async fn await_approval(mut tx: Tx, mut request: PublicationRequest) -> Result<Step, AppError> {

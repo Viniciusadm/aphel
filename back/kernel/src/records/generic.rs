@@ -400,6 +400,9 @@ impl GenericRecordHandler {
         };
         ctx.pipeline().validate(tx, ctx.scope, &write).await?;
         ctx.pipeline().saved(tx, ctx.scope, &write).await?;
+        if mode == WriteMode::Create {
+            tx.visible_record = Some((self.record_type.as_str().to_owned(), id));
+        }
         let action = if mode == WriteMode::Create {
             "created"
         } else {
@@ -448,11 +451,18 @@ impl GenericRecordHandler {
             FieldValue::Record(id)
                 if field.field_type.base_type() == crate::domain::fields::FieldType::Team =>
             {
-                !fields
-                    .references()
-                    .existing_teams(std::slice::from_ref(id))
+                match fields
+                    .values()
+                    .existing_teams_in(tx, std::slice::from_ref(id))
                     .await?
-                    .is_empty()
+                {
+                    Some(found) => !found.is_empty(),
+                    None => !fields
+                        .references()
+                        .existing_teams(std::slice::from_ref(id))
+                        .await?
+                        .is_empty(),
+                }
             }
             FieldValue::Record(id) if !field.field_type.is_file() => {
                 let key = field.config.target_record_type.as_deref().ok_or_else(|| {

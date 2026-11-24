@@ -102,7 +102,10 @@ pub(crate) fn field_label(field: &ResolvedField, locale: &str) -> String {
     }
 }
 
-pub(crate) fn kinds_for(ctx: &Ctx<'_>, field: &ResolvedField) -> Vec<AiFieldKind> {
+pub(crate) fn kinds_for(
+    registry: &aphel_sdk::platform::application::fields::RecordTypeRegistry,
+    field: &ResolvedField,
+) -> Vec<AiFieldKind> {
     if field
         .system
         .as_ref()
@@ -119,7 +122,7 @@ pub(crate) fn kinds_for(ctx: &Ctx<'_>, field: &ResolvedField) -> Vec<AiFieldKind
                 .config
                 .target_record_type
                 .as_deref()
-                .and_then(|target| ctx.registry().require(target).ok())
+                .and_then(|target| registry.require(target).ok())
             else {
                 return Vec::new();
             };
@@ -194,7 +197,7 @@ pub(crate) async fn choices(ctx: &Ctx<'_>) -> Result<Vec<RecordTypeChoice>, AppE
         let fields: Vec<FieldChoice> = fields
             .active()
             .filter_map(|field| {
-                let kinds = kinds_for(ctx, field);
+                let kinds = kinds_for(ctx.registry(), field);
                 (!kinds.is_empty()).then(|| FieldChoice {
                     key: field.key().to_owned(),
                     label: field_label(field, &locale),
@@ -226,14 +229,22 @@ async fn validate(ctx: &Ctx<'_>, input: &RuleInput) -> Result<AiFieldKind, AppEr
     if ctx.registry().require(&input.record_type).is_err() {
         return Err(invalid("record_type", "choose a record type that exists"));
     }
+    let fields = ctx.field_set(ctx.scope, &input.record_type).await?;
+    check(ctx.registry(), &fields, input)
+}
+
+pub(crate) fn check(
+    registry: &aphel_sdk::platform::application::fields::RecordTypeRegistry,
+    fields: &aphel_sdk::platform::application::fields::FieldSet,
+    input: &RuleInput,
+) -> Result<AiFieldKind, AppError> {
     let kind = AiFieldKind::parse(&input.kind)
         .ok_or_else(|| invalid("kind", "use classify, extract or identify"))?;
-    let fields = ctx.field_set(ctx.scope, &input.record_type).await?;
     let field = fields
         .active()
         .find(|field| field.key() == input.field_key)
         .ok_or_else(|| invalid("field_key", "choose a field of this record type"))?;
-    if !kinds_for(ctx, field).contains(&kind) {
+    if !kinds_for(registry, field).contains(&kind) {
         return Err(invalid(
             "kind",
             "this field cannot be filled this way; choose one of the ways offered for it",
