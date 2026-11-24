@@ -200,7 +200,12 @@ fn inbound(
             .filter(|name| !name.is_empty()),
         subject: Some(text::single_line(&email.subject, 500)).filter(|subject| !subject.is_empty()),
         body,
-        message_type: if truncated { "too_large" } else { "email" }.to_owned(),
+        message_type: match email.kind() {
+            kind if kind.is_automatic() => kind.as_str(),
+            _ if truncated => "too_large",
+            _ => "email",
+        }
+        .to_owned(),
         in_reply_to: email.in_reply_to.as_deref().and_then(normalize_message_id),
         references: email
             .references
@@ -208,6 +213,8 @@ fn inbound(
             .filter_map(|id| normalize_message_id(id))
             .take(30)
             .collect(),
+        attachments: Vec::new(),
+        option_id: None,
         sent_at: email.date.map(|date| date.timestamp()),
     })
 }
@@ -255,12 +262,12 @@ impl MessagingChannel for EmailChannel {
     fn uses_references(&self) -> bool {
         true
     }
-    fn secret_names(&self) -> &'static [&'static str] {
-        &[IMAP_PASSWORD, SMTP_PASSWORD]
+    fn secret_names(&self) -> Vec<&'static str> {
+        vec![IMAP_PASSWORD, SMTP_PASSWORD]
     }
 
-    fn required_secrets(&self) -> &'static [&'static str] {
-        &[IMAP_PASSWORD]
+    fn required_secrets(&self) -> Vec<&'static str> {
+        vec![IMAP_PASSWORD]
     }
 
     fn validate_config(&self, config: &Value) -> ValidatedConfig {

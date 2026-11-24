@@ -1,0 +1,66 @@
+{
+  "format": "aphel-config",
+  "format_version": 1,
+  "min_aphel_version": "0.1.0",
+  "name": "Service desk",
+  "description": "Requester notices: ticket opened and ticket resolved confirmations in the same conversation the customer wrote in.",
+  "author": "Aphel",
+  "locale": "en",
+  "sections": {
+    "automations": [
+      {
+        "key": "ticket_opened_notice",
+        "name": "Notify ticket opened",
+        "description": "When a customer conversation opens or joins a ticket that has no reply yet, confirms the ticket number in the same conversation",
+        "record_type": "tickets.ticket",
+        "trigger": {
+          "type": "conversation.linked"
+        },
+        "definition": {
+          "start": "condicao",
+          "steps": [
+            {
+              "id": "condicao",
+              "type": "condition",
+              "filter": {
+                "field": "first_response_at",
+                "operator": "is_empty"
+              },
+              "next": "aviso"
+            },
+            {
+              "id": "aviso",
+              "type": "action",
+              "action": "messaging.send_message",
+              "config": {
+                "body": "We received your request and opened ticket #{{record.number}}. We will reply here."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "ticket_resolved_notice",
+        "name": "Notify ticket resolved",
+        "description": "When the ticket is resolved, tells the customer in the linked conversation. Outside the official WhatsApp 24-hour window, set an approved template on the action",
+        "record_type": "tickets.ticket",
+        "trigger": {
+          "type": "ticket.resolved"
+        },
+        "definition": {
+          "start": "aviso",
+          "steps": [
+            {
+              "id": "aviso",
+              "type": "action",
+              "action": "messaging.send_message",
+              "config": {
+                "body": "Your ticket #{{record.number}} was resolved. If you need anything else, just reply to this message."
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

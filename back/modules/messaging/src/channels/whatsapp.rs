@@ -6,7 +6,8 @@ use chrono::NaiveDateTime;
 use serde_json::{Map, Value, json};
 
 use super::{
-    ChannelContext, ChannelError, InboundMessage, MessagingChannel, OutgoingMessage, SentMessage,
+    ChannelContext, ChannelError, ChoiceOption, FetchedMedia, InboundAttachment, InboundMessage,
+    MessagingChannel, OutgoingContent, OutgoingMedia, OutgoingMessage, SentMessage,
     ValidatedConfig, http_error,
 };
 use crate::errors::WHATSAPP_WINDOW_CLOSED;
@@ -119,19 +120,15 @@ impl MessagingChannel for WhatsappChannel {
     fn uses_references(&self) -> bool {
         false
     }
-    fn reply_window(&self) -> Option<aphel_sdk::messaging::ReplyWindow> {
-        Some(aphel_sdk::messaging::ReplyWindow {
-            seconds: 86400,
-            code: WHATSAPP_WINDOW_CLOSED,
-            message: "the channel reply window has closed; an approved template is required",
-        })
+    fn family(&self) -> Option<String> {
+        Some(aphel_sdk::messaging::FAMILY_WHATSAPP.to_owned())
     }
-    fn secret_names(&self) -> &'static [&'static str] {
-        &[ACCESS_TOKEN, APP_SECRET, VERIFY_TOKEN]
+    fn secret_names(&self) -> Vec<&'static str> {
+        vec![ACCESS_TOKEN, APP_SECRET, VERIFY_TOKEN]
     }
 
-    fn required_secrets(&self) -> &'static [&'static str] {
-        &[ACCESS_TOKEN, APP_SECRET, VERIFY_TOKEN]
+    fn required_secrets(&self) -> Vec<&'static str> {
+        vec![ACCESS_TOKEN, APP_SECRET, VERIFY_TOKEN]
     }
 
     fn validate_config(&self, config: &Value) -> ValidatedConfig {
@@ -175,7 +172,8 @@ impl MessagingChannel for WhatsappChannel {
     }
 
     fn max_body_chars(&self) -> usize {
-        MAX_BODY_CHARS
+        self.rules()
+            .map_or(MAX_BODY_CHARS, |rules| rules.max_body_chars)
     }
 
     fn address(&self, config: &Value) -> String {
@@ -214,6 +212,15 @@ impl MessagingChannel for WhatsappChannel {
         Ok(text::single_line(&format!("{name} {number}"), 200))
     }
 
+    async fn fetch_media(
+        &self,
+        _ctx: &aphel_kernel::Ctx<'_>,
+        context: &ChannelContext<'_>,
+        media_ref: &str,
+    ) -> Result<FetchedMedia, ChannelError> {
+        download_media(context.credentials.require(ACCESS_TOKEN)?, media_ref).await
+    }
+
     async fn send(
         &self,
         _ctx: &aphel_kernel::Ctx<'_>,
@@ -223,16 +230,19 @@ impl MessagingChannel for WhatsappChannel {
         let token = context.credentials.require(ACCESS_TOKEN)?;
         let id = phone_number_id(context.config)?;
         let to: String = message.to.chars().filter(char::is_ascii_digit).collect();
+        let mut payload = json!({
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": to,
+        });
+        let body = message_payload(token, &id, message).await?;
+        if let (Value::Object(target), Value::Object(extra)) = (&mut payload, body) {
+            target.extend(extra);
+        }
         let response = client()?
             .post(format!("{GRAPH_BASE_URL}/{id}/messages"))
             .bearer_auth(token)
-            .json(&json!({
-                "messaging_product": "whatsapp",
-                "recipient_type": "individual",
-                "to": to,
-                "type": "text",
-                "text": { "preview_url": false, "body": message.body },
-            }))
+            .json(&payload)
             .send()
             .await
             .map_err(|error| http_error(&error))?;
@@ -256,6 +266,178 @@ impl MessagingChannel for WhatsappChannel {
             external_id: external_id.to_owned(),
         })
     }
+}
+
+const MAX_MEDIA_BYTES: usize = 100 * 1024 * 1024;
+
+async fn upload_media(
+    token: &str,
+    phone_number_id: &str,
+    media: &OutgoingMedia,
+) -> Result<String, ChannelError> {
+    let part = reqwest::multipart::Part::bytes(media.bytes.clone())
+        .file_name(media.filename.clone())
+        .mime_str(&media.mime_type)
+        .map_err(|_| ChannelError::permanent("messaging_media_invalid", "invalid media type"))?;
+    let form = reqwest::multipart::Form::new()
+        .text("messaging_product", "whatsapp")
+        .text("type", media.mime_type.clone())
+        .part("file", part);
+    let response = client()?
+        .post(format!("{GRAPH_BASE_URL}/{phone_number_id}/media"))
+        .bearer_auth(token)
+        .multipart(form)
+        .send()
+        .await
+        .map_err(|error| http_error(&error))?;
+    let (status, body) = read_json(response).await?;
+    if !status.is_success() {
+        return Err(provider_error(status, &body));
+    }
+    body.get("id")
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+        .ok_or_else(|| {
+            ChannelError::transient(
+                "whatsapp_provider_error",
+                "the provider returned no media id",
+            )
+        })
+}
+
+fn button_rows(options: &[ChoiceOption]) -> Vec<Value> {
+    options
+        .iter()
+        .map(|option| json!({ "type": "reply", "reply": { "id": option.id, "title": option.title } }))
+        .collect()
+}
+
+async fn message_payload(
+    token: &str,
+    phone_number_id: &str,
+    message: &OutgoingMessage,
+) -> Result<Value, ChannelError> {
+    Ok(match &message.content {
+        OutgoingContent::Text => json!({
+            "type": "text",
+            "text": { "preview_url": false, "body": message.body },
+        }),
+        OutgoingContent::Media { kind, .. } => {
+            let media = message.media.as_ref().ok_or_else(|| {
+                ChannelError::permanent("messaging_media_invalid", "the media file is missing")
+            })?;
+            let media_id = upload_media(token, phone_number_id, media).await?;
+            let mut object = json!({ "id": media_id });
+            if kind != "audio" && !message.body.trim().is_empty() && !message.body.starts_with('[')
+            {
+                object["caption"] = json!(message.body);
+            }
+            if kind == "document" {
+                object["filename"] = json!(media.filename);
+            }
+            let mut payload = Map::new();
+            payload.insert("type".to_owned(), json!(kind));
+            payload.insert(kind.clone(), object);
+            Value::Object(payload)
+        }
+        OutgoingContent::Buttons { options } => json!({
+            "type": "interactive",
+            "interactive": {
+                "type": "button",
+                "body": { "text": message.body },
+                "action": { "buttons": button_rows(options) },
+            },
+        }),
+        OutgoingContent::List { button, sections } => json!({
+            "type": "interactive",
+            "interactive": {
+                "type": "list",
+                "body": { "text": message.body },
+                "action": {
+                    "button": button,
+                    "sections": sections.iter().map(|section| json!({
+                        "title": section.title.clone().unwrap_or_default(),
+                        "rows": section.options.iter().map(|option| json!({
+                            "id": option.id,
+                            "title": option.title,
+                            "description": option.description.clone().unwrap_or_default(),
+                        })).collect::<Vec<_>>(),
+                    })).collect::<Vec<_>>(),
+                },
+            },
+        }),
+        OutgoingContent::Template {
+            name,
+            language,
+            parameters,
+        } => {
+            let mut template = json!({ "name": name, "language": { "code": language } });
+            if !parameters.is_empty() {
+                template["components"] = json!([{
+                    "type": "body",
+                    "parameters": parameters
+                        .iter()
+                        .map(|text| json!({ "type": "text", "text": text }))
+                        .collect::<Vec<_>>(),
+                }]);
+            }
+            json!({ "type": "template", "template": template })
+        }
+    })
+}
+
+async fn download_media(token: &str, media_id: &str) -> Result<FetchedMedia, ChannelError> {
+    if !is_digits(media_id, 64) {
+        return Err(ChannelError::permanent(
+            "messaging_media_invalid",
+            "the media id is invalid",
+        ));
+    }
+    let response = client()?
+        .get(format!("{GRAPH_BASE_URL}/{media_id}"))
+        .bearer_auth(token)
+        .send()
+        .await
+        .map_err(|error| http_error(&error))?;
+    let (status, body) = read_json(response).await?;
+    if !status.is_success() {
+        return Err(provider_error(status, &body));
+    }
+    let url = body.get("url").and_then(Value::as_str).ok_or_else(|| {
+        ChannelError::transient(
+            "whatsapp_provider_error",
+            "the provider returned no media URL",
+        )
+    })?;
+    let mime_type = body
+        .get("mime_type")
+        .and_then(Value::as_str)
+        .unwrap_or("application/octet-stream")
+        .to_owned();
+    let response = client()?
+        .get(url)
+        .bearer_auth(token)
+        .send()
+        .await
+        .map_err(|error| http_error(&error))?;
+    if !response.status().is_success() {
+        return Err(ChannelError::transient(
+            "whatsapp_provider_error",
+            "the provider did not deliver the media",
+        ));
+    }
+    let bytes = response.bytes().await.map_err(|error| http_error(&error))?;
+    if bytes.len() > MAX_MEDIA_BYTES {
+        return Err(ChannelError::permanent(
+            "messaging_media_too_large",
+            "the media is larger than 100 MB",
+        ));
+    }
+    Ok(FetchedMedia {
+        mime_type,
+        filename: None,
+        bytes: bytes.to_vec(),
+    })
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -327,7 +509,7 @@ pub(crate) fn parse_webhook(payload: &Value, phone_number_id: &str) -> WhatsappW
             continue;
         }
         let profiles: Vec<(&str, &str)> = value
-            .get("people")
+            .get("contacts")
             .and_then(Value::as_array)
             .into_iter()
             .flatten()
@@ -363,6 +545,32 @@ pub(crate) fn parse_webhook(payload: &Value, phone_number_id: &str) -> WhatsappW
                 } else {
                     "unsupported"
                 };
+            let option_id = str_at(message, &["interactive", "button_reply", "id"])
+                .or_else(|| str_at(message, &["interactive", "list_reply", "id"]))
+                .or_else(|| str_at(message, &["button", "payload"]))
+                .map(|id| text::truncate(id, 255));
+            let attachments = match kind {
+                "image" | "audio" | "video" | "document" | "sticker" => message
+                    .get(kind)
+                    .and_then(|media| {
+                        Some(InboundAttachment {
+                            kind: kind.to_owned(),
+                            mime_type: media
+                                .get("mime_type")
+                                .and_then(Value::as_str)
+                                .map(str::to_owned),
+                            filename: media
+                                .get("filename")
+                                .and_then(Value::as_str)
+                                .map(|name| text::truncate(name, 255)),
+                            file_id: None,
+                            media_ref: Some(media.get("id").and_then(Value::as_str)?.to_owned()),
+                        })
+                    })
+                    .into_iter()
+                    .collect(),
+                _ => Vec::new(),
+            };
             webhook.messages.push(InboundMessage {
                 external_id: text::truncate(id, 255),
                 from: peer,
@@ -380,6 +588,8 @@ pub(crate) fn parse_webhook(payload: &Value, phone_number_id: &str) -> WhatsappW
                     .get("timestamp")
                     .and_then(Value::as_str)
                     .and_then(|value| value.trim().parse::<i64>().ok()),
+                attachments,
+                option_id,
             });
         }
         for status in value

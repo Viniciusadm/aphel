@@ -149,6 +149,67 @@ pub struct FetchedEmail {
     pub sent_by_account: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum EmailKind {
+    #[default]
+    Message,
+    Bounce,
+    AutoReply,
+}
+
+impl EmailKind {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Message => "message",
+            Self::Bounce => "bounce",
+            Self::AutoReply => "auto_reply",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "message" => Some(Self::Message),
+            "bounce" => Some(Self::Bounce),
+            "auto_reply" => Some(Self::AutoReply),
+            _ => None,
+        }
+    }
+
+    pub fn is_automatic(&self) -> bool {
+        *self != Self::Message
+    }
+}
+
+impl FetchedEmail {
+    pub fn kind(&self) -> EmailKind {
+        let content_type = self
+            .content_type
+            .as_deref()
+            .unwrap_or_default()
+            .to_lowercase();
+        let from_local = self
+            .from
+            .as_ref()
+            .and_then(|address| address.address.split('@').next())
+            .unwrap_or_default()
+            .to_lowercase();
+        if (content_type.contains("multipart/report") && content_type.contains("delivery-status"))
+            || from_local == "mailer-daemon"
+            || from_local == "postmaster"
+        {
+            return EmailKind::Bounce;
+        }
+        match self
+            .auto_submitted
+            .as_deref()
+            .map(|value| value.trim().to_lowercase())
+        {
+            Some(value) if !value.is_empty() && value != "no" => EmailKind::AutoReply,
+            _ => EmailKind::Message,
+        }
+    }
+}
+
 impl std::fmt::Debug for FetchedEmail {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("FetchedEmail")

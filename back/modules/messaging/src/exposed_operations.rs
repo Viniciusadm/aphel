@@ -2,7 +2,7 @@ use aphel_kernel::modules::OperationSpec;
 use aphel_sdk::{OperationKey, operation};
 
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::errors::conversation_not_found;
@@ -10,9 +10,12 @@ use crate::inbox_routes::message_item;
 use crate::model::ReplyRequest;
 use crate::sending;
 use crate::{REPLY, VIEW};
+use crate::{jobs, store};
 use aphel_kernel::Ctx;
+use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{OperationFuture, operation_input, operation_output};
 use aphel_sdk::platform::application::access::Authorizer;
+use aphel_sdk::platform::application::shared::ExecutionContext;
 
 #[derive(Deserialize)]
 struct ReplyInput {
@@ -28,14 +31,108 @@ fn reply<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
         let input: ReplyInput = operation_input(input)?;
         let conversation_id =
             Uuid::parse_str(&input.conversation_id).map_err(|_| conversation_not_found())?;
-        let (_, _, message) =
-            sending::queue_reply(ctx, ctx.scope, conversation_id, &input.request.body).await?;
-        operation_output(message_item(message))
+        let (_, _, message) = sending::queue_reply(
+            ctx,
+            ctx.scope,
+            conversation_id,
+            &input.request.body,
+            input.request.content.unwrap_or_default(),
+        )
+        .await?;
+        operation_output(message_item(message, Vec::new()))
+    })
+}
+
+#[derive(Deserialize)]
+struct IngestInput {
+    channel_id: String,
+    #[serde(default)]
+    messages: Vec<aphel_sdk::messaging::InboundMessage>,
+    #[serde(default)]
+    statuses: Vec<aphel_sdk::messaging::StatusUpdate>,
+}
+
+const MAX_INGEST_ITEMS: usize = 100;
+const STATUSES: [&str; 4] = ["sent", "delivered", "read", "failed"];
+
+fn ingest<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
+    Box::pin(async move {
+        let input: IngestInput = operation_input(input)?;
+        let not_found = || AppError::not_found_code(INGEST_CHANNEL_NOT_FOUND, "channel not found");
+        let caller = ExecutionContext::current()
+            .filter(|execution| execution.executor_kind == ExecutionContext::PLUGIN_EXECUTOR)
+            .map(|execution| execution.executor)
+            .ok_or_else(not_found)?;
+        let channel_id = Uuid::parse_str(input.channel_id.trim()).map_err(|_| not_found())?;
+        let channel = store::find_channel(ctx.pool(), channel_id)
+            .await?
+            .ok_or_else(not_found)?;
+        let owned = aphel_sdk::messaging::channel_provider(channel.kind.as_str())
+            .ok()
+            .and_then(|provider| provider.source())
+            .is_some_and(|source| source == caller);
+        if !owned {
+            return Err(not_found());
+        }
+        if input.messages.len() + input.statuses.len() > MAX_INGEST_ITEMS {
+            return Err(AppError::validation_code(
+                INGEST_TOO_LARGE,
+                format!("send at most {MAX_INGEST_ITEMS} messages and statuses per call"),
+            ));
+        }
+        if !channel.is_active {
+            return operation_output(json!({ "queued": 0, "statuses": 0, "ignored": true }));
+        }
+        let mut queued = 0;
+        for mut message in input.messages {
+            message.from = match crate::text::normalize_phone(&message.from) {
+                Some(phone)
+                    if aphel_sdk::messaging::channel_provider(channel.kind.as_str())?
+                        .contact_kind()
+                        == aphel_sdk::party::ContactPointKind::Phone =>
+                {
+                    phone
+                }
+                _ => message.from.trim().to_owned(),
+            };
+            if message.external_id.trim().is_empty() || message.from.is_empty() {
+                continue;
+            }
+            if !store::message_exists(ctx.pool(), channel.id, &message.external_id).await? {
+                jobs::enqueue_inbound(ctx, &channel, &message).await?;
+                queued += 1;
+            }
+        }
+        let mut statuses = 0;
+        for status in input
+            .statuses
+            .iter()
+            .filter(|status| STATUSES.contains(&status.status.as_str()))
+        {
+            store::apply_delivery_status(
+                ctx.pool(),
+                &channel,
+                &status.external_id,
+                &status.status,
+                status
+                    .at
+                    .and_then(|seconds| chrono::DateTime::from_timestamp(seconds, 0))
+                    .map(|at| at.naive_utc()),
+                status.error.as_deref(),
+            )
+            .await?;
+            statuses += 1;
+        }
+        operation_output(json!({ "queued": queued, "statuses": statuses }))
     })
 }
 
 const OP_MESSAGING_REPLY: OperationKey<Value, Value> = operation!("messaging.reply");
+const OP_MESSAGING_INGEST: OperationKey<Value, Value> = operation!("messaging.ingest");
+pub(crate) const INGEST_CHANNEL_NOT_FOUND: &str = "messaging_channel_not_found";
+const INGEST_TOO_LARGE: &str = "messaging_ingest_too_large";
 
 pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
+    app.operation(OP_MESSAGING_INGEST, OperationSpec::write("Deliver messages received and delivery statuses of a channel provided by the calling plugin (only the plugin that contributes the channel kind may call it): { channel_id, messages: [{ external_id, from, from_name?, subject?, body, message_type, sent_at?, attachments?: [{ kind, mime_type?, filename?, file_id?, media_ref? }], option_id? }], statuses: [{ external_id, status: sent|delivered|read|failed, at?, error? }] } -> { queued, statuses }"), ingest);
     app.operation(OP_MESSAGING_REPLY, OperationSpec::write("Queue a reply in a shared inbox conversation (needs messaging view and reply permissions): { conversation_id, body }").durable(), reply);
 }

@@ -1,7 +1,8 @@
-import { LifeBuoy, Plus } from 'lucide-react'
+import { LifeBuoy, PhoneIncoming, Plus } from 'lucide-react'
 import { defineModule } from '@/kernel/modules/define'
 import i18n from '@/i18n'
 import { CreateTicketDialog } from './CreateTicketDialog'
+import { PhoneTicketDialog } from './PhoneTicketDialog'
 import { TICKET_RECORD_TYPE, TICKETS_CREATE, TICKETS_PATH, TICKETS_READ } from './resource'
 import { ticketsRoutes } from './routes'
 
@@ -22,6 +23,15 @@ const ticketsModule = defineModule({
       recordType: TICKET_RECORD_TYPE,
       order: 5,
       render: CreateTicketDialog,
+    })
+    app.createAction({
+      id: 'ticket-phone',
+      label: 'phone.action',
+      icon: PhoneIncoming,
+      permission: TICKETS_CREATE,
+      recordType: TICKET_RECORD_TYPE,
+      order: 6,
+      render: PhoneTicketDialog,
     })
   },
 })

@@ -43,23 +43,38 @@ pub(crate) fn message_payload(
         "subject": message.subject,
         "excerpt": text::truncate(&message.body, EXCERPT_CHARS),
         "message_type": message.message_type,
+        "automatic": aphel_sdk::messaging::is_automatic_message(&message.message_type),
         "status": message.status,
-        "contact_id": conversation.contact_id,
-        "deal_id": conversation.deal_id,
+        "sent_by_user_id": message.sent_by_user_id,
+        "option_id": message.option_id,
+        "assignee_user_id": conversation.assignee_user_id,
+        "links": links_payload(conversation),
     })
 }
 
+pub(crate) fn links_payload(conversation: &StoredConversation) -> Value {
+    json!(
+        conversation
+            .links
+            .iter()
+            .map(|record| json!({
+                "record_type": record.record_type.as_str(),
+                "record_id": record.record_id,
+            }))
+            .collect::<Vec<_>>()
+    )
+}
+
 pub(crate) fn linked_records(conversation: &StoredConversation) -> Vec<RecordRef> {
+    conversation.links.clone()
+}
+
+pub(crate) fn linked_contact(conversation: &StoredConversation) -> Option<Uuid> {
     conversation
-        .contact_id
-        .map(|id| RecordRef::new(RecordType::CONTACT, id))
-        .into_iter()
-        .chain(
-            conversation
-                .deal_id
-                .map(|id| RecordRef::new(RecordType::DEAL, id)),
-        )
-        .collect()
+        .links
+        .iter()
+        .find(|record| record.record_type == RecordType::CONTACT)
+        .map(|record| record.record_id)
 }
 
 pub(crate) async fn publish_on_records(
@@ -273,10 +288,7 @@ pub(crate) async fn ingest(
         .await?;
     }
     let existing = existing_conversation(ctx, channel, &message).await?;
-    let contact_id = match existing
-        .as_ref()
-        .and_then(|conversation| conversation.contact_id)
-    {
+    let contact_id = match existing.as_ref().and_then(linked_contact) {
         Some(id) => Some(id),
         None => match &actor {
             Some(scope) => resolve_contact(ctx, scope, channel, &message).await?,
@@ -295,6 +307,8 @@ pub(crate) async fn ingest(
         subject: message.subject.clone(),
         body: message.body.clone(),
         message_type: message.message_type.clone(),
+        content: None,
+        option_id: message.option_id.clone(),
         status: "received".to_owned(),
         error_code: None,
         error_message: None,
@@ -329,8 +343,12 @@ pub(crate) async fn ingest(
             conversation.last_inbound_at = Some(now);
             conversation.last_message_preview = preview;
             conversation.last_message_direction = Some("in".to_owned());
-            if conversation.contact_id.is_none() {
-                conversation.contact_id = contact_id;
+            if linked_contact(&conversation).is_none()
+                && let Some(contact_id) = contact_id
+            {
+                let contact = RecordRef::new(RecordType::CONTACT, contact_id);
+                store::add_link(&mut tx, conversation.id, &contact).await?;
+                conversation.links.push(contact);
             }
             if message.from_name.is_some() {
                 conversation.peer_name = message.from_name.clone();
@@ -349,8 +367,10 @@ pub(crate) async fn ingest(
                 peer: message.from.clone(),
                 peer_name: message.from_name.clone(),
                 subject: message.subject.clone(),
-                contact_id,
-                deal_id: None,
+                links: contact_id
+                    .map(|id| RecordRef::new(RecordType::CONTACT, id))
+                    .into_iter()
+                    .collect(),
                 status: "open".to_owned(),
                 assignee_user_id: None,
                 unread_count: 1,
@@ -371,6 +391,22 @@ pub(crate) async fn ingest(
     if !store::insert_message(&mut tx, &stored).await? {
         tx.rollback().await?;
         return Ok(IngestOutcome::Duplicate);
+    }
+    let attachments = crate::media::from_inbound(stored.id, &message.attachments, now);
+    for attachment in &attachments {
+        crate::store::attachments::insert(&mut tx, attachment).await?;
+    }
+    if !attachments.is_empty() {
+        ctx.jobs()
+            .enqueue(
+                &mut tx,
+                aphel_sdk::platform::application::shared::Job::new(
+                    crate::job_kind(crate::media::MEDIA_JOB),
+                    crate::media::payload(stored.id),
+                )
+                .with_max_attempts(crate::media::MEDIA_ATTEMPTS),
+            )
+            .await?;
     }
     if let Some(scope) = &actor {
         let mut payload = message_payload(channel, &conversation, &stored);

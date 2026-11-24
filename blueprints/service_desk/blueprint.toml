@@ -46,6 +46,9 @@ recommended = [
   "reports",
 ]
 
+[configuration]
+packages = ["service_desk"]
+
 [navigation]
 home = "/"
 

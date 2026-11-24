@@ -118,6 +118,10 @@ The `messaging` module is a shared inbox for **WhatsApp Cloud API** and email (I
 
 For WhatsApp, a channel needs the phone number ID and three secrets: the access token, the app secret and a verify token. The channel shows the webhook address to register at Meta. Most of the work happens at Meta, not in Aphel: verifying the business in Business Manager, creating an app with the WhatsApp product, registering the number (it cannot be active in the regular WhatsApp app), generating a permanent token with a system user, and registering the webhook address with the same verify token. The new channel dialog lists these steps with direct links. To try the flow without your own number, use the test number Meta provides, which sends to up to 5 registered recipients. WhatsApp accepts free-form replies only within 24 hours of the customer's last message, then only approved templates. The module settings include whether to create a contact for an unknown sender and which user acts for inbound messages.
 
+Other channel kinds can come from runtime plugins: a plugin declares a `messaging.channel` contribution and then appears in the channel list like the native kinds. It sends messages and downloads media through its `on-contribution` export and delivers received messages and delivery statuses with the `messaging.ingest` operation (see [Host API](/_aphel/docs/plugins/host-api/)). The `whatsapp_zapi` plugin, for example, connects numbers through Z-API, which is not Meta's official API: it has no templates and no 24-hour window.
+
+Email auto-replies and bounces stay in the conversation but are marked as automatic, so they don't open tickets or start automations that answer them.
+
 ## Webhooks
 
 The `webhooks` module has two directions. See [Webhooks and events](/_aphel/docs/reference/webhooks-and-events/) for payloads and signatures.

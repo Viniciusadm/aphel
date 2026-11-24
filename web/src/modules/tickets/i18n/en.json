@@ -27,5 +27,10 @@
   "errors": {
     "parentClosed": "This ticket is already resolved or canceled. Reopen it before opening a sub-ticket.",
     "parentLocked": "The parent ticket cannot change. Open a new sub-ticket from the right ticket."
+  },
+  "phone": {
+    "action": "Incoming call",
+    "title": "Ticket from a phone call",
+    "description": "Record who called and what they need. After creating it, log the call on the ticket to keep the conversation time."
   }
 }

@@ -14,6 +14,7 @@ use crate::text;
 use crate::{MESSAGE_FAILED, MESSAGE_SENT, job_kind, user_uuid};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
+use aphel_sdk::messaging::{ChoiceOption, FamilyRules, OutgoingContent, OutgoingMedia};
 use aphel_sdk::platform::application::shared::{FieldChange, Job, JobContext};
 use aphel_sdk::platform::domain::access::AccessScope;
 
@@ -41,11 +42,116 @@ fn reply_subject(conversation: &StoredConversation) -> Option<String> {
     }
 }
 
+fn invalid(field: &str, message: impl Into<String>) -> AppError {
+    AppError::invalid_fields_code(
+        INVALID_REPLY,
+        "invalid message",
+        vec![FieldViolation::new(field, message)],
+    )
+}
+
+async fn check_content(
+    ctx: &Ctx<'_>,
+    rules: Option<FamilyRules>,
+    content: &OutgoingContent,
+    body: &str,
+) -> Result<(), AppError> {
+    let needs_body = !matches!(
+        content,
+        OutgoingContent::Media { .. } | OutgoingContent::Template { .. }
+    );
+    if needs_body && body.is_empty() {
+        return Err(invalid("body", "escreva a mensagem"));
+    }
+    if matches!(content, OutgoingContent::Text) {
+        return Ok(());
+    }
+    let Some(rules) = rules else {
+        return Err(invalid("content", "este canal só envia texto"));
+    };
+    match content {
+        OutgoingContent::Text => {}
+        OutgoingContent::Media { kind, file_id, .. } => {
+            if !rules.media || !["image", "audio", "video", "document"].contains(&kind.as_str()) {
+                return Err(invalid(
+                    "content.kind",
+                    "tipo de mídia não aceito pelo canal",
+                ));
+            }
+            let exists = match Uuid::parse_str(file_id) {
+                Ok(id) => aphel_sdk::files::find(ctx.pool(), id).await?.is_some(),
+                Err(_) => false,
+            };
+            if !exists {
+                return Err(invalid("content.file_id", "arquivo não encontrado"));
+            }
+        }
+        OutgoingContent::Buttons { options } => {
+            if options.is_empty() || options.len() > rules.max_buttons {
+                return Err(invalid(
+                    "content.options",
+                    format!("use de 1 a {} botões", rules.max_buttons),
+                ));
+            }
+            check_options(options, rules.max_button_title)?;
+        }
+        OutgoingContent::List { button, sections } => {
+            let options: Vec<ChoiceOption> = sections
+                .iter()
+                .flat_map(|section| section.options.iter().cloned())
+                .collect();
+            if button.trim().is_empty() || button.chars().count() > rules.max_button_title {
+                return Err(invalid(
+                    "content.button",
+                    "informe o texto do botão da lista",
+                ));
+            }
+            if options.is_empty() || options.len() > rules.max_list_options {
+                return Err(invalid(
+                    "content.sections",
+                    format!("use de 1 a {} opções", rules.max_list_options),
+                ));
+            }
+            check_options(&options, 24)?;
+        }
+        OutgoingContent::Template { name, language, .. } => {
+            if !rules.templates {
+                return Err(invalid("content", "este canal não usa modelos"));
+            }
+            if name.trim().is_empty() || language.trim().is_empty() {
+                return Err(invalid("content.name", "informe o modelo e o idioma"));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn check_options(options: &[ChoiceOption], max_title: usize) -> Result<(), AppError> {
+    let mut seen = std::collections::HashSet::new();
+    for option in options {
+        let title = option.title.trim();
+        if option.id.trim().is_empty() || !seen.insert(option.id.trim().to_owned()) {
+            return Err(invalid(
+                "content.options",
+                "cada opção precisa de um id único",
+            ));
+        }
+        if title.is_empty() || title.chars().count() > max_title {
+            return Err(invalid(
+                "content.options",
+                format!("o texto de cada opção pode ter até {max_title} caracteres"),
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub(crate) async fn queue_reply(
     ctx: &Ctx<'_>,
     scope: &AccessScope,
     conversation_id: Uuid,
     body: &str,
+    content: OutgoingContent,
 ) -> Result<(StoredChannel, StoredConversation, StoredMessage), AppError> {
     let pool = ctx.pool().clone();
     let conversation = store::find_conversation(&pool, conversation_id)
@@ -61,14 +167,9 @@ pub(crate) async fn queue_reply(
         ));
     }
     let body = text::clean_body(body);
-    let max = channel_provider(channel.kind.as_str())?.max_body_chars();
-    if body.is_empty() {
-        return Err(AppError::invalid_fields_code(
-            INVALID_REPLY,
-            "write a message",
-            vec![FieldViolation::new("body", "escreva a mensagem")],
-        ));
-    }
+    let provider = channel_provider(channel.kind.as_str())?;
+    let max = provider.max_body_chars();
+    check_content(ctx, provider.rules(), &content, &body).await?;
     if body.chars().count() > max {
         return Err(AppError::invalid_fields_code(
             INVALID_REPLY,
@@ -79,7 +180,8 @@ pub(crate) async fn queue_reply(
             )],
         ));
     }
-    if let Some(window) = channel_provider(channel.kind.as_str())?.reply_window()
+    if let Some(window) = provider.reply_window()
+        && !matches!(content, OutgoingContent::Template { .. })
         && reply_window_end(&channel, &conversation).is_none_or(|end| end < text::now())
     {
         return Err(AppError::validation_code(window.code, window.message));
@@ -102,14 +204,25 @@ pub(crate) async fn queue_reply(
         } else {
             None
         },
-        body,
-        message_type: "text".to_owned(),
+        body: if body.is_empty() {
+            content_preview(&content)
+        } else {
+            body
+        },
+        message_type: content.kind().to_owned(),
+        content: (!matches!(content, OutgoingContent::Text))
+            .then(|| serde_json::to_value(&content).unwrap_or(Value::Null)),
+        option_id: None,
         status: "queued".to_owned(),
         error_code: None,
         error_message: None,
         in_reply_to: None,
         thread_references: None,
-        sent_by_user_id: Some(user_uuid(scope)?),
+        sent_by_user_id: if scope.is_system() || scope.automation_id().is_some() {
+            None
+        } else {
+            Some(user_uuid(scope)?)
+        },
         provider_timestamp: None,
         sent_at: None,
         delivered_at: None,
@@ -155,6 +268,33 @@ pub(crate) async fn queue_reply(
     Ok((channel, conversation, message))
 }
 
+pub(crate) async fn window_open(ctx: &Ctx<'_>, conversation_id: Uuid) -> Result<bool, AppError> {
+    let pool = ctx.pool().clone();
+    let conversation = store::find_conversation(&pool, conversation_id)
+        .await?
+        .ok_or_else(conversation_not_found)?;
+    let channel = store::find_channel(&pool, conversation.channel_id)
+        .await?
+        .ok_or_else(channel_not_found)?;
+    let Ok(provider) = channel_provider(channel.kind.as_str()) else {
+        return Ok(false);
+    };
+    Ok(provider.reply_window().is_none()
+        || reply_window_end(&channel, &conversation).is_some_and(|end| end >= text::now()))
+}
+
+fn content_preview(content: &OutgoingContent) -> String {
+    match content {
+        OutgoingContent::Media { filename, kind, .. } => {
+            format!("[{}] {}", kind, filename.clone().unwrap_or_default())
+                .trim()
+                .to_owned()
+        }
+        OutgoingContent::Template { name, .. } => format!("[modelo] {name}"),
+        _ => String::new(),
+    }
+}
+
 fn email_domain(address: &str) -> String {
     address
         .split_once('@')
@@ -180,7 +320,30 @@ async fn outgoing(
         ),
         in_reply_to: None,
         references: Vec::new(),
+        content: message
+            .content
+            .clone()
+            .and_then(|content| serde_json::from_value(content).ok())
+            .unwrap_or_default(),
+        media: None,
     };
+    if let OutgoingContent::Media {
+        kind,
+        file_id,
+        filename,
+    } = &outgoing.content
+        && let Ok(id) = Uuid::parse_str(file_id)
+        && let Some(file) = aphel_sdk::files::find(ctx.pool(), id).await?
+    {
+        outgoing.media = Some(OutgoingMedia {
+            kind: kind.clone(),
+            filename: filename
+                .clone()
+                .unwrap_or_else(|| file.original_name.clone()),
+            mime_type: file.mime_type.clone(),
+            bytes: aphel_sdk::files::read_all(&ctx.storage()?, &file.storage_key).await?,
+        });
+    }
     if channel_provider(channel.kind.as_str())?.uses_references()
         && let Some(last) = store::last_inbound_message(ctx.pool(), conversation.id).await?
         && let Some(id) = last.external_id.filter(|id| !id.starts_with("imap-"))

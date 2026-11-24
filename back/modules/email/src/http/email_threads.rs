@@ -1,8 +1,7 @@
 use axum::Json;
-use axum::body::Body;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::StatusCode;
 use axum::response::Response;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -19,12 +18,11 @@ use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{
     AuthContext, ClientInfo, JsonBody, Pagination, PaginationQuery,
 };
-use aphel_sdk::platform::api::routes::v1::files::content_disposition;
+use aphel_sdk::platform::api::routes::v1::files::file_download_response;
 use aphel_sdk::platform::api::routes::v1::members::window;
 use aphel_sdk::platform::api::state::AppState;
 
 pub(crate) const TAG: &str = "email threads";
-const ATTACHMENT_CONTENT_SECURITY_POLICY: &str = "default-src 'none'; sandbox";
 
 pub(crate) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -244,25 +242,10 @@ async fn download_email_attachment(
 ) -> Result<Response, ApiError> {
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
     let download = reading::attachment(&ctx, &message_id, &attachment_id).await?;
-    let content_type = HeaderValue::from_str(&download.attachment.mime_type)
-        .unwrap_or_else(|_| HeaderValue::from_static("application/octet-stream"));
-    let disposition = HeaderValue::from_str(&content_disposition(&download.attachment.name))
-        .map_err(|_| AppError::Internal("invalid content disposition".to_owned()))?;
-    Response::builder()
-        .status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, content_type)
-        .header(header::CONTENT_LENGTH, download.attachment.size)
-        .header(header::CONTENT_DISPOSITION, disposition)
-        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
-        .header(header::CACHE_CONTROL, "private, no-store")
-        .header(
-            header::CONTENT_SECURITY_POLICY,
-            ATTACHMENT_CONTENT_SECURITY_POLICY,
-        )
-        .body(Body::from_stream(download.content))
-        .map_err(|error| {
-            ApiError::from(AppError::Internal(format!(
-                "cannot build download response: {error}"
-            )))
-        })
+    Ok(file_download_response(
+        &download.attachment.name,
+        &download.attachment.mime_type,
+        download.attachment.size,
+        axum::body::Body::from_stream(download.content),
+    )?)
 }

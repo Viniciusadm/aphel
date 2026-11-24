@@ -60,11 +60,13 @@
     "interactive": "Resposta interativa",
     "unsupported": "Mensagem não suportada",
     "too_large": "E-mail grande demais (acima de 10 MB); veja na caixa de e-mail",
-    "other": "Conteúdo não exibido"
+    "other": "Conteúdo não exibido",
+    "auto_reply": "Resposta automática",
+    "bounce": "E-mail devolvido"
   },
   "inbox": {
     "title": "Caixa de entrada",
-    "description": "Conversas de WhatsApp e e-mail da equipe. Atribua, responda e vincule ao contato ou à oportunidade.",
+    "description": "Conversas de WhatsApp e e-mail da equipe. Atribua, responda e vincule cada conversa aos contatos, chamados e outros registros.",
     "manageChannels": "Canais",
     "listLabel": "Conversas",
     "search": "Buscar por nome, telefone, e-mail ou texto",
@@ -117,17 +119,19 @@
     "messages": "Mensagens"
   },
   "links": {
-    "contact": "Contato",
-    "deal": "Oportunidade",
-    "none": "nenhum",
+    "none": "nenhum vínculo",
     "edit": "Vincular",
     "title": "Vincular conversa",
-    "description": "Escolha o contato e a oportunidade desta conversa. As mensagens novas aparecem na timeline dos registros vinculados.",
+    "description": "Ligue esta conversa a contatos, empresas, oportunidades, chamados ou outros registros. As mensagens novas aparecem na timeline de cada registro vinculado.",
     "saved": "Vínculos salvos",
-    "contactHidden": "Contato vinculado (sem acesso)",
-    "dealHidden": "Oportunidade vinculada (sem acesso)",
-    "contactUntitled": "Contato sem nome",
-    "dealUntitled": "Oportunidade sem título"
+    "hidden": "Registro vinculado (sem acesso)",
+    "untitled": "Registro sem título",
+    "empty": "Nenhum registro vinculado ainda.",
+    "current": "Registros vinculados",
+    "remove": "Remover vínculo",
+    "type": "Tipo",
+    "record": "Registro",
+    "label": "Vinculada a"
   },
   "composer": {
     "readOnly": "Você pode ler esta conversa, mas não tem permissão para responder.",
@@ -272,10 +276,7 @@
   "tab": {
     "label": "Conversas",
     "title": "Conversas",
-    "description": {
-      "contact": "Conversas de WhatsApp e e-mail com este contato.",
-      "deal": "Conversas vinculadas a esta oportunidade."
-    },
+    "description": "Conversas de WhatsApp, e-mail e outros canais vinculadas a este registro.",
     "emptyTitle": "Nenhuma conversa",
     "emptyDescription": "As conversas vinculadas aparecem aqui."
   },
@@ -306,5 +307,23 @@
     "active_other": "{{count}} canais ativos.",
     "failing_one": "1 canal com erro de conexão.",
     "failing_other": "{{count}} canais com erro de conexão."
+  },
+  "attachments": {
+    "transcript": "Transcrição do áudio",
+    "transcriptFailed": "Não foi possível transcrever este áudio.",
+    "kind": {
+      "image": "Imagem",
+      "sticker": "Figurinha",
+      "audio": "Áudio",
+      "voice": "Áudio",
+      "video": "Vídeo",
+      "document": "Documento"
+    },
+    "status": {
+      "pending": "baixando…",
+      "stored": "",
+      "failed": "não foi possível baixar",
+      "removed": "removido após a transcrição"
+    }
   }
 }

@@ -46,6 +46,8 @@ export const TICKET_CREATE_LAYOUT = [
   'owner_id',
 ]
 
+export const TICKET_PHONE_LAYOUT = ['requester_id', 'organization_id', 'subject', 'description', 'service_id', 'priority']
+
 export const SUBTICKET_LAYOUT = ['subject', 'description', 'service_id', 'team_id', 'owner_id', 'priority']
 
 export const READ_ONLY_KEYS = [

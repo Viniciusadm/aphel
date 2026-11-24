@@ -1,0 +1,45 @@
+---
+title: Service desk
+description: Tickets opened from WhatsApp, email and phone calls, reopening by the customer, first response and the notices sent to the requester.
+sidebar:
+  order: 9
+---
+
+The `service_desk` blueprint organizes requests from customers and between teams as **tickets** (`tickets` module): each ticket has a requester, a service, a responsible team, a stage and SLA deadlines. This page covers how tickets arrive through the customer channels.
+
+## Availability
+
+| Area | Module | Recommended in blueprints |
+| --- | --- | --- |
+| Tickets | `tickets` | Service desk |
+| Customer conversations | `messaging` | Service desk |
+| Call logging | `telephony` | Service desk |
+| Notices to the requester | `automations` | Service desk |
+
+## Tickets from messages
+
+When a message arrives by WhatsApp, email or another channel of the shared inbox, the conversation is checked against its linked tickets:
+
+- If the conversation is linked to an open ticket, the message simply joins it.
+- If its latest ticket was resolved less than **Days to reopen by the customer** ago (7 by default), that ticket goes back to an open stage.
+- An email whose subject carries a ticket number such as `#123` joins that ticket, reopening it when it was resolved.
+- Otherwise a new ticket is opened with the first line of the message as subject, the message as description, the contact as requester and the channel (WhatsApp, email, web or other), and the conversation is linked to it.
+
+Email auto-replies and bounces never open or reopen tickets. The **Open tickets for received messages** setting of the `tickets` module turns this off. Automations can react with the triggers **Ticket resolved** and **Ticket reopened**.
+
+The **Conversations** section of the ticket lists its conversations, and the agent replies from the inbox. The first reply a person sends in a linked conversation fills **First response** and stops the first-response SLA clock; notices sent by automations don't count.
+
+## Tickets from phone calls
+
+**New, Incoming call** opens the ticket form with the channel already set to phone and only the fields needed while talking: requester, company, subject, description, service and priority. After saving, the ticket opens: use **Log activity** on it to record the call, so the conversation shows on the ticket timeline.
+
+## Notices to the requester
+
+The blueprint installs two automations that write in the conversation the customer used:
+
+| Automation | When |
+| --- | --- |
+| Notify ticket opened | A customer conversation is linked to a ticket that has no first response yet. The message carries the ticket number. |
+| Notify ticket resolved | The ticket enters a done stage (trigger **Ticket resolved**). |
+
+They are installed as drafts: publish and activate them in Automations, where they can also be edited. Both use the **Send message** action. With Meta's official WhatsApp API, free text is only accepted within 24 hours of the customer's last message: set an approved template on the resolution notice so it is used outside that window.

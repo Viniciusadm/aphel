@@ -72,6 +72,10 @@ impl ChannelCredentials {
     pub fn insert(&mut self, name: &str, value: String) {
         self.0.insert(name.to_owned(), value);
     }
+
+    pub fn to_map(&self) -> BTreeMap<String, String> {
+        self.0.clone()
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -110,7 +114,7 @@ pub struct ChannelContext<'a> {
     pub credentials: &'a ChannelCredentials,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OutgoingMessage {
     pub to: String,
     pub to_name: Option<String>,
@@ -119,11 +123,149 @@ pub struct OutgoingMessage {
     pub message_id: String,
     pub in_reply_to: Option<String>,
     pub references: Vec<String>,
+    #[serde(default)]
+    pub content: OutgoingContent,
+    #[serde(default)]
+    pub media: Option<OutgoingMedia>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct ChoiceOption {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct ChoiceSection {
+    #[serde(default)]
+    pub title: Option<String>,
+    pub options: Vec<ChoiceOption>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, ToSchema)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum OutgoingContent {
+    #[default]
+    Text,
+    Media {
+        kind: String,
+        file_id: String,
+        #[serde(default)]
+        filename: Option<String>,
+    },
+    Buttons {
+        options: Vec<ChoiceOption>,
+    },
+    List {
+        button: String,
+        sections: Vec<ChoiceSection>,
+    },
+    Template {
+        name: String,
+        language: String,
+        #[serde(default)]
+        parameters: Vec<String>,
+    },
+}
+
+impl OutgoingContent {
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Self::Text => "text",
+            Self::Media { .. } => "media",
+            Self::Buttons { .. } => "buttons",
+            Self::List { .. } => "list",
+            Self::Template { .. } => "template",
+        }
+    }
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct OutgoingMedia {
+    pub kind: String,
+    pub filename: String,
+    pub mime_type: String,
+    #[serde(with = "base64_bytes")]
+    pub bytes: Vec<u8>,
+}
+
+impl fmt::Debug for OutgoingMedia {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("OutgoingMedia")
+            .field("kind", &self.kind)
+            .field("filename", &self.filename)
+            .field("mime_type", &self.mime_type)
+            .field("size", &self.bytes.len())
+            .finish()
+    }
+}
+
+mod base64_bytes {
+    use base64::Engine;
+    use base64::engine::general_purpose::STANDARD;
+    use serde::{Deserialize, Deserializer, Serializer};
+
+    pub fn serialize<S: Serializer>(bytes: &[u8], serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&STANDARD.encode(bytes))
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<u8>, D::Error> {
+        let text = String::deserialize(deserializer)?;
+        STANDARD.decode(text).map_err(serde::de::Error::custom)
+    }
+}
+
+pub const FAMILY_WHATSAPP: &str = "whatsapp";
+pub const WHATSAPP_WINDOW_CLOSED: &str = "whatsapp_window_closed";
+
+#[derive(Debug, Clone, Copy)]
+pub struct FamilyRules {
+    pub reply_window: Option<ReplyWindow>,
+    pub max_body_chars: usize,
+    pub max_buttons: usize,
+    pub max_button_title: usize,
+    pub max_list_options: usize,
+    pub templates: bool,
+    pub media: bool,
+}
+
+pub fn family_rules(family: &str) -> Option<FamilyRules> {
+    match family {
+        FAMILY_WHATSAPP => Some(FamilyRules {
+            reply_window: Some(ReplyWindow {
+                seconds: 86_400,
+                code: WHATSAPP_WINDOW_CLOSED,
+                message: "the channel reply window has closed; an approved template is required",
+            }),
+            max_body_chars: 4096,
+            max_buttons: 3,
+            max_button_title: 20,
+            max_list_options: 10,
+            templates: true,
+            media: true,
+        }),
+        _ => None,
+    }
 }
 
 #[derive(Debug, Clone)]
 pub struct SentMessage {
     pub external_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct InboundAttachment {
+    pub kind: String,
+    #[serde(default)]
+    pub mime_type: Option<String>,
+    #[serde(default)]
+    pub filename: Option<String>,
+    #[serde(default)]
+    pub file_id: Option<String>,
+    #[serde(default)]
+    pub media_ref: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -138,6 +280,20 @@ pub struct InboundMessage {
     #[serde(default)]
     pub references: Vec<String>,
     pub sent_at: Option<i64>,
+    #[serde(default)]
+    pub attachments: Vec<InboundAttachment>,
+    #[serde(default)]
+    pub option_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct StatusUpdate {
+    pub external_id: String,
+    pub status: String,
+    #[serde(default)]
+    pub at: Option<i64>,
+    #[serde(default)]
+    pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -169,6 +325,10 @@ pub struct ChannelField {
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct ChannelDefinition {
     pub key: String,
+    #[serde(default)]
+    pub family: Option<String>,
+    #[serde(default)]
+    pub contact_kind: Option<String>,
     pub label: BTreeMap<String, String>,
     pub fields: Vec<ChannelField>,
     pub secrets: Vec<ChannelField>,

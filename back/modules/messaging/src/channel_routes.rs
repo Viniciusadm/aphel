@@ -180,9 +180,9 @@ async fn validate(
     }
     for required in handler.required_secrets() {
         let configured = existing
-            .and_then(|(_, configured)| configured.get(*required).copied())
+            .and_then(|(_, configured)| configured.get(required).copied())
             .unwrap_or(false);
-        if !configured && !secrets.contains_key(*required) {
+        if !configured && !secrets.contains_key(required) {
             violations.push(FieldViolation::new(
                 format!("secrets.{required}"),
                 "credencial obrigatória",

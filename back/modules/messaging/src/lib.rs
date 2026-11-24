@@ -4,6 +4,7 @@ mod opt_outs;
 use aphel_contract_automation::AutomationBuilder;
 use aphel_sdk::platform::database::Db;
 pub(crate) mod actor;
+pub(crate) mod automation;
 pub(crate) mod channel_routes;
 pub(crate) mod channels;
 pub(crate) mod errors;
@@ -11,7 +12,10 @@ pub(crate) mod exposed_operations;
 pub(crate) mod inbound;
 pub(crate) mod inbox_routes;
 pub(crate) mod jobs;
+pub(crate) mod links;
+pub(crate) mod media;
 pub(crate) mod model;
+pub(crate) mod notifications;
 pub(crate) mod public;
 pub(crate) mod sending;
 pub(crate) mod store;
@@ -24,12 +28,11 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use aphel_kernel::Ctx;
-use aphel_kernel::errors::{AppError, CodedKind};
+use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{
     AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind,
     module_secret_key, module_settings,
 };
-use aphel_kernel::records::RecordCtx;
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::{AccessScope, Permission, PermissionDefinition};
 use aphel_sdk::platform::modules::builder::APHEL_VERSION;
@@ -40,8 +43,7 @@ pub(crate) const VIEW: Permission = Permission::from_static("messaging.view");
 pub(crate) const REPLY: Permission = Permission::from_static("messaging.reply");
 pub(crate) const MANAGE_CHANNELS: Permission = Permission::from_static("messaging.manage_channels");
 
-pub(crate) const MESSAGE_RECEIVED: &str = "message.received";
-pub(crate) const MESSAGE_SENT: &str = "message.sent";
+pub(crate) use aphel_sdk::messaging::{MESSAGE_RECEIVED, MESSAGE_SENT};
 pub(crate) const MESSAGE_FAILED: &str = "message.failed";
 pub(crate) const CONVERSATION_ASSIGNED: &str = "conversation.assigned";
 pub(crate) const CONVERSATION_STATUS_CHANGED: &str = "conversation.status_changed";
@@ -99,38 +101,6 @@ pub(crate) fn error_code(error: &AppError) -> &'static str {
     }
 }
 
-fn is_missing(error: &AppError) -> bool {
-    matches!(
-        error,
-        AppError::NotFound(_)
-            | AppError::Forbidden(_)
-            | AppError::Coded {
-                kind: CodedKind::NotFound | CodedKind::Forbidden,
-                ..
-            }
-    )
-}
-
-pub(crate) async fn load_record(
-    ctx: &Ctx<'_>,
-    scope: &AccessScope,
-    record_type: &str,
-    record_id: Uuid,
-) -> Result<Option<Value>, AppError> {
-    let Ok(handler) = ctx.registry().handler(record_type) else {
-        return Ok(None);
-    };
-    let state = ctx.runtime();
-    match handler
-        .load(&RecordCtx::from_runtime(scope, &state), record_id)
-        .await
-    {
-        Ok(value) => Ok(value),
-        Err(error) if is_missing(&error) => Ok(None),
-        Err(error) => Err(error),
-    }
-}
-
 pub struct MessagingModule;
 
 #[async_trait]
@@ -160,6 +130,24 @@ impl Module for MessagingModule {
                 )
                 .help("E-mail do usuário em nome de quem os webhooks e a leitura de e-mails buscam e criam contatos e registram mensagens, quando o canal não define um. Vazio: quem criou o canal"),
             )
+            .setting(
+                SettingField::new(
+                    media::SETTING_TRANSCRIBE,
+                    "Transcrever áudios recebidos",
+                    SettingKind::Boolean,
+                )
+                .help("Usa a camada de IA (tarefa de transcrição) para transformar áudios dos clientes em texto")
+                .default_value(json!(true)),
+            )
+            .setting(
+                SettingField::new(
+                    media::SETTING_KEEP_AUDIO,
+                    "Guardar o áudio depois de transcrito",
+                    SettingKind::Boolean,
+                )
+                .help("Desligado, o arquivo de áudio é apagado assim que a transcrição dá certo; fica só o texto")
+                .default_value(json!(false)),
+            )
                         .owned_tables(&["communication_opt_outs"])
             .migration(Migration::new(
                 1,
@@ -167,11 +155,36 @@ impl Module for MessagingModule {
                 include_str!("../migrations/0001_messaging.sql"),
             ))
             .migration(Migration::new(2, "create communication opt outs", include_str!("../migrations/2830_create_communication_opt_outs.sql")))
+            .migration(Migration::new(
+                3,
+                "conversation links, attachments and structured content",
+                include_str!("../migrations/0003_links_attachments_content.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
         reference_cleanup::register(app);
         app.contract(aphel_sdk::messaging::DESCRIPTOR);
+        app.provide::<dyn aphel_sdk::messaging::ConversationLinks>(std::sync::Arc::new(
+            links::Links,
+        ));
+        app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(std::sync::Arc::new(
+            notifications::ConversationNotifications,
+        ));
+        app.contribute::<dyn aphel_sdk::privacy::PrivacySource>(std::sync::Arc::new(
+            store::privacy::MessagingPrivacy,
+        ));
+        app.contribute::<dyn aphel_sdk::notifications::NotificationTexts>(std::sync::Arc::new(
+            notifications::ConversationNotificationTexts,
+        ));
+        for kind in [notifications::NEW_MESSAGE, notifications::ASSIGNED] {
+            app.contribute(std::sync::Arc::new(
+                aphel_sdk::notifications::NotificationKindDefinition::new(kind).push_by_default(),
+            ));
+        }
+        app.contribute::<dyn aphel_sdk::platform::application::files::FileReferenceSource>(
+            std::sync::Arc::new(AttachmentFiles),
+        );
         app.contribute::<dyn aphel_sdk::messaging::MessagingChannel>(std::sync::Arc::new(
             channels::whatsapp::WhatsappChannel,
         ));
@@ -187,6 +200,7 @@ impl Module for MessagingModule {
         .routes(|_| channel_routes::router().merge(inbox_routes::router()))
         .public_routes(|_| public::router())
         .triggers(triggers::messaging_triggers())
+        .action(std::sync::Arc::new(automation::SendMessage))
         .worker(jobs::messaging_worker);
         app.permission(PermissionDefinition::administrative(VIEW));
         app.permission(PermissionDefinition::administrative(REPLY));
@@ -217,6 +231,19 @@ impl Module for MessagingModule {
             channels::remove_credentials(&ctx, tx, &channel).await?;
         }
         Ok(())
+    }
+}
+
+struct AttachmentFiles;
+
+impl aphel_sdk::platform::application::files::FileReferenceSource for AttachmentFiles {
+    fn file_columns(&self) -> Vec<aphel_sdk::platform::application::files::FileReferenceColumn> {
+        vec![
+            aphel_sdk::platform::application::files::FileReferenceColumn::new(
+                "messaging_attachments",
+                "file_id",
+            ),
+        ]
     }
 }
 

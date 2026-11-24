@@ -131,6 +131,7 @@ pub fn provided_contributions(plugin: &Arc<LoadedPlugin>) -> Vec<RuntimeContribu
                     name: contribution.name.clone(),
                 }),
             )
+            .from_source(plugin.key.clone())
         })
         .collect()
 }

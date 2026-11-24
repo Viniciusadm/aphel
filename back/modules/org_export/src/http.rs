@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::body::Body;
 use axum::extract::{Path, State};
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::StatusCode;
 use axum::response::Response;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -9,13 +9,12 @@ use utoipa_axum::routes;
 use crate::dto::{OrgExportRequest, OrgExportResponse};
 use crate::service::{self, RequestOrgExportCommand};
 use aphel_kernel::Ctx;
-use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope, Page};
 use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{
     AuthContext, ClientInfo, JsonBody, Pagination, PaginationQuery,
 };
-use aphel_sdk::platform::api::routes::v1::files::content_disposition;
+use aphel_sdk::platform::api::routes::v1::files::file_download_response;
 use aphel_sdk::platform::api::routes::v1::members::window;
 use aphel_sdk::platform::api::state::AppState;
 
@@ -136,18 +135,12 @@ async fn download_org_export(
 ) -> Result<Response, ApiError> {
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
     let download = service::download(&ctx, state.storage.as_ref(), &export_id).await?;
-    let disposition = HeaderValue::from_str(&content_disposition(&download.file_name))
-        .map_err(|_| AppError::Internal("invalid content disposition".to_owned()))?;
-    let response = Response::builder()
-        .status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, "application/zip")
-        .header(header::CONTENT_LENGTH, download.size)
-        .header(header::CONTENT_DISPOSITION, disposition)
-        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
-        .header(header::CACHE_CONTROL, "private, no-store")
-        .body(Body::from_stream(download.content))
-        .map_err(|error| AppError::Internal(format!("cannot build download response: {error}")))?;
-    Ok(response)
+    Ok(file_download_response(
+        &download.file_name,
+        "application/zip",
+        download.size,
+        Body::from_stream(download.content),
+    )?)
 }
 
 #[utoipa::path(

@@ -11,6 +11,7 @@ pub struct RuntimeContribution {
     pub name: &'static str,
     pub title: Option<String>,
     pub data: Value,
+    pub source: Option<String>,
     handler: Arc<dyn OperationHandler>,
 }
 
@@ -29,8 +30,14 @@ impl RuntimeContribution {
             name,
             title,
             data,
+            source: None,
             handler,
         }
+    }
+
+    pub fn from_source(mut self, source: impl Into<String>) -> Self {
+        self.source = Some(source.into());
+        self
     }
 
     pub fn call<'a>(&'a self, ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {

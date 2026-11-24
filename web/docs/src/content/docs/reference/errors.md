@@ -569,20 +569,34 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `communication_opt_out_not_found` | 404 | The opt-out does not exist. |
 | `communication_recipient_opted_out` | 403 | The recipient asked not to receive this kind of message. |
 | `invalid_job_payload` | 422 | A background job payload is missing a required value. |
+| `messaging_acting_user_unavailable` | 409 | The user the channel acts as is no longer active; pick another one in the channel settings. |
+| `messaging_attachment_not_found` | 404 | Attachment not found, or its file was removed after the audio transcription. |
+| `messaging_channel_credentials_missing` | 422 | A credential the channel needs is missing; fill it in the channel settings. |
 | `messaging_channel_in_use` | 409 | The channel has conversations; deactivate it to keep the history. |
 | `messaging_channel_inactive` | 409 | The channel of this conversation is inactive. |
 | `messaging_channel_invalid` | 422 | The channel definition has invalid fields. |
 | `messaging_channel_limit_reached` | 409 | The limit of 50 channels was reached. |
 | `messaging_channel_not_found` | 404 | Messaging channel not found. |
 | `messaging_conversation_not_found` | 404 | Conversation not found. |
+| `messaging_ingest_too_large` | 422 | Send at most 100 messages and statuses per `messaging.ingest` call. |
 | `messaging_invalid_assignee` | 422 | The user must be an active member with access to the inbox. |
 | `messaging_invalid_payload` | 422 | The webhook body is not valid JSON. |
 | `messaging_invalid_query` | 422 | A query parameter of the inbox is invalid. |
 | `messaging_invalid_reply` | 422 | Write a message. |
+| `messaging_media_invalid` | 422 | The media of the message is missing or has an invalid type. |
+| `messaging_media_too_large` | 422 | The media is above the channel limit (100 MB for WhatsApp). |
+| `messaging_media_unsupported` | 422 | The channel cannot download media. |
+| `messaging_no_conversation` | 422 | The record has no linked conversation to send the message to. |
 | `messaging_payload_too_large` | 422 | Payload above 1 MB. |
+| `messaging_plugin_failed` | 503 | The plugin that provides the channel failed or answered something unexpected. |
+| `messaging_provider_timeout` | 503 | The messaging provider took too long to answer; the message is retried. |
+| `messaging_provider_unreachable` | 503 | The messaging provider could not be reached; the message is retried. |
 | `messaging_record_not_accessible` | 422 | The record does not exist or the user cannot read it. |
+| `whatsapp_auth_failed` | 422 | WhatsApp rejected the access token; generate a new one and save the channel again. |
 | `whatsapp_invalid_signature` | 401 | The WhatsApp webhook signature is wrong. |
 | `whatsapp_invalid_verify_token` | 403 | The WhatsApp verification token is wrong. |
+| `whatsapp_provider_error` | 503 | WhatsApp answered with an error; the message shows the reason. |
+| `whatsapp_window_closed` | 422 | The 24-hour window to reply on WhatsApp is closed; send an approved template. |
 
 ### Money (`money`)
 

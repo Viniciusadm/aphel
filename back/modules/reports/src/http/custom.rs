@@ -2,7 +2,7 @@ use axum::Json;
 use axum::body::Body;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::StatusCode;
 use axum::response::Response;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -21,7 +21,7 @@ use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{
     AuthContext, ClientInfo, IfMatch, JsonBody, Pagination, PaginationQuery,
 };
-use aphel_sdk::platform::api::routes::v1::files::content_disposition;
+use aphel_sdk::platform::api::routes::v1::files::file_download_response;
 use aphel_sdk::platform::api::routes::v1::members::window;
 use aphel_sdk::platform::api::state::AppState;
 
@@ -267,18 +267,13 @@ async fn export_report(
         params.overrides(),
     )
     .await?;
-    let disposition = HeaderValue::from_str(&content_disposition(&export.file_name))
-        .map_err(|_| AppError::Internal("invalid content disposition".to_owned()))?;
-    let response = Response::builder()
-        .status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, export.mime_type)
-        .header(header::CONTENT_LENGTH, export.content.len())
-        .header(header::CONTENT_DISPOSITION, disposition)
-        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
-        .header(header::CACHE_CONTROL, "private, no-store")
-        .body(Body::from(export.content))
-        .map_err(|error| AppError::Internal(format!("cannot build export response: {error}")))?;
-    Ok(response)
+    let size = export.content.len() as u64;
+    Ok(file_download_response(
+        &export.file_name,
+        export.mime_type,
+        size,
+        Body::from(export.content),
+    )?)
 }
 
 #[utoipa::path(

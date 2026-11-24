@@ -208,14 +208,28 @@ async fn download_file(
         .await?
         .download(&tenant.scope, &file_id)
         .await?;
-    let content_type = HeaderValue::from_str(&download.file.mime_type)
+    Ok(file_download_response(
+        &download.file.original_name,
+        &download.file.mime_type,
+        download.file.size,
+        Body::from_stream(download.content),
+    )?)
+}
+
+pub fn file_download_response(
+    file_name: &str,
+    mime_type: &str,
+    size: u64,
+    content: Body,
+) -> Result<Response, AppError> {
+    let content_type = HeaderValue::from_str(mime_type)
         .unwrap_or_else(|_| HeaderValue::from_static("application/octet-stream"));
-    let disposition = HeaderValue::from_str(&content_disposition(&download.file.original_name))
+    let disposition = HeaderValue::from_str(&content_disposition(file_name))
         .map_err(|_| AppError::Internal("invalid content disposition".to_owned()))?;
-    let response = Response::builder()
+    Response::builder()
         .status(StatusCode::OK)
         .header(header::CONTENT_TYPE, content_type)
-        .header(header::CONTENT_LENGTH, download.file.size)
+        .header(header::CONTENT_LENGTH, size)
         .header(header::CONTENT_DISPOSITION, disposition)
         .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
         .header(header::CACHE_CONTROL, "private, no-store")
@@ -223,9 +237,8 @@ async fn download_file(
             header::CONTENT_SECURITY_POLICY,
             DOWNLOAD_CONTENT_SECURITY_POLICY,
         )
-        .body(Body::from_stream(download.content))
-        .map_err(|error| AppError::Internal(format!("cannot build download response: {error}")))?;
-    Ok(response)
+        .body(content)
+        .map_err(|error| AppError::Internal(format!("cannot build download response: {error}")))
 }
 
 pub fn content_disposition(file_name: &str) -> String {

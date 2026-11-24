@@ -1,4 +1,7 @@
+pub mod runtime_channel;
 pub mod text;
+
+pub const CHANNEL_POINT: &str = "messaging.channel";
 use crate::AppError;
 use crate::party::ContactPointKind;
 pub use aphel_contract_messaging::*;
@@ -16,11 +19,17 @@ pub trait MessagingChannel: Send + Sync {
     fn key(&self) -> &'static str;
     fn contact_kind(&self) -> ContactPointKind;
     fn uses_references(&self) -> bool;
-    fn reply_window(&self) -> Option<ReplyWindow> {
+    fn family(&self) -> Option<String> {
         None
     }
-    fn secret_names(&self) -> &'static [&'static str];
-    fn required_secrets(&self) -> &'static [&'static str];
+    fn rules(&self) -> Option<FamilyRules> {
+        self.family().as_deref().and_then(family_rules)
+    }
+    fn reply_window(&self) -> Option<ReplyWindow> {
+        self.rules().and_then(|rules| rules.reply_window)
+    }
+    fn secret_names(&self) -> Vec<&'static str>;
+    fn required_secrets(&self) -> Vec<&'static str>;
     fn validate_config(&self, config: &Value) -> ValidatedConfig;
     fn max_body_chars(&self) -> usize;
     fn address(&self, config: &Value) -> String;
@@ -50,11 +59,46 @@ pub trait MessagingChannel: Send + Sync {
     fn polls(&self) -> bool {
         false
     }
+    async fn fetch_media(
+        &self,
+        _ctx: &crate::Ctx<'_>,
+        _context: &ChannelContext<'_>,
+        _media_ref: &str,
+    ) -> Result<FetchedMedia, ChannelError> {
+        Err(ChannelError::permanent(
+            "messaging_media_unsupported",
+            "this channel cannot download media",
+        ))
+    }
+    fn source(&self) -> Option<String> {
+        None
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct FetchedMedia {
+    pub mime_type: String,
+    pub filename: Option<String>,
+    pub bytes: Vec<u8>,
+}
+
+fn runtime_channels() -> Vec<std::sync::Arc<dyn MessagingChannel>> {
+    aphel_kernel::modules::app()
+        .runtime_contributions(CHANNEL_POINT)
+        .into_iter()
+        .filter_map(runtime_channel::RuntimeChannel::of)
+        .map(|channel| std::sync::Arc::new(channel) as std::sync::Arc<dyn MessagingChannel>)
+        .collect()
+}
+
+pub fn channel_providers() -> Vec<std::sync::Arc<dyn MessagingChannel>> {
+    let mut providers = aphel_kernel::modules::app().contributions::<dyn MessagingChannel>();
+    providers.extend(runtime_channels());
+    providers
 }
 
 pub fn channel_provider(key: &str) -> Result<std::sync::Arc<dyn MessagingChannel>, AppError> {
-    aphel_kernel::modules::app()
-        .contributions::<dyn MessagingChannel>()
+    channel_providers()
         .into_iter()
         .find(|provider| provider.key() == key)
         .ok_or_else(|| {
@@ -69,7 +113,33 @@ pub fn compiled_channel_provider(key: &str) -> Option<std::sync::Arc<dyn Messagi
         .all_contributions::<dyn MessagingChannel>()
         .into_iter()
         .map(|(_, provider)| provider)
+        .chain(runtime_channels())
         .find(|provider| provider.key() == key)
 }
 
 pub mod mentions;
+
+pub const MESSAGE_RECEIVED: &str = "message.received";
+pub const MESSAGE_SENT: &str = "message.sent";
+
+#[async_trait]
+pub trait ConversationLinks: Send + Sync {
+    async fn link(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        conversation_id: uuid::Uuid,
+        record: &aphel_kernel::application::shared::RecordRef,
+    ) -> Result<bool, AppError>;
+}
+
+pub fn conversation_links(
+    services: &aphel_kernel::modules::Services,
+) -> Option<std::sync::Arc<dyn ConversationLinks>> {
+    services.get::<dyn ConversationLinks>()
+}
+
+pub const AUTOMATIC_MESSAGE_TYPES: [&str; 2] = ["auto_reply", "bounce"];
+
+pub fn is_automatic_message(message_type: &str) -> bool {
+    AUTOMATIC_MESSAGE_TYPES.contains(&message_type)
+}

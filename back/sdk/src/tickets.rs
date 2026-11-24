@@ -6,3 +6,5 @@ pub const UPDATE: &str = "tickets.update";
 pub const DELETE: &str = "tickets.delete";
 pub const CHANNELS: [&str; 6] = ["whatsapp", "email", "phone", "web", "internal", "other"];
 pub const CHANNEL_INTERNAL: &str = "internal";
+pub const TICKET_RESOLVED: &str = "ticket.resolved";
+pub const TICKET_REOPENED: &str = "ticket.reopened";

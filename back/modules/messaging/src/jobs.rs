@@ -30,6 +30,10 @@ pub(crate) fn messaging_worker(env: &WorkerEnv) -> WorkerParts {
         .handler(Arc::new(SendHandler::new(state.clone())))
         .handler(Arc::new(PollHandler::new(state.clone())))
         .handler(Arc::new(PollChannelHandler::new(state.clone())))
+        .handler(Arc::new(MediaHandler(Handler::new(
+            state.clone(),
+            crate::media::MEDIA_JOB,
+        ))))
         .handler(Arc::new(InboundHandler::new(state)));
     match ScheduledJobDefinition::new(job_kind(POLL_JOB), POLL_CRON) {
         Ok(schedule) => parts = parts.schedule(schedule),
@@ -77,6 +81,22 @@ impl Handler {
             state,
             kind: job_kind(kind),
         }
+    }
+}
+
+struct MediaHandler(Handler);
+
+#[async_trait]
+impl JobHandler for MediaHandler {
+    fn kind(&self) -> &str {
+        &self.0.kind
+    }
+
+    async fn handle(&self, context: &JobContext, payload: Value) -> Result<(), AppError> {
+        let message_id = payload_uuid(&payload, "message_id")?;
+        let scope = AccessScope::system();
+        let ctx = self.0.state.ctx(&scope).await?;
+        crate::media::process(&ctx, message_id, context.attempt >= context.max_attempts).await
     }
 }
 

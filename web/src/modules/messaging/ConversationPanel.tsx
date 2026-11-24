@@ -23,6 +23,8 @@ import {
   messagingApi,
   messagingKeys,
   peerLabel,
+  messageShowsBody,
+  primaryContact,
   useConversation,
   type Conversation,
   type ConversationStatus,
@@ -30,7 +32,8 @@ import {
 } from './api'
 import { KNOWN_ERRORS, errorText } from './errors'
 import { LinkDialog } from './LinkDialog'
-import { ChannelIcon, LinkedRecordLabel, StatusBadge } from './shared'
+import { MessageAttachments } from './Attachments'
+import { ChannelIcon, LinkedRecords, StatusBadge } from './shared'
 import { Field } from '@/components/ui/field'
 
 export function ConversationPanel({ conversationId, onBack }: { conversationId: string; onBack: () => void }) {
@@ -120,20 +123,8 @@ function ConversationHeader({ conversation, onBack }: { conversation: Conversati
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="flex min-w-0 items-center gap-1">
-          <span className="text-muted-foreground">{t('links.contact')}:</span>
-          {conversation.contact ? (
-            <LinkedRecordLabel recordType="people.person" record={conversation.contact} />
-          ) : (
-            <span className="text-muted-foreground">{t('links.none')}</span>
-          )}
-        </span>
-        <span className="flex min-w-0 items-center gap-1">
-          <span className="text-muted-foreground">{t('links.deal')}:</span>
-          {conversation.deal ? (
-            <LinkedRecordLabel recordType="deals.deal" record={conversation.deal} />
-          ) : (
-            <span className="text-muted-foreground">{t('links.none')}</span>
-          )}
+          <span className="text-muted-foreground">{t('links.label')}:</span>
+          <LinkedRecords links={conversation.links} />
         </span>
         {canReply && (
           <Button size="sm" variant="ghost" onClick={() => setLinking(true)}>
@@ -210,7 +201,7 @@ function MessageBubble({ message }: { message: Message }) {
     ? (users.data?.find((user) => user.id === message.sent_by_user_id)?.display_name ?? t('panel.team'))
     : message.sender_name || message.sender
   const placeholder =
-    message.body.trim() === '' ? t(`messageTypes.${message.message_type}`, { defaultValue: t('messageTypes.other') }) : null
+    message.body.trim() === '' && message.attachments.length === 0 ? t(`messageTypes.${message.message_type}`, { defaultValue: t('messageTypes.other') }) : null
   return (
     <li className={cn('flex', outgoing ? 'justify-end' : 'justify-start')}>
       <div
@@ -221,10 +212,11 @@ function MessageBubble({ message }: { message: Message }) {
       >
         <span className="text-xs font-medium text-muted-foreground">{author}</span>
         {message.subject && <span className="text-xs font-semibold">{message.subject}</span>}
+        <MessageAttachments attachments={message.attachments} />
         {placeholder ? (
           <span className="text-muted-foreground italic">{placeholder}</span>
         ) : (
-          <p className="break-words whitespace-pre-wrap">{message.body}</p>
+          messageShowsBody(message.body, message.attachments) && <p className="break-words whitespace-pre-wrap">{message.body}</p>
         )}
         <span className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
           {formatDateTime(message.created_at, formatting)}
@@ -311,7 +303,7 @@ function Composer({ conversation }: { conversation: Conversation }) {
   if (windowClosed) {
     return <p className="border-t p-3 text-sm text-muted-foreground">{t('composer.windowClosed')}</p>
   }
-  const contact = conversation.contact?.accessible ? conversation.contact : null
+  const contact = primaryContact(conversation)
 
   return (
     <form

@@ -1,12 +1,17 @@
 mod hooks;
+mod intake;
 mod notifications;
 mod store;
+mod triggers;
 
+use aphel_contract_automation::AutomationBuilder;
 use std::sync::Arc;
 
 use aphel_contract_crm::CrmRecordTypes;
 use aphel_kernel::errors::AppError;
-use aphel_kernel::modules::{AppBuilder, DEFAULT_PRIORITY, Manifest, Migration, Module};
+use aphel_kernel::modules::{
+    AppBuilder, DEFAULT_PRIORITY, Manifest, Migration, Module, SettingField, SettingKind,
+};
 use aphel_kernel::records::{RecordSaved, RecordSaving, RecordValidating};
 use aphel_sdk::platform::application::fields::builtin::{
     field, priority_field, record_field, timestamps, with_fields,
@@ -215,6 +220,29 @@ impl Module for TicketsModule {
             .depends_on("organizations", "*")
             .depends_on("service_catalog", "*")
             .depends_on("dependencies", "*")
+            .optional("messaging")
+            .optional("sla")
+            .setting(
+                SettingField::new(
+                    intake::SETTING_CREATE,
+                    "Abrir chamado para mensagens recebidas",
+                    SettingKind::Boolean,
+                )
+                .help("Mensagens de WhatsApp e e-mail que não pertencem a um chamado aberto abrem um chamado novo, vinculado à conversa")
+                .default_value(serde_json::json!(true)),
+            )
+            .setting(
+                SettingField::new(
+                    intake::SETTING_REOPEN_DAYS,
+                    "Dias para reabrir pelo cliente",
+                    SettingKind::Number {
+                        min: Some(0),
+                        max: Some(90),
+                    },
+                )
+                .help("Se o cliente escrever até esse número de dias depois da resolução, o mesmo chamado é reaberto; depois disso, abre-se um novo")
+                .default_value(serde_json::json!(7)),
+            )
             .owned_tables(&[TABLE, "ticket_sequence"])
             .migration(Migration::new(
                 1,
@@ -237,7 +265,9 @@ impl Module for TicketsModule {
         })
         .on(RecordSaved, DEFAULT_PRIORITY, |ctx, args| {
             Box::pin(hooks::after_save(ctx, args))
-        });
+        })
+        .consumer(|env| intake::Intake::shared(env.pool.clone(), env.record_types.clone()))
+        .triggers(triggers::ticket_triggers());
         app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(Arc::new(
             notifications::TicketNotifications,
         ));

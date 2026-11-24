@@ -272,3 +272,53 @@ impl TriggerRegistry {
             .collect()
     }
 }
+
+struct RecordEventTrigger {
+    event_type: &'static str,
+    label: &'static str,
+    description: &'static str,
+    supports: fn(&str) -> bool,
+}
+
+impl AutomationTrigger for RecordEventTrigger {
+    fn key(&self) -> &'static str {
+        self.event_type
+    }
+    fn label(&self) -> &'static str {
+        self.label
+    }
+    fn description(&self) -> &'static str {
+        self.description
+    }
+    fn supports(&self, record_type: &str) -> bool {
+        (self.supports)(record_type)
+    }
+    fn listens_to(&self, event_type: &str) -> bool {
+        event_type == self.event_type
+    }
+    fn candidates(&self, event: &DomainEvent) -> Vec<TriggerCandidate> {
+        event
+            .record
+            .iter()
+            .filter(|record| self.supports(record.record_type.as_str()))
+            .map(|record| TriggerCandidate {
+                record: record.clone(),
+                context: event_context(self.event_type, event),
+            })
+            .collect()
+    }
+}
+
+pub fn record_event_trigger(
+    event_type: &'static str,
+    label: &'static str,
+    description: &'static str,
+    supports: fn(&str) -> bool,
+) -> Arc<dyn AutomationTrigger> {
+    Arc::new(RecordEventTrigger {
+        event_type,
+        label,
+        description,
+        supports,
+    })
+}

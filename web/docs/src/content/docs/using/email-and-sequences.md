@@ -173,8 +173,11 @@ Deleting a sequence removes its enrollments and history; emails and tasks alread
 If the `messaging` module is active, **Inbox** (under **My work**, at the messaging address) shows team conversations from WhatsApp (Meta Cloud API) and email channels. This is different from the task **Inbox** described in [Tasks and calendar](/_aphel/docs/using/tasks-and-calendar/#the-task-list).
 
 - Filter by status (Open, Pending, Resolved), assignee (All, Mine, Unassigned), channel and unread.
-- Assign a conversation, change its status, and link it to a contact and a deal so new messages show on their timeline.
+- Assign a conversation, change its status, and link it to any records you can read (contacts, companies, deals, tickets and others, up to 20) so new messages show on their timeline. The **Conversations** section of those records lists the linked conversations.
+- Images, documents, audio and video sent by the customer appear in the message and can be downloaded. Audio is transcribed when an AI provider is set up; by default the audio file is removed after the transcription and only the text stays (module settings **Transcribe audio messages** and **Keep audio after transcription**).
 - Reply from the panel. WhatsApp only accepts free text within 24 hours of the customer's last message; after that you must use an approved template.
+- You are notified when a message arrives in a conversation assigned to you and when someone assigns you a conversation.
+- Automations can use the triggers **Message received**, **Message sent** and **Conversation linked** on any record, and the action **Send message**, which writes in the most recent conversation linked to the record. Outside the WhatsApp 24-hour window the action sends the approved template set on it, when there is one.
 - **Channels** (needs `messaging.manage_channels`) connects WhatsApp numbers and mailboxes. An organization can have at most 50 channels, and a channel with conversations can only be deactivated, not deleted.
 
 ## Tips

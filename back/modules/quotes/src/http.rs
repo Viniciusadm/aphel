@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use axum::Json;
 use axum::body::Body;
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::StatusCode;
 use axum::response::Response;
 use chrono::{DateTime, NaiveDate, Utc};
 use rust_decimal::Decimal;
@@ -42,7 +42,7 @@ use aphel_sdk::platform::api::extractors::{
 };
 use aphel_sdk::platform::api::rate_limit::SharedRateLimiter;
 use aphel_sdk::platform::api::routes::v1::field_permissions::{redacted, redacted_items};
-use aphel_sdk::platform::api::routes::v1::files::content_disposition;
+use aphel_sdk::platform::api::routes::v1::files::file_download_response;
 use aphel_sdk::platform::api::state::AppState;
 use aphel_sdk::platform::domain::access::AccessScope;
 
@@ -432,19 +432,13 @@ async fn quote_pdf(
     Path(quote_id): Path<String>,
 ) -> Result<Response, ApiError> {
     let pdf = document::render(&Ctx::from_state(&state, &tenant.scope).await?, &quote_id).await?;
-    let disposition = HeaderValue::from_str(&content_disposition(&pdf.file_name))
-        .map_err(|_| AppError::Internal("invalid content disposition".to_owned()))?;
-    Response::builder()
-        .status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, "application/pdf")
-        .header(header::CONTENT_LENGTH, pdf.content.len())
-        .header(header::CONTENT_DISPOSITION, disposition)
-        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
-        .header(header::CACHE_CONTROL, "private, no-store")
-        .body(Body::from(pdf.content))
-        .map_err(|error| {
-            AppError::Internal(format!("cannot build quote pdf response: {error}")).into()
-        })
+    let size = pdf.content.len() as u64;
+    Ok(file_download_response(
+        &pdf.file_name,
+        "application/pdf",
+        size,
+        Body::from(pdf.content),
+    )?)
 }
 
 #[utoipa::path(

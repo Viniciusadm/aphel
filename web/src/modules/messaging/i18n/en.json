@@ -60,11 +60,13 @@
     "interactive": "Interactive reply",
     "unsupported": "Unsupported message",
     "too_large": "E-mail too large (over 10 MB); see it in the mailbox",
-    "other": "Content not shown"
+    "other": "Content not shown",
+    "auto_reply": "Automatic reply",
+    "bounce": "Bounced e-mail"
   },
   "inbox": {
     "title": "Inbox",
-    "description": "Team WhatsApp and e-mail conversations. Assign, reply and link them to the contact or deal.",
+    "description": "Team WhatsApp and e-mail conversations. Assign, reply and link each conversation to contacts, tickets and other records.",
     "manageChannels": "Channels",
     "listLabel": "Conversations",
     "search": "Search by name, phone, e-mail or text",
@@ -117,17 +119,19 @@
     "messages": "Messages"
   },
   "links": {
-    "contact": "Contact",
-    "deal": "Deal",
-    "none": "none",
+    "none": "no links",
     "edit": "Link",
     "title": "Link conversation",
-    "description": "Pick the contact and deal of this conversation. New messages show up on the timeline of the linked records.",
+    "description": "Link this conversation to contacts, companies, deals, tickets or other records. New messages show up on the timeline of every linked record.",
     "saved": "Links saved",
-    "contactHidden": "Linked contact (no access)",
-    "dealHidden": "Linked deal (no access)",
-    "contactUntitled": "Unnamed contact",
-    "dealUntitled": "Untitled deal"
+    "hidden": "Linked record (no access)",
+    "untitled": "Untitled record",
+    "empty": "No linked records yet.",
+    "current": "Linked records",
+    "remove": "Remove link",
+    "type": "Type",
+    "record": "Record",
+    "label": "Linked to"
   },
   "composer": {
     "readOnly": "You can read this conversation but cannot reply.",
@@ -272,10 +276,7 @@
   "tab": {
     "label": "Conversations",
     "title": "Conversations",
-    "description": {
-      "contact": "WhatsApp and e-mail conversations with this contact.",
-      "deal": "Conversations linked to this deal."
-    },
+    "description": "WhatsApp, email and other channel conversations linked to this record.",
     "emptyTitle": "No conversations",
     "emptyDescription": "Linked conversations show up here."
   },
@@ -306,5 +307,23 @@
     "active_other": "{{count}} active channels.",
     "failing_one": "1 channel with a connection error.",
     "failing_other": "{{count}} channels with a connection error."
+  },
+  "attachments": {
+    "transcript": "Audio transcript",
+    "transcriptFailed": "This audio could not be transcribed.",
+    "kind": {
+      "image": "Image",
+      "sticker": "Sticker",
+      "audio": "Audio",
+      "voice": "Audio",
+      "video": "Video",
+      "document": "Document"
+    },
+    "status": {
+      "pending": "downloading…",
+      "stored": "",
+      "failed": "could not be downloaded",
+      "removed": "removed after transcription"
+    }
   }
 }

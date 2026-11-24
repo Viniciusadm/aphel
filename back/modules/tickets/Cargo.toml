@@ -10,6 +10,7 @@ publish = false
 aphel-sdk.workspace = true
 aphel-kernel.workspace = true
 aphel-contract-crm.workspace = true
+aphel-contract-automation.workspace = true
 async-trait.workspace = true
 chrono.workspace = true
 serde_json.workspace = true

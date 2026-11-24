@@ -55,3 +55,43 @@ pub(crate) async fn mark_stage(
     query.execute(&mut **tx).await?;
     Ok(())
 }
+
+pub(crate) async fn find_by_number(
+    pool: &aphel_sdk::platform::database::Db,
+    number: u64,
+) -> Result<Option<Uuid>, AppError> {
+    let id: Option<String> =
+        sqlx::query_scalar("SELECT id FROM tickets WHERE number = ? AND deleted_at IS NULL")
+            .bind(number)
+            .fetch_optional(pool)
+            .await?;
+    Ok(id.and_then(|id| Uuid::parse_str(&id).ok()))
+}
+
+pub(crate) async fn resolved_at(
+    pool: &aphel_sdk::platform::database::Db,
+    id: Uuid,
+) -> Result<Option<DateTime<Utc>>, AppError> {
+    let at: Option<Option<chrono::NaiveDateTime>> =
+        sqlx::query_scalar("SELECT resolved_at FROM tickets WHERE id = ? AND deleted_at IS NULL")
+            .bind(id.to_string())
+            .fetch_optional(pool)
+            .await?;
+    Ok(at.flatten().map(|at| at.and_utc()))
+}
+
+pub(crate) async fn mark_first_response(
+    tx: &mut Tx,
+    id: Uuid,
+    at: DateTime<Utc>,
+) -> Result<bool, AppError> {
+    Ok(sqlx::query(
+        "UPDATE tickets SET first_response_at = ? WHERE id = ? AND first_response_at IS NULL",
+    )
+    .bind(at.naive_utc())
+    .bind(id.to_string())
+    .execute(&mut **tx)
+    .await?
+    .rows_affected()
+        > 0)
+}

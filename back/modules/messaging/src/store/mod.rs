@@ -1,3 +1,5 @@
+pub(crate) mod attachments;
+pub(crate) mod privacy;
 pub(crate) mod reference_cleanup;
 
 use chrono::NaiveDateTime;
@@ -9,6 +11,7 @@ use uuid::Uuid;
 
 use crate::channels::ChannelKind;
 use aphel_kernel::errors::AppError;
+use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
 use aphel_sdk::platform::database::transaction::Tx;
 
 #[derive(Debug, Clone)]
@@ -45,8 +48,7 @@ pub(crate) struct StoredConversation {
     pub(crate) peer: String,
     pub(crate) peer_name: Option<String>,
     pub(crate) subject: Option<String>,
-    pub(crate) contact_id: Option<Uuid>,
-    pub(crate) deal_id: Option<Uuid>,
+    pub(crate) links: Vec<RecordRef>,
     pub(crate) status: String,
     pub(crate) assignee_user_id: Option<Uuid>,
     pub(crate) unread_count: u32,
@@ -69,6 +71,8 @@ pub(crate) struct StoredMessage {
     pub(crate) subject: Option<String>,
     pub(crate) body: String,
     pub(crate) message_type: String,
+    pub(crate) content: Option<Value>,
+    pub(crate) option_id: Option<String>,
     pub(crate) status: String,
     pub(crate) error_code: Option<String>,
     pub(crate) error_message: Option<String>,
@@ -87,8 +91,7 @@ pub(crate) struct ConversationFilter {
     pub(crate) channel_id: Option<Uuid>,
     pub(crate) status: Option<String>,
     pub(crate) assignee: Option<AssigneeFilter>,
-    pub(crate) contact_id: Option<Uuid>,
-    pub(crate) deal_id: Option<Uuid>,
+    pub(crate) linked: Option<RecordRef>,
     pub(crate) unread: bool,
     pub(crate) search: Option<String>,
 }
@@ -322,7 +325,81 @@ pub(crate) async fn save_imap_state(
     Ok(())
 }
 
-const CONVERSATION_COLUMNS: &str = "id, channel_id, peer, peer_name, subject, contact_id, deal_id, status, assignee_user_id, unread_count, last_message_at, last_inbound_at, last_message_preview, last_message_direction, created_at";
+const CONVERSATION_COLUMNS: &str = "id, channel_id, peer, peer_name, subject, status, assignee_user_id, unread_count, last_message_at, last_inbound_at, last_message_preview, last_message_direction, created_at, \
+     (SELECT JSON_ARRAYAGG(JSON_OBJECT('record_type', l.record_type, 'record_id', l.record_id)) \
+      FROM messaging_conversation_links l WHERE l.conversation_id = messaging_conversations.id) AS links";
+
+fn links_from_row(row: &MySqlRow) -> Result<Vec<RecordRef>, AppError> {
+    let links: Option<Json<Vec<Value>>> = row.try_get("links")?;
+    Ok(links
+        .map(|Json(links)| links)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|link| {
+            let record_type = RecordType::parse(link.get("record_type")?.as_str()?).ok()?;
+            let id = Uuid::parse_str(link.get("record_id")?.as_str()?).ok()?;
+            Some(RecordRef::new(record_type, id))
+        })
+        .collect())
+}
+
+pub(crate) async fn add_link(
+    tx: &mut Tx,
+    conversation_id: Uuid,
+    record: &RecordRef,
+) -> Result<bool, AppError> {
+    Ok(sqlx::query(
+        "INSERT IGNORE INTO messaging_conversation_links (conversation_id, record_type, record_id) VALUES (?, ?, ?)",
+    )
+    .bind(conversation_id.to_string())
+    .bind(record.record_type.as_str())
+    .bind(record.record_id.to_string())
+    .execute(&mut **tx)
+    .await?
+    .rows_affected()
+        > 0)
+}
+
+pub(crate) async fn remove_link(
+    tx: &mut Tx,
+    conversation_id: Uuid,
+    record: &RecordRef,
+) -> Result<bool, AppError> {
+    Ok(sqlx::query(
+        "DELETE FROM messaging_conversation_links WHERE conversation_id = ? AND record_type = ? AND record_id = ?",
+    )
+    .bind(conversation_id.to_string())
+    .bind(record.record_type.as_str())
+    .bind(record.record_id.to_string())
+    .execute(&mut **tx)
+    .await?
+    .rows_affected()
+        > 0)
+}
+
+pub(crate) async fn latest_linked_conversation(
+    pool: &MySqlPool,
+    record: &RecordRef,
+) -> Result<Option<Uuid>, AppError> {
+    let id: Option<String> = sqlx::query_scalar(
+        "SELECT c.id FROM messaging_conversations c JOIN messaging_conversation_links l ON l.conversation_id = c.id \
+         WHERE l.record_type = ? AND l.record_id = ? ORDER BY c.last_message_at DESC, c.id DESC LIMIT 1",
+    )
+    .bind(record.record_type.as_str())
+    .bind(record.record_id.to_string())
+    .fetch_optional(pool)
+    .await?;
+    Ok(id.and_then(|id| Uuid::parse_str(&id).ok()))
+}
+
+pub(crate) async fn forget_record_links(tx: &mut Tx, record: &RecordRef) -> Result<(), AppError> {
+    sqlx::query("DELETE FROM messaging_conversation_links WHERE record_type = ? AND record_id = ?")
+        .bind(record.record_type.as_str())
+        .bind(record.record_id.to_string())
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
 
 fn conversation_from_row(row: &MySqlRow) -> Result<StoredConversation, AppError> {
     Ok(StoredConversation {
@@ -331,8 +408,7 @@ fn conversation_from_row(row: &MySqlRow) -> Result<StoredConversation, AppError>
         peer: row.try_get("peer")?,
         peer_name: row.try_get("peer_name")?,
         subject: row.try_get("subject")?,
-        contact_id: optional_uuid_column(row, "contact_id")?,
-        deal_id: optional_uuid_column(row, "deal_id")?,
+        links: links_from_row(row)?,
         status: row.try_get("status")?,
         assignee_user_id: optional_uuid_column(row, "assignee_user_id")?,
         unread_count: row.try_get("unread_count")?,
@@ -413,15 +489,13 @@ pub(crate) async fn insert_conversation(
     conversation: &StoredConversation,
 ) -> Result<(), AppError> {
     sqlx::query(
-        "INSERT INTO messaging_conversations (id, channel_id, peer, peer_name, subject, contact_id, deal_id, status, assignee_user_id, unread_count, last_message_at, last_inbound_at, last_message_preview, last_message_direction, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO messaging_conversations (id, channel_id, peer, peer_name, subject, status, assignee_user_id, unread_count, last_message_at, last_inbound_at, last_message_preview, last_message_direction, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(conversation.id.to_string())
     .bind(conversation.channel_id.to_string())
     .bind(&conversation.peer)
     .bind(&conversation.peer_name)
     .bind(&conversation.subject)
-    .bind(optional_id(conversation.contact_id))
-    .bind(optional_id(conversation.deal_id))
     .bind(&conversation.status)
     .bind(optional_id(conversation.assignee_user_id))
     .bind(conversation.unread_count)
@@ -432,6 +506,9 @@ pub(crate) async fn insert_conversation(
     .bind(conversation.created_at)
     .execute(&mut **tx)
     .await?;
+    for record in &conversation.links {
+        add_link(tx, conversation.id, record).await?;
+    }
     Ok(())
 }
 
@@ -440,12 +517,10 @@ pub(crate) async fn save_conversation(
     conversation: &StoredConversation,
 ) -> Result<(), AppError> {
     sqlx::query(
-        "UPDATE messaging_conversations SET peer_name = ?, subject = ?, contact_id = ?, deal_id = ?, status = ?, assignee_user_id = ?, unread_count = ?, last_message_at = ?, last_inbound_at = ?, last_message_preview = ?, last_message_direction = ? WHERE id = ?",
+        "UPDATE messaging_conversations SET peer_name = ?, subject = ?, status = ?, assignee_user_id = ?, unread_count = ?, last_message_at = ?, last_inbound_at = ?, last_message_preview = ?, last_message_direction = ? WHERE id = ?",
     )
     .bind(&conversation.peer_name)
     .bind(&conversation.subject)
-    .bind(optional_id(conversation.contact_id))
-    .bind(optional_id(conversation.deal_id))
     .bind(&conversation.status)
     .bind(optional_id(conversation.assignee_user_id))
     .bind(conversation.unread_count)
@@ -454,6 +529,27 @@ pub(crate) async fn save_conversation(
     .bind(&conversation.last_message_preview)
     .bind(&conversation.last_message_direction)
     .bind(conversation.id.to_string())
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+pub(crate) async fn set_message_body(
+    tx: &mut Tx,
+    message_id: Uuid,
+    body: &str,
+) -> Result<(), AppError> {
+    sqlx::query("UPDATE messaging_messages SET body = ? WHERE id = ?")
+        .bind(body)
+        .bind(message_id.to_string())
+        .execute(&mut **tx)
+        .await?;
+    sqlx::query(
+        "UPDATE messaging_conversations c JOIN messaging_messages m ON m.conversation_id = c.id \
+         SET c.last_message_preview = LEFT(?, 255) WHERE m.id = ? AND c.last_message_preview IS NULL",
+    )
+    .bind(body)
+    .bind(message_id.to_string())
     .execute(&mut **tx)
     .await?;
     Ok(())
@@ -499,13 +595,13 @@ pub(crate) async fn list_conversations(
         }
         None => {}
     }
-    if let Some(contact_id) = filter.contact_id {
-        conditions.push("contact_id = ?".to_owned());
-        binds.push(contact_id.to_string());
-    }
-    if let Some(deal_id) = filter.deal_id {
-        conditions.push("deal_id = ?".to_owned());
-        binds.push(deal_id.to_string());
+    if let Some(record) = &filter.linked {
+        conditions.push(
+            "EXISTS (SELECT 1 FROM messaging_conversation_links l WHERE l.conversation_id = messaging_conversations.id AND l.record_type = ? AND l.record_id = ?)"
+                .to_owned(),
+        );
+        binds.push(record.record_type.as_str().to_owned());
+        binds.push(record.record_id.to_string());
     }
     if filter.unread {
         conditions.push("unread_count > 0".to_owned());
@@ -540,7 +636,7 @@ pub(crate) async fn list_conversations(
     Ok((items, u64::try_from(total).unwrap_or_default()))
 }
 
-const MESSAGE_COLUMNS: &str = "id, conversation_id, channel_id, direction, external_id, sender, sender_name, subject, body, message_type, status, error_code, error_message, in_reply_to, thread_references, sent_by_user_id, provider_timestamp, sent_at, delivered_at, read_at, created_at";
+const MESSAGE_COLUMNS: &str = "id, conversation_id, channel_id, direction, external_id, sender, sender_name, subject, body, message_type, content, option_id, status, error_code, error_message, in_reply_to, thread_references, sent_by_user_id, provider_timestamp, sent_at, delivered_at, read_at, created_at";
 
 fn message_from_row(row: &MySqlRow) -> Result<StoredMessage, AppError> {
     Ok(StoredMessage {
@@ -554,6 +650,10 @@ fn message_from_row(row: &MySqlRow) -> Result<StoredMessage, AppError> {
         subject: row.try_get("subject")?,
         body: row.try_get("body")?,
         message_type: row.try_get("message_type")?,
+        content: row
+            .try_get::<Option<Json<Value>>, _>("content")?
+            .map(|Json(content)| content),
+        option_id: row.try_get("option_id")?,
         status: row.try_get("status")?,
         error_code: row.try_get("error_code")?,
         error_message: row.try_get("error_message")?,
@@ -585,7 +685,7 @@ pub(crate) async fn message_exists(
 
 pub(crate) async fn insert_message(tx: &mut Tx, message: &StoredMessage) -> Result<bool, AppError> {
     let result = sqlx::query(
-        "INSERT INTO messaging_messages (id, conversation_id, channel_id, direction, external_id, sender, sender_name, subject, body, message_type, status, error_code, error_message, in_reply_to, thread_references, sent_by_user_id, provider_timestamp, sent_at, delivered_at, read_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO messaging_messages (id, conversation_id, channel_id, direction, external_id, sender, sender_name, subject, body, message_type, content, option_id, status, error_code, error_message, in_reply_to, thread_references, sent_by_user_id, provider_timestamp, sent_at, delivered_at, read_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(message.id.to_string())
     .bind(message.conversation_id.to_string())
@@ -597,6 +697,8 @@ pub(crate) async fn insert_message(tx: &mut Tx, message: &StoredMessage) -> Resu
     .bind(&message.subject)
     .bind(&message.body)
     .bind(&message.message_type)
+    .bind(message.content.as_ref().map(|content| Json(content.clone())))
+    .bind(&message.option_id)
     .bind(&message.status)
     .bind(&message.error_code)
     .bind(&message.error_message)

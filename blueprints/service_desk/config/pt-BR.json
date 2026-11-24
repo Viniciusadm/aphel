@@ -1,0 +1,66 @@
+{
+  "format": "aphel-config",
+  "format_version": 1,
+  "min_aphel_version": "0.1.0",
+  "name": "Central de serviços",
+  "description": "Avisos ao solicitante: confirmação de abertura e de resolução do chamado na mesma conversa em que o cliente escreveu.",
+  "author": "Aphel",
+  "locale": "pt-BR",
+  "sections": {
+    "automations": [
+      {
+        "key": "aviso_chamado_aberto",
+        "name": "Avisar abertura do chamado",
+        "description": "Quando uma conversa do cliente abre ou entra num chamado ainda sem resposta, confirma o número do chamado na mesma conversa",
+        "record_type": "tickets.ticket",
+        "trigger": {
+          "type": "conversation.linked"
+        },
+        "definition": {
+          "start": "condicao",
+          "steps": [
+            {
+              "id": "condicao",
+              "type": "condition",
+              "filter": {
+                "field": "first_response_at",
+                "operator": "is_empty"
+              },
+              "next": "aviso"
+            },
+            {
+              "id": "aviso",
+              "type": "action",
+              "action": "messaging.send_message",
+              "config": {
+                "body": "Recebemos seu pedido e abrimos o chamado #{{record.number}}. Vamos responder por aqui."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "aviso_chamado_resolvido",
+        "name": "Avisar resolução do chamado",
+        "description": "Quando o chamado é resolvido, avisa o cliente na conversa vinculada. Fora da janela de 24 horas do WhatsApp oficial, configure um modelo aprovado na ação",
+        "record_type": "tickets.ticket",
+        "trigger": {
+          "type": "ticket.resolved"
+        },
+        "definition": {
+          "start": "aviso",
+          "steps": [
+            {
+              "id": "aviso",
+              "type": "action",
+              "action": "messaging.send_message",
+              "config": {
+                "body": "Seu chamado #{{record.number}} foi resolvido. Se precisar de mais alguma coisa, é só responder esta mensagem."
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

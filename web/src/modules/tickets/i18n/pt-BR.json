@@ -27,5 +27,10 @@
   "errors": {
     "parentClosed": "Este chamado já foi resolvido ou cancelado. Reabra-o antes de abrir um subchamado.",
     "parentLocked": "O chamado principal não pode mudar. Abra um novo subchamado a partir do chamado certo."
+  },
+  "phone": {
+    "action": "Ligação recebida",
+    "title": "Chamado por telefone",
+    "description": "Registre quem ligou e o que precisa. Depois de criar, registre a ligação no chamado para contar o tempo da conversa."
   }
 }

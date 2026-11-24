@@ -88,6 +88,8 @@ impl ConversationStatus {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub(crate) struct LinkedRecord {
+    #[schema(example = "people.person")]
+    pub(crate) record_type: String,
     #[schema(value_type = String)]
     pub(crate) id: Uuid,
     pub title: Option<String>,
@@ -123,8 +125,7 @@ pub(crate) struct ConversationSummary {
     pub(crate) last_message_at: String,
     pub(crate) last_message_preview: Option<String>,
     pub(crate) last_message_direction: Option<String>,
-    pub(crate) contact: Option<LinkedRecord>,
-    pub(crate) deal: Option<LinkedRecord>,
+    pub(crate) links: Vec<LinkedRecord>,
     pub(crate) reply_window_ends_at: Option<String>,
     pub(crate) created_at: String,
 }
@@ -152,6 +153,27 @@ pub(crate) struct MessageItem {
     pub(crate) delivered_at: Option<String>,
     pub(crate) read_at: Option<String>,
     pub(crate) created_at: String,
+    pub(crate) option_id: Option<String>,
+    #[schema(value_type = Option<Object>)]
+    pub(crate) content: Option<Value>,
+    pub(crate) attachments: Vec<AttachmentItem>,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct AttachmentItem {
+    #[schema(value_type = String)]
+    pub(crate) id: Uuid,
+    #[schema(example = "audio")]
+    pub(crate) kind: String,
+    pub(crate) mime_type: Option<String>,
+    pub(crate) filename: Option<String>,
+    pub(crate) size: Option<u64>,
+    #[schema(example = "stored")]
+    pub(crate) status: String,
+    pub(crate) downloadable: bool,
+    pub(crate) transcript: Option<String>,
+    #[schema(example = "done")]
+    pub(crate) transcript_status: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -163,7 +185,11 @@ pub(crate) struct ConversationDetail {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub(crate) struct ReplyRequest {
+    #[serde(default)]
     pub(crate) body: String,
+    #[serde(default)]
+    #[schema(value_type = Option<Object>)]
+    pub(crate) content: Option<aphel_sdk::messaging::OutgoingContent>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -179,11 +205,15 @@ pub(crate) struct StatusRequest {
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
+pub(crate) struct LinkTarget {
+    #[schema(example = "tickets.ticket")]
+    pub(crate) record_type: String,
+    #[schema(value_type = String)]
+    pub(crate) record_id: Uuid,
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct LinkRequest {
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub(crate) contact_id: Option<Uuid>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub(crate) deal_id: Option<Uuid>,
+    pub(crate) links: Vec<LinkTarget>,
 }

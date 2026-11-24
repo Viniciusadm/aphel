@@ -14,18 +14,16 @@ use crate::dto::{
 };
 use crate::service::{requests, retention, search};
 use aphel_kernel::Ctx;
-use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope, Page};
 use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{
     AuthContext, ClientInfo, JsonBody, Pagination, PaginationQuery,
 };
-use aphel_sdk::platform::api::routes::v1::files::content_disposition;
+use aphel_sdk::platform::api::routes::v1::files::file_download_response;
 use aphel_sdk::platform::api::routes::v1::members::window;
 use aphel_sdk::platform::api::state::AppState;
 
 pub(crate) const TAG: &str = "privacy";
-const DOWNLOAD_CONTENT_SECURITY_POLICY: &str = "default-src 'none'; sandbox";
 
 pub(crate) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -233,23 +231,12 @@ async fn download_request(
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
     let download =
         requests::download_export(&ctx, state.storage.as_ref(), &request_id, client.0.ip).await?;
-    let content_type = HeaderValue::from_str(&download.file.mime_type)
-        .unwrap_or_else(|_| HeaderValue::from_static("application/octet-stream"));
-    let disposition = HeaderValue::from_str(&content_disposition(&download.file.original_name))
-        .map_err(|_| AppError::Internal("invalid content disposition".to_owned()))?;
-    let response = Response::builder()
-        .status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, content_type)
-        .header(header::CONTENT_LENGTH, download.file.size)
-        .header(header::CONTENT_DISPOSITION, disposition)
-        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
-        .header(header::CACHE_CONTROL, "private, no-store")
-        .header(
-            header::CONTENT_SECURITY_POLICY,
-            DOWNLOAD_CONTENT_SECURITY_POLICY,
-        )
-        .body(Body::from_stream(download.content))
-        .map_err(|error| AppError::Internal(format!("cannot build download response: {error}")))?;
+    let response = file_download_response(
+        &download.file.original_name,
+        &download.file.mime_type,
+        download.file.size,
+        Body::from_stream(download.content),
+    )?;
     Ok(response)
 }
 

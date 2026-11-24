@@ -55,7 +55,7 @@ const messagingModule = defineModule({
       permission: MANAGE_CHANNELS_PERMISSION,
       lazy: async () => ({ Component: (await import('./ChannelsPage')).ChannelsPage }),
     })
-    app.recordSection(['people.person', 'deals.deal'], {
+    app.recordSection(['people.person', 'organizations.organization', 'deals.deal', 'tickets.ticket'], {
       key: `${MESSAGING_KEY}.conversations`,
       group: 'communication',
       label: 'tab.label',

@@ -1,3 +1,4 @@
+use aphel_sdk::platform::application::fields::CustomFieldPorts;
 use std::collections::{HashMap, HashSet};
 
 use axum::Json;
@@ -15,16 +16,17 @@ use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope, Page, PageMeta}
 use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{AuthContext, JsonBody};
 use aphel_sdk::platform::application::access::Authorizer;
-use aphel_sdk::platform::application::shared::FieldChange;
+use aphel_sdk::platform::application::shared::{FieldChange, RecordRef, RecordType};
 use aphel_sdk::platform::domain::access::AccessScope;
 
 use crate::actor::scope_for_user;
 use crate::errors::{
-    INVALID_ASSIGNEE, INVALID_QUERY, RECORD_NOT_ACCESSIBLE, conversation_not_found,
+    ATTACHMENT_NOT_FOUND, INVALID_ASSIGNEE, INVALID_QUERY, RECORD_NOT_ACCESSIBLE,
+    conversation_not_found,
 };
-use crate::inbound::{audit_conversation, publish_on_records};
+use crate::inbound::{audit_conversation, links_payload, publish_on_records};
 use crate::model::{
-    AssignRequest, ConversationChannel, ConversationDetail, ConversationStatus,
+    AssignRequest, AttachmentItem, ConversationChannel, ConversationDetail, ConversationStatus,
     ConversationSummary, LinkRequest, LinkedRecord, MessageItem, ReplyRequest, StatusRequest,
 };
 use crate::sending::{self, reply_window_end};
@@ -34,12 +36,13 @@ use crate::store::{
 use crate::text::{self, timestamp};
 use crate::{
     CONVERSATION_ASSIGNED, CONVERSATION_LINKED, CONVERSATION_STATUS_CHANGED, REPLY, TAG, VIEW, can,
-    load_record, user_uuid,
+    user_uuid,
 };
 
 const DEFAULT_PER_PAGE: u32 = 25;
 const MAX_PER_PAGE: u32 = 100;
 const MESSAGE_LIMIT: u64 = 300;
+const MAX_LINKS: usize = 20;
 
 pub(crate) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -50,31 +53,29 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(change_status))
         .routes(routes!(link))
         .routes(routes!(mark_read))
+        .routes(routes!(download_attachment))
 }
 
 fn parse_id(value: &str) -> Result<Uuid, AppError> {
     Uuid::parse_str(value).map_err(|_| conversation_not_found())
 }
 
-fn record_title(record: &Value) -> Option<String> {
-    let data = record.get("data").unwrap_or(record);
-    let text_of = |key: &str| {
-        data.get(key)
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|value| !value.is_empty())
-            .map(str::to_owned)
-    };
-    text_of("title")
-        .or_else(|| text_of("full_name"))
-        .or_else(|| text_of("name"))
-        .or_else(|| {
-            let parts: Vec<String> = ["first_name", "last_name"]
-                .iter()
-                .filter_map(|key| text_of(key))
-                .collect();
-            (!parts.is_empty()).then(|| parts.join(" "))
-        })
+async fn record_label(
+    ctx: &Ctx<'_>,
+    scope: &AccessScope,
+    record: &RecordRef,
+) -> Result<Option<aphel_sdk::records::VisibleRecordLabel>, AppError> {
+    if ctx.registry().get(&record.record_type).is_none() {
+        return Ok(None);
+    }
+    aphel_sdk::records::visible_record_label(
+        ctx.pool(),
+        ctx.registry(),
+        ctx.fields().definitions(),
+        scope,
+        record,
+    )
+    .await
 }
 
 #[derive(Default)]
@@ -86,23 +87,26 @@ impl RecordCache {
         ctx: &Ctx<'_>,
         scope: &AccessScope,
         record_type: &str,
-        id: Option<Uuid>,
-    ) -> Option<LinkedRecord> {
-        let id = id?;
+        id: Uuid,
+    ) -> LinkedRecord {
         let key = (record_type.to_owned(), id);
         if !self.0.contains_key(&key) {
-            let title = match load_record(ctx, scope, record_type, id).await {
-                Ok(Some(record)) => Some(record_title(&record).unwrap_or_default()),
-                _ => None,
+            let title = match RecordType::parse(record_type) {
+                Ok(kind) => match record_label(ctx, scope, &RecordRef::new(kind, id)).await {
+                    Ok(Some(label)) => Some(label.title.unwrap_or_default()),
+                    _ => None,
+                },
+                Err(_) => None,
             };
             self.0.insert(key.clone(), title);
         }
         let title = self.0.get(&key).cloned().flatten();
-        Some(LinkedRecord {
+        LinkedRecord {
+            record_type: record_type.to_owned(),
             id,
             accessible: title.is_some(),
             title: title.filter(|title| !title.is_empty()),
-        })
+        }
     }
 }
 
@@ -113,22 +117,14 @@ async fn summary(
     channel: &StoredChannel,
     conversation: StoredConversation,
 ) -> ConversationSummary {
-    let contact = cache
-        .resolve(
-            ctx,
-            scope,
-            aphel_contract_crm::keys::CONTACT,
-            conversation.contact_id,
-        )
-        .await;
-    let deal = cache
-        .resolve(
-            ctx,
-            scope,
-            aphel_contract_crm::keys::DEAL,
-            conversation.deal_id,
-        )
-        .await;
+    let mut links = Vec::with_capacity(conversation.links.len());
+    for record in &conversation.links {
+        links.push(
+            cache
+                .resolve(ctx, scope, record.record_type.as_str(), record.record_id)
+                .await,
+        );
+    }
     ConversationSummary {
         id: conversation.id,
         channel: ConversationChannel {
@@ -158,14 +154,37 @@ async fn summary(
         last_message_at: timestamp(conversation.last_message_at),
         last_message_preview: conversation.last_message_preview,
         last_message_direction: conversation.last_message_direction,
-        contact,
-        deal,
+        links,
         created_at: timestamp(conversation.created_at),
     }
 }
 
-pub(crate) fn message_item(message: StoredMessage) -> MessageItem {
+fn attachment_item(item: crate::store::attachments::StoredAttachment) -> AttachmentItem {
+    AttachmentItem {
+        id: item.id,
+        kind: item.kind,
+        mime_type: item.mime_type,
+        filename: item.filename,
+        size: item.size,
+        downloadable: item.file_id.is_some(),
+        status: item.status,
+        transcript: item.transcript,
+        transcript_status: item.transcript_status,
+    }
+}
+
+pub(crate) fn message_item(
+    message: StoredMessage,
+    attachments: Vec<crate::store::attachments::StoredAttachment>,
+) -> MessageItem {
     MessageItem {
+        option_id: message.option_id,
+        content: message.content,
+        attachments: attachments
+            .into_iter()
+            .filter(|item| item.message_id == message.id)
+            .map(attachment_item)
+            .collect(),
         id: message.id,
         direction: message.direction,
         sender: message.sender,
@@ -235,10 +254,24 @@ fn parse_filter(
     let mut violations = Vec::new();
     let mut filter = ConversationFilter {
         channel_id: uuid_param(params, "channel_id", &mut violations),
-        contact_id: uuid_param(params, "contact_id", &mut violations),
-        deal_id: uuid_param(params, "deal_id", &mut violations),
         ..ConversationFilter::default()
     };
+    let linked_type = params
+        .get("record_type")
+        .map(|value| value.trim())
+        .filter(|value| !value.is_empty());
+    let linked_id = uuid_param(params, "record_id", &mut violations);
+    match (linked_type, linked_id) {
+        (Some(record_type), Some(id)) => match RecordType::parse(record_type) {
+            Ok(record_type) => filter.linked = Some(RecordRef::new(record_type, id)),
+            Err(_) => violations.push(FieldViolation::new("record_type", "tipo inválido")),
+        },
+        (None, None) => {}
+        _ => violations.push(FieldViolation::new(
+            "record_id",
+            "informe record_type e record_id juntos",
+        )),
+    }
     if let Some(status) = params.get("status").filter(|value| !value.is_empty()) {
         match ConversationStatus::parse(status) {
             Some(status) => filter.status = Some(status.as_str().to_owned()),
@@ -304,15 +337,15 @@ fn parse_filter(
         ("channel_id" = Option<String>, Query, description = "Only this channel"),
         ("status" = Option<String>, Query, description = "`open`, `pending` or `resolved`"),
         ("assignee" = Option<String>, Query, description = "`me`, `none` (unassigned), `any` or a user id"),
-        ("contact_id" = Option<String>, Query, description = "Conversations linked to this contact"),
-        ("deal_id" = Option<String>, Query, description = "Conversations linked to this deal"),
+        ("record_type" = Option<String>, Query, description = "With `record_id`: conversations linked to this record (contact, ticket, deal...)"),
+        ("record_id" = Option<String>, Query, description = "Id of the linked record"),
         ("unread" = Option<bool>, Query, description = "Only conversations with unread messages"),
         ("search" = Option<String>, Query, description = "Text in the phone/e-mail, name, subject or last message"),
         ("page" = Option<u32>, Query, description = "Page, from 1"),
         ("per_page" = Option<u32>, Query, description = "Items per page, up to 100 (default 25)"),
     ),
     responses(
-        (status = 200, description = "Conversations, most recent activity first. Linked contact/deal come with `accessible = false` and no title when the user cannot read them", body = Page<ConversationSummary>),
+        (status = 200, description = "Conversations, most recent activity first. Linked records come with `accessible = false` and no title when the user cannot read them", body = Page<ConversationSummary>),
         (status = 403, description = "Missing `messaging.view` (`permission_denied`)", body = ErrorEnvelope),
         (status = 422, description = "Invalid filter (`messaging_invalid_query` with `details.fields`)", body = ErrorEnvelope),
     )
@@ -383,10 +416,15 @@ async fn get_conversation(
         .ok_or_else(conversation_not_found)?;
     let (messages, total_messages) =
         store::list_messages(&pool, conversation.id, MESSAGE_LIMIT).await?;
+    let ids: Vec<Uuid> = messages.iter().map(|message| message.id).collect();
+    let attachments = crate::store::attachments::of_messages(&pool, &ids).await?;
     Ok(Json(Data {
         data: ConversationDetail {
             conversation: single_summary(&ctx, scope, conversation).await?,
-            messages: messages.into_iter().map(message_item).collect(),
+            messages: messages
+                .into_iter()
+                .map(|message| message_item(message, attachments.clone()))
+                .collect(),
             total_messages,
         },
     }))
@@ -418,11 +456,18 @@ async fn reply(
     let ctx = Ctx::from_state(&state, scope).await?;
     scope.require(&VIEW)?;
     scope.require(&REPLY)?;
-    let (_, _, message) = sending::queue_reply(&ctx, scope, parse_id(&id)?, &request.body).await?;
+    let (_, _, message) = sending::queue_reply(
+        &ctx,
+        scope,
+        parse_id(&id)?,
+        &request.body,
+        request.content.unwrap_or_default(),
+    )
+    .await?;
     Ok((
         StatusCode::ACCEPTED,
         Json(Data {
-            data: message_item(message),
+            data: message_item(message, Vec::new()),
         }),
     ))
 }
@@ -441,20 +486,33 @@ where
     let mut conversation = store::find_conversation_for_update(&mut tx, id)
         .await?
         .ok_or_else(conversation_not_found)?;
+    let before = conversation.links.clone();
     let changes = apply(&mut conversation);
     if changes.is_empty() {
         tx.rollback().await?;
         return Ok(conversation);
     }
     store::save_conversation(&mut tx, &conversation).await?;
+    for record in before
+        .iter()
+        .filter(|record| !conversation.links.contains(record))
+    {
+        store::remove_link(&mut tx, conversation.id, record).await?;
+    }
+    for record in conversation
+        .links
+        .iter()
+        .filter(|record| !before.contains(record))
+    {
+        store::add_link(&mut tx, conversation.id, record).await?;
+    }
     let mut payload = json!({
         "conversation_id": conversation.id,
         "channel_id": conversation.channel_id,
         "peer": conversation.peer,
         "status": conversation.status,
         "assignee_user_id": conversation.assignee_user_id,
-        "contact_id": conversation.contact_id,
-        "deal_id": conversation.deal_id,
+        "links": links_payload(&conversation),
     });
     if let Value::Object(map) = &mut payload {
         map.insert(
@@ -585,26 +643,6 @@ async fn change_status(
     }))
 }
 
-async fn require_readable(
-    ctx: &Ctx<'_>,
-    scope: &AccessScope,
-    record_type: &'static str,
-    id: Option<Uuid>,
-    field: &'static str,
-    violations: &mut Vec<FieldViolation>,
-) {
-    let Some(id) = id else {
-        return;
-    };
-    let readable = matches!(load_record(ctx, scope, record_type, id).await, Ok(Some(_)));
-    if !readable {
-        violations.push(FieldViolation::new(
-            field,
-            "registro inexistente ou sem acesso",
-        ));
-    }
-}
-
 #[utoipa::path(
     put,
     path = "/messaging/conversations/{id}/links",
@@ -614,7 +652,7 @@ async fn require_readable(
     params(("id" = String, Path, description = "Conversation id")),
     request_body = LinkRequest,
     responses(
-        (status = 200, description = "Links set to the given contact and deal (`null` removes the link). Both records must be readable by the user, and the user must be able to read the records currently linked to change them. Publishes `conversation.linked`", body = Data<ConversationSummary>),
+        (status = 200, description = "Replaces the records linked to the conversation (contacts, companies, tickets, deals... up to 20). Every record added or removed must be readable by the user. Publishes `conversation.linked`", body = Data<ConversationSummary>),
         (status = 403, description = "Missing `messaging.reply` (`permission_denied`)", body = ErrorEnvelope),
         (status = 404, description = "Unknown conversation (`messaging_conversation_not_found`)", body = ErrorEnvelope),
         (status = 422, description = "Record not found or not readable (`messaging_record_not_accessible` with `details.fields`)", body = ErrorEnvelope),
@@ -634,36 +672,44 @@ async fn link(
         .await?
         .ok_or_else(conversation_not_found)?;
     let mut violations = Vec::new();
-    let mut checked = HashSet::new();
-    for (record_type, field, old, new) in [
-        (
-            aphel_contract_crm::keys::CONTACT,
-            "contact_id",
-            current.contact_id,
-            request.contact_id,
-        ),
-        (
-            aphel_contract_crm::keys::DEAL,
-            "deal_id",
-            current.deal_id,
-            request.deal_id,
-        ),
-    ] {
-        if old == new {
-            continue;
-        }
-        for value in [old, new].into_iter().flatten() {
-            if checked.insert((record_type, value)) {
-                require_readable(
-                    &ctx,
-                    scope,
-                    record_type,
-                    Some(value),
-                    field,
-                    &mut violations,
-                )
-                .await;
+    let mut wanted: Vec<RecordRef> = Vec::new();
+    for (index, target) in request.links.iter().enumerate() {
+        match RecordType::parse(target.record_type.trim()) {
+            Ok(record_type) => {
+                let record = RecordRef::new(record_type, target.record_id);
+                if !wanted.contains(&record) {
+                    wanted.push(record);
+                }
             }
+            Err(_) => violations.push(FieldViolation::new(
+                format!("links.{index}.record_type"),
+                "tipo de registro inválido",
+            )),
+        }
+    }
+    if wanted.len() > MAX_LINKS {
+        violations.push(FieldViolation::new(
+            "links",
+            format!("até {MAX_LINKS} vínculos por conversa"),
+        ));
+    }
+    let changed: HashSet<&RecordRef> = current
+        .links
+        .iter()
+        .filter(|record| !wanted.contains(record))
+        .chain(
+            wanted
+                .iter()
+                .filter(|record| !current.links.contains(record)),
+        )
+        .collect();
+    for record in changed {
+        let readable = matches!(record_label(&ctx, scope, record).await, Ok(Some(_)));
+        if !readable {
+            violations.push(FieldViolation::new(
+                format!("links.{}", record.record_type.as_str()),
+                "registro inexistente ou sem acesso",
+            ));
         }
     }
     if !violations.is_empty() {
@@ -675,24 +721,12 @@ async fn link(
         .into());
     }
     let conversation = mutate(&ctx, scope, id, CONVERSATION_LINKED, |conversation| {
-        let mut changes = Vec::new();
-        if conversation.contact_id != request.contact_id {
-            changes.push((
-                "contact_id",
-                json!(conversation.contact_id),
-                json!(request.contact_id),
-            ));
-            conversation.contact_id = request.contact_id;
+        if conversation.links == wanted {
+            return Vec::new();
         }
-        if conversation.deal_id != request.deal_id {
-            changes.push((
-                "deal_id",
-                json!(conversation.deal_id),
-                json!(request.deal_id),
-            ));
-            conversation.deal_id = request.deal_id;
-        }
-        changes
+        let old = links_payload(conversation);
+        conversation.links = wanted;
+        vec![("links", old, links_payload(conversation))]
     })
     .await?;
     Ok(Json(Data {
@@ -727,4 +761,46 @@ async fn mark_read(
         .ok_or_else(conversation_not_found)?;
     store::mark_conversation_read(&pool, conversation.id).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    get,
+    path = "/messaging/attachments/{id}",
+    tag = TAG,
+    operation_id = "messaging_download_attachment",
+    security(("session_cookie" = [])),
+    params(("id" = String, Path, description = "Attachment id")),
+    responses(
+        (status = 200, description = "Content of a file received or sent in a conversation", content_type = "application/octet-stream"),
+        (status = 403, description = "Missing `messaging.view` (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Unknown attachment, or its file was removed after transcription (`messaging_attachment_not_found`)", body = ErrorEnvelope),
+    )
+)]
+async fn download_attachment(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path(id): Path<String>,
+) -> Result<axum::response::Response, ApiError> {
+    let scope = &tenant.scope;
+    let ctx = Ctx::from_state(&state, scope).await?;
+    scope.require(&VIEW)?;
+    let not_found = || AppError::not_found_code(ATTACHMENT_NOT_FOUND, "attachment not found");
+    let id = Uuid::parse_str(&id).map_err(|_| not_found())?;
+    let item = crate::store::attachments::find(ctx.pool(), id)
+        .await?
+        .ok_or_else(not_found)?;
+    let file = match item.file_id {
+        Some(file_id) => aphel_sdk::files::find(ctx.pool(), file_id).await?,
+        None => None,
+    }
+    .ok_or_else(not_found)?;
+    let content = ctx.storage()?.get_stream(&file.storage_key).await?;
+    Ok(
+        aphel_sdk::platform::api::routes::v1::files::file_download_response(
+            item.filename.as_deref().unwrap_or(&file.original_name),
+            item.mime_type.as_deref().unwrap_or(&file.mime_type),
+            file.size,
+            axum::body::Body::from_stream(content),
+        )?,
+    )
 }

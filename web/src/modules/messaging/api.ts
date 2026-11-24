@@ -58,6 +58,7 @@ export interface ChannelTestResult {
 }
 
 export interface LinkedRecord {
+  record_type: string
   id: string
   title?: string | null
   accessible: boolean
@@ -87,8 +88,7 @@ export interface Conversation {
   last_message_at: string
   last_message_preview?: string | null
   last_message_direction?: string | null
-  contact?: LinkedRecord | null
-  deal?: LinkedRecord | null
+  links: LinkedRecord[]
   reply_window_ends_at?: string | null
   created_at: string
 }
@@ -110,6 +110,26 @@ export interface Message {
   delivered_at?: string | null
   read_at?: string | null
   created_at: string
+  option_id?: string | null
+  content?: Record<string, unknown> | null
+  attachments: Attachment[]
+}
+
+export interface Attachment {
+  id: string
+  kind: string
+  mime_type?: string | null
+  filename?: string | null
+  size?: number | null
+  status: 'pending' | 'stored' | 'failed' | 'removed'
+  downloadable: boolean
+  transcript?: string | null
+  transcript_status?: string | null
+}
+
+export interface LinkTarget {
+  record_type: string
+  record_id: string
 }
 
 export interface ConversationDetail {
@@ -124,8 +144,7 @@ export interface ConversationFilters {
   assignee: AssigneeFilter
   unread: boolean
   search: string
-  contactId?: string
-  dealId?: string
+  linked?: LinkTarget
   page: number
 }
 
@@ -163,8 +182,8 @@ export const messagingApi = {
         assignee: filters.assignee === 'any' ? undefined : filters.assignee,
         unread: filters.unread ? 'true' : undefined,
         search: filters.search.trim() || undefined,
-        contact_id: filters.contactId,
-        deal_id: filters.dealId,
+        record_type: filters.linked?.record_type,
+        record_id: filters.linked?.record_id,
         page: filters.page,
         per_page: CONVERSATIONS_PER_PAGE,
       },
@@ -175,8 +194,7 @@ export const messagingApi = {
     api.put<Conversation>(conversationPath(id, 'assignee'), { user_id: userId }),
   setStatus: (id: string, status: ConversationStatus) =>
     api.put<Conversation>(conversationPath(id, 'status'), { status }),
-  link: (id: string, contactId: string | null, dealId: string | null) =>
-    api.put<Conversation>(conversationPath(id, 'links'), { contact_id: contactId, deal_id: dealId }),
+  link: (id: string, links: LinkTarget[]) => api.put<Conversation>(conversationPath(id, 'links'), { links }),
   markRead: (id: string) => api.post<void>(conversationPath(id, 'read')),
 }
 
@@ -207,6 +225,21 @@ export function useInvalidateMessaging() {
   const queryClient = useQueryClient()
   return () => queryClient.invalidateQueries({ queryKey: messagingKeys.all })
 }
+
+export function messageShowsBody(body: string, attachments: Attachment[]) {
+  const text = body.trim()
+  return text !== '' && !attachments.some((attachment) => attachment.transcript?.trim() === text)
+}
+
+export function attachmentUrl(id: string) {
+  return `/api${BASE}/attachments/${encodeURIComponent(id)}`
+}
+
+export function primaryContact(conversation: Pick<Conversation, 'links'>) {
+  return conversation.links.find((link) => link.record_type === CONTACT_RECORD_TYPE && link.accessible) ?? null
+}
+
+export const CONTACT_RECORD_TYPE = 'people.person'
 
 export function inboxPath(conversationId?: string) {
   return conversationId ? `/messaging?conversation=${encodeURIComponent(conversationId)}` : '/messaging'

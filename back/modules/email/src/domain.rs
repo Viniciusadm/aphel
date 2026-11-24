@@ -125,32 +125,7 @@ impl EmailDirection {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub(crate) enum EmailKind {
-    #[default]
-    Message,
-    Bounce,
-    AutoReply,
-}
-
-impl EmailKind {
-    pub(crate) fn as_str(&self) -> &'static str {
-        match self {
-            Self::Message => "message",
-            Self::Bounce => "bounce",
-            Self::AutoReply => "auto_reply",
-        }
-    }
-
-    pub(crate) fn parse(value: &str) -> Option<Self> {
-        match value {
-            "message" => Some(Self::Message),
-            "bounce" => Some(Self::Bounce),
-            "auto_reply" => Some(Self::AutoReply),
-            _ => None,
-        }
-    }
-}
+pub(crate) use aphel_sdk::email::mailbox::EmailKind;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum EmailStatus {
@@ -309,28 +284,6 @@ pub(crate) fn email_preview(text: &str) -> String {
         preview.push('…');
     }
     preview
-}
-
-pub(crate) fn classify_message(
-    from_address: Option<&str>,
-    content_type: Option<&str>,
-    auto_submitted: Option<&str>,
-) -> EmailKind {
-    let content_type = content_type.unwrap_or_default().to_lowercase();
-    let from_local = from_address
-        .and_then(|address| address.split('@').next())
-        .unwrap_or_default()
-        .to_lowercase();
-    if (content_type.contains("multipart/report") && content_type.contains("delivery-status"))
-        || from_local == "mailer-daemon"
-        || from_local == "postmaster"
-    {
-        return EmailKind::Bounce;
-    }
-    match auto_submitted.map(|value| value.trim().to_lowercase()) {
-        Some(value) if !value.is_empty() && value != "no" => EmailKind::AutoReply,
-        _ => EmailKind::Message,
-    }
 }
 
 pub(crate) fn validate_history_days(days: u32) -> Result<u32, &'static str> {

@@ -1,7 +1,6 @@
 use aphel_contract_crm::CrmRecordTypes;
 use std::collections::{BTreeMap, BTreeSet};
 
-use bytes::Bytes;
 use chrono::{DateTime, Duration, Utc};
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -11,7 +10,7 @@ use crate::capture::{
 };
 use crate::domain::{
     EmailDirection, EmailKind, EmailStatus, LinkOrigin, MailboxStatus, ParticipantRole,
-    address_domain, classify_message, email_preview, normalize_address, normalize_message_id,
+    address_domain, email_preview, normalize_address, normalize_message_id,
 };
 use crate::hooks::{LinkingEmail, apply_linking};
 use crate::mailboxes::status_reason;
@@ -31,9 +30,7 @@ use aphel_kernel::Ctx;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::application::access::{AccessRepository, build_access_scope};
-use aphel_sdk::platform::application::files::{
-    NewFile, sanitize_file_name, sha256_hex, storage_key,
-};
+use aphel_sdk::platform::application::files::{NewFile, sanitize_file_name};
 use aphel_sdk::platform::application::shared::{
     Actor, AuditEntry, AuditLog, DomainEvent, EventPublisher, FieldChange, JobQueue, RecordRef,
     RecordType, SharedFileStorage,
@@ -383,11 +380,7 @@ async fn import(
     if external.is_empty() {
         return Ok(false);
     }
-    let kind = classify_message(
-        from.as_deref(),
-        email.content_type.as_deref(),
-        email.auto_submitted.as_deref(),
-    );
+    let kind = email.kind();
     let external: Vec<String> = external.into_iter().collect();
     let mut people: BTreeMap<String, Uuid> = BTreeMap::new();
     for found in crate::party_directory::contacts(ctx, &external, false).await? {
@@ -582,7 +575,7 @@ async fn import(
 
     let mut tx = ctx.begin().await?;
     for file in &files {
-        directory.insert_file(&mut tx, file).await?;
+        aphel_sdk::files::register(ctx.pool(), &mut tx, file).await?;
     }
     if existing_thread.is_none() {
         emails
@@ -600,7 +593,7 @@ async fn import(
     }
     if !emails.insert_message(&mut tx, &message, now).await? {
         drop(tx);
-        discard_files(storage, &files).await;
+        aphel_sdk::files::discard(storage, &files).await;
         return Ok(false);
     }
     for record in &new_links {
@@ -713,30 +706,10 @@ async fn store_file(
     now: DateTime<Utc>,
     files: &mut Vec<NewFile>,
 ) -> Result<Uuid, AppError> {
-    let id = Uuid::now_v7();
-    let key = storage_key(id, now);
-    let checksum = sha256_hex(&content);
-    let size = content.len() as u64;
-    storage.put(&key, Bytes::from(content)).await?;
-    files.push(NewFile {
-        id,
-        storage_key: key,
-        original_name: truncate(name, 255),
-        mime_type: truncate(mime_type, 127),
-        size,
-        checksum,
-        uploaded_by: owner.clone(),
-        created_at: now,
-    });
+    let file = aphel_sdk::files::put_bytes(storage, owner, name, mime_type, content, now).await?;
+    let id = file.id;
+    files.push(file);
     Ok(id)
-}
-
-async fn discard_files(storage: &SharedFileStorage, files: &[NewFile]) {
-    for file in files {
-        if let Err(error) = storage.delete(&file.storage_key).await {
-            tracing::warn!(file_id = %file.id, "could not delete a discarded e-mail file: {error}");
-        }
-    }
 }
 
 async fn capture_contact(

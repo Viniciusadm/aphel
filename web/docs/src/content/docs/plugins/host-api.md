@@ -255,7 +255,8 @@ The live list, including whether each module is enabled, is `GET /api/v1/wasm-ru
 | `leads.qualify` | write | yes | `{ contact_id }` |
 | `line_items.list` | read | | `{ record_type, record_id }` |
 | `line_items.replace` | write | yes | `{ record_type, record_id, items: [...] }` |
-| `messaging.reply` | write | yes | `{ conversation_id, body }` |
+| `messaging.ingest` | write | | `{ channel_id, messages: [{ external_id, from, from_name?, subject?, body, message_type, sent_at?, attachments?: [{ kind, mime_type?, filename?, file_id?, media_ref? }], option_id? }], statuses: [{ external_id, status, at?, error? }] }` returns `{ queued, statuses }`; only the plugin that contributes the channel kind may call it, at most 100 items per call |
+| `messaging.reply` | write | yes | `{ conversation_id, body, content? }`; `content` is `{ type: text\|media\|buttons\|list\|template, ... }` |
 | `notes.create` | write | yes | `{ record_type, record_id, body, visibility?: team\|private, pinned? }` |
 | `notes.delete` | write | yes | `{ id }` |
 | `notes.get` | read | | `{ id }` |

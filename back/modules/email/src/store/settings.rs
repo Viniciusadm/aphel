@@ -11,7 +11,6 @@ use crate::sync::{
 use aphel_kernel::Ctx;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
-use aphel_sdk::platform::application::files::NewFile;
 use aphel_sdk::platform::application::organization_admin::{ListWindow, Listing};
 use aphel_sdk::platform::application::shared::RecordRef;
 use aphel_sdk::platform::database::transaction::Tx;
@@ -268,24 +267,6 @@ impl DirectoryStore {
                 })
             })
             .collect()
-    }
-
-    pub(crate) async fn insert_file(&self, tx: &mut Tx, file: &NewFile) -> Result<(), AppError> {
-        sqlx::query(
-            "INSERT INTO files (id, storage_key, original_name, mime_type, size, checksum, uploaded_by, created_at) \
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(file.id.to_string())
-        .bind(&file.storage_key)
-        .bind(&file.original_name)
-        .bind(&file.mime_type)
-        .bind(file.size)
-        .bind(&file.checksum)
-        .bind(file.uploaded_by.as_str())
-        .bind(mapper::naive(file.created_at))
-        .execute(&mut **tx)
-        .await?;
-        Ok(())
     }
 
     pub(crate) async fn file_storage_key(&self, file_id: Uuid) -> Result<Option<String>, AppError> {
