@@ -70,6 +70,12 @@ pub struct ProvidedOperation {
     pub permission: Option<String>,
     #[serde(default)]
     pub idempotent: bool,
+    #[serde(default)]
+    pub ai: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_schema: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output_schema: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -91,6 +97,7 @@ impl Provides {
 
 pub const MAX_PROVIDED_OPERATIONS: usize = 64;
 pub const MAX_CONTRIBUTIONS: usize = 128;
+pub const MAX_OPERATION_SCHEMA_BYTES: usize = 16 * 1024;
 const MAX_OPERATION_KEY_LENGTH: usize = 96;
 const MAX_DESCRIPTION_LENGTH: usize = 240;
 
@@ -125,6 +132,31 @@ fn provision_violations(
             violations.push((
                 format!("{path}.description"),
                 format!("must have between 1 and {MAX_DESCRIPTION_LENGTH} characters"),
+            ));
+        }
+        for (field, schema) in [
+            ("input_schema", &operation.input_schema),
+            ("output_schema", &operation.output_schema),
+        ] {
+            let Some(schema) = schema else {
+                continue;
+            };
+            if schema.get("type").and_then(serde_json::Value::as_str) != Some("object") {
+                violations.push((
+                    format!("{path}.{field}"),
+                    "must be a JSON Schema whose type is `object`".to_owned(),
+                ));
+            } else if schema.to_string().len() > MAX_OPERATION_SCHEMA_BYTES {
+                violations.push((
+                    format!("{path}.{field}"),
+                    format!("must have at most {MAX_OPERATION_SCHEMA_BYTES} bytes"),
+                ));
+            }
+        }
+        if operation.ai && operation.input_schema.is_none() {
+            violations.push((
+                format!("{path}.input_schema"),
+                "is required when the operation is offered to AI agents (`ai = true`)".to_owned(),
             ));
         }
         if let Some(permission) = &operation.permission

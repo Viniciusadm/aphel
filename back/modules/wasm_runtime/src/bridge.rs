@@ -74,6 +74,11 @@ pub fn provided_operations(plugin: &Arc<LoadedPlugin>) -> Result<Vec<OperationEn
             spec.effect = effect;
             spec.idempotent = operation.idempotent;
             spec.permission = operation.permission.as_deref().map(intern);
+            spec.input_schema = operation.input_schema.clone();
+            spec.output_schema = operation.output_schema.clone();
+            if operation.ai {
+                spec = spec.ai_tool();
+            }
             let permission = operation
                 .permission
                 .as_ref()
