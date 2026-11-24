@@ -52,16 +52,24 @@ pub(crate) struct Toolbox {
 }
 
 impl Toolbox {
-    pub(crate) fn assisted(ctx: &Ctx<'_>, agent: &Agent) -> Self {
+    fn granted(ctx: &Ctx<'_>, agent: &Agent, allowed: impl Fn(&OperationEntry) -> bool) -> Self {
         Self {
             entries: ctx
                 .app()
                 .ai_tools()
                 .into_iter()
                 .filter(|entry| agent.tools.iter().any(|tool| tool == entry.key))
-                .filter(|entry| entry.spec.effect == Effect::Read && !entry.spec.expose.party)
+                .filter(|entry| !entry.spec.expose.party && allowed(entry))
                 .collect(),
         }
+    }
+
+    pub(crate) fn assisted(ctx: &Ctx<'_>, agent: &Agent) -> Self {
+        Self::granted(ctx, agent, |entry| entry.spec.effect == Effect::Read)
+    }
+
+    pub(crate) fn autonomous(ctx: &Ctx<'_>, agent: &Agent) -> Self {
+        Self::granted(ctx, agent, |_| true)
     }
 
     pub(crate) fn conversation(ctx: &Ctx<'_>, agent: &Agent) -> Self {
@@ -96,6 +104,10 @@ impl Toolbox {
 
     pub(crate) fn find(&self, name: &str) -> Option<&Arc<OperationEntry>> {
         self.entries.iter().find(|entry| name_of(entry.key) == name)
+    }
+
+    pub(crate) fn find_key(&self, key: &str) -> Option<&Arc<OperationEntry>> {
+        self.entries.iter().find(|entry| entry.key == key)
     }
 }
 

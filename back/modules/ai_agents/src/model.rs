@@ -9,11 +9,17 @@ use uuid::Uuid;
 pub(crate) const RUN_RUNNING: &str = "running";
 pub(crate) const RUN_DONE: &str = "done";
 pub(crate) const RUN_FAILED: &str = "failed";
+pub(crate) const RUN_WAITING: &str = "waiting";
 pub(crate) const STEP_MODEL: &str = "model";
 pub(crate) const STEP_TOOL: &str = "tool";
 pub(crate) const STEP_DONE: &str = "done";
 pub(crate) const STEP_FAILED: &str = "failed";
 pub(crate) const STEP_REFUSED: &str = "refused";
+pub(crate) const STEP_WAITING: &str = "waiting";
+pub(crate) const OUTCOME_RESOLVED: &str = "resolved";
+pub(crate) const OUTCOME_HANDOFF: &str = "handoff";
+pub(crate) const DEFAULT_MAX_STEPS: u32 = 6;
+pub(crate) const MAX_STEPS: u32 = 20;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Agent {
@@ -23,6 +29,9 @@ pub(crate) struct Agent {
     pub(crate) instructions: Option<String>,
     pub(crate) conditions: Option<Value>,
     pub(crate) tools: Vec<String>,
+    pub(crate) success_conditions: Option<Value>,
+    pub(crate) requires_approval: bool,
+    pub(crate) max_steps: u32,
     pub(crate) tier: String,
     pub(crate) position: i32,
     pub(crate) enabled: bool,
@@ -76,6 +85,11 @@ pub(crate) struct AgentResponse {
     pub(crate) conditions: Option<Value>,
     #[schema(example = json!(["knowledge.search"]))]
     pub(crate) tools: Vec<String>,
+    #[schema(value_type = Option<FilterNodeSchema>)]
+    pub(crate) success_conditions: Option<Value>,
+    pub(crate) requires_approval: bool,
+    #[schema(example = 6)]
+    pub(crate) max_steps: u32,
     #[schema(example = "strong")]
     pub(crate) tier: String,
     pub(crate) position: i32,
@@ -97,6 +111,14 @@ pub(crate) struct AgentInput {
     pub(crate) conditions: Option<Value>,
     #[serde(default)]
     pub(crate) tools: Vec<String>,
+    #[serde(default)]
+    #[schema(value_type = Option<FilterNodeSchema>)]
+    pub(crate) success_conditions: Option<Value>,
+    #[serde(default = "yes")]
+    pub(crate) requires_approval: bool,
+    #[serde(default = "default_max_steps")]
+    #[schema(example = 6)]
+    pub(crate) max_steps: u32,
     #[schema(example = "strong")]
     pub(crate) tier: String,
     #[serde(default)]
@@ -104,6 +126,14 @@ pub(crate) struct AgentInput {
     pub(crate) enabled: bool,
     #[serde(default)]
     pub(crate) version: Option<u32>,
+}
+
+pub(crate) fn yes() -> bool {
+    true
+}
+
+pub(crate) fn default_max_steps() -> u32 {
+    DEFAULT_MAX_STEPS
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -141,6 +171,14 @@ pub(crate) struct CopilotOutput {
     pub(crate) reply: String,
     pub(crate) missing_information: Vec<MissingItem>,
     pub(crate) next_steps: Vec<NextStep>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub(crate) struct AutonomousOutput {
+    #[schema(example = "resolved")]
+    pub(crate) outcome: String,
+    pub(crate) summary: String,
+    pub(crate) note: String,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -181,6 +219,7 @@ pub(crate) struct RunResponse {
     pub(crate) status: String,
     pub(crate) requested_by: Option<String>,
     pub(crate) output: Option<CopilotOutput>,
+    pub(crate) result: Option<AutonomousOutput>,
     pub(crate) error: Option<String>,
     #[schema(value_type = String, format = DateTime)]
     pub(crate) started_at: DateTime<Utc>,

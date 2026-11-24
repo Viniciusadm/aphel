@@ -1,7 +1,7 @@
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::model::{Agent, AgentInput, AgentResponse};
+use crate::model::{Agent, AgentInput, AgentResponse, MAX_STEPS};
 use crate::store;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
@@ -53,6 +53,9 @@ pub(crate) async fn response(ctx: &Ctx<'_>, agent: Agent, locale: &str) -> Agent
         instructions: agent.instructions,
         conditions: agent.conditions,
         tools: agent.tools,
+        success_conditions: agent.success_conditions,
+        requires_approval: agent.requires_approval,
+        max_steps: agent.max_steps,
         tier: agent.tier,
         position: agent.position,
         enabled: agent.enabled,
@@ -134,12 +137,23 @@ pub(crate) fn check(
             format!("{unknown} is not a tool the AI can use; pick one from the list"),
         ));
     }
-    if let Some(conditions) = input.conditions.as_ref().filter(|value| !value.is_null())
-        && serde_json::from_value::<Filter>(conditions.clone()).is_err()
-    {
+    for (field, value) in [
+        ("conditions", &input.conditions),
+        ("success_conditions", &input.success_conditions),
+    ] {
+        if let Some(conditions) = value.as_ref().filter(|value| !value.is_null())
+            && serde_json::from_value::<Filter>(conditions.clone()).is_err()
+        {
+            violations.push(FieldViolation::new(
+                field,
+                "the conditions could not be read; build them again in the editor",
+            ));
+        }
+    }
+    if !(1..=MAX_STEPS).contains(&input.max_steps) {
         violations.push(FieldViolation::new(
-            "conditions",
-            "the conditions could not be read; build them again in the editor",
+            "max_steps",
+            format!("use between 1 and {MAX_STEPS} steps"),
         ));
     }
     violations
@@ -154,6 +168,9 @@ pub(crate) fn snapshot(agent: Option<&Agent>) -> Value {
                 "instructions": agent.instructions,
                 "conditions": agent.conditions,
                 "tools": agent.tools,
+                "success_conditions": agent.success_conditions,
+                "requires_approval": agent.requires_approval,
+                "max_steps": agent.max_steps,
                 "tier": agent.tier,
                 "position": agent.position,
                 "enabled": agent.enabled,
@@ -201,6 +218,9 @@ pub(crate) fn build(id: Uuid, input: AgentInput, version: u32) -> Agent {
             .filter(|text| !text.is_empty()),
         conditions: input.conditions.filter(|value| !value.is_null()),
         tools,
+        success_conditions: input.success_conditions.filter(|value| !value.is_null()),
+        requires_approval: input.requires_approval,
+        max_steps: input.max_steps,
         tier: input.tier,
         position: input.position,
         enabled: input.enabled,

@@ -1,4 +1,5 @@
 mod agents;
+mod autonomous;
 mod conversation;
 mod engine;
 mod http;
@@ -12,7 +13,7 @@ use std::sync::Arc;
 
 use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{AppBuilder, DEFAULT_PRIORITY, Manifest, Migration, Module};
-use aphel_kernel::records::RecordPurged;
+use aphel_kernel::records::{RecordPurged, RecordSaved};
 use aphel_sdk::ai::{AiTask, AiTier};
 use aphel_sdk::ai_agents::KEY;
 use aphel_sdk::platform::domain::access::{Permission, PermissionDefinition};
@@ -24,6 +25,7 @@ pub(crate) const USE: Permission = Permission::from_static(USE_KEY);
 pub(crate) const MANAGE: Permission = Permission::from_static(MANAGE_KEY);
 pub(crate) const ASSIST_TASK: &str = "ai_agents.assist";
 pub(crate) const CONVERSE_TASK: &str = "ai_agents.converse";
+pub(crate) const AUTONOMOUS_TASK: &str = "ai_agents.autonomous";
 
 pub struct AiAgentsModule;
 
@@ -39,6 +41,11 @@ impl Module for AiAgentsModule {
                 1,
                 "create AI agents and their runs",
                 include_str!("../migrations/0001_create_ai_agents.sql"),
+            ))
+            .migration(Migration::new(
+                2,
+                "add the autonomous mode to AI agents",
+                include_str!("../migrations/0002_add_autonomous_mode.sql"),
             ));
         manifest.base = manifest
             .base
@@ -48,10 +55,11 @@ impl Module for AiAgentsModule {
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
-        app.contribute(Arc::new(aphel_sdk::configuration::ConfigSectionFactory::new(
-            60,
-            |pool, registry| Arc::new(section::AgentsSection::new(pool.clone(), registry.clone())),
-        )));
+        app.contribute(Arc::new(
+            aphel_sdk::configuration::ConfigSectionFactory::new(60, |pool, registry| {
+                Arc::new(section::AgentsSection::new(pool.clone(), registry.clone()))
+            }),
+        ));
         app.contribute::<dyn aphel_sdk::configuration::ConfigurationReferences>(Arc::new(
             section::AgentReferences,
         ));
@@ -67,6 +75,20 @@ impl Module for AiAgentsModule {
             "Conversa com clientes",
             "Customer conversations",
         )));
+        app.contribute(Arc::new(AiTask::new(
+            AUTONOMOUS_TASK,
+            AiTier::Strong,
+            "Agentes no modo autônomo",
+            "Agents in autonomous mode",
+        )));
+        app.contribute::<dyn aphel_sdk::approvals::ApprovalMomentSource>(Arc::new(
+            autonomous::Moments,
+        ));
+        app.job(|_| Arc::new(autonomous::Start));
+        app.consumer(|_| autonomous::consumer());
+        app.on(RecordSaved, DEFAULT_PRIORITY, |ctx, args| {
+            Box::pin(autonomous::after_save(ctx, args))
+        });
         app.provide::<dyn aphel_sdk::ai_agents::AgentConversations>(Arc::new(
             conversation::Conversations,
         ));

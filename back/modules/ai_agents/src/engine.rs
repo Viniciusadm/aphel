@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::time::Instant;
 
 use chrono::{DateTime, Utc};
@@ -11,6 +12,7 @@ use crate::store;
 use crate::tools::{self, Toolbox};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
+use aphel_kernel::modules::OperationEntry;
 use aphel_sdk::ai::{AiCallOptions, AiContent, AiMessage, AiRequest, AiRole, truncate};
 use aphel_sdk::ai_agents::{Behalf, on_behalf_of};
 
@@ -92,7 +94,7 @@ impl Recorder<'_> {
 
 async fn call_tool(
     ctx: &Ctx<'_>,
-    entry: &aphel_kernel::modules::OperationEntry,
+    entry: &OperationEntry,
     input: Value,
     behalf: Option<&Behalf>,
 ) -> Result<Value, AppError> {
@@ -108,15 +110,110 @@ pub(crate) async fn gather(
     toolbox: &Toolbox,
     options: &(dyn Fn() -> AiCallOptions + Sync),
     system: &str,
-    mut messages: Vec<AiMessage>,
+    messages: Vec<AiMessage>,
     behalf: Option<&Behalf>,
 ) -> Result<Vec<Value>, AppError> {
+    gather_until(
+        ctx,
+        recorder,
+        toolbox,
+        options,
+        system,
+        messages,
+        behalf,
+        Limits {
+            rounds: MAX_TOOL_ROUNDS,
+            hold: &|_| false,
+        },
+    )
+    .await
+    .map(|gathered| gathered.findings)
+}
+
+pub(crate) struct Limits<'a> {
+    pub(crate) rounds: usize,
+    pub(crate) hold: &'a (dyn Fn(&OperationEntry) -> bool + Sync),
+}
+
+pub(crate) struct HeldCall {
+    pub(crate) entry: Arc<OperationEntry>,
+    pub(crate) input: Value,
+}
+
+pub(crate) struct Gathered {
+    pub(crate) findings: Vec<Value>,
+    pub(crate) held: Option<HeldCall>,
+    pub(crate) rounds: usize,
+}
+
+pub(crate) struct ToolUse {
+    pub(crate) content: String,
+    pub(crate) is_error: bool,
+    pub(crate) finding: Option<Value>,
+}
+
+pub(crate) async fn use_tool(
+    ctx: &Ctx<'_>,
+    recorder: &mut Recorder<'_>,
+    entry: &OperationEntry,
+    input: Value,
+    behalf: Option<&Behalf>,
+) -> Result<ToolUse, AppError> {
+    let at = started();
+    let result = call_tool(ctx, entry, input.clone(), behalf).await;
+    let (content, is_error) = tools::result_text(&result);
+    recorder
+        .step(
+            StepRecord {
+                kind: STEP_TOOL,
+                tool: Some(entry.key),
+                input: Some(input.clone()),
+                output: result.as_ref().ok().cloned(),
+                status: if is_error { STEP_FAILED } else { STEP_DONE },
+                error: result.as_ref().err().map(ToString::to_string),
+                model: None,
+                call_id: None,
+            },
+            at,
+        )
+        .await?;
+    let finding = (!is_error).then(|| {
+        json!({
+            "tool": entry.key,
+            "input": input,
+            "result": truncate(&content, MAX_FINDING_CHARS),
+        })
+    });
+    Ok(ToolUse {
+        content,
+        is_error,
+        finding,
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn gather_until(
+    ctx: &Ctx<'_>,
+    recorder: &mut Recorder<'_>,
+    toolbox: &Toolbox,
+    options: &(dyn Fn() -> AiCallOptions + Sync),
+    system: &str,
+    mut messages: Vec<AiMessage>,
+    behalf: Option<&Behalf>,
+    limits: Limits<'_>,
+) -> Result<Gathered, AppError> {
     let mut findings = Vec::new();
     if toolbox.is_empty() {
-        return Ok(findings);
+        return Ok(Gathered {
+            findings,
+            held: None,
+            rounds: 0,
+        });
     }
     let gateway = aphel_sdk::ai::gateway(ctx)?;
-    for _ in 0..MAX_TOOL_ROUNDS {
+    let mut rounds = 0;
+    while rounds < limits.rounds {
+        rounds += 1;
         let at = started();
         let outcome = match gateway
             .complete(
@@ -168,36 +265,24 @@ pub(crate) async fn gather(
                 name: call.name.clone(),
                 input: call.input.clone(),
             });
-            let at = started();
             let (content, is_error) = match toolbox.find(&call.name) {
+                Some(entry) if (limits.hold)(entry) => {
+                    return Ok(Gathered {
+                        findings,
+                        held: Some(HeldCall {
+                            entry: entry.clone(),
+                            input: call.input.clone(),
+                        }),
+                        rounds,
+                    });
+                }
                 Some(entry) => {
-                    let result = call_tool(ctx, entry, call.input.clone(), behalf).await;
-                    let (content, is_error) = tools::result_text(&result);
-                    recorder
-                        .step(
-                            StepRecord {
-                                kind: STEP_TOOL,
-                                tool: Some(entry.key),
-                                input: Some(call.input.clone()),
-                                output: result.as_ref().ok().cloned(),
-                                status: if is_error { STEP_FAILED } else { STEP_DONE },
-                                error: result.as_ref().err().map(ToString::to_string),
-                                model: None,
-                                call_id: None,
-                            },
-                            at,
-                        )
-                        .await?;
-                    if !is_error {
-                        findings.push(json!({
-                            "tool": entry.key,
-                            "input": call.input,
-                            "result": truncate(&content, MAX_FINDING_CHARS),
-                        }));
-                    }
-                    (content, is_error)
+                    let used = use_tool(ctx, recorder, entry, call.input.clone(), behalf).await?;
+                    findings.extend(used.finding);
+                    (used.content, used.is_error)
                 }
                 None => {
+                    let at = started();
                     let message = "This tool is not available to this agent here.".to_owned();
                     recorder
                         .step(
@@ -232,7 +317,11 @@ pub(crate) async fn gather(
             content: results,
         });
     }
-    Ok(findings)
+    Ok(Gathered {
+        findings,
+        held: None,
+        rounds,
+    })
 }
 
 pub(crate) fn with_findings(text: &str, findings: &[Value]) -> String {

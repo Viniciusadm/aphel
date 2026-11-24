@@ -68,6 +68,7 @@ Open **Integrações › Agentes de IA**. Each agent helps with one record type.
 | Ligado | Off agents are not offered anywhere. |
 | Ferramentas que pode usar | The tools the agent may call. See below. |
 | Quando se aplica | A condition on the record, for example only tickets of a given team. Empty applies to every record of the type. |
+| Modo autônomo | How the agent works alone on records whose service is in **IA autônoma**: **Pedir aprovação antes de cada ação que muda dados** (on by default), **Máximo de rodadas** (1 to 20, default 6) and **Concluído quando** (conditions the record must meet to count as resolved). See [Autonomous mode](#autonomous-mode). |
 
 Select **Salvar**. If someone else changed the agent while you were editing, close the dialog and open it again.
 
@@ -79,7 +80,8 @@ Tools are operations the modules make available to the AI, such as **Busca na ba
 
 - In the copilot the agent only looks things up, even if a tool could change data.
 - Tools marked **na conversa com o cliente (bot)** work when the agent talks with a customer through a [bot](/_aphel/docs/using/bots/), always limited to that customer: looking up their tickets, opening a ticket for them.
-- Tools marked **altera dados (modo autônomo)** are for the autonomous mode, which is not available yet.
+- Tools marked **altera dados (modo autônomo)** change data or call other systems; only the autonomous mode uses them.
+- Plugins can offer their own operations as tools (for example the customer's ERP); they appear here once the plugin is installed. See `provides.operations[].ai` in the [plugin manifest](/_aphel/docs/plugins/manifest/).
 
 Every tool call is recorded with the agent as the author, the model used and the link to the analysis, and shows in the audit log.
 
@@ -91,4 +93,17 @@ On tickets, the service decides whether the AI helps:
 | --- | --- |
 | Manual | No copilot on tickets of this service. |
 | Assistido pela IA | The copilot suggests; people decide and act. |
-| IA autônoma | Reserved for the future: the agent will act on its own. For now the copilot only suggests, as in **Assistido pela IA**. |
+| IA autônoma | The first agent that applies works on the ticket alone (see below). People can still ask the copilot for an analysis. |
+
+## Autonomous mode
+
+When a ticket is created, or later classified into a service in **IA autônoma**, the first agent that applies to it starts working about 30 seconds later, once per ticket:
+
+1. It reads the ticket and uses its tools: first looks things up, then acts (sends the second copy, opens a request in the ERP).
+2. Before each tool that changes data or calls another system, if **Pedir aprovação antes de cada ação que muda dados** is on, it stops and opens an approval request with the action and its input. The run shows **aguardando aprovação**. Approvers decide in **Aprovações**; this needs a policy for the moment **Ação de agente de IA** on the record type (Settings › Approvals). Without such a policy, or with the approvals module off, the agent does not act and the run fails with `ai_agents_approval_unavailable`.
+3. When the request is approved the action runs and the agent continues; when it is rejected or cancelled the agent is told so and does not try another way.
+4. It stops when it has nothing more to do or reaches **Máximo de rodadas**, and writes a summary and a note for the team.
+
+The result is **resolvido** when the ticket meets **Concluído quando** (or, without conditions, when the agent says the request was fully handled); otherwise it is **com a equipe**: the ticket stays with its team, and the note says what is left. The **IA** tab of the ticket shows the result and every step, including the approvals. Each finished run publishes `ai_agents.run_finished` with `mode` and `outcome` (`resolved` or `handoff`), which automations can use, for example to notify the team on a handoff.
+
+The agent acts as itself (author **agente de IA** in the history and audit log), with the tools ticked on it. Assign the task **Agentes no modo autônomo** to a model in **Integrações › Assistente de IA › Roteamento** (it uses the **Forte** level by default).

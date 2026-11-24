@@ -29,14 +29,22 @@
     "stepStatus": {
       "done": "feito",
       "failed": "falhou",
-      "refused": "não permitida"
+      "refused": "não permitida",
+      "waiting": "aguardando aprovação"
     },
     "manualTitle": "Atendimento sem IA",
     "manualDescription": "O serviço deste registro está em modo manual. Para usar o copiloto, mude o modo de execução do serviço para \"assistido por IA\".",
     "notConfiguredTitle": "Copiloto sem modelo de IA",
     "notConfiguredDescription": "Escolha um modelo para a tarefa \"Copiloto nos registros\" em Configurações › IA › Roteamento.",
     "unavailable": "O copiloto não está disponível para este registro.",
-    "replyHint": "Na caixa de resposta da conversa ligada a este registro, use \"Resposta do copiloto\" para trazer esta sugestão."
+    "replyHint": "Na caixa de resposta da conversa ligada a este registro, use \"Resposta do copiloto\" para trazer esta sugestão.",
+    "waiting": "O agente está esperando uma aprovação para continuar.",
+    "autonomous": "Trabalho do agente",
+    "outcomes": {
+      "resolved": "resolvido",
+      "handoff": "com a equipe"
+    },
+    "introAutonomous": "Neste serviço o agente trabalha sozinho e pode agir com as ferramentas permitidas; ações que mudam dados podem esperar aprovação. Você também pode pedir uma análise."
   },
   "agents": {
     "title": "Agentes de IA",
@@ -82,7 +90,17 @@
       "conflict": "Alguém mudou este agente enquanto você editava. Feche e abra de novo.",
       "generic": "Não foi possível salvar o agente."
     },
-    "customerTool": "na conversa com o cliente (bot)"
+    "customerTool": "na conversa com o cliente (bot)",
+    "autonomous": {
+      "title": "Modo autônomo",
+      "help": "Vale quando o serviço do registro está no modo autônomo: o agente trabalha sozinho logo depois que o registro é criado ou classificado e, quando termina, deixa um resumo e uma nota para a equipe.",
+      "requiresApproval": "Pedir aprovação antes de cada ação que muda dados",
+      "requiresApprovalHelp": "Ações de escrita esperam uma pessoa aprovar em Aprovações. Precisa de uma política para o momento \"Ação de agente de IA\".",
+      "maxSteps": "Máximo de rodadas",
+      "maxStepsHelp": "De 1 a 20. Ao chegar no limite, o agente para e devolve para a equipe.",
+      "success": "Concluído quando",
+      "successHelp": "Condições que o registro precisa atender para o trabalho contar como resolvido. Sem condições, vale a avaliação do próprio agente."
+    }
   },
   "reply": {
     "use": "Resposta do copiloto",

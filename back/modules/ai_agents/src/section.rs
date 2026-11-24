@@ -38,6 +38,12 @@ pub(crate) struct PackageAgent {
     conditions: Option<Value>,
     #[serde(default)]
     tools: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    success_conditions: Option<Value>,
+    #[serde(default = "yes")]
+    requires_approval: bool,
+    #[serde(default = "crate::model::default_max_steps")]
+    max_steps: u32,
     tier: String,
     #[serde(default)]
     position: i32,
@@ -57,6 +63,9 @@ impl PackageAgent {
             instructions: self.instructions.clone(),
             conditions: self.conditions.clone(),
             tools: self.tools.clone(),
+            success_conditions: self.success_conditions.clone(),
+            requires_approval: self.requires_approval,
+            max_steps: self.max_steps,
             tier: self.tier.clone(),
             position: self.position,
             enabled: self.enabled,
@@ -100,7 +109,9 @@ impl AgentsSection {
         for entry in package {
             let current = existing.iter().find(|(_, key)| key == &entry.key);
             let name_owner = existing.iter().any(|(agent, key)| {
-                key != &entry.key && agent.name.to_lowercase() == entry.name.trim().to_lowercase()
+                key != &entry.key
+                    && aphel_sdk::text::fold(&agent.name)
+                        == aphel_sdk::text::fold(entry.name.trim())
             });
             let item = PlanItem::new(
                 AGENTS_SECTION,
@@ -134,10 +145,23 @@ impl AgentsSection {
                 }
                 Some((agent, _)) => {
                     let proposed = build(agent.id, entry.input(), agent.version);
-                    let item = item.compared(aphel_sdk::configuration::sections::common::diff(
+                    let changes = aphel_sdk::configuration::sections::common::diff(
                         &properties(agent),
                         &properties(&proposed),
-                    ));
+                    );
+                    let item = if name_owner
+                        && aphel_sdk::text::fold(&agent.name)
+                            != aphel_sdk::text::fold(&proposed.name)
+                    {
+                        item.conflicting(
+                            changes,
+                            "ai_agent_name_taken",
+                            format!("another agent is already named {}", proposed.name),
+                            false,
+                        )
+                    } else {
+                        item.compared(changes)
+                    };
                     plans.push(AgentPlan {
                         item,
                         agent: proposed,
@@ -185,6 +209,9 @@ impl ConfigSection<Tx> for AgentsSection {
                 instructions: agent.instructions,
                 conditions: agent.conditions,
                 tools: agent.tools,
+                success_conditions: agent.success_conditions,
+                requires_approval: agent.requires_approval,
+                max_steps: agent.max_steps,
                 tier: agent.tier,
                 position: agent.position,
                 enabled: agent.enabled,

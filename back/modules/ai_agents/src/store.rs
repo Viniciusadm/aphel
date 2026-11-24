@@ -17,7 +17,8 @@ fn utc(value: NaiveDateTime) -> DateTime<Utc> {
 
 macro_rules! agents {
     () => {
-        "SELECT id, name, record_type, instructions, conditions, tools, tier, position, enabled, version \
+        "SELECT id, name, record_type, instructions, conditions, tools, success_conditions, requires_approval, max_steps, \
+         tier, position, enabled, version \
          FROM ai_agents "
     };
 }
@@ -26,6 +27,7 @@ fn agent(row: &MySqlRow) -> Result<Agent, AppError> {
     let id: String = row.try_get("id")?;
     let conditions: Option<Json<Value>> = row.try_get("conditions")?;
     let Json(tools): Json<Vec<String>> = row.try_get("tools")?;
+    let success_conditions: Option<Json<Value>> = row.try_get("success_conditions")?;
     Ok(Agent {
         id: parse_uuid(&id, "ai_agents.id")?,
         name: row.try_get("name")?,
@@ -33,6 +35,9 @@ fn agent(row: &MySqlRow) -> Result<Agent, AppError> {
         instructions: row.try_get("instructions")?,
         conditions: conditions.map(|Json(value)| value),
         tools,
+        success_conditions: success_conditions.map(|Json(value)| value),
+        requires_approval: row.try_get("requires_approval")?,
+        max_steps: u32::from(row.try_get::<u16, _>("max_steps")?),
         tier: row.try_get("tier")?,
         position: row.try_get("position")?,
         enabled: row.try_get("enabled")?,
@@ -88,8 +93,8 @@ pub(crate) async fn name_taken(
 
 pub(crate) async fn insert_agent(tx: &mut Tx, agent: &Agent) -> Result<(), AppError> {
     sqlx::query(
-        "INSERT INTO ai_agents (id, name, record_type, instructions, conditions, tools, tier, position, enabled, version) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+        "INSERT INTO ai_agents (id, name, record_type, instructions, conditions, tools, success_conditions, requires_approval, \
+         max_steps, tier, position, enabled, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
     )
     .bind(agent.id.to_string())
     .bind(&agent.name)
@@ -97,6 +102,9 @@ pub(crate) async fn insert_agent(tx: &mut Tx, agent: &Agent) -> Result<(), AppEr
     .bind(&agent.instructions)
     .bind(agent.conditions.as_ref().map(Json))
     .bind(Json(&agent.tools))
+    .bind(agent.success_conditions.as_ref().map(Json))
+    .bind(agent.requires_approval)
+    .bind(agent.max_steps)
     .bind(&agent.tier)
     .bind(agent.position)
     .bind(agent.enabled)
@@ -107,14 +115,18 @@ pub(crate) async fn insert_agent(tx: &mut Tx, agent: &Agent) -> Result<(), AppEr
 
 pub(crate) async fn update_agent(tx: &mut Tx, agent: &Agent) -> Result<bool, AppError> {
     Ok(sqlx::query(
-        "UPDATE ai_agents SET name = ?, record_type = ?, instructions = ?, conditions = ?, tools = ?, tier = ?, \
-         position = ?, enabled = ?, version = version + 1 WHERE id = ? AND version = ?",
+        "UPDATE ai_agents SET name = ?, record_type = ?, instructions = ?, conditions = ?, tools = ?, success_conditions = ?, \
+         requires_approval = ?, max_steps = ?, tier = ?, position = ?, enabled = ?, version = version + 1 \
+         WHERE id = ? AND version = ?",
     )
     .bind(&agent.name)
     .bind(&agent.record_type)
     .bind(&agent.instructions)
     .bind(agent.conditions.as_ref().map(Json))
     .bind(Json(&agent.tools))
+    .bind(agent.success_conditions.as_ref().map(Json))
+    .bind(agent.requires_approval)
+    .bind(agent.max_steps)
     .bind(&agent.tier)
     .bind(agent.position)
     .bind(agent.enabled)
@@ -291,4 +303,85 @@ pub(crate) async fn forget_record(
         .execute(&mut **tx)
         .await?;
     Ok(())
+}
+
+pub(crate) async fn has_run_in_mode(
+    pool: &Db,
+    record_type: &str,
+    record_id: Uuid,
+    mode: &str,
+) -> Result<bool, AppError> {
+    let count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM ai_agent_runs WHERE record_type = ? AND record_id = ? AND mode = ?",
+    )
+    .bind(record_type)
+    .bind(record_id.to_string())
+    .bind(mode)
+    .fetch_one(pool)
+    .await?;
+    Ok(count > 0)
+}
+
+pub(crate) async fn hold_run(
+    tx: &mut Tx,
+    run_id: Uuid,
+    status: &str,
+    action_id: Uuid,
+    action: &Value,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "UPDATE ai_agent_runs SET status = ?, pending_action_id = ?, pending_action = ? WHERE id = ?",
+    )
+    .bind(status)
+    .bind(action_id.to_string())
+    .bind(Json(action))
+    .bind(run_id.to_string())
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+pub(crate) async fn claim_held_run(
+    tx: &mut Tx,
+    action_id: Uuid,
+    held_status: &str,
+    running_status: &str,
+) -> Result<Option<(Run, Value)>, AppError> {
+    let Some(row) = sqlx::query(concat!(
+        runs!(),
+        "WHERE pending_action_id = ? AND status = ? FOR UPDATE"
+    ))
+    .bind(action_id.to_string())
+    .bind(held_status)
+    .fetch_optional(&mut **tx)
+    .await?
+    else {
+        return Ok(None);
+    };
+    let mut held = run(&row)?;
+    let Json(action): Json<Value> =
+        sqlx::query_scalar("SELECT pending_action FROM ai_agent_runs WHERE id = ?")
+            .bind(held.id.to_string())
+            .fetch_one(&mut **tx)
+            .await?;
+    sqlx::query(
+        "UPDATE ai_agent_runs SET status = ?, pending_action_id = NULL, pending_action = NULL WHERE id = ?",
+    )
+    .bind(running_status)
+    .bind(held.id.to_string())
+    .execute(&mut **tx)
+    .await?;
+    held.status = running_status.to_owned();
+    Ok(Some((held, action)))
+}
+
+pub(crate) async fn last_position(pool: &Db, run_id: Uuid) -> Result<u32, AppError> {
+    let position: Option<i32> =
+        sqlx::query_scalar("SELECT MAX(position) FROM ai_agent_run_steps WHERE run_id = ?")
+            .bind(run_id.to_string())
+            .fetch_one(pool)
+            .await?;
+    Ok(position
+        .and_then(|value| u32::try_from(value).ok())
+        .unwrap_or(0))
 }

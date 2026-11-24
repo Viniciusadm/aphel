@@ -47,6 +47,17 @@ function RunView({ run }: { run: CopilotRun }) {
         {t('copilot.lastRun', { date: formatDateTime(run.started_at, formatting), agent: run.agent_name })}
       </p>
       {run.status === 'failed' && <Alert className="text-destructive">{t('copilot.failed', { error: run.error ?? '' })}</Alert>}
+      {run.status === 'waiting' && <Alert>{t('copilot.waiting')}</Alert>}
+      {run.result && (
+        <section className="grid gap-2" aria-label={t('copilot.autonomous')}>
+          <h4 className="flex items-center gap-2 text-sm font-semibold">
+            {t('copilot.autonomous')}
+            <Badge variant={run.result.outcome === 'resolved' ? 'secondary' : 'outline'}>{t(`copilot.outcomes.${run.result.outcome}`, { defaultValue: run.result.outcome })}</Badge>
+          </h4>
+          <p className="whitespace-pre-line text-sm">{run.result.summary}</p>
+          {run.result.note.trim() && <p className="whitespace-pre-line rounded-md border bg-muted/40 p-3 text-sm">{run.result.note}</p>}
+        </section>
+      )}
       {output && (
         <>
           <section className="grid gap-1" aria-label={t('copilot.summary')}>
@@ -148,7 +159,7 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
   return (
     <section className="grid gap-4" aria-label={t('copilot.title')} aria-busy={analyze.isPending || undefined}>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-prose text-sm text-muted-foreground">{t('copilot.intro')}</p>
+        <p className="max-w-prose text-sm text-muted-foreground">{t(copilot.mode === 'autonomous' ? 'copilot.introAutonomous' : 'copilot.intro')}</p>
         <div className="flex flex-wrap items-end gap-2">
           {copilot.agents.length > 1 && (
             <Field label={t('copilot.agent')} inline>

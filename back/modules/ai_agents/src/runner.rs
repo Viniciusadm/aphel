@@ -6,8 +6,8 @@ use crate::ASSIST_TASK;
 use crate::agents::{self, conditions_of, tier_of};
 use crate::engine::{self, Recorder};
 use crate::model::{
-    Agent, AgentChoice, CopilotOutput, CopilotState, RUN_DONE, RUN_FAILED, RUN_RUNNING, Run,
-    RunResponse, StepResponse,
+    Agent, AgentChoice, AutonomousOutput, CopilotOutput, CopilotState, RUN_DONE, RUN_FAILED,
+    RUN_RUNNING, Run, RunResponse, StepResponse,
 };
 use crate::store;
 use crate::tools::{self, Toolbox};
@@ -52,8 +52,18 @@ pub(crate) async fn matching(
     record: &Value,
 ) -> Result<Vec<Agent>, AppError> {
     let agents = store::agents_for(ctx.pool(), record_type).await?;
-    if agents.iter().all(|agent| conditions_of(agent).is_none()) {
-        return Ok(agents);
+    filtered(ctx, record_type, record, agents, conditions_of).await
+}
+
+pub(crate) async fn filtered<T>(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+    record: &Value,
+    items: Vec<T>,
+    filter_of: impl Fn(&T) -> Option<aphel_sdk::platform::application::query::Filter>,
+) -> Result<Vec<T>, AppError> {
+    if items.iter().all(|item| filter_of(item).is_none()) {
+        return Ok(items);
     }
     let fields = ctx.field_set(ctx.scope, record_type).await?;
     let context = ConditionContext::new(
@@ -63,17 +73,17 @@ pub(crate) async fn matching(
     )
     .with_fields(&fields);
     let values: Map<String, Value> = record.as_object().cloned().unwrap_or_default();
-    Ok(agents
+    Ok(items
         .into_iter()
-        .filter(|agent| {
-            conditions_of(agent).is_none_or(|filter| condition_matches(&filter, &values, &context))
+        .filter(|item| {
+            filter_of(item).is_none_or(|filter| condition_matches(&filter, &values, &context))
         })
         .collect())
 }
 
-async fn routed(ctx: &Ctx<'_>) -> bool {
+pub(crate) async fn routed(ctx: &Ctx<'_>, task: &str) -> bool {
     match aphel_sdk::ai::gateway(ctx) {
-        Ok(gateway) => gateway.is_routed(ctx, ASSIST_TASK).await.unwrap_or(false),
+        Ok(gateway) => gateway.is_routed(ctx, task).await.unwrap_or(false),
         Err(_) => false,
     }
 }
@@ -103,7 +113,7 @@ pub(crate) async fn state(
         Some(REASON_MANUAL)
     } else if agents.is_empty() {
         Some(REASON_NO_AGENT)
-    } else if !routed(ctx).await {
+    } else if !routed(ctx, ASSIST_TASK).await {
         Some(REASON_NOT_CONFIGURED)
     } else {
         None
@@ -139,6 +149,10 @@ pub(crate) async fn response(ctx: &Ctx<'_>, run: Run) -> Result<RunResponse, App
         mode: run.mode,
         status: run.status,
         requested_by: run.requested_by,
+        result: run
+            .output
+            .clone()
+            .and_then(|value| serde_json::from_value::<AutonomousOutput>(value).ok()),
         output: run
             .output
             .and_then(|value| serde_json::from_value::<CopilotOutput>(value).ok()),
@@ -215,6 +229,41 @@ fn output_schema() -> Value {
         "required": ["summary", "reply", "missing_information", "next_steps"],
         "additionalProperties": false
     })
+}
+
+pub(crate) struct Briefing {
+    pub(crate) entity_label: String,
+    pub(crate) text: String,
+    pub(crate) today: chrono::NaiveDate,
+    pub(crate) language: &'static str,
+}
+
+pub(crate) async fn briefing(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+    id: Uuid,
+) -> Result<Briefing, AppError> {
+    let context = aphel_sdk::ai::record_contexts(ctx)?
+        .build(ctx, record_type, &id.to_string(), AiContextDepth::Full)
+        .await?;
+    let locale = ctx.organization_locale().await?;
+    Ok(Briefing {
+        entity_label: context.entity_label,
+        text: context.text,
+        today: Utc::now()
+            .with_timezone(&ctx.organization_timezone().await?)
+            .date_naive(),
+        language: language(&locale),
+    })
+}
+
+pub(crate) fn with_instructions(mut system: String, agent: &Agent) -> String {
+    if let Some(instructions) = &agent.instructions {
+        system.push_str(&format!(
+            "\n\nInstructions from the organization:\n{instructions}"
+        ));
+    }
+    system
 }
 
 pub(crate) fn language(locale: &str) -> &'static str {
@@ -300,6 +349,7 @@ pub(crate) async fn finish(
                 "agent_id": run.agent_id.to_string(),
                 "mode": run.mode,
                 "status": run.status,
+                "outcome": run.output.as_ref().and_then(|output| output.get("outcome")),
                 "steps": steps,
             }),
             changes: Vec::new(),
@@ -346,18 +396,7 @@ pub(crate) async fn run(
         .clone()
         .acting_as(ACTOR_KIND, agent.id.to_string());
     let agent_ctx = ctx.with_scope(&scope);
-    let context = aphel_sdk::ai::record_contexts(&agent_ctx)?
-        .build(
-            &agent_ctx,
-            record_type,
-            &id.to_string(),
-            AiContextDepth::Full,
-        )
-        .await?;
-    let locale = ctx.organization_locale().await?;
-    let today = Utc::now()
-        .with_timezone(&ctx.organization_timezone().await?)
-        .date_naive();
+    let briefing = briefing(&agent_ctx, record_type, id).await?;
     let mut run = Run {
         id: Uuid::now_v7(),
         agent_id: agent.id,
@@ -373,18 +412,17 @@ pub(crate) async fn run(
         finished_at: None,
     };
     store::insert_run(ctx.pool(), &run).await?;
-    let mut system = format!(
-        "You are \"{name}\", an assistant inside Aphel, a business system, helping the person who handles one record of the kind \"{entity}\". \
+    let system = with_instructions(
+        format!(
+            "You are \"{name}\", an assistant inside Aphel, a business system, helping the person who handles one record of the kind \"{entity}\". \
 You do not change anything: you read, look things up and suggest, and the person decides. Today is {today}. Write everything in {language}. {DATA_RULE}",
-        name = agent.name,
-        entity = context.entity_label,
-        language = language(&locale),
+            name = agent.name,
+            entity = briefing.entity_label,
+            today = briefing.today,
+            language = briefing.language,
+        ),
+        &agent,
     );
-    if let Some(instructions) = &agent.instructions {
-        system.push_str(&format!(
-            "\n\nInstructions from the organization:\n{instructions}"
-        ));
-    }
     let prompt = format!(
         "<record_data>\n{}\n</record_data>\n\
 Prepare for the person handling this record: \
@@ -392,7 +430,7 @@ summary: what it is about and where it stands, in up to 120 words; \
 reply: a message the person could send to the requester now, polite and direct, or an empty string when no reply is needed; \
 missing_information: what is still needed to resolve it (use the service's required information when there is one), each with the question to ask; \
 next_steps: what the person should do next, in order.",
-        context.text
+        briefing.text
     );
     let mut recorder = Recorder {
         ctx: &agent_ctx,

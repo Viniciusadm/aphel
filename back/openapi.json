@@ -74184,6 +74184,12 @@
               "null"
             ]
           },
+          "max_steps": {
+            "type": "integer",
+            "format": "int32",
+            "example": 6,
+            "minimum": 0
+          },
           "name": {
             "type": "string",
             "example": "Copiloto de atendimento"
@@ -74195,6 +74201,19 @@
           "record_type": {
             "type": "string",
             "example": "tickets.ticket"
+          },
+          "requires_approval": {
+            "type": "boolean"
+          },
+          "success_conditions": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FilterNode"
+              }
+            ]
           },
           "tier": {
             "type": "string",
@@ -74225,6 +74244,8 @@
           "record_type",
           "record_label",
           "tools",
+          "requires_approval",
+          "max_steps",
           "tier",
           "position",
           "enabled",
@@ -74253,6 +74274,12 @@
               "null"
             ]
           },
+          "max_steps": {
+            "type": "integer",
+            "format": "int32",
+            "example": 6,
+            "minimum": 0
+          },
           "name": {
             "type": "string",
             "example": "Copiloto de atendimento"
@@ -74268,6 +74295,19 @@
           "record_type": {
             "type": "string",
             "example": "tickets.ticket"
+          },
+          "requires_approval": {
+            "type": "boolean"
+          },
+          "success_conditions": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FilterNode"
+              }
+            ]
           },
           "tier": {
             "type": "string",
@@ -77582,6 +77622,26 @@
             "type": "integer",
             "format": "int32",
             "minimum": 0
+          }
+        }
+      },
+      "AutonomousOutput": {
+        "type": "object",
+        "required": [
+          "outcome",
+          "summary",
+          "note"
+        ],
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "example": "resolved"
+          },
+          "summary": {
+            "type": "string"
           }
         }
       },
@@ -84401,6 +84461,8 @@
               "record_type",
               "record_label",
               "tools",
+              "requires_approval",
+              "max_steps",
               "tier",
               "position",
               "enabled",
@@ -84429,6 +84491,12 @@
                   "null"
                 ]
               },
+              "max_steps": {
+                "type": "integer",
+                "format": "int32",
+                "example": 6,
+                "minimum": 0
+              },
               "name": {
                 "type": "string",
                 "example": "Copiloto de atendimento"
@@ -84444,6 +84512,19 @@
               "record_type": {
                 "type": "string",
                 "example": "tickets.ticket"
+              },
+              "requires_approval": {
+                "type": "boolean"
+              },
+              "success_conditions": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FilterNode"
+                  }
+                ]
               },
               "tier": {
                 "type": "string",
@@ -96285,6 +96366,16 @@
                   "null"
                 ]
               },
+              "result": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AutonomousOutput"
+                  }
+                ]
+              },
               "started_at": {
                 "type": "string",
                 "format": "date-time"
@@ -98108,6 +98199,8 @@
                 "record_type",
                 "record_label",
                 "tools",
+                "requires_approval",
+                "max_steps",
                 "tier",
                 "position",
                 "enabled",
@@ -98136,6 +98229,12 @@
                     "null"
                   ]
                 },
+                "max_steps": {
+                  "type": "integer",
+                  "format": "int32",
+                  "example": 6,
+                  "minimum": 0
+                },
                 "name": {
                   "type": "string",
                   "example": "Copiloto de atendimento"
@@ -98151,6 +98250,19 @@
                 "record_type": {
                   "type": "string",
                   "example": "tickets.ticket"
+                },
+                "requires_approval": {
+                  "type": "boolean"
+                },
+                "success_conditions": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FilterNode"
+                    }
+                  ]
                 },
                 "tier": {
                   "type": "string",
@@ -129294,6 +129406,16 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutonomousOutput"
+              }
             ]
           },
           "started_at": {

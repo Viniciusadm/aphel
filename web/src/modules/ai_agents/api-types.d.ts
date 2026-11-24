@@ -135,11 +135,18 @@ export interface components {
             /** @example tickets.ticket */
             record_type: string;
             requested_by?: string | null;
+            result?: null | components["schemas"]["AutonomousOutput"];
             /** Format: date-time */
             started_at: string;
             /** @example done */
             status: string;
             steps: components["schemas"]["StepResponse"][];
+        };
+        AutonomousOutput: {
+            note: string;
+            /** @example resolved */
+            outcome: string;
+            summary: string;
         };
         CopilotOutput: {
             missing_information: components["schemas"]["MissingItem"][];
@@ -189,6 +196,11 @@ export interface components {
             enabled: boolean;
             id: string;
             instructions?: string | null;
+            /**
+             * Format: int32
+             * @example 6
+             */
+            max_steps: number;
             /** @example Copiloto de atendimento */
             name: string;
             /** Format: int32 */
@@ -197,6 +209,8 @@ export interface components {
             record_label: string;
             /** @example tickets.ticket */
             record_type: string;
+            requires_approval: boolean;
+            success_conditions?: null | components["schemas"]["FilterNode"];
             /** @example strong */
             tier: string;
             /**
@@ -262,6 +276,7 @@ export interface components {
                 /** @example tickets.ticket */
                 record_type: string;
                 requested_by?: string | null;
+                result?: null | components["schemas"]["AutonomousOutput"];
                 /** Format: date-time */
                 started_at: string;
                 /** @example done */
@@ -292,6 +307,11 @@ export interface components {
                 enabled: boolean;
                 id: string;
                 instructions?: string | null;
+                /**
+                 * Format: int32
+                 * @example 6
+                 */
+                max_steps: number;
                 /** @example Copiloto de atendimento */
                 name: string;
                 /** Format: int32 */
@@ -300,6 +320,8 @@ export interface components {
                 record_label: string;
                 /** @example tickets.ticket */
                 record_type: string;
+                requires_approval: boolean;
+                success_conditions?: null | components["schemas"]["FilterNode"];
                 /** @example strong */
                 tier: string;
                 /**
@@ -316,12 +338,19 @@ export interface components {
             conditions?: null | components["schemas"]["FilterNode"];
             enabled: boolean;
             instructions?: string | null;
+            /**
+             * Format: int32
+             * @example 6
+             */
+            max_steps?: number;
             /** @example Copiloto de atendimento */
             name: string;
             /** Format: int32 */
             position?: number;
             /** @example tickets.ticket */
             record_type: string;
+            requires_approval?: boolean;
+            success_conditions?: null | components["schemas"]["FilterNode"];
             /** @example strong */
             tier: string;
             tools?: string[];
@@ -343,6 +372,11 @@ export interface components {
                 enabled: boolean;
                 id: string;
                 instructions?: string | null;
+                /**
+                 * Format: int32
+                 * @example 6
+                 */
+                max_steps: number;
                 /** @example Copiloto de atendimento */
                 name: string;
                 /** Format: int32 */
@@ -351,6 +385,8 @@ export interface components {
                 record_label: string;
                 /** @example tickets.ticket */
                 record_type: string;
+                requires_approval: boolean;
+                success_conditions?: null | components["schemas"]["FilterNode"];
                 /** @example strong */
                 tier: string;
                 /**

@@ -25,6 +25,8 @@ interface Draft {
   position: string
   enabled: boolean
   tools: string[]
+  requiresApproval: boolean
+  maxSteps: string
 }
 
 export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: () => void }) {
@@ -45,10 +47,13 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
     position: String(agent?.position ?? 0),
     enabled: agent?.enabled ?? true,
     tools: agent?.tools ?? [],
+    requiresApproval: agent?.requires_approval ?? true,
+    maxSteps: String(agent?.max_steps ?? 6),
   }))
   const recordType = draft.recordType || recordTypes[0]?.recordType || ''
   const schema = useFieldSchema(recordType, recordType !== '')
   const [conditions, setConditions] = useState<DraftGroup>(() => toDraft((agent?.conditions as FilterNode | null | undefined) ?? null))
+  const [success, setSuccess] = useState<DraftGroup>(() => toDraft((agent?.success_conditions as FilterNode | null | undefined) ?? null))
   const [error, setError] = useState<string | null>(null)
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }))
 
@@ -60,6 +65,9 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
         instructions: draft.instructions.trim() || null,
         conditions: schema.data ? serializeFilter(conditions, schema.data) : null,
         tools: draft.tools,
+        success_conditions: schema.data ? serializeFilter(success, schema.data) : null,
+        requires_approval: draft.requiresApproval,
+        max_steps: Number.parseInt(draft.maxSteps, 10) || 6,
         tier: draft.tier,
         position: Number.parseInt(draft.position, 10) || 0,
         enabled: draft.enabled,
@@ -109,6 +117,7 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
                   onValueChange={(value) => {
                     set('recordType', value)
                     setConditions(toDraft(null))
+                    setSuccess(toDraft(null))
                   }}
                 >
                   {recordTypes.map((type) => (
@@ -171,6 +180,29 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
               <FilterBuilder schema={schema.data} value={conditions} onChange={setConditions} />
             </fieldset>
           )}
+          <fieldset className="grid gap-3 rounded-md border p-3">
+            <legend className="px-1 text-sm font-medium">{t('agents.autonomous.title')}</legend>
+            <p className="text-xs text-muted-foreground">{t('agents.autonomous.help')}</p>
+            <ToggleField
+              type="switch"
+              label={t('agents.autonomous.requiresApproval')}
+              description={t('agents.autonomous.requiresApprovalHelp')}
+              checked={draft.requiresApproval}
+              onCheckedChange={(checked) => set('requiresApproval', checked)}
+            />
+            <Field label={t('agents.autonomous.maxSteps')} description={t('agents.autonomous.maxStepsHelp')} className="sm:max-w-xs">
+              {(control) => (
+                <Input {...control} inputMode="numeric" min={1} max={20} value={draft.maxSteps} onChange={(event) => set('maxSteps', event.target.value.replace(/\D/g, ''))} />
+              )}
+            </Field>
+            {schema.data && (
+              <div className="grid gap-2">
+                <p className="text-sm font-medium">{t('agents.autonomous.success')}</p>
+                <p className="text-xs text-muted-foreground">{t('agents.autonomous.successHelp')}</p>
+                <FilterBuilder schema={schema.data} value={success} onChange={setSuccess} />
+              </div>
+            )}
+          </fieldset>
         </DialogForm>
       </DialogContent>
     </Dialog>

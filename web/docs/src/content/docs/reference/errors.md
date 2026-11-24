@@ -241,10 +241,11 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | Code | Status | Meaning |
 | --- | --- | --- |
 | `ai_agents_agent_changed` | 409 | Someone changed the agent in the meantime; reload it and save again. |
+| `ai_agents_approval_unavailable` | 409 | The agent needs approval before an action that changes data, but the approvals module is off or no policy covers the moment `ai_agent_action` on that record type. The autonomous run stops and the record stays with its team. |
 | `ai_agents_agent_not_found` | 404 | AI agent not found, or it does not apply to this record. |
 | `ai_agents_conversation_failed` | 503 | The AI agent could not answer in the customer conversation. The bot passes the conversation to the team. |
 | `ai_agents_copilot_unavailable` | 409 | The record is handled without AI (its service is in manual mode) or no agent helps with it. |
-| `ai_agents_invalid_agent` | 422 | The agent has invalid fields: name missing or taken, unknown record type, model tier or tool, or conditions that cannot be read. |
+| `ai_agents_invalid_agent` | 422 | The agent has invalid fields: name missing or taken, unknown record type, model tier or tool, conditions or success conditions that cannot be read, or a maximum of rounds outside 1–20. |
 | `ai_agents_run_not_found` | 404 | Copilot analysis not found, or its record is not readable. |
 
 ### AI assistant (`ai`)
