@@ -162,6 +162,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai-agents/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_agents_list"];
+        put?: never;
+        post: operations["ai_agents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-agents/agents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ai_agents_update"];
+        post?: never;
+        delete: operations["ai_agents_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-agents/copilot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_agents_copilot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-agents/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ai_agents_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-agents/runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_agents_run_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-agents/tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_agents_tools"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/decisions/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ai_fields_decision_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/decisions/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ai_fields_decision_dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_fields_examples_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/examples/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ai_fields_example_edit"];
+        trace?: never;
+    };
+    "/api/v1/ai-fields/examples/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ai_fields_example_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/examples/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ai_fields_example_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/fill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ai_fields_fill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/records/{record_type}/{record_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_fields_record_decisions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_fields_rules_list"];
+        put: operations["ai_fields_rules_save"];
+        post?: never;
+        delete: operations["ai_fields_rules_reset"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/rules/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_fields_rules_choices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-fields/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_fields_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ai/calls": {
         parameters: {
             query?: never;
@@ -3742,6 +4014,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/knowledge/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["knowledge_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/layouts/{record_type}/{context}": {
         parameters: {
             query?: never;
@@ -4263,6 +4551,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["members_suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/attachments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messaging_download_attachment"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9722,6 +10026,51 @@ export interface components {
             /** @example tickets.ticket */
             record_type: string;
         };
+        AgentChoice: {
+            id: string;
+            /** @example Copiloto de atendimento */
+            name: string;
+        };
+        AgentInput: {
+            conditions?: null | components["schemas"]["FilterNode"];
+            enabled: boolean;
+            instructions?: string | null;
+            /** @example Copiloto de atendimento */
+            name: string;
+            /** Format: int32 */
+            position?: number;
+            /** @example tickets.ticket */
+            record_type: string;
+            /** @example strong */
+            tier: string;
+            tools?: string[];
+            /** Format: int32 */
+            version?: number | null;
+        };
+        AgentResponse: {
+            conditions?: null | components["schemas"]["FilterNode"];
+            enabled: boolean;
+            id: string;
+            instructions?: string | null;
+            /** @example Copiloto de atendimento */
+            name: string;
+            /** Format: int32 */
+            position: number;
+            /** @example Chamados */
+            record_label: string;
+            /** @example tickets.ticket */
+            record_type: string;
+            /** @example strong */
+            tier: string;
+            /**
+             * @example [
+             *       "knowledge.search"
+             *     ]
+             */
+            tools: string[];
+            /** Format: int32 */
+            version: number;
+        };
         /** @enum {string} */
         AggregateDurationUnit: "days" | "hours";
         AggregateFieldResponse: {
@@ -10319,6 +10668,21 @@ export interface components {
             record_id: string;
             /** @example people.person */
             record_type: string;
+        };
+        AttachmentItem: {
+            downloadable: boolean;
+            filename?: string | null;
+            id: string;
+            /** @example audio */
+            kind: string;
+            mime_type?: string | null;
+            /** Format: int64 */
+            size?: number | null;
+            /** @example stored */
+            status: string;
+            transcript?: string | null;
+            /** @example done */
+            transcript_status?: string | null;
         };
         AttachmentResponse: {
             created_at: string;
@@ -10960,15 +11324,18 @@ export interface components {
             reset: boolean;
         };
         ChannelDefinition: {
+            contact_kind?: string | null;
             defaults: {
                 [key: string]: string;
             };
+            family?: string | null;
             fields: components["schemas"]["ChannelField"][];
             key: string;
             label: {
                 [key: string]: string;
             };
             secrets: components["schemas"]["ChannelField"][];
+            webhook_path?: string | null;
         };
         ChannelField: {
             hint: {
@@ -11406,13 +11773,12 @@ export interface components {
         ConversationSummary: {
             assignee_user_id?: string | null;
             channel: components["schemas"]["ConversationChannel"];
-            contact?: null | components["schemas"]["LinkedRecord"];
             created_at: string;
-            deal?: null | components["schemas"]["LinkedRecord"];
             id: string;
             last_message_at: string;
             last_message_direction?: string | null;
             last_message_preview?: string | null;
+            links: components["schemas"]["LinkedRecord"][];
             peer: string;
             peer_name?: string | null;
             reply_window_ends_at?: string | null;
@@ -11479,6 +11845,21 @@ export interface components {
             stage_id?: string | null;
             /** @example Onboarding - Acme */
             title?: string | null;
+        };
+        CopilotOutput: {
+            missing_information: components["schemas"]["MissingItem"][];
+            next_steps: components["schemas"]["NextStep"][];
+            reply: string;
+            summary: string;
+        };
+        CopilotState: {
+            agents: components["schemas"]["AgentChoice"][];
+            available: boolean;
+            last_run?: null | components["schemas"]["RunResponse"];
+            /** @example assisted */
+            mode: string;
+            /** @example manual_mode */
+            reason?: string | null;
         };
         CoreMigrationsResponse: {
             /** Format: int64 */
@@ -12125,6 +12506,32 @@ export interface components {
                 /** Format: int32 */
                 position: number;
                 updated_at: string;
+            };
+        };
+        Data_AgentResponse: {
+            data: {
+                conditions?: null | components["schemas"]["FilterNode"];
+                enabled: boolean;
+                id: string;
+                instructions?: string | null;
+                /** @example Copiloto de atendimento */
+                name: string;
+                /** Format: int32 */
+                position: number;
+                /** @example Chamados */
+                record_label: string;
+                /** @example tickets.ticket */
+                record_type: string;
+                /** @example strong */
+                tier: string;
+                /**
+                 * @example [
+                 *       "knowledge.search"
+                 *     ]
+                 */
+                tools: string[];
+                /** Format: int32 */
+                version: number;
             };
         };
         Data_AggregateResultResponse: {
@@ -12793,13 +13200,12 @@ export interface components {
             data: {
                 assignee_user_id?: string | null;
                 channel: components["schemas"]["ConversationChannel"];
-                contact?: null | components["schemas"]["LinkedRecord"];
                 created_at: string;
-                deal?: null | components["schemas"]["LinkedRecord"];
                 id: string;
                 last_message_at: string;
                 last_message_direction?: string | null;
                 last_message_preview?: string | null;
+                links: components["schemas"]["LinkedRecord"][];
                 peer: string;
                 peer_name?: string | null;
                 reply_window_ends_at?: string | null;
@@ -12819,6 +13225,17 @@ export interface components {
                 previous?: null | components["schemas"]["ConversionSnapshotResponse"];
                 /** @example America/Sao_Paulo */
                 timezone: string;
+            };
+        };
+        Data_CopilotState: {
+            data: {
+                agents: components["schemas"]["AgentChoice"][];
+                available: boolean;
+                last_run?: null | components["schemas"]["RunResponse"];
+                /** @example assisted */
+                mode: string;
+                /** @example manual_mode */
+                reason?: string | null;
             };
         };
         Data_CreatedApiTokenResponse: {
@@ -12967,6 +13384,44 @@ export interface components {
                 owner?: null | components["schemas"]["DealTeamOwnerResponse"];
                 /** @example 70.00 */
                 remaining_percent: string;
+            };
+        };
+        Data_DecisionResponse: {
+            data: {
+                call_id?: string | null;
+                /**
+                 * Format: int32
+                 * @example 62
+                 */
+                confidence: number;
+                /** Format: date-time */
+                created_at: string;
+                /** @example service_id */
+                field_key: string;
+                /** @example Serviço */
+                field_label: string;
+                id: string;
+                /** @example classify */
+                kind: string;
+                /** @example deepseek-chat */
+                model: string;
+                rationale?: string | null;
+                record_id: string;
+                record_label?: string | null;
+                /** @example tickets.ticket */
+                record_type: string;
+                /** Format: date-time */
+                resolved_at?: string | null;
+                /** @example suggested */
+                status: string;
+                /**
+                 * Format: int32
+                 * @example 75
+                 */
+                threshold: number;
+                value?: unknown;
+                /** @example Segunda via de boleto */
+                value_label?: string | null;
             };
         };
         Data_DependencyOverview: {
@@ -13173,6 +13628,40 @@ export interface components {
             data: {
                 /** @example applied */
                 status: string;
+            };
+        };
+        Data_ExampleResponse: {
+            data: {
+                ai_label?: string | null;
+                ai_value?: unknown;
+                correct_label?: string | null;
+                correct_value?: unknown;
+                /** Format: date-time */
+                created_at: string;
+                created_by?: string | null;
+                /** @example service_id */
+                field_key: string;
+                /** @example Serviço */
+                field_label: string;
+                id: string;
+                input_text: string;
+                note?: string | null;
+                /** @example Chamados */
+                record_label: string;
+                /** @example tickets.ticket */
+                record_type: string;
+                /** Format: date-time */
+                reviewed_at?: string | null;
+                reviewed_by?: string | null;
+                /** @example pending */
+                status: string;
+                /** Format: date-time */
+                updated_at: string;
+                /**
+                 * Format: int32
+                 * @example 1
+                 */
+                version: number;
             };
         };
         Data_ExchangeRateResponse: {
@@ -13908,7 +14397,9 @@ export interface components {
         };
         Data_MessageItem: {
             data: {
+                attachments: components["schemas"]["AttachmentItem"][];
                 body: string;
+                content?: Record<string, never> | null;
                 created_at: string;
                 delivered_at?: string | null;
                 /** @example in */
@@ -13918,6 +14409,7 @@ export interface components {
                 id: string;
                 /** @example text */
                 message_type: string;
+                option_id?: string | null;
                 provider_timestamp?: string | null;
                 read_at?: string | null;
                 sender: string;
@@ -14965,6 +15457,29 @@ export interface components {
                 updated_at: string;
             };
         };
+        Data_RunResponse: {
+            data: {
+                agent_id: string;
+                /** @example Copiloto de atendimento */
+                agent_name: string;
+                error?: string | null;
+                /** Format: date-time */
+                finished_at?: string | null;
+                id: string;
+                /** @example assisted */
+                mode: string;
+                output?: null | components["schemas"]["CopilotOutput"];
+                record_id: string;
+                /** @example tickets.ticket */
+                record_type: string;
+                requested_by?: string | null;
+                /** Format: date-time */
+                started_at: string;
+                /** @example done */
+                status: string;
+                steps: components["schemas"]["StepResponse"][];
+            };
+        };
         Data_SavedViewResponse: {
             data: {
                 can_edit: boolean;
@@ -15019,6 +15534,13 @@ export interface components {
                  * @example 30
                  */
                 warm_from: number;
+            };
+        };
+        Data_SearchOutput: {
+            data: {
+                items: components["schemas"]["SearchItem"][];
+                /** @example meaning */
+                mode: string;
             };
         };
         Data_SearchResponse: {
@@ -15426,6 +15948,32 @@ export interface components {
                 updated_at: string;
             }[];
         };
+        Data_Vec_AgentResponse: {
+            data: {
+                conditions?: null | components["schemas"]["FilterNode"];
+                enabled: boolean;
+                id: string;
+                instructions?: string | null;
+                /** @example Copiloto de atendimento */
+                name: string;
+                /** Format: int32 */
+                position: number;
+                /** @example Chamados */
+                record_label: string;
+                /** @example tickets.ticket */
+                record_type: string;
+                /** @example strong */
+                tier: string;
+                /**
+                 * @example [
+                 *       "knowledge.search"
+                 *     ]
+                 */
+                tools: string[];
+                /** Format: int32 */
+                version: number;
+            }[];
+        };
         Data_Vec_AiProfileResponse: {
             data: {
                 api_key_configured: boolean;
@@ -15587,15 +16135,18 @@ export interface components {
         };
         Data_Vec_ChannelDefinition: {
             data: {
+                contact_kind?: string | null;
                 defaults: {
                     [key: string]: string;
                 };
+                family?: string | null;
                 fields: components["schemas"]["ChannelField"][];
                 key: string;
                 label: {
                     [key: string]: string;
                 };
                 secrets: components["schemas"]["ChannelField"][];
+                webhook_path?: string | null;
             }[];
         };
         Data_Vec_ClockResponse: {
@@ -15669,6 +16220,44 @@ export interface components {
                 /** Format: int32 */
                 position: number;
                 updated_at: string;
+            }[];
+        };
+        Data_Vec_DecisionResponse: {
+            data: {
+                call_id?: string | null;
+                /**
+                 * Format: int32
+                 * @example 62
+                 */
+                confidence: number;
+                /** Format: date-time */
+                created_at: string;
+                /** @example service_id */
+                field_key: string;
+                /** @example Serviço */
+                field_label: string;
+                id: string;
+                /** @example classify */
+                kind: string;
+                /** @example deepseek-chat */
+                model: string;
+                rationale?: string | null;
+                record_id: string;
+                record_label?: string | null;
+                /** @example tickets.ticket */
+                record_type: string;
+                /** Format: date-time */
+                resolved_at?: string | null;
+                /** @example suggested */
+                status: string;
+                /**
+                 * Format: int32
+                 * @example 75
+                 */
+                threshold: number;
+                value?: unknown;
+                /** @example Segunda via de boleto */
+                value_label?: string | null;
             }[];
         };
         Data_Vec_DirectoryTeamResponse: {
@@ -16308,6 +16897,15 @@ export interface components {
                 tags: components["schemas"]["TagSummary"][];
             }[];
         };
+        Data_Vec_RecordTypeChoice: {
+            data: {
+                fields: components["schemas"]["FieldChoice"][];
+                /** @example Chamados */
+                label: string;
+                /** @example tickets.ticket */
+                record_type: string;
+            }[];
+        };
         Data_Vec_RelationInfoResponse: {
             data: {
                 /** @example contracts */
@@ -16397,6 +16995,29 @@ export interface components {
                 /** Format: int32 */
                 threshold_days: number;
                 updated_at: string;
+            }[];
+        };
+        Data_Vec_RuleResponse: {
+            data: {
+                customized: boolean;
+                enabled: boolean;
+                /** @example service_id */
+                field_key: string;
+                /** @example Serviço */
+                field_label: string;
+                has_default: boolean;
+                instructions: string;
+                /** @example classify */
+                kind: string;
+                /** @example Chamados */
+                record_label: string;
+                /** @example tickets.ticket */
+                record_type: string;
+                /**
+                 * Format: int32
+                 * @example 75
+                 */
+                threshold: number;
             }[];
         };
         Data_Vec_ScoringModelResponse: {
@@ -16547,6 +17168,19 @@ export interface components {
                 labels: {
                     [key: string]: string;
                 };
+            }[];
+        };
+        Data_Vec_ToolInfo: {
+            data: {
+                description: string;
+                /** @example read */
+                effect: string;
+                /** @example knowledge.search */
+                key: string;
+                /** @example Busca na base de conhecimento */
+                label: string;
+                permission?: string | null;
+                runs_in_assisted_mode: boolean;
             }[];
         };
         Data_Vec_TrackingObjectionResponse: {
@@ -16890,6 +17524,42 @@ export interface components {
         };
         /** @example 15000.00 */
         DecimalInput: string | number;
+        DecisionResponse: {
+            call_id?: string | null;
+            /**
+             * Format: int32
+             * @example 62
+             */
+            confidence: number;
+            /** Format: date-time */
+            created_at: string;
+            /** @example service_id */
+            field_key: string;
+            /** @example Serviço */
+            field_label: string;
+            id: string;
+            /** @example classify */
+            kind: string;
+            /** @example deepseek-chat */
+            model: string;
+            rationale?: string | null;
+            record_id: string;
+            record_label?: string | null;
+            /** @example tickets.ticket */
+            record_type: string;
+            /** Format: date-time */
+            resolved_at?: string | null;
+            /** @example suggested */
+            status: string;
+            /**
+             * Format: int32
+             * @example 75
+             */
+            threshold: number;
+            value?: unknown;
+            /** @example Segunda via de boleto */
+            value_label?: string | null;
+        };
         DependencyItem: {
             created_at: string;
             id: string;
@@ -17358,6 +18028,54 @@ export interface components {
             event_type: string;
             resource: string;
         };
+        ExampleInput: {
+            correct_value?: unknown;
+            note?: string | null;
+            /**
+             * Format: int32
+             * @example 1
+             */
+            version: number;
+        };
+        ExampleResponse: {
+            ai_label?: string | null;
+            ai_value?: unknown;
+            correct_label?: string | null;
+            correct_value?: unknown;
+            /** Format: date-time */
+            created_at: string;
+            created_by?: string | null;
+            /** @example service_id */
+            field_key: string;
+            /** @example Serviço */
+            field_label: string;
+            id: string;
+            input_text: string;
+            note?: string | null;
+            /** @example Chamados */
+            record_label: string;
+            /** @example tickets.ticket */
+            record_type: string;
+            /** Format: date-time */
+            reviewed_at?: string | null;
+            reviewed_by?: string | null;
+            /** @example pending */
+            status: string;
+            /** Format: date-time */
+            updated_at: string;
+            /**
+             * Format: int32
+             * @example 1
+             */
+            version: number;
+        };
+        ExampleReview: {
+            /**
+             * Format: int32
+             * @example 1
+             */
+            version: number;
+        };
         ExchangeRateResponse: {
             /** @example 2026-10-22T13:45:00Z */
             created_at: string;
@@ -17494,6 +18212,18 @@ export interface components {
         FavoriteType: "record" | "view";
         /** @enum {string} */
         FieldAccess: "hidden" | "read_only" | "editable";
+        FieldChoice: {
+            /** @example service_id */
+            key: string;
+            /**
+             * @example [
+             *       "classify"
+             *     ]
+             */
+            kinds: string[];
+            /** @example Serviço */
+            label: string;
+        };
         FieldOptionRequest: {
             /** @example #e5534b */
             color?: string | null;
@@ -17604,6 +18334,12 @@ export interface components {
             /** Format: int64 */
             size: number;
             uploaded_by?: null | components["schemas"]["UserReferenceResponse"];
+        };
+        FillRequest: {
+            record_id: string;
+            /** @example tickets.ticket */
+            record_type: string;
+            text?: string | null;
         };
         FilterCondition: {
             /** @example name */
@@ -18945,8 +19681,12 @@ export interface components {
             linked: boolean;
         };
         LinkRequest: {
-            contact_id?: string | null;
-            deal_id?: string | null;
+            links: components["schemas"]["LinkTarget"][];
+        };
+        LinkTarget: {
+            record_id: string;
+            /** @example tickets.ticket */
+            record_type: string;
         };
         LinkedDealValueResponse: {
             /** @example 15000.00 */
@@ -18959,6 +19699,8 @@ export interface components {
         LinkedRecord: {
             accessible: boolean;
             id: string;
+            /** @example people.person */
+            record_type: string;
             title?: string | null;
         };
         LinkedRecordResponse: {
@@ -19254,7 +19996,9 @@ export interface components {
             survivor_id: string;
         };
         MessageItem: {
+            attachments: components["schemas"]["AttachmentItem"][];
             body: string;
+            content?: Record<string, never> | null;
             created_at: string;
             delivered_at?: string | null;
             /** @example in */
@@ -19264,6 +20008,7 @@ export interface components {
             id: string;
             /** @example text */
             message_type: string;
+            option_id?: string | null;
             provider_timestamp?: string | null;
             read_at?: string | null;
             sender: string;
@@ -19288,6 +20033,12 @@ export interface components {
             modules: components["schemas"]["ModuleMigrationsResponse"][];
             pending_total: number;
             problems: string[];
+        };
+        MissingItem: {
+            /** @example Número do contrato */
+            item: string;
+            /** @example Pode me informar o número do contrato? */
+            question: string;
         };
         ModuleCompatibilityResponse: {
             detail?: string | null;
@@ -19432,6 +20183,11 @@ export interface components {
             name: string;
             /** Format: int64 */
             probability?: number | null;
+        };
+        NextStep: {
+            reason: string;
+            /** @example Emitir a segunda via do boleto */
+            title: string;
         };
         NoteResponse: {
             author?: null | components["schemas"]["UserReferenceResponse"];
@@ -20196,13 +20952,12 @@ export interface components {
             data: {
                 assignee_user_id?: string | null;
                 channel: components["schemas"]["ConversationChannel"];
-                contact?: null | components["schemas"]["LinkedRecord"];
                 created_at: string;
-                deal?: null | components["schemas"]["LinkedRecord"];
                 id: string;
                 last_message_at: string;
                 last_message_direction?: string | null;
                 last_message_preview?: string | null;
+                links: components["schemas"]["LinkedRecord"][];
                 peer: string;
                 peer_name?: string | null;
                 reply_window_ends_at?: string | null;
@@ -20335,6 +21090,41 @@ export interface components {
                 /** @example metadata */
                 visibility: string;
                 visibility_is_default: boolean;
+            }[];
+            meta: components["schemas"]["PageMeta"];
+        };
+        Page_ExampleResponse: {
+            data: {
+                ai_label?: string | null;
+                ai_value?: unknown;
+                correct_label?: string | null;
+                correct_value?: unknown;
+                /** Format: date-time */
+                created_at: string;
+                created_by?: string | null;
+                /** @example service_id */
+                field_key: string;
+                /** @example Serviço */
+                field_label: string;
+                id: string;
+                input_text: string;
+                note?: string | null;
+                /** @example Chamados */
+                record_label: string;
+                /** @example tickets.ticket */
+                record_type: string;
+                /** Format: date-time */
+                reviewed_at?: string | null;
+                reviewed_by?: string | null;
+                /** @example pending */
+                status: string;
+                /** Format: date-time */
+                updated_at: string;
+                /**
+                 * Format: int32
+                 * @example 1
+                 */
+                version: number;
             }[];
             meta: components["schemas"]["PageMeta"];
         };
@@ -22695,6 +23485,13 @@ export interface components {
             record_id: string;
             tags: components["schemas"]["TagSummary"][];
         };
+        RecordTypeChoice: {
+            fields: components["schemas"]["FieldChoice"][];
+            /** @example Chamados */
+            label: string;
+            /** @example tickets.ticket */
+            record_type: string;
+        };
         RecoveryCodesResponse: {
             /**
              * @example [
@@ -22917,7 +23714,8 @@ export interface components {
             items: components["schemas"]["PriceListItemRequest"][];
         };
         ReplyRequest: {
-            body: string;
+            body?: string;
+            content?: Record<string, never> | null;
         };
         ReportDeliveryResponse: {
             failure_reason?: string | null;
@@ -23101,6 +23899,42 @@ export interface components {
             /** @example 2026-10-20T13:45:00Z */
             updated_at: string;
         };
+        RuleInput: {
+            enabled: boolean;
+            /** @example service_id */
+            field_key: string;
+            instructions?: string | null;
+            /** @example classify */
+            kind: string;
+            /** @example tickets.ticket */
+            record_type: string;
+            /**
+             * Format: int32
+             * @example 75
+             */
+            threshold: number;
+        };
+        RuleResponse: {
+            customized: boolean;
+            enabled: boolean;
+            /** @example service_id */
+            field_key: string;
+            /** @example Serviço */
+            field_label: string;
+            has_default: boolean;
+            instructions: string;
+            /** @example classify */
+            kind: string;
+            /** @example Chamados */
+            record_label: string;
+            /** @example tickets.ticket */
+            record_type: string;
+            /**
+             * Format: int32
+             * @example 75
+             */
+            threshold: number;
+        };
         RunAutomationRequest: {
             record_id: string;
         };
@@ -23112,6 +23946,33 @@ export interface components {
             preset?: string | null;
             /** @example 2026-03-31 */
             to?: string | null;
+        };
+        RunRequest: {
+            agent_id?: string | null;
+            record_id: string;
+            /** @example tickets.ticket */
+            record_type: string;
+        };
+        RunResponse: {
+            agent_id: string;
+            /** @example Copiloto de atendimento */
+            agent_name: string;
+            error?: string | null;
+            /** Format: date-time */
+            finished_at?: string | null;
+            id: string;
+            /** @example assisted */
+            mode: string;
+            output?: null | components["schemas"]["CopilotOutput"];
+            record_id: string;
+            /** @example tickets.ticket */
+            record_type: string;
+            requested_by?: string | null;
+            /** Format: date-time */
+            started_at: string;
+            /** @example done */
+            status: string;
+            steps: components["schemas"]["StepResponse"][];
         };
         RunStepResponse: {
             action?: string | null;
@@ -23331,6 +24192,18 @@ export interface components {
             subtitle?: string | null;
             /** @example Maria Silva */
             title: string;
+        };
+        SearchItem: {
+            article_id: string;
+            excerpt: string;
+            /** Format: double */
+            score: number;
+            title: string;
+        };
+        SearchOutput: {
+            items: components["schemas"]["SearchItem"][];
+            /** @example meaning */
+            mode: string;
         };
         SearchResponse: {
             groups: components["schemas"]["SearchGroupResponse"][];
@@ -23880,6 +24753,27 @@ export interface components {
         StatusRequest: {
             status: components["schemas"]["ConversationStatus"];
         };
+        StepResponse: {
+            call_id?: string | null;
+            /** Format: int32 */
+            duration_ms: number;
+            error?: string | null;
+            input?: Record<string, never> | null;
+            /** @example tool */
+            kind: string;
+            model?: string | null;
+            output?: Record<string, never> | null;
+            /** Format: int32 */
+            position: number;
+            /** Format: date-time */
+            started_at: string;
+            /** @example done */
+            status: string;
+            /** @example knowledge.search */
+            tool?: string | null;
+            /** @example Busca na base de conhecimento */
+            tool_label?: string | null;
+        };
         /** @enum {string} */
         StorageDriverDto: "local" | "s3";
         StorageSettingsDto: {
@@ -24129,6 +25023,17 @@ export interface components {
         };
         TokenRequest: {
             token: string;
+        };
+        ToolInfo: {
+            description: string;
+            /** @example read */
+            effect: string;
+            /** @example knowledge.search */
+            key: string;
+            /** @example Busca na base de conhecimento */
+            label: string;
+            permission?: string | null;
+            runs_in_assisted_mode: boolean;
         };
         TrackingObjectionResponse: {
             created_at: string;
@@ -25567,6 +26472,1147 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_agents_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every AI agent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_AgentResponse"];
+                };
+            };
+            /** @description Missing `ai_agents.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_agents_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentInput"];
+            };
+        };
+        responses: {
+            /** @description Agent created (`ai_agents.agent_created`) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_AgentResponse"];
+                };
+            };
+            /** @description Missing `ai_agents.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Name missing or taken, unknown record type, tier or tool, or unreadable conditions (`ai_agents_invalid_agent`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_agents_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentInput"];
+            };
+        };
+        responses: {
+            /** @description Agent replaced (`ai_agents.agent_updated`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_AgentResponse"];
+                };
+            };
+            /** @description Missing `ai_agents.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Agent not found (`ai_agents_agent_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Someone changed it in the meantime (`ai_agents_agent_changed`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid agent (`ai_agents_invalid_agent`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_agents_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Agent removed (`ai_agents.agent_deleted`); its past runs stay */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing `ai_agents.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Agent not found (`ai_agents_agent_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_agents_copilot: {
+        parameters: {
+            query: {
+                record_type: string;
+                record_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Whether the copilot can help with the record (`reason`: manual_mode, no_agent, ai_not_configured), the agents that apply and the last analysis */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_CopilotState"];
+                };
+            };
+            /** @description Missing `ai_agents.use` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Record not found or not readable (`record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_agents_run: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunRequest"];
+            };
+        };
+        responses: {
+            /** @description The copilot analysed the record (`ai_agents.run_finished`): summary, suggested reply, missing information and next steps, with every step it took. A failed analysis comes back with `status: failed` and the reason */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_RunResponse"];
+                };
+            };
+            /** @description Missing `ai_agents.use` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Record or agent not found (`record_not_found`, `ai_agents_agent_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The record is handled without AI or no agent applies (`ai_agents_copilot_unavailable`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description AI is not set up (`ai_not_configured`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_agents_run_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One copilot analysis with its steps */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_RunResponse"];
+                };
+            };
+            /** @description Not found or the record is not readable (`ai_agents_run_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_agents_tools: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operations marked for AI that agents may use, with their effect; only read tools run in assisted mode */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_ToolInfo"];
+                };
+            };
+            /** @description Missing `ai_agents.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_decision_accept: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The suggested value was written to the record by the person */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DecisionResponse"];
+                };
+            };
+            /** @description Suggestion not found or record not editable (`ai_fields_decision_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The suggestion was already handled (`ai_fields_decision_closed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The AI found no value to accept (`ai_fields_decision_empty`) or the record refused it. `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_decision_dismiss: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Suggestion dismissed without changing the record (`ai_fields.suggestion_dismissed`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DecisionResponse"];
+                };
+            };
+            /** @description Suggestion not found or record not editable (`ai_fields_decision_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The suggestion was already handled (`ai_fields_decision_closed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_examples_list: {
+        parameters: {
+            query?: {
+                /** @example pending */
+                status?: string | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Corrections people made to AI values, kept as examples once a reviewer approves them */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ExampleResponse"];
+                };
+            };
+            /** @description Missing `ai_fields.review` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown status (`ai_fields_invalid_example`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_example_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExampleInput"];
+            };
+        };
+        responses: {
+            /** @description Correct value or reviewer note changed (`ai_fields.example_updated`); a new version */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ExampleResponse"];
+                };
+            };
+            /** @description Missing `ai_fields.review` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Example not found (`ai_fields_example_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Someone changed it in the meantime (`ai_fields_example_changed`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Value is not an option of the field or note too long (`ai_fields_invalid_example`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_example_approve: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExampleReview"];
+            };
+        };
+        responses: {
+            /** @description Example approved (`ai_fields.example_approved`); the AI sees it in the next fills of this field */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ExampleResponse"];
+                };
+            };
+            /** @description Missing `ai_fields.review` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Example not found (`ai_fields_example_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Someone changed it in the meantime (`ai_fields_example_changed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The example has no correct value yet (`ai_fields_invalid_example`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_example_reject: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExampleReview"];
+            };
+        };
+        responses: {
+            /** @description Example rejected (`ai_fields.example_rejected`); the AI no longer sees it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ExampleResponse"];
+                };
+            };
+            /** @description Missing `ai_fields.review` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Example not found (`ai_fields_example_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Someone changed it in the meantime (`ai_fields_example_changed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_fill: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FillRequest"];
+            };
+        };
+        responses: {
+            /** @description Empty fields filled now; values the AI was not sure about wait in the review queue */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_DecisionResponse"];
+                };
+            };
+            /** @description Record not found or not editable (`record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description AI is not set up for filling fields (`ai_fields_not_configured`) or the provider failed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_record_decisions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_type: string;
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The latest AI decision for each field of the record */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_DecisionResponse"];
+                };
+            };
+            /** @description Record not found or not readable (`record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_rules_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fields the AI fills, by record type: the ones modules suggest and the ones the organization set up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_RuleResponse"];
+                };
+            };
+            /** @description Missing `ai_fields.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_rules_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleInput"];
+            };
+        };
+        responses: {
+            /** @description Rule saved (`ai_fields.rule_saved`); returns every rule */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_RuleResponse"];
+                };
+            };
+            /** @description Missing `ai_fields.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown record type or field, a way of filling the field does not support, threshold above 100 or instructions too long (`ai_fields_invalid_rule`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_rules_reset: {
+        parameters: {
+            query: {
+                record_type: string;
+                field_key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Custom rule removed (`ai_fields.rule_reset`); a field a module suggests goes back to its default */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing `ai_fields.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The field has no custom rule (`ai_fields_rule_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_rules_choices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Record types and the fields the AI can fill on each, with the ways each field can be filled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_RecordTypeChoice"];
+                };
+            };
+            /** @description Missing `ai_fields.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_fields_suggestions: {
+        parameters: {
+            query?: {
+                record_type?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Review queue: values the AI was not sure about, newest first, on records the person can read */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_DecisionResponse"];
                 };
             };
             /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
@@ -44117,6 +46163,56 @@ export interface operations {
             };
         };
     };
+    knowledge_search: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published articles the person can read, closest in meaning to the question when AI embeddings are set up (`mode: meaning`), otherwise by words (`mode: text`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_SearchOutput"];
+                };
+            };
+            /** @description Missing `knowledge.article.read` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Question too short or too long, or limit out of range (`knowledge_invalid_query`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     layouts_get: {
         parameters: {
             query?: never;
@@ -47198,6 +49294,56 @@ export interface operations {
             };
         };
     };
+    messaging_download_attachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Attachment id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Content of a file received or sent in a conversation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Missing `messaging.view` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown attachment, or its file was removed after transcription (`messaging_attachment_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     messaging_list_channels: {
         parameters: {
             query?: never;
@@ -47558,10 +49704,10 @@ export interface operations {
                 status?: string;
                 /** @description `me`, `none` (unassigned), `any` or a user id */
                 assignee?: string;
-                /** @description Conversations linked to this contact */
-                contact_id?: string;
-                /** @description Conversations linked to this deal */
-                deal_id?: string;
+                /** @description With `record_id`: conversations linked to this record (contact, ticket, deal...) */
+                record_type?: string;
+                /** @description Id of the linked record */
+                record_id?: string;
                 /** @description Only conversations with unread messages */
                 unread?: boolean;
                 /** @description Text in the phone/e-mail, name, subject or last message */
@@ -47577,7 +49723,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Conversations, most recent activity first. Linked contact/deal come with `accessible = false` and no title when the user cannot read them */
+            /** @description Conversations, most recent activity first. Linked records come with `accessible = false` and no title when the user cannot read them */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -47744,7 +49890,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Links set to the given contact and deal (`null` removes the link). Both records must be readable by the user, and the user must be able to read the records currently linked to change them. Publishes `conversation.linked` */
+            /** @description Replaces the records linked to the conversation (contacts, companies, tickets, deals... up to 20). Every record added or removed must be readable by the user. Publishes `conversation.linked` */
             200: {
                 headers: {
                     [name: string]: unknown;

@@ -3,6 +3,7 @@ pub mod operations {
     pub const AI_COMPOSE: &str = "ai.compose";
     pub const AI_NEXT_ACTIONS: &str = "ai.next_actions";
     pub const AI_SUMMARY: &str = "ai.summary";
+    pub const AI_FIELDS_FILL: &str = "ai_fields.fill";
     pub const APPROVALS_APPROVE: &str = "approvals.approve";
     pub const APPROVALS_CANCEL: &str = "approvals.cancel";
     pub const APPROVALS_REJECT: &str = "approvals.reject";
@@ -36,11 +37,13 @@ pub mod operations {
     pub const FORECAST_SUMMARY: &str = "forecast.summary";
     pub const GOALS_GET: &str = "goals.get";
     pub const GOALS_LIST: &str = "goals.list";
+    pub const KNOWLEDGE_SEARCH: &str = "knowledge.search";
     pub const LEADS_CONVERT: &str = "leads.convert";
     pub const LEADS_DISQUALIFY: &str = "leads.disqualify";
     pub const LEADS_QUALIFY: &str = "leads.qualify";
     pub const LINE_ITEMS_LIST: &str = "line_items.list";
     pub const LINE_ITEMS_REPLACE: &str = "line_items.replace";
+    pub const MESSAGING_INGEST: &str = "messaging.ingest";
     pub const MESSAGING_REPLY: &str = "messaging.reply";
     pub const NOTES_CREATE: &str = "notes.create";
     pub const NOTES_DELETE: &str = "notes.delete";

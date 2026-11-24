@@ -5,10 +5,10 @@ import { useSession } from '@/app/session/session-context'
 import { errorMessage } from '@/components/feedback'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { History } from 'lucide-react'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 
 import { revisionChanges, type FieldChange } from './diff'
-import { documentKeys, publicationApi, useDocumentKind, type DocumentRecord, type PublicationRevision } from './document'
+import { DocumentKindContext, documentKeys, publicationApi, type DocumentRecord, type PublicationRevision, type VersionsSubject } from './document'
 
 interface VersionsDialogProps {
   open: boolean
@@ -17,6 +17,14 @@ interface VersionsDialogProps {
   onOpenChange: (open: boolean) => void
   beforeRestore: () => Promise<boolean>
   onChanged: (record: DocumentRecord, draftReplaced: boolean) => void
+  subject?: VersionsSubject
+}
+
+function useSubject(subject?: VersionsSubject): VersionsSubject {
+  const context = useContext(DocumentKindContext)
+  const kind = subject ?? context
+  if (!kind) throw new Error('VersionsDialog needs a subject or a DocumentKindContext')
+  return kind
 }
 
 export function useRevisions(recordType: string, id: string, enabled: boolean) {
@@ -28,9 +36,9 @@ function titleOf(revision: PublicationRevision): string {
   return typeof title === 'string' ? title : ''
 }
 
-export function VersionsDialog({ open, record: page, activeRevisionId, onOpenChange, beforeRestore, onChanged }: VersionsDialogProps) {
-  const kind = useDocumentKind()
-  const t = useEditorialTranslation()
+export function VersionsDialog({ open, record: page, activeRevisionId, onOpenChange, beforeRestore, onChanged, subject }: VersionsDialogProps) {
+  const kind = useSubject(subject)
+  const t = useEditorialTranslation(kind)
   const client = useQueryClient()
   const formatting = useRecordFormatting()
   const users = useOrganizationUsers()
@@ -112,7 +120,7 @@ export function VersionsDialog({ open, record: page, activeRevisionId, onOpenCha
                   )}
                 </div>
                 {comparing === revision.id && (
-                  <CompareRevision revisionId={revision.id} record={page} describe={describe} fieldName={fieldName} />
+                  <CompareRevision subject={kind} revisionId={revision.id} record={page} describe={describe} fieldName={fieldName} />
                 )}
               </li>
             ))}
@@ -123,9 +131,8 @@ export function VersionsDialog({ open, record: page, activeRevisionId, onOpenCha
   )
 }
 
-function CompareRevision({ revisionId, record, describe, fieldName }: { revisionId: string; record: DocumentRecord; describe: (change: FieldChange) => string; fieldName: (field: string) => string }) {
-  const t = useEditorialTranslation()
-  const kind = useDocumentKind()
+function CompareRevision({ subject: kind, revisionId, record, describe, fieldName }: { subject: VersionsSubject; revisionId: string; record: DocumentRecord; describe: (change: FieldChange) => string; fieldName: (field: string) => string }) {
+  const t = useEditorialTranslation(kind)
   const revision = useQuery({ queryKey: [...documentKeys(kind.recordType).all, 'revision', revisionId], queryFn: () => publicationApi(kind.recordType).revision(revisionId) })
   if (revision.isPending) return <p className="editorial-muted">{t('diff.loading')}</p>
   const changes = revisionChanges(revision.data?.payload?.fields ?? {}, record)

@@ -1,13 +1,14 @@
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { useContext } from 'react'
 
-import { DocumentKindContext } from './document'
+import { DocumentKindContext, type VersionsSubject } from './document'
 
 export type EditorialTranslate = (key: string, options?: Record<string, unknown>) => string
 
-export function useEditorialTranslation(): EditorialTranslate {
+export function useEditorialTranslation(subject?: Pick<VersionsSubject, 'texts'>): EditorialTranslate {
   const base = useModuleTranslation('editorial') as unknown as EditorialTranslate
-  const kind = useContext(DocumentKindContext)
+  const context = useContext(DocumentKindContext)
+  const kind = subject ?? context
   const own = useModuleTranslation(kind?.texts?.namespace ?? 'editorial') as unknown as EditorialTranslate
   return (key, options) => {
     if (kind?.texts) {

@@ -363,7 +363,7 @@ async fn check(
     let explanation = parsed
         .get("explanation")
         .and_then(Value::as_str)
-        .map(|text| crate::context::truncate(text.trim(), 500))
+        .map(|text| aphel_sdk::ai::truncate(text.trim(), 500))
         .unwrap_or_default();
     let filter = parsed.get("filter").cloned().unwrap_or(Value::Null);
     if filter.is_null() {

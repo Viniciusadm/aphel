@@ -189,7 +189,7 @@ pub(crate) fn thirty_days_ago() -> NaiveDateTime {
 }
 
 pub(crate) async fn purge(tx: &mut Tx) -> Result<(), AppError> {
-    for table in ["ai_call_payloads", "ai_calls", "ai_usage"] {
+    for table in ["ai_call_payloads", "ai_calls", "ai_usage", "ai_embeddings"] {
         sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {table}")))
             .execute(&mut **tx)
             .await?;

@@ -958,6 +958,13 @@ impl App {
             .find(|entry| entry.key == key)
     }
 
+    pub fn ai_tools(&self) -> Vec<Arc<crate::modules::operations::OperationEntry>> {
+        self.contributions::<crate::modules::operations::OperationEntry>()
+            .into_iter()
+            .filter(|entry| entry.spec.expose.ai)
+            .collect()
+    }
+
     pub fn operations(
         &self,
     ) -> Vec<(

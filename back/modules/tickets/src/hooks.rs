@@ -40,8 +40,11 @@ pub(crate) async fn prepare(
     ctx: &mut HookCtx<'_>,
     mut saving: SavingRecord,
 ) -> Result<SavingRecord, AppError> {
-    if !is_ticket(&saving.record_type) || saving.draft.mode != WriteMode::Create {
+    if !is_ticket(&saving.record_type) {
         return Ok(saving);
+    }
+    if saving.draft.mode == WriteMode::Update {
+        return team_from_new_service(ctx, saving).await;
     }
     let number = store::next_number(ctx.tx).await?;
     let service = match uuid_in(&saving.draft.values, "service_id") {
@@ -81,6 +84,37 @@ pub(crate) async fn prepare(
     }
     if let Some(root) = root {
         values.insert("root_id".to_owned(), json!(root));
+    }
+    Ok(saving)
+}
+
+async fn team_from_new_service(
+    ctx: &mut HookCtx<'_>,
+    mut saving: SavingRecord,
+) -> Result<SavingRecord, AppError> {
+    let values = &saving.draft.values;
+    let Some(service_id) = uuid_in(values, "service_id") else {
+        return Ok(saving);
+    };
+    if !absent(values, "team_id")
+        || store::team_of(ctx.tx, saving.draft.record.record_id)
+            .await?
+            .is_some()
+    {
+        return Ok(saving);
+    }
+    let Some(catalog) = aphel_sdk::service_catalog::catalog_in(ctx.services) else {
+        return Ok(saving);
+    };
+    if let Some(team) = catalog
+        .find(ctx.pool, service_id)
+        .await?
+        .and_then(|service| service.team_id)
+    {
+        saving
+            .draft
+            .values
+            .insert("team_id".to_owned(), json!(team.to_string()));
     }
     Ok(saving)
 }

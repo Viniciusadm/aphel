@@ -15,11 +15,15 @@ required = [
   "notes",
   "messaging",
   "ai",
+  "ai_fields",
   "integrations",
   "exports",
   "org_export",
 ]
 recommended = [
+  "knowledge",
+  "ai_agents",
+  "publication",
   "business_calendar",
   "assignment",
   "automations",

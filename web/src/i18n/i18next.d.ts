@@ -1,5 +1,7 @@
 import 'i18next'
 import type aiNamespace from '../modules/ai/i18n/pt-BR.json'
+import type aiAgentsNamespace from '../modules/ai_agents/i18n/pt-BR.json'
+import type aiFieldsNamespace from '../modules/ai_fields/i18n/pt-BR.json'
 import type apiTokensNamespace from './pt-BR/api-tokens.json'
 import type appearanceNamespace from './pt-BR/appearance.json'
 import type approvalsNamespace from '../modules/approvals/i18n/pt-BR.json'
@@ -22,6 +24,7 @@ import type dealsNamespace from '../modules/deals/i18n/pt-BR.json'
 import type dealsRevenueNamespace from '../modules/deals_revenue/i18n/pt-BR.json'
 import type dependenciesNamespace from '../modules/dependencies/i18n/pt-BR.json'
 import type duplicatesNamespace from '../modules/duplicates/i18n/pt-BR.json'
+import type editorialNamespace from './pt-BR/editorial.json'
 import type emailNamespace from '../modules/email/i18n/pt-BR.json'
 import type enrichmentNamespace from '../modules/enrichment/i18n/pt-BR.json'
 import type esignNamespace from '../modules/esign/i18n/pt-BR.json'
@@ -40,6 +43,7 @@ import type importsNamespace from '../modules/imports/i18n/pt-BR.json'
 import type integrationCardNamespace from './pt-BR/integration-card.json'
 import type integrationsNamespace from '../modules/integrations/i18n/pt-BR.json'
 import type keybindingsNamespace from './pt-BR/keybindings.json'
+import type knowledgeNamespace from '../modules/knowledge/i18n/pt-BR.json'
 import type layoutNamespace from './pt-BR/layout.json'
 import type layoutsNamespace from './pt-BR/layouts.json'
 import type leadProNamespace from '../modules/lead_pro/i18n/pt-BR.json'
@@ -83,6 +87,7 @@ import type settingsNamespace from './pt-BR/settings.json'
 import type setupNamespace from './pt-BR/setup.json'
 import type sharingNamespace from './pt-BR/sharing.json'
 import type siteNamespace from '../modules/site/i18n/pt-BR.json'
+import type siteBlocksNamespace from './pt-BR/site-blocks.json'
 import type slaNamespace from '../modules/sla/i18n/pt-BR.json'
 import type ssoNamespace from '../modules/sso/i18n/pt-BR.json'
 import type systemNamespace from './pt-BR/system.json'
@@ -105,6 +110,8 @@ declare module 'i18next' {
     defaultNS: 'common'
     resources: {
       ai: typeof aiNamespace
+      ai_agents: typeof aiAgentsNamespace
+      ai_fields: typeof aiFieldsNamespace
       'api-tokens': typeof apiTokensNamespace
       appearance: typeof appearanceNamespace
       approvals: typeof approvalsNamespace
@@ -127,6 +134,7 @@ declare module 'i18next' {
       deals_revenue: typeof dealsRevenueNamespace
       dependencies: typeof dependenciesNamespace
       duplicates: typeof duplicatesNamespace
+      editorial: typeof editorialNamespace
       email: typeof emailNamespace
       enrichment: typeof enrichmentNamespace
       esign: typeof esignNamespace
@@ -145,6 +153,7 @@ declare module 'i18next' {
       'integration-card': typeof integrationCardNamespace
       integrations: typeof integrationsNamespace
       keybindings: typeof keybindingsNamespace
+      knowledge: typeof knowledgeNamespace
       layout: typeof layoutNamespace
       layouts: typeof layoutsNamespace
       lead_pro: typeof leadProNamespace
@@ -188,6 +197,7 @@ declare module 'i18next' {
       setup: typeof setupNamespace
       sharing: typeof sharingNamespace
       site: typeof siteNamespace
+      'site-blocks': typeof siteBlocksNamespace
       sla: typeof slaNamespace
       sso: typeof ssoNamespace
       system: typeof systemNamespace

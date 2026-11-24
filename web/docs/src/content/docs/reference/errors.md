@@ -236,6 +236,16 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `tenant_slug_taken` | 409 | Another tenant already uses this slug. |
 | `tenant_status_conflict` | 409 | The tenant is not in the state the action needs (for example resuming a tenant that is not suspended). |
 
+### AI agents (`ai_agents`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `ai_agents_agent_changed` | 409 | Someone changed the agent in the meantime; reload it and save again. |
+| `ai_agents_agent_not_found` | 404 | AI agent not found, or it does not apply to this record. |
+| `ai_agents_copilot_unavailable` | 409 | The record is handled without AI (its service is in manual mode) or no agent helps with it. |
+| `ai_agents_invalid_agent` | 422 | The agent has invalid fields: name missing or taken, unknown record type, model tier or tool, or conditions that cannot be read. |
+| `ai_agents_run_not_found` | 404 | Copilot analysis not found, or its record is not readable. |
+
 ### AI assistant (`ai`)
 
 | Code | Status | Meaning |
@@ -246,6 +256,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `ai_invalid_instruction` | 422 | The writing assistant request has invalid fields. |
 | `ai_invalid_prompt` | 422 | The prompt has invalid fields. |
 | `ai_invalid_response` | 503 | The AI provider answered with something the module could not use. |
+| `ai_invalid_vector_item` | 422 | A text sent to the search-by-meaning index has an empty or too long collection, group or item key. |
 | `ai_limit_reached` | 429 | The organization reached its daily limit of AI requests. |
 | `ai_not_configured` | 503 | No active model is routed for this AI task, or none of the routed models answered. |
 | `ai_profile_name_taken` | 409 | Another AI provider already has this name. |
@@ -267,6 +278,21 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `invalid_filter` | 422 | The filter is not valid for the record type. |
 | `organization_not_found` | 404 | Organization not found. |
 | `too_many_ai_profiles` | 422 | The organization reached the limit of 20 AI providers. |
+
+### AI fields (`ai_fields`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `ai_fields_decision_closed` | 409 | The AI suggestion was already accepted, dismissed or replaced. |
+| `ai_fields_decision_empty` | 422 | The AI found no value to accept; choose the value in the record. |
+| `ai_fields_decision_not_found` | 404 | AI suggestion not found, or you cannot edit its record. |
+| `ai_fields_example_changed` | 409 | Someone changed the correction example in the meantime; reload it and try again. |
+| `ai_fields_example_not_found` | 404 | Correction example not found. |
+| `ai_fields_invalid_example` | 422 | The example has an invalid correct value or note, has no correct value to approve, or the status filter is unknown. |
+| `ai_fields_invalid_rule` | 422 | The AI field rule names an unknown record type or field, a way of filling the field does not support, a confidence above 100 or instructions that are too long. |
+| `ai_fields_not_configured` | 503 | No AI model is routed for the task "Fill fields with AI". |
+| `ai_fields_record_not_found` | 404 | The record to fill was not found. |
+| `ai_fields_rule_not_found` | 404 | The field has no custom AI rule to reset. |
 
 ### Approvals (`approvals`)
 
@@ -542,6 +568,12 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `lead_form_owner_unavailable` | 503 | The form is not accepting submissions right now. |
 | `lead_form_payload_too_large` | 422 | The submission exceeds the 64 KB limit. |
 | `lead_form_submission_failed` | 503 | The submission could not be recorded; try again later. |
+
+### Knowledge base (`knowledge`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `knowledge_invalid_query` | 422 | The search needs between 2 and 500 characters and a limit between 1 and 10. |
 
 ### Leads (`leads`)
 

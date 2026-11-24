@@ -1,3 +1,4 @@
+mod ai_context;
 mod hooks;
 mod http;
 mod service;
@@ -31,6 +32,7 @@ impl Module for DependenciesModule {
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
         app.contract(aphel_sdk::dependencies::DESCRIPTOR);
         app.provide::<dyn DependencyWriter>(Arc::new(service::Writer));
+        app.contribute::<dyn aphel_sdk::ai::AiContextSource>(Arc::new(ai_context::AiDependencies));
         app.on(RecordValidating, DEFAULT_PRIORITY, |ctx, args| {
             Box::pin(hooks::block_done_with_open_dependencies(ctx, args))
         })

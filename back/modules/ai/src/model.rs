@@ -47,6 +47,16 @@ pub(crate) struct AiSource {
     pub(crate) label: Option<String>,
 }
 
+impl From<aphel_sdk::ai::AiSourceRef> for AiSource {
+    fn from(source: aphel_sdk::ai::AiSourceRef) -> Self {
+        Self {
+            record_type: source.record_type,
+            record_id: source.record_id,
+            label: source.label,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub(crate) struct AiSummary {
     pub(crate) text: String,

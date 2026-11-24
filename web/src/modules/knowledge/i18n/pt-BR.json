@@ -1,0 +1,69 @@
+{
+  "name": "Base de conhecimento",
+  "description": "Artigos internos escritos pelas equipes, revisados e publicados, buscados por palavras ou por significado e usados pela IA como referência.",
+  "nav": "Base de conhecimento",
+  "list": {
+    "title": "Base de conhecimento",
+    "description": "Procedimentos e respostas que a equipe usa no dia a dia. A IA consulta só os artigos publicados.",
+    "new": "Novo artigo",
+    "search": "Buscar na base",
+    "searchPlaceholder": "Descreva a dúvida, por exemplo: como emitir a segunda via",
+    "byMeaning": "Busca por significado",
+    "byWords": "Busca por palavras",
+    "emptyTitle": "Nenhum artigo ainda",
+    "emptyDescription": "Escreva o primeiro artigo com um procedimento que a equipe repete.",
+    "noResultsTitle": "Nada encontrado",
+    "noResultsDescription": "Tente outras palavras ou descreva a dúvida de outro jeito.",
+    "untitled": "Sem título"
+  },
+  "states": {
+    "draft": "Rascunho",
+    "published": "Publicado",
+    "withdrawn": "Retirado",
+    "changed": "Alterações não publicadas",
+    "awaiting": "Aguardando aprovação"
+  },
+  "editor": {
+    "back": "Base de conhecimento",
+    "title": "Título",
+    "summary": "Resumo",
+    "summaryHelp": "Uma ou duas frases. Aparece na busca e ajuda a IA a escolher o artigo.",
+    "body": "Conteúdo",
+    "team": "Equipe responsável",
+    "teamHelp": "Quem mantém o artigo. Só a equipe edita; todos leem.",
+    "noTeam": "Nenhuma",
+    "save": "Salvar rascunho",
+    "saving": "Salvando…",
+    "saved": "Rascunho salvo",
+    "publish": "Publicar",
+    "publishing": "Publicando…",
+    "published": "Publicação pedida",
+    "awaitingApproval": "A publicação está aguardando aprovação.",
+    "withdraw": "Retirar",
+    "withdrawn": "Retirada pedida",
+    "versions": "Versões",
+    "createTitle": "Novo artigo",
+    "createDescription": "Comece pelo título; o resto você escreve em seguida.",
+    "create": "Criar",
+    "cancel": "Cancelar",
+    "titleRequired": "Escreva um título.",
+    "readOnly": "Você pode ler este artigo, mas só a equipe responsável edita.",
+    "notPublished": "Este artigo ainda não foi publicado."
+  },
+  "versions": {
+    "diff": {
+      "fields": {
+        "title": "Título",
+        "summary": "Resumo",
+        "body": "Conteúdo",
+        "team_id": "Equipe"
+      }
+    },
+    "history": {
+      "title": "Versões do artigo",
+      "description": "Cada versão publicada fica guardada. Restaurar copia a versão para o rascunho; ela só volta a valer quando você publicar de novo.",
+      "empty": "Este artigo ainda não teve versões publicadas.",
+      "live": "Publicada"
+    }
+  }
+}

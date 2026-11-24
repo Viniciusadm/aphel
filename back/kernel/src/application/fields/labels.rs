@@ -7,6 +7,15 @@ use serde::{Deserialize, Serialize};
 pub struct LocalizedLabels(pub BTreeMap<String, String>);
 
 impl LocalizedLabels {
+    pub fn of(pairs: &[(&str, &str)]) -> Self {
+        Self(
+            pairs
+                .iter()
+                .map(|(locale, text)| ((*locale).to_owned(), (*text).to_owned()))
+                .collect(),
+        )
+    }
+
     pub fn from_catalog(catalog: &str, key: &str) -> Self {
         let mut catalog: BTreeMap<String, Self> =
             serde_json::from_str(catalog).expect("valid label catalog");

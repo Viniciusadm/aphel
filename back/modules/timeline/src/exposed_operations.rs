@@ -38,7 +38,30 @@ const OP_TIMELINE_PAGE: OperationKey<Value, Value> = operation!("timeline.page")
 const OP_TIMELINE_KINDS: OperationKey<Value, Value> = operation!("timeline.kinds");
 
 pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
-    app.operation(OP_TIMELINE_PAGE, OperationSpec::read("Owner-authorized record timeline, newest first: { record_type, record_id, cursor?, kinds?: comma-separated contributed keys, per_page? } -> { data, meta: { next_cursor } }"), page);
+    app.operation(
+        OP_TIMELINE_PAGE,
+        OperationSpec::read("Owner-authorized record timeline, newest first: { record_type, record_id, cursor?, kinds?: comma-separated contributed keys, per_page? } -> { data, meta: { next_cursor } }")
+            .labelled(aphel_sdk::fields::LocalizedLabels::of(&[
+                ("pt-BR", "Linha do tempo do registro"),
+                ("en", "Record timeline"),
+            ]))
+            .ai_tool()
+            .with_schemas(
+                serde_json::json!({
+                    "type": "object",
+                    "properties": {
+                        "record_type": { "type": "string" },
+                        "record_id": { "type": "string" },
+                        "cursor": { "type": "string" },
+                        "kinds": { "type": "string" },
+                        "per_page": { "type": "integer", "minimum": 1, "maximum": 100 }
+                    },
+                    "required": ["record_type", "record_id"]
+                }),
+                serde_json::json!({ "type": "object" }),
+            ),
+        page,
+    );
     app.operation(
         OP_TIMELINE_KINDS,
         OperationSpec::read(

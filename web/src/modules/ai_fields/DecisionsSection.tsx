@@ -1,0 +1,121 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Check, Loader2, Sparkles, X } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { ErrorState } from '@/components/ui/error-state'
+import { Skeleton } from '@/components/ui/skeleton'
+import { notifyError, notifySuccess } from '@/components/feedback'
+import type { RecordTabRenderProps } from '@/kernel/modules/define'
+import { useModuleTranslation } from '@/kernel/modules/i18n'
+import { recordsKeys } from '@/sdk'
+import { AI_FIELDS_KEY, aiFieldsApi, aiFieldsKeys, useRecordDecisions, type AiDecision } from './api'
+
+export const STATUS_VARIANT: Record<string, 'secondary' | 'warning' | 'success' | 'outline'> = {
+  applied: 'success',
+  accepted: 'success',
+  suggested: 'warning',
+  corrected: 'secondary',
+  dismissed: 'outline',
+  not_found: 'outline',
+}
+
+export function DecisionLine({ decision, actions }: { decision: AiDecision; actions?: React.ReactNode }) {
+  const t = useModuleTranslation(AI_FIELDS_KEY)
+  return (
+    <div className="grid gap-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-medium">{decision.field_label}</span>
+        <Badge variant={STATUS_VARIANT[decision.status] ?? 'secondary'}>{t(`status.${decision.status}`, { defaultValue: decision.status })}</Badge>
+        <span className="text-xs text-muted-foreground">{t('section.confidence', { value: decision.confidence })}</span>
+      </div>
+      <p className="text-sm">{decision.value_label ?? <span className="text-muted-foreground">{t('section.noValue')}</span>}</p>
+      {decision.rationale && <p className="text-xs text-muted-foreground">{decision.rationale}</p>}
+      {actions}
+    </div>
+  )
+}
+
+export function useDecisionActions(recordType: string, recordId: string) {
+  const t = useModuleTranslation(AI_FIELDS_KEY)
+  const queryClient = useQueryClient()
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: aiFieldsKeys.all })
+    void queryClient.invalidateQueries({ queryKey: recordsKeys.all })
+  }
+  const accept = useMutation({
+    mutationFn: (id: string) => aiFieldsApi.accept(id),
+    onSuccess: () => {
+      notifySuccess(t('section.accepted'))
+      refresh()
+    },
+    onError: (error) => notifyError(error),
+  })
+  const dismiss = useMutation({
+    mutationFn: (id: string) => aiFieldsApi.dismiss(id),
+    onSuccess: () => {
+      notifySuccess(t('section.dismissed'))
+      refresh()
+    },
+    onError: (error) => notifyError(error),
+  })
+  const fill = useMutation({
+    mutationFn: () => aiFieldsApi.fill(recordType, recordId),
+    onSuccess: () => {
+      notifySuccess(t('section.filled'))
+      refresh()
+    },
+    onError: (error) => notifyError(error),
+  })
+  return { accept, dismiss, fill }
+}
+
+export function SuggestionActions({ decision, accept, dismiss }: { decision: AiDecision } & Pick<ReturnType<typeof useDecisionActions>, 'accept' | 'dismiss'>) {
+  const t = useModuleTranslation(AI_FIELDS_KEY)
+  const busy = accept.isPending || dismiss.isPending
+  return (
+    <div className="flex flex-wrap gap-2">
+      {decision.value !== null && decision.value !== undefined && (
+        <Button size="sm" disabled={busy} onClick={() => accept.mutate(decision.id)}>
+          <Check aria-hidden="true" />
+          {t('section.accept')}
+        </Button>
+      )}
+      <Button size="sm" variant="outline" disabled={busy} onClick={() => dismiss.mutate(decision.id)}>
+        <X aria-hidden="true" />
+        {t('section.dismiss')}
+      </Button>
+    </div>
+  )
+}
+
+export function DecisionsSection({ recordType, recordId, readOnly }: RecordTabRenderProps) {
+  const t = useModuleTranslation(AI_FIELDS_KEY)
+  const decisions = useRecordDecisions(recordType, recordId)
+  const { accept, dismiss, fill } = useDecisionActions(recordType, recordId)
+  if (decisions.isPending) return <Skeleton className="h-20 w-full" />
+  if (decisions.isError) return <ErrorState onRetry={() => void decisions.refetch()} />
+  return (
+    <section className="grid gap-3" aria-label={t('section.title')}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">{t('section.title')}</h3>
+        {!readOnly && (
+          <Button size="sm" variant="outline" disabled={fill.isPending} onClick={() => fill.mutate()}>
+            {fill.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
+            {fill.isPending ? t('section.filling') : t('section.fill')}
+          </Button>
+        )}
+      </div>
+      <ul className="grid gap-2">
+        {decisions.data.map((decision) => (
+          <li key={decision.id} className="rounded-md border bg-card px-3 py-2">
+            <DecisionLine
+              decision={decision}
+              actions={!readOnly && decision.status === 'suggested' ? <SuggestionActions decision={decision} accept={accept} dismiss={dismiss} /> : undefined}
+            />
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted-foreground">{t('section.help')}</p>
+    </section>
+  )
+}

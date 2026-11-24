@@ -452,6 +452,9 @@ impl Module for DealsModule {
         app.contribute::<dyn aphel_sdk::record_context::RecordListSource>(std::sync::Arc::new(
             context_source::ContextSource,
         ));
+        app.contribute::<dyn aphel_sdk::ai::AiContextSource>(std::sync::Arc::new(
+            context_source::AiDeals,
+        ));
         app.provide::<dyn aphel_sdk::deals::DealCreditReader>(Arc::new(
             team::credit_reader::CreditReader,
         ));

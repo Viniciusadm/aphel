@@ -105,6 +105,26 @@ pub(crate) fn task_target(task: &str) -> String {
     format!("task:{task}")
 }
 
+fn embedding_route_changed(ctx: &Ctx<'_>, before: &[Route], after: &[Route]) -> bool {
+    let first = |routes: &[Route], target: &str| {
+        routes
+            .iter()
+            .find(|route| route.target == target)
+            .and_then(|route| route.model_ids.first().copied())
+    };
+    std::iter::once(tier_target(AiTier::Embedding))
+        .chain(
+            aphel_sdk::ai::tasks(ctx)
+                .iter()
+                .filter(|task| task.tier == AiTier::Embedding)
+                .map(|task| task_target(task.key)),
+        )
+        .any(|target| {
+            let next = first(after, &target);
+            next.is_some() && first(before, &target) != next
+        })
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct ModelInput {
     pub(crate) model: String,
@@ -622,8 +642,14 @@ pub(crate) async fn replace_routes(
         &snapshot(&routes),
         &DiffOptions::default(),
     )?;
+    let reindex = embedding_route_changed(ctx, &current, &routes);
     let mut tx = ctx.begin().await?;
     store::replace_routes(&mut tx, &routes).await?;
+    if reindex && !aphel_sdk::ai::vector_sources(ctx).is_empty() {
+        ctx.jobs()
+            .enqueue(&mut tx, crate::vectors::reindex_job())
+            .await?;
+    }
     publish_mutation(
         ctx.events(),
         ctx.audit(),

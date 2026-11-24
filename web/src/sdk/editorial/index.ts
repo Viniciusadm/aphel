@@ -32,6 +32,7 @@ export {
   type SettingsProps as DocumentSettingsProps,
   type SiteLanguage,
   type SiteStructure,
+  type VersionsSubject,
 } from './document'
 export { VersionsDialog } from './VersionsDialog'
 export { WhenDialog } from './WhenDialog'

@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 pub const DESCRIPTOR: ContractDescriptor = ContractDescriptor {
-    contract: contract!("ai", "2.0.0"),
+    contract: contract!("ai", "2.1.0"),
     entries: &[
         KeyEntry::new(
             "ai.task",
@@ -14,6 +14,26 @@ pub const DESCRIPTOR: ContractDescriptor = ContractDescriptor {
             "ai.gateway",
             KeyKind::ExtensionPoint,
             "Completions, structured output, tool calls, embeddings and transcription routed by task to the configured providers, with fallback, limits and a cost log",
+        ),
+        KeyEntry::new(
+            "ai.context_source",
+            KeyKind::ExtensionPoint,
+            "Sections a module adds to the context the AI sees about a record (notes, related records, deadlines...), cleaned of sensitive and, when the organization says so, personal fields",
+        ),
+        KeyEntry::new(
+            "ai.record_context",
+            KeyKind::ExtensionPoint,
+            "The context of one record for a prompt: its readable fields plus every applicable context section, with the records it came from",
+        ),
+        KeyEntry::new(
+            "ai.vector_index",
+            KeyKind::ExtensionPoint,
+            "Texts embedded by the routed embedding model, kept per collection and group, and searched by meaning",
+        ),
+        KeyEntry::new(
+            "ai.vector_source",
+            KeyKind::ExtensionPoint,
+            "A collection owner that can hand back all its texts, so the index is rebuilt when the embedding model changes",
         ),
         KeyEntry::new(
             "ai.complete",
@@ -365,4 +385,80 @@ pub struct AiEmbeddings {
     pub call_id: String,
     pub vectors: Vec<Vec<f32>>,
     pub model: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AiSourceRef {
+    pub record_type: String,
+    pub record_id: String,
+    pub label: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AiContextSection {
+    pub key: String,
+    pub data: Value,
+    pub sources: Vec<AiSourceRef>,
+}
+
+impl AiContextSection {
+    pub fn new(key: impl Into<String>, data: Value) -> Self {
+        Self {
+            key: key.into(),
+            data,
+            sources: Vec::new(),
+        }
+    }
+
+    pub fn with_sources(mut self, sources: Vec<AiSourceRef>) -> Self {
+        self.sources = sources;
+        self
+    }
+
+    pub fn is_empty(&self) -> bool {
+        match &self.data {
+            Value::Null => true,
+            Value::Array(items) => items.is_empty(),
+            Value::Object(object) => object.is_empty(),
+            Value::String(text) => text.trim().is_empty(),
+            _ => false,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AiContextDepth {
+    RecordOnly,
+    Full,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AiRecordContext {
+    pub record_type: String,
+    pub record_id: String,
+    pub label: Option<String>,
+    pub entity_label: String,
+    pub text: String,
+    pub values: Value,
+    pub sources: Vec<AiSourceRef>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AiVectorItem {
+    pub item_id: String,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AiVectorGroup {
+    pub group: String,
+    pub items: Vec<AiVectorItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AiVectorMatch {
+    pub group: String,
+    pub item_id: String,
+    pub score: f32,
 }

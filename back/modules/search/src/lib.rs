@@ -4,6 +4,7 @@ pub mod dto;
 mod http;
 pub mod infrastructure;
 mod maintenance;
+mod query;
 
 use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{AppBuilder, Manifest, Module};
@@ -34,6 +35,7 @@ impl Module for SearchModule {
         app.provide::<dyn aphel_sdk::search::SearchMaintenance>(std::sync::Arc::new(
             maintenance::Maintenance,
         ));
+        app.provide::<dyn aphel_sdk::search::SearchQuery>(std::sync::Arc::new(query::Query));
         app.contribute(std::sync::Arc::new(
             aphel_sdk::platform::infrastructure::custom_objects::RecordTypeScopedTable(
                 "search_index",

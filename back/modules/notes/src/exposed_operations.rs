@@ -101,7 +101,29 @@ const OP_NOTES_PIN: OperationKey<Value, Value> = operation!("notes.pin");
 const OP_NOTES_DELETE: OperationKey<Value, Value> = operation!("notes.delete");
 
 pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
-    app.operation(OP_NOTES_LIST, OperationSpec::read("Notes of a record visible to the actor: { record_type, record_id, page?, per_page? } -> { data, total }"), list);
+    app.operation(
+        OP_NOTES_LIST,
+        OperationSpec::read("Notes of a record visible to the actor: { record_type, record_id, page?, per_page? } -> { data, total }")
+            .labelled(aphel_sdk::fields::LocalizedLabels::of(&[
+                ("pt-BR", "Notas do registro"),
+                ("en", "Record notes"),
+            ]))
+            .ai_tool()
+            .with_schemas(
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "record_type": { "type": "string" },
+                        "record_id": { "type": "string" },
+                        "page": { "type": "integer", "minimum": 1 },
+                        "per_page": { "type": "integer", "minimum": 1, "maximum": 100 }
+                    },
+                    "required": ["record_type", "record_id"]
+                }),
+                json!({ "type": "object" }),
+            ),
+        list,
+    );
     app.operation(OP_NOTES_GET, OperationSpec::read("One note: { id }"), get);
     app.operation(OP_NOTES_CREATE, OperationSpec::write("Create a note on a record: { record_type, record_id, body, visibility?: team|private, pinned? }").durable(), create);
     app.operation(

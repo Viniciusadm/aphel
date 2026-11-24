@@ -1,3 +1,4 @@
+mod ai_context;
 mod hooks;
 mod intake;
 mod notifications;
@@ -257,6 +258,13 @@ impl Module for TicketsModule {
             &definition,
         )?));
         app.entity(definition);
+        app.contribute::<dyn aphel_sdk::ai::AiContextSource>(Arc::new(ai_context::AiTicket));
+        app.contribute::<dyn aphel_sdk::ai_agents::AgentModeSource>(Arc::new(
+            ai_context::ServiceMode,
+        ));
+        for default in ai_context::triage() {
+            app.contribute(Arc::new(default));
+        }
         app.filter(RecordSaving, DEFAULT_PRIORITY, |ctx, saving| {
             Box::pin(hooks::prepare(ctx, saving))
         })

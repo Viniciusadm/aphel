@@ -1003,6 +1003,1657 @@
         "x-aphel-module": "kernel"
       }
     },
+    "/api/v1/ai-agents/agents": {
+      "get": {
+        "tags": [
+          "ai_agents"
+        ],
+        "operationId": "ai_agents_list",
+        "responses": {
+          "200": {
+            "description": "Every AI agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_AgentResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_agents.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_agents"
+      },
+      "post": {
+        "tags": [
+          "ai_agents"
+        ],
+        "operationId": "ai_agents_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Agent created (`ai_agents.agent_created`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_AgentResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_agents.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Name missing or taken, unknown record type, tier or tool, or unreadable conditions (`ai_agents_invalid_agent`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_agents"
+      }
+    },
+    "/api/v1/ai-agents/agents/{id}": {
+      "put": {
+        "tags": [
+          "ai_agents"
+        ],
+        "operationId": "ai_agents_update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Agent replaced (`ai_agents.agent_updated`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_AgentResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_agents.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent not found (`ai_agents_agent_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Someone changed it in the meantime (`ai_agents_agent_changed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid agent (`ai_agents_invalid_agent`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_agents"
+      },
+      "delete": {
+        "tags": [
+          "ai_agents"
+        ],
+        "operationId": "ai_agents_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Agent removed (`ai_agents.agent_deleted`); its past runs stay"
+          },
+          "403": {
+            "description": "Missing `ai_agents.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent not found (`ai_agents_agent_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_agents"
+      }
+    },
+    "/api/v1/ai-agents/copilot": {
+      "get": {
+        "tags": [
+          "ai_agents"
+        ],
+        "operationId": "ai_agents_copilot",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the copilot can help with the record (`reason`: manual_mode, no_agent, ai_not_configured), the agents that apply and the last analysis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_CopilotState"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_agents.use` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or not readable (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_agents"
+      }
+    },
+    "/api/v1/ai-agents/runs": {
+      "post": {
+        "tags": [
+          "ai_agents"
+        ],
+        "operationId": "ai_agents_run",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The copilot analysed the record (`ai_agents.run_finished`): summary, suggested reply, missing information and next steps, with every step it took. A failed analysis comes back with `status: failed` and the reason",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_RunResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_agents.use` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or agent not found (`record_not_found`, `ai_agents_agent_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The record is handled without AI or no agent applies (`ai_agents_copilot_unavailable`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI is not set up (`ai_not_configured`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_agents"
+      }
+    },
+    "/api/v1/ai-agents/runs/{id}": {
+      "get": {
+        "tags": [
+          "ai_agents"
+        ],
+        "operationId": "ai_agents_run_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One copilot analysis with its steps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_RunResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or the record is not readable (`ai_agents_run_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_agents"
+      }
+    },
+    "/api/v1/ai-agents/tools": {
+      "get": {
+        "tags": [
+          "ai_agents"
+        ],
+        "operationId": "ai_agents_tools",
+        "responses": {
+          "200": {
+            "description": "Operations marked for AI that agents may use, with their effect; only read tools run in assisted mode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ToolInfo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_agents.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_agents"
+      }
+    },
+    "/api/v1/ai-fields/decisions/{id}/accept": {
+      "post": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_decision_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The suggested value was written to the record by the person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DecisionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Suggestion not found or record not editable (`ai_fields_decision_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The suggestion was already handled (`ai_fields_decision_closed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The AI found no value to accept (`ai_fields_decision_empty`) or the record refused it. `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/decisions/{id}/dismiss": {
+      "post": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_decision_dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suggestion dismissed without changing the record (`ai_fields.suggestion_dismissed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DecisionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Suggestion not found or record not editable (`ai_fields_decision_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The suggestion was already handled (`ai_fields_decision_closed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/examples": {
+      "get": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_examples_list",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "example": "pending"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Corrections people made to AI values, kept as examples once a reviewer approves them",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ExampleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_fields.review` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown status (`ai_fields_invalid_example`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/examples/{id}": {
+      "patch": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_example_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExampleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Correct value or reviewer note changed (`ai_fields.example_updated`); a new version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ExampleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_fields.review` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Example not found (`ai_fields_example_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Someone changed it in the meantime (`ai_fields_example_changed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Value is not an option of the field or note too long (`ai_fields_invalid_example`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/examples/{id}/approve": {
+      "post": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_example_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExampleReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Example approved (`ai_fields.example_approved`); the AI sees it in the next fills of this field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ExampleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_fields.review` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Example not found (`ai_fields_example_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Someone changed it in the meantime (`ai_fields_example_changed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The example has no correct value yet (`ai_fields_invalid_example`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/examples/{id}/reject": {
+      "post": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_example_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExampleReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Example rejected (`ai_fields.example_rejected`); the AI no longer sees it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ExampleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_fields.review` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Example not found (`ai_fields_example_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Someone changed it in the meantime (`ai_fields_example_changed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/fill": {
+      "post": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_fill",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FillRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Empty fields filled now; values the AI was not sure about wait in the review queue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_DecisionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or not editable (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI is not set up for filling fields (`ai_fields_not_configured`) or the provider failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/records/{record_type}/{record_id}/decisions": {
+      "get": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_record_decisions",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest AI decision for each field of the record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_DecisionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or not readable (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/rules": {
+      "get": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_rules_list",
+        "responses": {
+          "200": {
+            "description": "Fields the AI fills, by record type: the ones modules suggest and the ones the organization set up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_RuleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_fields.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      },
+      "put": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_rules_save",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Rule saved (`ai_fields.rule_saved`); returns every rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_RuleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_fields.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown record type or field, a way of filling the field does not support, threshold above 100 or instructions too long (`ai_fields_invalid_rule`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      },
+      "delete": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_rules_reset",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "field_key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Custom rule removed (`ai_fields.rule_reset`); a field a module suggests goes back to its default"
+          },
+          "403": {
+            "description": "Missing `ai_fields.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The field has no custom rule (`ai_fields_rule_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/rules/choices": {
+      "get": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_rules_choices",
+        "responses": {
+          "200": {
+            "description": "Record types and the fields the AI can fill on each, with the ways each field can be filled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_RecordTypeChoice"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_fields.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
+    "/api/v1/ai-fields/suggestions": {
+      "get": {
+        "tags": [
+          "ai_fields"
+        ],
+        "operationId": "ai_fields_suggestions",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Review queue: values the AI was not sure about, newest first, on records the person can read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_DecisionResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai_fields"
+      }
+    },
     "/api/v1/ai/calls": {
       "get": {
         "tags": [
@@ -27444,6 +29095,88 @@
         "x-aphel-module": "integrations"
       }
     },
+    "/api/v1/knowledge/search": {
+      "get": {
+        "tags": [
+          "knowledge"
+        ],
+        "operationId": "knowledge_search",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published articles the person can read, closest in meaning to the question when AI embeddings are set up (`mode: meaning`), otherwise by words (`mode: text`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_SearchOutput"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `knowledge.article.read` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Question too short or too long, or limit out of range (`knowledge_invalid_query`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "knowledge"
+      }
+    },
     "/api/v1/layouts/{record_type}/{context}": {
       "get": {
         "tags": [
@@ -31814,6 +33547,72 @@
         "x-aphel-module": "kernel"
       }
     },
+    "/api/v1/messaging/attachments/{id}": {
+      "get": {
+        "tags": [
+          "messaging"
+        ],
+        "operationId": "messaging_download_attachment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Attachment id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Content of a file received or sent in a conversation",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "403": {
+            "description": "Missing `messaging.view` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown attachment, or its file was removed after transcription (`messaging_attachment_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "messaging"
+      }
+    },
     "/api/v1/messaging/channels": {
       "get": {
         "tags": [
@@ -32326,18 +34125,18 @@
             }
           },
           {
-            "name": "contact_id",
+            "name": "record_type",
             "in": "query",
-            "description": "Conversations linked to this contact",
+            "description": "With `record_id`: conversations linked to this record (contact, ticket, deal...)",
             "required": false,
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "deal_id",
+            "name": "record_id",
             "in": "query",
-            "description": "Conversations linked to this deal",
+            "description": "Id of the linked record",
             "required": false,
             "schema": {
               "type": "string"
@@ -32386,7 +34185,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Conversations, most recent activity first. Linked contact/deal come with `accessible = false` and no title when the user cannot read them",
+            "description": "Conversations, most recent activity first. Linked records come with `accessible = false` and no title when the user cannot read them",
             "content": {
               "application/json": {
                 "schema": {
@@ -32626,7 +34425,7 @@
         },
         "responses": {
           "200": {
-            "description": "Links set to the given contact and deal (`null` removes the link). Both records must be readable by the user, and the user must be able to read the records currently linked to change them. Publishes `conversation.linked`",
+            "description": "Replaces the records linked to the conversation (contacts, companies, tickets, deals... up to 20). Every record added or removed must be readable by the user. Publishes `conversation.linked`",
             "content": {
               "application/json": {
                 "schema": {
@@ -71353,6 +73152,155 @@
         },
         "additionalProperties": false
       },
+      "AgentChoice": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Copiloto de atendimento"
+          }
+        }
+      },
+      "AgentInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "record_type",
+          "tier",
+          "enabled"
+        ],
+        "properties": {
+          "conditions": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FilterNode"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Copiloto de atendimento"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "tier": {
+            "type": "string",
+            "example": "strong"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgentResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "record_type",
+          "record_label",
+          "tools",
+          "tier",
+          "position",
+          "enabled",
+          "version"
+        ],
+        "properties": {
+          "conditions": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FilterNode"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Copiloto de atendimento"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "record_label": {
+            "type": "string",
+            "example": "Chamados"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "tier": {
+            "type": "string",
+            "example": "strong"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "knowledge.search"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
       "AggregateDurationUnit": {
         "type": "string",
         "enum": [
@@ -73655,6 +75603,64 @@
           "record_type": {
             "type": "string",
             "example": "people.person"
+          }
+        }
+      },
+      "AttachmentItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "downloadable"
+        ],
+        "properties": {
+          "downloadable": {
+            "type": "boolean"
+          },
+          "filename": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "example": "audio"
+          },
+          "mime_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "example": "stored"
+          },
+          "transcript": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transcript_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "done"
           }
         }
       },
@@ -76286,6 +78292,12 @@
           "defaults"
         ],
         "properties": {
+          "contact_kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "defaults": {
             "type": "object",
             "additionalProperties": {
@@ -76294,6 +78306,12 @@
             "propertyNames": {
               "type": "string"
             }
+          },
+          "family": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "fields": {
             "type": "array",
@@ -76318,6 +78336,12 @@
             "items": {
               "$ref": "#/components/schemas/ChannelField"
             }
+          },
+          "webhook_path": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -78130,6 +80154,7 @@
           "status",
           "unread_count",
           "last_message_at",
+          "links",
           "created_at"
         ],
         "properties": {
@@ -78142,28 +80167,8 @@
           "channel": {
             "$ref": "#/components/schemas/ConversationChannel"
           },
-          "contact": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/LinkedRecord"
-              }
-            ]
-          },
           "created_at": {
             "type": "string"
-          },
-          "deal": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/LinkedRecord"
-              }
-            ]
           },
           "id": {
             "type": "string"
@@ -78182,6 +80187,12 @@
               "string",
               "null"
             ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkedRecord"
+            }
           },
           "peer": {
             "type": "string"
@@ -78419,6 +80430,75 @@
           }
         },
         "additionalProperties": false
+      },
+      "CopilotOutput": {
+        "type": "object",
+        "required": [
+          "summary",
+          "reply",
+          "missing_information",
+          "next_steps"
+        ],
+        "properties": {
+          "missing_information": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingItem"
+            }
+          },
+          "next_steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NextStep"
+            }
+          },
+          "reply": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      },
+      "CopilotState": {
+        "type": "object",
+        "required": [
+          "available",
+          "mode",
+          "agents"
+        ],
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentChoice"
+            }
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "last_run": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RunResponse"
+              }
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "example": "assisted"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "manual_mode"
+          }
+        }
       },
       "CoreMigrationsResponse": {
         "type": "object",
@@ -80781,6 +82861,86 @@
               },
               "updated_at": {
                 "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Data_AgentResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "record_type",
+              "record_label",
+              "tools",
+              "tier",
+              "position",
+              "enabled",
+              "version"
+            ],
+            "properties": {
+              "conditions": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FilterNode"
+                  }
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "instructions": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "example": "Copiloto de atendimento"
+              },
+              "position": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "record_label": {
+                "type": "string",
+                "example": "Chamados"
+              },
+              "record_type": {
+                "type": "string",
+                "example": "tickets.ticket"
+              },
+              "tier": {
+                "type": "string",
+                "example": "strong"
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": [
+                  "knowledge.search"
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
               }
             }
           }
@@ -83608,6 +85768,7 @@
               "status",
               "unread_count",
               "last_message_at",
+              "links",
               "created_at"
             ],
             "properties": {
@@ -83620,28 +85781,8 @@
               "channel": {
                 "$ref": "#/components/schemas/ConversationChannel"
               },
-              "contact": {
-                "oneOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "$ref": "#/components/schemas/LinkedRecord"
-                  }
-                ]
-              },
               "created_at": {
                 "type": "string"
-              },
-              "deal": {
-                "oneOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "$ref": "#/components/schemas/LinkedRecord"
-                  }
-                ]
               },
               "id": {
                 "type": "string"
@@ -83660,6 +85801,12 @@
                   "string",
                   "null"
                 ]
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/LinkedRecord"
+                }
               },
               "peer": {
                 "type": "string"
@@ -83748,6 +85895,54 @@
               "timezone": {
                 "type": "string",
                 "example": "America/Sao_Paulo"
+              }
+            }
+          }
+        }
+      },
+      "Data_CopilotState": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "available",
+              "mode",
+              "agents"
+            ],
+            "properties": {
+              "agents": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AgentChoice"
+                }
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "last_run": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RunResponse"
+                  }
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "example": "assisted"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "manual_mode"
               }
             }
           }
@@ -84377,6 +86572,111 @@
               "remaining_percent": {
                 "type": "string",
                 "example": "70.00"
+              }
+            }
+          }
+        }
+      },
+      "Data_DecisionResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "record_type",
+              "record_id",
+              "field_key",
+              "field_label",
+              "kind",
+              "confidence",
+              "threshold",
+              "status",
+              "model",
+              "created_at"
+            ],
+            "properties": {
+              "call_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "confidence": {
+                "type": "integer",
+                "format": "int32",
+                "example": 62,
+                "minimum": 0
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "field_key": {
+                "type": "string",
+                "example": "service_id"
+              },
+              "field_label": {
+                "type": "string",
+                "example": "Serviço"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "example": "classify"
+              },
+              "model": {
+                "type": "string",
+                "example": "deepseek-chat"
+              },
+              "rationale": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "record_id": {
+                "type": "string"
+              },
+              "record_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "record_type": {
+                "type": "string",
+                "example": "tickets.ticket"
+              },
+              "resolved_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "status": {
+                "type": "string",
+                "example": "suggested"
+              },
+              "threshold": {
+                "type": "integer",
+                "format": "int32",
+                "example": 75,
+                "minimum": 0
+              },
+              "value": {},
+              "value_label": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "Segunda via de boleto"
               }
             }
           }
@@ -85180,6 +87480,110 @@
               "status": {
                 "type": "string",
                 "example": "applied"
+              }
+            }
+          }
+        }
+      },
+      "Data_ExampleResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "record_type",
+              "record_label",
+              "field_key",
+              "field_label",
+              "input_text",
+              "status",
+              "version",
+              "created_at",
+              "updated_at"
+            ],
+            "properties": {
+              "ai_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ai_value": {},
+              "correct_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "correct_value": {},
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "created_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "field_key": {
+                "type": "string",
+                "example": "service_id"
+              },
+              "field_label": {
+                "type": "string",
+                "example": "Serviço"
+              },
+              "id": {
+                "type": "string"
+              },
+              "input_text": {
+                "type": "string"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "record_label": {
+                "type": "string",
+                "example": "Chamados"
+              },
+              "record_type": {
+                "type": "string",
+                "example": "tickets.ticket"
+              },
+              "reviewed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "reviewed_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "example": "pending"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "version": {
+                "type": "integer",
+                "format": "int32",
+                "example": 1,
+                "minimum": 0
               }
             }
           }
@@ -88012,11 +90416,24 @@
               "body",
               "message_type",
               "status",
-              "created_at"
+              "created_at",
+              "attachments"
             ],
             "properties": {
+              "attachments": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AttachmentItem"
+                }
+              },
               "body": {
                 "type": "string"
+              },
+              "content": {
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "created_at": {
                 "type": "string"
@@ -88049,6 +90466,12 @@
               "message_type": {
                 "type": "string",
                 "example": "text"
+              },
+              "option_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "provider_timestamp": {
                 "type": [
@@ -92144,6 +94567,94 @@
           }
         }
       },
+      "Data_RunResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "agent_id",
+              "agent_name",
+              "record_type",
+              "record_id",
+              "mode",
+              "status",
+              "started_at",
+              "steps"
+            ],
+            "properties": {
+              "agent_id": {
+                "type": "string"
+              },
+              "agent_name": {
+                "type": "string",
+                "example": "Copiloto de atendimento"
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "finished_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "id": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string",
+                "example": "assisted"
+              },
+              "output": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CopilotOutput"
+                  }
+                ]
+              },
+              "record_id": {
+                "type": "string"
+              },
+              "record_type": {
+                "type": "string",
+                "example": "tickets.ticket"
+              },
+              "requested_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "started_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "status": {
+                "type": "string",
+                "example": "done"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/StepResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_SavedViewResponse": {
         "type": "object",
         "required": [
@@ -92336,6 +94847,33 @@
                 "type": "integer",
                 "format": "int32",
                 "example": 30
+              }
+            }
+          }
+        }
+      },
+      "Data_SearchOutput": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "mode",
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SearchItem"
+                }
+              },
+              "mode": {
+                "type": "string",
+                "example": "meaning"
               }
             }
           }
@@ -93906,6 +96444,89 @@
           }
         }
       },
+      "Data_Vec_AgentResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "record_type",
+                "record_label",
+                "tools",
+                "tier",
+                "position",
+                "enabled",
+                "version"
+              ],
+              "properties": {
+                "conditions": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FilterNode"
+                    }
+                  ]
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "instructions": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Copiloto de atendimento"
+                },
+                "position": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "record_label": {
+                  "type": "string",
+                  "example": "Chamados"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "tickets.ticket"
+                },
+                "tier": {
+                  "type": "string",
+                  "example": "strong"
+                },
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": [
+                    "knowledge.search"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_AiProfileResponse": {
         "type": "object",
         "required": [
@@ -94533,6 +97154,12 @@
                 "defaults"
               ],
               "properties": {
+                "contact_kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "defaults": {
                   "type": "object",
                   "additionalProperties": {
@@ -94541,6 +97168,12 @@
                   "propertyNames": {
                     "type": "string"
                   }
+                },
+                "family": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "fields": {
                   "type": "array",
@@ -94565,6 +97198,12 @@
                   "items": {
                     "$ref": "#/components/schemas/ChannelField"
                   }
+                },
+                "webhook_path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -94829,6 +97468,114 @@
                 },
                 "updated_at": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_DecisionResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "record_type",
+                "record_id",
+                "field_key",
+                "field_label",
+                "kind",
+                "confidence",
+                "threshold",
+                "status",
+                "model",
+                "created_at"
+              ],
+              "properties": {
+                "call_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "confidence": {
+                  "type": "integer",
+                  "format": "int32",
+                  "example": 62,
+                  "minimum": 0
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "field_key": {
+                  "type": "string",
+                  "example": "service_id"
+                },
+                "field_label": {
+                  "type": "string",
+                  "example": "Serviço"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "example": "classify"
+                },
+                "model": {
+                  "type": "string",
+                  "example": "deepseek-chat"
+                },
+                "rationale": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "record_id": {
+                  "type": "string"
+                },
+                "record_label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "tickets.ticket"
+                },
+                "resolved_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "status": {
+                  "type": "string",
+                  "example": "suggested"
+                },
+                "threshold": {
+                  "type": "integer",
+                  "format": "int32",
+                  "example": 75,
+                  "minimum": 0
+                },
+                "value": {},
+                "value_label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "Segunda via de boleto"
                 }
               }
             }
@@ -97340,6 +100087,41 @@
           }
         }
       },
+      "Data_Vec_RecordTypeChoice": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "record_type",
+                "label",
+                "fields"
+              ],
+              "properties": {
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldChoice"
+                  }
+                },
+                "label": {
+                  "type": "string",
+                  "example": "Chamados"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "tickets.ticket"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_RelationInfoResponse": {
         "type": "object",
         "required": [
@@ -97665,6 +100447,72 @@
                 },
                 "updated_at": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_RuleResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "record_type",
+                "record_label",
+                "field_key",
+                "field_label",
+                "kind",
+                "instructions",
+                "threshold",
+                "enabled",
+                "customized",
+                "has_default"
+              ],
+              "properties": {
+                "customized": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "field_key": {
+                  "type": "string",
+                  "example": "service_id"
+                },
+                "field_label": {
+                  "type": "string",
+                  "example": "Serviço"
+                },
+                "has_default": {
+                  "type": "boolean"
+                },
+                "instructions": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "example": "classify"
+                },
+                "record_label": {
+                  "type": "string",
+                  "example": "Chamados"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "tickets.ticket"
+                },
+                "threshold": {
+                  "type": "integer",
+                  "format": "int32",
+                  "example": 75,
+                  "minimum": 0
                 }
               }
             }
@@ -98207,6 +101055,53 @@
                   "propertyNames": {
                     "type": "string"
                   }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_ToolInfo": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "label",
+                "description",
+                "effect",
+                "runs_in_assisted_mode"
+              ],
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "effect": {
+                  "type": "string",
+                  "example": "read"
+                },
+                "key": {
+                  "type": "string",
+                  "example": "knowledge.search"
+                },
+                "label": {
+                  "type": "string",
+                  "example": "Busca na base de conhecimento"
+                },
+                "permission": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "runs_in_assisted_mode": {
+                  "type": "boolean"
                 }
               }
             }
@@ -99555,6 +102450,103 @@
           }
         ],
         "example": "15000.00"
+      },
+      "DecisionResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "record_type",
+          "record_id",
+          "field_key",
+          "field_label",
+          "kind",
+          "confidence",
+          "threshold",
+          "status",
+          "model",
+          "created_at"
+        ],
+        "properties": {
+          "call_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": "integer",
+            "format": "int32",
+            "example": 62,
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "field_key": {
+            "type": "string",
+            "example": "service_id"
+          },
+          "field_label": {
+            "type": "string",
+            "example": "Serviço"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "example": "classify"
+          },
+          "model": {
+            "type": "string",
+            "example": "deepseek-chat"
+          },
+          "rationale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "resolved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "example": "suggested"
+          },
+          "threshold": {
+            "type": "integer",
+            "format": "int32",
+            "example": 75,
+            "minimum": 0
+          },
+          "value": {},
+          "value_label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Segunda via de boleto"
+          }
+        }
       },
       "DependencyItem": {
         "type": "object",
@@ -101311,6 +104303,139 @@
           }
         }
       },
+      "ExampleInput": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "correct_value": {},
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1,
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExampleResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "record_type",
+          "record_label",
+          "field_key",
+          "field_label",
+          "input_text",
+          "status",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "ai_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ai_value": {},
+          "correct_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "correct_value": {},
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "field_key": {
+            "type": "string",
+            "example": "service_id"
+          },
+          "field_label": {
+            "type": "string",
+            "example": "Serviço"
+          },
+          "id": {
+            "type": "string"
+          },
+          "input_text": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_label": {
+            "type": "string",
+            "example": "Chamados"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "reviewed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "reviewed_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "example": "pending"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1,
+            "minimum": 0
+          }
+        }
+      },
+      "ExampleReview": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1,
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
       "ExchangeRateResponse": {
         "type": "object",
         "required": [
@@ -101836,6 +104961,33 @@
           "editable"
         ]
       },
+      "FieldChoice": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "kinds"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "service_id"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "classify"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "example": "Serviço"
+          }
+        }
+      },
       "FieldOptionRequest": {
         "type": "object",
         "required": [
@@ -102267,6 +105419,29 @@
             ]
           }
         }
+      },
+      "FillRequest": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "FilterCondition": {
         "type": "object",
@@ -107445,18 +110620,32 @@
       },
       "LinkRequest": {
         "type": "object",
+        "required": [
+          "links"
+        ],
         "properties": {
-          "contact_id": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkTarget"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "LinkTarget": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string"
           },
-          "deal_id": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
           }
         }
       },
@@ -107490,6 +110679,7 @@
       "LinkedRecord": {
         "type": "object",
         "required": [
+          "record_type",
           "id",
           "accessible"
         ],
@@ -107499,6 +110689,10 @@
           },
           "id": {
             "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "people.person"
           },
           "title": {
             "type": [
@@ -108575,11 +111769,24 @@
           "body",
           "message_type",
           "status",
-          "created_at"
+          "created_at",
+          "attachments"
         ],
         "properties": {
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentItem"
+            }
+          },
           "body": {
             "type": "string"
+          },
+          "content": {
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "created_at": {
             "type": "string"
@@ -108612,6 +111819,12 @@
           "message_type": {
             "type": "string",
             "example": "text"
+          },
+          "option_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "provider_timestamp": {
             "type": [
@@ -108716,6 +111929,23 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "MissingItem": {
+        "type": "object",
+        "required": [
+          "item",
+          "question"
+        ],
+        "properties": {
+          "item": {
+            "type": "string",
+            "example": "Número do contrato"
+          },
+          "question": {
+            "type": "string",
+            "example": "Pode me informar o número do contrato?"
           }
         }
       },
@@ -109299,6 +112529,22 @@
               "null"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "NextStep": {
+        "type": "object",
+        "required": [
+          "title",
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "example": "Emitir a segunda via do boleto"
           }
         }
       },
@@ -112399,6 +115645,7 @@
                 "status",
                 "unread_count",
                 "last_message_at",
+                "links",
                 "created_at"
               ],
               "properties": {
@@ -112411,28 +115658,8 @@
                 "channel": {
                   "$ref": "#/components/schemas/ConversationChannel"
                 },
-                "contact": {
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "$ref": "#/components/schemas/LinkedRecord"
-                    }
-                  ]
-                },
                 "created_at": {
                   "type": "string"
-                },
-                "deal": {
-                  "oneOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "$ref": "#/components/schemas/LinkedRecord"
-                    }
-                  ]
                 },
                 "id": {
                   "type": "string"
@@ -112451,6 +115678,12 @@
                     "string",
                     "null"
                   ]
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkedRecord"
+                  }
                 },
                 "peer": {
                   "type": "string"
@@ -113002,6 +116235,117 @@
                 },
                 "visibility_is_default": {
                   "type": "boolean"
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        }
+      },
+      "Page_ExampleResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "record_type",
+                "record_label",
+                "field_key",
+                "field_label",
+                "input_text",
+                "status",
+                "version",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "ai_label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ai_value": {},
+                "correct_label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "correct_value": {},
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "field_key": {
+                  "type": "string",
+                  "example": "service_id"
+                },
+                "field_label": {
+                  "type": "string",
+                  "example": "Serviço"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "input_text": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "record_label": {
+                  "type": "string",
+                  "example": "Chamados"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "tickets.ticket"
+                },
+                "reviewed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "reviewed_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "example": "pending"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "version": {
+                  "type": "integer",
+                  "format": "int32",
+                  "example": 1,
+                  "minimum": 0
                 }
               }
             }
@@ -122355,6 +125699,30 @@
           }
         }
       },
+      "RecordTypeChoice": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "label",
+          "fields"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldChoice"
+            }
+          },
+          "label": {
+            "type": "string",
+            "example": "Chamados"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          }
+        }
+      },
       "RecoveryCodesResponse": {
         "type": "object",
         "required": [
@@ -123133,12 +126501,15 @@
       },
       "ReplyRequest": {
         "type": "object",
-        "required": [
-          "body"
-        ],
         "properties": {
           "body": {
             "type": "string"
+          },
+          "content": {
+            "type": [
+              "object",
+              "null"
+            ]
           }
         }
       },
@@ -123839,6 +127210,101 @@
           }
         }
       },
+      "RuleInput": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "field_key",
+          "kind",
+          "threshold",
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "field_key": {
+            "type": "string",
+            "example": "service_id"
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "example": "classify"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "threshold": {
+            "type": "integer",
+            "format": "int32",
+            "example": 75,
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleResponse": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_label",
+          "field_key",
+          "field_label",
+          "kind",
+          "instructions",
+          "threshold",
+          "enabled",
+          "customized",
+          "has_default"
+        ],
+        "properties": {
+          "customized": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "field_key": {
+            "type": "string",
+            "example": "service_id"
+          },
+          "field_label": {
+            "type": "string",
+            "example": "Serviço"
+          },
+          "has_default": {
+            "type": "boolean"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "example": "classify"
+          },
+          "record_label": {
+            "type": "string",
+            "example": "Chamados"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "threshold": {
+            "type": "integer",
+            "format": "int32",
+            "example": 75,
+            "minimum": 0
+          }
+        }
+      },
       "RunAutomationRequest": {
         "type": "object",
         "required": [
@@ -123882,6 +127348,109 @@
           }
         },
         "additionalProperties": false
+      },
+      "RunRequest": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id"
+        ],
+        "properties": {
+          "agent_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RunResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "agent_id",
+          "agent_name",
+          "record_type",
+          "record_id",
+          "mode",
+          "status",
+          "started_at",
+          "steps"
+        ],
+        "properties": {
+          "agent_id": {
+            "type": "string"
+          },
+          "agent_name": {
+            "type": "string",
+            "example": "Copiloto de atendimento"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "example": "assisted"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CopilotOutput"
+              }
+            ]
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
+          },
+          "requested_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "example": "done"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepResponse"
+            }
+          }
+        }
       },
       "RunStepResponse": {
         "type": "object",
@@ -124654,6 +128223,49 @@
           "title": {
             "type": "string",
             "example": "Maria Silva"
+          }
+        }
+      },
+      "SearchItem": {
+        "type": "object",
+        "required": [
+          "article_id",
+          "title",
+          "excerpt",
+          "score"
+        ],
+        "properties": {
+          "article_id": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "SearchOutput": {
+        "type": "object",
+        "required": [
+          "mode",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchItem"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "example": "meaning"
           }
         }
       },
@@ -126723,6 +130335,84 @@
           }
         }
       },
+      "StepResponse": {
+        "type": "object",
+        "required": [
+          "position",
+          "kind",
+          "status",
+          "started_at",
+          "duration_ms"
+        ],
+        "properties": {
+          "call_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "input": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "example": "tool"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "example": "done"
+          },
+          "tool": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "knowledge.search"
+          },
+          "tool_label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Busca na base de conhecimento"
+          }
+        }
+      },
       "StorageDriverDto": {
         "type": "string",
         "enum": [
@@ -127665,6 +131355,42 @@
         "properties": {
           "token": {
             "type": "string"
+          }
+        }
+      },
+      "ToolInfo": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "description",
+          "effect",
+          "runs_in_assisted_mode"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string",
+            "example": "read"
+          },
+          "key": {
+            "type": "string",
+            "example": "knowledge.search"
+          },
+          "label": {
+            "type": "string",
+            "example": "Busca na base de conhecimento"
+          },
+          "permission": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runs_in_assisted_mode": {
+            "type": "boolean"
           }
         }
       },
@@ -130769,6 +134495,21 @@
       "x-aphel-module": "kernel"
     },
     {
+      "name": "ai",
+      "description": "AI: providers, models, routing by task, usage and cost, and the record assistants",
+      "x-aphel-module": "ai"
+    },
+    {
+      "name": "ai_agents",
+      "description": "AI agents: the copilot on records, its runs step by step and the agents the organization sets up",
+      "x-aphel-module": "ai_agents"
+    },
+    {
+      "name": "ai_fields",
+      "description": "AI fields: rules, the review queue of uncertain values and the correction examples the AI learns from",
+      "x-aphel-module": "ai_fields"
+    },
+    {
       "name": "approvals",
       "description": "Approval policies (record type, moment, condition, sequential steps) and approval requests with decisions",
       "x-aphel-module": "approvals"
@@ -130949,6 +134690,11 @@
       "x-aphel-module": "search"
     },
     {
+      "name": "knowledge",
+      "description": "Knowledge base: internal articles and search by meaning",
+      "x-aphel-module": "knowledge"
+    },
+    {
       "name": "segments",
       "description": "Segments: named dynamic filters with member count, usable as the `in_saved_filter` filter condition",
       "x-aphel-module": "segments"
@@ -131077,11 +134823,6 @@
       "name": "deal-members",
       "description": "Team of a deal (members, roles and revenue credit split) and the configurable member roles",
       "x-aphel-module": "deals"
-    },
-    {
-      "name": "ai",
-      "description": "AI: providers, models, routing by task, usage and cost, and the record assistants",
-      "x-aphel-module": "ai"
     },
     {
       "name": "dependencies",

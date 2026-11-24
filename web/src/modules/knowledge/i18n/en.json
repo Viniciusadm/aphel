@@ -1,0 +1,69 @@
+{
+  "name": "Knowledge base",
+  "description": "Internal articles written by teams, reviewed and published, searched by words or by meaning and used by the AI as reference.",
+  "nav": "Knowledge base",
+  "list": {
+    "title": "Knowledge base",
+    "description": "Procedures and answers the team uses every day. The AI only looks at published articles.",
+    "new": "New article",
+    "search": "Search the knowledge base",
+    "searchPlaceholder": "Describe the question, for example: how to issue a duplicate invoice",
+    "byMeaning": "Search by meaning",
+    "byWords": "Search by words",
+    "emptyTitle": "No articles yet",
+    "emptyDescription": "Write the first article with a procedure the team repeats.",
+    "noResultsTitle": "Nothing found",
+    "noResultsDescription": "Try other words or describe the question another way.",
+    "untitled": "Untitled"
+  },
+  "states": {
+    "draft": "Draft",
+    "published": "Published",
+    "withdrawn": "Withdrawn",
+    "changed": "Unpublished changes",
+    "awaiting": "Awaiting approval"
+  },
+  "editor": {
+    "back": "Knowledge base",
+    "title": "Title",
+    "summary": "Summary",
+    "summaryHelp": "One or two sentences. Shown in search and helps the AI pick the article.",
+    "body": "Content",
+    "team": "Responsible team",
+    "teamHelp": "Who maintains the article. Only that team edits; everyone reads.",
+    "noTeam": "None",
+    "save": "Save draft",
+    "saving": "Saving…",
+    "saved": "Draft saved",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "published": "Publication requested",
+    "awaitingApproval": "The publication is waiting for approval.",
+    "withdraw": "Withdraw",
+    "withdrawn": "Withdrawal requested",
+    "versions": "Versions",
+    "createTitle": "New article",
+    "createDescription": "Start with the title; you write the rest next.",
+    "create": "Create",
+    "cancel": "Cancel",
+    "titleRequired": "Write a title.",
+    "readOnly": "You can read this article, but only the responsible team edits it.",
+    "notPublished": "This article has not been published yet."
+  },
+  "versions": {
+    "diff": {
+      "fields": {
+        "title": "Title",
+        "summary": "Summary",
+        "body": "Content",
+        "team_id": "Team"
+      }
+    },
+    "history": {
+      "title": "Article versions",
+      "description": "Every published version is kept. Restoring copies the version into the draft; it only takes effect when you publish again.",
+      "empty": "This article has no published versions yet.",
+      "live": "Published"
+    }
+  }
+}

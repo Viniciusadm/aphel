@@ -40,6 +40,7 @@ Writing operations are refused inside hooks (409 `plugin_write_in_hook`). Each o
 | `ai.compose` | ai | write | no | Write or rewrite a text: { context: note\|email\|message, instruction, draft?, record_type?, record_id? } -> { text, sources, provider, model } |
 | `ai.next_actions` | ai | write | no | Up to 5 suggested next actions for a record: { record_type: contact\|company\|deal, record_id } -> { suggestions: [{ title, due_in_days, reason }], sources, provider, model } |
 | `ai.summary` | ai | write | no | AI summary of a record the actor can read: { record_type: contact\|company\|deal, record_id } -> { text, sources, provider, model } |
+| `ai_fields.fill` | ai_fields | write | no | Ask the AI to fill the empty fields of a record it is set up for, from the record's own text or from the text given: { record_type, record_id, text? } -> { queued: true } |
 | `approvals.approve` | approvals | write | yes | Approve a request as an approver of its current step (needs a user actor): { id, comment? } |
 | `approvals.cancel` | approvals | write | yes | Cancel a pending request (needs a user actor): { id, comment? } |
 | `approvals.reject` | approvals | write | yes | Reject a request as an approver of its current step (needs a user actor): { id, comment } |
@@ -73,11 +74,13 @@ Writing operations are refused inside hooks (409 `plugin_write_in_hook`). Each o
 | `forecast.summary` | forecast | read | — | Revenue forecast per month from the current month, within the actor's deals.read scope: { owner_id?, team_id?, months? (at most 18) } -> { currency, timezone, from, to, probability_source, settings, months: [..], totals } |
 | `goals.get` | goals | read | — | One goal with its progress: { id } |
 | `goals.list` | goals | read | — | Goals the actor reaches, newest period first, each with its progress: { owner_type?: user\|team\|organization, user_id?, team_id?, metric?, period?, active_on? (YYYY-MM-DD), current?, progress? (default true), page?, per_page? } -> { data, total } |
+| `knowledge.search` | knowledge | read | — | Search the published knowledge base articles the actor can read: { query, limit? (1-10, default 5) } -> { mode: meaning\|text, items: [{ article_id, title, excerpt, score }] } |
 | `leads.convert` | leads | write | yes | Convert an open lead into a deal: { contact_id, pipeline_id, stage_id?, title?, amount?, currency? } -> { contact_id, lifecycle_stage, deal_id } |
 | `leads.disqualify` | leads | write | yes | Disqualify an open lead with a reason: { contact_id, reason_id, note? } -> { contact_id, lifecycle_stage, deal_id } |
 | `leads.qualify` | leads | write | yes | Qualify a contact in the lead stage: { contact_id } -> { contact_id, lifecycle_stage, deal_id } |
 | `line_items.list` | line_items | read | — | Line items and totals of a record: { record_type, record_id } |
 | `line_items.replace` | line_items | write | yes | Replace all line items of a record: { record_type, record_id, items: [{ product_id?, name?, unit?, quantity?, unit_price?, discount_type?: none\|percent\|amount, discount_value?, tax_percent?, recurrence?: none\|monthly\|quarterly\|yearly, term_months? }] } |
+| `messaging.ingest` | messaging | write | no | Deliver messages received and delivery statuses of a channel provided by the calling plugin (only the plugin that contributes the channel kind may call it): { channel_id, messages: [{ external_id, from, from_name?, subject?, body, message_type, sent_at?, attachments?: [{ kind, mime_type?, filename?, file_id?, media_ref? }], option_id? }], statuses: [{ external_id, status: sent\|delivered\|read\|failed, at?, error? }] } -> { queued, statuses } |
 | `messaging.reply` | messaging | write | yes | Queue a reply in a shared inbox conversation (needs messaging view and reply permissions): { conversation_id, body } |
 | `notes.create` | notes | write | yes | Create a note on a record: { record_type, record_id, body, visibility?: team\|private, pinned? } |
 | `notes.delete` | notes | write | yes | Delete a note: { id } |

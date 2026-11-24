@@ -10,6 +10,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import {activitiesApi, useActivityTypes} from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { RecordTabRenderProps } from '@/kernel/modules/define'
+import { Overridable } from '@/kernel/modules/Overridable'
+import { RECORD_ASSISTANT_OVERRIDE, type RecordAssistantProps } from '@/sdk'
 import { useInvalidateActivitiesForRecord } from './tasks'
 import { AI_KEY, aiApi, featureReady, useAiStatus, type AiActionSuggestion } from './api'
 import { AiErrorMessage, AiFooter } from './AiNotice'
@@ -23,6 +25,10 @@ function dueDate(days: number): string {
   date.setDate(date.getDate() + days)
   date.setHours(DEFAULT_TASK_HOUR, 0, 0, 0)
   return date.toISOString()
+}
+
+export function RecordAssistant(props: RecordTabRenderProps) {
+  return <Overridable<RecordAssistantProps> id={RECORD_ASSISTANT_OVERRIDE} component={RecordAiTab} fallback={RecordAiTab} {...props} />
 }
 
 export function RecordAiTab({ recordType, recordId }: RecordTabRenderProps) {

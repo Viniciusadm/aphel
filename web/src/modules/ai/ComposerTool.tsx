@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { useKeybindingProps } from '@/kernel/keybindings'
 import type { ComposerContext, SlotProps } from '@/kernel/modules/slots'
-import { AI_KEY, AI_RECORD_TYPES, aiApi, featureReady, useAiStatus } from './api'
+import { AI_KEY, aiApi, featureReady, useAiStatus } from './api'
 import { AiErrorMessage, AiFooter } from './AiNotice'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
@@ -64,7 +64,7 @@ interface ComposerDialogProps extends SlotProps<'composer.tools'> {
 function ComposerDialog({ context, subject, value, onChange, onOpenChange }: ComposerDialogProps) {
   const t = useModuleTranslation(AI_KEY)
   const [instruction, setInstruction] = useState('')
-  const subjectSupported = Boolean(subject && AI_RECORD_TYPES.includes(subject.recordType))
+  const subjectSupported = Boolean(subject)
   const [useRecord, setUseRecord] = useState(subjectSupported)
   const hasDraft = value.trim().length > 0
   const compose = useMutation({

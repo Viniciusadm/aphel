@@ -294,7 +294,7 @@ impl Module for TasksModule {
         app.worker(remote_calendar::jobs::worker)
             .schedule(remote_calendar::jobs::schedule()?);
 
-        app.contribute::<dyn aphel_sdk::record_context::RelatedRecordSource>(std::sync::Arc::new(
+        app.contribute::<dyn aphel_sdk::ai::AiContextSource>(std::sync::Arc::new(
             context_source::ContextSource,
         ));
         app.contract(aphel_sdk::tasks::DESCRIPTOR);

@@ -206,6 +206,22 @@ fn operations(failures: &mut Vec<String>) {
                 entry.key
             ));
         }
+        if entry.spec.expose.ai
+            && !entry.spec.input_schema.as_ref().is_some_and(|schema| {
+                schema.get("type").and_then(serde_json::Value::as_str) == Some("object")
+            })
+        {
+            failures.push(format!(
+                "operations: `{}` is exposed to AI without an object input schema",
+                entry.key
+            ));
+        }
+        if entry.spec.expose.ai && entry.spec.labels.is_none() {
+            failures.push(format!(
+                "operations: `{}` is exposed to AI without display labels",
+                entry.key
+            ));
+        }
     }
 }
 

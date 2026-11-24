@@ -251,6 +251,8 @@ export interface DocumentKind {
   texts?: { namespace: string; scope: string }
 }
 
+export type VersionsSubject = Pick<DocumentKind, 'recordType' | 'updatePermission' | 'get' | 'texts'>
+
 export const DocumentKindContext = createContext<DocumentKind | null>(null)
 
 export function useDocumentKind(): DocumentKind {

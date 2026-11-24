@@ -65,6 +65,9 @@ import serviceCatalogModule from '@modules/service_catalog'
 import dependenciesModule from '@modules/dependencies'
 import ticketsModule from '@modules/tickets'
 import slaModule from '@modules/sla'
+import knowledgeModule from '@modules/knowledge'
+import aiFieldsModule from '@modules/ai_fields'
+import aiAgentsModule from '@modules/ai_agents'
 import siteModule from '@modules/site'
 import mediaModule from '@modules/media'
 
@@ -135,6 +138,9 @@ export const MODULES: WebModule[] = [
   dependenciesModule,
   ticketsModule,
   slaModule,
+  knowledgeModule,
+  aiFieldsModule,
+  aiAgentsModule,
   siteModule,
   mediaModule,
 ]

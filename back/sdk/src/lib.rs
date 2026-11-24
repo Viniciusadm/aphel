@@ -149,8 +149,8 @@ pub mod followers;
 
 pub mod imports;
 
-mod generated_files;
 mod file_store;
+mod generated_files;
 pub mod files {
     pub use crate::file_store::{
         delete_objects, discard, find, put_bytes, read_all, register, release,
@@ -160,6 +160,8 @@ pub mod files {
 }
 
 pub mod ai;
+pub mod ai_agents;
+pub mod ai_fields;
 pub mod approvals;
 pub mod dependencies;
 pub mod email;

@@ -52,3 +52,25 @@ pub trait SearchMaintenance: Send + Sync {
         registry: &std::sync::Arc<aphel_kernel::application::fields::RecordTypeRegistry>,
     ) -> Result<SearchReindexSummary, AppError>;
 }
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SearchMatch {
+    pub record_id: Uuid,
+    pub title: String,
+    pub score: f64,
+}
+
+#[async_trait]
+pub trait SearchQuery: Send + Sync {
+    async fn find(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        record_type: &str,
+        query: &str,
+        limit: u32,
+    ) -> Result<Vec<SearchMatch>, AppError>;
+}
+
+pub fn query(ctx: &crate::Ctx<'_>) -> Option<std::sync::Arc<dyn SearchQuery>> {
+    ctx.services().get::<dyn SearchQuery>()
+}

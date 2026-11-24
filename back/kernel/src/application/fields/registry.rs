@@ -480,6 +480,17 @@ pub struct EntityDefinition {
 }
 
 impl EntityDefinition {
+    pub fn plural_label(&self, locale: &str) -> String {
+        if let Some(custom) = &self.custom {
+            return custom.plural.clone();
+        }
+        self.capabilities
+            .plural_labels_value()
+            .map(|labels| labels.get(locale).to_owned())
+            .filter(|label| !label.is_empty())
+            .unwrap_or_else(|| self.record_type.as_str().to_owned())
+    }
+
     pub fn new(
         record_type: RecordType,
         table: impl Into<String>,

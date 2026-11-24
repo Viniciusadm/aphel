@@ -36,7 +36,11 @@ fn definition() -> Result<EntityDefinition, AppError> {
         priority_field("default_priority", Some(labels("Default priority")))?.required();
     let definition = EntityDefinition::new(record_type.clone(), TABLE, read)
         .events("service_catalog.service")
-        .capabilities(EntityTraits::default().localized_labels(labels("Services")))
+        .capabilities(
+            EntityTraits::default()
+                .localized_labels(labels("Services"))
+                .free_text_fields(&["description", "ai_instructions"]),
+        )
         .generic_mutations(manage.clone(), manage.clone())
         .update_permission(manage)
         .title_field("name")

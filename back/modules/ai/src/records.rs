@@ -1,14 +1,12 @@
-use aphel_contract_crm::CrmRecordTypes;
-use serde_json::{Value, json};
+use serde_json::Value;
 use uuid::Uuid;
 
 use aphel_kernel::context::Ctx;
 use aphel_kernel::errors::{AppError, CodedKind};
 use aphel_sdk::platform::application::organization_admin::ListWindow;
 use aphel_sdk::platform::application::query::{
-    ArchivedFilter, Filter, FilterOperator, RecordQuery, RecordQueryEngine,
+    ArchivedFilter, Filter, RecordQuery, RecordQueryEngine,
 };
-use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
 
 pub(crate) struct FieldOption {
     pub(crate) value: String,
@@ -103,84 +101,4 @@ pub(crate) async fn count(
         )
         .await?;
     Ok(listing.total)
-}
-
-fn window(limit: u64) -> ListWindow {
-    ListWindow { offset: 0, limit }
-}
-
-fn listing_query(filter: Option<Filter>, limit: u64) -> RecordQuery {
-    RecordQuery {
-        filter,
-        window: window(limit),
-        ..RecordQuery::default()
-    }
-}
-
-pub(crate) async fn notes(
-    ctx: &Ctx<'_>,
-    record_type: &str,
-    record_id: Uuid,
-    limit: u64,
-) -> Result<Vec<Value>, AppError> {
-    aphel_sdk::record_context::related(
-        ctx,
-        aphel_contract_crm::keys::NOTE,
-        &RecordRef::new(RecordType::parse(record_type)?, record_id),
-        limit,
-    )
-    .await
-}
-
-pub(crate) async fn tasks(
-    ctx: &Ctx<'_>,
-    record_type: &str,
-    record_id: Uuid,
-    limit: u64,
-) -> Result<Vec<Value>, AppError> {
-    aphel_sdk::record_context::related(
-        ctx,
-        RecordType::ACTIVITY.as_str(),
-        &RecordRef::new(RecordType::parse(record_type)?, record_id),
-        limit,
-    )
-    .await
-}
-
-fn link_filter(field: &str, record_id: Uuid) -> Option<Filter> {
-    Some(Filter::condition(
-        field,
-        FilterOperator::Eq,
-        json!(record_id.to_string()),
-    ))
-}
-
-pub(crate) async fn deals(
-    ctx: &Ctx<'_>,
-    link_field: &str,
-    record_id: Uuid,
-    limit: u64,
-) -> Result<Vec<Value>, AppError> {
-    Ok(aphel_sdk::record_context::list(
-        ctx,
-        RecordType::DEAL.as_str(),
-        listing_query(link_filter(link_field, record_id), limit),
-    )
-    .await?
-    .items)
-}
-
-pub(crate) async fn people(
-    ctx: &Ctx<'_>,
-    link_field: &str,
-    record_id: Uuid,
-    limit: u64,
-) -> Result<Vec<Value>, AppError> {
-    Ok(aphel_sdk::record_context::list(
-        ctx,
-        RecordType::CONTACT.as_str(),
-        listing_query(link_filter(link_field, record_id), limit),
-    )
-    .await?
-    .items)
 }

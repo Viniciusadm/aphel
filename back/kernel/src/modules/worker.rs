@@ -43,6 +43,21 @@ impl WorkerEnv {
         })
     }
 
+    pub async fn ctx<'a>(
+        &self,
+        scope: &'a crate::domain::access::AccessScope,
+    ) -> Result<crate::Ctx<'a>, AppError> {
+        Ok(crate::Ctx::from_parts(
+            scope,
+            self.pool.clone(),
+            self.record_types.registry().await?,
+            Arc::new(crate::infrastructure::events::MySqlEventPublisher::new()),
+            Arc::new(crate::infrastructure::audit::MySqlAuditLog::new()),
+        )
+        .with_secrets(self.secrets.clone())
+        .with_storage(self.storage.clone()))
+    }
+
     pub fn state(&self) -> AppState {
         AppState::new(Some(self.pool.clone()))
             .with_secrets(self.secrets.clone())

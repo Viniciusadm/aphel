@@ -74,7 +74,7 @@ impl Module for NotesModule {
             merge_references::References,
         ));
         app.provide::<dyn aphel_sdk::notes::NoteWriter>(std::sync::Arc::new(writer::Writer));
-        app.contribute::<dyn aphel_sdk::record_context::RelatedRecordSource>(std::sync::Arc::new(
+        app.contribute::<dyn aphel_sdk::ai::AiContextSource>(std::sync::Arc::new(
             context_source::ContextSource,
         ));
         app.contribute::<dyn aphel_sdk::followers::FollowedEventSource>(std::sync::Arc::new(

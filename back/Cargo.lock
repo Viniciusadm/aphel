@@ -165,6 +165,8 @@ dependencies = [
  "aphel-blueprint",
  "aphel-kernel",
  "aphel-mod-ai",
+ "aphel-mod-ai-agents",
+ "aphel-mod-ai-fields",
  "aphel-mod-approvals",
  "aphel-mod-assignment",
  "aphel-mod-automations",
@@ -193,6 +195,7 @@ dependencies = [
  "aphel-mod-google",
  "aphel-mod-imports",
  "aphel-mod-integrations",
+ "aphel-mod-knowledge",
  "aphel-mod-leads",
  "aphel-mod-line-items",
  "aphel-mod-media",
@@ -445,9 +448,11 @@ name = "aphel-contract-messaging"
 version = "0.1.1"
 dependencies = [
  "aphel-contract",
+ "base64 0.22.1",
  "serde",
  "serde_json",
  "utoipa",
+ "uuid",
 ]
 
 [[package]]
@@ -692,7 +697,6 @@ dependencies = [
 name = "aphel-mod-ai"
 version = "0.1.1"
 dependencies = [
- "aphel-contract-crm",
  "aphel-kernel",
  "aphel-sdk",
  "async-trait",
@@ -702,6 +706,43 @@ dependencies = [
  "jsonschema",
  "reqwest",
  "rust_decimal",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tracing",
+ "utoipa",
+ "utoipa-axum",
+ "uuid",
+]
+
+[[package]]
+name = "aphel-mod-ai-agents"
+version = "0.1.1"
+dependencies = [
+ "aphel-kernel",
+ "aphel-sdk",
+ "async-trait",
+ "axum",
+ "chrono",
+ "chrono-tz",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tracing",
+ "utoipa",
+ "utoipa-axum",
+ "uuid",
+]
+
+[[package]]
+name = "aphel-mod-ai-fields"
+version = "0.1.1"
+dependencies = [
+ "aphel-kernel",
+ "aphel-sdk",
+ "async-trait",
+ "axum",
+ "chrono",
  "serde",
  "serde_json",
  "sqlx",
@@ -1275,6 +1316,23 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
+ "tracing",
+ "utoipa",
+ "utoipa-axum",
+ "uuid",
+]
+
+[[package]]
+name = "aphel-mod-knowledge"
+version = "0.1.1"
+dependencies = [
+ "aphel-contract-publication",
+ "aphel-kernel",
+ "aphel-sdk",
+ "async-trait",
+ "axum",
+ "serde",
+ "serde_json",
  "tracing",
  "utoipa",
  "utoipa-axum",
@@ -2004,6 +2062,7 @@ dependencies = [
 name = "aphel-mod-tickets"
 version = "0.1.1"
 dependencies = [
+ "aphel-contract-automation",
  "aphel-contract-crm",
  "aphel-kernel",
  "aphel-sdk",
@@ -2087,6 +2146,7 @@ dependencies = [
  "base64 0.22.1",
  "bytes",
  "chrono",
+ "flate2",
  "form_urlencoded",
  "futures",
  "libc",

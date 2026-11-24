@@ -313,6 +313,19 @@ impl<'a> Ctx<'a> {
         crate::infrastructure::query::organization_timezone(&self.pool).await
     }
 
+    pub async fn organization_locale(&self) -> Result<String, AppError> {
+        Ok(
+            crate::infrastructure::repositories::mysql_organization_profile::find_organization(
+                &self.pool,
+            )
+            .await?
+            .map(|organization| organization.locale)
+            .unwrap_or_else(|| {
+                crate::domain::organization_profile::entities::DEFAULT_LOCALE.to_owned()
+            }),
+        )
+    }
+
     pub fn pipeline(&self) -> MySqlRecordPipeline {
         MySqlRecordPipeline::new(self.pool.clone(), self.registry.clone())
     }

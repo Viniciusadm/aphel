@@ -89,6 +89,7 @@ pub struct OperationSpec {
     pub automation: Option<AutomationBinding>,
     pub input_schema: Option<Value>,
     pub output_schema: Option<Value>,
+    pub labels: Option<crate::application::fields::LocalizedLabels>,
 }
 
 impl OperationSpec {
@@ -116,6 +117,7 @@ impl OperationSpec {
             automation: None,
             input_schema: None,
             output_schema: None,
+            labels: None,
         }
     }
 
@@ -141,6 +143,16 @@ impl OperationSpec {
 
     pub fn exposed(mut self, expose: Exposure) -> Self {
         self.expose = expose;
+        self
+    }
+
+    pub fn labelled(mut self, labels: crate::application::fields::LocalizedLabels) -> Self {
+        self.labels = Some(labels);
+        self
+    }
+
+    pub fn ai_tool(mut self) -> Self {
+        self.expose.ai = true;
         self
     }
 
@@ -234,6 +246,23 @@ where
             })
         })
         .transpose()?;
+    if spec.expose.ai
+        && !spec
+            .input_schema
+            .as_ref()
+            .is_some_and(|schema| schema.get("type").and_then(Value::as_str) == Some("object"))
+    {
+        return Err(AppError::Configuration(format!(
+            "operation `{}` is exposed to AI but has no object input schema",
+            key.key()
+        )));
+    }
+    if spec.expose.ai && spec.labels.is_none() {
+        return Err(AppError::Configuration(format!(
+            "operation `{}` is exposed to AI but has no display labels",
+            key.key()
+        )));
+    }
     Ok(OperationEntry {
         key: key.key(),
         spec,

@@ -12,6 +12,8 @@ mod query;
 mod records;
 mod service;
 mod store;
+mod vector_store;
+mod vectors;
 
 use std::sync::Arc;
 
@@ -27,7 +29,7 @@ use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::modules::{
     AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind,
 };
-use aphel_sdk::ai::{AiGateway, AiTask, AiTier, PLUGIN_TASK};
+use aphel_sdk::ai::{AiGateway, AiRecordContexts, AiTask, AiTier, AiVectorIndex, PLUGIN_TASK};
 use aphel_sdk::platform::application::jobs::ScheduledJobDefinition;
 use aphel_sdk::platform::application::shared::{JobContext, JobHandler};
 use aphel_sdk::platform::database::Db;
@@ -35,7 +37,7 @@ use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::{Permission, PermissionDefinition};
 
 pub(crate) const KEY: &str = "ai";
-pub(crate) const VERSION: &str = "0.2.0";
+pub(crate) const VERSION: &str = "0.3.0";
 pub(crate) const TAG: &str = "ai";
 pub(crate) const USE_PERMISSION: &str = "ai.use";
 pub(crate) const VIEW_USAGE_PERMISSION: &str = "ai.view_usage";
@@ -108,9 +110,7 @@ impl Module for AiModule {
             .description(
                 "AI for the whole platform: providers and models with prices, routing by task with fallback, limits, a cost log, transcription, embeddings, and the record summary, next actions, writing and query assistants",
             )
-            .requires_aphel("0.1.0")
-            .optional("deals")
-            .optional("tasks");
+            .requires_aphel("0.1.0");
         manifest.base = manifest
             .base
             .permission(USE_PERMISSION, "Usar o assistente de IA")
@@ -176,6 +176,11 @@ impl Module for AiModule {
                 "providers, models and routing",
                 include_str!("../migrations/0002_providers_and_routes.sql"),
             ))
+            .migration(Migration::new(
+                3,
+                "embeddings searched by meaning",
+                include_str!("../migrations/0003_embeddings.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -184,6 +189,8 @@ impl Module for AiModule {
             app.contribute(Arc::new(task));
         }
         app.provide::<dyn AiGateway>(Arc::new(gateway::Gateway));
+        app.provide::<dyn AiRecordContexts>(Arc::new(context::Contexts));
+        app.provide::<dyn AiVectorIndex>(Arc::new(vectors::Index));
         app.openapi_tag(
             TAG,
             "AI: providers, models, routing by task, usage and cost, and the record assistants",
@@ -194,7 +201,8 @@ impl Module for AiModule {
                 pool: env.pool.clone(),
             })
         })
-        .schedule(payload_prune_schedule());
+        .schedule(payload_prune_schedule())
+        .job(|env| Arc::new(vectors::Reindex::new(env.clone())));
         app.permission(PermissionDefinition::administrative(USE));
         app.permission(PermissionDefinition::administrative(VIEW_USAGE));
         exposed_operations::register(app);

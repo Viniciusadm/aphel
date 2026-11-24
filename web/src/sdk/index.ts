@@ -89,6 +89,7 @@ export * from './ui'
 export * from './workflow'
 export * from './blocks'
 export * from './editorial'
+export { RECORD_ASSISTANT_OVERRIDE, type RecordAssistantProps } from './record-assistant'
 export * from './media'
 
 export { APP_FRAME_CONTRACT, DEFAULT_APP_FRAME, type AppFrameProps } from '@/kernel/modules/app-frame'

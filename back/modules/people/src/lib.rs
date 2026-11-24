@@ -272,6 +272,9 @@ impl Module for PeopleModule {
         app.contribute::<dyn aphel_sdk::record_context::RecordListSource>(std::sync::Arc::new(
             context_source::ContextSource,
         ));
+        app.contribute::<dyn aphel_sdk::ai::AiContextSource>(std::sync::Arc::new(
+            context_source::AiCompanyPeople,
+        ));
         app.contribute::<dyn aphel_sdk::dashboard::DashboardSource>(std::sync::Arc::new(
             dashboard::PeopleSummarySource,
         ));
