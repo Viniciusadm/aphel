@@ -177,6 +177,8 @@ pub mod notifications;
 
 pub mod configuration;
 
+pub mod connectors;
+
 pub mod exports;
 
 pub mod search;

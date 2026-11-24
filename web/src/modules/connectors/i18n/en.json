@@ -1,0 +1,94 @@
+{
+  "settings": {
+    "label": "Local connectors",
+    "description": "Programs installed on the organization's computers that send files from folders and read local systems."
+  },
+  "page": {
+    "title": "Local connectors",
+    "description": "A connector is a program installed on one of the organization's computers. It watches folders and sends their files to Aphel, and reads local systems (such as the ERP database) when a plugin asks.",
+    "new": "New connector",
+    "emptyTitle": "No connectors",
+    "emptyDescription": "Create a connector, copy its token and paste it into the program's settings on the organization's computer."
+  },
+  "status": {
+    "online": "Connected",
+    "offline": "Disconnected",
+    "never": "Never connected"
+  },
+  "row": {
+    "version": "version {{version}}",
+    "lastSeen": "seen {{date}}",
+    "neverConnected": "Not connected yet. Paste the token into the connector program.",
+    "folders_one": "{{count}} folder",
+    "folders_other": "{{count}} folders",
+    "files": "Received files",
+    "rotate": "New token",
+    "remove": "Delete {{name}}",
+    "sources": "Configured sources: {{sources}}"
+  },
+  "form": {
+    "description": "Use a name that says where the program is installed.",
+    "name": "Name",
+    "namePlaceholder": "Office server",
+    "nameRequired": "Enter a name.",
+    "nameTaken": "Another connector has this name.",
+    "cancel": "Cancel",
+    "create": "Create"
+  },
+  "token": {
+    "title": "Token for {{name}}",
+    "description": "Copy it now: the token is not shown again. Paste it into the connector program's settings, with Aphel's address.",
+    "copy": "Copy token",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Select the text and copy it.",
+    "address": "Aphel address: {{url}}",
+    "done": "Done"
+  },
+  "rotate": {
+    "title": "Generate a new token?",
+    "description": "The current token of {{name}} stops working at once. Then paste the new token into the connector program.",
+    "confirm": "Generate new token"
+  },
+  "remove": {
+    "title": "Delete connector?",
+    "description": "{{name}} stops sending files and answering queries, and its file log is erased. Files that already came in stay where they were stored.",
+    "confirm": "Delete",
+    "done": "Connector deleted"
+  },
+  "edit": {
+    "title": "Folders of {{name}}",
+    "description": "Each folder is a path on the connector's computer. Files that appear in it go to the chosen destination; the program moves each sent file into the \"_enviados\" subfolder.",
+    "folders": "Watched folders",
+    "noIntakes": "No enabled module or plugin receives files from folders yet.",
+    "noFolders": "No folders. Add the first one.",
+    "folderName": "Name",
+    "folderNamePlaceholder": "Clients' documents",
+    "path": "Path on the connector's computer",
+    "pathHelp": "Example: D:\\Documents",
+    "intake": "Where the files go",
+    "subfolders": "Include subfolders",
+    "enabled": "Active",
+    "removeFolder": "Remove folder",
+    "addFolder": "Add folder",
+    "sources": "Local systems",
+    "sourcesHelp": "Modules and plugins can query: {{sources}}. The connection to each one is set up in the connector program itself, and its password never comes to Aphel.",
+    "sourcesConfigured": "This connector has configured: {{sources}}.",
+    "sourcesNone": "This connector has none configured yet.",
+    "save": "Save",
+    "saved": "Connector saved",
+    "folderNameRequired": "Name the folder.",
+    "pathRequired": "Enter the folder path on the connector's computer, for example D:\\Documents."
+  },
+  "files": {
+    "title": "Files received from {{name}}",
+    "description": "The last 100 files sent and what the destination did with each one.",
+    "empty": "No files received yet.",
+    "close": "Close",
+    "status": {
+      "accepted": "Accepted",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "error": "Error"
+    }
+  }
+}

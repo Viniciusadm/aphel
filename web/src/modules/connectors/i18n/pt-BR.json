@@ -1,0 +1,94 @@
+{
+  "settings": {
+    "label": "Conectores locais",
+    "description": "Programas instalados nos computadores do escritório que enviam arquivos de pastas e leem sistemas locais."
+  },
+  "page": {
+    "title": "Conectores locais",
+    "description": "Um conector é um programa instalado num computador do escritório. Ele observa pastas e envia os arquivos para o Aphel, e lê sistemas locais (como o banco do ERP) quando um plugin pede.",
+    "new": "Novo conector",
+    "emptyTitle": "Nenhum conector",
+    "emptyDescription": "Crie um conector, copie o token e cole na configuração do programa no computador do escritório."
+  },
+  "status": {
+    "online": "Conectado",
+    "offline": "Desconectado",
+    "never": "Nunca conectou"
+  },
+  "row": {
+    "version": "versão {{version}}",
+    "lastSeen": "visto em {{date}}",
+    "neverConnected": "Ainda não conectou. Cole o token no programa do conector.",
+    "folders_one": "{{count}} pasta",
+    "folders_other": "{{count}} pastas",
+    "files": "Arquivos recebidos",
+    "rotate": "Novo token",
+    "remove": "Excluir {{name}}",
+    "sources": "Fontes configuradas: {{sources}}"
+  },
+  "form": {
+    "description": "Dê um nome que diga onde o programa está instalado.",
+    "name": "Nome",
+    "namePlaceholder": "Servidor do escritório",
+    "nameRequired": "Informe um nome.",
+    "nameTaken": "Já existe um conector com esse nome.",
+    "cancel": "Cancelar",
+    "create": "Criar"
+  },
+  "token": {
+    "title": "Token de {{name}}",
+    "description": "Copie agora: o token não aparece de novo. Cole na configuração do programa do conector, junto com o endereço do Aphel.",
+    "copy": "Copiar token",
+    "copied": "Copiado",
+    "copyFailed": "Não foi possível copiar. Selecione o texto e copie.",
+    "address": "Endereço do Aphel: {{url}}",
+    "done": "Pronto"
+  },
+  "rotate": {
+    "title": "Gerar novo token?",
+    "description": "O token atual de {{name}} para de funcionar na hora. Depois, cole o novo token no programa do conector.",
+    "confirm": "Gerar novo token"
+  },
+  "remove": {
+    "title": "Excluir conector?",
+    "description": "{{name}} para de enviar arquivos e de responder consultas, e o histórico de arquivos dele é apagado. Os arquivos que já entraram continuam onde foram guardados.",
+    "confirm": "Excluir",
+    "done": "Conector excluído"
+  },
+  "edit": {
+    "title": "Pastas de {{name}}",
+    "description": "Cada pasta é um caminho no computador do conector. Os arquivos que aparecem nela vão para o destino escolhido; o programa move cada arquivo enviado para a subpasta \"_enviados\".",
+    "folders": "Pastas observadas",
+    "noIntakes": "Nenhum módulo ou plugin ativo recebe arquivos de pastas ainda.",
+    "noFolders": "Nenhuma pasta. Adicione a primeira.",
+    "folderName": "Nome",
+    "folderNamePlaceholder": "Documentos dos clientes",
+    "path": "Caminho no computador do conector",
+    "pathHelp": "Exemplo: D:\\Documentos",
+    "intake": "Destino dos arquivos",
+    "subfolders": "Incluir subpastas",
+    "enabled": "Ativa",
+    "removeFolder": "Remover pasta",
+    "addFolder": "Adicionar pasta",
+    "sources": "Sistemas locais",
+    "sourcesHelp": "Módulos e plugins podem consultar: {{sources}}. A conexão com cada um é configurada no próprio programa do conector, e a senha nunca vem para o Aphel.",
+    "sourcesConfigured": "Este conector tem configurado: {{sources}}.",
+    "sourcesNone": "Este conector ainda não tem nenhum configurado.",
+    "save": "Salvar",
+    "saved": "Conector salvo",
+    "folderNameRequired": "Dê um nome à pasta.",
+    "pathRequired": "Informe o caminho da pasta no computador do conector, por exemplo D:\\Documentos."
+  },
+  "files": {
+    "title": "Arquivos recebidos de {{name}}",
+    "description": "Os últimos 100 arquivos enviados e o que o destino fez com cada um.",
+    "empty": "Nenhum arquivo recebido ainda.",
+    "close": "Fechar",
+    "status": {
+      "accepted": "Aceito",
+      "pending": "Pendente",
+      "rejected": "Recusado",
+      "error": "Erro"
+    }
+  }
+}

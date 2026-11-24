@@ -13400,6 +13400,975 @@
         "x-aphel-module": "config_packages"
       }
     },
+    "/api/v1/connectors": {
+      "get": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_list",
+        "responses": {
+          "200": {
+            "description": "Local connectors with their folders, whether the agent is online (seen in the last 2 minutes), the sources it reported as configured and its version. Needs `settings.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ConnectorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      },
+      "post": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Connector created (`connector.created`). The token is shown only now: paste it into the agent's configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ConnectorWithToken"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another connector has this name (`connector_name_taken`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid name (`connector_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/agent/config": {
+      "get": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_agent_config",
+        "responses": {
+          "200": {
+            "description": "For the agent: its folders (path, subfolders, accepted extensions) and the declared sources with their queries. Authenticated with the connector token as `Authorization: Bearer apc_…`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_AgentConfigResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/agent/files": {
+      "post": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_agent_file",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Fields `folder_id`, `relative_path` and `file`",
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What the folder's intake did with the file (`accepted`, `pending`, `rejected` or `error`, with a message). Sending the same content again answers the first result without processing it twice, so the agent can retry safely",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ReceivedFileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The folder is not watched by this connector (`connector_folder_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than the upload limit (`file_too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing form fields (`validation_error`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/agent/heartbeat": {
+      "post": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_agent_heartbeat",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The agent reports its version, computer name and the declared sources it has configured; only those sources get queries"
+          },
+          "401": {
+            "description": "Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/agent/requests": {
+      "get": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_agent_next_request",
+        "parameters": [
+          {
+            "name": "wait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The next query to run on one of the sources this agent has configured, already reserved for it. `wait` (up to 25 seconds) keeps the request open until one arrives",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_AgentRequestResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Nothing to run; ask again"
+          },
+          "401": {
+            "description": "Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/agent/requests/{request_id}/result": {
+      "post": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_agent_result",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentResultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Answer to a reserved query: the rows (up to 10,000 are kept) or the error the source gave"
+          },
+          "401": {
+            "description": "Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The query is not reserved for this agent or was already answered or expired (`connector_request_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/intakes": {
+      "get": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_intakes",
+        "responses": {
+          "200": {
+            "description": "Where a watched folder can send its files: the intakes that enabled modules and plugins contribute to `connectors.intake`, with the file extensions each accepts. Needs `settings.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_IntakeResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/sources": {
+      "get": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_sources",
+        "responses": {
+          "200": {
+            "description": "Local data sources that enabled modules and plugins declare in `connectors.source` (for example a local ERP database), with their query names. The agent connects to them with settings kept on its own computer. Needs `settings.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_SourceResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/{connector_id}": {
+      "get": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_get",
+        "parameters": [
+          {
+            "name": "connector_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The connector and its folders. Needs `settings.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ConnectorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connector not found (`connector_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      },
+      "delete": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_delete",
+        "parameters": [
+          {
+            "name": "connector_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Connector deleted (`connector.deleted`); its token stops working and its file log and pending requests go away"
+          },
+          "404": {
+            "description": "Connector not found (`connector_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      },
+      "patch": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_rename",
+        "parameters": [
+          {
+            "name": "connector_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Connector renamed (`connector.updated`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ConnectorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connector not found (`connector_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another connector has this name (`connector_name_taken`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/{connector_id}/files": {
+      "get": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_files",
+        "parameters": [
+          {
+            "name": "connector_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The last 100 files the agent sent, newest first, with what the intake did (`accepted`, `pending`, `rejected` or `error`) and its message. Kept for 180 days",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ReceivedFileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connector not found (`connector_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/{connector_id}/folders": {
+      "put": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_save_folders",
+        "parameters": [
+          {
+            "name": "connector_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoldersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Watched folders replaced (`connector.updated`). Each folder is a path on the agent's computer and the intake that receives its files. The agent picks the change up on its next configuration refresh",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_FolderResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connector not found (`connector_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid name, path or intake, a repeated path or more than 50 folders (`connector_invalid`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/{connector_id}/token": {
+      "post": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_rotate_token",
+        "parameters": [
+          {
+            "name": "connector_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New token (`connector.token_rotated`), shown only now; the old one stops working at once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ConnectorWithToken"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connector not found (`connector_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "connectors"
+      }
+    },
     "/api/v1/custom-objects": {
       "get": {
         "tags": [
@@ -74248,6 +75217,71 @@
           }
         }
       },
+      "AgentConfigResponse": {
+        "type": "object",
+        "required": [
+          "connector_id",
+          "name",
+          "poll_seconds",
+          "folders",
+          "sources"
+        ],
+        "properties": {
+          "connector_id": {
+            "type": "string"
+          },
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentFolder"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "poll_seconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentSource"
+            }
+          }
+        }
+      },
+      "AgentFolder": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "include_subfolders",
+          "extensions"
+        ],
+        "properties": {
+          "extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "pdf",
+              "xml"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "include_subfolders": {
+            "type": "boolean"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
       "AgentInput": {
         "type": "object",
         "required": [
@@ -74327,6 +75361,57 @@
           }
         },
         "additionalProperties": false
+      },
+      "AgentQuery": {
+        "type": "object",
+        "required": [
+          "key",
+          "statement",
+          "params"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "params": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "statement": {
+            "type": "string"
+          }
+        }
+      },
+      "AgentRequestResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "query",
+          "statement",
+          "params"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "query": {
+            "type": "string",
+            "example": "companies"
+          },
+          "source": {
+            "type": "string",
+            "example": "dexion"
+          },
+          "statement": {
+            "type": "string"
+          }
+        }
       },
       "AgentResponse": {
         "type": "object",
@@ -74418,6 +75503,49 @@
             "type": "integer",
             "format": "int32",
             "minimum": 0
+          }
+        }
+      },
+      "AgentResultRequest": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rows": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgentSource": {
+        "type": "object",
+        "required": [
+          "key",
+          "kind",
+          "queries"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentQuery"
+            }
           }
         }
       },
@@ -81098,6 +82226,101 @@
           "skip"
         ]
       },
+      "ConnectorRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Servidor do escritório"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConnectorResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "token_prefix",
+          "online",
+          "sources",
+          "folders",
+          "created_at"
+        ],
+        "properties": {
+          "agent_host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agent_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FolderResponse"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "last_seen_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string",
+            "example": "Servidor do escritório"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "dexion"
+            ]
+          },
+          "token_prefix": {
+            "type": "string",
+            "example": "apc_1a2b3c4d"
+          }
+        }
+      },
+      "ConnectorWithToken": {
+        "type": "object",
+        "required": [
+          "connector",
+          "token"
+        ],
+        "properties": {
+          "connector": {
+            "$ref": "#/components/schemas/ConnectorResponse"
+          },
+          "token": {
+            "type": "string",
+            "example": "apc_1a2b3c4d…"
+          }
+        }
+      },
       "ContactCompanyLinkResponse": {
         "type": "object",
         "required": [
@@ -84545,6 +85768,86 @@
           }
         }
       },
+      "Data_AgentConfigResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "connector_id",
+              "name",
+              "poll_seconds",
+              "folders",
+              "sources"
+            ],
+            "properties": {
+              "connector_id": {
+                "type": "string"
+              },
+              "folders": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AgentFolder"
+                }
+              },
+              "name": {
+                "type": "string"
+              },
+              "poll_seconds": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AgentSource"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_AgentRequestResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "source",
+              "query",
+              "statement",
+              "params"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object"
+              },
+              "query": {
+                "type": "string",
+                "example": "companies"
+              },
+              "source": {
+                "type": "string",
+                "example": "dexion"
+              },
+              "statement": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "Data_AgentResponse": {
         "type": "object",
         "required": [
@@ -87197,6 +88500,104 @@
                 "items": {
                   "type": "string"
                 }
+              }
+            }
+          }
+        }
+      },
+      "Data_ConnectorResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "token_prefix",
+              "online",
+              "sources",
+              "folders",
+              "created_at"
+            ],
+            "properties": {
+              "agent_host": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "agent_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "folders": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FolderResponse"
+                }
+              },
+              "id": {
+                "type": "string"
+              },
+              "last_seen_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "name": {
+                "type": "string",
+                "example": "Servidor do escritório"
+              },
+              "online": {
+                "type": "boolean"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": [
+                  "dexion"
+                ]
+              },
+              "token_prefix": {
+                "type": "string",
+                "example": "apc_1a2b3c4d"
+              }
+            }
+          }
+        }
+      },
+      "Data_ConnectorWithToken": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "connector",
+              "token"
+            ],
+            "properties": {
+              "connector": {
+                "$ref": "#/components/schemas/ConnectorResponse"
+              },
+              "token": {
+                "type": "string",
+                "example": "apc_1a2b3c4d…"
               }
             }
           }
@@ -95462,6 +96863,80 @@
           }
         }
       },
+      "Data_ReceivedFileResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "relative_path",
+              "checksum",
+              "size",
+              "status",
+              "received_at"
+            ],
+            "properties": {
+              "checksum": {
+                "type": "string"
+              },
+              "file_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "folder_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "message": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "received_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "record_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "record_type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "relative_path": {
+                "type": "string",
+                "example": "2026/certidao_fgts.pdf"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "status": {
+                "type": "string",
+                "example": "accepted"
+              }
+            }
+          }
+        }
+      },
       "Data_RecentFailuresResponse": {
         "type": "object",
         "required": [
@@ -99284,6 +100759,83 @@
           }
         }
       },
+      "Data_Vec_ConnectorResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "token_prefix",
+                "online",
+                "sources",
+                "folders",
+                "created_at"
+              ],
+              "properties": {
+                "agent_host": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "agent_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "folders": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FolderResponse"
+                  }
+                },
+                "id": {
+                  "type": "string"
+                },
+                "last_seen_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Servidor do escritório"
+                },
+                "online": {
+                  "type": "boolean"
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": [
+                    "dexion"
+                  ]
+                },
+                "token_prefix": {
+                  "type": "string",
+                  "example": "apc_1a2b3c4d"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_CustomObjectAdminResponse": {
         "type": "object",
         "required": [
@@ -100311,6 +101863,51 @@
           }
         }
       },
+      "Data_Vec_FolderResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "path",
+                "intake",
+                "include_subfolders",
+                "enabled"
+              ],
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "include_subfolders": {
+                  "type": "boolean"
+                },
+                "intake": {
+                  "type": "string",
+                  "example": "document_library.documents"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Documentos dos clientes"
+                },
+                "path": {
+                  "type": "string",
+                  "example": "D:\\Documentos"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_IncomingActionTargetResponse": {
         "type": "object",
         "required": [
@@ -100454,6 +102051,50 @@
                 "version": {
                   "type": "string",
                   "example": "1.0.0"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_IntakeResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "label",
+                "extensions"
+              ],
+              "properties": {
+                "extensions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": [
+                    "pdf"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "example": "document_library.documents"
+                },
+                "label": {
+                  "type": "string",
+                  "example": "Biblioteca de documentos"
+                },
+                "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -102062,6 +103703,83 @@
           }
         }
       },
+      "Data_Vec_ReceivedFileResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "relative_path",
+                "checksum",
+                "size",
+                "status",
+                "received_at"
+              ],
+              "properties": {
+                "checksum": {
+                  "type": "string"
+                },
+                "file_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "folder_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "received_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "record_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "record_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "relative_path": {
+                  "type": "string",
+                  "example": "2026/certidao_fgts.pdf"
+                },
+                "size": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 0
+                },
+                "status": {
+                  "type": "string",
+                  "example": "accepted"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_RecordScoreResponse": {
         "type": "object",
         "required": [
@@ -102962,6 +104680,46 @@
                 "record_type": {
                   "type": "string",
                   "example": "blog.post"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_SourceResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "label",
+                "kind",
+                "queries"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "example": "dexion"
+                },
+                "kind": {
+                  "type": "string",
+                  "example": "firebird"
+                },
+                "label": {
+                  "type": "string",
+                  "example": "Dexion"
+                },
+                "queries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -107612,6 +109370,87 @@
           }
         }
       },
+      "FolderRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "path",
+          "intake"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "include_subfolders": {
+            "type": "boolean"
+          },
+          "intake": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FolderResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "path",
+          "intake",
+          "include_subfolders",
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "include_subfolders": {
+            "type": "boolean"
+          },
+          "intake": {
+            "type": "string",
+            "example": "document_library.documents"
+          },
+          "name": {
+            "type": "string",
+            "example": "Documentos dos clientes"
+          },
+          "path": {
+            "type": "string",
+            "example": "D:\\Documentos"
+          }
+        }
+      },
+      "FoldersRequest": {
+        "type": "object",
+        "required": [
+          "folders"
+        ],
+        "properties": {
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FolderRequest"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "FollowedRecordResponse": {
         "type": "object",
         "required": [
@@ -108584,6 +110423,35 @@
             "minimum": 0
           }
         }
+      },
+      "HeartbeatRequest": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "CAC-GFIN-ASSINA"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "dexion"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "0.1.0"
+          }
+        },
+        "additionalProperties": false
       },
       "HeartbeatResponse": {
         "type": "object",
@@ -110105,6 +111973,39 @@
             "items": {
               "$ref": "#/components/schemas/InstallerProfile"
             }
+          }
+        }
+      },
+      "IntakeResponse": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "extensions"
+        ],
+        "properties": {
+          "extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "pdf"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "example": "document_library.documents"
+          },
+          "label": {
+            "type": "string",
+            "example": "Biblioteca de documentos"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -127416,6 +129317,72 @@
           }
         }
       },
+      "ReceivedFileResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "relative_path",
+          "checksum",
+          "size",
+          "status",
+          "received_at"
+        ],
+        "properties": {
+          "checksum": {
+            "type": "string"
+          },
+          "file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "folder_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "record_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "relative_path": {
+            "type": "string",
+            "example": "2026/certidao_fgts.pdf"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "example": "accepted"
+          }
+        }
+      },
       "RecentFailuresResponse": {
         "type": "object",
         "required": [
@@ -132040,6 +134007,35 @@
           "field": {
             "type": "string",
             "example": "created_at"
+          }
+        }
+      },
+      "SourceResponse": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "kind",
+          "queries"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "dexion"
+          },
+          "kind": {
+            "type": "string",
+            "example": "firebird"
+          },
+          "label": {
+            "type": "string",
+            "example": "Dexion"
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -136681,6 +138677,11 @@
       "name": "config-packages",
       "description": "Configuration packages",
       "x-aphel-module": "config_packages"
+    },
+    {
+      "name": "connectors",
+      "description": "Agents installed on the organization's own computers: watched folders whose files go to the modules and plugins that receive them, and queries on local data sources (such as an on-premises ERP database) that plugins ask for",
+      "x-aphel-module": "connectors"
     },
     {
       "name": "dashboard",

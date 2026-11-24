@@ -1,0 +1,10 @@
+key = "accounting_firm"
+name = "Accounting firm"
+version = "1.0.0"
+description = "For accounting firms: the service desk for clients' requests, plus local connectors that read the office's folders and on-premises systems."
+extends = "service_desk"
+
+[plugins]
+required = [
+  "connectors",
+]

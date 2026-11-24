@@ -78,7 +78,7 @@ These apply to every route.
 
 ## Error codes by area
 
-The tables below list every code that the platform and the built-in modules define: 564 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
+The tables below list every code that the platform and the built-in modules define: 577 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
 
 ### Platform
 
@@ -604,6 +604,24 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `product_currency_mismatch` | 422 | The product is priced in another currency. |
 | `record_currency_has_items` | 422 | The currency of a record with items cannot be changed. |
 | `record_has_no_items` | 422 | The record has no items to sum. |
+
+### Local connectors (`connectors`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `connector_folder_not_found` | 404 | The folder is not watched by this connector; the program should reload its configuration. |
+| `connector_intake_unavailable` | 404 | The destination of a watched folder is no longer available; enable its module or plugin. Recorded in the file log. |
+| `connector_invalid` | 422 | Invalid connector name or folders (name, path or destination missing, repeated path, more than 50 folders). |
+| `connector_invalid_token` | 401 | Missing or invalid connector token. |
+| `connector_name_taken` | 409 | Another connector already uses this name. |
+| `connector_not_found` | 404 | Connector not found. |
+| `connector_offline` | 503 | No connected agent has the requested local source configured. |
+| `connector_query_failed` | 503 | The local source answered an error to the query. |
+| `connector_query_timeout` | 503 | No connector answered the query in time. |
+| `connector_request_not_found` | 404 | The query is not reserved for this connector, or it was already answered or expired. |
+| `connector_unknown_query` | 404 | The source does not declare this query. |
+| `connector_unknown_source` | 404 | No installed module or plugin declares this source. |
+| `connector_without_owner` | 409 | The person who created the connector no longer exists; create the connector again. |
 
 ### Messaging channels (`messaging`)
 

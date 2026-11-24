@@ -1,11 +1,11 @@
+use crate::api::extractors::{invalid_multipart, read_multipart_bytes, read_multipart_text};
 use axum::Json;
 use axum::body::Body;
-use axum::extract::multipart::{Field, MultipartRejection};
+use axum::extract::multipart::MultipartRejection;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{DefaultBodyLimit, Multipart, Path, Query, State};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use bytes::{Bytes, BytesMut};
 use utoipa_axum::router::{OpenApiRouter, UtoipaMethodRouterExt};
 use utoipa_axum::routes;
 
@@ -19,7 +19,6 @@ use crate::api::extractors::{AuthContext, ClientInfo, JsonBody, Pagination, Pagi
 use crate::api::state::AppState;
 use crate::application::files::{
     AttachFileCommand, FileRepository, FileSettings, FileUseCases, UploadFileCommand,
-    file_too_large,
 };
 use crate::application::organization_admin::ListWindow;
 use crate::application::shared::RecordRef;
@@ -169,18 +168,18 @@ async fn read_upload_form(
     let mut file: Option<FormFile> = None;
     let mut record_type: Option<String> = None;
     let mut record_id: Option<String> = None;
-    while let Some(field) = multipart.next_field().await.map_err(invalid_form)? {
+    while let Some(field) = multipart.next_field().await.map_err(invalid_multipart)? {
         match field.name() {
             Some(FILE_FIELD) if file.is_none() => {
                 let name = field.file_name().unwrap_or_default().to_owned();
-                let content = read_limited(field, max_upload_bytes).await?;
+                let content = read_multipart_bytes(field, max_upload_bytes).await?;
                 file = Some(FormFile { name, content });
             }
             Some(RECORD_TYPE_FIELD) if record_type.is_none() => {
-                record_type = Some(read_text(field).await?);
+                record_type = Some(read_multipart_text(field, MAX_TEXT_FIELD_BYTES as u64).await?);
             }
             Some(RECORD_ID_FIELD) if record_id.is_none() => {
-                record_id = Some(read_text(field).await?);
+                record_id = Some(read_multipart_text(field, MAX_TEXT_FIELD_BYTES as u64).await?);
             }
             _ => {
                 return Err(AppError::Validation(
@@ -196,30 +195,6 @@ async fn read_upload_form(
         record_type,
         record_id,
     })
-}
-
-async fn read_limited(mut field: Field<'_>, max_bytes: u64) -> Result<Bytes, AppError> {
-    let mut buffer = BytesMut::new();
-    while let Some(chunk) = field.chunk().await.map_err(invalid_form)? {
-        if (buffer.len() + chunk.len()) as u64 > max_bytes {
-            return Err(file_too_large(max_bytes));
-        }
-        buffer.extend_from_slice(&chunk);
-    }
-    Ok(buffer.freeze())
-}
-
-async fn read_text(field: Field<'_>) -> Result<String, AppError> {
-    let bytes = read_limited(field, MAX_TEXT_FIELD_BYTES as u64)
-        .await
-        .map_err(|_| AppError::Validation("form field is too long".to_owned()))?;
-    String::from_utf8(bytes.to_vec())
-        .map(|value| value.trim().to_owned())
-        .map_err(|_| AppError::Validation("form fields must be UTF-8 text".to_owned()))
-}
-
-fn invalid_form(error: axum::extract::multipart::MultipartError) -> AppError {
-    AppError::Validation(format!("invalid multipart form: {}", error.body_text()))
 }
 
 fn upload_error(error: AppError) -> Response {
