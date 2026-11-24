@@ -59,7 +59,10 @@ function RunView({ run }: { run: CopilotRun }) {
               {output.reply.trim() && <CopyButton text={output.reply} />}
             </div>
             {output.reply.trim() ? (
-              <p className="whitespace-pre-line rounded-md border bg-muted/40 p-3 text-sm">{output.reply}</p>
+              <>
+                <p className="whitespace-pre-line rounded-md border bg-muted/40 p-3 text-sm">{output.reply}</p>
+                <p className="text-xs text-muted-foreground">{t('copilot.replyHint')}</p>
+              </>
             ) : (
               <p className="text-sm text-muted-foreground">{t('copilot.noReply')}</p>
             )}

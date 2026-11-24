@@ -40,6 +40,7 @@ export interface SlotPropsMap {
   'composer.tools': {
     context: ComposerContext
     subject?: ComposerSubject
+    records?: ComposerSubject[]
     value: string
     onChange: (value: string) => void
   }

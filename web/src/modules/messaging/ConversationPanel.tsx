@@ -342,6 +342,9 @@ function Composer({ conversation }: { conversation: Conversation }) {
             props={{
               context: conversation.channel.uses_references ? 'email' : 'message',
               subject: contact ? { recordType: 'people.person', recordId: contact.id } : undefined,
+              records: conversation.links
+                .filter((link) => link.accessible)
+                .map((link) => ({ recordType: link.record_type, recordId: link.id })),
               value,
               onChange: setValue,
             }}

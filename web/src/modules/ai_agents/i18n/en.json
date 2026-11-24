@@ -1,7 +1,10 @@
 {
   "name": "AI agents",
   "description": "A copilot on records: summary, suggested reply, missing information and next steps, with the tools the organization allows.",
-  "settings": { "label": "AI agents", "description": "Who helps with each record type, with which instructions and tools." },
+  "settings": {
+    "label": "AI agents",
+    "description": "Who helps with each record type, with which instructions and tools."
+  },
   "copilot": {
     "title": "Copilot",
     "analyze": "Analyze",
@@ -23,12 +26,17 @@
     "steps": "How the copilot got here ({{count}} steps)",
     "stepModel": "Model call",
     "stepTool": "{{tool}}",
-    "stepStatus": { "done": "done", "failed": "failed", "refused": "not allowed" },
+    "stepStatus": {
+      "done": "done",
+      "failed": "failed",
+      "refused": "not allowed"
+    },
     "manualTitle": "Handled without AI",
     "manualDescription": "The service of this record runs in manual mode. To use the copilot, change the service's execution mode to \"assisted by AI\".",
     "notConfiguredTitle": "Copilot without an AI model",
     "notConfiguredDescription": "Pick a model for the task \"Record copilot\" in Settings › AI › Routing.",
-    "unavailable": "The copilot is not available for this record."
+    "unavailable": "The copilot is not available for this record.",
+    "replyHint": "In the reply box of a conversation linked to this record, use \"Copilot reply\" to bring this suggestion in."
   },
   "agents": {
     "title": "AI agents",
@@ -53,7 +61,11 @@
     "instructions": "Instructions",
     "instructionsHelp": "How the agent should behave: tone, what never to promise, where to look. Each service's instructions are added too.",
     "tier": "Model",
-    "tiers": { "fast": "Fast", "strong": "Strong", "long_context": "Long context" },
+    "tiers": {
+      "fast": "Fast",
+      "strong": "Strong",
+      "long_context": "Long context"
+    },
     "position": "Order",
     "enabled": "On",
     "tools": "Tools it may use",
@@ -70,5 +82,9 @@
       "conflict": "Someone changed this agent while you were editing. Close it and open it again.",
       "generic": "The agent could not be saved."
     }
+  },
+  "reply": {
+    "use": "Copilot reply",
+    "from": "Suggested by {{agent}} on {{date}}"
   }
 }

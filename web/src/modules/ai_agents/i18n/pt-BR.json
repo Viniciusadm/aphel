@@ -1,7 +1,10 @@
 {
   "name": "Agentes de IA",
   "description": "Copiloto nos registros: resumo, sugestão de resposta, pendências e próximos passos, com as ferramentas que a empresa liberar.",
-  "settings": { "label": "Agentes de IA", "description": "Quem ajuda em cada tipo de registro, com que instruções e ferramentas." },
+  "settings": {
+    "label": "Agentes de IA",
+    "description": "Quem ajuda em cada tipo de registro, com que instruções e ferramentas."
+  },
   "copilot": {
     "title": "Copiloto",
     "analyze": "Analisar",
@@ -23,12 +26,17 @@
     "steps": "Como o copiloto chegou aqui ({{count}} passos)",
     "stepModel": "Consulta ao modelo",
     "stepTool": "{{tool}}",
-    "stepStatus": { "done": "feito", "failed": "falhou", "refused": "não permitida" },
+    "stepStatus": {
+      "done": "feito",
+      "failed": "falhou",
+      "refused": "não permitida"
+    },
     "manualTitle": "Atendimento sem IA",
     "manualDescription": "O serviço deste registro está em modo manual. Para usar o copiloto, mude o modo de execução do serviço para \"assistido por IA\".",
     "notConfiguredTitle": "Copiloto sem modelo de IA",
     "notConfiguredDescription": "Escolha um modelo para a tarefa \"Copiloto nos registros\" em Configurações › IA › Roteamento.",
-    "unavailable": "O copiloto não está disponível para este registro."
+    "unavailable": "O copiloto não está disponível para este registro.",
+    "replyHint": "Na caixa de resposta da conversa ligada a este registro, use \"Resposta do copiloto\" para trazer esta sugestão."
   },
   "agents": {
     "title": "Agentes de IA",
@@ -53,7 +61,11 @@
     "instructions": "Instruções",
     "instructionsHelp": "Como o agente deve se comportar: tom, o que nunca prometer, onde procurar. As instruções de cada serviço também entram.",
     "tier": "Modelo",
-    "tiers": { "fast": "Rápido", "strong": "Forte", "long_context": "Contexto longo" },
+    "tiers": {
+      "fast": "Rápido",
+      "strong": "Forte",
+      "long_context": "Contexto longo"
+    },
     "position": "Ordem",
     "enabled": "Ligado",
     "tools": "Ferramentas que pode usar",
@@ -70,5 +82,9 @@
       "conflict": "Alguém mudou este agente enquanto você editava. Feche e abra de novo.",
       "generic": "Não foi possível salvar o agente."
     }
+  },
+  "reply": {
+    "use": "Resposta do copiloto",
+    "from": "Sugestão de {{agent}} em {{date}}"
   }
 }
