@@ -36,9 +36,11 @@
   },
   "states": {
     "notFoundTitle": "Record not found",
-    "notFoundDescription": "The record does not exist, was deleted or you do not have access to it.",
+    "notFoundDescription": "The record does not exist or was deleted.",
     "errorTitle": "Could not load the record",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "forbiddenTitle": "You have no access to this record",
+    "forbiddenDescription": "It exists, but your role does not let you see it. Ask an administrator for access."
   },
   "timeline": {
     "label": "Timeline",

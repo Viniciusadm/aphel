@@ -3090,6 +3090,22 @@ export interface paths {
         patch: operations["entity_records_update"];
         trace?: never;
     };
+    "/api/v1/entities/{entity}/records/{id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["entity_records_access"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/esign/requests": {
         parameters: {
             query?: never;
@@ -15573,6 +15589,12 @@ export interface components {
                 window_days: number;
             };
         };
+        Data_RecordAccessResponse: {
+            data: {
+                exists: boolean;
+                readable: boolean;
+            };
+        };
         Data_RecordChecklistResponse: {
             data: {
                 guidance: string;
@@ -23809,6 +23831,10 @@ export interface components {
             webhooks: components["schemas"]["FailureResponse"][];
             /** Format: int64 */
             window_days: number;
+        };
+        RecordAccessResponse: {
+            exists: boolean;
+            readable: boolean;
         };
         RecordChecklistItemResponse: {
             done: boolean;
@@ -41609,6 +41635,47 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    entity_records_access: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entity: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Whether the record exists and whether the caller can read it, so a screen can say "you have no access" instead of "not found". Needs the read permission of the record type at any scope */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_RecordAccessResponse"];
+                };
+            };
+            /** @description Missing the read permission of the record type (`permission_denied`) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

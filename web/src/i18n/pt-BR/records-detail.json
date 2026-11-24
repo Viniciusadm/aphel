@@ -36,9 +36,11 @@
   },
   "states": {
     "notFoundTitle": "Registro não encontrado",
-    "notFoundDescription": "O registro não existe, foi excluído ou você não tem acesso a ele.",
+    "notFoundDescription": "O registro não existe ou foi excluído.",
     "errorTitle": "Não foi possível carregar o registro",
-    "loading": "Carregando…"
+    "loading": "Carregando…",
+    "forbiddenTitle": "Você não tem acesso a este registro",
+    "forbiddenDescription": "Ele existe, mas o seu papel não permite vê-lo. Peça acesso a um administrador."
   },
   "timeline": {
     "label": "Linha do tempo",

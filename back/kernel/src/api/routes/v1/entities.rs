@@ -3,7 +3,9 @@ use axum::{
     extract::{Path, State},
     http::StatusCode,
 };
+use serde::Serialize;
 use serde_json::{Value, json};
+use utoipa::ToSchema;
 use utoipa_axum::{router::OpenApiRouter, routes};
 use uuid::Uuid;
 
@@ -13,6 +15,7 @@ use crate::api::error::ApiError;
 use crate::api::extractors::{AuthContext, IfMatch, JsonBody, Pagination};
 use crate::application::access::Authorizer;
 use crate::application::query::RecordQueryEngine;
+use crate::domain::access::AccessScope;
 use crate::records::RecordCtx;
 use crate::state::AppState;
 
@@ -21,6 +24,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(entities))
         .routes(routes!(list, create))
         .routes(routes!(get, update, delete))
+        .routes(routes!(access))
 }
 
 #[utoipa::path(get, path = "/entities", tag = "fields", operation_id = "entities_list", security(("session_cookie" = [])), responses((status = 200, body = Object), (status = 403, body = ErrorEnvelope)))]
@@ -101,6 +105,39 @@ async fn get(
             crate::errors::AppError::not_found_code("record_not_found", "record was not found")
         })?;
     Ok(Json(Data::new(value)))
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct RecordAccessResponse {
+    pub exists: bool,
+    pub readable: bool,
+}
+
+#[utoipa::path(get, path = "/entities/{entity}/records/{id}/access", tag = "fields", operation_id = "entity_records_access", security(("session_cookie" = [])), params(("entity" = String, Path), ("id" = String, Path)),
+    responses(
+        (status = 200, description = "Whether the record exists and whether the caller can read it, so a screen can say \"you have no access\" instead of \"not found\". Needs the read permission of the record type at any scope", body = Data<RecordAccessResponse>),
+        (status = 403, description = "Missing the read permission of the record type (`permission_denied`)", body = ErrorEnvelope),
+    ))]
+async fn access(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path((entity, id)): Path<(String, Uuid)>,
+) -> Result<Json<Data<RecordAccessResponse>>, ApiError> {
+    let registry = state.registry().await?;
+    tenant
+        .scope
+        .require(&registry.require(&entity)?.read_permission)?;
+    let handler = registry.handler(&entity)?;
+    let readable = handler
+        .load(&RecordCtx::new(&tenant.scope, &state), id)
+        .await?
+        .is_some();
+    let exists = readable
+        || handler
+            .load(&RecordCtx::new(&AccessScope::system(), &state), id)
+            .await?
+            .is_some();
+    Ok(Json(Data::new(RecordAccessResponse { exists, readable })))
 }
 
 #[utoipa::path(patch, path = "/entities/{entity}/records/{id}", tag = "fields", operation_id = "entity_records_update", security(("session_cookie" = [])), params(("entity" = String, Path), ("id" = String, Path)), request_body = Value, responses((status = 200, body = Data<Value>), (status = 409, body = ErrorEnvelope)))]

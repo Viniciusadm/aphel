@@ -1,4 +1,4 @@
-import { SearchX } from 'lucide-react'
+import { Lock, SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -22,12 +22,13 @@ export function RecordDetailPage({ recordType, recordId, actions, primaryAction,
   const { t } = useTranslation('records-detail')
   const data = useRecordDetailData(recordType, recordId)
 
-  if (data.status === 'not-found') {
+  if (data.status === 'not-found' || data.status === 'forbidden') {
+    const forbidden = data.status === 'forbidden'
     return (
       <EmptyState
-        icon={SearchX}
-        title={t('states.notFoundTitle')}
-        description={t('states.notFoundDescription')}
+        icon={forbidden ? Lock : SearchX}
+        title={t(forbidden ? 'states.forbiddenTitle' : 'states.notFoundTitle')}
+        description={t(forbidden ? 'states.forbiddenDescription' : 'states.notFoundDescription')}
         action={
           back && (
             <Button variant="outline" asChild>

@@ -22110,6 +22110,73 @@
         "x-aphel-module": "kernel"
       }
     },
+    "/api/v1/entities/{entity}/records/{id}/access": {
+      "get": {
+        "tags": [
+          "fields"
+        ],
+        "operationId": "entity_records_access",
+        "parameters": [
+          {
+            "name": "entity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the record exists and whether the caller can read it, so a screen can say \"you have no access\" instead of \"not found\". Needs the read permission of the record type at any scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_RecordAccessResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing the read permission of the record type (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
+      }
+    },
     "/api/v1/esign/requests": {
       "get": {
         "tags": [
@@ -95436,6 +95503,29 @@
           }
         }
       },
+      "Data_RecordAccessResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "exists",
+              "readable"
+            ],
+            "properties": {
+              "exists": {
+                "type": "boolean"
+              },
+              "readable": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
       "Data_RecordChecklistResponse": {
         "type": "object",
         "required": [
@@ -127356,6 +127446,21 @@
           "window_days": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "RecordAccessResponse": {
+        "type": "object",
+        "required": [
+          "exists",
+          "readable"
+        ],
+        "properties": {
+          "exists": {
+            "type": "boolean"
+          },
+          "readable": {
+            "type": "boolean"
           }
         }
       },
