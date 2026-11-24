@@ -276,6 +276,11 @@ impl Module for WorkflowModule {
             STAGE_REQUIREMENTS_PRIORITY,
             |ctx, args| Box::pin(hooks::check_completion_team(ctx, args)),
         )
+        .on(
+            RecordValidating,
+            STAGE_REQUIREMENTS_PRIORITY,
+            |ctx, args| Box::pin(hooks::check_stage_kept(ctx, args)),
+        )
         .filter(
             aphel_kernel::records::RecordSaving,
             STAGE_REQUIREMENTS_PRIORITY,

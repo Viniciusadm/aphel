@@ -18,6 +18,7 @@ use aphel_sdk::configuration::{
 use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
+use aphel_sdk::text::fold;
 
 pub(crate) const BOTS_SECTION: &str = "bots";
 const FLOW_KIND: ConfigReferenceKind = ConfigReferenceKind::new("bots.flow");
@@ -178,7 +179,7 @@ impl FlowsSection {
                 entry.name.trim().to_owned(),
             );
             let name_owner = existing.iter().any(|(flow, key)| {
-                key != &entry.key && flow.name.to_lowercase() == entry.name.trim().to_lowercase()
+                key != &entry.key && fold(&flow.name) == fold(entry.name.trim())
             });
             let flow = Flow {
                 id: current.map_or_else(Uuid::now_v7, |(flow, _)| flow.id),
@@ -210,10 +211,20 @@ impl FlowsSection {
                     };
                     (item, true)
                 }
-                Some((before, _)) => (
-                    item.compared(diff(&snapshot(before, &names), &after)),
-                    false,
-                ),
+                Some((before, _)) => {
+                    let changes = diff(&snapshot(before, &names), &after);
+                    let item = if name_owner && before.name != flow.name {
+                        item.conflicting(
+                            changes,
+                            "bots_flow_name_taken",
+                            format!("another bot is already named {}", flow.name),
+                            false,
+                        )
+                    } else {
+                        item.compared(changes)
+                    };
+                    (item, false)
+                }
             };
             plans.push(FlowPlan {
                 item,
@@ -285,7 +296,7 @@ impl ConfigSection<Tx> for FlowsSection {
                     "invalid_name",
                     "write a name with up to 120 characters",
                 ));
-            } else if !names.insert(name.to_lowercase()) {
+            } else if !names.insert(fold(name)) {
                 issues.push(PackageIssue::new(
                     format!("{index}.name"),
                     "duplicated_name",

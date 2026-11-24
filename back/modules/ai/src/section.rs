@@ -23,8 +23,10 @@ use aphel_sdk::platform::application::shared::JobQueue;
 use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
+use aphel_sdk::text::fold;
 
 pub(crate) const AI_SECTION: &str = "ai";
+const ROUTING_NEEDS_PROFILE: &str = "ai_routing_needs_profile";
 const PROFILE_KIND: ConfigReferenceKind = ConfigReferenceKind::new("ai.profile");
 const PROFILE_ITEM: &str = "ai_profile";
 const ROUTING_ITEM: &str = "ai_routing";
@@ -157,9 +159,9 @@ impl AiSection {
                 entry.key.clone(),
                 proposed.name.clone(),
             );
-            let name_owner = existing
-                .iter()
-                .any(|(profile, key)| key != &entry.key && profile.name == proposed.name);
+            let name_owner = existing.iter().any(|(profile, key)| {
+                key != &entry.key && fold(&profile.name) == fold(&proposed.name)
+            });
             let (item, is_new) = match current {
                 None => {
                     let changes: Vec<PlanChange> = snapshot(&proposed)
@@ -178,10 +180,20 @@ impl AiSection {
                     };
                     (item, true)
                 }
-                Some((profile, _)) => (
-                    item.compared(diff(&snapshot(profile), &snapshot(&proposed))),
-                    false,
-                ),
+                Some((profile, _)) => {
+                    let changes = diff(&snapshot(profile), &snapshot(&proposed));
+                    let item = if name_owner && profile.name != proposed.name {
+                        item.conflicting(
+                            changes,
+                            crate::profiles::PROFILE_NAME_TAKEN,
+                            format!("another AI provider is already named {}", proposed.name),
+                            false,
+                        )
+                    } else {
+                        item.compared(changes)
+                    };
+                    (item, false)
+                }
             };
             items.push(item.clone());
             profiles.push((item, proposed, is_new, entry.key.clone()));
@@ -210,11 +222,37 @@ impl AiSection {
                 let current = store::routes(&self.pool).await?;
                 let reindex = embedding_route_changed(&tasks, &current, &proposed);
                 let names = model_names(&all, &keys);
-                let item = PlanItem::new(AI_SECTION, ROUTING_ITEM, ROUTING_KEY, "AI routing")
-                    .compared(diff(
-                        &route_snapshot(&current, &names),
-                        &route_snapshot(&proposed, &names),
-                    ));
+                let before = route_snapshot(&current, &names);
+                let mut after = route_snapshot(&proposed, &names);
+                for (target, _) in &before {
+                    if !after.iter().any(|(planned, _)| planned == target) {
+                        after.push((target.clone(), Value::Null));
+                    }
+                }
+                let changes = diff(&before, &after);
+                let item = PlanItem::new(AI_SECTION, ROUTING_ITEM, ROUTING_KEY, "AI routing");
+                let blocked = routes
+                    .iter()
+                    .flat_map(|route| &route.models)
+                    .find_map(|reference| {
+                        profiles
+                            .iter()
+                            .find(|(item, _, _, key)| {
+                                key == &reference.profile && item.action == PlanAction::SkipConflict
+                            })
+                            .map(|(item, _, _, _)| item.label.clone())
+                    });
+                let item = match blocked {
+                    Some(profile) => item.conflicting(
+                        changes,
+                        ROUTING_NEEDS_PROFILE,
+                        format!(
+                            "resolve the AI provider {profile} first: the routing uses it and it will not be saved"
+                        ),
+                        false,
+                    ),
+                    None => item.compared(changes),
+                };
                 items.push(item.clone());
                 Some((item, proposed, reindex))
             }
@@ -449,7 +487,7 @@ impl ConfigSection<Tx> for AiSection {
                 &mut keys,
                 &mut issues,
             );
-            if !names.insert(entry.name.trim().to_lowercase()) {
+            if !names.insert(fold(entry.name.trim())) {
                 issues.push(PackageIssue::new(
                     format!("profiles.{index}.name"),
                     "duplicated_name",

@@ -1004,6 +1004,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `stage_checklist_incomplete` | 422 | The checklist of the current stage has required items that are not done. |
 | `stage_completion_by_team` | 422 | Only members of the record's responsible team (or administrators) can move it to a done or canceled stage. |
 | `stage_has_records` | 409 | The kind of a stage with records cannot change. |
+| `stage_required` | 422 | A record in a pipeline cannot be left without a stage; choose the stage to move it to. |
 | `stage_requirements_inaccessible` | 422 | The stage requires fields that are empty and that you cannot fill. |
 | `stage_requirements_missing` | 422 | The stage requires fields that are empty. |
 

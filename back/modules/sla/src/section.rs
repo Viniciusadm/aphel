@@ -24,6 +24,7 @@ use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::platform::domain::fields::FieldType;
 use aphel_sdk::sla::METRICS;
+use aphel_sdk::text::fold;
 use aphel_sdk::workflow::WorkflowTraits;
 
 pub(crate) const POLICIES_SECTION: &str = "sla_policies";
@@ -295,9 +296,9 @@ impl PoliciesSection {
                 entry.key.clone(),
                 name.clone(),
             );
-            let name_owner = existing.iter().any(|(policy, keyed)| {
-                keyed.key != entry.key && policy.name.to_lowercase() == name.to_lowercase()
-            });
+            let name_owner = existing
+                .iter()
+                .any(|(policy, keyed)| keyed.key != entry.key && fold(&policy.name) == fold(&name));
             let conflict = |item: PlanItem, changes: Vec<PlanChange>| {
                 item.conflicting(
                     changes,
@@ -494,7 +495,7 @@ impl ConfigSection<Tx> for PoliciesSection {
                     "invalid_name",
                     format!("must have between 1 and {MAX_NAME_CHARS} characters"),
                 );
-            } else if !names.insert(name.to_lowercase()) {
+            } else if !names.insert(fold(name)) {
                 fail(
                     path("name"),
                     "duplicated_name",

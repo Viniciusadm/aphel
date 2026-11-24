@@ -18,6 +18,7 @@ use aphel_sdk::platform::application::organization_admin::{
 };
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
+use aphel_sdk::text::fold;
 
 pub const TEAMS_SECTION: &str = "teams";
 pub const TEAM_KIND: &str = "teams.team";
@@ -89,9 +90,9 @@ where
             let name = entry.name.trim().to_owned();
             let item = PlanItem::new(TEAMS_SECTION, TEAM_ITEM, entry.key.clone(), name.clone());
             let proposed = snapshot(&name, entry.parent.as_deref());
-            let name_owner = existing.iter().any(|(team, keyed)| {
-                keyed.key != entry.key && team.name.to_lowercase() == name.to_lowercase()
-            });
+            let name_owner = existing
+                .iter()
+                .any(|(team, keyed)| keyed.key != entry.key && fold(&team.name) == fold(&name));
             match existing.iter().find(|(_, keyed)| keyed.key == entry.key) {
                 None => {
                     let changes: Vec<PlanChange> = proposed
@@ -155,12 +156,11 @@ where
             None => match context.resolved(team_kind(), key) {
                 Some(id) => Some(id),
                 None => self
-                    .keys
-                    .keys(team_kind())
+                    .keyed()
                     .await?
                     .into_iter()
-                    .find(|(_, known)| known == key)
-                    .map(|(id, _)| id),
+                    .find(|(_, keyed)| keyed.key == key)
+                    .map(|(_, keyed)| keyed.id),
             },
         };
         Ok(id.and_then(|id| TeamId::new(id.to_string()).ok()))
@@ -263,7 +263,7 @@ where
                     "invalid_name",
                     format!("write a name with 1 to {MAX_TEAM_NAME} characters"),
                 ));
-            } else if !names.insert(name.to_lowercase()) {
+            } else if !names.insert(fold(name)) {
                 issues.push(PackageIssue::new(
                     format!("{index}.name"),
                     "duplicated_name",

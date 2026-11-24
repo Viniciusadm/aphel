@@ -108,13 +108,13 @@ fn snapshot(
     ]
 }
 
-fn proposed(entry: &PackageArticle, team: Option<&str>) -> Vec<(String, Value)> {
+fn proposed(entry: &PackageArticle, team: Option<&str>, published: bool) -> Vec<(String, Value)> {
     snapshot(
         entry.title.trim(),
         text(entry.summary.as_deref()).as_deref(),
         &entry.body,
         team,
-        entry.published,
+        published,
     )
 }
 
@@ -204,7 +204,7 @@ impl ArticlesSection {
             let plan = match existing.iter().find(|(_, keyed)| keyed.key == entry.key) {
                 None => ArticlePlan {
                     item: item.created(
-                        proposed(entry, team.as_deref())
+                        proposed(entry, team.as_deref(), entry.published)
                             .into_iter()
                             .map(|(property, value)| PlanChange::new(property, Value::Null, value))
                             .collect(),
@@ -228,7 +228,10 @@ impl ArticlesSection {
                         article.published,
                     );
                     ArticlePlan {
-                        item: item.compared(diff(&current, &proposed(entry, team.as_deref()))),
+                        item: item.compared(diff(
+                            &current,
+                            &proposed(entry, team.as_deref(), entry.published || article.published),
+                        )),
                         id: Some(article.id),
                         entry: entry.clone(),
                         team,

@@ -23,6 +23,7 @@ use aphel_sdk::configuration::{
 use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
+use aphel_sdk::text::fold;
 
 pub(crate) const CALENDARS_SECTION: &str = "business_calendars";
 pub(crate) const CALENDAR_KIND: ConfigReferenceKind =
@@ -183,7 +184,7 @@ impl CalendarsSection {
                 name.clone(),
             );
             let name_owner = existing.iter().any(|(calendar, keyed)| {
-                keyed.key != entry.key && calendar.name.to_lowercase() == name.to_lowercase()
+                keyed.key != entry.key && fold(&calendar.name) == fold(&name)
             });
             let conflict = |item: PlanItem, changes: Vec<PlanChange>| {
                 item.conflicting(
@@ -344,7 +345,7 @@ impl ConfigSection<Tx> for CalendarsSection {
                 Err(message) => {
                     issues.push(PackageIssue::new(path("name"), "invalid_name", message))
                 }
-                Ok(name) if !names.insert(name.to_lowercase()) => issues.push(PackageIssue::new(
+                Ok(name) if !names.insert(fold(&name)) => issues.push(PackageIssue::new(
                     path("name"),
                     "duplicated_name",
                     "is declared more than once",

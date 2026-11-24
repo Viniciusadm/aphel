@@ -156,7 +156,7 @@ fn menu_message(channel_kind: &str, menu: &Menu) -> Outgoing {
 }
 
 fn normalized(text: &str) -> String {
-    text.trim().to_lowercase()
+    aphel_sdk::text::normalize_name(text)
 }
 
 fn choose<'a>(menu: &'a Menu, inbound: &Inbound) -> Option<&'a MenuOption> {
@@ -181,7 +181,9 @@ fn wants_person(flow: &Flow, text: &str) -> bool {
     flow.definition
         .handoff_keywords
         .iter()
-        .any(|keyword| text == *keyword || text.split_whitespace().any(|word| word == keyword))
+        .map(|keyword| normalized(keyword))
+        .filter(|keyword| !keyword.is_empty())
+        .any(|keyword| format!(" {text} ").contains(&format!(" {keyword} ")))
 }
 
 async fn profile(
@@ -390,11 +392,26 @@ async fn open_ticket(
     if !ctx.has_operation(OP_OPEN_TICKET) {
         return Ok(None);
     }
-    let subject = summary
-        .as_deref()
-        .and_then(|text| text.lines().find(|line| !line.trim().is_empty()))
-        .map(|line| truncate(line.trim(), 150))
-        .unwrap_or_else(|| "Atendimento iniciado pelo bot".to_owned());
+    let lines = handling(ctx)?
+        .transcript(ctx, info.id, TRANSCRIPT_LINES)
+        .await?;
+    let first_line = |text: &str| {
+        text.lines()
+            .map(str::trim)
+            .find(|line| !line.is_empty())
+            .map(|line| truncate(line, 150))
+    };
+    let words = |text: &str| text.split_whitespace().count();
+    let subject = lines
+        .iter()
+        .filter(|line| line.inbound && line.option_id.is_none() && words(&line.body) >= 3)
+        .find_map(|line| first_line(&line.body))
+        .or_else(|| summary.as_deref().and_then(first_line))
+        .unwrap_or_else(|| {
+            info.peer_name
+                .clone()
+                .unwrap_or_else(|| "WhatsApp".to_owned())
+        });
     let description = transcript_text(ctx, info.id).await?;
     let created = on_behalf_of(
         Behalf {
@@ -473,7 +490,13 @@ pub(crate) async fn receive(ctx: &Ctx<'_>, inbound: Inbound) -> Result<(), AppEr
             (session, true)
         }
     };
-    let kind = if started {
+    let kind = if started && wants_person(&flow, &inbound.body) {
+        turn.ending = Ending::Handoff {
+            open_ticket: true,
+            summary: None,
+        };
+        "asked_person"
+    } else if started {
         if let Some(greeting) = &flow.definition.greeting {
             turn.say(greeting.clone());
         }

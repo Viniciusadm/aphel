@@ -21,6 +21,7 @@ use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::service_catalog::{
     CatalogService, EXECUTION_ASSISTED, EXECUTION_AUTONOMOUS, EXECUTION_MANUAL, SERVICE,
 };
+use aphel_sdk::text::fold;
 
 pub(crate) const SERVICES_SECTION: &str = "services";
 pub(crate) const SERVICE_KIND: ConfigReferenceKind = ConfigReferenceKind::new(SERVICE);
@@ -263,7 +264,7 @@ impl ConfigSection<Tx> for ServicesSection {
                     "invalid_name",
                     format!("must have between 1 and {MAX_NAME_CHARS} characters"),
                 ));
-            } else if !names.insert(name.to_lowercase()) {
+            } else if !names.insert(fold(name)) {
                 issues.push(PackageIssue::new(
                     path("name"),
                     "duplicated_name",

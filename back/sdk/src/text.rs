@@ -11,6 +11,15 @@ fn fold_accent(character: char) -> char {
     }
 }
 
+pub fn fold(value: &str) -> String {
+    value
+        .trim_end()
+        .chars()
+        .map(fold_accent)
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
 pub fn normalize_name(value: &str) -> String {
     value
         .chars()

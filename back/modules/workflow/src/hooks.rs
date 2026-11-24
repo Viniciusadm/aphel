@@ -255,6 +255,38 @@ pub(crate) async fn check_pipeline_owner(
     Err(AppError::invalid_fields("invalid pipeline", violations))
 }
 
+pub(crate) const STAGE_REQUIRED: &str = "stage_required";
+
+pub(crate) async fn check_stage_kept(
+    _ctx: &mut HookCtx<'_>,
+    args: &ChangedRecord,
+) -> Result<(), AppError> {
+    if args.mode != WriteMode::Update {
+        return Ok(());
+    }
+    let Some(change) = stage_change(args) else {
+        return Ok(());
+    };
+    if change.from.is_none() || change.to.is_some() {
+        return Ok(());
+    }
+    let Some(mapping) = args
+        .registry
+        .get(&args.record_type)
+        .and_then(|definition| definition.capabilities.stage_mapping())
+    else {
+        return Ok(());
+    };
+    Err(AppError::invalid_fields_code(
+        STAGE_REQUIRED,
+        "a record in a pipeline always has a stage",
+        vec![FieldViolation::new(
+            mapping.stage_field.as_str(),
+            "choose the stage to move the record to; it cannot be left without a stage",
+        )],
+    ))
+}
+
 pub(crate) const COMPLETION_BY_TEAM: &str = "stage_completion_by_team";
 
 pub(crate) async fn check_completion_team(
