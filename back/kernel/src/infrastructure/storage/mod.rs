@@ -1,7 +1,7 @@
 pub(crate) mod dynamic;
 pub mod mysql_files;
-pub(crate) mod public_link;
 pub(crate) mod object;
+pub(crate) mod public_link;
 pub mod references;
 
 pub use dynamic::{DynamicFileStorage, ObjectStorageProbe, probe_file_storage};

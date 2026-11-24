@@ -57,9 +57,11 @@ impl ChangesParams {
         let valid = event_prefixes.len() <= MAX_EVENT_PREFIXES
             && event_prefixes.iter().all(|prefix| {
                 prefix.len() <= 100
-                    && prefix
-                        .chars()
-                        .all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || matches!(character, '.' | '_'))
+                    && prefix.chars().all(|character| {
+                        character.is_ascii_lowercase()
+                            || character.is_ascii_digit()
+                            || matches!(character, '.' | '_')
+                    })
             });
         if !valid {
             return Err(AppError::Validation(format!(
