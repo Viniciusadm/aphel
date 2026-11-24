@@ -57,7 +57,7 @@
   },
   "edit": {
     "title": "Folders of {{name}}",
-    "description": "Each folder is a path on the connector's computer. Files that appear in it go to the chosen destination; the program moves each sent file into the \"_enviados\" subfolder.",
+    "description": "Each folder is a path on the connector's computer. New or changed files in it go to the chosen destination. The program only reads: it never moves, renames or deletes anything in the folders.",
     "folders": "Watched folders",
     "noIntakes": "No enabled module or plugin receives files from folders yet.",
     "noFolders": "No folders. Add the first one.",

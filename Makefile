@@ -6,7 +6,7 @@ NPM := npm --prefix web
 .DEFAULT_GOAL := help
 
 .PHONY: help up down modules dev-back dev-web lint fmt api-types build
-.PHONY: sdk catalog-docs probe blocks-wasm
+.PHONY: sdk catalog-docs probe blocks-wasm build-windows connector connector-windows
 
 help:
 	@echo "Targets:"
@@ -21,6 +21,9 @@ help:
 	@echo "  catalog-docs  regenerate docs/modules/hooks.md, docs/plugins/host-catalog.md and the SDK catalog files"
 	@echo "  api-types  generate web/src/api/schema.d.ts from the OpenAPI document"
 	@echo "  build      release build (web + binary)"
+	@echo "  build-windows  release build for Windows (x86_64-pc-windows-gnu, needs mingw-w64)"
+	@echo "  connector  release build of the local connector agent (connector/)"
+	@echo "  connector-windows  the local connector agent for Windows (needs mingw-w64)"
 	@echo "  sdk        generate types and build the TypeScript SDK (sdk/typescript)"
 	@echo "  blocks-wasm  build the content blocks validator for the browser (web/src/sdk/blocks/aphel_blocks.wasm)"
 
@@ -78,6 +81,12 @@ build: modules
 
 build-windows: modules
 	APHEL_TARGET=x86_64-pc-windows-gnu ./build.sh
+
+connector:
+	cargo build --release --manifest-path connector/Cargo.toml
+
+connector-windows:
+	cargo build --release --manifest-path connector/Cargo.toml --target x86_64-pc-windows-gnu
 
 sdk:
 	npm --prefix sdk/typescript ci

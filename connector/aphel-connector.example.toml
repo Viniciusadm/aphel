@@ -1,0 +1,15 @@
+url = "http://doc01:3000"
+token = "apc_paste_the_token_shown_in_aphel"
+
+[upload]
+files_per_minute = 120
+scan_minutes = 10
+
+[sources.dexion]
+kind = "firebird"
+host = "127.0.0.1"
+port = 3050
+database = "D:/Dados/Dexion.fdb"
+user = "APHEL_LEITURA"
+password = "change-me"
+charset = "WIN1252"

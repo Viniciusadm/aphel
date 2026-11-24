@@ -57,7 +57,7 @@
   },
   "edit": {
     "title": "Pastas de {{name}}",
-    "description": "Cada pasta é um caminho no computador do conector. Os arquivos que aparecem nela vão para o destino escolhido; o programa move cada arquivo enviado para a subpasta \"_enviados\".",
+    "description": "Cada pasta é um caminho no computador do conector. Os arquivos novos ou alterados que aparecem nela vão para o destino escolhido. O programa só lê: nunca move, renomeia nem apaga nada nas pastas.",
     "folders": "Pastas observadas",
     "noIntakes": "Nenhum módulo ou plugin ativo recebe arquivos de pastas ainda.",
     "noFolders": "Nenhuma pasta. Adicione a primeira.",

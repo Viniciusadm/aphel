@@ -31,7 +31,50 @@ Select the folders button of a connector to choose which folders it watches. Eac
 | Incluir subpastas | Also watch the folders inside it. |
 | Ativa | Turn a folder off without removing it. |
 
-The program sends each new file to its destination and moves it into a `_enviados` subfolder. Sending the same content twice is harmless: Aphel answers with the first result and does not process it again. **Arquivos recebidos** lists the last 100 files and what the destination did with each one: **Aceito**, **Pendente** (waiting for someone to review it), **Recusado** (with the reason) or **Erro**. The log is kept for 180 days.
+The program only reads the folders: it never moves, renames or deletes a file. It keeps a list of what it already sent (`state\sent-files.redb` next to the program), so it sends only new or changed files, and Aphel answers content it already received with the first result instead of processing it again. A file is sent once it has not changed for a minute, so files still being copied are not sent half-written. Office lock files (`~$…`), `Thumbs.db`, `desktop.ini`, temporary files and the recycle bin are skipped. **Arquivos recebidos** lists the last 100 files and what the destination did with each one: **Aceito**, **Pendente** (waiting for someone to review it), **Recusado** (with the reason) or **Erro**. The log is kept for 180 days.
+
+## Install the program
+
+The program is `aphel-connector.exe`, one file with no other dependency. It needs to reach Aphel over HTTP or HTTPS; it does not accept connections.
+
+1. Copy `aphel-connector.exe` to a folder such as `C:\Aphel\connector`.
+2. Next to it, create `aphel-connector.toml`:
+
+   ```toml
+   url = "http://doc01:3000"
+   token = "apc_…"
+
+   [upload]
+   files_per_minute = 120
+   scan_minutes = 10
+
+   [sources.dexion]
+   kind = "firebird"
+   host = "127.0.0.1"
+   port = 3050
+   database = "D:/Dados/Dexion.fdb"
+   user = "APHEL_LEITURA"
+   password = "…"
+   charset = "WIN1252"
+   ```
+
+   `url` is Aphel's address and `token` the connector token. `files_per_minute` limits how fast a large folder is sent the first time; `scan_minutes` is how often the folders are checked. Each `[sources.<key>]` connects one local system that a module or plugin declares; the key must match the one shown under **Sistemas locais**. Firebird 2.5 and later are supported, without installing a Firebird client. Restrict the file to administrators, since it holds the token and the database password.
+3. Run `aphel-connector.exe check`. It connects to Aphel, lists each watched folder with how many files it would send and how long that takes, and tests each local source, without sending anything.
+4. Install it as a service with [NSSM](https://nssm.cc), as Aphel itself:
+
+   ```powershell
+   nssm install AphelConnector C:\Aphel\connector\aphel-connector.exe run
+   nssm set AphelConnector AppDirectory C:\Aphel\connector
+   nssm set AphelConnector AppStdout C:\Aphel\connector\connector.log
+   nssm set AphelConnector AppStderr C:\Aphel\connector\connector.log
+   nssm set AphelConnector AppRotateFiles 1
+   nssm set AphelConnector AppRotateBytes 10485760
+   nssm start AphelConnector
+   ```
+
+   The service account must be able to read the watched folders. The log lists each file sent with the destination's answer and each query answered.
+
+Build it from the source with `make connector-windows` (output in `connector/target/x86_64-pc-windows-gnu/release/`).
 
 ## Local systems
 
