@@ -84,6 +84,7 @@ export interface Conversation {
   subject?: string | null
   status: ConversationStatus
   assignee_user_id?: string | null
+  handler?: string | null
   unread_count: number
   last_message_at: string
   last_message_preview?: string | null
@@ -105,6 +106,7 @@ export interface Message {
   error_code?: string | null
   error_message?: string | null
   sent_by_user_id?: string | null
+  sent_by_service?: string | null
   provider_timestamp?: string | null
   sent_at?: string | null
   delivered_at?: string | null
@@ -196,6 +198,7 @@ export const messagingApi = {
     api.put<Conversation>(conversationPath(id, 'status'), { status }),
   link: (id: string, links: LinkTarget[]) => api.put<Conversation>(conversationPath(id, 'links'), { links }),
   markRead: (id: string) => api.post<void>(conversationPath(id, 'read')),
+  takeOver: (id: string) => api.post<Conversation>(conversationPath(id, 'take-over')),
 }
 
 export function useChannels(enabled = true) {

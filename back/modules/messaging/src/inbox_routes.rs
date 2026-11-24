@@ -50,6 +50,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_conversation))
         .routes(routes!(reply))
         .routes(routes!(assign))
+        .routes(routes!(take_over))
         .routes(routes!(change_status))
         .routes(routes!(link))
         .routes(routes!(mark_read))
@@ -150,6 +151,7 @@ async fn summary(
         peer_name: conversation.peer_name,
         subject: conversation.subject,
         assignee_user_id: conversation.assignee_user_id,
+        handler: conversation.handler,
         unread_count: conversation.unread_count,
         last_message_at: timestamp(conversation.last_message_at),
         last_message_preview: conversation.last_message_preview,
@@ -196,6 +198,7 @@ pub(crate) fn message_item(
         error_code: message.error_code,
         error_message: message.error_message,
         sent_by_user_id: message.sent_by_user_id,
+        sent_by_service: message.sent_by_service,
         provider_timestamp: message.provider_timestamp.map(timestamp),
         sent_at: message.sent_at.map(timestamp),
         delivered_at: message.delivered_at.map(timestamp),
@@ -582,6 +585,52 @@ async fn assign(
         conversation.assignee_user_id = request.user_id;
         vec![("assignee_user_id", old, json!(request.user_id))]
     })
+    .await?;
+    Ok(Json(Data {
+        data: single_summary(&ctx, scope, conversation).await?,
+    }))
+}
+
+#[utoipa::path(
+    post,
+    path = "/messaging/conversations/{id}/take-over",
+    tag = TAG,
+    operation_id = "messaging_take_over",
+    security(("session_cookie" = [])),
+    params(("id" = String, Path, description = "Conversation id")),
+    responses(
+        (status = 200, description = "The automatic handler (a bot) stops answering and the conversation is assigned to the person when it had no assignee. Publishes `conversation.released`", body = Data<ConversationSummary>),
+        (status = 403, description = "Missing `messaging.reply` (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Unknown conversation (`messaging_conversation_not_found`)", body = ErrorEnvelope),
+    )
+)]
+async fn take_over(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path(id): Path<String>,
+) -> Result<Json<Data<ConversationSummary>>, ApiError> {
+    let scope = &tenant.scope;
+    let ctx = Ctx::from_state(&state, scope).await?;
+    scope.require(&REPLY)?;
+    let id = parse_id(&id)?;
+    let user_id = Uuid::parse_str(scope.user_id().as_str()).ok();
+    let conversation = mutate(
+        &ctx,
+        scope,
+        id,
+        aphel_sdk::messaging::CONVERSATION_RELEASED,
+        |conversation| {
+            let mut changes = Vec::new();
+            if let Some(handler) = conversation.handler.take() {
+                changes.push(("handler", json!(handler), Value::Null));
+            }
+            if conversation.assignee_user_id.is_none() && user_id.is_some() {
+                conversation.assignee_user_id = user_id;
+                changes.push(("assignee_user_id", Value::Null, json!(user_id)));
+            }
+            changes
+        },
+    )
     .await?;
     Ok(Json(Data {
         data: single_summary(&ctx, scope, conversation).await?,

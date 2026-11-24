@@ -223,6 +223,7 @@ pub(crate) async fn queue_reply(
         } else {
             Some(user_uuid(scope)?)
         },
+        sent_by_service: scope.service().map(|(kind, _)| kind.to_owned()),
         provider_timestamp: None,
         sent_at: None,
         delivered_at: None,

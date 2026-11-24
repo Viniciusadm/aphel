@@ -2032,6 +2032,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard/boards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dashboard_boards_list"];
+        put?: never;
+        post: operations["dashboard_boards_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/boards/{board_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dashboard_boards_get"];
+        put: operations["dashboard_boards_update"];
+        post?: never;
+        delete: operations["dashboard_boards_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/boards/{board_id}/widgets/{widget_id}/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dashboard_boards_widget_data"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard/layout": {
         parameters: {
             query?: never;
@@ -12589,6 +12637,44 @@ export interface components {
             /** @example 2026-10-20T13:45:00.123456Z */
             updated_at: string;
         };
+        DashboardBoardPage: {
+            /** @example p-1 */
+            id: string;
+            /** @example Fila geral */
+            title?: string;
+            widgets?: components["schemas"]["DashboardLayoutWidget"][];
+        };
+        DashboardBoardRequest: {
+            devices?: string[];
+            /** @example TV da recepção */
+            name: string;
+            pages: components["schemas"]["DashboardBoardPage"][];
+            period: components["schemas"]["DashboardLayoutPeriod"];
+            /**
+             * Format: int32
+             * @example 60
+             */
+            refresh_seconds: number;
+            /**
+             * Format: int32
+             * @example 30
+             */
+            rotation_seconds: number;
+            team_id?: string | null;
+        };
+        DashboardBoardResponse: {
+            devices: string[];
+            id: string;
+            name: string;
+            pages: components["schemas"]["DashboardBoardPage"][];
+            period: components["schemas"]["DashboardLayoutPeriod"];
+            /** Format: int32 */
+            refresh_seconds: number;
+            /** Format: int32 */
+            rotation_seconds: number;
+            team_id?: string | null;
+            updated_at: string;
+        };
         DashboardLayoutPeriod: {
             /** @example 2026-01-01 */
             from?: string | null;
@@ -13493,6 +13579,21 @@ export interface components {
                 /** @example Contract 2026-001 */
                 title: string;
                 /** @example 2026-10-20T13:45:00.123456Z */
+                updated_at: string;
+            };
+        };
+        Data_DashboardBoardResponse: {
+            data: {
+                devices: string[];
+                id: string;
+                name: string;
+                pages: components["schemas"]["DashboardBoardPage"][];
+                period: components["schemas"]["DashboardLayoutPeriod"];
+                /** Format: int32 */
+                refresh_seconds: number;
+                /** Format: int32 */
+                rotation_seconds: number;
+                team_id?: string | null;
                 updated_at: string;
             };
         };
@@ -14634,6 +14735,8 @@ export interface components {
                 sender: string;
                 sender_name?: string | null;
                 sent_at?: string | null;
+                /** @example bot */
+                sent_by_service?: string | null;
                 sent_by_user_id?: string | null;
                 /** @example delivered */
                 status: string;
@@ -16456,6 +16559,21 @@ export interface components {
                     [key: string]: unknown;
                 };
                 /** @example 2026-10-20T13:45:00Z */
+                updated_at: string;
+            }[];
+        };
+        Data_Vec_DashboardBoardResponse: {
+            data: {
+                devices: string[];
+                id: string;
+                name: string;
+                pages: components["schemas"]["DashboardBoardPage"][];
+                period: components["schemas"]["DashboardLayoutPeriod"];
+                /** Format: int32 */
+                refresh_seconds: number;
+                /** Format: int32 */
+                rotation_seconds: number;
+                team_id?: string | null;
                 updated_at: string;
             }[];
         };
@@ -20266,6 +20384,8 @@ export interface components {
             sender: string;
             sender_name?: string | null;
             sent_at?: string | null;
+            /** @example bot */
+            sent_by_service?: string | null;
             sent_by_user_id?: string | null;
             /** @example delivered */
             status: string;
@@ -22456,6 +22576,7 @@ export interface components {
                 category: string;
                 default_settings: Record<string, never>;
                 default_size: components["schemas"]["DashboardWidgetSize"];
+                display_safe: boolean;
                 /** @example sales_indicators */
                 key: string;
                 required_permissions: string[];
@@ -25987,6 +26108,7 @@ export interface components {
             category: string;
             default_settings: Record<string, never>;
             default_size: components["schemas"]["DashboardWidgetSize"];
+            display_safe: boolean;
             /** @example sales_indicators */
             key: string;
             required_permissions: string[];
@@ -35789,6 +35911,311 @@ export interface operations {
             };
             /** @description Invalid cursor, period or page size (`validation_error`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    dashboard_boards_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Named boards for screens and rooms. A paired device (TV) sees only the boards given to it, and only the widgets marked safe for public display; people see every board with the widgets their permissions allow */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_DashboardBoardResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    dashboard_boards_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardBoardRequest"];
+            };
+        };
+        responses: {
+            /** @description Board created (`dashboard_board.created`): pages of widgets shown in rotation, the period, an optional team filter, rotation and refresh intervals and the paired devices that show it. Needs `dashboard.manage_boards` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DashboardBoardResponse"];
+                };
+            };
+            /** @description Missing `dashboard.manage_boards` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid board (`validation_error`, `dashboard_board_name_taken`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    dashboard_boards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Board id */
+                board_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One board, with the widgets the caller may see */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DashboardBoardResponse"];
+                };
+            };
+            /** @description Unknown board, or not given to this device (`dashboard_board_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    dashboard_boards_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Board id */
+                board_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardBoardRequest"];
+            };
+        };
+        responses: {
+            /** @description Board replaced (`dashboard_board.updated`). Needs `dashboard.manage_boards` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DashboardBoardResponse"];
+                };
+            };
+            /** @description Missing `dashboard.manage_boards` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown board (`dashboard_board_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid board (`validation_error`, `dashboard_board_name_taken`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    dashboard_boards_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Board id */
+                board_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Board deleted (`dashboard_board.deleted`). Needs `dashboard.manage_boards` */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing `dashboard.manage_boards` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown board (`dashboard_board_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    dashboard_boards_widget_data: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Board id */
+                board_id: string;
+                /** @description Widget id inside the board */
+                widget_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Data of one widget of the board, with the board period and team filter, under the caller's permissions. A device only reaches widgets safe for public display */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_WidgetDataResponse"];
+                };
+            };
+            /** @description The widget is not shown to the caller (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown board (`dashboard_board_not_found`) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

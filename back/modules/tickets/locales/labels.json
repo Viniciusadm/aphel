@@ -31,5 +31,8 @@
   "Waiting for requester": { "pt-BR": "Aguardando solicitante", "en": "Waiting for requester" },
   "Waiting for another team": { "pt-BR": "Aguardando outro setor", "en": "Waiting for another team" },
   "Resolved": { "pt-BR": "Resolvido", "en": "Resolved" },
-  "Canceled": { "pt-BR": "Cancelado", "en": "Canceled" }
+  "Canceled": { "pt-BR": "Cancelado", "en": "Canceled" },
+  "Customer tickets": { "pt-BR": "Chamados do cliente", "en": "Customer tickets" },
+  "Ticket status": { "pt-BR": "Situação do chamado", "en": "Ticket status" },
+  "Open ticket": { "pt-BR": "Abrir chamado", "en": "Open ticket" }
 }

@@ -2,6 +2,7 @@ mod ai_context;
 mod hooks;
 mod intake;
 mod notifications;
+mod party_tools;
 mod store;
 mod triggers;
 
@@ -262,6 +263,7 @@ impl Module for TicketsModule {
         app.contribute::<dyn aphel_sdk::ai_agents::AgentModeSource>(Arc::new(
             ai_context::ServiceMode,
         ));
+        party_tools::register(app);
         for default in ai_context::triage() {
             app.contribute(Arc::new(default));
         }

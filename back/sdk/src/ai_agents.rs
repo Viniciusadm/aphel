@@ -2,6 +2,12 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use std::future::Future;
+
+use aphel_kernel::application::shared::RecordRef;
+use uuid::Uuid;
+
+use crate::messaging::TranscriptLine;
 use crate::{AppError, Ctx};
 
 pub const KEY: &str = "ai_agents";
@@ -41,4 +47,72 @@ pub trait AgentModeSource: Send + Sync {
         record_type: &str,
         record: &Value,
     ) -> Result<Option<AgentMode>, AppError>;
+}
+
+pub const CONVERSATION_RECORD: &str = "messaging.conversation";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Behalf {
+    pub party: RecordRef,
+    pub conversation_id: Option<Uuid>,
+}
+
+tokio::task_local! {
+    static BEHALF: Behalf;
+}
+
+pub async fn on_behalf_of<F: Future>(behalf: Behalf, future: F) -> F::Output {
+    BEHALF.scope(behalf, future).await
+}
+
+pub fn current_behalf() -> Option<Behalf> {
+    BEHALF.try_with(Clone::clone).ok()
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConverseOutcome {
+    Continue,
+    Resolved,
+    Handoff,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConverseRequest {
+    pub agent_id: Uuid,
+    pub conversation_id: Uuid,
+    pub party: Option<RecordRef>,
+    pub transcript: Vec<TranscriptLine>,
+    pub goal: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConverseReply {
+    pub run_id: Uuid,
+    pub reply: String,
+    pub outcome: ConverseOutcome,
+    pub summary: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentChoice {
+    pub id: Uuid,
+    pub name: String,
+}
+
+#[async_trait]
+pub trait AgentConversations: Send + Sync {
+    async fn agents(&self, ctx: &Ctx<'_>) -> Result<Vec<AgentChoice>, AppError>;
+
+    async fn converse(
+        &self,
+        ctx: &Ctx<'_>,
+        request: ConverseRequest,
+    ) -> Result<ConverseReply, AppError>;
+}
+
+pub fn conversations(
+    services: &aphel_kernel::modules::Services,
+) -> Option<std::sync::Arc<dyn AgentConversations>> {
+    services.get::<dyn AgentConversations>()
 }

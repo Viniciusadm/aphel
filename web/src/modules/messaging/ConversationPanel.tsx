@@ -1,7 +1,7 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, ArrowLeft, Check, CheckCheck, Clock, Link2, Loader2, Send } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Check, CheckCheck, Clock, Link2, Loader2, Send, Bot } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useSession } from '@/app/session/session-context'
 import { notifyError, notifySuccess } from '@/components/feedback'
@@ -166,6 +166,19 @@ function ConversationHeader({ conversation, onBack }: { conversation: Conversati
           </Field>
         </div>
       )}
+      {conversation.handler && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed bg-background px-3 py-2 text-sm">
+          <span className="flex items-center gap-2">
+            <Bot className="size-4 text-muted-foreground" aria-hidden="true" />
+            {t('handler.active')}
+          </span>
+          {canReply && (
+            <Button size="sm" disabled={busy} onClick={() => void run(() => messagingApi.takeOver(conversation.id), t('handler.takenOver'))}>
+              {t('handler.takeOver')}
+            </Button>
+          )}
+        </div>
+      )}
       {canReply && <LinkDialog conversation={conversation} open={linking} onOpenChange={setLinking} />}
     </header>
   )
@@ -198,7 +211,7 @@ function MessageBubble({ message }: { message: Message }) {
   const users = useOrganizationUsers()
   const outgoing = message.direction === 'out'
   const author = outgoing
-    ? (users.data?.find((user) => user.id === message.sent_by_user_id)?.display_name ?? t('panel.team'))
+    ? (users.data?.find((user) => user.id === message.sent_by_user_id)?.display_name ?? (message.sent_by_service ? t('panel.automatic') : t('panel.team')))
     : message.sender_name || message.sender
   const placeholder =
     message.body.trim() === '' && message.attachments.length === 0 ? t(`messageTypes.${message.message_type}`, { defaultValue: t('messageTypes.other') }) : null

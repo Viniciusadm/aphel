@@ -242,6 +242,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | --- | --- | --- |
 | `ai_agents_agent_changed` | 409 | Someone changed the agent in the meantime; reload it and save again. |
 | `ai_agents_agent_not_found` | 404 | AI agent not found, or it does not apply to this record. |
+| `ai_agents_conversation_failed` | 503 | The AI agent could not answer in the customer conversation. The bot passes the conversation to the team. |
 | `ai_agents_copilot_unavailable` | 409 | The record is handled without AI (its service is in manual mode) or no agent helps with it. |
 | `ai_agents_invalid_agent` | 422 | The agent has invalid fields: name missing or taken, unknown record type, model tier or tool, or conditions that cannot be read. |
 | `ai_agents_run_not_found` | 404 | Copilot analysis not found, or its record is not readable. |
@@ -340,6 +341,14 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `booking_slot_unavailable` | 409 | This time is no longer available; pick another one. |
 | `meeting_type_not_found` | 404 | Meeting type was not found. |
 | `meeting_type_slug_taken` | 409 | Another booking link already uses this address. |
+
+### Bots (`bots`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `bots_flow_changed` | 409 | Someone saved the bot in the meantime; reload it and save again. |
+| `bots_flow_not_found` | 404 | Bot not found. |
+| `bots_invalid_flow` | 422 | The bot is invalid: missing texts, unknown menus or agents, repeated keys or conditions that cannot be read. `details.fields` lists what to fix. |
 
 ### Business calendars (`business_calendar`)
 
@@ -857,8 +866,11 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
+| `ticket_not_found_for_customer` | 404 | The customer has no ticket with that number (customer ticket tools of a bot conversation). |
 | `ticket_parent_closed` | 422 | Sub-tickets can only be opened from an open ticket; reopen the parent first. |
 | `ticket_parent_locked` | 422 | The parent of a ticket cannot change. |
+| `ticket_tool_invalid_input` | 422 | A customer ticket tool received invalid input; `details.fields` lists what to fix. |
+| `ticket_tool_without_customer` | 403 | A customer ticket tool was used outside a conversation with an identified person or company. |
 
 ### Trash (`trash`)
 

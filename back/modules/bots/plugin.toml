@@ -1,0 +1,5 @@
+key = "bots"
+name = "Bots"
+version = "0.1.0"
+layer = "capability"
+runtime = "native"

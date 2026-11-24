@@ -1,4 +1,6 @@
 mod agents;
+mod conversation;
+mod engine;
 mod http;
 mod model;
 mod runner;
@@ -20,6 +22,7 @@ const MANAGE_KEY: &str = "ai_agents.manage";
 pub(crate) const USE: Permission = Permission::from_static(USE_KEY);
 pub(crate) const MANAGE: Permission = Permission::from_static(MANAGE_KEY);
 pub(crate) const ASSIST_TASK: &str = "ai_agents.assist";
+pub(crate) const CONVERSE_TASK: &str = "ai_agents.converse";
 
 pub struct AiAgentsModule;
 
@@ -50,6 +53,15 @@ impl Module for AiAgentsModule {
             "Copiloto nos registros",
             "Record copilot",
         )));
+        app.contribute(Arc::new(AiTask::new(
+            CONVERSE_TASK,
+            AiTier::Strong,
+            "Conversa com clientes",
+            "Customer conversations",
+        )));
+        app.provide::<dyn aphel_sdk::ai_agents::AgentConversations>(Arc::new(
+            conversation::Conversations,
+        ));
         app.permission(PermissionDefinition::administrative(USE))
             .grant_to(["admin", "manager", "member"]);
         app.permission(PermissionDefinition::administrative(MANAGE))

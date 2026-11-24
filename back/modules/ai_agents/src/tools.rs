@@ -35,7 +35,8 @@ pub(crate) fn catalog(ctx: &Ctx<'_>, locale: &str) -> Vec<ToolInfo> {
             description: entry.spec.description.to_owned(),
             effect: entry.spec.effect.as_str().to_owned(),
             permission: entry.spec.permission.map(str::to_owned),
-            runs_in_assisted_mode: entry.spec.effect == Effect::Read,
+            runs_in_assisted_mode: entry.spec.effect == Effect::Read && !entry.spec.expose.party,
+            for_customers: entry.spec.expose.party,
         })
         .collect();
     tools.sort_by(|left, right| left.label.cmp(&right.label));
@@ -58,7 +59,18 @@ impl Toolbox {
                 .ai_tools()
                 .into_iter()
                 .filter(|entry| agent.tools.iter().any(|tool| tool == entry.key))
-                .filter(|entry| entry.spec.effect == Effect::Read)
+                .filter(|entry| entry.spec.effect == Effect::Read && !entry.spec.expose.party)
+                .collect(),
+        }
+    }
+
+    pub(crate) fn conversation(ctx: &Ctx<'_>, agent: &Agent) -> Self {
+        Self {
+            entries: ctx
+                .app()
+                .party_tools()
+                .into_iter()
+                .filter(|entry| agent.tools.iter().any(|tool| tool == entry.key))
                 .collect(),
         }
     }

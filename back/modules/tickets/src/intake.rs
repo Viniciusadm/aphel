@@ -73,7 +73,7 @@ fn ticket_number(subject: &str) -> Option<u64> {
     digits.parse().ok().filter(|number| *number > 0)
 }
 
-fn channel_of(kind: &str) -> &'static str {
+pub(crate) fn channel_of(kind: &str) -> &'static str {
     match channel_provider(kind) {
         Ok(provider) if provider.family().as_deref() == Some(FAMILY_WHATSAPP) => "whatsapp",
         Ok(provider) if provider.contact_kind() == ContactPointKind::Email => "email",
@@ -130,7 +130,11 @@ impl Intake {
 
     async fn received(&self, ctx: &Ctx<'_>, event: &DomainEvent) -> Result<(), AppError> {
         let payload = &event.payload;
-        if payload.get("automatic").and_then(Value::as_bool) == Some(true) {
+        if payload.get("automatic").and_then(Value::as_bool) == Some(true)
+            || payload
+                .get(aphel_sdk::messaging::HANDLER_KEY)
+                .is_some_and(|handler| !handler.is_null())
+        {
             return Ok(());
         }
         let linked = links(payload);

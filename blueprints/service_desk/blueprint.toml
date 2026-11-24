@@ -23,6 +23,7 @@ required = [
 recommended = [
   "knowledge",
   "ai_agents",
+  "bots",
   "publication",
   "business_calendar",
   "assignment",

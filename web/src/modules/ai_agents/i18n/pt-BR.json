@@ -69,7 +69,7 @@
     "position": "Ordem",
     "enabled": "Ligado",
     "tools": "Ferramentas que pode usar",
-    "toolsHelp": "No modo assistido o agente só consulta. Ferramentas que alteram dados ficam para o modo autônomo.",
+    "toolsHelp": "No copiloto o agente só consulta. As ferramentas \"na conversa com o cliente\" valem quando o agente atende pelo bot, sempre limitadas ao cliente da conversa.",
     "writeTool": "altera dados (modo autônomo)",
     "conditions": "Quando se aplica",
     "conditionsHelp": "Deixe vazio para valer em todos os registros deste tipo.",
@@ -81,7 +81,8 @@
       "nameTaken": "Já existe um agente com este nome.",
       "conflict": "Alguém mudou este agente enquanto você editava. Feche e abra de novo.",
       "generic": "Não foi possível salvar o agente."
-    }
+    },
+    "customerTool": "na conversa com o cliente (bot)"
   },
   "reply": {
     "use": "Resposta do copiloto",

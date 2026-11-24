@@ -176,6 +176,7 @@ export interface components {
             description: string;
             /** @example read */
             effect: string;
+            for_customers: boolean;
             /** @example knowledge.search */
             key: string;
             /** @example Busca na base de conhecimento */
@@ -236,6 +237,7 @@ export interface components {
                 description: string;
                 /** @example read */
                 effect: string;
+                for_customers: boolean;
                 /** @example knowledge.search */
                 key: string;
                 /** @example Busca na base de conhecimento */

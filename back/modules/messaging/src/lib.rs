@@ -1,3 +1,4 @@
+mod handling;
 mod opt_out_http;
 mod opt_out_store;
 mod opt_outs;
@@ -148,7 +149,7 @@ impl Module for MessagingModule {
                 .help("Desligado, o arquivo de áudio é apagado assim que a transcrição dá certo; fica só o texto")
                 .default_value(json!(false)),
             )
-                        .owned_tables(&["communication_opt_outs"])
+                        .owned_tables(&["messaging_ingest_locks", "communication_opt_outs"])
             .migration(Migration::new(
                 1,
                 "create messaging channels, conversations and messages",
@@ -160,6 +161,21 @@ impl Module for MessagingModule {
                 "conversation links, attachments and structured content",
                 include_str!("../migrations/0003_links_attachments_content.sql"),
             ))
+            .migration(Migration::new(
+                4,
+                "automatic handler of a conversation",
+                include_str!("../migrations/0004_conversation_handler.sql"),
+            ))
+            .migration(Migration::new(
+                5,
+                "per channel lock for inbound messages",
+                include_str!("../migrations/0005_ingest_locks.sql"),
+            ))
+            .migration(Migration::new(
+                6,
+                "service that sent a message",
+                include_str!("../migrations/0006_message_service.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -167,6 +183,9 @@ impl Module for MessagingModule {
         app.contract(aphel_sdk::messaging::DESCRIPTOR);
         app.provide::<dyn aphel_sdk::messaging::ConversationLinks>(std::sync::Arc::new(
             links::Links,
+        ));
+        app.provide::<dyn aphel_sdk::messaging::ConversationHandling>(std::sync::Arc::new(
+            handling::Handling,
         ));
         app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(std::sync::Arc::new(
             notifications::ConversationNotifications,

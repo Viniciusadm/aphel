@@ -146,3 +146,78 @@ pub const AUTOMATIC_MESSAGE_TYPES: [&str; 2] = ["auto_reply", "bounce"];
 pub fn is_automatic_message(message_type: &str) -> bool {
     AUTOMATIC_MESSAGE_TYPES.contains(&message_type)
 }
+
+pub const HANDLER_KEY: &str = "handler";
+pub const CONVERSATION_RELEASED: &str = "conversation.released";
+
+pub struct RoutingRequest<'a> {
+    pub conversation_id: uuid::Uuid,
+    pub channel_id: uuid::Uuid,
+    pub channel_kind: &'a str,
+    pub links: &'a [aphel_kernel::application::shared::RecordRef],
+    pub reopened: bool,
+    pub new_conversation: bool,
+}
+
+#[async_trait]
+pub trait ConversationRouter: Send + Sync {
+    fn key(&self) -> &'static str;
+
+    async fn claims(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        request: &RoutingRequest<'_>,
+    ) -> Result<bool, AppError>;
+}
+
+pub fn conversation_routers(ctx: &crate::Ctx<'_>) -> Vec<std::sync::Arc<dyn ConversationRouter>> {
+    ctx.app().contributions::<dyn ConversationRouter>()
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TranscriptLine {
+    pub inbound: bool,
+    pub body: String,
+    pub option_id: Option<String>,
+    pub at: chrono::DateTime<chrono::Utc>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConversationInfo {
+    pub id: uuid::Uuid,
+    pub channel_id: uuid::Uuid,
+    pub channel_kind: String,
+    pub peer_name: Option<String>,
+    pub handler: Option<String>,
+    pub links: Vec<aphel_kernel::application::shared::RecordRef>,
+}
+
+#[async_trait]
+pub trait ConversationHandling: Send + Sync {
+    async fn conversation(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        conversation_id: uuid::Uuid,
+    ) -> Result<Option<ConversationInfo>, AppError>;
+
+    async fn transcript(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        conversation_id: uuid::Uuid,
+        limit: u32,
+    ) -> Result<Vec<TranscriptLine>, AppError>;
+
+    async fn release(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        conversation_id: uuid::Uuid,
+        handler: &str,
+        resolve: bool,
+    ) -> Result<bool, AppError>;
+}
+
+pub fn conversation_handling(
+    services: &aphel_kernel::modules::Services,
+) -> Option<std::sync::Arc<dyn ConversationHandling>> {
+    services.get::<dyn ConversationHandling>()
+}

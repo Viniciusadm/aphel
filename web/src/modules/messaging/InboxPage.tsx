@@ -269,7 +269,7 @@ function ConversationRow({
           <span className="flex min-w-0 items-center gap-2">
             <ChannelIcon kind={conversation.channel.kind} className="size-3 text-muted-foreground" />
             <span className={cn('min-w-0 flex-1 truncate text-xs', unread ? 'text-foreground' : 'text-muted-foreground')}>
-              {conversation.last_message_direction === 'out' && `${t('inbox.you')}: `}
+              {conversation.last_message_direction === 'out' && `${conversation.handler ? t('panel.automatic') : t('inbox.you')}: `}
               {conversation.last_message_preview ?? ''}
             </span>
             {unread && (

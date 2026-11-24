@@ -121,6 +121,8 @@ pub(crate) struct ConversationSummary {
     pub(crate) status: ConversationStatus,
     #[schema(value_type = Option<String>)]
     pub(crate) assignee_user_id: Option<Uuid>,
+    #[schema(example = "bots")]
+    pub(crate) handler: Option<String>,
     pub(crate) unread_count: u32,
     pub(crate) last_message_at: String,
     pub(crate) last_message_preview: Option<String>,
@@ -148,6 +150,8 @@ pub(crate) struct MessageItem {
     pub(crate) error_message: Option<String>,
     #[schema(value_type = Option<String>)]
     pub(crate) sent_by_user_id: Option<Uuid>,
+    #[schema(example = "bot")]
+    pub(crate) sent_by_service: Option<String>,
     pub(crate) provider_timestamp: Option<String>,
     pub(crate) sent_at: Option<String>,
     pub(crate) delivered_at: Option<String>,

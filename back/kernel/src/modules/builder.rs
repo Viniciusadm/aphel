@@ -958,6 +958,13 @@ impl App {
             .find(|entry| entry.key == key)
     }
 
+    pub fn party_tools(&self) -> Vec<Arc<crate::modules::operations::OperationEntry>> {
+        self.ai_tools()
+            .into_iter()
+            .filter(|entry| entry.spec.expose.party)
+            .collect()
+    }
+
     pub fn ai_tools(&self) -> Vec<Arc<crate::modules::operations::OperationEntry>> {
         self.contributions::<crate::modules::operations::OperationEntry>()
             .into_iter()

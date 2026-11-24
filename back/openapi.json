@@ -14033,6 +14033,432 @@
         "x-aphel-module": "dashboard"
       }
     },
+    "/api/v1/dashboard/boards": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "operationId": "dashboard_boards_list",
+        "responses": {
+          "200": {
+            "description": "Named boards for screens and rooms. A paired device (TV) sees only the boards given to it, and only the widgets marked safe for public display; people see every board with the widgets their permissions allow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_DashboardBoardResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "dashboard"
+      },
+      "post": {
+        "tags": [
+          "dashboard"
+        ],
+        "operationId": "dashboard_boards_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardBoardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Board created (`dashboard_board.created`): pages of widgets shown in rotation, the period, an optional team filter, rotation and refresh intervals and the paired devices that show it. Needs `dashboard.manage_boards`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DashboardBoardResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `dashboard.manage_boards` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid board (`validation_error`, `dashboard_board_name_taken`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "dashboard"
+      }
+    },
+    "/api/v1/dashboard/boards/{board_id}": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "operationId": "dashboard_boards_get",
+        "parameters": [
+          {
+            "name": "board_id",
+            "in": "path",
+            "description": "Board id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One board, with the widgets the caller may see",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DashboardBoardResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown board, or not given to this device (`dashboard_board_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "dashboard"
+      },
+      "put": {
+        "tags": [
+          "dashboard"
+        ],
+        "operationId": "dashboard_boards_update",
+        "parameters": [
+          {
+            "name": "board_id",
+            "in": "path",
+            "description": "Board id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardBoardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Board replaced (`dashboard_board.updated`). Needs `dashboard.manage_boards`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DashboardBoardResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `dashboard.manage_boards` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown board (`dashboard_board_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid board (`validation_error`, `dashboard_board_name_taken`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "dashboard"
+      },
+      "delete": {
+        "tags": [
+          "dashboard"
+        ],
+        "operationId": "dashboard_boards_delete",
+        "parameters": [
+          {
+            "name": "board_id",
+            "in": "path",
+            "description": "Board id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Board deleted (`dashboard_board.deleted`). Needs `dashboard.manage_boards`"
+          },
+          "403": {
+            "description": "Missing `dashboard.manage_boards` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown board (`dashboard_board_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "dashboard"
+      }
+    },
+    "/api/v1/dashboard/boards/{board_id}/widgets/{widget_id}/data": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "operationId": "dashboard_boards_widget_data",
+        "parameters": [
+          {
+            "name": "board_id",
+            "in": "path",
+            "description": "Board id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "widget_id",
+            "in": "path",
+            "description": "Widget id inside the board",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data of one widget of the board, with the board period and team filter, under the caller's permissions. A device only reaches widgets safe for public display",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_WidgetDataResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The widget is not shown to the caller (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown board (`dashboard_board_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "dashboard"
+      }
+    },
     "/api/v1/dashboard/layout": {
       "get": {
         "tags": [
@@ -83352,6 +83778,133 @@
           }
         }
       },
+      "DashboardBoardPage": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "p-1"
+          },
+          "title": {
+            "type": "string",
+            "example": "Fila geral"
+          },
+          "widgets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardLayoutWidget"
+            }
+          }
+        }
+      },
+      "DashboardBoardRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "period",
+          "pages",
+          "rotation_seconds",
+          "refresh_seconds"
+        ],
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string",
+            "example": "TV da recepção"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardBoardPage"
+            }
+          },
+          "period": {
+            "$ref": "#/components/schemas/DashboardLayoutPeriod"
+          },
+          "refresh_seconds": {
+            "type": "integer",
+            "format": "int32",
+            "example": 60,
+            "minimum": 0
+          },
+          "rotation_seconds": {
+            "type": "integer",
+            "format": "int32",
+            "example": 30,
+            "minimum": 0
+          },
+          "team_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "DashboardBoardResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "period",
+          "pages",
+          "rotation_seconds",
+          "refresh_seconds",
+          "devices",
+          "updated_at"
+        ],
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardBoardPage"
+            }
+          },
+          "period": {
+            "$ref": "#/components/schemas/DashboardLayoutPeriod"
+          },
+          "refresh_seconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "rotation_seconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "team_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
       "DashboardLayoutPeriod": {
         "type": "object",
         "required": [
@@ -87120,6 +87673,69 @@
               "updated_at": {
                 "type": "string",
                 "example": "2026-10-20T13:45:00.123456Z"
+              }
+            }
+          }
+        }
+      },
+      "Data_DashboardBoardResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "period",
+              "pages",
+              "rotation_seconds",
+              "refresh_seconds",
+              "devices",
+              "updated_at"
+            ],
+            "properties": {
+              "devices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "pages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DashboardBoardPage"
+                }
+              },
+              "period": {
+                "$ref": "#/components/schemas/DashboardLayoutPeriod"
+              },
+              "refresh_seconds": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "rotation_seconds": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "team_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updated_at": {
+                "type": "string"
               }
             }
           }
@@ -91524,6 +92140,13 @@
                   "string",
                   "null"
                 ]
+              },
+              "sent_by_service": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "bot"
               },
               "sent_by_user_id": {
                 "type": [
@@ -98568,6 +99191,72 @@
                 "updated_at": {
                   "type": "string",
                   "example": "2026-10-20T13:45:00Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_DashboardBoardResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "period",
+                "pages",
+                "rotation_seconds",
+                "refresh_seconds",
+                "devices",
+                "updated_at"
+              ],
+              "properties": {
+                "devices": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "pages": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DashboardBoardPage"
+                  }
+                },
+                "period": {
+                  "$ref": "#/components/schemas/DashboardLayoutPeriod"
+                },
+                "refresh_seconds": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                },
+                "rotation_seconds": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                },
+                "team_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "updated_at": {
+                  "type": "string"
                 }
               }
             }
@@ -113006,6 +113695,13 @@
               "null"
             ]
           },
+          "sent_by_service": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "bot"
+          },
           "sent_by_user_id": {
             "type": [
               "string",
@@ -121726,7 +122422,8 @@
                 "required_permissions",
                 "default_size",
                 "uses_period",
-                "default_settings"
+                "default_settings",
+                "display_safe"
               ],
               "properties": {
                 "category": {
@@ -121738,6 +122435,9 @@
                 },
                 "default_size": {
                   "$ref": "#/components/schemas/DashboardWidgetSize"
+                },
+                "display_safe": {
+                  "type": "boolean"
                 },
                 "key": {
                   "type": "string",
@@ -135438,7 +136138,8 @@
           "required_permissions",
           "default_size",
           "uses_period",
-          "default_settings"
+          "default_settings",
+          "display_safe"
         ],
         "properties": {
           "category": {
@@ -135450,6 +136151,9 @@
           },
           "default_size": {
             "$ref": "#/components/schemas/DashboardWidgetSize"
+          },
+          "display_safe": {
+            "type": "boolean"
           },
           "key": {
             "type": "string",

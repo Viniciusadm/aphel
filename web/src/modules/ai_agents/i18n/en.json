@@ -69,7 +69,7 @@
     "position": "Order",
     "enabled": "On",
     "tools": "Tools it may use",
-    "toolsHelp": "In assisted mode the agent only looks things up. Tools that change data are for the autonomous mode.",
+    "toolsHelp": "In the copilot the agent only looks things up. Tools marked \"in the conversation with the customer\" work when the agent answers through a bot, always limited to that customer.",
     "writeTool": "changes data (autonomous mode)",
     "conditions": "When it applies",
     "conditionsHelp": "Leave empty to apply to every record of this type.",
@@ -81,7 +81,8 @@
       "nameTaken": "An agent with this name already exists.",
       "conflict": "Someone changed this agent while you were editing. Close it and open it again.",
       "generic": "The agent could not be saved."
-    }
+    },
+    "customerTool": "in the conversation with the customer (bot)"
   },
   "reply": {
     "use": "Copilot reply",

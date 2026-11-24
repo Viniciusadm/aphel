@@ -155,7 +155,11 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
                 />
                 <span className="flex flex-wrap items-center gap-2 font-medium">
                   {tool.label}
-                  {!tool.runs_in_assisted_mode && <Badge variant="secondary">{t('agents.writeTool')}</Badge>}
+                  {tool.for_customers ? (
+                    <Badge variant="outline">{t('agents.customerTool')}</Badge>
+                  ) : (
+                    !tool.runs_in_assisted_mode && <Badge variant="secondary">{t('agents.writeTool')}</Badge>
+                  )}
                 </span>
               </label>
             ))}

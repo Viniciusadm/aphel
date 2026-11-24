@@ -1,0 +1,132 @@
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+use crate::inbound::{audit_conversation, publish_on_records};
+use crate::store;
+use aphel_kernel::Ctx;
+use aphel_kernel::errors::AppError;
+use aphel_sdk::messaging::{
+    CONVERSATION_RELEASED, ConversationHandling, ConversationInfo, TranscriptLine,
+};
+use aphel_sdk::platform::application::shared::FieldChange;
+
+const MAX_TRANSCRIPT: u32 = 100;
+
+pub(crate) struct Handling;
+
+pub(crate) async fn release(
+    ctx: &Ctx<'_>,
+    conversation_id: Uuid,
+    handler: &str,
+    resolve: bool,
+) -> Result<bool, AppError> {
+    let mut tx = ctx.begin().await?;
+    let Some(mut conversation) =
+        store::find_conversation_for_update(&mut tx, conversation_id).await?
+    else {
+        tx.rollback().await?;
+        return Ok(false);
+    };
+    if conversation.handler.as_deref() != Some(handler) {
+        tx.rollback().await?;
+        return Ok(false);
+    }
+    conversation.handler = None;
+    let mut changes = vec![FieldChange::new("handler", json!(handler), Value::Null)];
+    if resolve && conversation.status != "resolved" {
+        changes.push(FieldChange::new(
+            "status",
+            json!(conversation.status),
+            json!("resolved"),
+        ));
+        conversation.status = "resolved".to_owned();
+    }
+    store::save_conversation(&mut tx, &conversation).await?;
+    let payload = json!({
+        "conversation_id": conversation.id,
+        "channel_id": conversation.channel_id,
+        "handler": handler,
+        "resolved": resolve,
+    });
+    publish_on_records(
+        ctx,
+        &mut tx,
+        ctx.scope,
+        CONVERSATION_RELEASED,
+        &conversation,
+        payload,
+    )
+    .await?;
+    audit_conversation(
+        ctx,
+        &mut tx,
+        ctx.scope,
+        CONVERSATION_RELEASED,
+        &conversation,
+        changes,
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(true)
+}
+
+#[async_trait]
+impl ConversationHandling for Handling {
+    async fn conversation(
+        &self,
+        ctx: &Ctx<'_>,
+        conversation_id: Uuid,
+    ) -> Result<Option<ConversationInfo>, AppError> {
+        let Some(conversation) = store::find_conversation(ctx.pool(), conversation_id).await?
+        else {
+            return Ok(None);
+        };
+        let channel_kind = store::find_channel(ctx.pool(), conversation.channel_id)
+            .await?
+            .map(|channel| channel.kind.as_str().to_owned())
+            .unwrap_or_default();
+        Ok(Some(ConversationInfo {
+            id: conversation.id,
+            channel_id: conversation.channel_id,
+            channel_kind,
+            peer_name: conversation.peer_name,
+            handler: conversation.handler,
+            links: conversation.links,
+        }))
+    }
+
+    async fn transcript(
+        &self,
+        ctx: &Ctx<'_>,
+        conversation_id: Uuid,
+        limit: u32,
+    ) -> Result<Vec<TranscriptLine>, AppError> {
+        let (messages, _) = store::list_messages(
+            ctx.pool(),
+            conversation_id,
+            u64::from(limit.clamp(1, MAX_TRANSCRIPT)),
+        )
+        .await?;
+        Ok(messages
+            .into_iter()
+            .filter(|message| message.status != "failed")
+            .map(|message| TranscriptLine {
+                inbound: message.direction == "in",
+                body: message.body,
+                option_id: message.option_id,
+                at: message.created_at.and_utc(),
+            })
+            .collect())
+    }
+
+    async fn release(
+        &self,
+        ctx: &Ctx<'_>,
+        conversation_id: Uuid,
+        handler: &str,
+        resolve: bool,
+    ) -> Result<bool, AppError> {
+        release(ctx, conversation_id, handler, resolve).await
+    }
+}

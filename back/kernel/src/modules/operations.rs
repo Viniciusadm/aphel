@@ -38,6 +38,7 @@ impl Effect {
 pub struct Exposure {
     pub bulk: bool,
     pub ai: bool,
+    pub party: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -153,6 +154,12 @@ impl OperationSpec {
 
     pub fn ai_tool(mut self) -> Self {
         self.expose.ai = true;
+        self
+    }
+
+    pub fn party_tool(mut self) -> Self {
+        self.expose.ai = true;
+        self.expose.party = true;
         self
     }
 

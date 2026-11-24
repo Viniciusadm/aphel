@@ -117,6 +117,7 @@ pub(crate) struct ToolInfo {
     pub(crate) effect: String,
     pub(crate) permission: Option<String>,
     pub(crate) runs_in_assisted_mode: bool,
+    pub(crate) for_customers: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]

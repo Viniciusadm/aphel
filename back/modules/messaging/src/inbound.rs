@@ -46,6 +46,7 @@ pub(crate) fn message_payload(
         "automatic": aphel_sdk::messaging::is_automatic_message(&message.message_type),
         "status": message.status,
         "sent_by_user_id": message.sent_by_user_id,
+        "sent_by_service": message.sent_by_service,
         "option_id": message.option_id,
         "assignee_user_id": conversation.assignee_user_id,
         "links": links_payload(conversation),
@@ -269,12 +270,53 @@ async fn existing_conversation(
     }
 }
 
+async fn route(
+    ctx: &Ctx<'_>,
+    channel: &StoredChannel,
+    existing: Option<&StoredConversation>,
+    contact_id: Option<Uuid>,
+) -> Result<Option<String>, AppError> {
+    let mut links: Vec<RecordRef> = existing
+        .map(|found| found.links.clone())
+        .unwrap_or_default();
+    if let Some(contact_id) = contact_id
+        && !links
+            .iter()
+            .any(|link| link.record_type == RecordType::CONTACT)
+    {
+        links.push(RecordRef::new(RecordType::CONTACT, contact_id));
+    }
+    let request = aphel_sdk::messaging::RoutingRequest {
+        conversation_id: existing.map_or_else(Uuid::nil, |found| found.id),
+        channel_id: channel.id,
+        channel_kind: channel.kind.as_str(),
+        links: &links,
+        reopened: existing.is_some(),
+        new_conversation: existing.is_none(),
+    };
+    for router in aphel_sdk::messaging::conversation_routers(ctx) {
+        match router.claims(ctx, &request).await {
+            Ok(true) => return Ok(Some(router.key().to_owned())),
+            Ok(false) => {}
+            Err(error) => {
+                tracing::warn!(router = router.key(), %error, "conversation router failed, leaving the conversation to people");
+            }
+        }
+    }
+    Ok(None)
+}
+
 pub(crate) async fn ingest(
     ctx: &Ctx<'_>,
     channel: &StoredChannel,
     message: InboundMessage,
 ) -> Result<IngestOutcome, AppError> {
     let pool = ctx.pool().clone();
+    if store::message_exists(&pool, channel.id, &message.external_id).await? {
+        return Ok(IngestOutcome::Duplicate);
+    }
+    let mut guard = ctx.begin().await?;
+    store::lock_channel(&mut guard, channel.id).await?;
     if store::message_exists(&pool, channel.id, &message.external_id).await? {
         return Ok(IngestOutcome::Duplicate);
     }
@@ -316,6 +358,7 @@ pub(crate) async fn ingest(
         thread_references: (!message.references.is_empty())
             .then(|| text::truncate(&message.references.join(" "), 8000)),
         sent_by_user_id: None,
+        sent_by_service: None,
         provider_timestamp: message
             .sent_at
             .and_then(|seconds| DateTime::from_timestamp(seconds, 0))
@@ -326,6 +369,12 @@ pub(crate) async fn ingest(
         created_at: now,
     };
     let preview = preview(&stored);
+    let handler = match &existing {
+        Some(found) if found.handler.is_some() => None,
+        Some(found) if found.status != "resolved" || found.assignee_user_id.is_some() => None,
+        _ if aphel_sdk::messaging::is_automatic_message(&message.message_type) => None,
+        _ => route(ctx, channel, existing.as_ref(), contact_id).await?,
+    };
     let mut tx = ctx.begin().await?;
     let locked = match &existing {
         Some(found) => store::find_conversation_for_update(&mut tx, found.id).await?,
@@ -337,6 +386,9 @@ pub(crate) async fn ingest(
             reopened = conversation.status == "resolved";
             if reopened {
                 conversation.status = "open".to_owned();
+            }
+            if handler.is_some() {
+                conversation.handler.clone_from(&handler);
             }
             conversation.unread_count = conversation.unread_count.saturating_add(1);
             conversation.last_message_at = now;
@@ -373,6 +425,7 @@ pub(crate) async fn ingest(
                     .collect(),
                 status: "open".to_owned(),
                 assignee_user_id: None,
+                handler: handler.clone(),
                 unread_count: 1,
                 last_message_at: now,
                 last_inbound_at: Some(now),
@@ -412,6 +465,10 @@ pub(crate) async fn ingest(
         let mut payload = message_payload(channel, &conversation, &stored);
         if let Value::Object(map) = &mut payload {
             map.insert("reopened".to_owned(), json!(reopened));
+            map.insert(
+                aphel_sdk::messaging::HANDLER_KEY.to_owned(),
+                json!(conversation.handler),
+            );
         }
         publish_on_records(
             ctx,
@@ -437,6 +494,7 @@ pub(crate) async fn ingest(
         .await?;
     }
     tx.commit().await?;
+    guard.commit().await?;
     Ok(IngestOutcome::Stored {
         conversation_id: conversation.id,
         message_id: stored.id,

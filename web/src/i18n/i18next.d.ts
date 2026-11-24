@@ -10,6 +10,7 @@ import type auditNamespace from './pt-BR/audit.json'
 import type authNamespace from './pt-BR/auth.json'
 import type automationsNamespace from '../modules/automations/i18n/pt-BR.json'
 import type bookingNamespace from '../modules/booking/i18n/pt-BR.json'
+import type botsNamespace from '../modules/bots/i18n/pt-BR.json'
 import type bulkActionsNamespace from '../modules/bulk_actions/i18n/pt-BR.json'
 import type businessCalendarNamespace from '../modules/business_calendar/i18n/pt-BR.json'
 import type calendarNamespace from '../modules/calendar/i18n/pt-BR.json'
@@ -120,6 +121,7 @@ declare module 'i18next' {
       auth: typeof authNamespace
       automations: typeof automationsNamespace
       booking: typeof bookingNamespace
+      bots: typeof botsNamespace
       bulk_actions: typeof bulkActionsNamespace
       business_calendar: typeof businessCalendarNamespace
       calendar: typeof calendarNamespace

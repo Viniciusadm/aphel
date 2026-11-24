@@ -116,7 +116,8 @@
     "team": "Equipe",
     "sendFailed": "Não enviada: {{reason}}",
     "olderHidden": "{{count}} mensagens mais antigas não exibidas",
-    "messages": "Mensagens"
+    "messages": "Mensagens",
+    "automatic": "Automático"
   },
   "links": {
     "none": "nenhum vínculo",
@@ -325,5 +326,10 @@
       "failed": "não foi possível baixar",
       "removed": "removido após a transcrição"
     }
+  },
+  "handler": {
+    "active": "O bot está atendendo esta conversa. Se você responder, ele para.",
+    "takeOver": "Assumir",
+    "takenOver": "Você assumiu a conversa"
   }
 }
