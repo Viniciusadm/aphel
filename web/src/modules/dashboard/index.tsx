@@ -1,4 +1,4 @@
-import { Activity, House } from 'lucide-react'
+import { Activity, House, MonitorPlay } from 'lucide-react'
 import { defineModule } from '@/kernel/modules/define'
 import { PeriodSelector } from './PeriodSelector'
 import { CompareToggle } from './SubjectSelector'
@@ -17,11 +17,26 @@ const dashboardModule = defineModule({
         path: 'activity',
         lazy: async () => ({ Component: (await import('./ActivityPage')).ActivityPage }),
       },
+      {
+        path: 'boards',
+        lazy: async () => ({ Component: (await import('./boards/BoardsPage')).BoardsPage }),
+      },
     ])
+    app.routes(
+      [
+        {
+          path: 'boards/:boardId',
+          lazy: async () => ({ Component: (await import('./boards/BoardViewPage')).BoardViewPage }),
+        },
+      ],
+      { layout: 'bare' },
+    )
+    app.publicRoutes([{ path: 'tv', lazy: async () => ({ Component: (await import('./boards/TvPage')).TvPage }) }])
     app.provideComponent('dashboard.PeriodSelector', PeriodSelector)
     app.provideComponent('dashboard.CompareToggle', CompareToggle)
     app.nav({ section: 'work', to: '/', label: 'nav.home', icon: House, end: true, order: 10 })
     app.nav({ section: 'work', to: '/activity', label: 'nav.activity', icon: Activity, order: 105 })
+    app.nav({ section: 'analysis', to: '/boards', label: 'nav.boards', icon: MonitorPlay, order: 150 })
     for (const [key, renderer] of Object.entries(DASHBOARD_WIDGETS)) app.widget(key, renderer)
   },
 })

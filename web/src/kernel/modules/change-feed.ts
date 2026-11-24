@@ -62,22 +62,25 @@ export function useChangeFeed(
   )
 }
 
+export const ALL_EVENTS = 'all'
+
 export function useEventChanges(
-  eventPrefixes: readonly string[],
+  eventPrefixes: readonly string[] | typeof ALL_EVENTS,
   onChange: (change: RecordChange) => void,
   { enabled = true, onReset }: Omit<ChangeFeedOptions, 'since'> = {},
 ) {
-  const prefixes = [...eventPrefixes].sort().join(',')
+  const all = eventPrefixes === ALL_EVENTS
+  const prefixes = all ? '' : [...eventPrefixes].sort().join(',')
   useChangeStream(
-    `${API_BASE_URL}/v1/changes/stream?events=${encodeURIComponent(prefixes)}`,
+    all ? `${API_BASE_URL}/v1/changes/stream` : `${API_BASE_URL}/v1/changes/stream?events=${encodeURIComponent(prefixes)}`,
     onChange,
-    enabled && prefixes !== '',
+    enabled && (all || prefixes !== ''),
     onReset,
   )
 }
 
 export function useLiveInvalidation(
-  eventPrefixes: readonly string[],
+  eventPrefixes: readonly string[] | typeof ALL_EVENTS,
   invalidate: () => void,
   { enabled = true, delayMs = 400 }: { enabled?: boolean; delayMs?: number } = {},
 ) {

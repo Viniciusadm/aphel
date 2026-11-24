@@ -105,3 +105,90 @@ pub(crate) async fn mark_first_response(
     .rows_affected()
         > 0)
 }
+
+#[derive(Debug, Clone)]
+pub(crate) struct BoardRow {
+    pub(crate) id: Uuid,
+    pub(crate) number: u64,
+    pub(crate) team_id: Option<Uuid>,
+    pub(crate) owner_id: Option<Uuid>,
+    pub(crate) service_id: Option<Uuid>,
+    pub(crate) stage_id: Option<Uuid>,
+    pub(crate) priority: Option<String>,
+    pub(crate) created_at: DateTime<Utc>,
+}
+
+fn id_list(builder: &mut sqlx::QueryBuilder<sqlx::MySql>, ids: &[Uuid]) {
+    let mut separated = builder.separated(", ");
+    for id in ids {
+        separated.push_bind(id.to_string());
+    }
+}
+
+pub(crate) async fn board_rows(
+    pool: &aphel_sdk::platform::database::Db,
+    ids: &[Uuid],
+) -> Result<Vec<BoardRow>, AppError> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut builder = sqlx::QueryBuilder::<sqlx::MySql>::new(
+        "SELECT id, number, team_id, owner_id, service_id, stage_id, priority, created_at \
+         FROM tickets WHERE deleted_at IS NULL AND id IN (",
+    );
+    id_list(&mut builder, ids);
+    builder.push(")");
+    type Row = (
+        String,
+        u64,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+        chrono::NaiveDateTime,
+    );
+    let parse = |value: Option<String>| value.and_then(|value| Uuid::parse_str(&value).ok());
+    Ok(builder
+        .build_query_as::<Row>()
+        .fetch_all(pool)
+        .await?
+        .into_iter()
+        .filter_map(
+            |(id, number, team, owner, service, stage, priority, created)| {
+                Some(BoardRow {
+                    id: Uuid::parse_str(&id).ok()?,
+                    number,
+                    team_id: parse(team),
+                    owner_id: parse(owner),
+                    service_id: parse(service),
+                    stage_id: parse(stage),
+                    priority,
+                    created_at: created.and_utc(),
+                })
+            },
+        )
+        .collect())
+}
+
+pub(crate) async fn open_children(
+    pool: &aphel_sdk::platform::database::Db,
+    parents: &[Uuid],
+) -> Result<Vec<(Uuid, u64)>, AppError> {
+    if parents.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut builder = sqlx::QueryBuilder::<sqlx::MySql>::new(
+        "SELECT parent_id, COUNT(*) FROM tickets WHERE deleted_at IS NULL AND resolved_at IS NULL \
+         AND closed_at IS NULL AND parent_id IN (",
+    );
+    id_list(&mut builder, parents);
+    builder.push(") GROUP BY parent_id");
+    Ok(builder
+        .build_query_as::<(String, i64)>()
+        .fetch_all(pool)
+        .await?
+        .into_iter()
+        .filter_map(|(id, count)| Some((Uuid::parse_str(&id).ok()?, u64::try_from(count).ok()?)))
+        .collect())
+}

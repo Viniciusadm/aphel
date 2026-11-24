@@ -419,6 +419,8 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
+| `dashboard_board_name_taken` | 422 | Another board already has this name. |
+| `dashboard_board_not_found` | 404 | The board does not exist, or it was not given to this screen. |
 | `invalid_aggregate` | 422 | The aggregation request of a widget is not valid. |
 | `widget_not_found` | 404 | Widget was not found. |
 

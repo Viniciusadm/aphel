@@ -5,6 +5,7 @@ mod notifications;
 mod party_tools;
 mod store;
 mod triggers;
+mod widgets;
 
 use aphel_contract_automation::AutomationBuilder;
 use std::sync::Arc;
@@ -259,6 +260,16 @@ impl Module for TicketsModule {
             &definition,
         )?));
         app.entity(definition);
+        app.contribute(Arc::new(widgets::BRIEF_AI_TASK));
+        let board_widgets: [aphel_sdk::dashboard::DashboardWidget; 4] = [
+            Arc::new(widgets::QueueWidget),
+            Arc::new(widgets::ByTeamWidget),
+            Arc::new(widgets::AttentionWidget),
+            Arc::new(widgets::BriefWidget),
+        ];
+        for widget in board_widgets {
+            app.contribute::<dyn aphel_sdk::dashboard::WidgetProvider<aphel_sdk::dashboard::WidgetPorts>>(widget);
+        }
         app.contribute::<dyn aphel_sdk::ai::AiContextSource>(Arc::new(ai_context::AiTicket));
         app.contribute::<dyn aphel_sdk::ai_agents::AgentModeSource>(Arc::new(
             ai_context::ServiceMode,

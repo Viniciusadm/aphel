@@ -46,7 +46,8 @@
     "storage": "File storage",
     "appearance": "Appearance",
     "keyboard": "Keyboard shortcuts",
-    "organizationKeyboard": "Keyboard shortcuts"
+    "organizationKeyboard": "Keyboard shortcuts",
+    "devices": "Screens and devices"
   },
   "noAccess": {
     "title": "No permission",
@@ -434,6 +435,9 @@
     },
     "organizationKeyboard": {
       "description": "Set the default keys for everyone in the company."
+    },
+    "devices": {
+      "description": "Paired TVs and screens that show boards with nobody signed in."
     }
   },
   "areas": {

@@ -48,6 +48,87 @@ pub(crate) struct DashboardSection {
     pool: Db,
 }
 
+pub(crate) type WidgetReferences = HashMap<String, Vec<WidgetReferenceSetting>>;
+
+pub(crate) fn reference_catalog(
+    kind: aphel_sdk::ReferenceKind,
+) -> Result<Option<std::sync::Arc<dyn DashboardReferenceCatalog>>, AppError> {
+    let catalogs: Vec<_> = aphel_sdk::platform::modules::app()
+        .contributions::<dyn DashboardReferenceCatalog>()
+        .into_iter()
+        .filter(|catalog| catalog.kind() == kind)
+        .collect();
+    if catalogs.len() > 1 {
+        return Err(AppError::Configuration(
+            "duplicate dashboard reference catalog".into(),
+        ));
+    }
+    Ok(catalogs.into_iter().next())
+}
+
+pub(crate) async fn import_settings(
+    references: &WidgetReferences,
+    pool: &Db,
+    widget_key: &str,
+    package_settings: &Map<String, Value>,
+    context: Option<&ApplyContext>,
+) -> Result<Map<String, Value>, AppError> {
+    let mut settings = package_settings.clone();
+    for reference in references.get(widget_key).into_iter().flatten() {
+        let Some(package_field) = reference.package_field else {
+            continue;
+        };
+        if let Some(value) = settings.remove(package_field) {
+            let keys = match reference_catalog(reference.kind)? {
+                Some(catalog) => catalog.keys(pool).await?,
+                None => HashMap::new(),
+            };
+            let id = value
+                .as_str()
+                .and_then(|key| {
+                    context
+                        .and_then(|context| context.resolved(reference.kind, key))
+                        .or_else(|| {
+                            keys.iter()
+                                .find(|(_, stored)| stored.as_str() == key)
+                                .map(|(id, _)| *id)
+                        })
+                })
+                .map(|id| id.to_string());
+            settings.insert(reference.field.into(), json!(id));
+        }
+    }
+    Ok(settings)
+}
+
+pub(crate) async fn export_settings(
+    references: &WidgetReferences,
+    pool: &Db,
+    widget_key: &str,
+    stored_settings: &Map<String, Value>,
+) -> Result<Map<String, Value>, AppError> {
+    let mut settings = stored_settings.clone();
+    for reference in references.get(widget_key).into_iter().flatten() {
+        let Some(value) = settings.remove(reference.field) else {
+            continue;
+        };
+        if let Some(package_field) = reference.package_field {
+            let keys = match reference_catalog(reference.kind)? {
+                Some(catalog) => catalog.keys(pool).await?,
+                None => HashMap::new(),
+            };
+            let key = value
+                .as_str()
+                .and_then(|id| Uuid::parse_str(id).ok())
+                .and_then(|id| keys.get(&id).cloned());
+            settings.insert(package_field.into(), json!(key));
+        } else {
+            settings.insert(reference.field.into(), Value::Null);
+        }
+    }
+    Ok(settings)
+}
+
 impl DashboardSection {
     pub(crate) fn new(
         widgets: HashMap<String, Vec<WidgetReferenceSetting>>,
@@ -60,21 +141,6 @@ impl DashboardSection {
             pool,
         }
     }
-    fn catalog(
-        kind: aphel_sdk::ReferenceKind,
-    ) -> Result<Option<std::sync::Arc<dyn DashboardReferenceCatalog>>, AppError> {
-        let catalogs: Vec<_> = aphel_sdk::platform::modules::app()
-            .contributions::<dyn DashboardReferenceCatalog>()
-            .into_iter()
-            .filter(|catalog| catalog.kind() == kind)
-            .collect();
-        if catalogs.len() > 1 {
-            return Err(AppError::Configuration(
-                "duplicate dashboard reference catalog".into(),
-            ));
-        }
-        Ok(catalogs.into_iter().next())
-    }
     async fn layout_for(
         &self,
         package: &PackageDashboard,
@@ -82,32 +148,14 @@ impl DashboardSection {
     ) -> Result<Value, AppError> {
         let mut widgets = Vec::new();
         for (index, widget) in package.widgets.iter().enumerate() {
-            let mut settings = widget.settings.clone();
-            for reference in self.widgets.get(&widget.key).into_iter().flatten() {
-                let Some(package_field) = reference.package_field else {
-                    continue;
-                };
-                if let Some(value) = settings.remove(package_field) {
-                    let catalog = Self::catalog(reference.kind)?;
-                    let keys = match catalog {
-                        Some(catalog) => catalog.keys(&self.pool).await?,
-                        None => HashMap::new(),
-                    };
-                    let id = value
-                        .as_str()
-                        .and_then(|key| {
-                            context
-                                .and_then(|context| context.resolved(reference.kind, key))
-                                .or_else(|| {
-                                    keys.iter()
-                                        .find(|(_, stored)| stored.as_str() == key)
-                                        .map(|(id, _)| *id)
-                                })
-                        })
-                        .map(|id| id.to_string());
-                    settings.insert(reference.field.into(), json!(id));
-                }
-            }
+            let settings = import_settings(
+                &self.widgets,
+                &self.pool,
+                &widget.key,
+                &widget.settings,
+                context,
+            )
+            .await?;
             widgets.push(LayoutWidget {
                 id: format!(
                     "widget-{}-{}",
@@ -146,24 +194,8 @@ impl DashboardSection {
             return Ok(None);
         };
         for widget in &mut dashboard.widgets {
-            for reference in self.widgets.get(&widget.key).into_iter().flatten() {
-                let Some(value) = widget.settings.remove(reference.field) else {
-                    continue;
-                };
-                if let Some(package_field) = reference.package_field {
-                    let keys = match Self::catalog(reference.kind)? {
-                        Some(catalog) => catalog.keys(&self.pool).await?,
-                        None => HashMap::new(),
-                    };
-                    let key = value
-                        .as_str()
-                        .and_then(|id| Uuid::parse_str(id).ok())
-                        .and_then(|id| keys.get(&id).cloned());
-                    widget.settings.insert(package_field.into(), json!(key));
-                } else {
-                    widget.settings.insert(reference.field.into(), Value::Null);
-                }
-            }
+            widget.settings =
+                export_settings(&self.widgets, &self.pool, &widget.key, &widget.settings).await?;
         }
         Ok(Some(dashboard))
     }
@@ -328,7 +360,7 @@ impl ConfigSection<Tx> for DashboardSection {
                 }
                 if let Some(package_field) = reference.package_field {
                     let mut keys = BTreeSet::new();
-                    if let Some(catalog) = Self::catalog(reference.kind)? {
+                    if let Some(catalog) = reference_catalog(reference.kind)? {
                         keys.extend(catalog.package_keys(&package.sections));
                         keys.extend(catalog.keys(&self.pool).await?.into_values());
                     }

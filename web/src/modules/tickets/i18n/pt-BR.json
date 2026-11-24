@@ -32,5 +32,41 @@
     "action": "Ligação recebida",
     "title": "Chamado por telefone",
     "description": "Registre quem ligou e o que precisa. Depois de criar, registre a ligação no chamado para contar o tempo da conversa."
+  },
+  "widgets": {
+    "noStage": "Sem etapa",
+    "noTeam": "Sem setor",
+    "noService": "Sem serviço",
+    "noOwner": "Sem responsável",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "dueIn": "vence em {{time}}",
+    "overdueBy": "vencido há {{time}}",
+    "openFor": "aberto há {{time}}",
+    "queue": {
+      "open": "Abertos",
+      "unassigned": "Sem responsável",
+      "breached": "Vencidos",
+      "critical": "Críticos",
+      "warning": "Em atenção",
+      "byStage": "Por etapa"
+    },
+    "byTeam": {
+      "team": "Setor",
+      "oldest": "Mais antigo"
+    },
+    "attention": {
+      "limit": "Quantidade de chamados",
+      "blocked_one": "Bloqueado por {{count}} subchamado aberto",
+      "blocked_other": "Bloqueado por {{count}} subchamados abertos",
+      "paused": "Prazo pausado"
+    },
+    "brief": {
+      "allClear": "Nenhum ponto de atenção agora."
+    }
   }
 }

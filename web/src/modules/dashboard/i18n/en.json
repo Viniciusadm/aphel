@@ -90,7 +90,8 @@
   },
   "nav": {
     "home": "Home",
-    "activity": "Activity"
+    "activity": "Activity",
+    "boards": "Boards"
   },
   "placeholders": {
     "number": "0"
@@ -99,7 +100,8 @@
     "sales": "Sales",
     "history": "History",
     "overview": "Overview",
-    "reports": "Reports"
+    "reports": "Reports",
+    "service_desk": "Service desk"
   },
   "activity": {
     "title": "Activity",
@@ -125,5 +127,67 @@
     "yesterday": "Yesterday",
     "clearFilters": "Clear filters",
     "seeFollowed": "See followed records"
+  },
+  "boards": {
+    "title": "Boards",
+    "description": "Boards for TVs and rooms: pages of widgets in rotation that refresh on their own.",
+    "new": "New board",
+    "emptyTitle": "No boards",
+    "emptyDescription": "Create a board with the operation widgets and show it on a paired TV.",
+    "summary": "{{pages}} page(s) · {{widgets}} widget(s) · {{devices}} screen(s)",
+    "show": "Show",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "saved": "Board {{name}} saved",
+    "deleted": "Board deleted",
+    "deleteTitle": "Delete board",
+    "deleteDescription": "The board {{name}} leaves every screen. This cannot be undone.",
+    "deleteConfirm": "Delete",
+    "newTitle": "New board",
+    "editTitle": "Edit board",
+    "editorHelp": "Build the pages the screen shows in rotation. Paired TVs show only widgets safe for public display.",
+    "name": "Name",
+    "namePlaceholder": "Reception TV",
+    "team": "Team",
+    "teamHelp": "Leave empty for the whole company.",
+    "allTeams": "Whole company",
+    "period": "Period",
+    "rotation": "Page change (s)",
+    "refresh": "Refresh (s)",
+    "pages": "Pages",
+    "pageTitle": "Page {{number}} title",
+    "pageTitlePlaceholder": "Main queue",
+    "removePage": "Remove page",
+    "addPage": "Add page",
+    "addWidget": "Add widget",
+    "removeWidget": "Remove widget",
+    "size": "Size",
+    "safe": "Safe for TV",
+    "devices": "Screens that show this board",
+    "devicesHelp": "Register and pair screens in Settings › Screens and devices.",
+    "noDevices": "No paired screens yet.",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pause": "Pause rotation",
+    "resume": "Resume rotation",
+    "fullscreen": "Full screen",
+    "exit": "Exit",
+    "emptyPage": "Page without widgets",
+    "emptyPageHelp": "Edit the board to add widgets.",
+    "unavailableWidget": "This widget is not available on this screen.",
+    "emptyWidget": "Nothing to show right now."
+  },
+  "tv": {
+    "title": "Pair this screen",
+    "help": "Type the code created in Settings › Screens and devices.",
+    "code": "Code",
+    "pair": "Pair",
+    "invalidCode": "Invalid or expired code. Create a new one and try again.",
+    "failed": "Could not pair right now. Try again.",
+    "loading": "Loading",
+    "noBoards": "No boards for this screen",
+    "noBoardsHelp": "Pick this screen on a board, in Boards › Edit.",
+    "forget": "Unpair this screen",
+    "chooseBoard": "Board shown"
   }
 }

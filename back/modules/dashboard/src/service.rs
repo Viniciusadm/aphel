@@ -304,7 +304,7 @@ fn visible_layout(
     }
 }
 
-fn validate_layout(
+pub(crate) fn validate_layout(
     ctx: &Ctx<'_>,
     registry: &Widgets,
     subjects: &SubjectOptions,

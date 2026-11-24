@@ -5,6 +5,17 @@ import { CreateTicketDialog } from './CreateTicketDialog'
 import { PhoneTicketDialog } from './PhoneTicketDialog'
 import { TICKET_RECORD_TYPE, TICKETS_CREATE, TICKETS_PATH, TICKETS_READ } from './resource'
 import { ticketsRoutes } from './routes'
+import { createElement } from 'react'
+import {
+  AttentionWidget,
+  BriefWidget,
+  ByTeamWidget,
+  QueueWidget,
+  type AttentionData,
+  type BriefData,
+  type ByTeamData,
+  type QueueData,
+} from './widgets'
 
 const ticketsModule = defineModule({
   key: 'tickets',
@@ -13,6 +24,17 @@ const ticketsModule = defineModule({
     app.ruleError('ticket_parent_closed', () => i18n.t('errors.parentClosed', { ns: 'tickets' }))
     app.ruleError('ticket_parent_locked', () => i18n.t('errors.parentLocked', { ns: 'tickets' }))
     app.routes(ticketsRoutes)
+    app.widget('tickets_queue', { render: (data) => createElement(QueueWidget, { data: data as QueueData }) })
+    app.widget('tickets_by_team', {
+      render: (data) => createElement(ByTeamWidget, { data: data as ByTeamData }),
+      isEmpty: (data) => (data as ByTeamData).teams.length === 0,
+    })
+    app.widget('tickets_attention', {
+      render: (data) => createElement(AttentionWidget, { data: data as AttentionData }),
+      isEmpty: (data) => (data as AttentionData).items.length === 0,
+      settings: [{ kind: 'integer', key: 'limit', label: 'widgets.attention.limit', min: 3, max: 30 }],
+    })
+    app.widget('tickets_operations_brief', { render: (data) => createElement(BriefWidget, { data: data as BriefData }) })
     app.nav({ section: 'records', to: TICKETS_PATH, label: 'nav', icon: LifeBuoy, permission: [TICKETS_READ], order: 5 })
     app.keybinding({ id: 'tickets.go', label: 'nav', to: TICKETS_PATH, keys: ['g k'], permission: [TICKETS_READ] })
     app.createAction({

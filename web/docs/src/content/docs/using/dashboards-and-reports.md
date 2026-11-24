@@ -65,6 +65,10 @@ If a widget fails to load, only that widget shows an error. A widget your role c
 | This month's birthdays | `people.read` | Contacts whose birthday is this month. | Contacts shown (5 to 50) |
 | Contracts up for renewal | `deals.read` | Contracts ending within a window and their MRR. | Window in days, Only mine, Items in the list |
 | Won recurring revenue | `deals.read` | Won MRR, ARR and TCV in the period. | None |
+| Ticket queue | `tickets.read` | Open and unassigned tickets, how many are overdue, critical or at risk by their SLA, and open tickets by stage. Safe for TV. | None |
+| Tickets by team | `tickets.read` | For each team: open, unassigned, overdue and critical tickets and the age of the oldest. Safe for TV. | None |
+| Tickets needing attention | `tickets.read` | The most urgent open tickets by SLA (then the oldest): number, service, team, assignee, stage, time left and open sub-tickets blocking it. Never the customer or the content. Safe for TV. | Number of tickets (3 to 30, default 10) |
+| Operations status | `tickets.read` | Alerts built from the numbers per team (overdue, close to the deadline, unassigned, unbalanced load) and, when an AI provider is set up for the task **Operations status on boards**, a short summary written from those numbers only. Safe for TV. | None |
 
 Which module provides each widget is in the first table above. Plugins can also add widgets.
 
@@ -73,6 +77,16 @@ The birthdays widget uses the **Birthday** field of contacts. Fill it in on each
 :::note
 Deal amounts, and any field hidden from your role by field permissions, are left out of widgets and reports for you.
 :::
+
+## Boards and TVs
+
+**Boards** (under **Insights**) are named dashboards for rooms and TVs: pages of widgets shown in rotation, refreshed on their own every few seconds and whenever records change. Everyone can open a board in full screen with **Show**; creating and editing boards needs `dashboard.manage_boards`.
+
+- **Team** limits the ticket widgets to one team; leave it empty for the whole company.
+- **Page change** sets how long each page stays on screen, and **Refresh** how often data is reloaded.
+- Widgets marked **Safe for TV** never show customer names, conversation content or personal fields. Paired screens only show these widgets, even if the board has others.
+
+To put a board on a TV, an administrator registers the screen in **Settings**, **Screens and devices**, choosing what it can read (for example **Tickets**), and gets an 8-character code valid for 15 minutes. On the TV, open `/tv` in the app address and type the code. Then pick the screen in the board's **Screens that show this board**. A paired screen only reads, sees only the boards given to it, keeps working after restarts and stops at once when revoked. A screen with several boards shows a discreet selector in the corner.
 
 ## Goals and forecast
 

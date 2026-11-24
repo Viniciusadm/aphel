@@ -69,6 +69,7 @@ pub(crate) struct WidgetDescriptorResponse {
     pub(crate) uses_period: bool,
     #[schema(value_type = Object)]
     pub(crate) default_settings: Value,
+    pub(crate) display_safe: bool,
 }
 
 impl From<WidgetDescriptor> for WidgetDescriptorResponse {
@@ -85,6 +86,7 @@ impl From<WidgetDescriptor> for WidgetDescriptorResponse {
             default_size: descriptor.default_size.into(),
             uses_period: descriptor.uses_period,
             default_settings: descriptor.default_settings,
+            display_safe: descriptor.display_safe,
         }
     }
 }
@@ -486,6 +488,121 @@ impl From<crate::activity::ActivityPage> for ActivityPageResponse {
             meta: ActivityMeta {
                 next_cursor: page.next_cursor,
             },
+        }
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub(crate) struct DashboardBoardPage {
+    #[schema(example = "p-1")]
+    pub(crate) id: String,
+    #[serde(default)]
+    #[schema(example = "Fila geral")]
+    pub(crate) title: String,
+    #[serde(default)]
+    pub(crate) widgets: Vec<DashboardLayoutWidget>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct DashboardBoardRequest {
+    #[schema(example = "TV da recepção")]
+    pub(crate) name: String,
+    #[serde(default)]
+    pub(crate) team_id: Option<String>,
+    pub(crate) period: DashboardLayoutPeriod,
+    pub(crate) pages: Vec<DashboardBoardPage>,
+    #[schema(example = 30)]
+    pub(crate) rotation_seconds: u16,
+    #[schema(example = 60)]
+    pub(crate) refresh_seconds: u16,
+    #[serde(default)]
+    pub(crate) devices: Vec<String>,
+}
+
+impl DashboardBoardRequest {
+    pub(crate) fn into_input(self) -> crate::boards::BoardInput {
+        crate::boards::BoardInput {
+            name: self.name,
+            team_id: self.team_id,
+            period: LayoutPeriod {
+                preset: self.period.preset.as_str().to_owned(),
+                from: self.period.from,
+                to: self.period.to,
+            },
+            pages: self
+                .pages
+                .into_iter()
+                .map(|page| crate::boards::BoardPage {
+                    id: page.id,
+                    title: page.title,
+                    widgets: page
+                        .widgets
+                        .into_iter()
+                        .map(|widget| LayoutWidget {
+                            id: widget.id,
+                            key: widget.key,
+                            size: WidgetSize::from(widget.size).as_str().to_owned(),
+                            settings: widget.settings,
+                        })
+                        .collect(),
+                })
+                .collect(),
+            rotation_seconds: self.rotation_seconds,
+            refresh_seconds: self.refresh_seconds,
+            devices: self.devices,
+        }
+    }
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct DashboardBoardResponse {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    pub(crate) team_id: Option<String>,
+    pub(crate) period: DashboardLayoutPeriod,
+    pub(crate) pages: Vec<DashboardBoardPage>,
+    pub(crate) rotation_seconds: u16,
+    pub(crate) refresh_seconds: u16,
+    pub(crate) devices: Vec<String>,
+    pub(crate) updated_at: String,
+}
+
+impl From<crate::boards::Board> for DashboardBoardResponse {
+    fn from(board: crate::boards::Board) -> Self {
+        Self {
+            id: board.id.to_string(),
+            name: board.name,
+            team_id: board.team_id.map(|id| id.to_string()),
+            period: DashboardLayoutPeriod {
+                preset: PeriodPresetSchema::stored(&board.period.preset),
+                from: board.period.from,
+                to: board.period.to,
+            },
+            pages: board
+                .pages
+                .into_iter()
+                .map(|page| DashboardBoardPage {
+                    id: page.id,
+                    title: page.title,
+                    widgets: page
+                        .widgets
+                        .into_iter()
+                        .map(|widget| DashboardLayoutWidget {
+                            id: widget.id,
+                            key: widget.key,
+                            size: WidgetSizeSchema::stored(&widget.size),
+                            settings: widget.settings,
+                        })
+                        .collect(),
+                })
+                .collect(),
+            rotation_seconds: board.rotation_seconds,
+            refresh_seconds: board.refresh_seconds,
+            devices: board.devices.iter().map(ToString::to_string).collect(),
+            updated_at: board
+                .updated_at
+                .to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
         }
     }
 }

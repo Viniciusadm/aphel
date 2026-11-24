@@ -58,7 +58,12 @@
     "settings": "Settings",
     "users": "Users",
     "audit": "Audit",
-    "system": "System"
+    "system": "System",
+    "tickets": "Tickets",
+    "service_catalog": "Services",
+    "messaging": "Conversations",
+    "knowledge": "Knowledge base",
+    "workflow": "Pipelines and stages"
   },
   "secret": {
     "title": "Token \"{{name}}\" created",

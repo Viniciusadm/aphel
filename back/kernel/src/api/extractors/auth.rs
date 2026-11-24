@@ -96,32 +96,9 @@ impl FromRequestParts<AppState> for AuthContext {
             return Ok(context.clone());
         }
 
-        let device = session_cookie::read(&parts.headers)
-            .is_none()
-            .then(|| session_cookie::read_device(&parts.headers))
-            .flatten();
+        let has_session = session_cookie::read(&parts.headers).is_some();
+        let device = session_cookie::read_device(&parts.headers);
         let context = match (bearer_token(&parts.headers), device) {
-            (None, Some(token)) => {
-                if !matches!(parts.method, Method::GET | Method::HEAD) {
-                    return Err(AppError::forbidden_code(
-                        DEVICE_READ_ONLY,
-                        "a paired screen can only read",
-                    )
-                    .into());
-                }
-                let ip = crate::api::client_address::client_ip(parts);
-                let authentication = api_token_use_cases(state)?
-                    .authenticate(token.expose(), ip.as_deref())
-                    .await?;
-                if authentication.kind != ApiTokenKind::Device {
-                    return Err(invalid_token().into());
-                }
-                AuthContext {
-                    user: authentication.user,
-                    credential: Credential::Device(authentication.token_id),
-                    scope: authentication.scope,
-                }
-            }
             (Some(token), _) => {
                 let ip = crate::api::client_address::client_ip(parts);
                 let authentication = api_token_use_cases(state)?
@@ -136,18 +113,12 @@ impl FromRequestParts<AppState> for AuthContext {
                     scope: authentication.scope,
                 }
             }
-            (None, None) => {
-                let SessionContext(request) =
-                    SessionContext::from_request_parts(parts, state).await?;
-                if request.two_factor.blocks_organization() {
-                    return Err(two_factor_setup_required().into());
-                }
-                AuthContext {
-                    user: request.user,
-                    credential: Credential::Session(request.session_id),
-                    scope: request.scope,
-                }
-            }
+            (None, Some(token)) if !has_session => device_context(parts, state, &token).await?,
+            (None, Some(token)) => match session_context(parts, state).await {
+                Ok(context) => context,
+                Err(_) => device_context(parts, state, &token).await?,
+            },
+            (None, None) => session_context(parts, state).await?,
         };
         if !context.user.is_active() {
             return Err(AppError::Unauthorized("the account is not active".to_owned()).into());
@@ -155,6 +126,42 @@ impl FromRequestParts<AppState> for AuthContext {
         parts.extensions.insert(context.clone());
         Ok(context)
     }
+}
+
+async fn device_context(
+    parts: &Parts,
+    state: &AppState,
+    token: &crate::domain::Secret,
+) -> Result<AuthContext, ApiError> {
+    if !matches!(parts.method, Method::GET | Method::HEAD) {
+        return Err(
+            AppError::forbidden_code(DEVICE_READ_ONLY, "a paired screen can only read").into(),
+        );
+    }
+    let ip = crate::api::client_address::client_ip(parts);
+    let authentication = api_token_use_cases(state)?
+        .authenticate(token.expose(), ip.as_deref())
+        .await?;
+    if authentication.kind != ApiTokenKind::Device {
+        return Err(invalid_token().into());
+    }
+    Ok(AuthContext {
+        user: authentication.user,
+        credential: Credential::Device(authentication.token_id),
+        scope: authentication.scope,
+    })
+}
+
+async fn session_context(parts: &mut Parts, state: &AppState) -> Result<AuthContext, ApiError> {
+    let SessionContext(request) = SessionContext::from_request_parts(parts, state).await?;
+    if request.two_factor.blocks_organization() {
+        return Err(two_factor_setup_required().into());
+    }
+    Ok(AuthContext {
+        user: request.user,
+        credential: Credential::Session(request.session_id),
+        scope: request.scope,
+    })
 }
 
 pub fn bearer_token(headers: &HeaderMap) -> Option<String> {

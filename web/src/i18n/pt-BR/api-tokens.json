@@ -58,7 +58,12 @@
     "settings": "Configurações",
     "users": "Usuários",
     "audit": "Auditoria",
-    "system": "Sistema"
+    "system": "Sistema",
+    "tickets": "Chamados",
+    "service_catalog": "Serviços",
+    "messaging": "Conversas",
+    "knowledge": "Base de conhecimento",
+    "workflow": "Funis e etapas"
   },
   "secret": {
     "title": "Token \"{{name}}\" criado",

@@ -32,5 +32,41 @@
     "action": "Incoming call",
     "title": "Ticket from a phone call",
     "description": "Record who called and what they need. After creating it, log the call on the ticket to keep the conversation time."
+  },
+  "widgets": {
+    "noStage": "No stage",
+    "noTeam": "No team",
+    "noService": "No service",
+    "noOwner": "Unassigned",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "dueIn": "due in {{time}}",
+    "overdueBy": "overdue by {{time}}",
+    "openFor": "open for {{time}}",
+    "queue": {
+      "open": "Open",
+      "unassigned": "Unassigned",
+      "breached": "Overdue",
+      "critical": "Critical",
+      "warning": "At risk",
+      "byStage": "By stage"
+    },
+    "byTeam": {
+      "team": "Team",
+      "oldest": "Oldest"
+    },
+    "attention": {
+      "limit": "Number of tickets",
+      "blocked_one": "Blocked by {{count}} open sub-ticket",
+      "blocked_other": "Blocked by {{count}} open sub-tickets",
+      "paused": "Deadline paused"
+    },
+    "brief": {
+      "allClear": "Nothing needs attention right now."
+    }
   }
 }

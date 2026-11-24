@@ -227,6 +227,25 @@ pub(crate) async fn running(pool: &Db, limit: u32) -> Result<Vec<Clock>, AppErro
     .collect()
 }
 
+pub(crate) async fn open_clocks(
+    pool: &Db,
+    record_type: &str,
+    limit: u32,
+) -> Result<Vec<Clock>, AppError> {
+    sqlx::query(concat!(
+        clocks!(),
+        "WHERE record_type = ? AND completed_at IS NULL AND state IN ('running', 'paused', 'breached') \
+         ORDER BY due_at LIMIT ?"
+    ))
+    .bind(record_type)
+    .bind(limit)
+    .fetch_all(pool)
+    .await?
+    .iter()
+    .map(clock)
+    .collect()
+}
+
 pub(crate) async fn save_clock(
     tx: &mut Tx,
     clock: &Clock,

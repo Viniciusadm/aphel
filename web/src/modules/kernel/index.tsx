@@ -14,6 +14,7 @@ import {
   Puzzle,
   Server,
   Send,
+  MonitorSmartphone,
   ShieldAlert,
   ShieldCheck,
   Palette,
@@ -133,6 +134,7 @@ function registerSettings(app: ModuleApp) {
 
   settings(app, 'organization', [
     { group: 'organization', path: 'outgoing-email', label: 'outgoingEmail', icon: Send, permission: SETTINGS_MANAGE, lazy: page(() => import('@/features/settings/email/OutgoingEmailPage'), 'OutgoingEmailPage') },
+    { group: 'organization', path: 'devices', label: 'devices', icon: MonitorSmartphone, permission: SETTINGS_MANAGE, lazy: page(() => import('@/features/settings/devices/DevicesPage'), 'DevicesPage') },
     {
       group: 'organization',
       path: 'organization',

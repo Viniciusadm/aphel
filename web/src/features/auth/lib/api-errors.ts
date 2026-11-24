@@ -1,5 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
-import { NETWORK_ERROR_CODE, isApiError } from '@/api'
+import { NETWORK_ERROR_CODE, fieldViolations, isApiError } from '@/api'
+export { fieldViolations }
 import type { AuthMessageKey } from './messages'
 
 export const INVALID_TOKEN_CODE = 'invalid_token'
@@ -10,10 +11,6 @@ export const LOGIN_LOCKED_CODE = 'login_locked'
 
 export const SERVER_ERROR_PATH = 'root.server'
 
-interface FieldViolation {
-  field: string
-  message: string
-}
 
 const serverFieldMessages: Record<string, AuthMessageKey> = {
   password: 'validation.passwordLength',
@@ -36,18 +33,6 @@ export function isInvalidTokenError(error: unknown): boolean {
   return isApiError(error) && error.code === INVALID_TOKEN_CODE
 }
 
-export function fieldViolations(details: unknown): FieldViolation[] {
-  if (typeof details !== 'object' || details === null) return []
-  const fields = (details as { fields?: unknown }).fields
-  if (!Array.isArray(fields)) return []
-  return fields.filter(
-    (item): item is FieldViolation =>
-      typeof item === 'object' &&
-      item !== null &&
-      typeof (item as FieldViolation).field === 'string' &&
-      typeof (item as FieldViolation).message === 'string',
-  )
-}
 
 export function retryAfterSeconds(error: unknown): number | null {
   if (!isApiError(error)) return null

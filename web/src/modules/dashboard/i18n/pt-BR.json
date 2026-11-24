@@ -90,7 +90,8 @@
   },
   "nav": {
     "home": "Início",
-    "activity": "Atividade"
+    "activity": "Atividade",
+    "boards": "Painéis"
   },
   "placeholders": {
     "number": "0"
@@ -99,7 +100,8 @@
     "sales": "Vendas",
     "history": "Histórico",
     "overview": "Visão geral",
-    "reports": "Relatórios"
+    "reports": "Relatórios",
+    "service_desk": "Central de serviços"
   },
   "activity": {
     "title": "Atividade",
@@ -125,5 +127,67 @@
     "yesterday": "Ontem",
     "clearFilters": "Limpar filtros",
     "seeFollowed": "Ver registros que sigo"
+  },
+  "boards": {
+    "title": "Painéis",
+    "description": "Painéis para TVs e salas: páginas de widgets em rotação, atualizadas sozinhas.",
+    "new": "Novo painel",
+    "emptyTitle": "Nenhum painel",
+    "emptyDescription": "Crie um painel com os widgets da operação e mostre numa TV pareada.",
+    "summary": "{{pages}} página(s) · {{widgets}} widget(s) · {{devices}} tela(s)",
+    "show": "Exibir",
+    "edit": "Editar {{name}}",
+    "delete": "Excluir {{name}}",
+    "saved": "Painel {{name}} salvo",
+    "deleted": "Painel excluído",
+    "deleteTitle": "Excluir painel",
+    "deleteDescription": "O painel {{name}} sai de todas as telas. Não dá para desfazer.",
+    "deleteConfirm": "Excluir",
+    "newTitle": "Novo painel",
+    "editTitle": "Editar painel",
+    "editorHelp": "Monte as páginas que a tela mostra em rotação. Nas TVs pareadas aparecem só os widgets seguros para exibição pública.",
+    "name": "Nome",
+    "namePlaceholder": "TV da recepção",
+    "team": "Setor",
+    "teamHelp": "Deixe em branco para a empresa inteira.",
+    "allTeams": "Empresa inteira",
+    "period": "Período",
+    "rotation": "Troca de página (s)",
+    "refresh": "Atualização (s)",
+    "pages": "Páginas",
+    "pageTitle": "Título da página {{number}}",
+    "pageTitlePlaceholder": "Fila geral",
+    "removePage": "Remover página",
+    "addPage": "Adicionar página",
+    "addWidget": "Adicionar widget",
+    "removeWidget": "Remover widget",
+    "size": "Tamanho",
+    "safe": "Seguro para TV",
+    "devices": "Telas que mostram este painel",
+    "devicesHelp": "Cadastre e pareie telas em Configurações › Telas e dispositivos.",
+    "noDevices": "Nenhuma tela pareada ainda.",
+    "previous": "Página anterior",
+    "next": "Próxima página",
+    "pause": "Pausar rotação",
+    "resume": "Retomar rotação",
+    "fullscreen": "Tela cheia",
+    "exit": "Sair",
+    "emptyPage": "Página sem widgets",
+    "emptyPageHelp": "Edite o painel para adicionar widgets.",
+    "unavailableWidget": "Este widget não está disponível nesta tela.",
+    "emptyWidget": "Nada para mostrar agora."
+  },
+  "tv": {
+    "title": "Parear esta tela",
+    "help": "Digite o código gerado em Configurações › Telas e dispositivos.",
+    "code": "Código",
+    "pair": "Parear",
+    "invalidCode": "Código inválido ou vencido. Gere um novo e tente de novo.",
+    "failed": "Não foi possível parear agora. Tente de novo.",
+    "loading": "Carregando",
+    "noBoards": "Nenhum painel para esta tela",
+    "noBoardsHelp": "Escolha esta tela em um painel, em Painéis › Editar.",
+    "forget": "Desparear esta tela",
+    "chooseBoard": "Painel exibido"
   }
 }

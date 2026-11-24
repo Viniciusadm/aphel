@@ -24,6 +24,7 @@ import type dashboardNamespace from '../modules/dashboard/i18n/pt-BR.json'
 import type dealsNamespace from '../modules/deals/i18n/pt-BR.json'
 import type dealsRevenueNamespace from '../modules/deals_revenue/i18n/pt-BR.json'
 import type dependenciesNamespace from '../modules/dependencies/i18n/pt-BR.json'
+import type devicesNamespace from './pt-BR/devices.json'
 import type duplicatesNamespace from '../modules/duplicates/i18n/pt-BR.json'
 import type editorialNamespace from './pt-BR/editorial.json'
 import type emailNamespace from '../modules/email/i18n/pt-BR.json'
@@ -135,6 +136,7 @@ declare module 'i18next' {
       deals: typeof dealsNamespace
       deals_revenue: typeof dealsRevenueNamespace
       dependencies: typeof dependenciesNamespace
+      devices: typeof devicesNamespace
       duplicates: typeof duplicatesNamespace
       editorial: typeof editorialNamespace
       email: typeof emailNamespace

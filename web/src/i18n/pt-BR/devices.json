@@ -1,0 +1,31 @@
+{
+  "title": "Telas e dispositivos",
+  "description": "TVs e outras telas que mostram painéis sem ninguém conectado. Cada dispositivo só lê, com as permissões que você escolher.",
+  "new": "Novo dispositivo",
+  "emptyTitle": "Nenhum dispositivo",
+  "emptyDescription": "Cadastre a TV da recepção ou da equipe e digite o código nela para parear.",
+  "name": "Nome",
+  "namePlaceholder": "TV da recepção",
+  "access": "O que a tela pode ler",
+  "accessHelp": "Marque só o que os painéis da tela mostram, por exemplo Chamados.",
+  "create": "Criar e gerar código",
+  "status": {
+    "active": "Ativo",
+    "pending": "Aguardando pareamento",
+    "revoked": "Revogado",
+    "expired": "Expirado"
+  },
+  "lastUsed": "Último uso",
+  "neverUsed": "Nunca usado",
+  "newCode": "Novo código",
+  "revoke": "Revogar",
+  "revokeTitle": "Revogar dispositivo",
+  "revokeDescription": "A tela {{name}} para de mostrar os painéis na hora. Não dá para desfazer; para voltar, cadastre de novo.",
+  "revokeConfirm": "Revogar",
+  "revoked": "Dispositivo revogado",
+  "codeTitle": "Código de pareamento",
+  "codeDescription": "Na TV, abra {{url}} e digite o código abaixo. Ele vale por 15 minutos.",
+  "codeDone": "Pronto",
+  "nameRequired": "Dê um nome ao dispositivo",
+  "scopesRequired": "Escolha ao menos uma permissão de leitura"
+}

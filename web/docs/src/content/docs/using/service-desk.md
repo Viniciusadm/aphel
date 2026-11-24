@@ -43,3 +43,7 @@ The blueprint installs two automations that write in the conversation the custom
 | Notify ticket resolved | The ticket enters a done stage (trigger **Ticket resolved**). |
 
 They are installed as drafts: publish and activate them in Automations, where they can also be edited. Both use the **Send message** action. With Meta's official WhatsApp API, free text is only accepted within 24 hours of the customer's last message: set an approved template on the resolution notice so it is used outside that window.
+
+## TV panel
+
+The ticket widgets (queue, tickets by team, tickets needing attention and operations status) are safe for TVs. Build a board with them in **Boards** and pair the room's TV as described in [Boards and TVs](/_aphel/docs/using/dashboards-and-reports/#boards-and-tvs). Colors follow the SLA levels: at risk, critical and overdue.

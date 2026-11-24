@@ -37,6 +37,7 @@ impl Module for SlaModule {
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
         app.provide::<dyn SlaMilestones>(Arc::new(hooks::Milestones));
+        app.provide::<dyn aphel_sdk::sla::SlaReader>(Arc::new(hooks::Reader));
         app.contribute::<dyn aphel_sdk::ai::AiContextSource>(Arc::new(ai_context::AiDeadlines));
         app.on(RecordSaved, DEFAULT_PRIORITY, |ctx, args| {
             Box::pin(hooks::on_saved(ctx, args))

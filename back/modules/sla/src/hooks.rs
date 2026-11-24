@@ -165,6 +165,32 @@ pub(crate) async fn forget(ctx: &mut HookCtx<'_>, args: &RemovedRecord) -> Resul
 
 pub(crate) struct Milestones;
 
+pub(crate) struct Reader;
+
+#[async_trait::async_trait]
+impl aphel_sdk::sla::SlaReader for Reader {
+    async fn running(
+        &self,
+        pool: &aphel_sdk::platform::database::Db,
+        record_type: &str,
+        limit: u32,
+    ) -> Result<Vec<aphel_sdk::sla::SlaClockView>, AppError> {
+        Ok(
+            crate::store::open_clocks(pool, record_type, limit.min(1000))
+                .await?
+                .into_iter()
+                .map(|clock| aphel_sdk::sla::SlaClockView {
+                    record_id: clock.record_id,
+                    metric: clock.metric,
+                    due_at: clock.due_at,
+                    paused: clock.paused_at.is_some(),
+                    level: clock.level,
+                })
+                .collect(),
+        )
+    }
+}
+
 #[async_trait]
 impl SlaMilestones for Milestones {
     async fn reach(

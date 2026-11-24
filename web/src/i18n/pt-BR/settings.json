@@ -46,7 +46,8 @@
     "storage": "Armazenamento de arquivos",
     "appearance": "Aparência",
     "keyboard": "Atalhos de teclado",
-    "organizationKeyboard": "Atalhos de teclado"
+    "organizationKeyboard": "Atalhos de teclado",
+    "devices": "Telas e dispositivos"
   },
   "noAccess": {
     "title": "Sem permissão",
@@ -434,6 +435,9 @@
     },
     "organizationKeyboard": {
       "description": "Defina as teclas padrão de todos na empresa."
+    },
+    "devices": {
+      "description": "TVs e telas pareadas que mostram painéis sem ninguém conectado."
     }
   },
   "areas": {

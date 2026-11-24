@@ -33,3 +33,35 @@ pub trait SlaMilestones: Send + Sync {
 pub fn milestones(services: &Services) -> Option<Arc<dyn SlaMilestones>> {
     services.get::<dyn SlaMilestones>()
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SlaClockView {
+    pub record_id: uuid::Uuid,
+    pub metric: String,
+    pub due_at: chrono::DateTime<chrono::Utc>,
+    pub level: String,
+    pub paused: bool,
+}
+
+#[async_trait]
+pub trait SlaReader: Send + Sync {
+    async fn running(
+        &self,
+        pool: &aphel_kernel::database::Db,
+        record_type: &str,
+        limit: u32,
+    ) -> Result<Vec<SlaClockView>, AppError>;
+}
+
+pub fn reader(services: &Services) -> Option<Arc<dyn SlaReader>> {
+    services.get::<dyn SlaReader>()
+}
+
+pub fn level_rank(level: &str) -> u8 {
+    match level {
+        LEVEL_BREACHED => 3,
+        LEVEL_CRITICAL => 2,
+        LEVEL_WARNING => 1,
+        _ => 0,
+    }
+}

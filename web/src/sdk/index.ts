@@ -48,6 +48,7 @@ export {
 export { ContractComponent, type ContractComponentRenderProps } from '@/kernel/modules/ContractComponent'
 export {
   useChangeFeed,
+  ALL_EVENTS,
   useEventChanges,
   useLiveInvalidation,
   useRecordChanges,
@@ -97,3 +98,14 @@ export * from './media'
 export { APP_FRAME_CONTRACT, DEFAULT_APP_FRAME, type AppFrameProps } from '@/kernel/modules/app-frame'
 export { sendLocalPrintJob, PrintDeliveryError } from './printing'
 export type { PrintBridgeConfiguration, LocalPrintJob, PrintAcknowledgement } from './printing'
+export {
+  deviceActive,
+  devicesApi,
+  devicesKeys,
+  useDevices,
+  useInvalidateDevices,
+  type CreateDeviceBody,
+  type Device,
+  type DevicePairing,
+  type PairedDevice,
+} from './devices'

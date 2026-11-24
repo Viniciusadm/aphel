@@ -50,6 +50,7 @@ pub struct WidgetDescriptor {
     pub default_size: WidgetSize,
     pub uses_period: bool,
     pub default_settings: Value,
+    pub display_safe: bool,
 }
 
 pub struct Planner {
@@ -208,6 +209,10 @@ where
         true
     }
 
+    fn display_safe(&self) -> bool {
+        false
+    }
+
     fn default_settings(&self) -> Value {
         json!({})
     }
@@ -231,6 +236,7 @@ where
             default_size: self.default_size(),
             uses_period: self.uses_period(),
             default_settings: self.default_settings(),
+            display_safe: self.display_safe(),
         }
     }
 }

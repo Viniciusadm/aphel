@@ -1,0 +1,31 @@
+{
+  "title": "Screens and devices",
+  "description": "TVs and other screens that show boards with nobody signed in. Each device only reads, with the permissions you choose.",
+  "new": "New device",
+  "emptyTitle": "No devices",
+  "emptyDescription": "Register the reception or team TV and type the code on it to pair.",
+  "name": "Name",
+  "namePlaceholder": "Reception TV",
+  "access": "What the screen can read",
+  "accessHelp": "Pick only what the screen's boards show, for example Tickets.",
+  "create": "Create and get code",
+  "status": {
+    "active": "Active",
+    "pending": "Waiting for pairing",
+    "revoked": "Revoked",
+    "expired": "Expired"
+  },
+  "lastUsed": "Last used",
+  "neverUsed": "Never used",
+  "newCode": "New code",
+  "revoke": "Revoke",
+  "revokeTitle": "Revoke device",
+  "revokeDescription": "The screen {{name}} stops showing boards right away. This cannot be undone; register it again to bring it back.",
+  "revokeConfirm": "Revoke",
+  "revoked": "Device revoked",
+  "codeTitle": "Pairing code",
+  "codeDescription": "On the TV, open {{url}} and type the code below. It is valid for 15 minutes.",
+  "codeDone": "Done",
+  "nameRequired": "Name the device",
+  "scopesRequired": "Pick at least one read permission"
+}
