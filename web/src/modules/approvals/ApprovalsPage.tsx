@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils'
 import {useApprovalInbox} from '@/sdk'
 import { ApprovalStatusBadge } from './components/StatusBadge'
 import { NewRequestDialog } from './components/NewRequestDialog'
+import { RequestActions } from './components/RequestActions'
 import {APPROVAL_BOXES, APPROVAL_STATUSES, APPROVALS_MANAGE_PERMISSION, APPROVALS_PER_PAGE, approvalPath} from '@/sdk'
 import { useRecordTypeLabel } from './lib/labels'
 import { recordPath } from './lib/record-link'
@@ -181,6 +182,9 @@ function RequestsTable({ requests }: { requests: ApprovalRequest[] }) {
           <TableHead scope="col">
             {t('columns.status')}
           </TableHead>
+          <TableHead scope="col">
+            <span className="sr-only">{t('columns.actions')}</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -221,6 +225,11 @@ function RequestsTable({ requests }: { requests: ApprovalRequest[] }) {
               </TableCell>
               <TableCell>
                 <ApprovalStatusBadge status={request.status} />
+              </TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end">
+                  <RequestActions request={request} />
+                </div>
               </TableCell>
             </TableRow>
           )

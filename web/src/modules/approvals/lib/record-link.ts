@@ -1,24 +1,6 @@
-import {
-  customObjectKey,
-  customRecordPath,
-  isCustomRecordType,
-} from "@/sdk";
+import { customObjectKey, customRecordPath, getRecordResource, isCustomRecordType } from '@/sdk'
 
-const RECORD_PATHS: Record<string, string> = {
-  'people.person': "/people",
-  'organizations.organization': "/organizations",
-  'deals.deal': "/deals",
-  'tasks.task': "/tasks",
-  'catalog_items.item': "/catalog-items",
-  'quotes.quote': "/quotes",
-};
-
-export function recordPath(
-  recordType: string,
-  recordId: string,
-): string | null {
-  if (isCustomRecordType(recordType))
-    return customRecordPath(customObjectKey(recordType), recordId);
-  const base = RECORD_PATHS[recordType];
-  return base ? `${base}/${encodeURIComponent(recordId)}` : null;
+export function recordPath(recordType: string, recordId: string): string | null {
+  if (isCustomRecordType(recordType)) return customRecordPath(customObjectKey(recordType), recordId)
+  return getRecordResource(recordType)?.detailPath?.(recordId) ?? null
 }

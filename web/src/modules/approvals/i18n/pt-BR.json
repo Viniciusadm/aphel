@@ -175,7 +175,8 @@
     "policy": "Política",
     "requestedBy": "Solicitante",
     "dueAt": "Prazo",
-    "status": "Situação"
+    "status": "Situação",
+    "actions": "Ações"
   },
   "pager": {
     "label": "Paginação",
