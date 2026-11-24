@@ -705,6 +705,23 @@
           ]
         }
       }
+    ],
+    "approval_policies": [
+      {
+        "key": "acoes_agentes_ia",
+        "name": "Ações de agentes de IA em chamados",
+        "description": "Antes de um agente de IA alterar dados ou acionar outro sistema num chamado, um administrador aprova.",
+        "record_type": "tickets.ticket",
+        "moment": "ai_agent_action",
+        "due_hours": 8,
+        "steps": [
+          {
+            "name": "Administração",
+            "approver": "role",
+            "role_key": "admin"
+          }
+        ]
+      }
     ]
   }
 }

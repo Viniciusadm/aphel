@@ -670,6 +670,23 @@
           ]
         }
       }
+    ],
+    "approval_policies": [
+      {
+        "key": "acoes_agentes_ia",
+        "name": "AI agent actions on tickets",
+        "description": "Before an AI agent changes data or calls another system on a ticket, an administrator approves.",
+        "record_type": "tickets.ticket",
+        "moment": "ai_agent_action",
+        "due_hours": 8,
+        "steps": [
+          {
+            "name": "Administration",
+            "approver": "role",
+            "role_key": "admin"
+          }
+        ]
+      }
     ]
   }
 }
