@@ -61,7 +61,26 @@ pub async fn termination_signal() {
         }
     };
 
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    let terminate = async {
+        match (
+            tokio::signal::windows::ctrl_shutdown(),
+            tokio::signal::windows::ctrl_close(),
+        ) {
+            (Ok(mut shutdown), Ok(mut close)) => {
+                tokio::select! {
+                    _ = shutdown.recv() => {}
+                    _ = close.recv() => {}
+                }
+            }
+            (Err(error), _) | (_, Err(error)) => {
+                tracing::warn!("failed to listen for Windows shutdown events: {error}");
+                std::future::pending::<()>().await;
+            }
+        }
+    };
+
+    #[cfg(not(any(unix, windows)))]
     let terminate = std::future::pending::<()>();
 
     tokio::select! {

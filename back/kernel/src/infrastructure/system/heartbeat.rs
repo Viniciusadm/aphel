@@ -99,6 +99,7 @@ pub fn spawn_heartbeat(
 pub fn hostname() -> Option<String> {
     std::env::var("HOSTNAME")
         .ok()
+        .or_else(|| std::env::var("COMPUTERNAME").ok())
         .or_else(|| std::fs::read_to_string("/proc/sys/kernel/hostname").ok())
         .or_else(|| std::fs::read_to_string("/etc/hostname").ok())
         .map(|value| value.trim().chars().take(255).collect::<String>())

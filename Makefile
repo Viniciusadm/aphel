@@ -76,6 +76,9 @@ api-types: | web/node_modules
 build: modules
 	./build.sh
 
+build-windows: modules
+	APHEL_TARGET=x86_64-pc-windows-gnu ./build.sh
+
 sdk:
 	npm --prefix sdk/typescript ci
 	npm --prefix sdk/typescript run generate

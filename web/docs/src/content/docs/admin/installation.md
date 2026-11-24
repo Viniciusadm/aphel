@@ -110,6 +110,39 @@ WantedBy=multi-user.target
 
 The worker unit is identical except for `Description` and `ExecStart=/opt/aphel/aphel worker`. In the settings screen, set the file storage folder to the same absolute path for both processes. Both processes must see the same folder.
 
+### Run on Windows
+
+Aphel also runs on a Windows server (Windows 10 or Windows Server 2019 and later, 64-bit), for an installation that stays on the organization's own network.
+
+1. Install MySQL 8 for Windows and prepare the database as in [Prepare MySQL](#prepare-mysql).
+
+2. Build `aphel.exe` on a Linux machine with the MinGW-w64 cross compiler installed (`sudo apt install mingw-w64`):
+
+   ```bash
+   rustup target add x86_64-pc-windows-gnu
+   make build-windows
+   ```
+
+   The binary is `back/target/x86_64-pc-windows-gnu/release/aphel.exe`; the web app is inside it.
+
+3. On the server, put `aphel.exe` and `.env` in a folder such as `C:\Aphel`, and set the file storage folder (Settings, File storage) to an absolute path such as `D:\AphelStorage`.
+
+4. Run it as a Windows service with a service wrapper such as [NSSM](https://nssm.cc/). One process with the worker is enough for an office:
+
+   ```powershell
+   nssm install Aphel C:\Aphel\aphel.exe serve --with-worker
+   nssm set Aphel AppDirectory C:\Aphel
+   nssm set Aphel AppStopMethodConsole 30000
+   nssm start Aphel
+   ```
+
+   Stopping the service, shutting Windows down and closing the console all stop Aphel cleanly: jobs in progress finish or return to the queue.
+
+Differences from Linux:
+
+- The in-app update (Settings, System) needs the Linux updater service. On Windows, update by stopping the service, replacing `aphel.exe` and starting it again; migrations run on start.
+- The backup scripts in `docs/` are shell scripts. On Windows, back up the MySQL database with `mysqldump` and the file storage folder with your usual backup tool, at the same time.
+
 ### Behind a reverse proxy
 
 - Terminate TLS at the proxy and forward to `HTTP_HOST:HTTP_PORT`.
