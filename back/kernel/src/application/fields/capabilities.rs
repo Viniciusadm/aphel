@@ -29,6 +29,7 @@ pub struct RelatedRecord {
 pub const DEFAULT_RESTORE_ORDER: u8 = 6;
 pub const WEB_PATH_TRAIT: &str = "ui.web_path";
 pub const PLURAL_LABELS_TRAIT: &str = "ui.plural_labels";
+pub const SINGULAR_LABELS_TRAIT: &str = "ui.singular_labels";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EntityTraits {
@@ -132,6 +133,17 @@ impl EntityTraits {
 
     pub fn plural_labels_value(&self) -> Option<super::LocalizedLabels> {
         serde_json::from_value(self.trait_data(PLURAL_LABELS_TRAIT)?.clone()).ok()
+    }
+
+    pub fn singular_labels(self, labels: super::LocalizedLabels) -> Self {
+        self.with_trait_data(
+            SINGULAR_LABELS_TRAIT,
+            serde_json::to_value(labels).expect("label map"),
+        )
+    }
+
+    pub fn singular_labels_value(&self) -> Option<super::LocalizedLabels> {
+        serde_json::from_value(self.trait_data(SINGULAR_LABELS_TRAIT)?.clone()).ok()
     }
 
     pub fn trait_columns(&self, trait_key: &str) -> Vec<String> {

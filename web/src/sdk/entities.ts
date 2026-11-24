@@ -6,6 +6,7 @@ export interface EntityDescriptor {
   key: string
   record_type: string
   labels?: Record<string, string>
+  singular_labels?: Record<string, string> | null
   permissions: {
     read: string
     create: string | null
@@ -28,12 +29,19 @@ export function useEntities() {
   })
 }
 
-export function entityLabel(entity: EntityDescriptor | undefined, locale: string, fallback: string): string {
-  const value = entity?.labels ?? entity?.traits['ui.plural_labels']
+function localized(value: unknown, locale: string, fallback: string): string {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return fallback
   const labels = value as Record<string, unknown>
   const label = labels[locale] ?? labels[locale.split('-')[0]] ?? labels.en ?? Object.values(labels)[0]
   return typeof label === 'string' ? label : fallback
+}
+
+export function entityLabel(entity: EntityDescriptor | undefined, locale: string, fallback: string): string {
+  return localized(entity?.labels ?? entity?.traits['ui.plural_labels'], locale, fallback)
+}
+
+export function entitySingularLabel(entity: EntityDescriptor | undefined, locale: string, fallback: string): string {
+  return localized(entity?.singular_labels, locale, entityLabel(entity, locale, fallback))
 }
 
 export function useEntityLabel(recordType: string): string {

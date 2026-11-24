@@ -1,5 +1,6 @@
 {
   "Tickets": { "pt-BR": "Chamados", "en": "Tickets" },
+  "Ticket": { "pt-BR": "Chamado", "en": "Ticket" },
   "Number": { "pt-BR": "Número", "en": "Number" },
   "Subject": { "pt-BR": "Assunto", "en": "Subject" },
   "Description": { "pt-BR": "Descrição", "en": "Description" },

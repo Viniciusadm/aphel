@@ -109,6 +109,7 @@ pub(crate) fn company_capabilities() -> EntityTraits {
         .bulk_fields(COMPANY_BULK_FIELDS)
         .web_path("organizations")
         .localized_labels(crate::labels("Companies"))
+        .singular_labels(crate::labels("Company"))
         .with_contact_points(
             ContactPoints::new([
                 ContactPoint::new("domain", ContactPointKind::Web),

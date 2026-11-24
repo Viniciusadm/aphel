@@ -66,5 +66,9 @@
   "Yearly": {
     "pt-BR": "Anual",
     "en": "Yearly"
+  },
+  "Product": {
+    "pt-BR": "Produto",
+    "en": "Product"
   }
 }

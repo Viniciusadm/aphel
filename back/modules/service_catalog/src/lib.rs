@@ -41,6 +41,7 @@ fn definition() -> Result<EntityDefinition, AppError> {
         .capabilities(
             EntityTraits::default()
                 .localized_labels(labels("Services"))
+                .singular_labels(labels("Service"))
                 .free_text_fields(&["description", "ai_instructions"]),
         )
         .generic_mutations(manage.clone(), manage.clone())

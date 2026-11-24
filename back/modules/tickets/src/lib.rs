@@ -113,6 +113,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
                     .validation_rules()
                     .web_path("tickets")
                     .localized_labels(labels("Tickets"))
+                    .singular_labels(labels("Ticket"))
                     .related_record("requester_id", RecordType::CONTACT)
                     .related_record("organization_id", RecordType::COMPANY)
                     .free_text_fields(&["description"]),

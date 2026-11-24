@@ -1,5 +1,6 @@
 {
   "Services": { "pt-BR": "Serviços", "en": "Services" },
+  "Service": { "pt-BR": "Serviço", "en": "Service" },
   "Name": { "pt-BR": "Nome", "en": "Name" },
   "Description": { "pt-BR": "Descrição", "en": "Description" },
   "Responsible team": { "pt-BR": "Equipe responsável", "en": "Responsible team" },

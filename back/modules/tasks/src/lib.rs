@@ -124,6 +124,7 @@ pub(crate) fn activity_capabilities() -> EntityTraits {
         .validation_rules()
         .web_path("tasks")
         .localized_labels(crate::labels("Activities"))
+        .singular_labels(crate::labels("Activity"))
         .free_text_fields(&["description"])
         .locked_fields(&[
             "title",
@@ -345,7 +346,8 @@ impl Module for TasksModule {
                 .capabilities(
                     aphel_sdk::platform::application::fields::EntityTraits::default()
                         .with_trait("records.global")
-                        .localized_labels(crate::labels("Activity types")),
+                        .localized_labels(crate::labels("Activity types"))
+                        .singular_labels(crate::labels("Activity type")),
                 )
                 .title_field("name")
                 .system_field(aphel_sdk::platform::application::fields::builtin::field(

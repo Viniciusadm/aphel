@@ -57,7 +57,11 @@ fn definition() -> Result<EntityDefinition, AppError> {
     let record_type = RecordType::from_static(ASSET);
     let mut definition = EntityDefinition::new(record_type.clone(), "", read)
         .managed(ASSET)
-        .capabilities(EntityTraits::default().localized_labels(labels("Files")))
+        .capabilities(
+            EntityTraits::default()
+                .localized_labels(labels("Files"))
+                .singular_labels(labels("File")),
+        )
         .generic_mutations(manage.clone(), manage.clone())
         .update_permission(manage)
         .title_field("name")
@@ -111,7 +115,11 @@ fn folder_definition() -> Result<EntityDefinition, AppError> {
     let record_type = RecordType::from_static(FOLDER);
     let mut definition = EntityDefinition::new(record_type.clone(), "", read)
         .managed(FOLDER)
-        .capabilities(EntityTraits::default().localized_labels(labels("Folders")))
+        .capabilities(
+            EntityTraits::default()
+                .localized_labels(labels("Folders"))
+                .singular_labels(labels("Folder")),
+        )
         .generic_mutations(manage.clone(), manage.clone())
         .update_permission(manage)
         .title_field("name")

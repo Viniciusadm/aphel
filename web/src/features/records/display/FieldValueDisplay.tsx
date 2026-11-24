@@ -1,13 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
+import { Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { api } from '@/api'
 import { Avatar } from '@/components/ui/avatar'
+import { Skeleton } from '@/components/ui/skeleton'
+import { entitySingularLabel, useEntities } from '@/sdk/entities'
 import { cn } from '@/lib/utils'
 import { recordsKeys, useOrganizationTeams, useOrganizationUsers } from '../api'
 import { TeamLabel } from '@/components/fields/TeamFieldInput'
 import { useFieldTypeRenderers, type FieldDisplayProps } from '@/kernel/modules/field-types'
 import { asValueField, isFormulaField } from '../fields'
+import { useRecordAccess } from '../detail/api'
 import { useRecordFormatting } from '../formatting'
 import { getRecordResource, recordPath, recordTitle } from '../resources'
 import type { FieldDefinition, FieldOption, RecordItem } from '../types'
@@ -51,6 +55,27 @@ export function TeamValue({ teamId }: { teamId: string }) {
   return <TeamLabel name={name} />
 }
 
+function UnavailableRecord({ recordType, recordId }: { recordType: string; recordId: string }) {
+  const { t, i18n } = useTranslation('records')
+  const entities = useEntities()
+  const access = useRecordAccess(recordType, recordId, true)
+  if (access.isPending) return <Skeleton className="h-4 w-24" aria-hidden="true" />
+  const type = entitySingularLabel(
+    entities.data?.find((entity) => entity.record_type === recordType),
+    i18n.language,
+    t('values.record'),
+  )
+  if (access.data && !access.data.exists) {
+    return <span className="truncate text-muted-foreground">{t('values.missingRecord', { type })}</span>
+  }
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1 text-muted-foreground">
+      <Lock className="size-3.5 shrink-0" aria-hidden="true" />
+      <span className="truncate">{t('values.noAccess', { type })}</span>
+    </span>
+  )
+}
+
 export function RecordValue({ recordType, recordId }: { recordType: string; recordId: string }) {
   const resource = getRecordResource(recordType)
   const query = useQuery({
@@ -58,7 +83,10 @@ export function RecordValue({ recordType, recordId }: { recordType: string; reco
     queryFn: () => api.get<RecordItem>(recordPath(resource!, recordId)),
     enabled: Boolean(resource),
     staleTime: 60_000,
+    retry: false,
   })
+  if (resource && query.isPending) return <Skeleton className="h-4 w-24" aria-hidden="true" />
+  if (query.isError) return <UnavailableRecord recordType={recordType} recordId={recordId} />
   const label = resource && query.data ? recordTitle(resource, query.data) : recordId
   const href = resource?.detailPath?.(recordId)
   if (!href) return <span className="truncate">{label}</span>

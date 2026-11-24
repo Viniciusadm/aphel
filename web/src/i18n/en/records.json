@@ -5,7 +5,10 @@
     "no": "No",
     "unknownUser": "Removed user",
     "openFile": "Open file",
-    "unknownTeam": "Removed team"
+    "unknownTeam": "Removed team",
+    "record": "Record",
+    "noAccess": "{{type}} without access",
+    "missingRecord": "{{type}} unavailable"
   },
   "dev": {
     "title": "Demo records",

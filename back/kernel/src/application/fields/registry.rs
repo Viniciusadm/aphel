@@ -480,6 +480,20 @@ pub struct EntityDefinition {
 }
 
 impl EntityDefinition {
+    pub fn singular_labels(&self) -> Option<super::LocalizedLabels> {
+        self.custom
+            .as_ref()
+            .map(|labels| labels.singular.clone().into())
+            .or_else(|| self.capabilities.singular_labels_value())
+    }
+
+    pub fn singular_label(&self, locale: &str) -> String {
+        self.singular_labels()
+            .map(|labels| labels.get(locale).to_owned())
+            .filter(|label| !label.is_empty())
+            .unwrap_or_else(|| self.plural_label(locale))
+    }
+
     pub fn plural_label(&self, locale: &str) -> String {
         if let Some(custom) = &self.custom {
             return custom.plural.clone();

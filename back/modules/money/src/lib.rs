@@ -114,6 +114,12 @@ impl Module for MoneyModule {
                             ("en".into(), "Exchange rates".into()),
                             ("pt-BR".into(), "Taxas de câmbio".into()),
                         ]),
+                    ))
+                    .singular_labels(aphel_sdk::platform::application::fields::LocalizedLabels(
+                        std::collections::BTreeMap::from([
+                            ("en".into(), "Exchange rate".into()),
+                            ("pt-BR".into(), "Taxa de câmbio".into()),
+                        ]),
                     )),
             )
             .title_field("currency")

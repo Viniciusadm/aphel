@@ -5,7 +5,10 @@
     "no": "Não",
     "unknownUser": "Usuário removido",
     "openFile": "Abrir arquivo",
-    "unknownTeam": "Equipe removida"
+    "unknownTeam": "Equipe removida",
+    "record": "Registro",
+    "noAccess": "{{type}} sem acesso",
+    "missingRecord": "{{type}} indisponível"
   },
   "dev": {
     "title": "Registros de demonstração",

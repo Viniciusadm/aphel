@@ -126,5 +126,9 @@
   "Contract duration (months)": {
     "pt-BR": "Duração do contrato (meses)",
     "en": "Contract duration (months)"
+  },
+  "Deal": {
+    "pt-BR": "Oportunidade",
+    "en": "Deal"
   }
 }

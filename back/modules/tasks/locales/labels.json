@@ -78,5 +78,13 @@
   "Activity types": {
     "pt-BR": "Tipos de atividade",
     "en": "Activity types"
+  },
+  "Activity": {
+    "pt-BR": "Atividade",
+    "en": "Activity"
+  },
+  "Activity type": {
+    "pt-BR": "Tipo de atividade",
+    "en": "Activity type"
   }
 }

@@ -69,6 +69,7 @@ pub(crate) fn product_definition() -> Result<EntityDefinition, AppError> {
                     .bulk_fields(PRODUCT_BULK_FIELDS)
                     .web_path("catalog-items")
                     .localized_labels(crate::labels("Products"))
+                    .singular_labels(crate::labels("Product"))
                     .label_alias("code", LabelNormalization::Exact)
                     .restore_order(2),
             )

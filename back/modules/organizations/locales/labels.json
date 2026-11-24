@@ -90,5 +90,9 @@
   "Customer category": {
     "pt-BR": "Categoria do cliente",
     "en": "Customer category"
+  },
+  "Company": {
+    "pt-BR": "Empresa",
+    "en": "Company"
   }
 }

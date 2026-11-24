@@ -211,6 +211,7 @@ pub(crate) fn deal_capabilities() -> EntityTraits {
         .bulk_fields(DEAL_BULK_FIELDS)
         .web_path("deals")
         .localized_labels(crate::labels("Deals"))
+        .singular_labels(crate::labels("Deal"))
         .related_record("contact_id", RecordType::CONTACT)
         .related_record("company_id", RecordType::COMPANY)
         .free_text_fields(&["lost_reason_note"])
