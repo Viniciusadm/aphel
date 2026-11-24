@@ -91,6 +91,7 @@ export const operations = Object.freeze({
   TASKS_COMPLETE: 'tasks.complete',
   TASKS_CREATE: 'tasks.create',
   TASKS_TYPES: 'tasks.types',
+  TELEPHONY_EVENT: 'telephony.event',
   TELEPHONY_LOG: 'telephony.log',
   TICKETS_MINE: 'tickets.mine',
   TICKETS_OPEN: 'tickets.open',

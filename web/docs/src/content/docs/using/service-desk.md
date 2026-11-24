@@ -33,6 +33,17 @@ The **Conversations** section of the ticket lists its conversations, and the age
 
 **New, Incoming call** opens the ticket form with the channel already set to phone and only the fields needed while talking: requester, company, subject, description, service and priority. After saving, the ticket opens: use **Log activity** on it to record the call, so the conversation shows on the ticket timeline.
 
+### Calls through an integrated phone system
+
+When a phone provider is connected through a plugin (see [Telephony from a plugin](/_aphel/docs/plugins/telephony/)), inbound calls need no typing:
+
+1. The call is logged on the timeline, and the caller is found by phone number among people and companies.
+2. With **Abrir chamado para ligações recebidas** on (`tickets` module, on by default), a ticket is opened with channel phone, the caller as requester and the call linked to it.
+3. When the recording arrives, it is transcribed (`telephony` settings **Transcrever gravações de ligações**, on by default, and **Guardar a gravação depois de transcrita**, off by default: the audio is deleted and only the text stays).
+4. The transcript becomes the ticket description (when empty) and the subject (its first line, replacing "Ligação recebida"), and the AI fills service, priority, team and the other AI fields from it.
+
+The copilot also sees the calls of the record with their transcripts (without phone numbers, emails or links). Module settings are changed in **Integrações › Módulos**.
+
 ## Notices to the requester
 
 The blueprint installs two automations that write in the conversation the customer used:

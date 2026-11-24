@@ -10003,8 +10003,13 @@ export interface components {
             phone_number?: string | null;
             provider?: string | null;
             provider_call_id?: string | null;
+            recording_file_id?: string | null;
             recording_url?: string | null;
             session_id?: string | null;
+            transcribed_at?: string | null;
+            transcript?: string | null;
+            /** @example done */
+            transcript_status?: string | null;
             updated_at: string;
         };
         ActivityItemResponse: {
@@ -11448,6 +11453,7 @@ export interface components {
             provider_call_id: string;
             record_id?: string | null;
             record_type?: string | null;
+            recording_file_id?: string | null;
             recording_url?: string | null;
         };
         CallOutcomeResponse: {
@@ -20142,6 +20148,7 @@ export interface components {
             record_id?: string | null;
             /** @example people.person */
             record_type?: string | null;
+            recording_file_id?: string | null;
             recording_url?: string | null;
             title?: string | null;
         };
@@ -25587,6 +25594,7 @@ export interface components {
             duration_seconds?: number | null;
             outcome_key?: string | null;
             phone_number?: string | null;
+            recording_file_id?: string | null;
             recording_url?: string | null;
         };
         UpdateCustomObjectRequest: {

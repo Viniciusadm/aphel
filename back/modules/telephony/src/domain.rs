@@ -7,7 +7,7 @@ use aphel_sdk::platform::application::files::UserReference;
 
 pub(crate) use crate::call::{ActivityCallView, CallDetails, CallDirection};
 
-pub use aphel_sdk::telephony::{CALL_LOGGED, CALL_UPDATED};
+pub use aphel_sdk::telephony::{CALL_LOGGED, CALL_TRANSCRIBED, CALL_UPDATED};
 pub(crate) const CALL_OUTCOME_CREATED: &str = "call_outcome.created";
 pub(crate) const CALL_OUTCOME_UPDATED: &str = "call_outcome.updated";
 pub(crate) const CALL_OUTCOME_REORDERED: &str = "call_outcome.reordered";
@@ -199,6 +199,7 @@ pub(crate) struct LogCallCommand {
     pub(crate) duration_seconds: Option<i64>,
     pub(crate) phone_number: Option<String>,
     pub(crate) recording_url: Option<String>,
+    pub(crate) recording_file_id: Option<String>,
     pub(crate) title: Option<String>,
     pub(crate) notes: Option<String>,
     pub(crate) occurred_at: Option<String>,
@@ -215,6 +216,7 @@ pub(crate) struct UpdateCallCommand {
     pub(crate) duration_seconds: Option<Option<i64>>,
     pub(crate) phone_number: Option<Option<String>>,
     pub(crate) recording_url: Option<Option<String>>,
+    pub(crate) recording_file_id: Option<Option<String>>,
     pub(crate) expected_updated_at: Option<DateTime<Utc>>,
     pub(crate) ip: Option<String>,
 }
@@ -228,6 +230,7 @@ pub(crate) struct CallEventCommand {
     pub(crate) outcome_key: Option<String>,
     pub(crate) duration_seconds: Option<i64>,
     pub(crate) recording_url: Option<String>,
+    pub(crate) recording_file_id: Option<String>,
     pub(crate) record_type: Option<String>,
     pub(crate) record_id: Option<String>,
     pub(crate) occurred_at: Option<String>,

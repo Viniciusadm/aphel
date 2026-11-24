@@ -2077,6 +2077,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
+ "tracing",
  "utoipa",
  "utoipa-axum",
  "uuid",
@@ -2088,6 +2089,7 @@ version = "0.1.1"
 dependencies = [
  "aphel-contract-automation",
  "aphel-contract-crm",
+ "aphel-contract-telephony",
  "aphel-kernel",
  "aphel-sdk",
  "async-trait",

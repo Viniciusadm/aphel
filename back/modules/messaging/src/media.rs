@@ -8,7 +8,6 @@ use crate::{settings, text};
 use aphel_kernel::Ctx;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
-use aphel_sdk::ai::{AiAudio, AiCallOptions, TRANSCRIBE_TASK};
 use aphel_sdk::messaging::channel_provider;
 
 pub(crate) const MEDIA_JOB: &str = "media";
@@ -142,25 +141,21 @@ async fn transcribe(
     filename: &str,
     bytes: Vec<u8>,
 ) -> Result<String, AppError> {
-    let gateway = aphel_sdk::ai::gateway(ctx)?;
-    let transcript = gateway
-        .transcribe(
-            ctx,
-            AiCallOptions::task(TRANSCRIBE_TASK)
-                .about(
-                    "messaging.conversation",
-                    message.conversation_id.to_string(),
-                )
-                .correlated(message.id.to_string()),
-            AiAudio {
-                bytes,
-                mime_type: mime_type.to_owned(),
-                file_name: filename.to_owned(),
-                language: None,
-            },
-        )
-        .await?;
-    Ok(transcript.text.trim().to_owned())
+    aphel_sdk::transcription::transcribe(
+        ctx,
+        aphel_sdk::transcription::options()
+            .about(
+                "messaging.conversation",
+                message.conversation_id.to_string(),
+            )
+            .correlated(message.id.to_string()),
+        aphel_sdk::transcription::StoredAudio {
+            bytes,
+            mime_type: mime_type.to_owned(),
+            file_name: filename.to_owned(),
+        },
+    )
+    .await
 }
 
 async fn process_one(

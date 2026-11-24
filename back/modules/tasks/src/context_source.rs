@@ -10,6 +10,7 @@ use serde_json::{Map, Value, json};
 const TASK: &str = "tasks.task";
 const LIMIT: u64 = 10;
 const MAX_DESCRIPTION_CHARS: usize = 400;
+const MAX_ATTACHED_CHARS: usize = 1500;
 const KEYS: [&str; 6] = [
     "title",
     "tasks.type",
@@ -53,6 +54,11 @@ impl AiContextSource for ContextSource {
         )
         .await?;
         let items: Vec<ActivityResponse> = listing.items.into_iter().map(Into::into).collect();
+        let base: Vec<String> = items
+            .first()
+            .and_then(|item| serde_json::to_value(item).ok())
+            .and_then(|value| value.as_object().map(|map| map.keys().cloned().collect()))
+            .unwrap_or_default();
         let items = ctx
             .redacted_items(ctx.scope, &RecordType::from_static(TASK), items)
             .await?;
@@ -72,6 +78,13 @@ impl AiContextSource for ContextSource {
                     json!(truncate(description, MAX_DESCRIPTION_CHARS)),
                 );
             }
+            if let Some(object) = item.as_object() {
+                for (key, value) in object {
+                    if !base.contains(key) && value.is_object() {
+                        projected.insert(key.clone(), capped(value));
+                    }
+                }
+            }
             sources.extend(source_of(TASK, &item));
             tasks.push(
                 request
@@ -84,4 +97,24 @@ impl AiContextSource for ContextSource {
             AiContextSection::new("recent_activities", Value::Array(tasks)).with_sources(sources),
         ])
     }
+}
+
+fn capped(value: &Value) -> Value {
+    match value {
+        Value::String(text) => json!(truncate(text, MAX_ATTACHED_CHARS)),
+        Value::Array(items) => Value::Array(items.iter().map(capped).collect()),
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .filter(|(key, _)| !contact_like(key))
+                .map(|(key, value)| (key.clone(), capped(value)))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+fn contact_like(key: &str) -> bool {
+    ["phone", "email", "url", "file_id"]
+        .iter()
+        .any(|part| key.contains(part))
 }

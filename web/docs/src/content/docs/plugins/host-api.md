@@ -303,6 +303,7 @@ The live list, including whether each module is enabled, is `GET /api/v1/wasm-ru
 | `tasks.complete` | write | yes | `{ id }` |
 | `tasks.create` | write | no | `{ title, activity_type_id, due_at?, owner_id?, record_type?, record_id?, description?, duration_minutes? }` returns `{ id }` |
 | `tasks.types` | read | | `{}` returns `{ items: [{ id, key, name }] }` |
+| `telephony.event` | write | yes | `{ provider, provider_call_id, direction?, phone_number?, outcome_key?, duration_seconds?, recording_url?, recording_file_id?, record_type?, record_id?, occurred_at? }`; upsert by `provider_call_id`, `provider` is the plugin key or `<key>.<name>` |
 | `telephony.log` | write | yes | `{ outcome_key, record_type?, record_id?, direction?, duration_seconds?, phone_number?, recording_url?, title?, notes?, occurred_at?, provider?, provider_call_id?, custom_fields? }` |
 | `timeline.kinds` | read | | `{ record_type, record_id }` |
 | `timeline.page` | read | | `{ record_type, record_id, cursor?, kinds?, per_page? }` returns `{ data, meta: { next_cursor } }` |

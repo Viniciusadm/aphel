@@ -1,6 +1,6 @@
 pub(crate) mod reference_cleanup;
 
-use crate::call::{CallDirection, CallOutcomeSummary};
+use crate::call::{CallDirection, CallOutcomeSummary, TranscriptStatus};
 use std::collections::HashMap;
 
 use chrono::{DateTime, NaiveDateTime, Utc};
@@ -47,8 +47,9 @@ impl CallStore {
     ) -> Result<(), AppError> {
         sqlx::query(
             "INSERT INTO activity_calls (activity_id, direction, outcome_key, \
-             duration_seconds, phone_number, recording_url, provider, provider_call_id, session_id, \
-             created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+             duration_seconds, phone_number, recording_url, recording_file_id, provider, \
+             provider_call_id, session_id, created_at, updated_at) \
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(activity_id.to_string())
         .bind(details.direction.as_str())
@@ -56,6 +57,7 @@ impl CallStore {
         .bind(details.duration_seconds)
         .bind(&details.phone_number)
         .bind(&details.recording_url)
+        .bind(details.recording_file_id.map(|id| id.to_string()))
         .bind(&details.provider)
         .bind(&details.provider_call_id)
         .bind(details.session_id.map(|id| id.to_string()))
@@ -75,7 +77,7 @@ impl CallStore {
     ) -> Result<(), AppError> {
         sqlx::query(
             "UPDATE activity_calls SET direction = ?, outcome_key = ?, duration_seconds = ?, \
-             phone_number = ?, recording_url = ?, updated_at = ? \
+             phone_number = ?, recording_url = ?, recording_file_id = ?, updated_at = ? \
              WHERE activity_id = ?",
         )
         .bind(details.direction.as_str())
@@ -83,7 +85,46 @@ impl CallStore {
         .bind(details.duration_seconds)
         .bind(&details.phone_number)
         .bind(&details.recording_url)
+        .bind(details.recording_file_id.map(|id| id.to_string()))
         .bind(mapper::naive(now))
+        .bind(activity_id.to_string())
+        .execute(&mut **tx)
+        .await?;
+        Ok(())
+    }
+
+    pub(crate) async fn mark_transcript(
+        &self,
+        tx: &mut Tx,
+        activity_id: Uuid,
+        status: TranscriptStatus,
+    ) -> Result<(), AppError> {
+        sqlx::query("UPDATE activity_calls SET transcript_status = ? WHERE activity_id = ?")
+            .bind(status.as_str())
+            .bind(activity_id.to_string())
+            .execute(&mut **tx)
+            .await?;
+        Ok(())
+    }
+
+    pub(crate) async fn save_transcript(
+        &self,
+        tx: &mut Tx,
+        activity_id: Uuid,
+        transcript: Option<&str>,
+        status: TranscriptStatus,
+        keep_file: bool,
+        now: DateTime<Utc>,
+    ) -> Result<(), AppError> {
+        sqlx::query(
+            "UPDATE activity_calls SET transcript = ?, transcript_status = ?, transcribed_at = ?, \
+             recording_file_id = CASE WHEN ? THEN recording_file_id ELSE NULL END \
+             WHERE activity_id = ?",
+        )
+        .bind(transcript)
+        .bind(status.as_str())
+        .bind((status == TranscriptStatus::Done).then(|| mapper::naive(now)))
+        .bind(keep_file)
         .bind(activity_id.to_string())
         .execute(&mut **tx)
         .await?;
@@ -672,6 +713,8 @@ pub(crate) fn call_columns_sql(alias: &str) -> String {
          {alias}_call.duration_seconds AS call_duration_seconds, {alias}_call.phone_number AS call_phone_number, \
          {alias}_call.recording_url AS call_recording_url, {alias}_call.provider AS call_provider, \
          {alias}_call.provider_call_id AS call_provider_call_id, {alias}_call.session_id AS call_session_id, \
+         {alias}_call.recording_file_id AS call_recording_file_id, {alias}_call.transcript AS call_transcript, \
+         {alias}_call.transcript_status AS call_transcript_status, {alias}_call.transcribed_at AS call_transcribed_at, \
          {alias}_call.updated_at AS call_updated_at"
     )
 }
@@ -685,6 +728,9 @@ pub(crate) fn call_from_row(row: &MySqlRow) -> Result<Option<ActivityCallView>, 
     let updated_at: NaiveDateTime = row.try_get("call_updated_at")?;
     let session_id: Option<String> = row.try_get("call_session_id")?;
     let connected: Option<bool> = row.try_get("call_outcome_connected")?;
+    let recording_file_id: Option<String> = row.try_get("call_recording_file_id")?;
+    let transcript_status: Option<String> = row.try_get("call_transcript_status")?;
+    let transcribed_at: Option<NaiveDateTime> = row.try_get("call_transcribed_at")?;
     Ok(Some(ActivityCallView {
         direction: CallDirection::parse(&direction)
             .ok_or_else(|| mapper::invalid_column("direction", &direction))?,
@@ -703,6 +749,17 @@ pub(crate) fn call_from_row(row: &MySqlRow) -> Result<Option<ActivityCallView>, 
                 Uuid::parse_str(&value).map_err(|_| mapper::invalid_column("session_id", &value))
             })
             .transpose()?,
+        recording_file_id: recording_file_id
+            .map(|value| {
+                Uuid::parse_str(&value)
+                    .map_err(|_| mapper::invalid_column("recording_file_id", &value))
+            })
+            .transpose()?,
+        transcript: row.try_get("call_transcript")?,
+        transcript_status: transcript_status
+            .as_deref()
+            .and_then(TranscriptStatus::parse),
+        transcribed_at: transcribed_at.map(mapper::utc),
         updated_at: mapper::utc(updated_at),
     }))
 }

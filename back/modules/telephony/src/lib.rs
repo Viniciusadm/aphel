@@ -8,6 +8,7 @@ pub(crate) mod service;
 pub(crate) mod store;
 pub(crate) use store::reference_cleanup;
 pub(crate) mod telephony;
+pub(crate) mod transcription;
 
 use std::sync::Arc;
 
@@ -37,7 +38,25 @@ const PUBLIC_EVENTS: &[PublicEventDefinition] = &[
         "The details of a logged call changed",
         PreviousValues::Changes,
     ),
+    event(
+        "call.transcribed",
+        aphel_sdk::tasks::RESOURCE,
+        "The recording of a call was transcribed (`transcript` holds the first 2,000 characters)",
+    ),
 ];
+
+struct RecordingFiles;
+
+impl aphel_sdk::platform::application::files::FileReferenceSource for RecordingFiles {
+    fn file_columns(&self) -> Vec<aphel_sdk::platform::application::files::FileReferenceColumn> {
+        vec![
+            aphel_sdk::platform::application::files::FileReferenceColumn::new(
+                "activity_calls",
+                "recording_file_id",
+            ),
+        ]
+    }
+}
 
 pub struct TelephonyModule;
 
@@ -65,6 +84,29 @@ impl Module for TelephonyModule {
                 "create call sessions",
                 include_str!("../migrations/0003_create_call_sessions.sql"),
             ))
+            .migration(Migration::new(
+                4,
+                "add call transcripts",
+                include_str!("../migrations/0004_add_call_transcripts.sql"),
+            ))
+            .setting(
+                aphel_kernel::modules::SettingField::new(
+                    transcription::SETTING_TRANSCRIBE,
+                    "Transcrever gravações de ligações",
+                    aphel_kernel::modules::SettingKind::Boolean,
+                )
+                .help("Usa a camada de IA (tarefa de transcrição) para transformar a gravação de cada ligação em texto")
+                .default_value(serde_json::json!(true)),
+            )
+            .setting(
+                aphel_kernel::modules::SettingField::new(
+                    transcription::SETTING_KEEP_AUDIO,
+                    "Guardar a gravação depois de transcrita",
+                    aphel_kernel::modules::SettingKind::Boolean,
+                )
+                .help("Desligado, o arquivo de áudio da ligação é apagado assim que a transcrição dá certo; fica só o texto")
+                .default_value(serde_json::json!(false)),
+            )
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -88,6 +130,10 @@ impl Module for TelephonyModule {
             app.public_event(*definition);
         }
         exposed_operations::register(app);
+        app.job(transcription::TranscribeJob::shared);
+        app.contribute::<dyn aphel_sdk::platform::application::files::FileReferenceSource>(
+            Arc::new(RecordingFiles),
+        );
         Ok(())
     }
 }

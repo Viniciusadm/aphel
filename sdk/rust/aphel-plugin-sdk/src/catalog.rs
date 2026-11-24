@@ -91,6 +91,7 @@ pub mod operations {
     pub const TASKS_COMPLETE: &str = "tasks.complete";
     pub const TASKS_CREATE: &str = "tasks.create";
     pub const TASKS_TYPES: &str = "tasks.types";
+    pub const TELEPHONY_EVENT: &str = "telephony.event";
     pub const TELEPHONY_LOG: &str = "telephony.log";
     pub const TICKETS_MINE: &str = "tickets.mine";
     pub const TICKETS_OPEN: &str = "tickets.open";

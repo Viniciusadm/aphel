@@ -59,6 +59,7 @@ struct CallSnapshot<'a> {
     duration_seconds: Option<u32>,
     phone_number: Option<&'a str>,
     recording_url: Option<&'a str>,
+    recording_file_id: Option<String>,
     provider: Option<&'a str>,
     provider_call_id: Option<&'a str>,
 }
@@ -71,6 +72,7 @@ impl<'a> From<&'a CallDetails> for CallSnapshot<'a> {
             duration_seconds: details.duration_seconds,
             phone_number: details.phone_number.as_deref(),
             recording_url: details.recording_url.as_deref(),
+            recording_file_id: details.recording_file_id.map(|id| id.to_string()),
             provider: details.provider.as_deref(),
             provider_call_id: details.provider_call_id.as_deref(),
         }
@@ -134,6 +136,40 @@ fn parse_recording_url(
         return None;
     }
     Some(url)
+}
+
+async fn parse_recording_file(
+    ctx: &Ctx<'_>,
+    value: Option<&str>,
+    violations: &mut Vec<FieldViolation>,
+) -> Result<Option<Uuid>, AppError> {
+    let Some(value) = value.map(str::trim).filter(|value| !value.is_empty()) else {
+        return Ok(None);
+    };
+    let Ok(id) = Uuid::parse_str(value) else {
+        violations.push(FieldViolation::new(
+            "recording_file_id",
+            "must be a file id",
+        ));
+        return Ok(None);
+    };
+    match aphel_sdk::files::find(ctx.pool(), id).await? {
+        None => {
+            violations.push(FieldViolation::new(
+                "recording_file_id",
+                "the file does not exist",
+            ));
+            Ok(None)
+        }
+        Some(file) if !aphel_sdk::transcription::is_audio(&file.mime_type) => {
+            violations.push(FieldViolation::new(
+                "recording_file_id",
+                "must be an audio file",
+            ));
+            Ok(None)
+        }
+        Some(_) => Ok(Some(id)),
+    }
 }
 
 fn parse_instant(value: &str, field: &str) -> Result<DateTime<Utc>, FieldViolation> {
@@ -209,6 +245,10 @@ pub(crate) async fn update(
     if let Some(url) = &command.recording_url {
         details.recording_url = parse_recording_url(url.as_deref(), &mut violations);
     }
+    if let Some(file) = &command.recording_file_id {
+        details.recording_file_id =
+            parse_recording_file(ctx, file.as_deref(), &mut violations).await?;
+    }
     if !violations.is_empty() {
         return Err(invalid(violations));
     }
@@ -252,7 +292,11 @@ pub(crate) async fn record_event(
     let (Some(provider), Some(call_id), true) = (provider, call_id, violations.is_empty()) else {
         return Err(invalid(violations));
     };
-    if telephony(ctx)?.provider(ctx.scope, &provider).is_none() {
+    let reported_by_plugin = ctx
+        .scope
+        .plugin_key()
+        .is_some_and(|plugin| provider == plugin || provider.starts_with(&format!("{plugin}.")));
+    if !reported_by_plugin && telephony(ctx)?.provider(ctx.scope, &provider).is_none() {
         return Err(provider_not_found());
     }
     let existing = CallStore::of(ctx)
@@ -266,20 +310,26 @@ pub(crate) async fn record_event(
                 duration_seconds: command.duration_seconds.map(Some),
                 phone_number: command.phone_number.map(Some),
                 recording_url: command.recording_url.map(Some),
+                recording_file_id: command.recording_file_id.map(Some),
                 expected_updated_at: None,
                 ip: command.ip,
             };
             update(ctx, &activity_id.to_string(), changes).await
         }
         None => {
+            let (record_type, record_id) = match (command.record_type, command.record_id) {
+                (None, None) => caller(ctx, command.phone_number.as_deref()).await?,
+                given => given,
+            };
             let log = LogCallCommand {
-                record_type: command.record_type,
-                record_id: command.record_id,
+                record_type,
+                record_id,
                 direction: command.direction,
                 outcome_key: command.outcome_key,
                 duration_seconds: command.duration_seconds,
                 phone_number: command.phone_number,
                 recording_url: command.recording_url,
+                recording_file_id: command.recording_file_id,
                 occurred_at: command.occurred_at,
                 provider: Some(provider),
                 provider_call_id: Some(call_id),
@@ -293,6 +343,34 @@ pub(crate) async fn record_event(
             prepared.activity.response(ctx).await
         }
     }
+}
+
+async fn caller(
+    ctx: &Ctx<'_>,
+    phone_number: Option<&str>,
+) -> Result<(Option<String>, Option<String>), AppError> {
+    use aphel_sdk::party::directory::{PartyLookup, PartyQuery, find_parties};
+    let Some(phone) = phone_number
+        .map(str::trim)
+        .filter(|phone| !phone.is_empty())
+    else {
+        return Ok((None, None));
+    };
+    let matches = find_parties(
+        ctx,
+        &PartyQuery::new(PartyLookup::Phone(vec![phone.to_owned()])),
+    )
+    .await?;
+    let found = matches
+        .iter()
+        .find(|found| found.record.record_type == RecordType::CONTACT)
+        .or_else(|| matches.first());
+    Ok(found.map_or((None, None), |found| {
+        (
+            Some(found.record.record_type.as_str().to_owned()),
+            Some(found.record.record_id.to_string()),
+        )
+    }))
 }
 
 pub(crate) async fn providers(ctx: &Ctx<'_>) -> Result<Vec<(String, String)>, AppError> {
@@ -557,6 +635,8 @@ pub(crate) async fn prepare_call(
         &mut violations,
     );
     let recording_url = parse_recording_url(command.recording_url.as_deref(), &mut violations);
+    let recording_file_id =
+        parse_recording_file(ctx, command.recording_file_id.as_deref(), &mut violations).await?;
     let provider = optional_text(
         command.provider.as_deref(),
         "provider",
@@ -636,6 +716,7 @@ pub(crate) async fn prepare_call(
             duration_seconds,
             phone_number,
             recording_url,
+            recording_file_id,
             provider,
             provider_call_id,
             session_id,
@@ -656,6 +737,14 @@ pub(crate) async fn insert_call(
     CallStore::of(ctx)
         .insert(tx, prepared.activity.id(), &prepared.details, now)
         .await?;
+    crate::transcription::schedule(
+        ctx,
+        tx,
+        prepared.activity.id(),
+        None,
+        prepared.details.recording_file_id,
+    )
+    .await?;
     let changes = diff_changes(
         &Value::Null,
         &CallSnapshot::from(&prepared.details),
@@ -704,6 +793,14 @@ async fn save_update(
     CallStore::of(ctx)
         .update(&mut tx, activity_id, &new, now)
         .await?;
+    crate::transcription::schedule(
+        ctx,
+        &mut tx,
+        activity_id,
+        old.recording_file_id,
+        new.recording_file_id,
+    )
+    .await?;
     publish_call(
         ctx,
         &mut tx,
@@ -751,7 +848,7 @@ pub(crate) async fn publish_call(
         "outcome_name": outcome.name,
         "is_connected": outcome.is_connected,
         "duration_seconds": details.duration_seconds,
-        "has_recording": details.recording_url.is_some(),
+        "has_recording": details.recording_url.is_some() || details.recording_file_id.is_some(),
         "provider": details.provider,
         "provider_call_id": details.provider_call_id,
         "session_id": details.session_id.map(|id| id.to_string()),

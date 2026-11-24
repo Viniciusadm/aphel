@@ -73553,6 +73553,12 @@
               "null"
             ]
           },
+          "recording_file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "recording_url": {
             "type": [
               "string",
@@ -73564,6 +73570,25 @@
               "string",
               "null"
             ]
+          },
+          "transcribed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transcript": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transcript_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "done"
           },
           "updated_at": {
             "type": "string"
@@ -79126,6 +79151,12 @@
             ]
           },
           "record_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recording_file_id": {
             "type": [
               "string",
               "null"
@@ -112779,6 +112810,12 @@
             ],
             "example": "people.person"
           },
+          "recording_file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "recording_url": {
             "type": [
               "string",
@@ -133967,6 +134004,12 @@
             ]
           },
           "phone_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recording_file_id": {
             "type": [
               "string",
               "null"

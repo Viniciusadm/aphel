@@ -1,4 +1,5 @@
 mod ai_context;
+mod call_intake;
 mod hooks;
 mod intake;
 mod notifications;
@@ -246,6 +247,15 @@ impl Module for TicketsModule {
                 .help("Se o cliente escrever até esse número de dias depois da resolução, o mesmo chamado é reaberto; depois disso, abre-se um novo")
                 .default_value(serde_json::json!(7)),
             )
+            .setting(
+                SettingField::new(
+                    call_intake::SETTING_CREATE_FROM_CALLS,
+                    "Abrir chamado para ligações recebidas",
+                    SettingKind::Boolean,
+                )
+                .help("Ligações recebidas pela telefonia integrada abrem um chamado para quem ligou; quando a gravação é transcrita, o texto entra no chamado e a IA preenche os campos")
+                .default_value(serde_json::json!(true)),
+            )
             .owned_tables(&[TABLE, "ticket_sequence"])
             .migration(Migration::new(
                 1,
@@ -288,6 +298,7 @@ impl Module for TicketsModule {
             Box::pin(hooks::after_save(ctx, args))
         })
         .consumer(|env| intake::Intake::shared(env.pool.clone(), env.record_types.clone()))
+        .consumer(|env| call_intake::CallIntake::shared(env.pool.clone(), env.record_types.clone()))
         .triggers(triggers::ticket_triggers());
         app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(Arc::new(
             notifications::TicketNotifications,

@@ -181,6 +181,7 @@ pub mod exports;
 
 pub mod search;
 pub mod text;
+pub mod transcription;
 
 pub use aphel_contract_tagging as tagging;
 

@@ -113,12 +113,19 @@ pub(crate) struct ActivityCallResponse {
     pub(crate) provider_call_id: Option<String>,
     pub(crate) session_id: Option<String>,
     pub(crate) has_recording: bool,
+    pub(crate) recording_file_id: Option<String>,
+    pub(crate) transcript: Option<String>,
+    #[schema(example = "done")]
+    pub(crate) transcript_status: Option<String>,
+    pub(crate) transcribed_at: Option<String>,
     pub(crate) updated_at: String,
 }
 
 impl From<ActivityCallView> for ActivityCallResponse {
     fn from(call: ActivityCallView) -> Self {
-        let has_recording = call.recording_url.is_some() || call.provider_call_id.is_some();
+        let has_recording = call.recording_url.is_some()
+            || call.recording_file_id.is_some()
+            || call.provider_call_id.is_some();
         Self {
             direction: call.direction.into(),
             outcome: CallOutcomeSummaryResponse {
@@ -133,6 +140,12 @@ impl From<ActivityCallView> for ActivityCallResponse {
             provider_call_id: call.provider_call_id,
             session_id: call.session_id.map(|id| id.to_string()),
             has_recording,
+            recording_file_id: call.recording_file_id.map(|id| id.to_string()),
+            transcript: call.transcript,
+            transcript_status: call
+                .transcript_status
+                .map(|status| status.as_str().to_owned()),
+            transcribed_at: call.transcribed_at.map(instant),
             updated_at: instant(call.updated_at),
         }
     }
@@ -868,6 +881,7 @@ pub(crate) struct LogCallRequest {
     #[schema(example = "+55 11 99999-0000")]
     pub(crate) phone_number: Option<String>,
     pub(crate) recording_url: Option<String>,
+    pub(crate) recording_file_id: Option<String>,
     pub(crate) title: Option<String>,
     pub(crate) notes: Option<String>,
     pub(crate) occurred_at: Option<String>,
@@ -888,6 +902,7 @@ impl LogCallRequest {
             duration_seconds: self.duration_seconds,
             phone_number: self.phone_number,
             recording_url: self.recording_url,
+            recording_file_id: self.recording_file_id,
             title: self.title,
             notes: self.notes,
             occurred_at: self.occurred_at,
@@ -913,6 +928,9 @@ pub(crate) struct UpdateCallRequest {
     #[serde(default, deserialize_with = "double_option")]
     #[schema(value_type = Option<String>)]
     pub(crate) recording_url: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    #[schema(value_type = Option<String>)]
+    pub(crate) recording_file_id: Option<Option<String>>,
 }
 
 impl UpdateCallRequest {
@@ -927,6 +945,7 @@ impl UpdateCallRequest {
             duration_seconds: self.duration_seconds,
             phone_number: self.phone_number,
             recording_url: self.recording_url,
+            recording_file_id: self.recording_file_id,
             expected_updated_at,
             ip,
         }
@@ -944,6 +963,7 @@ pub(crate) struct CallEventRequest {
     pub(crate) outcome_key: Option<String>,
     pub(crate) duration_seconds: Option<i64>,
     pub(crate) recording_url: Option<String>,
+    pub(crate) recording_file_id: Option<String>,
     pub(crate) record_type: Option<String>,
     pub(crate) record_id: Option<String>,
     pub(crate) occurred_at: Option<String>,
@@ -959,6 +979,7 @@ impl CallEventRequest {
             outcome_key: self.outcome_key,
             duration_seconds: self.duration_seconds,
             recording_url: self.recording_url,
+            recording_file_id: self.recording_file_id,
             record_type: self.record_type,
             record_id: self.record_id,
             occurred_at: self.occurred_at,

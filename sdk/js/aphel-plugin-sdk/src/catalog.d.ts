@@ -91,6 +91,7 @@ export declare const operations: {
   readonly TASKS_COMPLETE: 'tasks.complete'
   readonly TASKS_CREATE: 'tasks.create'
   readonly TASKS_TYPES: 'tasks.types'
+  readonly TELEPHONY_EVENT: 'telephony.event'
   readonly TELEPHONY_LOG: 'telephony.log'
   readonly TICKETS_MINE: 'tickets.mine'
   readonly TICKETS_OPEN: 'tickets.open'
