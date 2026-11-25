@@ -53,20 +53,51 @@
       "breached": "Vencidos",
       "critical": "Críticos",
       "warning": "Em atenção",
-      "byStage": "Por etapa"
+      "byStage": "Por etapa",
+      "stagesTitle": "Abertos por etapa"
     },
     "byTeam": {
       "team": "Setor",
-      "oldest": "Mais antigo"
+      "oldest": "Mais antigo",
+      "openLabel_one": "aberto",
+      "openLabel_other": "abertos",
+      "oldestFor": "mais antigo há {{time}}"
     },
     "attention": {
       "limit": "Quantidade de chamados",
       "blocked_one": "Bloqueado por {{count}} subchamado aberto",
       "blocked_other": "Bloqueado por {{count}} subchamados abertos",
-      "paused": "Prazo pausado"
+      "paused": "Prazo pausado",
+      "openSince": "aberto há {{time}}",
+      "unowned": "Sem responsável"
     },
     "brief": {
-      "allClear": "Nenhum ponto de atenção agora."
+      "allClear": "Nenhum ponto de atenção agora.",
+      "allClearTitle": "Tudo em dia",
+      "alerts": {
+        "breached_one": "{{team}}: {{count}} chamado com prazo vencido",
+        "breached_other": "{{team}}: {{count}} chamados com prazo vencido",
+        "critical_one": "{{team}}: {{count}} chamado perto de vencer",
+        "critical_other": "{{team}}: {{count}} chamados perto de vencer",
+        "unassigned_one": "{{team}}: {{count}} de {{open}} chamados sem responsável",
+        "unassigned_other": "{{team}}: {{count}} de {{open}} chamados sem responsável",
+        "imbalance_one": "{{team}} concentra {{count}} chamado aberto, contra {{otherCount}} em {{otherTeam}}: vale redistribuir",
+        "imbalance_other": "{{team}} concentra {{count}} chamados abertos, contra {{otherCount}} em {{otherTeam}}: vale redistribuir"
+      }
+    },
+    "priority": {
+      "low": "Baixa",
+      "normal": "Normal",
+      "high": "Alta",
+      "urgent": "Urgente"
+    },
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "web": "Site",
+      "internal": "Interno",
+      "other": "Outro"
     }
   }
 }

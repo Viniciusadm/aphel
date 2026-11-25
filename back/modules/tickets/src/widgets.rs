@@ -15,9 +15,11 @@ use aphel_sdk::dashboard::{
     DashboardPorts, DashboardRepository, SubjectKind, WidgetContext, WidgetProvider, WidgetSize,
 };
 use aphel_sdk::platform::application::organization_admin::ListWindow;
+use aphel_sdk::platform::application::query::RecordQueryPorts;
 use aphel_sdk::platform::application::query::{
     ArchivedFilter, Filter, FilterOperator, RecordQuery, RecordQueryEngine, SortSpec,
 };
+use aphel_sdk::platform::application::shared::RecordType;
 use aphel_sdk::platform::domain::access::{AccessScope, Permission};
 use aphel_sdk::platform::tenancy::TenantLocal;
 use aphel_sdk::sla::{LEVEL_BREACHED, LEVEL_CRITICAL, LEVEL_WARNING, SlaClockView, level_rank};
@@ -422,6 +424,7 @@ where
         let catalog = aphel_sdk::service_catalog::catalog_in(context.ports.services());
         let workflow =
             WorkflowReader::new(context.ports.pool().clone(), context.ports.services()).ok();
+        let organizations = organization_names(context, &rows).await?;
         let mut items = Vec::with_capacity(ids.len());
         for id in &ids {
             let Some(row) = rows.iter().find(|row| row.id == *id) else {
@@ -443,6 +446,9 @@ where
             let clock = worst.get(id);
             items.push(json!({
                 "number": row.number,
+                "subject": row.subject,
+                "channel": row.channel,
+                "organization": row.organization_id.and_then(|organization| organizations.get(&organization).cloned()),
                 "service": service,
                 "team": row.team_id.and_then(|team| names.teams.get(&team.to_string()).cloned()),
                 "owner": row.owner_id.and_then(|owner| names.users.get(&owner.to_string()).cloned()),
@@ -453,10 +459,44 @@ where
                 "paused": clock.is_some_and(|clock| clock.paused),
                 "blocked_by": blocked.get(id).copied().unwrap_or(0),
                 "age_hours": (context.now - row.created_at).num_hours().max(0),
+                "age_minutes": (context.now - row.created_at).num_minutes().max(0),
             }));
         }
         Ok(json!({ "items": items }))
     }
+}
+
+async fn organization_names<P: DashboardPorts>(
+    context: &WidgetContext<'_, P>,
+    rows: &[store::BoardRow],
+) -> Result<HashMap<Uuid, String>, AppError> {
+    let ids: Vec<Uuid> = rows.iter().filter_map(|row| row.organization_id).collect();
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let registry = context.ports.query().registry();
+    let Some(record_type) = registry
+        .get(&RecordType::from_static(TICKET))
+        .and_then(|definition| definition.system_field_by_key("organization_id"))
+        .and_then(|field| field.config.target_record_type.clone())
+        .and_then(|target| RecordType::parse(target).ok())
+        .filter(|target| registry.get(target).is_some())
+    else {
+        return Ok(HashMap::new());
+    };
+    let labels = aphel_sdk::records::visible_record_labels(
+        context.ports.pool(),
+        &std::sync::Arc::new(registry.clone()),
+        context.ports.query().definitions(),
+        context.scope,
+        &record_type,
+        &ids,
+    )
+    .await?;
+    Ok(labels
+        .into_iter()
+        .filter_map(|(id, label)| label.title.map(|title| (id, title)))
+        .collect())
 }
 
 pub(crate) struct BriefWidget;
@@ -464,34 +504,29 @@ pub(crate) struct BriefWidget;
 type BriefCache = Mutex<HashMap<String, (DateTime<Utc>, Option<String>)>>;
 static BRIEFS: TenantLocal<BriefCache> = TenantLocal::new(|| Mutex::new(HashMap::new()));
 
-fn alerts(teams: &[Value]) -> Vec<String> {
+fn alerts(teams: &[Value]) -> Vec<Value> {
     let mut alerts = Vec::new();
     for team in teams {
-        let name = team["team"].as_str().unwrap_or("Sem setor");
+        let name = &team["team"];
         let breached = team["breached"].as_u64().unwrap_or(0);
         let critical = team["critical"].as_u64().unwrap_or(0);
         let unassigned = team["unassigned"].as_u64().unwrap_or(0);
         let open = team["open"].as_u64().unwrap_or(0);
         if breached > 0 {
-            alerts.push(format!("{name}: {breached} chamado(s) com prazo vencido"));
+            alerts.push(json!({ "kind": "breached", "team": name, "count": breached }));
         }
         if critical > 0 {
-            alerts.push(format!("{name}: {critical} chamado(s) perto de vencer"));
+            alerts.push(json!({ "kind": "critical", "team": name, "count": critical }));
         }
         if unassigned >= 3 && unassigned * 2 >= open {
-            alerts.push(format!(
-                "{name}: {unassigned} de {open} chamados sem responsável"
-            ));
+            alerts.push(
+                json!({ "kind": "unassigned", "team": name, "count": unassigned, "open": open }),
+            );
         }
     }
-    let loads: Vec<(&str, u64)> = teams
+    let loads: Vec<(&Value, u64)> = teams
         .iter()
-        .map(|team| {
-            (
-                team["team"].as_str().unwrap_or("Sem setor"),
-                team["open"].as_u64().unwrap_or(0),
-            )
-        })
+        .map(|team| (&team["team"], team["open"].as_u64().unwrap_or(0)))
         .collect();
     if let (Some(max), Some(min)) = (
         loads.iter().max_by_key(|load| load.1),
@@ -500,10 +535,13 @@ fn alerts(teams: &[Value]) -> Vec<String> {
         && max.1 >= 10
         && max.1 >= min.1.saturating_mul(3)
     {
-        alerts.push(format!(
-            "{} concentra {} chamados abertos, contra {} em {}; avaliar redistribuição",
-            max.0, max.1, min.1, min.0
-        ));
+        alerts.push(json!({
+            "kind": "imbalance",
+            "team": max.0,
+            "count": max.1,
+            "other_team": min.0,
+            "other_count": min.1,
+        }));
     }
     alerts.truncate(8);
     alerts

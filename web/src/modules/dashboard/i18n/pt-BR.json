@@ -175,7 +175,8 @@
     "emptyPage": "Página sem widgets",
     "emptyPageHelp": "Edite o painel para adicionar widgets.",
     "unavailableWidget": "Este widget não está disponível nesta tela.",
-    "emptyWidget": "Nada para mostrar agora."
+    "emptyWidget": "Nada para mostrar agora.",
+    "pageNumber": "Página {{number}}"
   },
   "tv": {
     "title": "Parear esta tela",

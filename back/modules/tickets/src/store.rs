@@ -115,6 +115,9 @@ pub(crate) struct BoardRow {
     pub(crate) service_id: Option<Uuid>,
     pub(crate) stage_id: Option<Uuid>,
     pub(crate) priority: Option<String>,
+    pub(crate) subject: String,
+    pub(crate) channel: String,
+    pub(crate) organization_id: Option<Uuid>,
     pub(crate) created_at: DateTime<Utc>,
 }
 
@@ -133,7 +136,7 @@ pub(crate) async fn board_rows(
         return Ok(Vec::new());
     }
     let mut builder = sqlx::QueryBuilder::<sqlx::MySql>::new(
-        "SELECT id, number, team_id, owner_id, service_id, stage_id, priority, created_at \
+        "SELECT id, number, team_id, owner_id, service_id, stage_id, priority, subject, channel, organization_id, created_at \
          FROM tickets WHERE deleted_at IS NULL AND id IN (",
     );
     id_list(&mut builder, ids);
@@ -146,6 +149,9 @@ pub(crate) async fn board_rows(
         Option<String>,
         Option<String>,
         Option<String>,
+        String,
+        String,
+        Option<String>,
         chrono::NaiveDateTime,
     );
     let parse = |value: Option<String>| value.and_then(|value| Uuid::parse_str(&value).ok());
@@ -155,7 +161,19 @@ pub(crate) async fn board_rows(
         .await?
         .into_iter()
         .filter_map(
-            |(id, number, team, owner, service, stage, priority, created)| {
+            |(
+                id,
+                number,
+                team,
+                owner,
+                service,
+                stage,
+                priority,
+                subject,
+                channel,
+                organization,
+                created,
+            )| {
                 Some(BoardRow {
                     id: Uuid::parse_str(&id).ok()?,
                     number,
@@ -164,6 +182,9 @@ pub(crate) async fn board_rows(
                     service_id: parse(service),
                     stage_id: parse(stage),
                     priority,
+                    subject,
+                    channel,
+                    organization_id: parse(organization),
                     created_at: created.and_utc(),
                 })
             },

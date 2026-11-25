@@ -53,20 +53,51 @@
       "breached": "Overdue",
       "critical": "Critical",
       "warning": "At risk",
-      "byStage": "By stage"
+      "byStage": "By stage",
+      "stagesTitle": "Open by stage"
     },
     "byTeam": {
       "team": "Team",
-      "oldest": "Oldest"
+      "oldest": "Oldest",
+      "openLabel_one": "open",
+      "openLabel_other": "open",
+      "oldestFor": "oldest open for {{time}}"
     },
     "attention": {
       "limit": "Number of tickets",
       "blocked_one": "Blocked by {{count}} open sub-ticket",
       "blocked_other": "Blocked by {{count}} open sub-tickets",
-      "paused": "Deadline paused"
+      "paused": "Deadline paused",
+      "openSince": "open for {{time}}",
+      "unowned": "No owner"
     },
     "brief": {
-      "allClear": "Nothing needs attention right now."
+      "allClear": "Nothing needs attention right now.",
+      "allClearTitle": "All on track",
+      "alerts": {
+        "breached_one": "{{team}}: {{count}} ticket past its deadline",
+        "breached_other": "{{team}}: {{count}} tickets past their deadline",
+        "critical_one": "{{team}}: {{count}} ticket close to its deadline",
+        "critical_other": "{{team}}: {{count}} tickets close to their deadline",
+        "unassigned_one": "{{team}}: {{count}} of {{open}} tickets without an owner",
+        "unassigned_other": "{{team}}: {{count}} of {{open}} tickets without an owner",
+        "imbalance_one": "{{team}} holds {{count}} open ticket, against {{otherCount}} in {{otherTeam}}: consider rebalancing",
+        "imbalance_other": "{{team}} holds {{count}} open tickets, against {{otherCount}} in {{otherTeam}}: consider rebalancing"
+      }
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "channel": {
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "phone": "Phone",
+      "web": "Website",
+      "internal": "Internal",
+      "other": "Other"
     }
   }
 }

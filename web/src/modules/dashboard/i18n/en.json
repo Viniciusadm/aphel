@@ -175,7 +175,8 @@
     "emptyPage": "Page without widgets",
     "emptyPageHelp": "Edit the board to add widgets.",
     "unavailableWidget": "This widget is not available on this screen.",
-    "emptyWidget": "Nothing to show right now."
+    "emptyWidget": "Nothing to show right now.",
+    "pageNumber": "Page {{number}}"
   },
   "tv": {
     "title": "Pair this screen",
