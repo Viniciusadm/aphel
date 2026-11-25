@@ -1,10 +1,14 @@
 key = "accounting_firm"
 name = "Accounting firm"
 version = "1.0.0"
-description = "For accounting firms: the service desk for clients' requests, plus local connectors that read the office's folders and on-premises systems."
+description = "For accounting firms: the service desk for clients' requests, plus local connectors that read the office's folders and on-premises systems, and the clients' document library."
 extends = "service_desk"
 
 [plugins]
 required = [
   "connectors",
+  "document_library",
 ]
+
+[configuration]
+packages = ["accounting_firm"]

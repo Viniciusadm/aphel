@@ -85,6 +85,8 @@ pub fn compiled() -> Vec<Box<dyn Module>> {
         #[cfg(feature = "plugins")]
         Box::new(module_connectors::ConnectorsModule),
         #[cfg(feature = "plugins")]
+        Box::new(module_document_library::DocumentLibraryModule),
+        #[cfg(feature = "plugins")]
         Box::new(module_wasm_runtime::WasmRuntimeModule),
         #[cfg(feature = "plugins")]
         Box::new(module_imports::ImportsModule),

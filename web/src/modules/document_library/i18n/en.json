@@ -1,0 +1,215 @@
+{
+  "nav": {
+    "inbox": "Pending documents"
+  },
+  "settings": {
+    "label": "Document types",
+    "description": "Which documents to keep for each company or person, how to recognize them and until when they are valid."
+  },
+  "connectors": {
+    "intake": "Document library"
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "status": {
+    "valid": "Valid",
+    "expired": "Expired",
+    "replaced": "Replaced"
+  },
+  "facts": {
+    "period": "month {{month}}",
+    "identifier": "no. {{number}}",
+    "issued": "issued {{date}}",
+    "expires": "valid until {{date}}"
+  },
+  "metadata": {
+    "issued": "Issued on",
+    "expires": "Valid until",
+    "period": "Month",
+    "periodHelp": "For monthly slips and payrolls.",
+    "identifier": "Number",
+    "identifierHelp": "For numbered documents, such as contract amendments."
+  },
+  "tab": {
+    "label": "Documents",
+    "open": "Open {{name}}",
+    "history_one": "{{count}} earlier version",
+    "history_other": "{{count}} earlier versions",
+    "missing": "None kept.",
+    "summary": "{{kept}} valid, {{expired}} expired.",
+    "upload": "Upload document",
+    "emptyTitle": "No document types",
+    "emptyDescription": "Add the types in Settings › Document types.",
+    "others": "Other documents"
+  },
+  "upload": {
+    "title": "Upload document",
+    "description": "The type, date and validity are read from the file. Choose the type or fill in the details only when the file does not carry them.",
+    "file": "File",
+    "fileRequired": "Choose a file.",
+    "fileType": "This file type is not accepted. Upload a PDF or an image.",
+    "type": "Document type",
+    "recognize": "Recognize from the content",
+    "details": "Enter the details by hand",
+    "submit": "Upload",
+    "stored": "Kept as {{name}}",
+    "alreadyStored": "This file was already kept as {{name}}",
+    "pending": "Sent to pending documents",
+    "missingInfo": "Details are missing to name the document: fill in the date, the month or the number.",
+    "typeNotAllowed": "This document type is not kept for this record."
+  },
+  "reasons": {
+    "unrecognized": "Type not recognized",
+    "owner_not_found": "Company or person not found",
+    "incomplete": "Details missing",
+    "older_version": "Older than the one kept"
+  },
+  "reasonHelp": {
+    "unrecognized": "No document type rule recognized the text, and the file name does not follow type_CNPJ.pdf. Choose the type and the company.",
+    "owner_not_found": "The document was recognized, but its CNPJ or folder code matches no record. Choose the company or add the identifier to it.",
+    "incomplete": "The date, month or number the document name needs could not be read. Fill in what is missing.",
+    "older_version": "A newer version is already kept. Keep this one only if it is really the right document."
+  },
+  "inbox": {
+    "title": "Pending documents",
+    "description": "Files that arrived and need a person: choose the type and the company to keep them, or discard them.",
+    "badge_one": "{{count}} pending document",
+    "badge_other": "{{count}} pending documents",
+    "looksLike": "looks like {{type}}",
+    "owner": "of {{owner}}",
+    "identifier": "CNPJ/CPF found {{identifier}}",
+    "folder": "folder {{path}}",
+    "source": {
+      "upload": "uploaded",
+      "connector": "local connector",
+      "plugin": "plugin"
+    },
+    "resolve": "Keep",
+    "discard": "Discard {{name}}",
+    "emptyTitle": "Nothing pending",
+    "emptyDescription": "Every file received was recognized and kept."
+  },
+  "resolve": {
+    "title": "Keep {{name}}",
+    "description": "Check the type, the company and the details read from the file.",
+    "type": "Document type",
+    "ownerKind": "Keep for",
+    "owner": "Record",
+    "typeRequired": "Choose the type.",
+    "ownerRequired": "Choose whose document this is.",
+    "save": "Keep",
+    "done": "Kept as {{name}}"
+  },
+  "discard": {
+    "title": "Discard file?",
+    "description": "{{name}} leaves the pending list and is not kept in the library.",
+    "confirm": "Discard",
+    "done": "File discarded"
+  },
+  "validity": {
+    "none": "No validity",
+    "fixed_days": "Fixed days",
+    "from_document": "Read from the document"
+  },
+  "versioning": {
+    "replace": "The new one replaces the previous",
+    "sequence": "One per number",
+    "period": "One per month"
+  },
+  "scope": {
+    "anywhere": "Anywhere",
+    "header": "In the header",
+    "line": "On a line"
+  },
+  "extraction": {
+    "expires": "Validity (patterns)",
+    "issued": "Issue date (patterns)",
+    "period": "Month (patterns)",
+    "year": "Year (patterns)",
+    "identifier": "Number (patterns)"
+  },
+  "editor": {
+    "newTitle": "New document type",
+    "editTitle": "Edit {{name}}",
+    "description": "Files that match the rules get this type, the pattern's name and the computed validity.",
+    "name": "Name",
+    "namePlaceholder": "Federal tax clearance",
+    "group": "Group",
+    "groupPlaceholder": "Certificates",
+    "key": "Key",
+    "keyHelp": "Used in packages and in the file name type_CNPJ.pdf.",
+    "pattern": "File name",
+    "patternHelp": "Markers: {DDMMAA} validity or issue date, {MMAAAA} month, {AAAA} year, {XX} 2-digit number, {TAL} number.",
+    "recordTypes": "Kept for",
+    "recordTypesRequired": "Choose at least one kind of record.",
+    "validity": "Validity",
+    "days": "Days valid",
+    "daysFallback": "Used when the validity is not in the document.",
+    "daysRequired": "Enter the days of validity.",
+    "versioning": "Versions",
+    "byRoot": "Find the company by the CNPJ root",
+    "byRootHelp": "For certificates that carry only the root: the document goes to the headquarters.",
+    "active": "Active",
+    "rules": "Recognition rules",
+    "rulesHelp": "Every required rule must appear in the text; of the optional ones, at least one. Accents, case and hyphens do not matter.",
+    "ruleScope": "Where",
+    "ruleLine": "Line",
+    "ruleText": "Text",
+    "ruleRequired": "Required",
+    "removeRule": "Remove rule",
+    "addRule": "Add rule",
+    "extraction": "Reading the details",
+    "extractionHelp": "One pattern per line (regular expression). The first group in parentheses is the value; for example: Valid until (\\d{2}/\\d{2}/\\d{4}).",
+    "required": "Fill in this field.",
+    "keyTaken": "Another type already uses this key.",
+    "save": "Save",
+    "saved": "{{name}} saved",
+    "test": {
+      "title": "Try with a PDF",
+      "file": "Sample PDF",
+      "help": "Shows what this type would do with the file, without keeping anything.",
+      "rules": "Rules",
+      "match": "Match",
+      "noMatch": "Do not match",
+      "noText": "The PDF has no text (it is an image)",
+      "owner": "Company",
+      "ownerMissing": "no record with {{identifiers}}",
+      "none": "—",
+      "fileName": "Name it would get",
+      "incomplete": "details missing",
+      "text": "See the text read from the PDF"
+    }
+  },
+  "types": {
+    "title": "Document types",
+    "description": "Which documents to keep for each company or person, how to recognize them by their text or file name and until when they are valid.",
+    "new": "New type",
+    "emptyTitle": "No document types",
+    "emptyDescription": "Create the first type or apply a configuration package.",
+    "inactive": "Inactive",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "rules_one": "{{count}} rule",
+    "rules_other": "{{count}} rules",
+    "edit": "Edit",
+    "remove": "Delete {{name}}",
+    "removeTitle": "Delete type?",
+    "removeDescription": "{{name}} stops existing. Documents already kept are not affected.",
+    "removeConfirm": "Delete",
+    "removed": "Type deleted",
+    "inUse": "Documents of this type are kept. Deactivate the type instead of deleting it."
+  },
+  "ownerRules": {
+    "title": "Company from the folder",
+    "description": "For files from the local connector: the part of the folder path that identifies the company and the record field that holds that value (for example the ERP code). Tried in order, before the CNPJ in the text.",
+    "pattern": "Path pattern",
+    "patternHelp": "Regular expression with the group (?<value>...). E.g. (?:^|/)(?<value>\\d{6})/ for the folder 000822/.",
+    "recordType": "Kind of record",
+    "field": "Field",
+    "remove": "Remove rule",
+    "add": "Add rule",
+    "save": "Save rules",
+    "saved": "Rules saved"
+  }
+}

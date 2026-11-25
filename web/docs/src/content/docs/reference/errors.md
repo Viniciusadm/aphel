@@ -78,7 +78,7 @@ These apply to every route.
 
 ## Error codes by area
 
-The tables below list every code that the platform and the built-in modules define: 577 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
+The tables below list every code that the platform and the built-in modules define: 588 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
 
 ### Platform
 
@@ -449,6 +449,22 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `dependency_not_found` | 404 | Dependency not found, or you cannot edit its record. |
 | `dependency_not_staged` | 422 | Only records with stages can take part in a dependency. |
 | `too_many_dependencies` | 422 | A record can depend on at most 50 records. |
+
+### Document library (`document_library`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `document_file_missing` | 409 | The stored file of the document or pending file no longer exists. |
+| `document_inbox_item_closed` | 409 | The pending file was already kept or discarded. |
+| `document_inbox_item_not_found` | 404 | Pending file not found. |
+| `document_invalid` | 422 | Documents are added only by uploading a file, or information the file name pattern needs (date, month or number) is missing. |
+| `document_not_found` | 404 | Document not found, or its record is not readable. |
+| `document_owner_not_allowed` | 422 | The document type is not kept for this kind of record. |
+| `document_owner_rules_invalid` | 422 | A folder owner rule has an invalid pattern (it needs a `value` group), an unknown kind of record or no field. |
+| `document_type_in_use` | 409 | Documents of this type are kept; deactivate the type instead of deleting it. |
+| `document_type_invalid` | 422 | Invalid document type: key, name, group, kinds of record, file name pattern, validity, versions, rules or patterns. |
+| `document_type_key_taken` | 409 | Another document type uses this key. |
+| `document_type_not_found` | 404 | Document type not found. |
 
 ### Duplicates (`duplicates`)
 

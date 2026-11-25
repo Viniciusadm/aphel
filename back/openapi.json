@@ -19191,6 +19191,709 @@
         "x-aphel-module": "kernel"
       }
     },
+    "/api/v1/document-library/documents": {
+      "post": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_upload",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Field `file`; optional `record_type` and `record_id` (the owner), `document_type_id` and `metadata` (JSON with `issued_on`, `expires_on`, `period`, `year`, `identifier`). What is left out is recognized from the file",
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`stored` (`document.created`), `already_stored` (same content already kept) or `pending` (waiting in the inbox, with the reason). Needs `document_library.upload` and, with an owner, edit access to it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DocumentUploadResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than the upload limit (`file_too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing file, unsupported file type, a type not kept for the record or missing information (`validation_error`, `file_type_not_allowed`, `empty_file`, `document_owner_not_allowed`, `document_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/documents/{document_id}/file": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_file",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document's content, shown inline under its library name. Each download is recorded (`document.downloaded`) with who asked",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "404": {
+            "description": "Document not found or its record not readable (`document_not_found`, `record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/inbox": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_inbox",
+        "responses": {
+          "200": {
+            "description": "Files waiting for a person: not recognized, owner not found, information missing or older than the one kept. Newest first, up to 500. Needs `document_library.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_DocumentInboxItemResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/inbox/count": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_inbox_count",
+        "responses": {
+          "200": {
+            "description": "How many files are waiting for a person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DocumentInboxCountResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/inbox/{item_id}/discard": {
+      "post": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_discard",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The file is left out of the library"
+          },
+          "404": {
+            "description": "Pending file not found (`document_inbox_item_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already handled (`document_inbox_item_closed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/inbox/{item_id}/file": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_inbox_file",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The pending file's content, shown inline",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "404": {
+            "description": "Pending file not found (`document_inbox_item_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/inbox/{item_id}/resolve": {
+      "post": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_resolve",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The file is kept with the chosen type, owner and values (`document.created`); values left out are read from the file again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_LibraryDocumentResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pending file or type not found (`document_inbox_item_not_found`, `document_type_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already handled (`document_inbox_item_closed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The type is not kept for this kind of record, or information is missing (`document_owner_not_allowed`, `document_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/owner-rules": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_owner_rules",
+        "responses": {
+          "200": {
+            "description": "How the owner of a file received from a watched folder is found from its path: a pattern with a `value` group, and the field of a kind of record that holds that value (for example an ERP code). Tried in order, before the identifiers in the text. Needs `document_library.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_DocumentOwnerRule"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      },
+      "put": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_save_owner_rules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentOwnerRulesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Folder owner rules replaced",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_DocumentOwnerRule"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid pattern, kind of record or field (`document_owner_rules_invalid`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/records/{record_type}/{record_id}": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_record",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document types kept for this kind of record and the record's documents, current and replaced, newest first. Needs `document_library.read` and read access to the record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_LibraryRecordDocumentsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or not readable (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/types": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_types",
+        "responses": {
+          "200": {
+            "description": "Document types with their recognition rules, extraction patterns, validity and versioning. Needs `document_library.read`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_DocumentTypeResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `document_library.read` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      },
+      "post": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_create_type",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentTypeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Document type created (`document_type.created`). Needs `document_library.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DocumentTypeResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another type uses this key (`document_type_key_taken`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, rules or patterns (`document_type_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/types/test": {
+      "post": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_test_type",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Field `file` (a PDF) and, to try a type before saving it, `type` with the type as JSON",
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What the library would do with the file: the text it read, the type that matched (or whether the given type's rules match), the owner it found, the identifiers in the text, the dates and values it extracted and the file name it would give. Nothing is stored. Needs `document_library.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DocumentTestResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing file or invalid type (`validation_error`, `document_type_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/types/{type_id}": {
+      "put": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_update_type",
+        "parameters": [
+          {
+            "name": "type_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentTypeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Document type saved (`document_type.updated`). Documents already kept are not reclassified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DocumentTypeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Type not found (`document_type_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another type uses this key (`document_type_key_taken`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, rules or patterns (`document_type_invalid`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      },
+      "delete": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_delete_type",
+        "parameters": [
+          {
+            "name": "type_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Document type deleted (`document_type.deleted`)"
+          },
+          "404": {
+            "description": "Type not found (`document_type_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Documents of this type exist; deactivate it instead (`document_type_in_use`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
     "/api/v1/duplicates": {
       "get": {
         "tags": [
@@ -90015,6 +90718,221 @@
           }
         }
       },
+      "Data_DocumentInboxCountResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "open"
+            ],
+            "properties": {
+              "open": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          }
+        }
+      },
+      "Data_DocumentTestResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "identifiers",
+              "detected"
+            ],
+            "properties": {
+              "detected": {
+                "type": "object"
+              },
+              "document_type_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "document_type_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "file_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "identifiers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "matched_by": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "text"
+              },
+              "owner": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DocumentOwner"
+                  }
+                ]
+              },
+              "rules_match": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "text_excerpt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Data_DocumentTypeResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "key",
+              "name",
+              "group_name",
+              "record_types",
+              "name_pattern",
+              "validity",
+              "versioning",
+              "owner_by_root",
+              "rules",
+              "extraction",
+              "position",
+              "is_active"
+            ],
+            "properties": {
+              "extraction": {
+                "$ref": "#/components/schemas/DocumentExtraction"
+              },
+              "group_name": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "is_active": {
+                "type": "boolean"
+              },
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "name_pattern": {
+                "type": "string"
+              },
+              "owner_by_root": {
+                "type": "boolean"
+              },
+              "position": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "record_types": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DocumentRule"
+                }
+              },
+              "validity": {
+                "type": "string"
+              },
+              "validity_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "minimum": 0
+              },
+              "versioning": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Data_DocumentUploadResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "document": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LibraryDocumentResponse"
+                  }
+                ]
+              },
+              "outcome": {
+                "type": "string",
+                "example": "stored"
+              },
+              "pending": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DocumentInboxItemResponse"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
       "Data_DryRunResponse": {
         "type": "object",
         "required": [
@@ -92849,6 +93767,136 @@
                   "string",
                   "null"
                 ]
+              }
+            }
+          }
+        }
+      },
+      "Data_LibraryDocumentResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "document_type_id",
+              "record_type",
+              "record_id",
+              "status",
+              "size",
+              "source",
+              "created_at"
+            ],
+            "properties": {
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "document_type_id": {
+                "type": "string"
+              },
+              "expires_on": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "id": {
+                "type": "string"
+              },
+              "identifier": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "issued_on": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "name": {
+                "type": "string"
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "period": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "record_id": {
+                "type": "string"
+              },
+              "record_type": {
+                "type": "string"
+              },
+              "replaced_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "size": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "source": {
+                "type": "string",
+                "example": "connector"
+              },
+              "source_detail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "example": "valid"
+              }
+            }
+          }
+        }
+      },
+      "Data_LibraryRecordDocumentsResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "types",
+              "documents"
+            ],
+            "properties": {
+              "documents": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/LibraryDocumentResponse"
+                }
+              },
+              "types": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DocumentTypeResponse"
+                }
               }
             }
           }
@@ -101326,6 +102374,210 @@
           }
         }
       },
+      "Data_Vec_DocumentInboxItemResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "file_name",
+                "source",
+                "reason",
+                "detected",
+                "created_at"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "detected": {
+                  "type": "object"
+                },
+                "document_type_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "existing_document_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file_name": {
+                  "type": "string"
+                },
+                "found_identifier": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "owner": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DocumentOwner"
+                    }
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "example": "owner_not_found"
+                },
+                "source": {
+                  "type": "string",
+                  "example": "connector"
+                },
+                "source_detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_DocumentOwnerRule": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "pattern",
+                "record_type",
+                "field"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "example": "dexion_code"
+                },
+                "pattern": {
+                  "type": "string",
+                  "example": "(?:^|/)[^/]* - (?<value>\\d+)(?:/|$)"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "organizations.organization"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "Data_Vec_DocumentTypeResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "key",
+                "name",
+                "group_name",
+                "record_types",
+                "name_pattern",
+                "validity",
+                "versioning",
+                "owner_by_root",
+                "rules",
+                "extraction",
+                "position",
+                "is_active"
+              ],
+              "properties": {
+                "extraction": {
+                  "$ref": "#/components/schemas/DocumentExtraction"
+                },
+                "group_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "name_pattern": {
+                  "type": "string"
+                },
+                "owner_by_root": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "record_types": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentRule"
+                  }
+                },
+                "validity": {
+                  "type": "string"
+                },
+                "validity_days": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "minimum": 0
+                },
+                "versioning": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_DomainCheckEntry": {
         "type": "object",
         "required": [
@@ -106723,6 +107975,531 @@
           }
         },
         "additionalProperties": false
+      },
+      "DocumentExtraction": {
+        "type": "object",
+        "properties": {
+          "expires": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "identifier": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "issued": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "period": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "year": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DocumentInboxCountResponse": {
+        "type": "object",
+        "required": [
+          "open"
+        ],
+        "properties": {
+          "open": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "DocumentInboxItemResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "file_name",
+          "source",
+          "reason",
+          "detected",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detected": {
+            "type": "object"
+          },
+          "document_type_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "existing_document_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "found_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "owner": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentOwner"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "example": "owner_not_found"
+          },
+          "source": {
+            "type": "string",
+            "example": "connector"
+          },
+          "source_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DocumentMetadataRequest": {
+        "type": "object",
+        "properties": {
+          "expires_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issued_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "period": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "example": "2026-08-01"
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DocumentOwner": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DocumentOwnerRule": {
+        "type": "object",
+        "required": [
+          "pattern",
+          "record_type",
+          "field"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "dexion_code"
+          },
+          "pattern": {
+            "type": "string",
+            "example": "(?:^|/)[^/]* - (?<value>\\d+)(?:/|$)"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "organizations.organization"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DocumentOwnerRulesRequest": {
+        "type": "object",
+        "required": [
+          "rules"
+        ],
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentOwnerRule"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "DocumentResolveRequest": {
+        "type": "object",
+        "required": [
+          "document_type_id",
+          "record_type",
+          "record_id"
+        ],
+        "properties": {
+          "document_type_id": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/DocumentMetadataRequest"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "organizations.organization"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DocumentRule": {
+        "type": "object",
+        "required": [
+          "scope",
+          "text"
+        ],
+        "properties": {
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/DocumentRuleScope"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "DocumentRuleScope": {
+        "type": "string",
+        "enum": [
+          "header",
+          "line",
+          "anywhere"
+        ]
+      },
+      "DocumentTestResponse": {
+        "type": "object",
+        "required": [
+          "identifiers",
+          "detected"
+        ],
+        "properties": {
+          "detected": {
+            "type": "object"
+          },
+          "document_type_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "document_type_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "matched_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "text"
+          },
+          "owner": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentOwner"
+              }
+            ]
+          },
+          "rules_match": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "text_excerpt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DocumentTypeRequest": {
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "group_name",
+          "record_types",
+          "name_pattern",
+          "validity",
+          "versioning"
+        ],
+        "properties": {
+          "extraction": {
+            "$ref": "#/components/schemas/DocumentExtraction"
+          },
+          "group_name": {
+            "type": "string",
+            "example": "Certidões"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string",
+            "example": "cnd"
+          },
+          "name": {
+            "type": "string",
+            "example": "CND - Receita Federal"
+          },
+          "name_pattern": {
+            "type": "string",
+            "example": "Cert_CND_{DDMMAA}.pdf"
+          },
+          "owner_by_root": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "record_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "organizations.organization"
+            ]
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentRule"
+            }
+          },
+          "validity": {
+            "type": "string",
+            "example": "from_document"
+          },
+          "validity_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "versioning": {
+            "type": "string",
+            "example": "replace"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DocumentTypeResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "group_name",
+          "record_types",
+          "name_pattern",
+          "validity",
+          "versioning",
+          "owner_by_root",
+          "rules",
+          "extraction",
+          "position",
+          "is_active"
+        ],
+        "properties": {
+          "extraction": {
+            "$ref": "#/components/schemas/DocumentExtraction"
+          },
+          "group_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_pattern": {
+            "type": "string"
+          },
+          "owner_by_root": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "record_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentRule"
+            }
+          },
+          "validity": {
+            "type": "string"
+          },
+          "validity_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "versioning": {
+            "type": "string"
+          }
+        }
+      },
+      "DocumentUploadResponse": {
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "properties": {
+          "document": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LibraryDocumentResponse"
+              }
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "example": "stored"
+          },
+          "pending": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentInboxItemResponse"
+              }
+            ]
+          }
+        }
       },
       "DomainCheckEntry": {
         "type": "object",
@@ -113929,6 +115706,120 @@
           },
           "id": {
             "type": "string"
+          }
+        }
+      },
+      "LibraryDocumentResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "document_type_id",
+          "record_type",
+          "record_id",
+          "status",
+          "size",
+          "source",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "document_type_id": {
+            "type": "string"
+          },
+          "expires_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "id": {
+            "type": "string"
+          },
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issued_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "period": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "replaced_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "source": {
+            "type": "string",
+            "example": "connector"
+          },
+          "source_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "example": "valid"
+          }
+        }
+      },
+      "LibraryRecordDocumentsResponse": {
+        "type": "object",
+        "required": [
+          "types",
+          "documents"
+        ],
+        "properties": {
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryDocumentResponse"
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentTypeResponse"
+            }
           }
         }
       },
@@ -138687,6 +140578,11 @@
       "name": "dashboard",
       "description": "Dashboard widgets, their data and the per-user layout",
       "x-aphel-module": "dashboard"
+    },
+    {
+      "name": "document-library",
+      "description": "Documents kept for each record by type (certificates, contracts, monthly tax slips): recognized from the text or the file name, matched to their owner, versioned, with validity and expiry, and a queue for what needs a person",
+      "x-aphel-module": "document_library"
     },
     {
       "name": "mailboxes",

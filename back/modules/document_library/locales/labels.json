@@ -1,0 +1,102 @@
+{
+  "Document types": {
+    "pt-BR": "Tipos de documento",
+    "en": "Document types"
+  },
+  "Document type": {
+    "pt-BR": "Tipo de documento",
+    "en": "Document type"
+  },
+  "Documents": {
+    "pt-BR": "Documentos",
+    "en": "Documents"
+  },
+  "Document": {
+    "pt-BR": "Documento",
+    "en": "Document"
+  },
+  "Name": {
+    "pt-BR": "Nome",
+    "en": "Name"
+  },
+  "Key": {
+    "pt-BR": "Chave",
+    "en": "Key"
+  },
+  "Group": {
+    "pt-BR": "Grupo",
+    "en": "Group"
+  },
+  "Active": {
+    "pt-BR": "Ativo",
+    "en": "Active"
+  },
+  "Type": {
+    "pt-BR": "Tipo",
+    "en": "Type"
+  },
+  "Kind of record": {
+    "pt-BR": "Tipo de registro",
+    "en": "Kind of record"
+  },
+  "Record": {
+    "pt-BR": "Registro",
+    "en": "Record"
+  },
+  "Month": {
+    "pt-BR": "Competência",
+    "en": "Month"
+  },
+  "Number": {
+    "pt-BR": "Número",
+    "en": "Number"
+  },
+  "Issued on": {
+    "pt-BR": "Emitido em",
+    "en": "Issued on"
+  },
+  "Valid until": {
+    "pt-BR": "Válido até",
+    "en": "Valid until"
+  },
+  "Status": {
+    "pt-BR": "Situação",
+    "en": "Status"
+  },
+  "Valid": {
+    "pt-BR": "Válido",
+    "en": "Valid"
+  },
+  "Expired": {
+    "pt-BR": "Vencido",
+    "en": "Expired"
+  },
+  "Replaced": {
+    "pt-BR": "Substituído",
+    "en": "Replaced"
+  },
+  "Source": {
+    "pt-BR": "Origem",
+    "en": "Source"
+  },
+  "Upload": {
+    "pt-BR": "Envio pela tela",
+    "en": "Upload"
+  },
+  "Local connector": {
+    "pt-BR": "Conector local",
+    "en": "Local connector"
+  },
+  "Plugin": {
+    "pt-BR": "Plugin",
+    "en": "Plugin"
+  },
+  "Notes": {
+    "pt-BR": "Observações",
+    "en": "Notes"
+  },
+  "Added by": {
+    "pt-BR": "Adicionado por",
+    "en": "Added by"
+  }
+}

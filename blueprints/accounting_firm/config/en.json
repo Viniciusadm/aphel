@@ -1,0 +1,575 @@
+{
+  "format": "aphel-config",
+  "format_version": 1,
+  "min_aphel_version": "0.1.0",
+  "name": "Accounting firm",
+  "description": "Clients' document library with 28 types (certificates, company documents, payroll and tax slips), recognition rules for the Federal District certificates and the company found from its folder (Dexion code).",
+  "author": "Aphel",
+  "locale": "en",
+  "sections": {
+    "fields": [
+      {
+        "record_type": "organizations.organization",
+        "key": "dexion_code",
+        "label": "Dexion code",
+        "type": "text"
+      }
+    ],
+    "document_types": {
+      "types": [
+        {
+          "key": "cnd",
+          "name": "Federal tax clearance (CND)",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_CND_{DDMMAA}.pdf",
+          "validity": "from_document",
+          "validity_days": 180,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "PROCURADORIA-GERAL DA FAZENDA NACIONAL"
+            }
+          ],
+          "extraction": {
+            "expires": [
+              "v[aá]lida\\s+at[eé]\\s+(\\d{2}/\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 1
+        },
+        {
+          "key": "fgts",
+          "name": "FGTS clearance certificate",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_FGTS_{DDMMAA}.pdf",
+          "validity": "from_document",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "CERTIFICADO DE REGULARIDADE"
+            },
+            {
+              "scope": "anywhere",
+              "text": "FGTS"
+            }
+          ],
+          "extraction": {
+            "expires": [
+              "validade\\s*:\\s*\\d{2}/\\d{2}/\\d{4}\\s+a\\s+(\\d{2}/\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 2
+        },
+        {
+          "key": "gdf",
+          "name": "Federal District tax clearance",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_GDF_{DDMMAA}.pdf",
+          "validity": "from_document",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "header",
+              "text": "GOVERNO DO DISTRITO FEDERAL"
+            },
+            {
+              "scope": "header",
+              "text": "CERTIDAO NEGATIVA DE DEBITOS"
+            }
+          ],
+          "extraction": {
+            "expires": [
+              "v[aá]lida\\s+at[eé]\\s+(\\d{1,2}\\s+de\\s+[a-zçã]+\\s+de\\s+\\d{4})"
+            ]
+          },
+          "position": 3
+        },
+        {
+          "key": "gdf_da",
+          "name": "Federal District overdue debt clearance",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_GDF_DA_{DDMMAA}.pdf",
+          "validity": "from_document",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "header",
+              "text": "GOVERNO DO DISTRITO FEDERAL"
+            },
+            {
+              "scope": "header",
+              "text": "CERTIDAO DE DIVIDA ATIVA NEGATIVA"
+            }
+          ],
+          "extraction": {
+            "expires": [
+              "v[aá]lida\\s+at[eé]\\s+(\\d{1,2}\\s+de\\s+[a-zçã]+\\s+de\\s+\\d{4})"
+            ]
+          },
+          "position": 4
+        },
+        {
+          "key": "falencia",
+          "name": "Bankruptcy certificate (TJDFT)",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_Falencia_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "FALENCIAS E RECUPERACOES"
+            }
+          ],
+          "position": 5
+        },
+        {
+          "key": "protesto",
+          "name": "Protest certificate",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_Protesto_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "position": 6
+        },
+        {
+          "key": "trab_nac",
+          "name": "National labor certificate (TST)",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_Trab_Nac_{DDMMAA}.pdf",
+          "validity": "from_document",
+          "validity_days": 180,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "BANCO NACIONAL DE DEVEDORES TRABALHISTAS"
+            }
+          ],
+          "extraction": {
+            "expires": [
+              "validade\\s*:\\s*(\\d{2}/\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 7
+        },
+        {
+          "key": "trab_df",
+          "name": "Labor certificate DF (TRT-10)",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_Trab_DF_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "owner_by_root": true,
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "TRIBUNAL REGIONAL DO TRABALHO DA 10"
+            }
+          ],
+          "position": 8
+        },
+        {
+          "key": "jf",
+          "name": "Federal court certificate (TRF1)",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_JF_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "TRIBUNAL REGIONAL FEDERAL"
+            },
+            {
+              "scope": "anywhere",
+              "text": "CERTIDAO JUDICIAL"
+            }
+          ],
+          "position": 9
+        },
+        {
+          "key": "criminal",
+          "name": "Criminal certificate (TJDFT)",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_Criminal_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "ACOES CRIMINAIS"
+            }
+          ],
+          "position": 10
+        },
+        {
+          "key": "simplificada",
+          "name": "Simplified certificate (Board of Trade)",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_Simplificada_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "CERTIDAO SIMPLIFICADA"
+            }
+          ],
+          "extraction": {
+            "issued": [
+              "bras[ií]lia,?\\s+(\\d{1,2}\\s+de\\s+[a-zçã]+\\s+de\\s+\\d{4})",
+              "emitid[ao]\\s+em:?\\s*(\\d{2}/\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 11
+        },
+        {
+          "key": "cont_social",
+          "name": "Articles of association",
+          "group_name": "Company documents",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cont_Social.pdf",
+          "validity": "none",
+          "versioning": "replace",
+          "position": 101
+        },
+        {
+          "key": "alter",
+          "name": "Contract amendment",
+          "group_name": "Company documents",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Alter_{XX}.pdf",
+          "validity": "none",
+          "versioning": "sequence",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "ALTERACAO E CONSOLIDACAO"
+            }
+          ],
+          "extraction": {
+            "identifier": [
+              "(\\d+)\\s*A?\\s*ALTERACAO\\s+E\\s+CONSOLIDACAO"
+            ]
+          },
+          "position": 102
+        },
+        {
+          "key": "cnpj",
+          "name": "CNPJ card",
+          "group_name": "Company documents",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "CNPJ.pdf",
+          "validity": "none",
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "COMPROVANTE DE INSCRICAO E DE SITUACAO CADASTRAL"
+            }
+          ],
+          "position": 103
+        },
+        {
+          "key": "dif",
+          "name": "DIF / CF-DF (tax identification)",
+          "group_name": "Company documents",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "DIF.pdf",
+          "validity": "none",
+          "versioning": "replace",
+          "position": 104
+        },
+        {
+          "key": "licenciamento",
+          "name": "Operating license",
+          "group_name": "Company documents",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Licenciamento.pdf",
+          "validity": "none",
+          "versioning": "replace",
+          "position": 105
+        },
+        {
+          "key": "dre_balanco",
+          "name": "Income statement / balance sheet (yearly)",
+          "group_name": "Company documents",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "DRE_Balanco_{AAAA}.pdf",
+          "validity": "none",
+          "versioning": "sequence",
+          "extraction": {
+            "year": [
+              "DEMONSTRACAO\\s+DO\\s+RESULTADO[^0-9]{0,80}?(20\\d{2})"
+            ],
+            "identifier": [
+              "DEMONSTRACAO\\s+DO\\s+RESULTADO[^0-9]{0,80}?(20\\d{2})"
+            ]
+          },
+          "position": 106
+        },
+        {
+          "key": "folha",
+          "name": "Payroll",
+          "group_name": "Payroll / HR",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Folha_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 201
+        },
+        {
+          "key": "guia_inss",
+          "name": "INSS slip",
+          "group_name": "Payroll / HR",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_INSS_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 202
+        },
+        {
+          "key": "guia_fgts",
+          "name": "FGTS slip (payroll)",
+          "group_name": "Payroll / HR",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_FGTS_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 203
+        },
+        {
+          "key": "guia_pis",
+          "name": "PIS slip",
+          "group_name": "Tax",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_PIS_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 301
+        },
+        {
+          "key": "guia_cofins",
+          "name": "COFINS slip",
+          "group_name": "Tax",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_COFINS_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 302
+        },
+        {
+          "key": "guia_irpj",
+          "name": "IRPJ slip",
+          "group_name": "Tax",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_IRPJ_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 303
+        },
+        {
+          "key": "guia_csll",
+          "name": "CSLL slip",
+          "group_name": "Tax",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_CSLL_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 304
+        },
+        {
+          "key": "guia_simples",
+          "name": "Simples Nacional slip",
+          "group_name": "Tax",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_SIMPLES_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 305
+        },
+        {
+          "key": "guia_parc",
+          "name": "Installment plan slip",
+          "group_name": "Tax",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_Parc_{TAL}.pdf",
+          "validity": "none",
+          "versioning": "sequence",
+          "position": 306
+        },
+        {
+          "key": "guia_iss",
+          "name": "ISS slip",
+          "group_name": "Tax",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_ISS_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 307
+        },
+        {
+          "key": "guia_icms",
+          "name": "ICMS slip",
+          "group_name": "Tax",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_ICMS_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "extraction": {
+            "period": [
+              "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 308
+        }
+      ],
+      "owner_rules": [
+        {
+          "pattern": "(?:^|/)(?<value>\\d{6})/",
+          "record_type": "organizations.organization",
+          "field": "dexion_code"
+        },
+        {
+          "pattern": "(?:^|/)[^/]* - (?<value>\\d+)(?:/|$)",
+          "record_type": "organizations.organization",
+          "field": "dexion_code"
+        }
+      ]
+    }
+  }
+}

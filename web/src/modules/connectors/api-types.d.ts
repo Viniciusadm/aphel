@@ -629,17 +629,8 @@ export interface operations {
                     "application/json": components["schemas"]["Data_AgentConfigResponse"];
                 };
             };
-            /** @description Missing or invalid connector token (`connector_invalid_token`) */
+            /** @description Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`) */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
-            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -675,7 +666,7 @@ export interface operations {
                     "application/json": components["schemas"]["Data_ReceivedFileResponse"];
                 };
             };
-            /** @description Missing or invalid connector token (`connector_invalid_token`) */
+            /** @description Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -720,15 +711,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
         };
     };
     connectors_agent_heartbeat: {
@@ -754,7 +736,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Missing or invalid connector token (`connector_invalid_token`) */
+            /** @description Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -774,15 +756,6 @@ export interface operations {
             };
             /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
-            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -820,17 +793,8 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Missing or invalid connector token (`connector_invalid_token`) */
+            /** @description Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`) */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
-            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -865,7 +829,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Missing or invalid connector token (`connector_invalid_token`) */
+            /** @description Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -894,15 +858,6 @@ export interface operations {
             };
             /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
-            429: {
                 headers: {
                     [name: string]: unknown;
                 };

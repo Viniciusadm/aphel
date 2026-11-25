@@ -27,7 +27,7 @@ Select the folders button of a connector to choose which folders it watches. Eac
 | --- | --- |
 | Nome | A name for people. |
 | Caminho no computador do conector | The folder path on that computer, such as `D:\Documentos`. |
-| Destino dos arquivos | The module or plugin that receives the files, for example the document library. Only enabled modules and plugins that receive files are offered, each with the file types it accepts. |
+| Destino dos arquivos | The module or plugin that receives the files, for example the [document library](/_aphel/docs/using/document-library/). Only enabled modules and plugins that receive files are offered, each with the file types it accepts. |
 | Incluir subpastas | Also watch the folders inside it. |
 | Ativa | Turn a folder off without removing it. |
 

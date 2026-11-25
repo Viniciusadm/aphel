@@ -169,6 +169,21 @@ fn cnpj_check_digit(values: &[u32], weights: &[u32]) -> u32 {
     if remainder < 2 { 0 } else { 11 - remainder }
 }
 
+pub fn complete_cnpj(base: &str) -> Option<String> {
+    let bytes = base.as_bytes();
+    if bytes.len() != 12 || !bytes.iter().all(u8::is_ascii_alphanumeric) {
+        return None;
+    }
+    let mut values: Vec<u32> = bytes
+        .iter()
+        .map(|byte| u32::from(byte.to_ascii_uppercase()) - 48)
+        .collect();
+    let first = cnpj_check_digit(&values, &CNPJ_FIRST_WEIGHTS);
+    values.push(first);
+    let second = cnpj_check_digit(&values, &CNPJ_SECOND_WEIGHTS);
+    valid_cnpj(&format!("{}{first}{second}", base.to_ascii_uppercase()))
+}
+
 fn valid_cnpj(code: &str) -> Option<String> {
     let bytes = code.as_bytes();
     if bytes.len() != 14

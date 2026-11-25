@@ -1,0 +1,215 @@
+{
+  "nav": {
+    "inbox": "Documentos pendentes"
+  },
+  "settings": {
+    "label": "Tipos de documento",
+    "description": "Que documentos guardar para cada empresa ou pessoa, como reconhecê-los e até quando valem."
+  },
+  "connectors": {
+    "intake": "Biblioteca de documentos"
+  },
+  "common": {
+    "cancel": "Cancelar"
+  },
+  "status": {
+    "valid": "Válido",
+    "expired": "Vencido",
+    "replaced": "Substituído"
+  },
+  "facts": {
+    "period": "competência {{month}}",
+    "identifier": "nº {{number}}",
+    "issued": "emitido em {{date}}",
+    "expires": "válido até {{date}}"
+  },
+  "metadata": {
+    "issued": "Emitido em",
+    "expires": "Válido até",
+    "period": "Competência",
+    "periodHelp": "Para guias e folhas mensais.",
+    "identifier": "Número",
+    "identifierHelp": "Para documentos numerados, como alterações contratuais."
+  },
+  "tab": {
+    "label": "Documentos",
+    "open": "Abrir {{name}}",
+    "history_one": "{{count}} versão anterior",
+    "history_other": "{{count}} versões anteriores",
+    "missing": "Nenhum guardado.",
+    "summary": "{{kept}} válidos, {{expired}} vencidos.",
+    "upload": "Enviar documento",
+    "emptyTitle": "Nenhum tipo de documento",
+    "emptyDescription": "Cadastre os tipos em Configurações › Tipos de documento.",
+    "others": "Outros documentos"
+  },
+  "upload": {
+    "title": "Enviar documento",
+    "description": "O tipo, a data e a validade são lidos do arquivo. Escolha o tipo ou preencha os dados só se o arquivo não trouxer essas informações.",
+    "file": "Arquivo",
+    "fileRequired": "Escolha um arquivo.",
+    "fileType": "Este tipo de arquivo não é aceito. Envie um PDF ou uma imagem.",
+    "type": "Tipo de documento",
+    "recognize": "Reconhecer pelo conteúdo",
+    "details": "Informar dados manualmente",
+    "submit": "Enviar",
+    "stored": "Guardado como {{name}}",
+    "alreadyStored": "Este arquivo já estava guardado como {{name}}",
+    "pending": "Enviado para os documentos pendentes",
+    "missingInfo": "Faltam dados para dar nome ao documento: preencha a data, a competência ou o número.",
+    "typeNotAllowed": "Este tipo de documento não é guardado para este registro."
+  },
+  "reasons": {
+    "unrecognized": "Tipo não reconhecido",
+    "owner_not_found": "Empresa ou pessoa não encontrada",
+    "incomplete": "Faltam dados",
+    "older_version": "Mais antigo que o guardado"
+  },
+  "reasonHelp": {
+    "unrecognized": "Nenhuma regra de tipo de documento reconheceu o texto, e o nome do arquivo não segue o formato tipo_CNPJ.pdf. Escolha o tipo e a empresa.",
+    "owner_not_found": "O documento foi reconhecido, mas o CNPJ ou o código da pasta não corresponde a nenhum cadastro. Escolha a empresa ou cadastre o identificador nela.",
+    "incomplete": "Não foi possível ler a data, a competência ou o número que o nome do documento precisa. Preencha o que falta.",
+    "older_version": "Já existe uma versão mais nova guardada. Guarde só se este for mesmo o documento certo."
+  },
+  "inbox": {
+    "title": "Documentos pendentes",
+    "description": "Arquivos que chegaram e precisam de alguém: escolha o tipo e a empresa para guardar, ou descarte.",
+    "badge_one": "{{count}} documento pendente",
+    "badge_other": "{{count}} documentos pendentes",
+    "looksLike": "parece {{type}}",
+    "owner": "de {{owner}}",
+    "identifier": "CNPJ/CPF encontrado {{identifier}}",
+    "folder": "pasta {{path}}",
+    "source": {
+      "upload": "enviado pela tela",
+      "connector": "conector local",
+      "plugin": "plugin"
+    },
+    "resolve": "Guardar",
+    "discard": "Descartar {{name}}",
+    "emptyTitle": "Nada pendente",
+    "emptyDescription": "Todos os arquivos recebidos foram reconhecidos e guardados."
+  },
+  "resolve": {
+    "title": "Guardar {{name}}",
+    "description": "Confira o tipo, a empresa e os dados lidos do arquivo.",
+    "type": "Tipo de documento",
+    "ownerKind": "Guardar para",
+    "owner": "Registro",
+    "typeRequired": "Escolha o tipo.",
+    "ownerRequired": "Escolha de quem é o documento.",
+    "save": "Guardar",
+    "done": "Guardado como {{name}}"
+  },
+  "discard": {
+    "title": "Descartar arquivo?",
+    "description": "{{name}} sai da lista de pendentes e não é guardado na biblioteca.",
+    "confirm": "Descartar",
+    "done": "Arquivo descartado"
+  },
+  "validity": {
+    "none": "Sem validade",
+    "fixed_days": "Dias fixos",
+    "from_document": "Lida do documento"
+  },
+  "versioning": {
+    "replace": "O novo substitui o anterior",
+    "sequence": "Um por número",
+    "period": "Um por competência"
+  },
+  "scope": {
+    "anywhere": "Em qualquer lugar",
+    "header": "No cabeçalho",
+    "line": "Numa linha"
+  },
+  "extraction": {
+    "expires": "Validade (padrões)",
+    "issued": "Data de emissão (padrões)",
+    "period": "Competência (padrões)",
+    "year": "Ano (padrões)",
+    "identifier": "Número (padrões)"
+  },
+  "editor": {
+    "newTitle": "Novo tipo de documento",
+    "editTitle": "Editar {{name}}",
+    "description": "Os arquivos que batem com as regras recebem este tipo, o nome do padrão e a validade calculada.",
+    "name": "Nome",
+    "namePlaceholder": "CND - Receita Federal",
+    "group": "Grupo",
+    "groupPlaceholder": "Certidões",
+    "key": "Chave",
+    "keyHelp": "Usada em pacotes e no nome de arquivo tipo_CNPJ.pdf.",
+    "pattern": "Nome do arquivo",
+    "patternHelp": "Marcadores: {DDMMAA} validade ou emissão, {MMAAAA} competência, {AAAA} ano, {XX} número com 2 dígitos, {TAL} número.",
+    "recordTypes": "Guardado para",
+    "recordTypesRequired": "Escolha pelo menos um tipo de registro.",
+    "validity": "Validade",
+    "days": "Dias de validade",
+    "daysFallback": "Usado quando a validade não aparece no documento.",
+    "daysRequired": "Informe os dias de validade.",
+    "versioning": "Versões",
+    "byRoot": "Achar a empresa pela raiz do CNPJ",
+    "byRootHelp": "Para certidões que trazem só a raiz: o documento vai para a matriz.",
+    "active": "Ativo",
+    "rules": "Regras de reconhecimento",
+    "rulesHelp": "Todas as obrigatórias precisam aparecer no texto; das opcionais, pelo menos uma. Acentos, maiúsculas e hífens não importam.",
+    "ruleScope": "Onde",
+    "ruleLine": "Linha",
+    "ruleText": "Texto",
+    "ruleRequired": "Obrigatória",
+    "removeRule": "Remover regra",
+    "addRule": "Adicionar regra",
+    "extraction": "Leitura dos dados",
+    "extractionHelp": "Um padrão por linha (expressão regular). O primeiro grupo entre parênteses é o valor; por exemplo: Válida até (\\d{2}/\\d{2}/\\d{4}).",
+    "required": "Preencha este campo.",
+    "keyTaken": "Outro tipo já usa esta chave.",
+    "save": "Salvar",
+    "saved": "{{name}} salvo",
+    "test": {
+      "title": "Testar com um PDF",
+      "file": "PDF de exemplo",
+      "help": "Mostra o que este tipo faria com o arquivo, sem guardar nada.",
+      "rules": "Regras",
+      "match": "Batem",
+      "noMatch": "Não batem",
+      "noText": "O PDF não tem texto (é imagem)",
+      "owner": "Empresa",
+      "ownerMissing": "nenhum cadastro com {{identifiers}}",
+      "none": "—",
+      "fileName": "Nome que receberia",
+      "incomplete": "faltam dados",
+      "text": "Ver o texto lido do PDF"
+    }
+  },
+  "types": {
+    "title": "Tipos de documento",
+    "description": "Que documentos guardar para cada empresa ou pessoa, como reconhecê-los pelo texto ou pelo nome do arquivo e até quando valem.",
+    "new": "Novo tipo",
+    "emptyTitle": "Nenhum tipo de documento",
+    "emptyDescription": "Crie o primeiro tipo ou aplique um pacote de configuração.",
+    "inactive": "Inativo",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "rules_one": "{{count}} regra",
+    "rules_other": "{{count}} regras",
+    "edit": "Editar",
+    "remove": "Excluir {{name}}",
+    "removeTitle": "Excluir tipo?",
+    "removeDescription": "{{name}} deixa de existir. Os documentos já guardados não são afetados.",
+    "removeConfirm": "Excluir",
+    "removed": "Tipo excluído",
+    "inUse": "Há documentos deste tipo guardados. Desative o tipo em vez de excluir."
+  },
+  "ownerRules": {
+    "title": "Empresa pela pasta",
+    "description": "Para arquivos que chegam pelo conector local: a parte do caminho da pasta que identifica a empresa e o campo do cadastro que guarda esse valor (por exemplo o código do Dexion). Testadas em ordem, antes do CNPJ do texto.",
+    "pattern": "Padrão do caminho",
+    "patternHelp": "Expressão regular com o grupo (?<value>...). Ex.: (?:^|/)(?<value>\\d{6})/ para a pasta 000822/.",
+    "recordType": "Tipo de registro",
+    "field": "Campo",
+    "remove": "Remover regra",
+    "add": "Adicionar regra",
+    "save": "Salvar regras",
+    "saved": "Regras salvas"
+  }
+}

@@ -1,5 +1,6 @@
 import { Check, Copy, FolderInput, KeyRound, PlugZap, Plus, ScrollText, Trash2, X } from 'lucide-react'
 import { useId, useState } from 'react'
+import i18n from '@/i18n'
 import { fieldViolations, isApiError } from '@/api'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
 import { Badge } from '@/components/ui/badge'
@@ -28,6 +29,7 @@ import {
   type Connector,
   type ConnectorWithToken,
   type FolderRequest,
+  type Intake,
 } from './api'
 
 type Translate = ReturnType<typeof useModuleTranslation>
@@ -290,6 +292,11 @@ function TokenView({ created, onClose }: { created: ConnectorWithToken; onClose:
   )
 }
 
+function intakeLabel(intake: Intake): string {
+  const key = `${intake.key}:connectors.intake`
+  return i18n.exists(key) ? String(i18n.t(key as never)) : intake.label
+}
+
 function emptyFolder(intake: string): FolderRequest {
   return { name: '', path: '', intake, include_subfolders: false, enabled: true }
 }
@@ -401,7 +408,7 @@ function EditDialog({ connector, onClose }: { connector: Connector; onClose: () 
                             <NativeSelect {...control} value={folder.intake} onValueChange={(intake) => update(index, { intake })}>
                               {intakes.data?.map((intake) => (
                                 <option key={intake.key} value={intake.key}>
-                                  {intake.extensions.length > 0 ? `${intake.label} (${intake.extensions.join(', ')})` : intake.label}
+                                  {intake.extensions.length > 0 ? `${intakeLabel(intake)} (${intake.extensions.join(', ')})` : intakeLabel(intake)}
                                 </option>
                               ))}
                             </NativeSelect>
