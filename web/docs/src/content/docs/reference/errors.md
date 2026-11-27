@@ -422,6 +422,19 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plan_outdated` | 409 | The organization changed since the plan was made; review the plan again. |
 | `template_not_found` | 404 | Template was not found. |
 
+### Customer area (`customer_portal`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `customer_portal_access_exists` | 409 | The person already reaches this company in the customer area. |
+| `customer_portal_access_not_found` | 404 | The access to the customer area was not found. |
+| `customer_portal_invalid_request` | 422 | The request has an invalid identifier or lacks `company_id` and `person_id`. |
+| `customer_portal_invalid_role` | 422 | The role is not one of the customer area roles. |
+| `customer_portal_invite_not_sent` | 503 | The invitation email could not be sent; check the SMTP settings. |
+| `customer_portal_not_linked` | 422 | The person is not linked to the company; link them first. |
+| `customer_portal_person_without_email` | 422 | The person has no email to receive the invitation. |
+| `customer_portal_record_not_found` | 404 | The person or the company was not found or is not visible. |
+
 ### Dashboard (`dashboard`)
 
 | Code | Status | Meaning |
@@ -1004,6 +1017,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_unavailable` | 503 | The plugin is not installed or is disabled. |
 | `plugin_web_unacknowledged` | 409 | The plugin ships integrated web code that an administrator must explicitly accept for this version. |
 | `plugin_write_in_hook` | 409 | Plugins cannot execute side effects inside a record hook; use a durable event handler. |
+| `site_invalid_invite` | 422 | The email or name of the customer to invite is not valid. |
 | `site_path_redirect_shadowed` | 409 | A page of the site already answers at the old address of the redirect, so the redirect would never apply. |
 | `site_path_taken` | 422 | The address is already used by another page of the site. |
 | `site_redirect_not_found` | 404 | The site redirect does not exist. |

@@ -14941,6 +14941,534 @@
         "x-aphel-module": "objects"
       }
     },
+    "/api/v1/customer-portal/access": {
+      "get": {
+        "tags": [
+          "customer_portal"
+        ],
+        "description": "Who has access to the customer area of a company (`company_id`) or which companies a person reaches there (`person_id`). Needs `customer_portal.manage`.",
+        "operationId": "customer_portal_access_list",
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Accesses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_PortalAccess"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Neither `company_id` nor `person_id` (`customer_portal_invalid_request`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "customer_portal"
+      },
+      "post": {
+        "tags": [
+          "customer_portal"
+        ],
+        "description": "Gives a person access to the customer area of a company they are linked to, with a role, and with `invite` emails the invitation to create the password (through `site.customers.invite`). Publishes `customer_portal.access_granted` on the company. Needs `customer_portal.manage`.",
+        "operationId": "customer_portal_access_grant",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantAccessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Access granted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_PortalAccess"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Person or company not found (`customer_portal_record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Access already exists (`customer_portal_access_exists`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Person not linked to the company (`customer_portal_not_linked`), unknown role (`customer_portal_invalid_role`) or person without email for the invitation (`customer_portal_person_without_email`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Invitation email not sent (`customer_portal_invite_not_sent`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "customer_portal"
+      }
+    },
+    "/api/v1/customer-portal/access/{access_id}": {
+      "delete": {
+        "tags": [
+          "customer_portal"
+        ],
+        "description": "Removes the access (`customer_portal.access_revoked`). The customer account stays; it just no longer reaches this company. Needs `customer_portal.manage`.",
+        "operationId": "customer_portal_access_revoke",
+        "parameters": [
+          {
+            "name": "access_id",
+            "in": "path",
+            "description": "Access id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Access removed"
+          },
+          "404": {
+            "description": "Access not found (`customer_portal_access_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "customer_portal"
+      },
+      "patch": {
+        "tags": [
+          "customer_portal"
+        ],
+        "description": "Changes the role of an access (`customer_portal.access_changed`). Needs `customer_portal.manage`.",
+        "operationId": "customer_portal_access_change",
+        "parameters": [
+          {
+            "name": "access_id",
+            "in": "path",
+            "description": "Access id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAccessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Access changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_PortalAccess"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Access not found (`customer_portal_access_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown role (`customer_portal_invalid_role`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "customer_portal"
+      }
+    },
+    "/api/v1/customer-portal/access/{access_id}/invite": {
+      "post": {
+        "tags": [
+          "customer_portal"
+        ],
+        "description": "Emails the invitation again (a new link valid for 7 days). Needs `customer_portal.manage`.",
+        "operationId": "customer_portal_access_invite",
+        "parameters": [
+          {
+            "name": "access_id",
+            "in": "path",
+            "description": "Access id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invitation sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_PortalAccess"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Access not found (`customer_portal_access_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Person without email (`customer_portal_person_without_email`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Email not sent (`customer_portal_invite_not_sent`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "customer_portal"
+      }
+    },
+    "/api/v1/customer-portal/companies": {
+      "get": {
+        "tags": [
+          "customer_portal"
+        ],
+        "description": "Companies the person is linked to (main company and other links), marking those the person already reaches in the customer area. Needs `customer_portal.manage`.",
+        "operationId": "customer_portal_linked_companies",
+        "parameters": [
+          {
+            "name": "person_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Linked companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_LinkedCompany"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Person not found (`customer_portal_record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "customer_portal"
+      }
+    },
+    "/api/v1/customer-portal/roles": {
+      "get": {
+        "tags": [
+          "customer_portal"
+        ],
+        "description": "Roles a person can have in the customer area: `admin` (sees every section) and the roles the installed sections declare. Needs `customer_portal.manage`.",
+        "operationId": "customer_portal_roles",
+        "responses": {
+          "200": {
+            "description": "Roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_PortalRole"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "customer_portal"
+      }
+    },
     "/api/v1/dashboard/activity": {
       "get": {
         "tags": [
@@ -81494,6 +82022,18 @@
           }
         }
       },
+      "ChangeAccessRequest": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "example": "dp"
+          }
+        }
+      },
       "ChangeMemberRoleRequest": {
         "type": "object",
         "required": [
@@ -96290,6 +96830,52 @@
           }
         }
       },
+      "Data_PortalAccess": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "person",
+              "company",
+              "role",
+              "created_at",
+              "updated_at"
+            ],
+            "properties": {
+              "company": {
+                "$ref": "#/components/schemas/PortalParty"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "invited_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "person": {
+                "$ref": "#/components/schemas/PortalParty"
+              },
+              "role": {
+                "type": "string",
+                "example": "admin"
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "Data_PreferencesResponse": {
         "type": "object",
         "required": [
@@ -103586,6 +104172,36 @@
           }
         }
       },
+      "Data_Vec_LinkedCompany": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "has_access"
+              ],
+              "properties": {
+                "has_access": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_ListedTarget": {
         "type": "object",
         "required": [
@@ -104442,6 +105058,82 @@
                 },
                 "updated_at": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_PortalAccess": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "person",
+                "company",
+                "role",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "company": {
+                  "$ref": "#/components/schemas/PortalParty"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "invited_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "person": {
+                  "$ref": "#/components/schemas/PortalParty"
+                },
+                "role": {
+                  "type": "string",
+                  "example": "admin"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_PortalRole": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "label"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "example": "admin"
+                },
+                "label": {
+                  "type": "object"
                 }
               }
             }
@@ -112261,6 +112953,29 @@
           }
         }
       },
+      "GrantAccessRequest": {
+        "type": "object",
+        "required": [
+          "person_id",
+          "company_id",
+          "role"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "string"
+          },
+          "invite": {
+            "type": "boolean"
+          },
+          "person_id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "example": "admin"
+          }
+        }
+      },
       "HealthCheckResponse": {
         "type": "object",
         "required": [
@@ -116612,6 +117327,25 @@
           "record_type": {
             "type": "string",
             "example": "tickets.ticket"
+          }
+        }
+      },
+      "LinkedCompany": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "has_access"
+        ],
+        "properties": {
+          "has_access": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -127974,6 +128708,81 @@
           },
           "updated_at": {
             "type": "string"
+          }
+        }
+      },
+      "PortalAccess": {
+        "type": "object",
+        "required": [
+          "id",
+          "person",
+          "company",
+          "role",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "company": {
+            "$ref": "#/components/schemas/PortalParty"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "invited_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "person": {
+            "$ref": "#/components/schemas/PortalParty"
+          },
+          "role": {
+            "type": "string",
+            "example": "admin"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalParty": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalRole": {
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "admin"
+          },
+          "label": {
+            "type": "object"
           }
         }
       },
@@ -140862,6 +141671,11 @@
       "name": "site",
       "description": "Public site administration: themes, menu items, redirects and page cache",
       "x-aphel-module": "site"
+    },
+    {
+      "name": "customer_portal",
+      "description": "Customer area: who reaches which company, with which role",
+      "x-aphel-module": "customer_portal"
     },
     {
       "name": "tasks",

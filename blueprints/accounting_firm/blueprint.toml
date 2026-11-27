@@ -8,6 +8,8 @@ extends = "service_desk"
 required = [
   "connectors",
   "document_library",
+  "site",
+  "customer_portal",
 ]
 recommended = [
   "enrichment",

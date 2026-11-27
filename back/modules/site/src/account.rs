@@ -77,6 +77,12 @@ pub(crate) fn paths(locale: &str) -> AccountPaths {
     }
 }
 
+impl AccountPaths {
+    pub(crate) fn password_segment(&self) -> &'static str {
+        self.password
+    }
+}
+
 pub(crate) fn segments<'a>(paths: &AccountPaths, path: &'a str) -> Option<Vec<&'a str>> {
     let rest = path.trim_matches('/');
     let mut parts = rest.split('/');
@@ -714,7 +720,10 @@ async fn serve(
         [segment, token] if *segment == paths.password && !is_post => {
             let valid = customers::peek_token(&pool, token, TokenPurpose::Reset)
                 .await?
-                .is_some();
+                .is_some()
+                || customers::peek_token(&pool, token, TokenPurpose::Invite)
+                    .await?
+                    .is_some();
             Ok(request.render(
                 if valid {
                     View::new("reset")
@@ -733,9 +742,11 @@ async fn serve(
                 view.error = Some(text(&texts, "invalid_password"));
                 return Ok(request.render(view, paths, &home));
             }
-            let Some(customer_id) =
-                customers::redeem_token(&pool, token, TokenPurpose::Reset).await?
-            else {
+            let redeemed = match customers::redeem_token(&pool, token, TokenPurpose::Reset).await? {
+                Some(customer_id) => Some(customer_id),
+                None => customers::redeem_token(&pool, token, TokenPurpose::Invite).await?,
+            };
+            let Some(customer_id) = redeemed else {
                 return Ok(request.render(
                     View::message(text(&texts, "invalid_token")),
                     paths,

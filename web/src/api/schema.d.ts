@@ -2224,6 +2224,93 @@ export interface paths {
         patch: operations["custom_objects_update"];
         trace?: never;
     };
+    "/api/v1/customer-portal/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who has access to the customer area of a company (`company_id`) or which companies a person reaches there (`person_id`). Needs `customer_portal.manage`. */
+        get: operations["customer_portal_access_list"];
+        put?: never;
+        /** @description Gives a person access to the customer area of a company they are linked to, with a role, and with `invite` emails the invitation to create the password (through `site.customers.invite`). Publishes `customer_portal.access_granted` on the company. Needs `customer_portal.manage`. */
+        post: operations["customer_portal_access_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-portal/access/{access_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Removes the access (`customer_portal.access_revoked`). The customer account stays; it just no longer reaches this company. Needs `customer_portal.manage`. */
+        delete: operations["customer_portal_access_revoke"];
+        options?: never;
+        head?: never;
+        /** @description Changes the role of an access (`customer_portal.access_changed`). Needs `customer_portal.manage`. */
+        patch: operations["customer_portal_access_change"];
+        trace?: never;
+    };
+    "/api/v1/customer-portal/access/{access_id}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Emails the invitation again (a new link valid for 7 days). Needs `customer_portal.manage`. */
+        post: operations["customer_portal_access_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-portal/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Companies the person is linked to (main company and other links), marking those the person already reaches in the customer area. Needs `customer_portal.manage`. */
+        get: operations["customer_portal_linked_companies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-portal/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Roles a person can have in the customer area: `admin` (sees every section) and the roles the installed sections declare. Needs `customer_portal.manage`. */
+        get: operations["customer_portal_roles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard/activity": {
         parameters: {
             query?: never;
@@ -12035,6 +12122,10 @@ export interface components {
             /** Format: int64 */
             version?: number | null;
         };
+        ChangeAccessRequest: {
+            /** @example dp */
+            role: string;
+        };
         ChangeMemberRoleRequest: {
             role_id: string;
         };
@@ -15796,6 +15887,18 @@ export interface components {
                 updated_at: string;
             };
         };
+        Data_PortalAccess: {
+            data: {
+                company: components["schemas"]["PortalParty"];
+                created_at: string;
+                id: string;
+                invited_at?: string | null;
+                person: components["schemas"]["PortalParty"];
+                /** @example admin */
+                role: string;
+                updated_at: string;
+            };
+        };
         Data_PreferencesResponse: {
             data: {
                 effective_ui_plugin?: string | null;
@@ -17705,6 +17808,13 @@ export interface components {
                 to_stage: string;
             }[];
         };
+        Data_Vec_LinkedCompany: {
+            data: {
+                has_access: boolean;
+                id: string;
+                name: string;
+            }[];
+        };
         Data_Vec_ListedTarget: {
             data: {
                 /** @example pages.page */
@@ -17908,6 +18018,25 @@ export interface components {
                 record_type: string;
                 targets: components["schemas"]["TargetBody"][];
                 updated_at: string;
+            }[];
+        };
+        Data_Vec_PortalAccess: {
+            data: {
+                company: components["schemas"]["PortalParty"];
+                created_at: string;
+                id: string;
+                invited_at?: string | null;
+                person: components["schemas"]["PortalParty"];
+                /** @example admin */
+                role: string;
+                updated_at: string;
+            }[];
+        };
+        Data_Vec_PortalRole: {
+            data: {
+                /** @example admin */
+                key: string;
+                label: Record<string, never>;
             }[];
         };
         Data_Vec_PriceListItemResponse: {
@@ -20002,6 +20131,13 @@ export interface components {
             calendar: components["schemas"]["CalendarStatus"];
             login: components["schemas"]["SsoLoginStatus"];
         };
+        GrantAccessRequest: {
+            company_id: string;
+            invite?: boolean;
+            person_id: string;
+            /** @example admin */
+            role: string;
+        };
         HealthCheckResponse: {
             /** Format: int64 */
             age_seconds?: number | null;
@@ -21130,6 +21266,11 @@ export interface components {
             record_id: string;
             /** @example tickets.ticket */
             record_type: string;
+        };
+        LinkedCompany: {
+            has_access: boolean;
+            id: string;
+            name: string;
         };
         LinkedDealValueResponse: {
             /** @example 15000.00 */
@@ -24000,6 +24141,26 @@ export interface components {
             record_type: string;
             targets: components["schemas"]["TargetBody"][];
             updated_at: string;
+        };
+        PortalAccess: {
+            company: components["schemas"]["PortalParty"];
+            created_at: string;
+            id: string;
+            invited_at?: string | null;
+            person: components["schemas"]["PortalParty"];
+            /** @example admin */
+            role: string;
+            updated_at: string;
+        };
+        PortalParty: {
+            email?: string | null;
+            id: string;
+            name: string;
+        };
+        PortalRole: {
+            /** @example admin */
+            key: string;
+            label: Record<string, never>;
         };
         PreferencesResponse: {
             effective_ui_plugin?: string | null;
@@ -37717,6 +37878,370 @@ export interface operations {
             };
             /** @description Invalid properties (`validation_error`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    customer_portal_access_list: {
+        parameters: {
+            query?: {
+                company_id?: string | null;
+                person_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accesses */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_PortalAccess"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Neither `company_id` nor `person_id` (`customer_portal_invalid_request`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    customer_portal_access_grant: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantAccessRequest"];
+            };
+        };
+        responses: {
+            /** @description Access granted */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_PortalAccess"];
+                };
+            };
+            /** @description Person or company not found (`customer_portal_record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Access already exists (`customer_portal_access_exists`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Person not linked to the company (`customer_portal_not_linked`), unknown role (`customer_portal_invalid_role`) or person without email for the invitation (`customer_portal_person_without_email`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invitation email not sent (`customer_portal_invite_not_sent`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    customer_portal_access_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Access id */
+                access_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Access removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Access not found (`customer_portal_access_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    customer_portal_access_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Access id */
+                access_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeAccessRequest"];
+            };
+        };
+        responses: {
+            /** @description Access changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_PortalAccess"];
+                };
+            };
+            /** @description Access not found (`customer_portal_access_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown role (`customer_portal_invalid_role`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    customer_portal_access_invite: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Access id */
+                access_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Invitation sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_PortalAccess"];
+                };
+            };
+            /** @description Access not found (`customer_portal_access_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Person without email (`customer_portal_person_without_email`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Email not sent (`customer_portal_invite_not_sent`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    customer_portal_linked_companies: {
+        parameters: {
+            query: {
+                person_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Linked companies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_LinkedCompany"];
+                };
+            };
+            /** @description Person not found (`customer_portal_record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    customer_portal_roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Roles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_PortalRole"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

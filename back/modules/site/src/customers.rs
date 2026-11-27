@@ -30,6 +30,7 @@ pub(crate) enum TokenPurpose {
     Verify,
     Reset,
     Magic,
+    Invite,
 }
 
 impl TokenPurpose {
@@ -38,6 +39,7 @@ impl TokenPurpose {
             Self::Verify => "verify",
             Self::Reset => "reset",
             Self::Magic => "magic",
+            Self::Invite => "invite",
         }
     }
 
@@ -46,6 +48,7 @@ impl TokenPurpose {
             Self::Verify => Duration::days(3),
             Self::Reset => Duration::hours(1),
             Self::Magic => Duration::minutes(20),
+            Self::Invite => Duration::days(7),
         }
     }
 }

@@ -13,6 +13,7 @@ pub mod operations {
     pub const ASSIGNMENT_ASSIGN: &str = "assignment.assign";
     pub const BOOKING_BOOKINGS: &str = "booking.bookings";
     pub const BOOKING_CANCEL: &str = "booking.cancel";
+    pub const CONNECTORS_QUERY: &str = "connectors.query";
     pub const CURRENCIES_CONVERT: &str = "currencies.convert";
     pub const DEALS_MOVE_PIPELINE: &str = "deals.move_pipeline";
     pub const DEALS_MOVE_STAGE: &str = "deals.move_stage";
@@ -24,7 +25,9 @@ pub mod operations {
     pub const EMAIL_UNLINK: &str = "email.unlink";
     pub const ENRICHMENT_APPLY: &str = "enrichment.apply";
     pub const ENRICHMENT_LOOKUP: &str = "enrichment.lookup";
+    pub const ENRICHMENT_POSTAL_CODE: &str = "enrichment.postal_code";
     pub const ESIGN_CANCEL: &str = "esign.cancel";
+    pub const ESIGN_NOTICE: &str = "esign.notice";
     pub const ESIGN_SEND: &str = "esign.send";
     pub const EXPORTS_REQUEST: &str = "exports.request";
     pub const FAVORITES_ADD: &str = "favorites.add";
@@ -84,6 +87,7 @@ pub mod operations {
     pub const SEQUENCES_LIST: &str = "sequences.list";
     pub const SEQUENCES_PAUSE: &str = "sequences.pause";
     pub const SEQUENCES_RESUME: &str = "sequences.resume";
+    pub const SITE_CUSTOMERS_INVITE: &str = "site.customers.invite";
     pub const TAGGING_APPLY: &str = "tagging.apply";
     pub const TAGGING_GET: &str = "tagging.get";
     pub const TAGGING_LIST: &str = "tagging.list";

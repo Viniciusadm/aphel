@@ -165,6 +165,19 @@ Export, validate, plan and apply portable configuration packages of the organiza
 | Web package | yes |
 | Blueprints | Recommended by every blueprint (inherited from `crm`). |
 
+### Customer area (`customer_portal`)
+
+The customer area on the site: people of a client company sign in with their own account (the customer accounts of `site`), switch between the companies they reach and see the sections modules and plugins contribute, each limited by the person's role in that company. Access is given on the person's page, to a company the person is linked to, and the invitation goes by email.
+
+| | |
+| --- | --- |
+| Layer | capability |
+| Depends on | `site`, `people` |
+| Optional dependencies | none |
+| Permissions | `customer_portal.manage` |
+| Web package | yes |
+| Blueprints | Required by `accounting_firm`. |
+
 ### Dashboard (`dashboard`)
 
 Home dashboard: widget catalog and data, per-user layout and the organization default layout.

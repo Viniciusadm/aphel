@@ -16,6 +16,7 @@ pub(crate) mod handler;
 pub(crate) mod http;
 pub(crate) mod images;
 pub(crate) mod invalidation;
+pub(crate) mod invite;
 pub(crate) mod pages;
 pub(crate) mod paths;
 pub(crate) mod people_link;
@@ -186,6 +187,11 @@ impl Module for SiteModule {
         )));
         app.permission(PermissionDefinition::record(CUSTOMERS_READ.clone()))
             .grant_to(["admin", "manager"]);
+        app.permission(PermissionDefinition::administrative(
+            invite::CUSTOMERS_INVITE.clone(),
+        ))
+        .grant_to(["admin"]);
+        invite::register(app);
         app.contribute::<dyn SiteRequestHandler>(Arc::new(handler::SiteHandler));
         app.contribute::<dyn aphel_sdk::provisioning::Provisioner>(Arc::new(
             provision::LinkProvisioner,

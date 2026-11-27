@@ -41,6 +41,7 @@ import webhooksModule from '@modules/webhooks'
 import integrationsModule from '@modules/integrations'
 import connectorsModule from '@modules/connectors'
 import documentLibraryModule from '@modules/document_library'
+import customerPortalModule from '@modules/customer_portal'
 import wasmRuntimeModule from '@modules/wasm_runtime'
 import importsModule from '@modules/imports'
 import exportsModule from '@modules/exports'
@@ -117,6 +118,7 @@ export const MODULES: WebModule[] = [
   integrationsModule,
   connectorsModule,
   documentLibraryModule,
+  customerPortalModule,
   wasmRuntimeModule,
   importsModule,
   exportsModule,

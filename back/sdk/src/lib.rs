@@ -178,6 +178,7 @@ pub mod notifications;
 pub mod configuration;
 
 pub mod connectors;
+pub mod customer_portal;
 
 pub mod exports;
 

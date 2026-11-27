@@ -1,0 +1,45 @@
+{
+  "name": "Área do cliente",
+  "description": "Área do cliente no site: as pessoas das empresas clientes entram com conta própria, trocam entre as empresas que acessam e veem as seções dos módulos e plugins (documentos, pedidos, financeiro, departamento pessoal), conforme o papel em cada empresa.",
+  "section": {
+    "title": "Área do cliente",
+    "description": "Quem entra na área do cliente no site e o que vê em cada empresa.",
+    "companyEmpty": "Ninguém desta empresa acessa a área do cliente",
+    "companyHint": "Para dar acesso, abra a ficha da pessoa vinculada a esta empresa.",
+    "personEmpty": "Esta pessoa ainda não acessa a área do cliente",
+    "grant": "Dar acesso",
+    "role": "Papel",
+    "invitedAt": "Convidado em {{date}}",
+    "notInvited": "Sem convite enviado",
+    "invite": "Enviar convite",
+    "resend": "Reenviar convite",
+    "revoke": "Remover acesso",
+    "revokeTitle": "Remover o acesso de {{name}}?",
+    "revokeDescription": "A conta continua existindo, mas deixa de ver esta empresa na área do cliente.",
+    "cancel": "Cancelar",
+    "changed": "Papel alterado",
+    "invited": "Convite enviado",
+    "revoked": "Acesso removido",
+    "granted": "Acesso concedido",
+    "grantedInvited": "Acesso concedido e convite enviado"
+  },
+  "grant": {
+    "title": "Dar acesso à área do cliente",
+    "description": "Escolha a empresa e o papel. O convite chega por e-mail com um link para criar a senha, válido por 7 dias.",
+    "company": "Empresa",
+    "noCompany": "A pessoa não tem outra empresa vinculada sem acesso. Vincule-a a uma empresa primeiro.",
+    "roleHelp": "Administrador vê todas as seções; os outros papéis veem só as seções feitas para eles.",
+    "invite": "Enviar convite por e-mail agora",
+    "inviteHelp": "Sem convite, a pessoa pode entrar depois pelo \"Esqueci a senha\" com o mesmo e-mail.",
+    "submit": "Dar acesso",
+    "saving": "Salvando…"
+  },
+  "errors": {
+    "customer_portal_not_linked": "A pessoa não está vinculada a esta empresa",
+    "customer_portal_access_exists": "Esta pessoa já tem acesso a esta empresa",
+    "customer_portal_invalid_role": "Escolha um dos papéis",
+    "customer_portal_person_without_email": "Cadastre o e-mail da pessoa para convidá-la",
+    "customer_portal_invite_not_sent": "O convite não saiu: confira o envio de e-mail nas configurações",
+    "customer_portal_record_not_found": "Pessoa ou empresa não encontrada"
+  }
+}
