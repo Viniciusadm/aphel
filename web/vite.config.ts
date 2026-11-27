@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -29,6 +29,20 @@ const sharedEntries: Record<string, { specifier: string; source: string }> = {
   'react-i18next': { specifier: 'react-i18next', source: 'runtime/react-i18next.js' },
   sdk: { specifier: '@aphel/web-sdk', source: 'src/sdk/index.ts' },
   ui: { specifier: '@aphel/ui', source: 'src/sdk/ui-entry.ts' },
+}
+
+function coreIslands(): Record<string, string> {
+  const root = fromHere('./islands')
+  if (!existsSync(root)) return {}
+  const entries: Record<string, string> = {}
+  for (const owner of readdirSync(root, { withFileTypes: true })) {
+    if (!owner.isDirectory() || owner.name.startsWith('_')) continue
+    for (const file of readdirSync(`${root}/${owner.name}`)) {
+      const match = /^([a-z0-9_-]+)\.tsx?$/.exec(file)
+      if (match) entries[`islands/${owner.name}/${match[1]}`] = `${root}/${owner.name}/${file}`
+    }
+  }
+  return entries
 }
 
 function pluginImportMap(): Plugin {
@@ -75,10 +89,12 @@ export default defineConfig(({ command }) => ({
         ...Object.fromEntries(
           Object.entries(sharedEntries).map(([name, entry]) => [`shared/${name}`, fromHere(`./${entry.source}`)]),
         ),
+        ...coreIslands(),
       },
       preserveEntrySignatures: 'exports-only',
       output: {
-        entryFileNames: (chunk) => (chunk.name.startsWith('shared/') ? '[name].js' : 'assets/[name]-[hash].js'),
+        entryFileNames: (chunk) =>
+          chunk.name.startsWith('shared/') || chunk.name.startsWith('islands/') ? '[name].js' : 'assets/[name]-[hash].js',
         assetFileNames: (asset) =>
           asset.names.some((name) => /(^|\/)ui\.css$/.test(name)) ? 'shared/ui.css' : 'assets/[name]-[hash][extname]',
         codeSplitting: {

@@ -111,6 +111,8 @@ pub struct Customer {
     pub email: String,
     pub name: String,
     pub email_verified: bool,
+    #[serde(default)]
+    pub person_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

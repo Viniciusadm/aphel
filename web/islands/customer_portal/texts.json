@@ -1,0 +1,28 @@
+{
+  "pt-BR": {
+    "area": {
+      "title": "Área do cliente",
+      "greeting": "Olá, {{name}}.",
+      "company": "Empresa",
+      "sections": "Seções",
+      "loading": "Carregando…",
+      "failed": "Não foi possível carregar a área do cliente. Tente de novo em instantes.",
+      "noAccess": "Sua conta ainda não tem acesso a nenhuma empresa. Fale com o escritório para liberar.",
+      "noSections": "Ainda não há nada para mostrar nesta empresa.",
+      "account": "Voltar para minha conta"
+    }
+  },
+  "en": {
+    "area": {
+      "title": "Customer area",
+      "greeting": "Hello, {{name}}.",
+      "company": "Company",
+      "sections": "Sections",
+      "loading": "Loading…",
+      "failed": "The customer area could not be loaded. Try again in a moment.",
+      "noAccess": "Your account does not reach any company yet. Ask the firm to give you access.",
+      "noSections": "There is nothing to show for this company yet.",
+      "account": "Back to my account"
+    }
+  }
+}

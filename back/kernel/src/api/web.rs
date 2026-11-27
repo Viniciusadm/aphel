@@ -20,6 +20,25 @@ use crate::modules::{
 #[allow_missing = true]
 struct WebAssets;
 
+const CORE_ISLANDS_DIR: &str = "islands";
+
+fn island_segment(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 40
+        && value
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
+}
+
+pub fn core_island(owner: &str, name: &str) -> Option<Vec<u8>> {
+    if !island_segment(owner) || !island_segment(name) {
+        return None;
+    }
+    let path = format!("{CORE_ISLANDS_DIR}/{owner}/{name}.js");
+    WebAssets::get(&path)?;
+    Some(format!("export {{ default }} from \"{RESERVED_PREFIX}/{path}\";\n").into_bytes())
+}
+
 const INDEX_FILE: &str = "index.html";
 const HASHED_ASSETS_PREFIX: &str = "assets/";
 const DOCS_PREFIX: &str = "docs";

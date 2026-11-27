@@ -16,6 +16,7 @@ pub mod sso;
 pub mod state;
 pub(crate) mod telemetry;
 pub(crate) mod web;
+pub use web::core_island;
 
 use axum::Router;
 use axum::middleware;

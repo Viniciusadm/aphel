@@ -999,10 +999,12 @@ dependencies = [
 name = "aphel-mod-customer-portal"
 version = "0.1.1"
 dependencies = [
+ "aphel-contract-site",
  "aphel-kernel",
  "aphel-sdk",
  "async-trait",
  "axum",
+ "bytes",
  "chrono",
  "serde",
  "serde_json",

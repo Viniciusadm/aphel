@@ -257,6 +257,8 @@ pub struct SiteCustomer {
     pub email: String,
     pub name: String,
     pub email_verified: bool,
+    #[serde(default)]
+    pub person_id: Option<String>,
 }
 
 pub const CUSTOMER_RECORD_TYPE: &str = "site.customer";

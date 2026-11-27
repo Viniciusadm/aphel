@@ -1,7 +1,7 @@
 pub mod api {
     pub use aphel_kernel::api::{
-        dto, error, extractors, payload_limit, rate_limit, record_services, routes, session_cookie,
-        sso, state,
+        core_island, dto, error, extractors, payload_limit, rate_limit, record_services, routes,
+        session_cookie, sso, state,
     };
 }
 

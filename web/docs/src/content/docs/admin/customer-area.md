@@ -1,0 +1,46 @@
+---
+title: Customer area
+description: Give the people of client companies their own sign-in on the site, where they see documents, requests and the other sections of the modules and plugins, limited to the companies and roles you choose.
+sidebar:
+  order: 10
+---
+
+The `customer_portal` module puts a **customer area** on the organization's site. People of a client company sign in with their own account, switch between the companies they reach and see the sections the installed modules and plugins bring, such as documents, requests, finance or payroll. It is built on the customer accounts of the `site` module and on the links between people and companies of `people`.
+
+## Give access
+
+Access is given person by person, to a company the person is linked to (the main company of the contact or another link).
+
+1. Open the person's page. The **Área do cliente** section lists the companies the person reaches.
+2. Choose **Dar acesso**, the company and the role, and keep **Enviar convite por e-mail agora** on.
+3. The person receives an email with a link to create the password, valid for 7 days. After that, they sign in on the site with their email. A lost link is replaced with **Reenviar convite** or by the person with *Forgot password*.
+
+The company's page lists who reaches it, where the role can be changed, the invitation sent again and the access removed. Removing an access keeps the customer account; it just no longer sees that company. Giving access needs the permission `customer_portal.manage` (administrators and managers by default) and sending the invitation needs outgoing email (SMTP).
+
+**Roles.** `admin` sees every section. The other roles come from the installed sections: each section says which roles see it, and a section that names none is seen by everyone with access to the company. A plugin of payroll may declare a `dp` role, for example, so the person who only handles payroll sees just that section.
+
+## On the site
+
+The area answers at `/area` under the site address and appears in *My account* (`/conta`). It needs a signed-in customer, is never cached and is not indexed. The page shows the companies of the person (a list to switch when there are several), and a tab for each section the person's role sees in the chosen company. The chosen company and section stay in the address (`?empresa=<id>&secao=<key>`), so the page can be bookmarked.
+
+## Sections
+
+A section is an island (see [Site pages](/_aphel/docs/plugins/site-pages/#islands)) that the area mounts with the props `company_id`, `role`, `locale` and `section`.
+
+**From a plugin**, declare the section and ship the island:
+
+```toml
+[[contribute]]
+point = "customer_portal.section"
+name = "payroll"
+
+[contribute.data]
+label = { "pt-BR" = "Departamento pessoal", en = "Payroll" }
+island = "br_payroll:entries"
+order = 40
+roles = [{ key = "dp", label = { "pt-BR" = "Departamento pessoal", en = "Payroll" } }]
+```
+
+The island calls the plugin's own site routes, which receive the signed-in customer in `request.customer` (`person_id` included). Before answering, the route checks the access with the operation `customer_portal.access` (`{ person_id, company_id }`), which answers the person's `role` in that company and the `sections` the role sees, or `403 customer_portal_no_access`.
+
+**From a native module**, contribute `aphel_sdk::customer_portal::PortalSection`: `info()` gives the key, label, roles, order and the island, and `handle()` answers the island's calls to `/_aphel/site/api/customer_portal/sections/<key>/<company_id>/<path>`, which the area only forwards after checking the customer's access and role. The island of a native module lives in `web/islands/<module>/<name>.tsx`; the web build emits it as `islands/<module>/<name>.js`, and the module publishes it through a site content source that answers with `aphel_sdk::platform::api::core_island`. These islands use their own small styles on top of the site theme colors and keep their texts in a `texts.json` next to them (pt-BR and en).

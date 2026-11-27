@@ -200,6 +200,7 @@ pub(crate) async fn sign_up(
         email,
         name,
         email_verified: false,
+        person_id: None,
     })
 }
 

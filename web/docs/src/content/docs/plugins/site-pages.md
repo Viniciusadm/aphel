@@ -314,7 +314,7 @@ page = "orders"
 | `customer_field` | Also restricts the records to those whose field holds the customer id (a public field of the entity). Implies `requires_customer`. |
 | `[[site.account]]` | Links shown in *My account* (`key`, `label`, `page`); the page must need a customer and have no parameters. |
 
-Templates receive `customer` (`{ id, email, name, email_verified }` or nothing) and the theme gets `site.account` (`home`, `login`, `signup`, `logout`, `password`, `close` addresses) to show *Sign in* or the customer name. Pages seen by a signed-in customer are never cached and answer `Cache-Control: private, no-store`; anonymous pages add `Vary: Cookie`.
+Templates receive `customer` (`{ id, email, name, email_verified, person_id }` or nothing; `person_id` is the linked person, when there is one) and the theme gets `site.account` (`home`, `login`, `signup`, `logout`, `password`, `close` addresses) to show *Sign in* or the customer name. Pages seen by a signed-in customer are never cached and answer `Cache-Control: private, no-store`; anonymous pages add `Vary: Cookie`.
 
 Site routes receive the customer in `request.customer` (see [Routes](/_aphel/docs/plugins/routes/#the-request)), so a route can create an order for whoever is signed in. Store the customer id in a field of your entity (for example `customer`), or point a `record` field at the entity `site.customer`.
 

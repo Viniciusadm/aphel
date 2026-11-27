@@ -29,12 +29,13 @@ fn customer_of(row: &MySqlRow) -> Result<SiteCustomer, sqlx::Error> {
         email_verified: row
             .try_get::<Option<DateTime<Utc>>, _>("email_verified_at")?
             .is_some(),
+        person_id: row.try_get::<Option<String>, _>("person_id").ok().flatten(),
     })
 }
 
 pub(crate) async fn by_email(pool: &Db, email: &str) -> Result<Option<SiteCustomer>, sqlx::Error> {
     let row = sqlx::query(
-        "SELECT id, email, name, email_verified_at FROM site_customers WHERE email = ? AND deleted_at IS NULL",
+        "SELECT id, email, name, email_verified_at, person_id FROM site_customers WHERE email = ? AND deleted_at IS NULL",
     )
     .bind(email)
     .fetch_optional(pool)
@@ -84,7 +85,7 @@ pub(crate) async fn credentials(
     email: &str,
 ) -> Result<Option<(SiteCustomer, Option<String>)>, sqlx::Error> {
     let row = sqlx::query(
-        "SELECT id, email, name, email_verified_at, password_hash FROM site_customers WHERE email = ? AND deleted_at IS NULL",
+        "SELECT id, email, name, email_verified_at, person_id, password_hash FROM site_customers WHERE email = ? AND deleted_at IS NULL",
     )
     .bind(email)
     .fetch_optional(pool)
@@ -126,7 +127,7 @@ pub(crate) async fn live_session(
     stale_after_minutes: i64,
 ) -> Result<Option<LiveSession>, sqlx::Error> {
     let row = sqlx::query(
-        "SELECT c.id, c.email, c.name, c.email_verified_at, s.id AS session_id, \
+        "SELECT c.id, c.email, c.name, c.email_verified_at, c.person_id, s.id AS session_id, \
          s.last_seen_at < NOW(6) - INTERVAL ? MINUTE AS stale \
          FROM site_customer_sessions s JOIN site_customers c ON c.id = s.customer_id \
          WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > NOW(6) AND c.deleted_at IS NULL",
