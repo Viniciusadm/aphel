@@ -54,10 +54,25 @@ fn apply<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
     })
 }
 
+#[derive(Deserialize)]
+struct PostalCodeInput {
+    postal_code: String,
+}
+
+fn postal_code<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
+    Box::pin(async move {
+        let input: PostalCodeInput = operation_input(input)?;
+        let address = service::postal_code(ctx, &input.postal_code).await?;
+        operation_output(crate::http::EnrichmentPostalAddress::from(address))
+    })
+}
+
+const OP_ENRICHMENT_POSTAL_CODE: OperationKey<Value, Value> = operation!("enrichment.postal_code");
 const OP_ENRICHMENT_LOOKUP: OperationKey<Value, Value> = operation!("enrichment.lookup");
 const OP_ENRICHMENT_APPLY: OperationKey<Value, Value> = operation!("enrichment.apply");
 
 pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
-    app.operation(OP_ENRICHMENT_LOOKUP, OperationSpec::external("Look up a company's CNPJ in the configured public source and cache the field-by-field proposal without changing the company: { company_id, cnpj? } -> { id, company_id, cnpj, source, fetched_at, items: [{ data_key, label, field_key, current, proposed, changed }] }"), lookup);
+    app.operation(OP_ENRICHMENT_LOOKUP, OperationSpec::external("Look up a company's CNPJ in the sources contributed by plugins and cache the field-by-field proposal without changing the company: { company_id, cnpj? } -> { id, company_id, cnpj, source, fetched_at, items: [{ data_key, label, field_key, current, proposed, changed }] }"), lookup);
+    app.operation(OP_ENRICHMENT_POSTAL_CODE, OperationSpec::external("Look up the address of a Brazilian postal code (CEP) in the sources contributed by plugins; nothing is stored: { postal_code } -> { postal_code, source, address: { address_street?, address_complement?, address_district?, address_city?, address_city_code?, address_state?, address_postal_code } }"), postal_code);
     app.operation(OP_ENRICHMENT_APPLY, OperationSpec::write("Apply chosen items of a lookup (within 60 minutes) to the company: { lookup_id, items: [data_key], only_blank? } -> { company_id, source, cnpj, fields }").durable(), apply);
 }

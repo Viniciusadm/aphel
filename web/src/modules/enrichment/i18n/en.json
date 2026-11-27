@@ -1,17 +1,8 @@
 {
-  "name": "CNPJ enrichment",
-  "description": "Looks up public company data by CNPJ (BrasilAPI and ReceitaWS) and fills the chosen fields, recording the source of each value.",
+  "name": "Data enrichment",
+  "description": "Looks up public data in the sources installed by plugins (company data by CNPJ, address by postal code) and fills the chosen fields, recording the source of each value.",
   "tab": "Enrichment",
   "settings": {
-    "source": {
-      "label": "Data source",
-      "help": "BrasilAPI is the main one; ReceitaWS allows only 3 lookups per minute",
-      "options": {
-        "brasilapi_then_receitaws": "BrasilAPI, with ReceitaWS as a fallback",
-        "brasilapi": "BrasilAPI only",
-        "receitaws": "ReceitaWS only (limit of 3 lookups per minute)"
-      }
-    },
     "automatic": {
       "label": "Allow automatic enrichment",
       "help": "Only with this on can the automation action \"Enrich company by CNPJ\" fill fields without a click"
@@ -83,12 +74,13 @@
   },
   "company": {
     "title": "CNPJ enrichment",
-    "description": "Look up the company's public data from the Brazilian Federal Revenue (through BrasilAPI or ReceitaWS), compare with the current values and choose what to apply. Nothing is filled without your confirmation.",
+    "description": "Look up the company's public data from the Brazilian Federal Revenue through the installed source, compare with the current values and choose what to apply. Nothing is filled without your confirmation.",
     "cnpj": "CNPJ",
     "search": "Look up",
     "searching": "Looking up…",
     "invalidCnpj": "Invalid CNPJ: check the digits.",
-    "dataNotice": "Only the CNPJ is sent to the public source."
+    "dataNotice": "Only the CNPJ is sent to the public source.",
+    "noSource": "No CNPJ data source is installed. Ask an administrator to install a public data plugin, such as \"Dados públicos do Brasil\"."
   },
   "lookup": {
     "title": "CNPJ {{cnpj}} data",
@@ -126,10 +118,6 @@
     "phone": "Phone",
     "email": "Email"
   },
-  "sources": {
-    "brasilapi": "BrasilAPI",
-    "receitaws": "ReceitaWS"
-  },
   "timeline": {
     "enriched_one": "{{count}} field filled with CNPJ data",
     "enriched_other": "{{count}} fields filled with CNPJ data",
@@ -138,7 +126,6 @@
   "errors": {
     "enrichment_cnpj_missing": "Enter the company CNPJ",
     "enrichment_invalid_cnpj": "Invalid CNPJ",
-    "enrichment_cnpj_not_found": "CNPJ not found in the source",
     "enrichment_source_rate_limited": "The source limited lookups; try again in a few minutes",
     "enrichment_source_unavailable": "The data source is unavailable right now",
     "enrichment_lookup_expired": "The lookup expired; look up again",
@@ -146,7 +133,9 @@
     "enrichment_nothing_to_apply": "Nothing to apply",
     "company_not_found": "Company not found",
     "rate_limited": "Too many lookups in a row; wait a minute",
-    "permission_denied": "You are not allowed to do this"
+    "permission_denied": "You are not allowed to do this",
+    "enrichment_not_found": "Not found in the data source",
+    "enrichment_no_source": "No data source installed; install a public data plugin"
   },
   "permissions": {
     "enrichment.use": "Look up CNPJ and apply public data to companies"

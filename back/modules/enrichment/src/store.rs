@@ -5,7 +5,7 @@ use sqlx::types::Json;
 use sqlx::{MySqlPool, Row};
 use uuid::Uuid;
 
-use crate::sources::CompanyData;
+use crate::sources::LookupData;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::database::transaction::Tx;
 
@@ -15,7 +15,7 @@ pub(crate) struct LookupRow {
     pub(crate) record_id: Uuid,
     pub(crate) cnpj: String,
     pub(crate) source: String,
-    pub(crate) data: CompanyData,
+    pub(crate) data: LookupData,
     pub(crate) fetched_at: DateTime<Utc>,
 }
 

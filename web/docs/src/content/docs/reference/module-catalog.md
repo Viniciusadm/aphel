@@ -139,9 +139,9 @@ Call logging as tasks, call outcomes, call sessions, telephony providers and the
 | Web package | yes |
 | Blueprints | Recommended by `real_estate`, `sales`. |
 
-### CNPJ enrichment (`enrichment`)
+### Data enrichment (`enrichment`)
 
-Looks up public company data by CNPJ (BrasilAPI and ReceitaWS) and fills the chosen fields, recording the source of each value. Always triggered manually unless the automation is enabled.
+Looks up public data by identifier (company data by CNPJ, address by postal code) in the sources contributed by plugins to `enrichment.source`, and fills the chosen fields, recording the source of each value. Always triggered manually unless the automation is enabled.
 
 | | |
 | --- | --- |

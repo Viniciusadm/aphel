@@ -4,14 +4,15 @@ use axum::extract::{Path, State};
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::BTreeMap;
 use utoipa::ToSchema;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 use uuid::Uuid;
 
-use crate::service::{self, Applied, Lookup, ProposalItem};
+use crate::service::{self, Applied, Lookup, PostalAddress, ProposalItem};
 use crate::store::{self, FieldSourceRow};
-use crate::{AUTOMATIC_SETTING, CNPJ_FIELD, COMPANY, SOURCE_SETTING, USE, cnpj};
+use crate::{AUTOMATIC_SETTING, CNPJ_FIELD, COMPANY, USE, cnpj, sources};
 use aphel_kernel::context::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::state::AppState;
@@ -29,6 +30,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(company_overview))
         .routes(routes!(create_lookup))
         .routes(routes!(apply_lookup))
+        .routes(routes!(postal_code_lookup))
 }
 
 fn timestamp(value: DateTime<Utc>) -> String {
@@ -50,7 +52,7 @@ pub(crate) struct EnrichmentFieldSource {
     pub(crate) field_key: String,
     #[schema(example = "legal_name")]
     pub(crate) data_key: String,
-    #[schema(example = "brasilapi")]
+    #[schema(example = "BrasilAPI")]
     pub(crate) source: String,
     #[schema(example = "00.000.000/0001-91")]
     pub(crate) cnpj: String,
@@ -79,8 +81,7 @@ impl From<FieldSourceRow> for EnrichmentFieldSource {
 pub(crate) struct EnrichmentCompanyOverview {
     pub(crate) company_id: String,
     pub(crate) cnpj: Option<String>,
-    #[schema(example = "brasilapi_then_receitaws")]
-    pub(crate) source_mode: String,
+    pub(crate) source_installed: bool,
     pub(crate) automatic: bool,
     pub(crate) sources: Vec<EnrichmentFieldSource>,
 }
@@ -118,7 +119,7 @@ pub(crate) struct EnrichmentLookup {
     pub(crate) company_id: String,
     #[schema(example = "00.000.000/0001-91")]
     pub(crate) cnpj: String,
-    #[schema(example = "brasilapi")]
+    #[schema(example = "BrasilAPI")]
     pub(crate) source: String,
     pub(crate) fetched_at: String,
     pub(crate) items: Vec<EnrichmentProposalItem>,
@@ -176,7 +177,7 @@ pub(crate) struct ApplyEnrichmentLookup {
     tag = TAG,
     operation_id = "enrichment_company",
     security(("session_cookie" = [])),
-    description = "Enrichment state of a company: configured CNPJ field and its value, source mode, whether automatic enrichment is allowed and the source (provider, CNPJ, date) of every field filled by the module. Requires `enrichment.use` and `organizations.read`.",
+    description = "Enrichment state of a company: configured CNPJ field and its value, whether a CNPJ source plugin is installed, whether automatic enrichment is allowed and the source (provider, CNPJ, date) of every field filled by the module. Requires `enrichment.use` and `organizations.read`.",
     params(("company_id" = String, Path, description = "Company id")),
     responses(
         (status = 200, description = "Company enrichment state", body = Data<EnrichmentCompanyOverview>),
@@ -205,11 +206,7 @@ async fn company_overview(
         data: EnrichmentCompanyOverview {
             company_id: company_id.to_string(),
             cnpj,
-            source_mode: settings
-                .get(SOURCE_SETTING)
-                .and_then(Value::as_str)
-                .unwrap_or(crate::sources::BRASILAPI_THEN_RECEITAWS)
-                .to_owned(),
+            source_installed: sources::installed(&ctx, sources::CNPJ),
             automatic: settings
                 .get(AUTOMATIC_SETTING)
                 .and_then(Value::as_bool)
@@ -225,13 +222,14 @@ async fn company_overview(
     tag = TAG,
     operation_id = "enrichment_lookup",
     security(("session_cookie" = [])),
-    description = "Looks up the company CNPJ (typed or read from the configured CNPJ field) in the configured public source (BrasilAPI, ReceitaWS or BrasilAPI with ReceitaWS as fallback) and returns the proposal field by field (current x new value). Nothing is written to the company: apply with `POST /lookups/{lookup_id}/apply` within 60 minutes. Requires `enrichment.use` and `organizations.read`.",
+    description = "Looks up the company CNPJ (typed or read from the configured CNPJ field) in the sources contributed by plugins to `enrichment.source` (in their priority order, the next one tried when a source fails) and returns the proposal field by field (current x new value). Nothing is written to the company: apply with `POST /lookups/{lookup_id}/apply` within 60 minutes. Requires `enrichment.use` and `organizations.read`.",
     request_body = CreateEnrichmentLookup,
     responses(
         (status = 201, description = "Lookup result", body = Data<EnrichmentLookup>),
         (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
-        (status = 404, description = "Company not found (`company_not_found`), CNPJ not found in the source (`enrichment_cnpj_not_found`) or module disabled (`module_disabled`)", body = ErrorEnvelope),
+        (status = 404, description = "Company not found (`company_not_found`), CNPJ not found in the sources (`enrichment_not_found`) or module disabled (`module_disabled`)", body = ErrorEnvelope),
         (status = 422, description = "Missing CNPJ (`enrichment_cnpj_missing`), invalid CNPJ (`enrichment_invalid_cnpj`) or invalid request (`enrichment_invalid_request`)", body = ErrorEnvelope),
+        (status = 409, description = "No CNPJ source plugin installed (`enrichment_no_source`)", body = ErrorEnvelope),
         (status = 429, description = "Too many lookups (`rate_limited`) or source limit reached (`enrichment_source_rate_limited`)", body = ErrorEnvelope),
         (status = 503, description = "Source unavailable (`enrichment_source_unavailable`)", body = ErrorEnvelope),
     )
@@ -284,5 +282,55 @@ async fn apply_lookup(
     let applied = service::apply(&ctx, lookup_id, &request.items, request.only_blank).await?;
     Ok(Json(Data {
         data: applied.into(),
+    }))
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct EnrichmentPostalAddress {
+    #[schema(example = "70040-010")]
+    pub(crate) postal_code: String,
+    #[schema(example = "ViaCEP")]
+    pub(crate) source: String,
+    #[schema(value_type = Object, example = json!({ "address_street": "Esplanada dos Ministérios", "address_district": "Zona Cívico-Administrativa", "address_city": "Brasília", "address_state": "DF", "address_postal_code": "70040-010" }))]
+    pub(crate) address: BTreeMap<String, String>,
+}
+
+impl From<PostalAddress> for EnrichmentPostalAddress {
+    fn from(address: PostalAddress) -> Self {
+        Self {
+            postal_code: address.postal_code,
+            source: address.source,
+            address: address.data,
+        }
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/enrichment/postal-codes/{postal_code}",
+    tag = TAG,
+    operation_id = "enrichment_postal_code",
+    security(("session_cookie" = [])),
+    description = "Looks up the address of a Brazilian postal code (CEP) in the sources contributed by plugins to `enrichment.source`. Nothing is stored. Address keys: `address_street`, `address_complement`, `address_district`, `address_city`, `address_city_code` (IBGE), `address_state`, `address_postal_code`. Requires `enrichment.use`.",
+    params(("postal_code" = String, Path, description = "CEP, with or without the dash")),
+    responses(
+        (status = 200, description = "Address of the postal code", body = Data<EnrichmentPostalAddress>),
+        (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Postal code not found in the sources (`enrichment_not_found`) or module disabled (`module_disabled`)", body = ErrorEnvelope),
+        (status = 409, description = "No postal code source plugin installed (`enrichment_no_source`)", body = ErrorEnvelope),
+        (status = 422, description = "Invalid postal code (`enrichment_invalid_postal_code`)", body = ErrorEnvelope),
+        (status = 429, description = "Too many lookups (`rate_limited`) or source limit reached (`enrichment_source_rate_limited`)", body = ErrorEnvelope),
+        (status = 503, description = "Source unavailable (`enrichment_source_unavailable`)", body = ErrorEnvelope),
+    )
+)]
+async fn postal_code_lookup(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path(postal_code): Path<String>,
+) -> Result<Json<Data<EnrichmentPostalAddress>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let address = service::postal_code(&ctx, &postal_code).await?;
+    Ok(Json(Data {
+        data: address.into(),
     }))
 }

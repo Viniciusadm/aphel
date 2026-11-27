@@ -387,20 +387,22 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `last_active_call_outcome` | 409 | The organization needs at least one active call outcome. |
 | `telephony_provider_not_found` | 404 | Telephony provider is not available. |
 
-### CNPJ enrichment (`enrichment`)
+### Data enrichment (`enrichment`)
 
 | Code | Status | Meaning |
 | --- | --- | --- |
 | `company_not_found` | 404 | Company was not found. |
 | `enrichment_automatic_disabled` | 422 | Automatic enrichment is turned off in the module settings. |
 | `enrichment_cnpj_missing` | 422 | Informe o CNPJ da empresa. |
-| `enrichment_cnpj_not_found` | 404 | The CNPJ was not found in the data source. |
 | `enrichment_invalid_cnpj` | 422 | CNPJ inválido. |
+| `enrichment_invalid_postal_code` | 422 | The postal code does not have 8 digits. |
 | `enrichment_invalid_request` | 422 | The request has invalid fields. |
 | `enrichment_lookup_expired` | 422 | The lookup expired; query the CNPJ again. |
 | `enrichment_lookup_not_found` | 404 | The lookup was not found. |
+| `enrichment_no_source` | 409 | No plugin contributes a source for this identifier to `enrichment.source`. |
+| `enrichment_not_found` | 404 | The CNPJ or postal code was not found in the data sources. |
 | `enrichment_nothing_to_apply` | 422 | No selected item has a mapped field and a value different from the current one. |
-| `enrichment_source_rate_limited` | 429 | A ReceitaWS aceita poucas consultas por minuto; tente novamente em instantes. |
+| `enrichment_source_rate_limited` | 429 | The data source limited the lookups; try again in a few minutes. |
 | `enrichment_source_unavailable` | 503 | Enrichment source unavailable. |
 
 ### Configuration packages (`config_packages`)

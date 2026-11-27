@@ -28,7 +28,8 @@ import { Field } from '@/components/ui/field'
 const KNOWN_ERRORS = [
   'enrichment_cnpj_missing',
   'enrichment_invalid_cnpj',
-  'enrichment_cnpj_not_found',
+  'enrichment_not_found',
+  'enrichment_no_source',
   'enrichment_source_rate_limited',
   'enrichment_source_unavailable',
   'enrichment_lookup_expired',
@@ -128,7 +129,10 @@ export function CompanyEnrichmentTab({ recordId, readOnly }: RecordTabRenderProp
         <h2 className="text-base font-semibold">{t('company.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('company.description')}</p>
       </div>
-      {canLookup && (
+      {overview.data && !overview.data.source_installed && (
+        <p className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">{t('company.noSource')}</p>
+      )}
+      {canLookup && overview.data?.source_installed !== false && (
         <form onSubmit={(event) => void search(event)}>
           <Field id="enrichment-cnpj" label={t('company.cnpj')}>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -156,7 +160,7 @@ export function CompanyEnrichmentTab({ recordId, readOnly }: RecordTabRenderProp
         <div className="grid gap-3 rounded-md border bg-card p-3">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-medium">{t('lookup.title', { cnpj: formatStoredTextMask(lookup.cnpj, 'cnpj') })}</p>
-            <Badge variant="secondary">{t(`sources.${lookup.source}`)}</Badge>
+            <Badge variant="secondary">{lookup.source}</Badge>
             <span className="text-xs text-muted-foreground">{formatDateTime(lookup.fetched_at, formatting)}</span>
           </div>
           <ul className="grid gap-2">
@@ -235,7 +239,7 @@ export function CompanyEnrichmentTab({ recordId, readOnly }: RecordTabRenderProp
                 </div>
                 <span className="text-xs text-muted-foreground">
                   {t('history.source', {
-                    source: t(`sources.${source.source}`),
+                    source: source.source,
                     cnpj: source.cnpj,
                     date: formatDateTime(source.applied_at, formatting),
                   })}

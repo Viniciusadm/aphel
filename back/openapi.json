@@ -23102,7 +23102,7 @@
         "tags": [
           "enrichment"
         ],
-        "description": "Looks up the company CNPJ (typed or read from the configured CNPJ field) in the configured public source (BrasilAPI, ReceitaWS or BrasilAPI with ReceitaWS as fallback) and returns the proposal field by field (current x new value). Nothing is written to the company: apply with `POST /lookups/{lookup_id}/apply` within 60 minutes. Requires `enrichment.use` and `organizations.read`.",
+        "description": "Looks up the company CNPJ (typed or read from the configured CNPJ field) in the sources contributed by plugins to `enrichment.source` (in their priority order, the next one tried when a source fails) and returns the proposal field by field (current x new value). Nothing is written to the company: apply with `POST /lookups/{lookup_id}/apply` within 60 minutes. Requires `enrichment.use` and `organizations.read`.",
         "operationId": "enrichment_lookup",
         "parameters": [
           {
@@ -23148,7 +23148,7 @@
             }
           },
           "404": {
-            "description": "Company not found (`company_not_found`), CNPJ not found in the source (`enrichment_cnpj_not_found`) or module disabled (`module_disabled`)",
+            "description": "Company not found (`company_not_found`), CNPJ not found in the sources (`enrichment_not_found`) or module disabled (`module_disabled`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -23158,7 +23158,7 @@
             }
           },
           "409": {
-            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "description": "No CNPJ source plugin installed (`enrichment_no_source`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -23325,7 +23325,7 @@
         "tags": [
           "enrichment"
         ],
-        "description": "Enrichment state of a company: configured CNPJ field and its value, source mode, whether automatic enrichment is allowed and the source (provider, CNPJ, date) of every field filled by the module. Requires `enrichment.use` and `organizations.read`.",
+        "description": "Enrichment state of a company: configured CNPJ field and its value, whether a CNPJ source plugin is installed, whether automatic enrichment is allowed and the source (provider, CNPJ, date) of every field filled by the module. Requires `enrichment.use` and `organizations.read`.",
         "operationId": "enrichment_company",
         "parameters": [
           {
@@ -23371,6 +23371,107 @@
           },
           "429": {
             "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "enrichment"
+      }
+    },
+    "/api/v1/enrichment/postal-codes/{postal_code}": {
+      "get": {
+        "tags": [
+          "enrichment"
+        ],
+        "description": "Looks up the address of a Brazilian postal code (CEP) in the sources contributed by plugins to `enrichment.source`. Nothing is stored. Address keys: `address_street`, `address_complement`, `address_district`, `address_city`, `address_city_code` (IBGE), `address_state`, `address_postal_code`. Requires `enrichment.use`.",
+        "operationId": "enrichment_postal_code",
+        "parameters": [
+          {
+            "name": "postal_code",
+            "in": "path",
+            "description": "CEP, with or without the dash",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Address of the postal code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_EnrichmentPostalAddress"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Postal code not found in the sources (`enrichment_not_found`) or module disabled (`module_disabled`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No postal code source plugin installed (`enrichment_no_source`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid postal code (`enrichment_invalid_postal_code`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many lookups (`rate_limited`) or source limit reached (`enrichment_source_rate_limited`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Source unavailable (`enrichment_source_unavailable`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -91226,7 +91327,7 @@
             "type": "object",
             "required": [
               "company_id",
-              "source_mode",
+              "source_installed",
               "automatic",
               "sources"
             ],
@@ -91243,9 +91344,8 @@
               "company_id": {
                 "type": "string"
               },
-              "source_mode": {
-                "type": "string",
-                "example": "brasilapi_then_receitaws"
+              "source_installed": {
+                "type": "boolean"
               },
               "sources": {
                 "type": "array",
@@ -91295,7 +91395,36 @@
               },
               "source": {
                 "type": "string",
-                "example": "brasilapi"
+                "example": "BrasilAPI"
+              }
+            }
+          }
+        }
+      },
+      "Data_EnrichmentPostalAddress": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "postal_code",
+              "source",
+              "address"
+            ],
+            "properties": {
+              "address": {
+                "type": "object"
+              },
+              "postal_code": {
+                "type": "string",
+                "example": "70040-010"
+              },
+              "source": {
+                "type": "string",
+                "example": "ViaCEP"
               }
             }
           }
@@ -109305,7 +109434,7 @@
         "type": "object",
         "required": [
           "company_id",
-          "source_mode",
+          "source_installed",
           "automatic",
           "sources"
         ],
@@ -109322,9 +109451,8 @@
           "company_id": {
             "type": "string"
           },
-          "source_mode": {
-            "type": "string",
-            "example": "brasilapi_then_receitaws"
+          "source_installed": {
+            "type": "boolean"
           },
           "sources": {
             "type": "array",
@@ -109370,7 +109498,7 @@
           },
           "source": {
             "type": "string",
-            "example": "brasilapi"
+            "example": "BrasilAPI"
           },
           "value_snapshot": {
             "type": [
@@ -109412,7 +109540,28 @@
           },
           "source": {
             "type": "string",
-            "example": "brasilapi"
+            "example": "BrasilAPI"
+          }
+        }
+      },
+      "EnrichmentPostalAddress": {
+        "type": "object",
+        "required": [
+          "postal_code",
+          "source",
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "object"
+          },
+          "postal_code": {
+            "type": "string",
+            "example": "70040-010"
+          },
+          "source": {
+            "type": "string",
+            "example": "ViaCEP"
           }
         }
       },
@@ -140683,7 +140832,7 @@
     },
     {
       "name": "enrichment",
-      "description": "Company enrichment by CNPJ from public sources",
+      "description": "Public data lookups by CNPJ and postal code, from sources contributed by plugins",
       "x-aphel-module": "enrichment"
     },
     {

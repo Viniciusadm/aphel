@@ -108,9 +108,11 @@ The `ai` module adds summaries, next-step suggestions, a writing assistant and n
 
 Calls are logged and visible to users with the `ai.view_usage` permission (`ai.use` allows using the assistant). Data leaves your installation when this module is enabled. Decide what to allow in line with your privacy policy.
 
-## CNPJ enrichment
+## Data enrichment
 
-The `enrichment` module looks up public company data by CNPJ and fills the fields you choose, recording the source of each value. It uses BrasilAPI, with ReceitaWS as a fallback, so the server needs outbound internet access. The source can be BrasilAPI with ReceitaWS as backup (default), BrasilAPI only, or ReceitaWS only (limited to 3 queries per minute). By default it runs only when a user asks. The automation action that fills fields without a click works only if you turn on automatic enrichment.
+The `enrichment` module looks up public data by identifier and fills the fields you choose, recording the source of each value: company data by CNPJ (the company tab and the automation action) and the address of a postal code (`GET /api/v1/enrichment/postal-codes/{postal_code}` and the `enrichment.postal_code` operation, for forms and plugins). By default it runs only when a user asks. The automation action that fills fields without a click works only if you turn on automatic enrichment.
+
+The sources come from plugins. Each one contributes to the `enrichment.source` point with `identifier` (`cnpj` or `postal_code`), an optional `priority` (lower first, default 100) and an optional `max_per_minute`; the module tries them in order and moves to the next when one fails. The contribution receives `{ op: "lookup", identifier, value }` (only digits) and answers `{ source, data }` with the data keys of the module (`legal_name`, `address_street` and so on) or `{ error: { code, message } }` with `not_found`, `rate_limited` or `unavailable`. The `br_public_data` plugin brings CNPJ from BrasilAPI with ReceitaWS as a fallback (ReceitaWS takes 3 lookups per minute) and postal codes from ViaCEP with BrasilAPI as a fallback; its settings choose one source or both. The server needs outbound internet access. Without a source plugin the lookups answer `enrichment_no_source`.
 
 ## Messaging channels
 

@@ -18,7 +18,7 @@ export interface EnrichmentFieldSource {
 export interface EnrichmentCompanyOverview {
   company_id: string
   cnpj?: string | null
-  source_mode: string
+  source_installed: boolean
   automatic: boolean
   sources: EnrichmentFieldSource[]
 }

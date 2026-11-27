@@ -19,7 +19,7 @@ export function EnrichmentEventContent({ item }: { item: TimelineItem }) {
       <p className="text-sm font-medium break-words">{t('timeline.enriched', { count })}</p>
       <p className="text-xs text-muted-foreground break-words">
         {t('timeline.detail', {
-          source: payload.source ? t(`sources.${payload.source}`) : '',
+          source: payload.source ?? '',
           cnpj: payload.cnpj ?? '',
         })}
       </p>

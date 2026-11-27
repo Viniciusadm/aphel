@@ -434,8 +434,8 @@
     },
     "enrichment": {
       "appears": "como aba de dados públicos em Empresas e na linha do tempo",
-      "name": "Enriquecimento por CNPJ",
-      "description": "Consulta dados públicos de empresas pelo CNPJ (BrasilAPI e ReceitaWS) e preenche os campos escolhidos, registrando a fonte de cada valor."
+      "name": "Enriquecimento de dados",
+      "description": "Consulta dados públicos pelas fontes instaladas em plugins (dados da empresa pelo CNPJ, endereço pelo CEP) e preenche os campos escolhidos, registrando a fonte de cada valor."
     },
     "esign": {
       "appears": "como aba de assinaturas em Oportunidades e na linha do tempo",

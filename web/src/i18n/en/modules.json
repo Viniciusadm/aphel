@@ -434,8 +434,8 @@
     },
     "enrichment": {
       "appears": "as a public data tab on Companies and in the timeline",
-      "name": "CNPJ enrichment",
-      "description": "Looks up public company data by CNPJ (BrasilAPI and ReceitaWS) and fills the chosen fields, recording the source of each value."
+      "name": "Data enrichment",
+      "description": "Looks up public data in the sources installed by plugins (company data by CNPJ, address by postal code) and fills the chosen fields, recording the source of each value."
     },
     "esign": {
       "appears": "as a signatures tab on Deals and in the timeline",

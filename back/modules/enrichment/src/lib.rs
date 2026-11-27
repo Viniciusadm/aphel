@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 
 use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{
-    AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind, SettingOption,
+    AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind,
 };
 use aphel_sdk::platform::application::public_events::{PublicEventDefinition, event};
 use aphel_sdk::platform::database::transaction::Tx;
@@ -32,7 +32,6 @@ const PUBLIC_EVENTS: &[PublicEventDefinition] = &[event(
     aphel_sdk::organizations::RESOURCE,
     "Fields of the company were filled from a public CNPJ lookup",
 )];
-pub(crate) const SOURCE_SETTING: &str = "source";
 pub(crate) const CNPJ_FIELD: &str = "tax_id";
 pub(crate) const AUTOMATIC_SETTING: &str = "automatic";
 
@@ -172,32 +171,7 @@ pub struct EnrichmentModule;
 
 impl EnrichmentModule {
     fn settings(mut manifest: Manifest) -> Manifest {
-        manifest = manifest
-            .setting(
-                SettingField::new(
-                    SOURCE_SETTING,
-                    "Fonte de dados",
-                    SettingKind::Select {
-                        options: vec![
-                            SettingOption {
-                                value: sources::BRASILAPI_THEN_RECEITAWS,
-                                label: "BrasilAPI, com ReceitaWS como reserva",
-                            },
-                            SettingOption {
-                                value: sources::BRASILAPI,
-                                label: "Somente BrasilAPI",
-                            },
-                            SettingOption {
-                                value: sources::RECEITAWS,
-                                label: "Somente ReceitaWS (limite de 3 consultas por minuto)",
-                            },
-                        ],
-                    },
-                )
-                .required()
-                .default_value(json!(sources::BRASILAPI_THEN_RECEITAWS)),
-            )
-            .setting(
+        manifest = manifest.setting(
                 SettingField::new(
                     AUTOMATIC_SETTING,
                     "Permitir enriquecimento automático",
@@ -228,9 +202,9 @@ impl EnrichmentModule {
 #[async_trait]
 impl Module for EnrichmentModule {
     fn manifest(&self) -> Manifest {
-        let mut manifest = Manifest::new(KEY, "CNPJ enrichment", VERSION)
+        let mut manifest = Manifest::new(KEY, "Data enrichment", VERSION)
             .description(
-                "Looks up public company data by CNPJ (BrasilAPI and ReceitaWS) and fills the chosen fields, recording the source of each value. Always triggered manually unless the automation is enabled",
+                "Looks up public data by identifier (company data by CNPJ, address by postal code) in the sources contributed by plugins to `enrichment.source`, and fills the chosen fields, recording the source of each value. Always triggered manually unless the automation is enabled",
             )
             .requires_aphel("0.1.0")
             .optional("deals")
@@ -253,10 +227,13 @@ impl Module for EnrichmentModule {
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
-        app.openapi_tag(http::TAG, "Company enrichment by CNPJ from public sources")
-            .routes(|_| http::router())
-            .action(Arc::new(automation::EnrichCompanyAction))
-            .trigger(Arc::new(automation::CompanyEnrichedTrigger));
+        app.openapi_tag(
+            http::TAG,
+            "Public data lookups by CNPJ and postal code, from sources contributed by plugins",
+        )
+        .routes(|_| http::router())
+        .action(Arc::new(automation::EnrichCompanyAction))
+        .trigger(Arc::new(automation::CompanyEnrichedTrigger));
         app.permission(PermissionDefinition::administrative(USE));
         exposed_operations::register(app);
         for definition in PUBLIC_EVENTS {

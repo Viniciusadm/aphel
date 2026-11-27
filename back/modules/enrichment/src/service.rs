@@ -6,12 +6,10 @@ use chrono::{DateTime, Utc};
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
-use crate::sources::{self, CNPJ_NOT_FOUND, Fetched, SOURCE_RATE_LIMITED};
+use crate::sources::{self, LookupData};
 use crate::store::{self, LookupRow, NewFieldSource};
 use crate::support::{self, actor_id, allow};
-use crate::{
-    CNPJ_FIELD, COMPANY, COMPANY_ENRICHED, DATA_ITEMS, KEY, SOURCE_SETTING, USE, cnpj, data_item,
-};
+use crate::{CNPJ_FIELD, COMPANY, COMPANY_ENRICHED, DATA_ITEMS, KEY, USE, cnpj, data_item};
 use aphel_kernel::context::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_sdk::platform::application::access::Authorizer;
@@ -33,7 +31,6 @@ pub(crate) const CNPJ_ITEM: &str = "cnpj";
 const MINUTE: Duration = Duration::from_secs(60);
 const ORGANIZATION_LOOKUPS_PER_MINUTE: u32 = 60;
 const USER_LOOKUPS_PER_MINUTE: u32 = 15;
-const RECEITAWS_PER_MINUTE: u32 = 3;
 const LOOKUP_VALIDITY_MINUTES: i64 = 60;
 const LOOKUP_RETENTION_HOURS: i64 = 24;
 
@@ -154,36 +151,30 @@ pub(crate) fn is_nothing_to_apply(error: &AppError) -> bool {
     error_code(error) == Some(NOTHING_TO_APPLY)
 }
 
-async fn fetch(mode: &str, cnpj_value: &str) -> Result<Fetched, AppError> {
-    let mut last_error = None;
-    for source in sources::chain(mode) {
-        if source.key() == sources::RECEITAWS
-            && !allow(KEY, "receitaws", RECEITAWS_PER_MINUTE, MINUTE).await?
-        {
-            last_error = Some(AppError::too_many_requests_code(
-                SOURCE_RATE_LIMITED,
-                "a ReceitaWS aceita poucas consultas por minuto; tente novamente em instantes",
-            ));
-            continue;
-        }
-        match source.fetch(cnpj_value).await {
-            Ok(data) => {
-                return Ok(Fetched {
-                    source: source.key(),
-                    data,
-                });
-            }
-            Err(error) => {
-                let keep_previous = last_error.as_ref().is_some_and(|previous: &AppError| {
-                    error_code(previous) == Some(CNPJ_NOT_FOUND)
-                });
-                if !keep_previous {
-                    last_error = Some(error);
-                }
-            }
-        }
-    }
-    Err(last_error.unwrap_or_else(|| AppError::Internal("no company data source".to_owned())))
+fn join_address(data: &LookupData) -> Option<String> {
+    let street = [data.get("address_street"), data.get("address_number")]
+        .into_iter()
+        .flatten()
+        .cloned()
+        .collect::<Vec<_>>()
+        .join(", ");
+    let city = [data.get("address_city"), data.get("address_state")]
+        .into_iter()
+        .flatten()
+        .cloned()
+        .collect::<Vec<_>>()
+        .join("/");
+    let parts: Vec<String> = [
+        (!street.is_empty()).then_some(street),
+        data.get("address_complement").cloned(),
+        data.get("address_district").cloned(),
+        (!city.is_empty()).then_some(city),
+        data.get("address_postal_code").cloned(),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    (!parts.is_empty()).then(|| parts.join(" - "))
 }
 
 pub(crate) async fn lookup(
@@ -224,15 +215,19 @@ pub(crate) async fn lookup(
         USER_LOOKUPS_PER_MINUTE,
     )
     .await?;
-    let mode = setting_text(&settings, SOURCE_SETTING)
-        .unwrap_or_else(|| sources::BRASILAPI_THEN_RECEITAWS.to_owned());
-    let fetched = fetch(&mode, &normalized).await?;
+    let mut fetched = sources::fetch(ctx, sources::CNPJ, &normalized).await?;
+    if let Some(address) = join_address(&fetched.data) {
+        fetched.data.insert("address".to_owned(), address);
+    }
+    fetched
+        .data
+        .insert(CNPJ_ITEM.to_owned(), cnpj::format(&normalized));
     let now = Utc::now();
     let row = LookupRow {
         id: Uuid::now_v7(),
         record_id: company_id,
         cnpj: normalized.clone(),
-        source: fetched.source.to_owned(),
+        source: fetched.source,
         data: fetched.data,
         fetched_at: now,
     };
@@ -421,4 +416,56 @@ pub(crate) fn all_item_keys() -> Vec<String> {
         .chain(DATA_ITEMS.iter().map(|item| item.key))
         .map(str::to_owned)
         .collect()
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct PostalAddress {
+    pub(crate) postal_code: String,
+    pub(crate) source: String,
+    pub(crate) data: LookupData,
+}
+
+pub(crate) const INVALID_POSTAL_CODE: &str = "enrichment_invalid_postal_code";
+const POSTAL_CODE_KEYS: [&str; 7] = [
+    "address_street",
+    "address_complement",
+    "address_district",
+    "address_city",
+    "address_city_code",
+    "address_state",
+    "address_postal_code",
+];
+
+pub(crate) async fn postal_code(ctx: &Ctx<'_>, raw: &str) -> Result<PostalAddress, AppError> {
+    ctx.scope.require(&USE)?;
+    let digits: String = raw.chars().filter(char::is_ascii_digit).collect();
+    if digits.len() != 8 || digits.chars().all(|c| c == '0') {
+        return Err(AppError::invalid_fields_code(
+            INVALID_POSTAL_CODE,
+            "CEP inválido",
+            vec![FieldViolation::new(
+                "postal_code",
+                "informe os 8 dígitos do CEP",
+            )],
+        ));
+    }
+    limit("lookup", ORGANIZATION_LOOKUPS_PER_MINUTE).await?;
+    limit(
+        &format!("lookup_user:{}", actor_id(ctx.scope)),
+        USER_LOOKUPS_PER_MINUTE,
+    )
+    .await?;
+    let fetched = sources::fetch(ctx, sources::POSTAL_CODE, &digits).await?;
+    let mut data: LookupData = fetched
+        .data
+        .into_iter()
+        .filter(|(key, _)| POSTAL_CODE_KEYS.contains(&key.as_str()))
+        .collect();
+    let formatted = format!("{}-{}", &digits[..5], &digits[5..]);
+    data.insert("address_postal_code".to_owned(), formatted.clone());
+    Ok(PostalAddress {
+        postal_code: formatted,
+        source: fetched.source,
+        data,
+    })
 }
