@@ -63,7 +63,8 @@
     "provider": "Provedor de assinatura",
     "providerPlaceholder": "Escolha o provedor",
     "ordered": "Assinar em ordem",
-    "orderedHelp": "Cada signatário só recebe o convite depois que o anterior assinar, na ordem da lista."
+    "orderedHelp": "Cada signatário só recebe o convite depois que o anterior assinar, na ordem da lista.",
+    "selfSigning": "{{provider}} assina o PDF com os certificados digitais A1 cadastrados, na ordem configurada no plugin, sem enviar nada a outras pessoas."
   },
   "status": {
     "sent": "Aguardando",

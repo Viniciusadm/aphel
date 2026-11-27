@@ -226,6 +226,7 @@ export interface components {
             /** Format: int64 */
             max_file_bytes: number;
             ordered: boolean;
+            self_signing: boolean;
         };
         EsignStatus: {
             configured: boolean;
@@ -300,7 +301,7 @@ export interface components {
             related_id?: string | null;
             /** @example quotes.quote */
             related_type?: string | null;
-            signers: components["schemas"]["EsignSignerInput"][];
+            signers?: components["schemas"]["EsignSignerInput"][];
         };
         EsignSignerInput: {
             contact_id?: string | null;

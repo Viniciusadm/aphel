@@ -63,7 +63,8 @@
     "provider": "Signature provider",
     "providerPlaceholder": "Choose the provider",
     "ordered": "Sign in order",
-    "orderedHelp": "Each signer gets the invitation only after the previous one signs, in the order of the list."
+    "orderedHelp": "Each signer gets the invitation only after the previous one signs, in the order of the list.",
+    "selfSigning": "{{provider}} signs the PDF with the stored A1 digital certificates, in the order set in the plugin, without sending anything to other people."
   },
   "status": {
     "sent": "Waiting",

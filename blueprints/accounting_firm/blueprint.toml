@@ -14,9 +14,11 @@ required = [
 ]
 recommended = [
   "enrichment",
+  "esign",
 ]
 runtime = [
   { key = "br_public_data", with = "enrichment" },
+  { key = "esign_a1", with = "esign" },
 ]
 
 [configuration]

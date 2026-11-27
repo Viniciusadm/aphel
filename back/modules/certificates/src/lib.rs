@@ -204,7 +204,7 @@ impl Module for CertificatesModule {
         app.permission(PermissionDefinition::administrative(MANAGE))
             .grant_to(["admin"]);
         app.permission(PermissionDefinition::administrative(USE))
-            .grant_to(["admin"]);
+            .grant_to(["admin", "manager"]);
         app.openapi_tag(TAG, "A1 digital certificates of records")
             .routes(|_| http::router())
             .triggers(triggers::certificate_triggers())

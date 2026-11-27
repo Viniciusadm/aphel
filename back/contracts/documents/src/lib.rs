@@ -83,6 +83,7 @@ pub struct DocumentFile {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EnvelopeSigner {
     pub name: String,
+    #[serde(default)]
     pub email: String,
 }
 
@@ -91,6 +92,10 @@ pub struct SentEnvelope {
     pub envelope_id: String,
     pub document_id: String,
     pub signer_ids: Vec<String>,
+    #[serde(default)]
+    pub completed: bool,
+    #[serde(default)]
+    pub signed_content_base64: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

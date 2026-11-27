@@ -42,6 +42,7 @@ export interface EsignProvider {
   key: string
   label: string
   ordered: boolean
+  self_signing: boolean
   max_file_bytes: number
 }
 

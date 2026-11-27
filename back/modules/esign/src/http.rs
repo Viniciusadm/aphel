@@ -149,6 +149,7 @@ pub(crate) struct EsignProvider {
     #[schema(example = "Clicksign")]
     pub(crate) label: String,
     pub(crate) ordered: bool,
+    pub(crate) self_signing: bool,
     pub(crate) max_file_bytes: u64,
 }
 
@@ -179,6 +180,7 @@ pub(crate) struct CreateEsignRequest {
     pub(crate) record_type: String,
     pub(crate) record_id: String,
     pub(crate) file_id: String,
+    #[serde(default)]
     pub(crate) signers: Vec<EsignSignerInput>,
     pub(crate) message: Option<String>,
     #[schema(example = "clicksign")]
@@ -265,6 +267,7 @@ async fn status(
             key: provider.key,
             label: provider.label,
             ordered: provider.ordered,
+            self_signing: provider.self_signing,
             max_file_bytes: provider.max_file_bytes,
         })
         .collect();

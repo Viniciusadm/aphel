@@ -85436,8 +85436,7 @@
         "required": [
           "record_type",
           "record_id",
-          "file_id",
-          "signers"
+          "file_id"
         ],
         "properties": {
           "file_id": {
@@ -111320,6 +111319,7 @@
           "key",
           "label",
           "ordered",
+          "self_signing",
           "max_file_bytes"
         ],
         "properties": {
@@ -111337,6 +111337,9 @@
             "minimum": 0
           },
           "ordered": {
+            "type": "boolean"
+          },
+          "self_signing": {
             "type": "boolean"
           }
         }

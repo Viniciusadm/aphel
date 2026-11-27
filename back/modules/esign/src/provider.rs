@@ -40,6 +40,8 @@ pub(crate) fn rejected(detail: impl Into<String>) -> AppError {
 
 pub(crate) struct EnvelopeRequest {
     pub(crate) reference: String,
+    pub(crate) record_type: String,
+    pub(crate) record_id: String,
     pub(crate) name: String,
     pub(crate) file_name: String,
     pub(crate) content: Vec<u8>,
@@ -54,6 +56,7 @@ pub(crate) struct Provider {
     pub(crate) key: String,
     pub(crate) label: String,
     pub(crate) ordered: bool,
+    pub(crate) self_signing: bool,
     pub(crate) max_file_bytes: u64,
 }
 
@@ -74,6 +77,7 @@ impl Provider {
                 .get("ordered")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            self_signing: data.get("signers").and_then(Value::as_str) == Some("provider"),
             max_file_bytes: data
                 .get("max_file_bytes")
                 .and_then(Value::as_u64)
@@ -124,6 +128,8 @@ impl Provider {
                 json!({
                     "op": "send",
                     "reference": request.reference,
+                    "record_type": request.record_type,
+                    "record_id": request.record_id,
                     "name": request.name,
                     "file_name": request.file_name,
                     "content_base64": STANDARD.encode(&request.content),
@@ -142,6 +148,29 @@ impl Provider {
             return Err(unavailable("resposta inesperada do plugin de assinatura"));
         }
         Ok(sent)
+    }
+
+    pub(crate) async fn plan(
+        &self,
+        ctx: &Ctx<'_>,
+        record_type: &str,
+        record_id: &str,
+    ) -> Result<Vec<EnvelopeSigner>, AppError> {
+        let output = self
+            .call(
+                ctx,
+                json!({ "op": "plan", "record_type": record_type, "record_id": record_id }),
+            )
+            .await?;
+        let signers: Vec<EnvelopeSigner> = output
+            .get("signers")
+            .cloned()
+            .and_then(|signers| serde_json::from_value(signers).ok())
+            .ok_or_else(|| unavailable("resposta inesperada do plugin de assinatura"))?;
+        if signers.is_empty() {
+            return Err(rejected("o provedor não encontrou quem assina"));
+        }
+        Ok(signers)
     }
 
     pub(crate) async fn cancel(&self, ctx: &Ctx<'_>, envelope_id: &str) -> Result<(), AppError> {

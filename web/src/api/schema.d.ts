@@ -12944,7 +12944,7 @@ export interface components {
             related_id?: string | null;
             /** @example quotes.quote */
             related_type?: string | null;
-            signers: components["schemas"]["EsignSignerInput"][];
+            signers?: components["schemas"]["EsignSignerInput"][];
         };
         CreateExchangeRateRequest: {
             /** @example USD */
@@ -19636,6 +19636,7 @@ export interface components {
             /** Format: int64 */
             max_file_bytes: number;
             ordered: boolean;
+            self_signing: boolean;
         };
         EsignRequest: {
             completed_at?: string | null;

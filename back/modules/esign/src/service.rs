@@ -252,9 +252,13 @@ fn is_email(value: &str) -> bool {
         && !value.chars().any(char::is_whitespace)
 }
 
-fn validate(input: &SendInput) -> Result<(Vec<SignerInput>, Option<String>), AppError> {
+fn validate(
+    input: &SendInput,
+    self_signing: bool,
+) -> Result<(Vec<SignerInput>, Option<String>), AppError> {
     let mut violations = Vec::new();
-    if input.signers.is_empty() {
+    let listed: &[SignerInput] = if self_signing { &[] } else { &input.signers };
+    if !self_signing && input.signers.is_empty() {
         violations.push(FieldViolation::new(
             "signers",
             "informe pelo menos um signatário",
@@ -268,7 +272,7 @@ fn validate(input: &SendInput) -> Result<(Vec<SignerInput>, Option<String>), App
     }
     let mut signers = Vec::new();
     let mut seen = std::collections::BTreeSet::new();
-    for (index, signer) in input.signers.iter().enumerate() {
+    for (index, signer) in listed.iter().enumerate() {
         let name = signer.name.trim().to_owned();
         let email = signer.email.trim().to_lowercase();
         if name.is_empty() || name.chars().count() > 255 {
@@ -354,8 +358,26 @@ pub(crate) async fn send(
     scope: &AccessScope,
     input: SendInput,
 ) -> Result<(RequestRow, Vec<SignerRow>), AppError> {
-    let (signers, message) = validate(&input)?;
+    let provider = provider::choose(ctx, input.provider.as_deref())?;
+    let (mut signers, message) = validate(&input, provider.self_signing)?;
     load_target(ctx, scope, &input.record).await?;
+    if provider.self_signing {
+        signers = provider
+            .plan(
+                ctx,
+                input.record.record_type.as_str(),
+                &input.record.record_id.to_string(),
+            )
+            .await?
+            .into_iter()
+            .take(MAX_SIGNERS)
+            .map(|signer| SignerInput {
+                name: signer.name.chars().take(255).collect(),
+                email: signer.email.chars().take(254).collect(),
+                contact_id: None,
+            })
+            .collect();
+    }
     if let Some(related) = &input.related {
         ensure_related(ctx, scope, related).await?;
     }
@@ -372,7 +394,6 @@ pub(crate) async fn send(
                 })?;
         }
     }
-    let provider = provider::choose(ctx, input.provider.as_deref())?;
     if input.ordered && !provider.ordered && signers.len() > 1 {
         return Err(AppError::validation_code(
             ORDER_UNSUPPORTED,
@@ -415,7 +436,7 @@ pub(crate) async fn send(
         file_id: input.file_id,
         file_name: file.file_name.chars().take(255).collect(),
         provider: provider.key.clone(),
-        ordered: input.ordered && signers.len() > 1,
+        ordered: (input.ordered || provider.self_signing) && signers.len() > 1,
         provider_envelope_id: String::new(),
         provider_document_id: None,
         status: "queued".to_owned(),
@@ -709,7 +730,6 @@ pub(crate) async fn record_ignored(
 }
 
 pub(crate) async fn attach_signed(ctx: &Ctx<'_>, request_id: Uuid) -> Result<(), AppError> {
-    let scope = ctx.scope;
     let Some(request) = store::find_request(ctx.pool(), request_id).await? else {
         return Ok(());
     };
@@ -728,6 +748,15 @@ pub(crate) async fn attach_signed(ctx: &Ctx<'_>, request_id: Uuid) -> Result<(),
             "o PDF assinado ainda não está disponível no provedor",
         ));
     };
+    store_signed(ctx, &request, content).await
+}
+
+pub(crate) async fn store_signed(
+    ctx: &Ctx<'_>,
+    request: &RequestRow,
+    content: Vec<u8>,
+) -> Result<(), AppError> {
+    let scope = ctx.scope;
     let stem = request
         .file_name
         .strip_suffix(".pdf")
@@ -741,7 +770,7 @@ pub(crate) async fn attach_signed(ctx: &Ctx<'_>, request_id: Uuid) -> Result<(),
             UploadFileCommand {
                 file_name: format!("{stem} (assinado).pdf"),
                 content: Bytes::from(content),
-                attach_to: Some(record_of(&request)?),
+                attach_to: Some(record_of(request)?),
                 ip: None,
             },
         )
@@ -755,9 +784,9 @@ pub(crate) async fn attach_signed(ctx: &Ctx<'_>, request_id: Uuid) -> Result<(),
         &mut tx,
         scope,
         SIGNED_FILE_ATTACHED,
-        record_of(&request)?,
+        record_of(request)?,
         event_payload(
-            &request,
+            request,
             &signers,
             json!({ "signed_file_id": file.id, "signed_file_name": file.original_name }),
         ),

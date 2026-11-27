@@ -241,7 +241,7 @@ Sends PDFs attached to any record for electronic signature, one or several signe
 | Optional dependencies | `tasks` |
 | Permissions | `esign.send`, `esign.view` |
 | Web package | yes |
-| Blueprints | Recommended by `agency`, `consultancy`, `real_estate`. |
+| Blueprints | Recommended by `accounting_firm`, `agency`, `consultancy`, `real_estate`. |
 
 ### Email (`email`)
 

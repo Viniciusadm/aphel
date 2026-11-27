@@ -459,6 +459,7 @@ pub fn on_route<P: Plugin>(
             email: customer.email,
             name: customer.name,
             email_verified: customer.email_verified,
+            person_id: None,
         }),
     };
     let response = plugin.on_route(&Ctx::new(), &request)?;

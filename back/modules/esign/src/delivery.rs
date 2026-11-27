@@ -186,6 +186,8 @@ async fn send(
             ctx,
             &EnvelopeRequest {
                 reference: id.to_string(),
+                record_type: request.record_type.clone(),
+                record_id: request.record_id.to_string(),
                 name: name.chars().take(200).collect(),
                 file_name: file.file_name,
                 content: file.content,
@@ -212,8 +214,8 @@ async fn send(
     }
     store::set_request_status(&mut tx, id, store::STATUS_SENT, Utc::now()).await?;
     current.status = store::STATUS_SENT.to_owned();
-    current.provider_envelope_id = sent.envelope_id;
-    current.provider_document_id = Some(sent.document_id);
+    current.provider_envelope_id = sent.envelope_id.clone();
+    current.provider_document_id = Some(sent.document_id.clone());
     service::record_event(
         ctx,
         &mut tx,
@@ -232,6 +234,38 @@ async fn send(
         )],
     )
     .await?;
+    if sent.completed {
+        let now = Utc::now();
+        for signer in &mut signers {
+            store::set_signer_status(&mut tx, signer.id, store::SIGNER_SIGNED, now).await?;
+            signer.status = store::SIGNER_SIGNED.to_owned();
+        }
+        store::set_request_status(&mut tx, id, store::STATUS_COMPLETED, now).await?;
+        current.status = store::STATUS_COMPLETED.to_owned();
+        service::record_event(
+            ctx,
+            &mut tx,
+            ctx.scope,
+            crate::COMPLETED,
+            service::record_of(&current)?,
+            service::event_payload(&current, &signers, json!({ "source": "provider" })),
+            vec![FieldChange::new(
+                "status",
+                json!(store::STATUS_SENT),
+                json!(store::STATUS_COMPLETED),
+            )],
+        )
+        .await?;
+    }
     tx.commit().await?;
+    if let Some(content) = sent.signed_content_base64.as_deref() {
+        use base64::Engine;
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(content.trim())
+            .map_err(|_| {
+                crate::provider::unavailable("o provedor devolveu um PDF assinado inválido")
+            })?;
+        service::store_signed(ctx, &current, bytes).await?;
+    }
     Ok(())
 }

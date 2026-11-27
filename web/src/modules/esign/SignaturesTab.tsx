@@ -247,7 +247,8 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
   const [providerKey, setProviderKey] = useState<string | null>(null)
   const [ordered, setOrdered] = useState(false)
   const provider = providers.find((item) => item.key === providerKey) ?? (providers.length === 1 ? providers[0] : undefined)
-  const canOrder = Boolean(provider?.ordered) && signers.length > 1
+  const selfSigning = Boolean(provider?.self_signing)
+  const canOrder = !selfSigning && Boolean(provider?.ordered) && signers.length > 1
 
   const pdfs = (attachments.data?.data ?? []).filter(
     (attachment) =>
@@ -280,8 +281,9 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
   const valid =
     Boolean(chosenFile) &&
     Boolean(provider) &&
-    signers.length > 0 &&
-    signers.every((signer) => signer.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signer.email.trim()))
+    (selfSigning ||
+      (signers.length > 0 &&
+        signers.every((signer) => signer.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signer.email.trim()))))
 
   const send = async () => {
     if (!chosenFile || !valid) return
@@ -293,7 +295,7 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
         provider: provider?.key,
         ordered: canOrder && ordered,
         file_id: chosenFile,
-        signers: signers.map(({ name, email, contact_id }) => ({
+        signers: selfSigning ? [] : signers.map(({ name, email, contact_id }) => ({
           name: name.trim(),
           email: email.trim(),
           contact_id,
@@ -362,6 +364,9 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
                 </NativeSelect>
             )}
           </Field>
+          {selfSigning ? (
+            <p className="text-sm text-muted-foreground">{t('dialog.selfSigning', { provider: provider?.label ?? '' })}</p>
+          ) : (
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-medium">{t('dialog.signers')}</legend>
             {signers.length === 0 && <p className="text-sm text-muted-foreground">{t('dialog.noSigners')}</p>}
@@ -427,6 +432,7 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
               </Button>
             </div>
           </fieldset>
+          )}
           {canOrder && (
             <ToggleField
               label={t('dialog.ordered')}
