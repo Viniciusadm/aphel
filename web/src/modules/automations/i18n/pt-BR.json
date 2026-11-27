@@ -502,7 +502,9 @@
     "segment_id": "Segmento",
     "rule_id": "Regra de distribuição",
     "sequence_id": "Sequência",
-    "sender": "Enviar pela caixa de"
+    "sender": "Enviar pela caixa de",
+    "attachments": "Anexos (ids de arquivo ou modelos)",
+    "attachment": "Anexo (id de arquivo ou modelo)"
   },
   "hints": {
     "due_in": "Prazo contado a partir da execução.",

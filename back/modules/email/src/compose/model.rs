@@ -42,6 +42,7 @@ pub struct OwnerEmailRequest {
     pub(crate) body_html: Option<String>,
     pub(crate) template_id: Option<String>,
     pub(crate) tracking: Option<bool>,
+    pub(crate) attachment_file_ids: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

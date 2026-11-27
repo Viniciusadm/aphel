@@ -20,7 +20,29 @@ use aphel_sdk::platform::application::shared::DomainEvent;
 use aphel_sdk::platform::domain::access::Permission;
 
 pub(crate) const SEND_OWNER_EMAIL: &str = "send_owner_email";
-const OPTIONS: [&str; 5] = ["to", "template_id", "subject", "body", "tracking"];
+const OPTIONS: [&str; 6] = [
+    "to",
+    "template_id",
+    "subject",
+    "body",
+    "tracking",
+    "attachments",
+];
+const MAX_ATTACHMENTS: usize = 5;
+
+fn attachment_ids(config: &Value) -> Vec<String> {
+    config
+        .get("attachments")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .take(MAX_ATTACHMENTS)
+        .map(str::to_owned)
+        .collect()
+}
 const DEFAULT_EMAIL_FIELD: &str = "email";
 
 fn text<'a>(config: &'a Value, key: &str) -> Option<&'a str> {
@@ -90,7 +112,7 @@ impl AutomationAction for SendOwnerEmail {
     }
 
     fn description(&self) -> &'static str {
-        "Sends an e-mail to the record (its e-mail field or fixed addresses) from the mailbox of the record owner, with a template or a subject and body"
+        "Sends an e-mail to the record (its e-mail field or fixed addresses) from the mailbox of the record owner, with a template or a subject and body, and optionally up to 5 attached files by id (a template such as {{trigger.payload.signed_file_id}} attaches the file of the event)"
     }
 
     fn config_schema(&self) -> Value {
@@ -111,6 +133,7 @@ impl AutomationAction for SendOwnerEmail {
                 "subject": { "type": "string", "maxLength": MAX_TEMPLATE_SUBJECT_LENGTH },
                 "body": { "type": "string" },
                 "tracking": { "type": "boolean" },
+                "attachments": { "type": "array", "maxItems": MAX_ATTACHMENTS, "items": { "type": "string" } },
             },
             "additionalProperties": false,
         })
@@ -201,6 +224,26 @@ impl AutomationAction for SendOwnerEmail {
                 format!("must have at most {MAX_TEMPLATE_BODY_BYTES} bytes"),
             ));
         }
+        match config.get("attachments") {
+            None | Some(Value::Null) => {}
+            Some(Value::Array(items)) if items.len() <= MAX_ATTACHMENTS => {
+                for (index, item) in items.iter().enumerate() {
+                    let valid = item.as_str().is_some_and(|id| {
+                        id.contains("{{") || uuid::Uuid::parse_str(id.trim()).is_ok()
+                    });
+                    if !valid {
+                        violations.push(context.violation(
+                            &format!("attachments.{index}"),
+                            "must be a file id or a template",
+                        ));
+                    }
+                }
+            }
+            Some(_) => violations.push(context.violation(
+                "attachments",
+                format!("must be a list of at most {MAX_ATTACHMENTS} file ids"),
+            )),
+        }
         if !matches!(
             config.get("tracking"),
             None | Some(Value::Null | Value::Bool(_))
@@ -250,6 +293,7 @@ impl AutomationAction for SendOwnerEmail {
                 body_html: text(config, "body").map(str::to_owned),
                 template_id: text(config, "template_id").map(str::to_owned),
                 tracking: config.get("tracking").and_then(Value::as_bool),
+                attachment_file_ids: attachment_ids(config),
             },
         )
         .await?

@@ -133,6 +133,8 @@ Under the workflow options you decide what happens to runs sitting at a wait ste
 
 Other modules contribute more actions when enabled, such as requesting an approval, generating a proposal, sending an email from the owner's mailbox and enriching a company. Actions are limited to the record types they support, and each one checks the permissions it needs when you publish.
 
+**Send an email from the owner's mailbox** takes up to five attachments and **Send message** (WhatsApp, email and other channels) one, each a file id or a template that resolves to one from the trigger. For example, an automation on **PDF assinado anexado** (`esign.signed_file_attached`) with the attachment `{{trigger.payload.signed_file_id}}` sends the signed PDF to the client. On WhatsApp the file goes as a document with the text as its caption, and only inside the 24-hour window: outside it the approved template goes alone.
+
 ### Call webhook
 
 The URL is fixed (it cannot contain variables). You can choose the method (POST by default; GET and DELETE send no body), add up to 20 extra headers, and set the body, which defaults to the automation, run and record ids plus the record. An optional **Signing secret** (at least 16 characters) is stored encrypted, never shown again, and used to sign the call in the `X-Aphel-Signature` header. The same protection against internal addresses applies as for outgoing webhooks.

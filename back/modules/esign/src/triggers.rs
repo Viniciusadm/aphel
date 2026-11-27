@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::{CANCELLED, COMPLETED, EXPIRED, REFUSED, SENT, SIGNED};
+use crate::{CANCELLED, COMPLETED, EXPIRED, REFUSED, SENT, SIGNED, SIGNED_FILE_ATTACHED};
 use aphel_contract_automation::application::AutomationTrigger;
 use aphel_contract_automation::application::triggers::{TriggerCandidate, event_context};
 use aphel_sdk::platform::application::shared::DomainEvent;
@@ -83,6 +83,11 @@ pub(crate) fn esign_triggers() -> Vec<Arc<dyn AutomationTrigger>> {
             COMPLETED,
             "Assinatura concluída",
             "Quando todos os signatários assinam e o documento é finalizado",
+        ),
+        trigger(
+            SIGNED_FILE_ATTACHED,
+            "PDF assinado anexado",
+            "Quando o PDF assinado é anexado ao registro; {{trigger.payload.signed_file_id}} é o arquivo, para enviar por e-mail ou mensagem",
         ),
         trigger(
             EXPIRED,

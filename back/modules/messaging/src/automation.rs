@@ -13,11 +13,12 @@ use aphel_sdk::platform::domain::access::Permission;
 
 pub(crate) const SEND_MESSAGE: &str = "messaging.send_message";
 const MAX_BODY: usize = 4096;
-const KEYS: [&str; 4] = [
+const KEYS: [&str; 5] = [
     "body",
     "template_name",
     "template_language",
     "template_parameters",
+    "attachment",
 ];
 
 pub(crate) struct SendMessage;
@@ -42,7 +43,7 @@ impl AutomationAction for SendMessage {
         "Enviar mensagem"
     }
     fn description(&self) -> &'static str {
-        "Sends a message in the most recent conversation linked to the record (WhatsApp, e-mail...). Outside the WhatsApp 24-hour window the approved template is sent instead, when one is set"
+        "Sends a message in the most recent conversation linked to the record (WhatsApp, e-mail...). Outside the WhatsApp 24-hour window the approved template is sent instead, when one is set. `attachment` (a file id, or a template such as {{trigger.payload.signed_file_id}}) sends the file as a document with the text as its caption; outside the window only the template goes"
     }
     fn config_schema(&self) -> Value {
         json!({
@@ -52,6 +53,7 @@ impl AutomationAction for SendMessage {
                 "template_name": { "type": "string", "maxLength": 512 },
                 "template_language": { "type": "string", "maxLength": 16 },
                 "template_parameters": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+                "attachment": { "type": "string", "maxLength": 512 },
             },
             "required": ["body"],
             "additionalProperties": false,
@@ -78,6 +80,14 @@ impl AutomationAction for SendMessage {
                     "template_language",
                     "informe o nome e o idioma do modelo juntos",
                 ));
+            }
+            if let Some(attachment) = text(config, "attachment")
+                && !attachment.contains("{{")
+                && uuid::Uuid::parse_str(attachment).is_err()
+            {
+                violations.push(
+                    context.violation("attachment", "informe o id de um arquivo ou um modelo"),
+                );
             }
         }
         Ok(violations)
@@ -110,8 +120,14 @@ impl AutomationAction for SendMessage {
             _ => None,
         };
         let open = sending::window_open(&ctx, conversation_id).await?;
-        let (body, content) = match (open, template) {
-            (false, Some(template)) => (String::new(), template),
+        let attachment = text(config, "attachment").map(|id| OutgoingContent::Media {
+            kind: "document".to_owned(),
+            file_id: id.to_owned(),
+            filename: None,
+        });
+        let (body, content) = match (open, template, attachment) {
+            (false, Some(template), _) => (String::new(), template),
+            (_, _, Some(media)) => (body.to_owned(), media),
             _ => (body.to_owned(), OutgoingContent::Text),
         };
         let (_, _, message) =

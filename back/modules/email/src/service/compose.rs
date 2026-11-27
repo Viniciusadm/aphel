@@ -182,6 +182,7 @@ pub(crate) async fn send_as_owner(
             template_id: request.template_id,
             record: Some(request.record),
             tracking: request.tracking,
+            attachment_file_ids: request.attachment_file_ids,
             ..SendEmailCommand::default()
         },
     )

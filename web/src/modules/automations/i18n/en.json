@@ -502,7 +502,9 @@
     "segment_id": "Segment",
     "rule_id": "Distribution rule",
     "sequence_id": "Sequence",
-    "sender": "Send from the mailbox of"
+    "sender": "Send from the mailbox of",
+    "attachments": "Attachments (file ids or templates)",
+    "attachment": "Attachment (file id or template)"
   },
   "hints": {
     "due_in": "Due time counted from the run.",
