@@ -38,8 +38,29 @@ const OP_ACCESS: OperationKey<Value, Value> = operation!(ACCESS_OPERATION);
 
 #[derive(serde::Deserialize)]
 struct AccessInput {
-    person_id: String,
+    #[serde(default)]
+    person_id: Option<String>,
+    #[serde(default)]
+    customer_id: Option<String>,
     company_id: String,
+}
+
+async fn person_of_customer(customer_id: &str) -> Result<Option<uuid::Uuid>, AppError> {
+    let Ok(id) = uuid::Uuid::parse_str(customer_id.trim()) else {
+        return Ok(None);
+    };
+    let runtime = aphel_sdk::runtime()?;
+    let scope = aphel_sdk::platform::domain::access::AccessScope::system();
+    let ctx = runtime.ctx(&scope).await?;
+    Ok(ctx
+        .load_record(aphel_contract_site::CUSTOMER_RECORD_TYPE, id)
+        .await?
+        .and_then(|customer| {
+            customer
+                .get("person_id")
+                .and_then(Value::as_str)
+                .and_then(|person| uuid::Uuid::parse_str(person).ok())
+        }))
 }
 
 fn access<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
@@ -47,7 +68,13 @@ fn access<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
         let input: AccessInput = operation_input(input)?;
         let denied =
             || AppError::forbidden_code("customer_portal_no_access", "no access to this company");
-        let person = uuid::Uuid::parse_str(input.person_id.trim()).map_err(|_| denied())?;
+        let person = match (input.person_id.as_deref(), input.customer_id.as_deref()) {
+            (Some(person), _) if !person.trim().is_empty() => {
+                uuid::Uuid::parse_str(person.trim()).map_err(|_| denied())?
+            }
+            (_, Some(customer)) => person_of_customer(customer).await?.ok_or_else(denied)?,
+            _ => return Err(denied()),
+        };
         let company = uuid::Uuid::parse_str(input.company_id.trim()).map_err(|_| denied())?;
         let row = store::find_pair(ctx.pool(), person, company)
             .await?
@@ -57,7 +84,7 @@ fn access<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
             .filter(|entry| site::allowed(entry, &row.role))
             .map(|entry| entry.key)
             .collect();
-        operation_output(json!({ "role": row.role, "sections": sections }))
+        operation_output(json!({ "role": row.role, "sections": sections, "person_id": person }))
     })
 }
 
@@ -98,7 +125,7 @@ impl Module for CustomerPortalModule {
         app.operation(
             OP_ACCESS,
             OperationSpec::read(
-                "Check that a person reaches a company in the customer area, for plugin sections serving a signed-in customer (request.customer.person_id): { person_id, company_id } -> { role, sections: [section keys the role sees] }, or 403 customer_portal_no_access",
+                "Check that a person reaches a company in the customer area, for plugin sections serving a signed-in customer: { customer_id (request.customer.id) or person_id, company_id } -> { role, sections: [section keys the role sees], person_id }, or 403 customer_portal_no_access",
             ),
             access,
         );

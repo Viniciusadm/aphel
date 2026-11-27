@@ -1,5 +1,5 @@
 {% extends "layout.html" %}
-{% block title %}{{ "Área do cliente" if site.locale.startswith("pt") else "Customer area" }}{% endblock %}
+{% block title %}{{ "Área do cliente" if site.locale[:2] == "pt" else "Customer area" }}{% endblock %}
 {% block content %}
 <section class="aphel-container customer-area">
   {{ island("area", locale=site.locale, account=site.account.home) }}

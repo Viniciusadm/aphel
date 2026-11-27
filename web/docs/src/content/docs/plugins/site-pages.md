@@ -232,7 +232,7 @@ path = "/cart/items"
 site = true
 ```
 
-A route with `site = true` answers at `/_aphel/site/api/<plugin key>/<path>` on every host of the installation, so scripts on the site reach it from the same origin. It runs like a public route: with the identity of the user who installed the plugin, limited by the plugin capabilities, and rate limited to 60 requests per minute per client address and 600 per minute per plugin. It cannot require a permission and is either public or a site route, not both. Requests other than `GET`, `HEAD` and `OPTIONS` must carry the header `X-Aphel-Site: 1`, which the island loader adds; without it they answer `403 site_request_forbidden`. Bodies are JSON, up to 1 MB.
+A route with `site = true` answers at `/_aphel/site/api/<plugin key>/<path>` on every host of the installation, so scripts on the site reach it from the same origin. It runs like a public route: with the identity of the user who installed the plugin, limited by the plugin capabilities, and rate limited to 60 requests per minute per client address and 600 per minute per plugin. It cannot require a permission and is either public or a site route, not both. Requests other than `GET`, `HEAD` and `OPTIONS` must carry the header `X-Aphel-Site: 1`, which the island loader adds; without it they answer `403 site_request_forbidden`. Bodies are JSON, up to 1 MB, or 12 MB when a customer is signed in (for files sent from the customer area, base64 in the JSON).
 
 ### Data from the backend
 

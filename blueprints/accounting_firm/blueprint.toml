@@ -21,6 +21,7 @@ runtime = [
   "br_cnae",
   { key = "dexion", with = "connectors" },
   { key = "serpro", with = "certificates" },
+  { key = "br_payroll", with = "customer_portal" },
   { key = "esign_a1", with = "esign" },
 ]
 

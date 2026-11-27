@@ -15,6 +15,7 @@ pub(crate) const PREVIEW_SCRIPT_PATH: &str = "/preview.js";
 pub(crate) const ACCOUNT_SCRIPT_PATH: &str = "/account.js";
 const ISLAND_EXTENSION: &str = ".js";
 const MAX_BODY_BYTES: usize = 1024 * 1024;
+const MAX_CUSTOMER_BODY_BYTES: usize = 12 * 1024 * 1024;
 const MAX_DATA_BYTES: usize = 2 * 1024 * 1024;
 const LOADER_CACHE_CONTROL: &str = "public, max-age=3600";
 const ISLAND_CACHE_CONTROL: &str = "public, max-age=300";
@@ -112,7 +113,13 @@ pub(crate) async fn api(state: &AppState, rest: &str, request: Request) -> Respo
             "site requests that change data must be sent by the site scripts",
         ));
     }
-    let body = match axum::body::to_bytes(body, MAX_BODY_BYTES).await {
+    let customer = crate::session::customer(state, &parts.headers).await;
+    let limit = if customer.is_some() {
+        MAX_CUSTOMER_BODY_BYTES
+    } else {
+        MAX_BODY_BYTES
+    };
+    let body = match axum::body::to_bytes(body, limit).await {
         Ok(body) => body,
         Err(_) => {
             return (
@@ -126,7 +133,6 @@ pub(crate) async fn api(state: &AppState, rest: &str, request: Request) -> Respo
         .await
         .ok()
         .and_then(|client| client.0.ip);
-    let customer = crate::session::customer(state, &parts.headers).await;
     let request = SiteApiRequest {
         owner: owner.to_owned(),
         method: parts.method.clone(),
