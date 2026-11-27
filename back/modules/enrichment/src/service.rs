@@ -426,6 +426,35 @@ pub(crate) struct PostalAddress {
 }
 
 pub(crate) const INVALID_POSTAL_CODE: &str = "enrichment_invalid_postal_code";
+
+pub(crate) struct CompanyData {
+    pub(crate) cnpj: String,
+    pub(crate) source: String,
+    pub(crate) data: LookupData,
+}
+
+pub(crate) async fn company_data(ctx: &Ctx<'_>, raw: &str) -> Result<CompanyData, AppError> {
+    ctx.scope.require(&USE)?;
+    let normalized = TextMask::Cnpj.normalize(raw).map_err(|_| {
+        AppError::invalid_fields_code(
+            INVALID_CNPJ,
+            "CNPJ inválido",
+            vec![FieldViolation::new("cnpj", "CNPJ inválido")],
+        )
+    })?;
+    limit("lookup", ORGANIZATION_LOOKUPS_PER_MINUTE).await?;
+    limit(
+        &format!("lookup_user:{}", actor_id(ctx.scope)),
+        USER_LOOKUPS_PER_MINUTE,
+    )
+    .await?;
+    let fetched = sources::fetch(ctx, sources::CNPJ, &normalized).await?;
+    Ok(CompanyData {
+        cnpj: normalized,
+        source: fetched.source,
+        data: fetched.data,
+    })
+}
 const POSTAL_CODE_KEYS: [&str; 7] = [
     "address_street",
     "address_complement",

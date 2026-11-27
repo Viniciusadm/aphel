@@ -55,6 +55,23 @@ fn apply<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
 }
 
 #[derive(Deserialize)]
+struct CnpjInput {
+    cnpj: String,
+}
+
+fn cnpj<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
+    Box::pin(async move {
+        let input: CnpjInput = operation_input(input)?;
+        let found = service::company_data(ctx, &input.cnpj).await?;
+        operation_output(serde_json::json!({
+            "cnpj": found.cnpj,
+            "source": found.source,
+            "data": found.data,
+        }))
+    })
+}
+
+#[derive(Deserialize)]
 struct PostalCodeInput {
     postal_code: String,
 }
@@ -69,10 +86,12 @@ fn postal_code<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
 
 const OP_ENRICHMENT_POSTAL_CODE: OperationKey<Value, Value> = operation!("enrichment.postal_code");
 const OP_ENRICHMENT_LOOKUP: OperationKey<Value, Value> = operation!("enrichment.lookup");
+const OP_ENRICHMENT_CNPJ: OperationKey<Value, Value> = operation!("enrichment.cnpj");
 const OP_ENRICHMENT_APPLY: OperationKey<Value, Value> = operation!("enrichment.apply");
 
 pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
     app.operation(OP_ENRICHMENT_LOOKUP, OperationSpec::external("Look up a company's CNPJ in the sources contributed by plugins and cache the field-by-field proposal without changing the company: { company_id, cnpj? } -> { id, company_id, cnpj, source, fetched_at, items: [{ data_key, label, field_key, current, proposed, changed }] }"), lookup);
     app.operation(OP_ENRICHMENT_POSTAL_CODE, OperationSpec::external("Look up the address of a Brazilian postal code (CEP) in the sources contributed by plugins; nothing is stored: { postal_code } -> { postal_code, source, address: { address_street?, address_complement?, address_district?, address_city?, address_city_code?, address_state?, address_postal_code } }"), postal_code);
+    app.operation(OP_ENRICHMENT_CNPJ, OperationSpec::external("Look up a CNPJ in the sources contributed by plugins and return every item the source gave, nothing stored or applied: { cnpj } -> { cnpj (14 digits), source, data: { legal_name?, trade_name?, activity?, cnae_main? (7 digits), cnae_secondary? (7-digit codes separated by commas), address_*?, ... } }. Needs enrichment.use"), cnpj);
     app.operation(OP_ENRICHMENT_APPLY, OperationSpec::write("Apply chosen items of a lookup (within 60 minutes) to the company: { lookup_id, items: [data_key], only_blank? } -> { company_id, source, cnpj, fields }").durable(), apply);
 }

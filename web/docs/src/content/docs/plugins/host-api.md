@@ -237,6 +237,7 @@ The live list, including whether each module is enabled, is `GET /api/v1/wasm-ru
 | `email.unlink` | write | yes | `{ thread_id, record_type, record_id }` |
 | `enrichment.apply` | write | yes | `{ lookup_id, items: [data_key], only_blank? }` returns `{ company_id, source, cnpj, fields }` |
 | `enrichment.lookup` | write | no | `{ company_id, cnpj? }` returns `{ id, company_id, cnpj, source, fetched_at, items }` |
+| `enrichment.cnpj` | external | | `{ cnpj }` returns `{ cnpj, source, data }` with every item the source gave (`legal_name`, `activity`, `cnae_main` and `cnae_secondary` as 7-digit codes, the address…); nothing is stored; needs `enrichment.use` |
 | `enrichment.postal_code` | read | | `{ postal_code }` returns `{ postal_code, source, address }` |
 | `certificates.info` | read | | `{ record_type, record_id }` returns the certificate without the key: `{ kind, holder_name, holder_document, issuer, not_after, status, chain }` |
 | `certificates.sign` | write | | `{ record_type, record_id, algorithm?, data_base64, purpose? }` returns `{ signature_base64, chain, holder_name, holder_document, not_after }`; needs `certificates.use`, each use audited |

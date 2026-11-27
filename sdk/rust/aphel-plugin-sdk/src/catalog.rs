@@ -27,6 +27,7 @@ pub mod operations {
     pub const EMAIL_SEND: &str = "email.send";
     pub const EMAIL_UNLINK: &str = "email.unlink";
     pub const ENRICHMENT_APPLY: &str = "enrichment.apply";
+    pub const ENRICHMENT_CNPJ: &str = "enrichment.cnpj";
     pub const ENRICHMENT_LOOKUP: &str = "enrichment.lookup";
     pub const ENRICHMENT_POSTAL_CODE: &str = "enrichment.postal_code";
     pub const ESIGN_CANCEL: &str = "esign.cancel";

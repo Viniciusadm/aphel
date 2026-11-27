@@ -27,6 +27,7 @@ export declare const operations: {
   readonly EMAIL_SEND: 'email.send'
   readonly EMAIL_UNLINK: 'email.unlink'
   readonly ENRICHMENT_APPLY: 'enrichment.apply'
+  readonly ENRICHMENT_CNPJ: 'enrichment.cnpj'
   readonly ENRICHMENT_LOOKUP: 'enrichment.lookup'
   readonly ENRICHMENT_POSTAL_CODE: 'enrichment.postal_code'
   readonly ESIGN_CANCEL: 'esign.cancel'

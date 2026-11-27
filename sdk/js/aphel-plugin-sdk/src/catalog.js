@@ -27,6 +27,7 @@ export const operations = Object.freeze({
   EMAIL_SEND: 'email.send',
   EMAIL_UNLINK: 'email.unlink',
   ENRICHMENT_APPLY: 'enrichment.apply',
+  ENRICHMENT_CNPJ: 'enrichment.cnpj',
   ENRICHMENT_LOOKUP: 'enrichment.lookup',
   ENRICHMENT_POSTAL_CODE: 'enrichment.postal_code',
   ESIGN_CANCEL: 'esign.cancel',
