@@ -20,6 +20,7 @@ runtime = [
   { key = "br_public_data", with = "enrichment" },
   "br_cnae",
   { key = "dexion", with = "connectors" },
+  { key = "fiscal_audit", with = "connectors" },
   { key = "serpro", with = "certificates" },
   { key = "br_payroll", with = "customer_portal" },
   { key = "esign_a1", with = "esign" },

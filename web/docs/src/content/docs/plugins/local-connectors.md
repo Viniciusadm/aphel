@@ -29,7 +29,7 @@ data = { label = "ACME documents", extensions = ["pdf", "xml"] }
 }
 ```
 
-Read the content with `read-file(file_id)`, then answer what you did:
+The call runs with the permissions of the person who created the connector (the file is stored in their name), limited by your plugin's capabilities. Read the content with `read-file(file_id)`, then answer what you did:
 
 ```json
 { "status": "accepted", "message": "Imported as invoice 123", "record_type": "acme.invoice", "record_id": "…" }

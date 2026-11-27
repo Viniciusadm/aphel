@@ -564,6 +564,7 @@ pub(crate) async fn receive_file(
     tx.commit().await?;
     let outcome = deliver(
         ctx,
+        &owner,
         &folder.intake,
         IntakeFile {
             connector_id: connector.id.to_string(),
@@ -610,7 +611,12 @@ pub(crate) async fn receive_file(
     Ok(received)
 }
 
-async fn deliver(ctx: &Ctx<'_>, intake: &str, file: IntakeFile) -> Result<IntakeOutcome, AppError> {
+async fn deliver(
+    ctx: &Ctx<'_>,
+    owner: &UserId,
+    intake: &str,
+    file: IntakeFile,
+) -> Result<IntakeOutcome, AppError> {
     let contribution = aphel_sdk::platform::modules::app()
         .runtime_contributions(INTAKE_POINT)
         .into_iter()
@@ -621,7 +627,25 @@ async fn deliver(ctx: &Ctx<'_>, intake: &str, file: IntakeFile) -> Result<Intake
                 "the destination of this folder is no longer available; enable its module or plugin",
             )
         })?;
-    let output = contribution.call(ctx, json!(file)).await?;
+    let output = if contribution.source.is_some() {
+        let scope = aphel_sdk::platform::infrastructure::repositories::mysql_access::build_requester_scope(
+            ctx.pool(),
+            owner,
+            None,
+        )
+        .await?
+        .ok_or_else(|| {
+            AppError::conflict_code(
+                "connector_without_owner",
+                "the person who created this connector is no longer active; create the connector again",
+            )
+        })?;
+        let runtime = aphel_sdk::runtime()?;
+        let owner_ctx = runtime.ctx(&scope).await?;
+        contribution.call(&owner_ctx, json!(file)).await?
+    } else {
+        contribution.call(ctx, json!(file)).await?
+    };
     Ok(serde_json::from_value(output).unwrap_or(IntakeOutcome {
         status: IntakeStatus::Accepted,
         message: None,

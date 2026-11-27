@@ -104,6 +104,20 @@ The `dexion` plugin links Aphel to the Dexion accounting and payroll ERP through
 - **Companies.** Every 15 minutes the companies of Aphel follow the companies of Dexion, matched by CNPJ (or by the Dexion code): name, CNPJ, phone, email, address and, when the fields exist (the accounting firm package creates them), **Código Dexion**, **Honorários mensais**, **Dia de vencimento** and **Inscrição estadual**. Active companies missing in Aphel are created; inactive ones, those with one of the configured words in the name (`SAIU`, `SUSPENSO`, `SUSPENSA`, `BAIXADA` by default) and those that left Dexion are archived, and restored when they come back. Companies without a 14-digit CNPJ are skipped. Each change is a normal change of the company, in its history. Settings of the plugin turn off the sync, the creation or the archiving.
 - **Payroll data for other plugins.** The `payroll_source.*` operations (contract `payroll_source@1`) give the company's payroll flags, its employees and an employee's record, the rubrics it used in the last months (without the ones payroll calculates, such as INSS, IRRF and FGTS) and its whole rubric catalog, the vacation situation under the CLT (periods, deadlines, `vencida`, `acumulada`, `vence_em_breve`) and the INSS and IRRF tables in force on a date. `dexion.revenue` gives the monthly revenue of the tax calculation and `dexion.signatory` the partner who signs the books. They need `dexion.read` (administrators and managers); a plugin that calls them lists it in `optional_requires`.
 
+## Fiscal audit
+
+The `fiscal_audit` plugin audits the NF-e, NFC-e and NFS-e (ABRASF) XMLs the client companies issue. Point a folder of the [local connector](/_aphel/docs/admin/connectors/) at **XMLs de notas fiscais (auditoria)**; ZIP files with XMLs inside are read too. Each note becomes a **Documento fiscal** of the company whose CNPJ issued it, with the XML attached; a file that is not a note, or whose issuer is not a company of Aphel, stays pending in the connector's file log with the reason.
+
+| Rule | What it checks | Where it comes from |
+| --- | --- | --- |
+| R1 | Each item's NCM is in the company's list | Only companies with an R1 rule |
+| R2 | Items whose NCM is under tax substitution (ICMS Convention 142/2018) carry a CEST | Firm default, on |
+| R3 | Interstate notes with an ST CST (10, 30, 60, 70, 90) carry the ST base | Firm default, on |
+| R4 | The CST is one of those accepted for the CFOP (`5102: 00,20`, one line per CFOP) | Firm default, off until you review it |
+| R5 | NFS-e: ISS rate and withholdings (ISS, INSS, IRRF, CSLL, PIS, COFINS) by CNAE and taker; a taker not listed is R5-A | **Regras de NFS-e** of the company |
+
+R1 to R4 are **Regras de auditoria de NF-e**: a rule with a company overrides the default for that company. Each problem is an **Achado fiscal** (warning or error), which the team resolves or ignores with a note; changing a rule audits that company's notes again, keeping what was resolved or ignored. `fiscal_audit.summary` gives the open findings per company and month, and `fiscal_audit.import` (`{ file_id }`) imports a stored file for other plugins. The **Fiscal** role preset gives the audit to the fiscal team.
+
 ## Payroll (departamento pessoal)
 
 The `br_payroll` plugin brings the firm's payroll work with its clients to the [customer area](/_aphel/docs/admin/customer-area/), as the **Departamento pessoal** section (role `dp`, or `admin`). It reads the payroll data through a payroll source plugin (`dexion`), so it never talks to Dexion itself.
