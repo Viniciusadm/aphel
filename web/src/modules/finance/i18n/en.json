@@ -1,0 +1,98 @@
+{
+  "name": "Finance",
+  "description": "Receivables and payables of companies and people, with full or partial payments, recurring billing from company fields, overdue notices to automations, totals per month, bank slip and Pix through billing plugins and the charges in the customer area.",
+  "nav": {
+    "finance": "Finance"
+  },
+  "page": {
+    "title": "Finance",
+    "description": "Receivables and payables, payments and the year's totals."
+  },
+  "summary": {
+    "title": "{{year}} totals by due date",
+    "month": "Month",
+    "receivable": "Receivable",
+    "received": "Received",
+    "overdue": "Overdue receivables",
+    "payable": "Payable",
+    "paid": "Paid",
+    "balance": "Received − paid",
+    "total": "Total"
+  },
+  "presets": {
+    "receivable": "Receivable",
+    "overdue": "Overdue",
+    "payable": "Payable",
+    "paid": "Paid",
+    "all": "All"
+  },
+  "list": {
+    "new": "New entry",
+    "emptyTitle": "No entries",
+    "emptyDescription": "Receivables and payables show up here."
+  },
+  "dialog": {
+    "title": "New entry",
+    "description": "An amount to receive from a company or person, or to pay to a supplier."
+  },
+  "entry": {
+    "back": "Finance",
+    "pay": "Register payment",
+    "charge": "Create charge (slip or Pix)",
+    "charged": "Charge created",
+    "cancel": "Cancel entry",
+    "cancelled": "Entry cancelled",
+    "cancelTitle": "Cancel the entry?",
+    "cancelDescription": "Only entries without payments can be cancelled."
+  },
+  "payment": {
+    "list": "Payments",
+    "title": "Register payment",
+    "description": "Full or partial; the entry is paid once the amount is settled.",
+    "amount": "Amount paid",
+    "paidOn": "Payment date",
+    "method": "Method",
+    "notes": "Note",
+    "submit": "Register",
+    "saved": "Payment registered",
+    "reverse": "Reverse payment",
+    "reversed": "Payment reversed",
+    "emptyTitle": "No payments",
+    "emptyDescription": "Payments of this entry show up here."
+  },
+  "methods": {
+    "pix": "Pix",
+    "boleto": "Bank slip",
+    "transfer": "Transfer",
+    "cash": "Cash",
+    "card": "Card",
+    "other": "Other"
+  },
+  "company": {
+    "title": "Finance",
+    "emptyDescription": "No entries for this company."
+  },
+  "common": {
+    "cancel": "Back"
+  },
+  "config": {
+    "accounts": {
+      "title": "Finance accounts",
+      "description": "Bank accounts and cash where money comes in and goes out.",
+      "new": "New account",
+      "emptyTitle": "No accounts"
+    },
+    "categories": {
+      "title": "Finance categories",
+      "description": "Income and expense categories, for the totals.",
+      "new": "New category",
+      "emptyTitle": "No categories"
+    },
+    "plans": {
+      "title": "Recurring billing",
+      "description": "Monthly charges created for each company with the amount and due day of its fields (for example, monthly fee and due day).",
+      "new": "New recurring billing",
+      "emptyTitle": "No recurring billing"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "pt-BR": {
+    "loading": "Carregando…",
+    "failed": "Não foi possível carregar as cobranças.",
+    "empty": "Nenhuma cobrança desta empresa.",
+    "dueOn": "vence em {{date}}",
+    "paidPart": "pago {{amount}}",
+    "open": "Em aberto",
+    "partial": "Pago em parte",
+    "paid": "Pago",
+    "overdue": "Atrasado",
+    "pay": "Pagar",
+    "copy": "Copiar código",
+    "copied": "Código copiado"
+  },
+  "en": {
+    "loading": "Loading…",
+    "failed": "Could not load the charges.",
+    "empty": "No charges for this company.",
+    "dueOn": "due {{date}}",
+    "paidPart": "paid {{amount}}",
+    "open": "Open",
+    "partial": "Partially paid",
+    "paid": "Paid",
+    "overdue": "Overdue",
+    "pay": "Pay",
+    "copy": "Copy code",
+    "copied": "Code copied"
+  }
+}

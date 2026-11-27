@@ -38,6 +38,8 @@ export declare const operations: {
   readonly FAVORITES_ADD: 'favorites.add'
   readonly FAVORITES_LIST: 'favorites.list'
   readonly FAVORITES_REMOVE: 'favorites.remove'
+  readonly FINANCE_CHARGE_PAID: 'finance.charge_paid'
+  readonly FINANCE_RECORD_PAYMENT: 'finance.record_payment'
   readonly FOLLOWERS_FOLLOW: 'followers.follow'
   readonly FOLLOWERS_LIST: 'followers.list'
   readonly FOLLOWERS_UNFOLLOW: 'followers.unfollow'

@@ -43,6 +43,7 @@ connectors = { path = "modules/connectors" }
 document_library = { path = "modules/document_library" }
 customer_portal = { path = "modules/customer_portal" }
 certificates = { path = "modules/certificates" }
+finance = { path = "modules/finance" }
 wasm_runtime = { path = "modules/wasm_runtime", required = true }
 imports = { path = "modules/imports" }
 exports = { path = "modules/exports" }

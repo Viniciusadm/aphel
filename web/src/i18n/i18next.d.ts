@@ -39,6 +39,7 @@ import type favoritesNamespace from '../modules/favorites/i18n/pt-BR.json'
 import type fieldPermissionsNamespace from './pt-BR/field-permissions.json'
 import type fieldsNamespace from './pt-BR/fields.json'
 import type filesNamespace from './pt-BR/files.json'
+import type financeNamespace from '../modules/finance/i18n/pt-BR.json'
 import type followersNamespace from '../modules/followers/i18n/pt-BR.json'
 import type forecastNamespace from '../modules/forecast/i18n/pt-BR.json'
 import type formsNamespace from '../modules/forms/i18n/pt-BR.json'
@@ -155,6 +156,7 @@ declare module 'i18next' {
       'field-permissions': typeof fieldPermissionsNamespace
       fields: typeof fieldsNamespace
       files: typeof filesNamespace
+      finance: typeof financeNamespace
       followers: typeof followersNamespace
       forecast: typeof forecastNamespace
       forms: typeof formsNamespace

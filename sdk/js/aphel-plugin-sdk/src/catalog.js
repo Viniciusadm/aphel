@@ -38,6 +38,8 @@ export const operations = Object.freeze({
   FAVORITES_ADD: 'favorites.add',
   FAVORITES_LIST: 'favorites.list',
   FAVORITES_REMOVE: 'favorites.remove',
+  FINANCE_CHARGE_PAID: 'finance.charge_paid',
+  FINANCE_RECORD_PAYMENT: 'finance.record_payment',
   FOLLOWERS_FOLLOW: 'followers.follow',
   FOLLOWERS_LIST: 'followers.list',
   FOLLOWERS_UNFOLLOW: 'followers.unfollow',

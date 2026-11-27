@@ -38,6 +38,8 @@ pub mod operations {
     pub const FAVORITES_ADD: &str = "favorites.add";
     pub const FAVORITES_LIST: &str = "favorites.list";
     pub const FAVORITES_REMOVE: &str = "favorites.remove";
+    pub const FINANCE_CHARGE_PAID: &str = "finance.charge_paid";
+    pub const FINANCE_RECORD_PAYMENT: &str = "finance.record_payment";
     pub const FOLLOWERS_FOLLOW: &str = "followers.follow";
     pub const FOLLOWERS_LIST: &str = "followers.list";
     pub const FOLLOWERS_UNFOLLOW: &str = "followers.unfollow";

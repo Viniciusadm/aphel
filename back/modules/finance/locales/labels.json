@@ -1,0 +1,210 @@
+{
+  "Finance": {
+    "pt-BR": "Financeiro",
+    "en": "Finance"
+  },
+  "Accounts": {
+    "pt-BR": "Contas",
+    "en": "Accounts"
+  },
+  "Account": {
+    "pt-BR": "Conta",
+    "en": "Account"
+  },
+  "Categories": {
+    "pt-BR": "Categorias financeiras",
+    "en": "Finance categories"
+  },
+  "Category": {
+    "pt-BR": "Categoria",
+    "en": "Category"
+  },
+  "Entries": {
+    "pt-BR": "Lançamentos financeiros",
+    "en": "Finance entries"
+  },
+  "Entry": {
+    "pt-BR": "Lançamento financeiro",
+    "en": "Finance entry"
+  },
+  "Payments": {
+    "pt-BR": "Pagamentos",
+    "en": "Payments"
+  },
+  "Payment": {
+    "pt-BR": "Pagamento",
+    "en": "Payment"
+  },
+  "Plans": {
+    "pt-BR": "Cobranças recorrentes",
+    "en": "Recurring billing"
+  },
+  "Plan": {
+    "pt-BR": "Cobrança recorrente",
+    "en": "Recurring billing"
+  },
+  "Name": {
+    "pt-BR": "Nome",
+    "en": "Name"
+  },
+  "Description": {
+    "pt-BR": "Descrição",
+    "en": "Description"
+  },
+  "Kind": {
+    "pt-BR": "Tipo",
+    "en": "Kind"
+  },
+  "Bank": {
+    "pt-BR": "Banco",
+    "en": "Bank"
+  },
+  "Cash": {
+    "pt-BR": "Caixa",
+    "en": "Cash"
+  },
+  "Other": {
+    "pt-BR": "Outra",
+    "en": "Other"
+  },
+  "Details": {
+    "pt-BR": "Dados da conta",
+    "en": "Account details"
+  },
+  "Opening balance": {
+    "pt-BR": "Saldo inicial",
+    "en": "Opening balance"
+  },
+  "Active": {
+    "pt-BR": "Ativa",
+    "en": "Active"
+  },
+  "Direction": {
+    "pt-BR": "Natureza",
+    "en": "Direction"
+  },
+  "Receivable": {
+    "pt-BR": "A receber",
+    "en": "Receivable"
+  },
+  "Payable": {
+    "pt-BR": "A pagar",
+    "en": "Payable"
+  },
+  "Company": {
+    "pt-BR": "Empresa",
+    "en": "Company"
+  },
+  "Person": {
+    "pt-BR": "Pessoa",
+    "en": "Person"
+  },
+  "Counterparty": {
+    "pt-BR": "Fornecedor ou outro",
+    "en": "Supplier or other"
+  },
+  "Amount": {
+    "pt-BR": "Valor",
+    "en": "Amount"
+  },
+  "Paid amount": {
+    "pt-BR": "Valor pago",
+    "en": "Paid amount"
+  },
+  "Due on": {
+    "pt-BR": "Vencimento",
+    "en": "Due on"
+  },
+  "Competence": {
+    "pt-BR": "Competência",
+    "en": "Month"
+  },
+  "Status": {
+    "pt-BR": "Situação",
+    "en": "Status"
+  },
+  "Open": {
+    "pt-BR": "Em aberto",
+    "en": "Open"
+  },
+  "Partial": {
+    "pt-BR": "Pago em parte",
+    "en": "Partially paid"
+  },
+  "Paid": {
+    "pt-BR": "Pago",
+    "en": "Paid"
+  },
+  "Cancelled": {
+    "pt-BR": "Cancelado",
+    "en": "Cancelled"
+  },
+  "Overdue": {
+    "pt-BR": "Atrasado",
+    "en": "Overdue"
+  },
+  "Paid on": {
+    "pt-BR": "Pago em",
+    "en": "Paid on"
+  },
+  "Document number": {
+    "pt-BR": "Número do documento",
+    "en": "Document number"
+  },
+  "Charge link": {
+    "pt-BR": "Link de pagamento",
+    "en": "Payment link"
+  },
+  "Charge code": {
+    "pt-BR": "Código de pagamento (Pix ou boleto)",
+    "en": "Payment code"
+  },
+  "Notes": {
+    "pt-BR": "Observações",
+    "en": "Notes"
+  },
+  "Created by": {
+    "pt-BR": "Criado por",
+    "en": "Created by"
+  },
+  "Method": {
+    "pt-BR": "Forma",
+    "en": "Method"
+  },
+  "Pix": {
+    "pt-BR": "Pix",
+    "en": "Pix"
+  },
+  "Boleto": {
+    "pt-BR": "Boleto",
+    "en": "Bank slip"
+  },
+  "Transfer": {
+    "pt-BR": "Transferência",
+    "en": "Transfer"
+  },
+  "Card": {
+    "pt-BR": "Cartão",
+    "en": "Card"
+  },
+  "Amount field": {
+    "pt-BR": "Campo do valor na empresa",
+    "en": "Company amount field"
+  },
+  "Day field": {
+    "pt-BR": "Campo do dia de vencimento na empresa",
+    "en": "Company due day field"
+  },
+  "Default day": {
+    "pt-BR": "Dia de vencimento padrão",
+    "en": "Default due day"
+  },
+  "Days ahead": {
+    "pt-BR": "Gerar quantos dias antes do vencimento",
+    "en": "Days before the due date to create"
+  },
+  "Recurring billing": {
+    "pt-BR": "Cobrança recorrente",
+    "en": "Recurring billing"
+  }
+}

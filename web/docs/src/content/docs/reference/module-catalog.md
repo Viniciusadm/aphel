@@ -282,6 +282,19 @@ Personal favorites: pinned records and saved views shown in the sidebar.
 | Web package | yes |
 | Blueprints | Recommended by every blueprint (inherited from `crm`). |
 
+### Finance (`finance`)
+
+Receivables and payables of any company or person, with full or partial payments, recurring billing from company fields (the monthly fee and due day), overdue notices to automations, totals per month, bank slip and Pix charges through billing plugins, and the company's charges in the customer area.
+
+| | |
+| --- | --- |
+| Layer | capability |
+| Depends on | none |
+| Optional dependencies | none |
+| Permissions | `finance.read`, `finance.manage` |
+| Web package | yes |
+| Blueprints | Required by `accounting_firm`. |
+
 ### Followers (`followers`)
 
 Following registered records and owner-provided events.

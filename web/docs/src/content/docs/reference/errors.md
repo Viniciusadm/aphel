@@ -583,6 +583,19 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `favorite_not_found` | 404 | Favorite not found. |
 | `favorite_target_not_found` | 404 | The record or view does not exist or is not visible. |
 
+### Finance (`finance`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `finance_charge_not_allowed` | 403 | Only the plugin of a billing provider can report its payments. |
+| `finance_entry_closed` | 409 | The entry is paid or cancelled, or has payments and cannot be cancelled. |
+| `finance_entry_not_found` | 404 | Finance entry not found. |
+| `finance_invalid_entry` | 422 | The amount must be greater than zero and the entry needs a company, a person or a supplier. |
+| `finance_invalid_payment` | 422 | The payment amount is not positive, passes the open balance, or the method is unknown. |
+| `finance_no_payment_provider` | 503 | No billing plugin is installed. |
+| `finance_payment_not_found` | 404 | Payment not found. |
+| `finance_payment_provider_failed` | 503 | The billing plugin failed or refused the charge. |
+
 ### Formulas (`formulas`)
 
 | Code | Status | Meaning |

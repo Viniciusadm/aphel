@@ -75,6 +75,8 @@ Writing operations are refused inside hooks (409 `plugin_write_in_hook`). Each o
 | `favorites.add` | favorites | write | yes | Add a favorite for the acting user (needs a user actor): { favorite_type: record\|view, record_type?, record_id?, view_id? } |
 | `favorites.list` | favorites | read | — | Favorites of the acting user in display order (needs a user actor): {} -> { data } |
 | `favorites.remove` | favorites | write | yes | Remove a favorite of the acting user (needs a user actor): { id } |
+| `finance.charge_paid` | finance | write | no | Report that a charge created by a billing plugin was paid; only the plugin that contributes the provider may call it, idempotent by event_id: { reference, amount, paid_on?, method?, event_id? } -> { entry_id, paid_amount, status } |
+| `finance.record_payment` | finance | write | no | Register a full or partial payment of a finance entry (finance.manage): { entry_id, amount, paid_on?, method?: pix\|boleto\|transfer\|cash\|card\|other, notes? } -> { entry_id, paid_amount, status } |
 | `followers.follow` | followers | write | yes | Make the acting user follow a record (needs a user actor): { record_type, record_id } |
 | `followers.list` | followers | read | — | Followers of a record the actor can read: { record_type, record_id } -> { record_type, record_id, following, total, followers } |
 | `followers.unfollow` | followers | write | yes | Make the acting user stop following a record (needs a user actor): { record_type, record_id } |

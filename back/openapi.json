@@ -27670,6 +27670,463 @@
         "x-aphel-module": "kernel"
       }
     },
+    "/api/v1/finance/entries/{entry_id}/cancel": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "description": "Cancels an entry without payments (`finance.manage`, `finance_entry.cancelled`).",
+        "operationId": "finance_cancel_entry",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Value"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Entry with payments or already cancelled (`finance_entry_closed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "finance"
+      }
+    },
+    "/api/v1/finance/entries/{entry_id}/charge": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "description": "Asks a billing plugin (contributing to `finance.payment_provider`) to create a bank slip or Pix charge for an open receivable (`finance.manage`); the link and the code are kept on the entry and shown to the client in the customer area. The plugin reports the payment with the `finance.charge_paid` operation.",
+        "operationId": "finance_charge_entry",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Charge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Value"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No billing plugin (`finance_no_payment_provider`) or it failed (`finance_payment_provider_failed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "finance"
+      }
+    },
+    "/api/v1/finance/entries/{entry_id}/payments": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "description": "Registers a full or partial payment of an entry (`finance.manage`). The entry becomes `partial` or `paid` and `finance_entry.payment_received` (and `finance_entry.paid` when settled) is published. Fails with `finance_entry_closed` on a paid or cancelled entry and `finance_invalid_payment` when the amount is not positive, passes the open balance or the method is unknown (`pix`, `boleto`, `transfer`, `cash`, `card`, `other`).",
+        "operationId": "finance_add_payment",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated entry status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Value"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Entry not found (`finance_entry_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Entry paid or cancelled (`finance_entry_closed`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid payment (`finance_invalid_payment`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "finance"
+      }
+    },
+    "/api/v1/finance/payments/{payment_id}": {
+      "delete": {
+        "tags": [
+          "finance"
+        ],
+        "description": "Reverses a payment (`finance.manage`) and recalculates its entry (`finance_entry.payment_reverted`).",
+        "operationId": "finance_remove_payment",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated entry status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Value"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Payment not found (`finance_payment_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "finance"
+      }
+    },
+    "/api/v1/finance/providers": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "description": "Billing plugins installed (`finance.read`).",
+        "operationId": "finance_providers",
+        "responses": {
+          "200": {
+            "description": "Providers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ProviderView"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "finance"
+      }
+    },
+    "/api/v1/finance/summary": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "description": "Totals per month by due date, cancelled entries left out: expected, settled and overdue receivables and payables (`finance.read`). Defaults to the current year.",
+        "operationId": "finance_summary",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "example": "2026-01"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "example": "2026-12"
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Months",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_MonthSummary"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "finance"
+      }
+    },
     "/api/v1/forecast": {
       "get": {
         "tags": [
@@ -82945,6 +83402,17 @@
           }
         }
       },
+      "ChargeRequest": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ChecklistItemRequest": {
         "type": "object",
         "required": [
@@ -105477,6 +105945,58 @@
           }
         }
       },
+      "Data_Vec_MonthSummary": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "month",
+                "receivable",
+                "received",
+                "receivable_overdue",
+                "payable",
+                "paid",
+                "payable_overdue"
+              ],
+              "properties": {
+                "month": {
+                  "type": "string"
+                },
+                "paid": {
+                  "type": "number",
+                  "format": "double"
+                },
+                "payable": {
+                  "type": "number",
+                  "format": "double"
+                },
+                "payable_overdue": {
+                  "type": "number",
+                  "format": "double"
+                },
+                "receivable": {
+                  "type": "number",
+                  "format": "double"
+                },
+                "receivable_overdue": {
+                  "type": "number",
+                  "format": "double"
+                },
+                "received": {
+                  "type": "number",
+                  "format": "double"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_PackageTemplateResponse": {
         "type": "object",
         "required": [
@@ -106195,6 +106715,32 @@
                 "group": {
                   "type": "string"
                 },
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_ProviderView": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "label"
+              ],
+              "properties": {
                 "key": {
                   "type": "string"
                 },
@@ -119960,6 +120506,47 @@
           }
         }
       },
+      "MonthSummary": {
+        "type": "object",
+        "required": [
+          "month",
+          "receivable",
+          "received",
+          "receivable_overdue",
+          "payable",
+          "paid",
+          "payable_overdue"
+        ],
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "paid": {
+            "type": "number",
+            "format": "double"
+          },
+          "payable": {
+            "type": "number",
+            "format": "double"
+          },
+          "payable_overdue": {
+            "type": "number",
+            "format": "double"
+          },
+          "receivable": {
+            "type": "number",
+            "format": "double"
+          },
+          "receivable_overdue": {
+            "type": "number",
+            "format": "double"
+          },
+          "received": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "MoveDealPipelineRequest": {
         "type": "object",
         "required": [
@@ -128252,6 +128839,42 @@
           }
         }
       },
+      "PaymentRequest": {
+        "type": "object",
+        "required": [
+          "amount",
+          "method"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "method": {
+            "type": "string",
+            "example": "pix"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paid_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
       "PerformanceDimension": {
         "type": "string",
         "enum": [
@@ -131075,6 +131698,21 @@
           "group": {
             "type": "string"
           },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ProviderView": {
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "properties": {
           "key": {
             "type": "string"
           },
@@ -142441,6 +143079,11 @@
       "name": "favorites",
       "description": "Personal favorites: pinned records and saved views shown in the sidebar",
       "x-aphel-module": "favorites"
+    },
+    {
+      "name": "finance",
+      "description": "Receivables, payables and payments",
+      "x-aphel-module": "finance"
     },
     {
       "name": "followers",

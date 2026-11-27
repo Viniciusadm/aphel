@@ -1,0 +1,98 @@
+{
+  "name": "Financeiro",
+  "description": "Contas a receber e a pagar de empresas e pessoas, com pagamentos totais ou parciais, cobrança recorrente dos honorários pelos campos da empresa, aviso de atraso para as automações, totais por mês, boleto e Pix por plugins de cobrança e as cobranças na área do cliente.",
+  "nav": {
+    "finance": "Financeiro"
+  },
+  "page": {
+    "title": "Financeiro",
+    "description": "Lançamentos a receber e a pagar, pagamentos e totais do ano."
+  },
+  "summary": {
+    "title": "Totais de {{year}} por vencimento",
+    "month": "Mês",
+    "receivable": "A receber",
+    "received": "Recebido",
+    "overdue": "Recebimentos atrasados",
+    "payable": "A pagar",
+    "paid": "Pago",
+    "balance": "Recebido − pago",
+    "total": "Total"
+  },
+  "presets": {
+    "receivable": "A receber",
+    "overdue": "Atrasados",
+    "payable": "A pagar",
+    "paid": "Pagos",
+    "all": "Todos"
+  },
+  "list": {
+    "new": "Novo lançamento",
+    "emptyTitle": "Nenhum lançamento",
+    "emptyDescription": "Os lançamentos a receber e a pagar aparecem aqui."
+  },
+  "dialog": {
+    "title": "Novo lançamento",
+    "description": "Um valor a receber de uma empresa ou pessoa, ou a pagar a um fornecedor."
+  },
+  "entry": {
+    "back": "Financeiro",
+    "pay": "Registrar pagamento",
+    "charge": "Gerar cobrança (boleto ou Pix)",
+    "charged": "Cobrança gerada",
+    "cancel": "Cancelar lançamento",
+    "cancelled": "Lançamento cancelado",
+    "cancelTitle": "Cancelar o lançamento?",
+    "cancelDescription": "Só é possível cancelar lançamentos sem pagamento."
+  },
+  "payment": {
+    "list": "Pagamentos",
+    "title": "Registrar pagamento",
+    "description": "Total ou parcial; o lançamento fica pago quando o valor é quitado.",
+    "amount": "Valor pago",
+    "paidOn": "Data do pagamento",
+    "method": "Forma",
+    "notes": "Observação",
+    "submit": "Registrar",
+    "saved": "Pagamento registrado",
+    "reverse": "Estornar pagamento",
+    "reversed": "Pagamento estornado",
+    "emptyTitle": "Nenhum pagamento",
+    "emptyDescription": "Os pagamentos deste lançamento aparecem aqui."
+  },
+  "methods": {
+    "pix": "Pix",
+    "boleto": "Boleto",
+    "transfer": "Transferência",
+    "cash": "Dinheiro",
+    "card": "Cartão",
+    "other": "Outra"
+  },
+  "company": {
+    "title": "Financeiro",
+    "emptyDescription": "Nenhum lançamento desta empresa."
+  },
+  "common": {
+    "cancel": "Voltar"
+  },
+  "config": {
+    "accounts": {
+      "title": "Contas financeiras",
+      "description": "Contas bancárias e caixas onde o dinheiro entra e sai.",
+      "new": "Nova conta",
+      "emptyTitle": "Nenhuma conta"
+    },
+    "categories": {
+      "title": "Categorias financeiras",
+      "description": "Categorias de receitas e despesas, para os totais.",
+      "new": "Nova categoria",
+      "emptyTitle": "Nenhuma categoria"
+    },
+    "plans": {
+      "title": "Cobranças recorrentes",
+      "description": "Cobranças mensais geradas para cada empresa com o valor e o dia de vencimento dos campos dela (por exemplo, honorários e dia de vencimento).",
+      "new": "Nova cobrança recorrente",
+      "emptyTitle": "Nenhuma cobrança recorrente"
+    }
+  }
+}

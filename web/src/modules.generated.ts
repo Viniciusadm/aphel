@@ -43,6 +43,7 @@ import connectorsModule from '@modules/connectors'
 import documentLibraryModule from '@modules/document_library'
 import customerPortalModule from '@modules/customer_portal'
 import certificatesModule from '@modules/certificates'
+import financeModule from '@modules/finance'
 import wasmRuntimeModule from '@modules/wasm_runtime'
 import importsModule from '@modules/imports'
 import exportsModule from '@modules/exports'
@@ -121,6 +122,7 @@ export const MODULES: WebModule[] = [
   documentLibraryModule,
   customerPortalModule,
   certificatesModule,
+  financeModule,
   wasmRuntimeModule,
   importsModule,
   exportsModule,
