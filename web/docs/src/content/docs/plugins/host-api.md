@@ -238,6 +238,8 @@ The live list, including whether each module is enabled, is `GET /api/v1/wasm-ru
 | `enrichment.apply` | write | yes | `{ lookup_id, items: [data_key], only_blank? }` returns `{ company_id, source, cnpj, fields }` |
 | `enrichment.lookup` | write | no | `{ company_id, cnpj? }` returns `{ id, company_id, cnpj, source, fetched_at, items }` |
 | `enrichment.postal_code` | read | | `{ postal_code }` returns `{ postal_code, source, address }` |
+| `certificates.info` | read | | `{ record_type, record_id }` returns the certificate without the key: `{ kind, holder_name, holder_document, issuer, not_after, status, chain }` |
+| `certificates.sign` | write | | `{ record_type, record_id, algorithm?, data_base64, purpose? }` returns `{ signature_base64, chain, holder_name, holder_document, not_after }`; needs `certificates.use`, each use audited |
 | `esign.cancel` | write | yes | `{ id }` |
 | `esign.notice` | write | no | `{ event_id, event_name, kind?: signer_signed\|signer_refused\|completed\|cancelled\|expired, references, signer_email? }` returns `{ result: applied\|ignored\|duplicate }`, only for the plugin of the request's signature provider |
 | `esign.send` | write | yes | `{ record_type, record_id, file_id, signers: [{ name, email, contact_id? }], message?, provider?, ordered?, related_type?, related_id? }` |

@@ -13,8 +13,11 @@ pub mod operations {
     pub const ASSIGNMENT_ASSIGN: &str = "assignment.assign";
     pub const BOOKING_BOOKINGS: &str = "booking.bookings";
     pub const BOOKING_CANCEL: &str = "booking.cancel";
+    pub const CERTIFICATES_INFO: &str = "certificates.info";
+    pub const CERTIFICATES_SIGN: &str = "certificates.sign";
     pub const CONNECTORS_QUERY: &str = "connectors.query";
     pub const CURRENCIES_CONVERT: &str = "currencies.convert";
+    pub const CUSTOMER_PORTAL_ACCESS: &str = "customer_portal.access";
     pub const DEALS_MOVE_PIPELINE: &str = "deals.move_pipeline";
     pub const DEALS_MOVE_STAGE: &str = "deals.move_stage";
     pub const DUPLICATES_CHECK: &str = "duplicates.check";

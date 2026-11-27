@@ -178,6 +178,19 @@ The customer area on the site: people of a client company sign in with their own
 | Web package | yes |
 | Blueprints | Required by `accounting_firm`. |
 
+### Digital certificates (`certificates`)
+
+A vault of A1 digital certificates (PKCS#12) per record: only the password given opens a file and its holder must be the record's CNPJ or CPF, the private key stays encrypted, the holder, responsible person, authority and validity are read from it, expiry is announced to automations, and authorized modules and plugins sign with a record's certificate, each use audited.
+
+| | |
+| --- | --- |
+| Layer | capability |
+| Depends on | none |
+| Optional dependencies | none |
+| Permissions | `certificates.view`, `certificates.manage`, `certificates.use` |
+| Web package | yes |
+| Blueprints | Required by `accounting_firm`. |
+
 ### Dashboard (`dashboard`)
 
 Home dashboard: widget catalog and data, per-user layout and the organization default layout.

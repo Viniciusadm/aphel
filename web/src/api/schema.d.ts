@@ -1735,6 +1735,42 @@ export interface paths {
         patch: operations["products_update"];
         trace?: never;
     };
+    "/api/v1/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The A1 certificate of a record (metadata only: the private key never leaves the vault), or null. Needs `certificates.view` or `certificates.manage` and read access to the record. */
+        get: operations["certificates_get"];
+        put?: never;
+        /** @description Stores the A1 certificate (PKCS#12, `.pfx`/`.p12`, base64, up to 64 KB) of a record. Only the password given opens it, and the CNPJ (e-CNPJ) or CPF (e-CPF) inside must be the document of the record (its CNPJ or CPF identifier field). The private key goes to the encrypted vault; the password is not kept. Replaces the record's certificate. Publishes `certificate.added` or `certificate.replaced`. Needs `certificates.manage`. */
+        post: operations["certificates_upload"];
+        /** @description Removes the certificate of a record and its private key (`certificate.removed`). Needs `certificates.manage`. */
+        delete: operations["certificates_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/certificates/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every stored certificate, the ones that expire first on top, with `status` ok, expiring (30 days or less) or expired. Needs `certificates.view` or `certificates.manage`. */
+        get: operations["certificates_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/changes": {
         parameters: {
             query?: never;
@@ -12140,6 +12176,27 @@ export interface components {
             /** Format: int64 */
             version?: number | null;
         };
+        CertificateResponse: {
+            fingerprint: string;
+            holder_document?: string | null;
+            holder_name: string;
+            id: string;
+            issuer: string;
+            /** @example e-cnpj */
+            kind: string;
+            not_after: string;
+            not_before: string;
+            record_id: string;
+            record_name?: string | null;
+            record_type: string;
+            responsible_birth?: string | null;
+            responsible_document?: string | null;
+            responsible_name?: string | null;
+            serial: string;
+            /** @example ok */
+            status: string;
+            updated_at: string;
+        };
         ChangeAccessRequest: {
             /** @example dp */
             role: string;
@@ -13962,6 +14019,29 @@ export interface components {
                 version?: number | null;
             };
         };
+        Data_CertificateResponse: {
+            data: {
+                fingerprint: string;
+                holder_document?: string | null;
+                holder_name: string;
+                id: string;
+                issuer: string;
+                /** @example e-cnpj */
+                kind: string;
+                not_after: string;
+                not_before: string;
+                record_id: string;
+                record_name?: string | null;
+                record_type: string;
+                responsible_birth?: string | null;
+                responsible_document?: string | null;
+                responsible_name?: string | null;
+                serial: string;
+                /** @example ok */
+                status: string;
+                updated_at: string;
+            };
+        };
         Data_ChannelResponse: {
             data: {
                 acting_user_id?: string | null;
@@ -15640,6 +15720,29 @@ export interface components {
                 /** @example all */
                 scope: string;
                 source: string;
+            };
+        };
+        Data_Option_CertificateResponse: {
+            data: null | {
+                fingerprint: string;
+                holder_document?: string | null;
+                holder_name: string;
+                id: string;
+                issuer: string;
+                /** @example e-cnpj */
+                kind: string;
+                not_after: string;
+                not_before: string;
+                record_id: string;
+                record_name?: string | null;
+                record_type: string;
+                responsible_birth?: string | null;
+                responsible_document?: string | null;
+                responsible_name?: string | null;
+                serial: string;
+                /** @example ok */
+                status: string;
+                updated_at: string;
             };
         };
         Data_Option_ProductBundleResponse: {
@@ -17337,6 +17440,29 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                updated_at: string;
+            }[];
+        };
+        Data_Vec_CertificateResponse: {
+            data: {
+                fingerprint: string;
+                holder_document?: string | null;
+                holder_name: string;
+                id: string;
+                issuer: string;
+                /** @example e-cnpj */
+                kind: string;
+                not_after: string;
+                not_before: string;
+                record_id: string;
+                record_name?: string | null;
+                record_type: string;
+                responsible_birth?: string | null;
+                responsible_document?: string | null;
+                responsible_name?: string | null;
+                serial: string;
+                /** @example ok */
+                status: string;
                 updated_at: string;
             }[];
         };
@@ -27209,6 +27335,13 @@ export interface components {
             /** @example https://example.com/aphel/webhooks */
             url?: string | null;
         };
+        UploadCertificateRequest: {
+            file_base64: string;
+            password: string;
+            record_id: string;
+            /** @example organizations.organization */
+            record_type: string;
+        };
         UploadFileForm: {
             /** Format: binary */
             file: string;
@@ -35871,6 +36004,189 @@ export interface operations {
             };
             /** @description Invalid system or custom fields or malformed `If-Match` (`validation_error`), or fields the role cannot write (`field_not_accessible`, `field_read_only`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    certificates_get: {
+        parameters: {
+            query: {
+                /** @example organizations.organization */
+                record_type: string;
+                record_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Certificate or null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Option_CertificateResponse"];
+                };
+            };
+            /** @description Record not found (`certificate_record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    certificates_upload: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadCertificateRequest"];
+            };
+        };
+        responses: {
+            /** @description Certificate stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_CertificateResponse"];
+                };
+            };
+            /** @description Record not found (`certificate_record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not a PKCS#12 file (`certificate_invalid_file`), wrong password (`certificate_wrong_password`), certificate of another document (`certificate_holder_mismatch`), record without CNPJ or CPF (`certificate_record_without_document`) or expired (`certificate_expired`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    certificates_remove: {
+        parameters: {
+            query: {
+                /** @example organizations.organization */
+                record_type: string;
+                record_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No certificate (`certificate_not_found`) or record not found (`certificate_record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    certificates_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Certificates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_CertificateResponse"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

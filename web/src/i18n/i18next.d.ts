@@ -15,6 +15,7 @@ import type bulkActionsNamespace from '../modules/bulk_actions/i18n/pt-BR.json'
 import type businessCalendarNamespace from '../modules/business_calendar/i18n/pt-BR.json'
 import type calendarNamespace from '../modules/calendar/i18n/pt-BR.json'
 import type catalogItemsNamespace from '../modules/catalog_items/i18n/pt-BR.json'
+import type certificatesNamespace from '../modules/certificates/i18n/pt-BR.json'
 import type commandPaletteNamespace from './pt-BR/command-palette.json'
 import type commonNamespace from './pt-BR/common.json'
 import type configPackageVersioningNamespace from './pt-BR/config-package-versioning.json'
@@ -130,6 +131,7 @@ declare module 'i18next' {
       business_calendar: typeof businessCalendarNamespace
       calendar: typeof calendarNamespace
       catalog_items: typeof catalogItemsNamespace
+      certificates: typeof certificatesNamespace
       'command-palette': typeof commandPaletteNamespace
       common: typeof commonNamespace
       'config-package-versioning': typeof configPackageVersioningNamespace

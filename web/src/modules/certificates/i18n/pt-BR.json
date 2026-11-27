@@ -1,0 +1,60 @@
+{
+  "name": "Certificados digitais",
+  "description": "Cofre dos certificados A1 de empresas e pessoas: só a senha certa abre o arquivo e o titular precisa ser o CNPJ ou CPF do registro; a chave fica cifrada, o vencimento vira aviso para as automações e cada uso para assinar fica registrado.",
+  "section": {
+    "title": "Certificado digital",
+    "description": "Certificado A1 usado para assinar documentos e falar com órgãos em nome deste registro.",
+    "emptyTitle": "Sem certificado",
+    "emptyDescription": "Envie o arquivo .pfx do certificado A1 e a senha dele.",
+    "upload": "Enviar certificado",
+    "replace": "Trocar certificado",
+    "remove": "Remover certificado",
+    "removeTitle": "Remover o certificado?",
+    "removeDescription": "A chave é apagada do cofre. Assinaturas e consultas que usam este certificado deixam de funcionar até outro ser enviado.",
+    "cancel": "Cancelar",
+    "uploaded": "Certificado guardado",
+    "removed": "Certificado removido"
+  },
+  "upload": {
+    "title": "Enviar certificado A1",
+    "description": "O arquivo é aberto só com a senha informada e o CNPJ ou CPF de dentro dele precisa ser o deste registro. A senha não fica guardada.",
+    "file": "Arquivo do certificado (.pfx ou .p12)",
+    "fileHelp": "Até 64 KB.",
+    "password": "Senha do certificado",
+    "passwordHelp": "A senha definida quando o certificado foi instalado ou exportado.",
+    "submit": "Guardar certificado",
+    "saving": "Conferindo…"
+  },
+  "fields": {
+    "holder": "Titular",
+    "responsible": "Responsável",
+    "issuer": "Autoridade certificadora",
+    "validity": "Validade",
+    "serial": "Número de série"
+  },
+  "kinds": {
+    "e-cnpj": "e-CNPJ",
+    "e-cpf": "e-CPF"
+  },
+  "status": {
+    "ok": "Em dia",
+    "expiring": "Vence em breve",
+    "expired": "Vencido"
+  },
+  "page": {
+    "title": "Certificados digitais",
+    "description": "Todos os certificados A1 guardados, os que vencem primeiro no topo.",
+    "emptyTitle": "Nenhum certificado guardado",
+    "emptyDescription": "Envie os certificados na ficha de cada empresa ou pessoa.",
+    "record": "Registro",
+    "expires": "Vence em",
+    "status": "Situação"
+  },
+  "errors": {
+    "certificate_invalid_file": "O arquivo não é um certificado A1 válido",
+    "certificate_wrong_password": "A senha não abre este certificado",
+    "certificate_holder_mismatch": "O certificado é de outro CNPJ ou CPF",
+    "certificate_record_without_document": "Cadastre o CNPJ ou CPF do registro primeiro",
+    "certificate_expired": "O certificado já venceu"
+  }
+}

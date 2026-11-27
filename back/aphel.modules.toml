@@ -42,6 +42,7 @@ integrations = { path = "modules/integrations" }
 connectors = { path = "modules/connectors" }
 document_library = { path = "modules/document_library" }
 customer_portal = { path = "modules/customer_portal" }
+certificates = { path = "modules/certificates" }
 wasm_runtime = { path = "modules/wasm_runtime", required = true }
 imports = { path = "modules/imports" }
 exports = { path = "modules/exports" }

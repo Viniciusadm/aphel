@@ -438,6 +438,20 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `customer_portal_section_not_found` | 404 | The customer area section or route does not exist. |
 | `customer_portal_sign_in_required` | 401 | Sign in on the site to use the customer area. |
 
+### Digital certificates (`certificates`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `certificate_expired` | 422 | The certificate has expired. |
+| `certificate_holder_mismatch` | 422 | The CNPJ or CPF inside the certificate is not the document of the record. |
+| `certificate_invalid_algorithm` | 422 | Sign with `rsa_pkcs1_sha256` or `rsa_pkcs1_sha512`. |
+| `certificate_invalid_file` | 422 | The file is not a PKCS#12 certificate with its private key, or is above 64 KB. |
+| `certificate_invalid_request` | 422 | The record id is not valid. |
+| `certificate_not_found` | 404 | The record has no certificate. |
+| `certificate_record_not_found` | 404 | The record was not found or is not visible. |
+| `certificate_record_without_document` | 422 | The record has no CNPJ or CPF to compare with the certificate. |
+| `certificate_wrong_password` | 422 | The password does not open the certificate. |
+
 ### Dashboard (`dashboard`)
 
 | Code | Status | Meaning |

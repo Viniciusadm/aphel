@@ -12074,6 +12074,275 @@
         "x-aphel-module": "catalog_items"
       }
     },
+    "/api/v1/certificates": {
+      "get": {
+        "tags": [
+          "certificates"
+        ],
+        "description": "The A1 certificate of a record (metadata only: the private key never leaves the vault), or null. Needs `certificates.view` or `certificates.manage` and read access to the record.",
+        "operationId": "certificates_get",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "organizations.organization"
+          },
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificate or null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Option_CertificateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found (`certificate_record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "certificates"
+      },
+      "post": {
+        "tags": [
+          "certificates"
+        ],
+        "description": "Stores the A1 certificate (PKCS#12, `.pfx`/`.p12`, base64, up to 64 KB) of a record. Only the password given opens it, and the CNPJ (e-CNPJ) or CPF (e-CPF) inside must be the document of the record (its CNPJ or CPF identifier field). The private key goes to the encrypted vault; the password is not kept. Replaces the record's certificate. Publishes `certificate.added` or `certificate.replaced`. Needs `certificates.manage`.",
+        "operationId": "certificates_upload",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadCertificateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Certificate stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_CertificateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found (`certificate_record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Not a PKCS#12 file (`certificate_invalid_file`), wrong password (`certificate_wrong_password`), certificate of another document (`certificate_holder_mismatch`), record without CNPJ or CPF (`certificate_record_without_document`) or expired (`certificate_expired`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "certificates"
+      },
+      "delete": {
+        "tags": [
+          "certificates"
+        ],
+        "description": "Removes the certificate of a record and its private key (`certificate.removed`). Needs `certificates.manage`.",
+        "operationId": "certificates_remove",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "organizations.organization"
+          },
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "404": {
+            "description": "No certificate (`certificate_not_found`) or record not found (`certificate_record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "certificates"
+      }
+    },
+    "/api/v1/certificates/all": {
+      "get": {
+        "tags": [
+          "certificates"
+        ],
+        "description": "Every stored certificate, the ones that expire first on top, with `status` ok, expiring (30 days or less) or expired. Needs `certificates.view` or `certificates.manage`.",
+        "operationId": "certificates_list",
+        "responses": {
+          "200": {
+            "description": "Certificates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_CertificateResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "certificates"
+      }
+    },
     "/api/v1/changes": {
       "get": {
         "tags": [
@@ -82140,6 +82409,93 @@
           }
         }
       },
+      "CertificateResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "record_type",
+          "record_id",
+          "kind",
+          "holder_name",
+          "issuer",
+          "serial",
+          "fingerprint",
+          "not_before",
+          "not_after",
+          "status",
+          "updated_at"
+        ],
+        "properties": {
+          "fingerprint": {
+            "type": "string"
+          },
+          "holder_document": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "holder_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "example": "e-cnpj"
+          },
+          "not_after": {
+            "type": "string"
+          },
+          "not_before": {
+            "type": "string"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "responsible_birth": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "responsible_document": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "responsible_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serial": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
       "ChangeAccessRequest": {
         "type": "object",
         "required": [
@@ -89264,6 +89620,101 @@
           }
         }
       },
+      "Data_CertificateResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "record_type",
+              "record_id",
+              "kind",
+              "holder_name",
+              "issuer",
+              "serial",
+              "fingerprint",
+              "not_before",
+              "not_after",
+              "status",
+              "updated_at"
+            ],
+            "properties": {
+              "fingerprint": {
+                "type": "string"
+              },
+              "holder_document": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "holder_name": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "issuer": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "example": "e-cnpj"
+              },
+              "not_after": {
+                "type": "string"
+              },
+              "not_before": {
+                "type": "string"
+              },
+              "record_id": {
+                "type": "string"
+              },
+              "record_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "record_type": {
+                "type": "string"
+              },
+              "responsible_birth": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "responsible_document": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "responsible_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "serial": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "example": "ok"
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "Data_ChannelResponse": {
         "type": "object",
         "required": [
@@ -95941,6 +96392,108 @@
           }
         }
       },
+      "Data_Option_CertificateResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "record_type",
+                  "record_id",
+                  "kind",
+                  "holder_name",
+                  "issuer",
+                  "serial",
+                  "fingerprint",
+                  "not_before",
+                  "not_after",
+                  "status",
+                  "updated_at"
+                ],
+                "properties": {
+                  "fingerprint": {
+                    "type": "string"
+                  },
+                  "holder_document": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "holder_name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "issuer": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "example": "e-cnpj"
+                  },
+                  "not_after": {
+                    "type": "string"
+                  },
+                  "not_before": {
+                    "type": "string"
+                  },
+                  "record_id": {
+                    "type": "string"
+                  },
+                  "record_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "record_type": {
+                    "type": "string"
+                  },
+                  "responsible_birth": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "responsible_document": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "responsible_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "serial": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "example": "ok"
+                  },
+                  "updated_at": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
       "Data_Option_ProductBundleResponse": {
         "type": "object",
         "required": [
@@ -102461,6 +103014,104 @@
                 "position": {
                   "type": "integer",
                   "format": "int32"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_CertificateResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "record_type",
+                "record_id",
+                "kind",
+                "holder_name",
+                "issuer",
+                "serial",
+                "fingerprint",
+                "not_before",
+                "not_after",
+                "status",
+                "updated_at"
+              ],
+              "properties": {
+                "fingerprint": {
+                  "type": "string"
+                },
+                "holder_document": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "holder_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "issuer": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "example": "e-cnpj"
+                },
+                "not_after": {
+                  "type": "string"
+                },
+                "not_before": {
+                  "type": "string"
+                },
+                "record_id": {
+                  "type": "string"
+                },
+                "record_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "record_type": {
+                  "type": "string"
+                },
+                "responsible_birth": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "responsible_document": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "responsible_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "serial": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "example": "ok"
                 },
                 "updated_at": {
                   "type": "string"
@@ -140660,6 +141311,30 @@
         },
         "additionalProperties": false
       },
+      "UploadCertificateRequest": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id",
+          "file_base64",
+          "password"
+        ],
+        "properties": {
+          "file_base64": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "organizations.organization"
+          }
+        }
+      },
       "UploadFileForm": {
         "type": "object",
         "required": [
@@ -141693,6 +142368,11 @@
       "name": "catalog-items",
       "description": "Catalog of products and services",
       "x-aphel-module": "catalog_items"
+    },
+    {
+      "name": "certificates",
+      "description": "A1 digital certificates of records",
+      "x-aphel-module": "certificates"
     },
     {
       "name": "config-packages",
