@@ -1064,3 +1064,41 @@ mod tests {
         assert!(problems[1].contains("site/_gone.html"));
     }
 }
+
+pub struct CoreIslands {
+    pub owner: &'static str,
+    pub islands: &'static [&'static str],
+}
+
+#[async_trait]
+impl SiteContentSource for CoreIslands {
+    async fn bundles(&self) -> Result<Vec<SiteBundle>, AppError> {
+        Ok(vec![SiteBundle {
+            owner: self.owner.to_owned(),
+            name: None,
+            revision: env!("CARGO_PKG_VERSION").to_owned(),
+            pages: Vec::new(),
+            exposures: Vec::new(),
+            templates: Vec::new(),
+            theme: None,
+            islands: self.islands.iter().map(|name| (*name).to_owned()).collect(),
+            csp: SiteCsp::default(),
+            account: Vec::new(),
+        }])
+    }
+
+    async fn asset(
+        &self,
+        _owner: &str,
+        _path: &str,
+    ) -> Result<Option<(String, Vec<u8>)>, AppError> {
+        Ok(None)
+    }
+
+    async fn island(&self, owner: &str, name: &str) -> Result<Option<Vec<u8>>, AppError> {
+        if owner != self.owner || !self.islands.contains(&name) {
+            return Ok(None);
+        }
+        Ok(aphel_kernel::api::core_island(owner, name))
+    }
+}

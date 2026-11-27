@@ -1,0 +1,42 @@
+{
+  "pt-BR": {
+    "loading": "Carregando…",
+    "failed": "Não foi possível carregar os documentos.",
+    "empty": "Nenhum documento disponível para esta empresa ainda.",
+    "none": "Não enviado",
+    "valid": "Válido",
+    "expired": "Vencido",
+    "expiresOn": "vence em {{date}}",
+    "expiredOn": "venceu em {{date}}",
+    "issuedOn": "emitido em {{date}}",
+    "period": "competência {{date}}",
+    "download": "Baixar",
+    "request": "Pedir",
+    "requestTitle": "Pedir {{name}}",
+    "note": "Observação (opcional)",
+    "send": "Enviar pedido",
+    "cancel": "Cancelar",
+    "sending": "Enviando…",
+    "requested": "Pedido {{number}} aberto. O escritório vai responder por aqui."
+  },
+  "en": {
+    "loading": "Loading…",
+    "failed": "The documents could not be loaded.",
+    "empty": "No document available for this company yet.",
+    "none": "Not sent",
+    "valid": "Valid",
+    "expired": "Expired",
+    "expiresOn": "expires on {{date}}",
+    "expiredOn": "expired on {{date}}",
+    "issuedOn": "issued on {{date}}",
+    "period": "period {{date}}",
+    "download": "Download",
+    "request": "Request",
+    "requestTitle": "Request {{name}}",
+    "note": "Note (optional)",
+    "send": "Send request",
+    "cancel": "Cancel",
+    "sending": "Sending…",
+    "requested": "Request {{number}} opened. The firm will answer here."
+  }
+}

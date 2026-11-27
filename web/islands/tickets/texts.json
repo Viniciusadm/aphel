@@ -1,0 +1,42 @@
+{
+  "pt-BR": {
+    "loading": "Carregando…",
+    "failed": "Não foi possível carregar os pedidos.",
+    "empty": "Nenhum pedido desta empresa ainda.",
+    "new": "Novo pedido",
+    "service": "Assunto do pedido",
+    "otherService": "Outro assunto",
+    "required": "Informe também: {{items}}",
+    "subject": "Resumo",
+    "description": "Detalhes",
+    "send": "Enviar pedido",
+    "cancel": "Cancelar",
+    "sending": "Enviando…",
+    "sent": "Pedido {{number}} aberto.",
+    "number": "Pedido {{number}}",
+    "open": "Em andamento",
+    "resolved": "Concluído",
+    "canceled": "Cancelado",
+    "createdAt": "aberto em {{date}}"
+  },
+  "en": {
+    "loading": "Loading…",
+    "failed": "The requests could not be loaded.",
+    "empty": "No request from this company yet.",
+    "new": "New request",
+    "service": "What is it about",
+    "otherService": "Something else",
+    "required": "Also tell us: {{items}}",
+    "subject": "Summary",
+    "description": "Details",
+    "send": "Send request",
+    "cancel": "Cancel",
+    "sending": "Sending…",
+    "sent": "Request {{number}} opened.",
+    "number": "Request {{number}}",
+    "open": "In progress",
+    "resolved": "Done",
+    "canceled": "Canceled",
+    "createdAt": "opened on {{date}}"
+  }
+}

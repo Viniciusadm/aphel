@@ -26,6 +26,7 @@ export const SERVICE_LAYOUT = [
   'execution_mode',
   'required_info',
   'ai_instructions',
+  'customer_requestable',
 ]
 
 export const SERVICE_DEFAULTS = { default_priority: 'normal', execution_mode: 'manual' }

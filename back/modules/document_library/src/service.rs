@@ -63,7 +63,7 @@ pub(crate) async fn today(ctx: &Ctx<'_>) -> Result<NaiveDate, AppError> {
     Ok(ctx.now().with_timezone(&zone).date_naive())
 }
 
-async fn announce(
+pub(crate) async fn announce(
     ctx: &Ctx<'_>,
     tx: &mut Tx,
     record: RecordRef,
@@ -88,7 +88,7 @@ async fn announce(
     .await
 }
 
-fn document_ref(id: Uuid) -> RecordRef {
+pub(crate) fn document_ref(id: Uuid) -> RecordRef {
     RecordRef::new(RecordType::from_static(DOCUMENT), id)
 }
 
@@ -461,7 +461,7 @@ fn merge(found: Detected, given: &Detected) -> Detected {
     }
 }
 
-fn allowed(kind: &DocumentType, owner: &RecordRef) -> bool {
+pub(crate) fn allowed(kind: &DocumentType, owner: &RecordRef) -> bool {
     kind.record_types
         .iter()
         .any(|record_type| record_type == owner.record_type.as_str())
@@ -1029,7 +1029,11 @@ pub(crate) struct FileContent {
     pub(crate) content: Vec<u8>,
 }
 
-async fn file_content(ctx: &Ctx<'_>, file_id: Uuid, name: String) -> Result<FileContent, AppError> {
+pub(crate) async fn file_content(
+    ctx: &Ctx<'_>,
+    file_id: Uuid,
+    name: String,
+) -> Result<FileContent, AppError> {
     let file = aphel_sdk::files::find(ctx.pool(), file_id)
         .await?
         .ok_or_else(|| AppError::conflict_code(FILE_MISSING, "the stored file no longer exists"))?;

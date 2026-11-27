@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 aphel-sdk.workspace = true
+aphel-contract-site.workspace = true
 aphel-kernel.workspace = true
 aphel-contract-crm.workspace = true
 aphel-contract-automation.workspace = true

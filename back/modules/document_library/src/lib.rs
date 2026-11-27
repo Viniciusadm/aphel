@@ -5,6 +5,7 @@ mod intake;
 mod model;
 mod owners;
 mod pdf_text;
+mod portal;
 mod recognize;
 mod section;
 mod service;
@@ -205,6 +206,15 @@ impl Module for DocumentLibraryModule {
         ))
         .grant_to(["admin", "manager"]);
         app.contribute::<dyn FileReferenceSource>(Arc::new(KeptFiles));
+        app.contribute::<dyn aphel_sdk::customer_portal::PortalSection>(Arc::new(
+            portal::DocumentsSection,
+        ));
+        app.contribute::<dyn aphel_contract_site::SiteContentSource>(Arc::new(
+            aphel_contract_site::CoreIslands {
+                owner: KEY,
+                islands: portal::ISLANDS,
+            },
+        ));
         app.contribute(Arc::new(intake::contribution()));
         app.contribute(Arc::new(
             aphel_sdk::configuration::ConfigSectionFactory::new(75, |pool, registry| {

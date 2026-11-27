@@ -77,7 +77,7 @@ fn belongs(ticket: &Value, party: &RecordRef) -> bool {
     })
 }
 
-async fn describe(
+pub(crate) async fn describe(
     ctx: &Ctx<'_>,
     workflow: &WorkflowReader,
     ticket: &Value,

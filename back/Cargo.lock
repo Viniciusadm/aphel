@@ -1093,6 +1093,7 @@ dependencies = [
 name = "aphel-mod-document-library"
 version = "0.1.1"
 dependencies = [
+ "aphel-contract-site",
  "aphel-kernel",
  "aphel-sdk",
  "async-trait",
@@ -2160,6 +2161,7 @@ version = "0.1.1"
 dependencies = [
  "aphel-contract-automation",
  "aphel-contract-crm",
+ "aphel-contract-site",
  "aphel-contract-telephony",
  "aphel-kernel",
  "aphel-sdk",

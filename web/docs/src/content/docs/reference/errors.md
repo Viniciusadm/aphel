@@ -431,9 +431,12 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `customer_portal_invalid_request` | 422 | The request has an invalid identifier or lacks `company_id` and `person_id`. |
 | `customer_portal_invalid_role` | 422 | The role is not one of the customer area roles. |
 | `customer_portal_invite_not_sent` | 503 | The invitation email could not be sent; check the SMTP settings. |
+| `customer_portal_no_access` | 403 | The signed-in customer does not reach this company, or their role does not see the section. |
 | `customer_portal_not_linked` | 422 | The person is not linked to the company; link them first. |
 | `customer_portal_person_without_email` | 422 | The person has no email to receive the invitation. |
 | `customer_portal_record_not_found` | 404 | The person or the company was not found or is not visible. |
+| `customer_portal_section_not_found` | 404 | The customer area section or route does not exist. |
+| `customer_portal_sign_in_required` | 401 | Sign in on the site to use the customer area. |
 
 ### Dashboard (`dashboard`)
 
@@ -484,6 +487,8 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `document_type_invalid` | 422 | Invalid document type: key, name, group, kinds of record, file name pattern, validity, versions, rules or patterns. |
 | `document_type_key_taken` | 409 | Another document type uses this key. |
 | `document_type_not_found` | 404 | Document type not found. |
+| `library_portal_invalid_request` | 422 | Choose one of the document types of the company to request. |
+| `library_portal_requests_unavailable` | 503 | Requests are off because the `tickets` module is not enabled. |
 
 ### Duplicates (`duplicates`)
 
@@ -924,6 +929,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `ticket_not_found_for_customer` | 404 | The customer has no ticket with that number (customer ticket tools of a bot conversation). |
 | `ticket_parent_closed` | 422 | Sub-tickets can only be opened from an open ticket; reopen the parent first. |
 | `ticket_parent_locked` | 422 | The parent of a ticket cannot change. |
+| `ticket_portal_invalid_request` | 422 | The request from the customer area needs a short subject and, when given, one of the services customers can request. |
 | `ticket_tool_invalid_input` | 422 | A customer ticket tool received invalid input; `details.fields` lists what to fix. |
 | `ticket_tool_without_customer` | 403 | A customer ticket tool was used outside a conversation with an identified person or company. |
 

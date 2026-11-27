@@ -23,7 +23,16 @@ The company's page lists who reaches it, where the role can be changed, the invi
 
 The area answers at `/area` under the site address and appears in *My account* (`/conta`). It needs a signed-in customer, is never cached and is not indexed. The page shows the companies of the person (a list to switch when there are several), and a tab for each section the person's role sees in the chosen company. The chosen company and section stay in the address (`?empresa=<id>&secao=<key>`), so the page can be bookmarked.
 
-## Sections
+## Sections that come with Aphel
+
+| Section | Module | What the person does |
+| --- | --- | --- |
+| **Documentos** | `document_library` | Sees the documents of the company by group and type (valid or expired, with dates), downloads them, and asks for a missing or expired one, which opens a request. Every download publishes `document.downloaded` with the customer, kept in the audit for privacy rules. |
+| **Pedidos** | `tickets` | Sees the requests of the company with their stage and opens a new one, choosing among the services marked **O cliente pode pedir pela área do cliente** in the service catalog. The request arrives with the company, the person as requester and the channel `web`, and follows the usual service, team and SLA rules. |
+
+Both are seen by every role. Plugins add others, such as payroll.
+
+## Sections from modules and plugins
 
 A section is an island (see [Site pages](/_aphel/docs/plugins/site-pages/#islands)) that the area mounts with the props `company_id`, `role`, `locale` and `section`.
 

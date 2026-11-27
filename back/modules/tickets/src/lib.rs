@@ -4,6 +4,7 @@ mod hooks;
 mod intake;
 mod notifications;
 mod party_tools;
+mod portal;
 mod store;
 mod triggers;
 mod widgets;
@@ -287,6 +288,15 @@ impl Module for TicketsModule {
             ai_context::ServiceMode,
         ));
         party_tools::register(app);
+        app.contribute::<dyn aphel_sdk::customer_portal::PortalSection>(std::sync::Arc::new(
+            portal::RequestsSection,
+        ));
+        app.contribute::<dyn aphel_contract_site::SiteContentSource>(std::sync::Arc::new(
+            aphel_contract_site::CoreIslands {
+                owner: aphel_sdk::tickets::KEY,
+                islands: portal::ISLANDS,
+            },
+        ));
         for default in ai_context::triage() {
             app.contribute(Arc::new(default));
         }

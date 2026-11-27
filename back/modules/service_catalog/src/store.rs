@@ -13,7 +13,7 @@ use aphel_sdk::service_catalog::CatalogService;
 macro_rules! select {
     () => {
         "SELECT id, name, description, team_id, default_priority, execution_mode, required_info, \
-         ai_instructions, archived_at IS NOT NULL AS archived FROM service_catalog_services "
+         ai_instructions, customer_requestable, archived_at IS NOT NULL AS archived FROM service_catalog_services "
     };
 }
 
@@ -38,6 +38,7 @@ fn service(row: &MySqlRow) -> Result<CatalogService, AppError> {
             .map(str::to_owned)
             .collect(),
         ai_instructions: row.try_get("ai_instructions")?,
+        customer_requestable: row.try_get("customer_requestable")?,
         archived: row.try_get("archived")?,
     })
 }
@@ -84,8 +85,8 @@ pub(crate) async fn insert(
 ) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO service_catalog_services (id, name, description, team_id, default_priority, \
-         execution_mode, required_info, ai_instructions, created_at, updated_at) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+         execution_mode, required_info, ai_instructions, customer_requestable, created_at, updated_at) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(service.id.to_string())
     .bind(&service.name)
@@ -95,6 +96,7 @@ pub(crate) async fn insert(
     .bind(&service.execution_mode)
     .bind(required_info(service))
     .bind(&service.ai_instructions)
+    .bind(service.customer_requestable)
     .bind(naive(at))
     .bind(naive(at))
     .execute(&mut **tx)
@@ -110,7 +112,7 @@ pub(crate) async fn update(
     sqlx::query(
         "UPDATE service_catalog_services SET name = ?, description = ?, team_id = ?, \
          default_priority = ?, execution_mode = ?, required_info = ?, ai_instructions = ?, \
-         archived_at = NULL, updated_at = ? WHERE id = ?",
+         customer_requestable = ?, archived_at = NULL, updated_at = ? WHERE id = ?",
     )
     .bind(&service.name)
     .bind(&service.description)
@@ -119,6 +121,7 @@ pub(crate) async fn update(
     .bind(&service.execution_mode)
     .bind(required_info(service))
     .bind(&service.ai_instructions)
+    .bind(service.customer_requestable)
     .bind(naive(at))
     .bind(service.id.to_string())
     .execute(&mut **tx)

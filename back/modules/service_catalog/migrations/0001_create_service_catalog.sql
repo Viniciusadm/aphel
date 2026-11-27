@@ -7,6 +7,7 @@ CREATE TABLE service_catalog_services (
     execution_mode VARCHAR(20) NOT NULL DEFAULT 'manual',
     required_info TEXT NULL,
     ai_instructions TEXT NULL,
+    customer_requestable TINYINT(1) NOT NULL DEFAULT 0,
     archived_at DATETIME(6) NULL,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),

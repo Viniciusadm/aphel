@@ -25,6 +25,7 @@ pub struct CatalogService {
     pub execution_mode: String,
     pub required_info: Vec<String>,
     pub ai_instructions: Option<String>,
+    pub customer_requestable: bool,
     pub archived: bool,
 }
 

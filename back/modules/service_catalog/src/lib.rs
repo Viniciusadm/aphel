@@ -91,6 +91,11 @@ fn definition() -> Result<EntityDefinition, AppError> {
             "ai_instructions",
             labels("Instructions for the AI"),
             FieldType::LongText,
+        )?)
+        .system_field(field(
+            "customer_requestable",
+            labels("Customers can request it in the customer area"),
+            FieldType::Checkbox,
         )?);
     Ok(with_fields(definition, timestamps()?)
         .handler(Arc::new(GenericRecordHandler::new(record_type))))

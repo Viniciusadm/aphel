@@ -59,6 +59,8 @@ pub(crate) struct PackageService {
     required_info: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     ai_instructions: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    customer_requestable: bool,
 }
 
 struct ServicePlan {
@@ -103,6 +105,10 @@ fn snapshot(service: &CatalogService, team: Option<&str>) -> Vec<(String, Value)
         ("execution_mode".to_owned(), json!(service.execution_mode)),
         ("required_info".to_owned(), json!(service.required_info)),
         ("ai_instructions".to_owned(), json!(service.ai_instructions)),
+        (
+            "customer_requestable".to_owned(),
+            json!(service.customer_requestable),
+        ),
         ("archived".to_owned(), json!(service.archived)),
     ]
 }
@@ -162,6 +168,7 @@ impl ServicesSection {
                 execution_mode: entry.execution_mode.trim().to_owned(),
                 required_info: lines(&entry.required_info),
                 ai_instructions: text(entry.ai_instructions.as_deref()),
+                customer_requestable: entry.customer_requestable,
                 archived: false,
             };
             let plan = match current {
@@ -224,6 +231,7 @@ impl ConfigSection<Tx> for ServicesSection {
                 execution_mode: service.execution_mode,
                 required_info: service.required_info,
                 ai_instructions: service.ai_instructions,
+                customer_requestable: service.customer_requestable,
             })
             .collect();
         Ok(Some(json!(services)))
