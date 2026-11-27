@@ -22,16 +22,18 @@ pub enum NotificationChannel {
     InApp,
     Email,
     Push,
+    Message,
 }
 
 impl NotificationChannel {
-    pub const ALL: [Self; 3] = [Self::InApp, Self::Email, Self::Push];
+    pub const ALL: [Self; 4] = [Self::InApp, Self::Email, Self::Push, Self::Message];
 
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::InApp => "in_app",
             Self::Email => "email",
             Self::Push => "push",
+            Self::Message => "message",
         }
     }
 

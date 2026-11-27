@@ -36,8 +36,15 @@ export interface Channel {
   config?: Record<string, unknown> | null
   secrets?: Record<string, boolean> | null
   webhook_url?: string | null
+  notices?: ChannelNotices
   created_at: string
   updated_at: string
+}
+
+export interface ChannelNotices {
+  enabled: boolean
+  template_name?: string | null
+  template_language?: string | null
 }
 
 export interface ChannelBody {
@@ -48,6 +55,7 @@ export interface ChannelBody {
   config: Record<string, unknown>
   secrets: Record<string, string>
   clear_secrets?: string[]
+  notices?: ChannelNotices
 }
 
 export interface ChannelTestResult {

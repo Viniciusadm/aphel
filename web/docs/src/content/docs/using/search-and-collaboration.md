@@ -98,11 +98,12 @@ The bell in the top bar shows unread notifications. Open it to filter **All** or
 
 ### Choosing what you receive
 
-Open your account menu, then **My account**, then **Notifications**. A table lists each kind of notice with three channels:
+Open your account menu, then **My account**, then **Notifications**. A table lists each kind of notice with its channels:
 
 - **In Aphel**: the bell.
 - **Email**.
 - **Push**: browser or phone notifications, even when Aphel is closed (see [Personal settings](/_aphel/docs/using/personal-settings/#push-notifications)).
+- **Message**: a WhatsApp message to the phone you set at the top of the notification preferences. The column only appears when an administrator marked a WhatsApp channel of the messaging module as **Usar para avisos da equipe**. It starts off for every notification; turn it on for the ones that need you at once, such as a new request of a client.
 
 Tick or untick a box to change it; it saves immediately. A dash means the channel is not available for that notice. Preferences apply only to you.
 

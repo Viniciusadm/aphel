@@ -36,4 +36,4 @@ export function orderedNotificationKinds(kinds: Iterable<string>): NotificationK
     .map(({ kind }) => kind)
 }
 
-export const NOTIFICATION_CHANNELS: NotificationChannel[] = ['in_app', 'email', 'push']
+export const NOTIFICATION_CHANNELS: NotificationChannel[] = ['in_app', 'email', 'push', 'message']

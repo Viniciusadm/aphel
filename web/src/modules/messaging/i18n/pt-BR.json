@@ -272,7 +272,12 @@
         "Business Manager",
         "Documentação da Cloud API"
       ]
-    }
+    },
+    "notices": "Usar para avisos da equipe",
+    "noticesHelp": "Os avisos que cada pessoa da equipe escolher receber por mensagem saem por este canal, para o telefone que ela cadastrar nas preferências de notificação.",
+    "noticeTemplate": "Modelo aprovado para os avisos",
+    "noticeTemplateHelp": "Fora da janela de 24 horas o WhatsApp só entrega modelos. Use um modelo com três variáveis: título, texto e link.",
+    "noticeLanguage": "Idioma do modelo"
   },
   "tab": {
     "label": "Conversas",

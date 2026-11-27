@@ -4,7 +4,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PushDeviceSetting } from '@/modules/notifications/push/PushDeviceSetting'
-import { type NotificationPreference, useNotificationPreferences, useUpdateNotificationPreference } from '@/modules/notifications/ui/api'
+import { type NotificationPreference, useNotificationPhone, useNotificationPreferences, useUpdateNotificationPreference } from '@/modules/notifications/ui/api'
+import { MessagePhoneSetting } from '@/modules/notifications/ui/MessagePhoneSetting'
 import { NOTIFICATION_CHANNELS, orderedNotificationKinds } from '@/modules/notifications/ui/lib/kinds'
 import { PageHeader } from '@/components/ui/page-header'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -13,6 +14,8 @@ import { Page } from '@/components/ui/page'
 export function NotificationSettingsPage() {
   const { t } = useTranslation('notifications')
   const preferences = useNotificationPreferences()
+  const phone = useNotificationPhone()
+  const channels = NOTIFICATION_CHANNELS.filter((channel) => channel !== 'message' || phone.data?.available)
   const update = useUpdateNotificationPreference()
   const kindLabel = (kind: string) => t(`kinds.${kind}.label` as never, { defaultValue: kind })
   const kindDescription = (kind: string) => t(`kinds.${kind}.description` as never, { defaultValue: '' })
@@ -25,6 +28,7 @@ export function NotificationSettingsPage() {
     <Page>
       <PageHeader title={t('settings.title')} description={t('settings.description')} />
       <PushDeviceSetting />
+      {phone.data?.available && <MessagePhoneSetting phone={phone.data} />}
       {preferences.isPending ? (
         <div className="grid gap-2" aria-busy="true">
           <Skeleton className="h-10" />
@@ -41,7 +45,7 @@ export function NotificationSettingsPage() {
               <TableHead scope="col" className="text-left">
                 {t('settings.kind')}
               </TableHead>
-              {NOTIFICATION_CHANNELS.map((channel) => (
+              {channels.map((channel) => (
                 <TableHead key={channel} scope="col" className="w-28 text-center">
                   {t(`channels.${channel}`)}
                 </TableHead>
@@ -57,7 +61,7 @@ export function NotificationSettingsPage() {
                     <span className="text-xs text-muted-foreground">{kindDescription(kind)}</span>
                   </span>
                 </TableHead>
-                {NOTIFICATION_CHANNELS.map((channel) => {
+                {channels.map((channel) => {
                   const current = preferences.data.preferences.find(
                     (item) => item.kind === kind && item.channel === channel,
                   )

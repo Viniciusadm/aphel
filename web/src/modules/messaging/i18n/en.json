@@ -272,7 +272,12 @@
         "Business Manager",
         "Cloud API documentation"
       ]
-    }
+    },
+    "notices": "Use for staff notifications",
+    "noticesHelp": "The notifications each team member chooses to get by message go out through this channel, to the phone they set in their notification preferences.",
+    "noticeTemplate": "Approved template for notifications",
+    "noticeTemplateHelp": "Outside the 24-hour window WhatsApp only delivers templates. Use a template with three variables: title, text and link.",
+    "noticeLanguage": "Template language"
   },
   "tab": {
     "label": "Conversations",

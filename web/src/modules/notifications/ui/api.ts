@@ -19,6 +19,7 @@ export const notificationsKeys = {
   list: (unreadOnly: boolean, perPage: number) => [...notificationsKeys.all, 'list', { unreadOnly, perPage }] as const,
   unreadCount: () => [...notificationsKeys.all, 'unread-count'] as const,
   preferences: () => [...notificationsKeys.all, 'preferences'] as const,
+  phone: () => [...notificationsKeys.all, 'phone'] as const,
 }
 
 export const notificationsApi = {
@@ -30,6 +31,8 @@ export const notificationsApi = {
   markRead: (id: string) => api.post<void>(`/v1/notifications/${encodeURIComponent(id)}/read`),
   markAllRead: () => api.post<components['schemas']['MarkAllReadResponse']>('/v1/notifications/read-all'),
   preferences: () => api.get<NotificationPreferences>('/v1/notifications/preferences'),
+  phone: () => api.get<NotificationPhone>('/v1/notifications/phone'),
+  savePhone: (phone: string | null) => api.put<NotificationPhone>('/v1/notifications/phone', { phone }),
   updatePreferences: (preferences: NotificationPreference[]) =>
     api.put<NotificationPreferences>('/v1/notifications/preferences', { preferences }),
 }
@@ -96,4 +99,13 @@ export function useUpdateNotificationPreference() {
     },
     onSuccess: (response) => queryClient.setQueryData(notificationsKeys.preferences(), response),
   })
+}
+
+export interface NotificationPhone {
+  phone?: string | null
+  available: boolean
+}
+
+export function useNotificationPhone() {
+  return useQuery({ queryKey: notificationsKeys.phone(), queryFn: notificationsApi.phone })
 }

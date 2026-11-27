@@ -5,6 +5,8 @@ pub mod dto;
 mod http;
 pub mod infrastructure;
 pub mod intern;
+pub mod message;
+mod phone_http;
 pub mod push_dto;
 mod push_http;
 use crate::infrastructure::notification_worker_parts;
@@ -44,10 +46,16 @@ impl aphel_kernel::modules::Module for NotificationsModule {
             "add notifications pushed at",
             include_str!("../migrations/2712_add_notifications_pushed_at.sql"),
         ))
+        .migration(aphel_kernel::modules::Migration::new(
+            5,
+            "create notification phones",
+            include_str!("../migrations/2713_create_notification_phones.sql"),
+        ))
         .owned_tables(&[
             "notifications",
             "notification_preferences",
             "push_subscriptions",
+            "notification_phones",
         ])
     }
     fn register(&self, app: &mut aphel_kernel::modules::AppBuilder) -> Result<(), AppError> {
@@ -56,7 +64,11 @@ impl aphel_kernel::modules::Module for NotificationsModule {
         ));
         app.contract(aphel_contract_notifications::DESCRIPTOR);
         app.openapi_tag("notifications", "Notifications and delivery preferences")
-            .routes(|_| http::router().merge(push_http::router()))
+            .routes(|_| {
+                http::router()
+                    .merge(push_http::router())
+                    .merge(phone_http::router())
+            })
             .worker(workers);
         for kind in domain::builtin_notification_kinds() {
             app.contribute(Arc::new(*kind));
@@ -111,6 +123,9 @@ fn workers(env: &aphel_kernel::modules::WorkerEnv) -> aphel_kernel::modules::Wor
     let mailers = Arc::new(GlobalMailerResolver::new(env.mailer.clone()));
     let notifications = notification_worker_parts(pool.clone(), mailers, env.public_url.clone());
     parts
+        .handler(Arc::new(message::NotificationMessageHandler {
+            pool: pool.clone(),
+        }))
         .consumer(notifications.consumer)
         .handlers(notifications.handlers)
         .schedules(notifications.schedules)

@@ -124,6 +124,8 @@ The official WhatsApp channel (Meta Cloud API) comes from the `whatsapp_meta` pl
 
 Any runtime plugin can add a channel kind: it declares a `messaging.channel` contribution and then appears in the channel list like the native kinds. It sends messages and downloads media through its `on-contribution` export and delivers received messages and delivery statuses with the `messaging.ingest` operation (see [Host API](/_aphel/docs/plugins/host-api/)). The `whatsapp_zapi` plugin, for example, connects WhatsApp channels of the Omni Z-API: create the channel with the Omni channel ID and the account Secret Key, and saving it registers the signed webhook at Omni. It sends text, images, audio, video, documents, reply buttons, option lists and approved templates, and receives the option the customer picked. Media goes to Omni as a temporary link to the file, so the public address must be reachable from the internet, as for the webhook.
 
+A phone channel can also send the staff's notifications: turn on **Usar para avisos da equipe** in the channel. Each person then sets their phone in the notification preferences and picks which notifications arrive by message. Outside the 24-hour window WhatsApp only delivers approved templates, so for WhatsApp set the name and language of an approved template with three variables (title, text and link); without one, the notification goes as plain text, which only arrives while the window is open. These messages go straight to the person and do not open conversations in the inbox.
+
 Email auto-replies and bounces stay in the conversation but are marked as automatic, so they don't open tickets or start automations that answer them.
 
 ## Webhooks

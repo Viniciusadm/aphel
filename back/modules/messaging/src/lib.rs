@@ -16,6 +16,7 @@ pub(crate) mod jobs;
 pub(crate) mod links;
 pub(crate) mod media;
 pub(crate) mod model;
+pub(crate) mod notices;
 pub(crate) mod notifications;
 pub(crate) mod sending;
 pub(crate) mod store;
@@ -192,6 +193,9 @@ impl Module for MessagingModule {
         app.contribute::<dyn aphel_sdk::platform::application::files::FileReferenceSource>(
             std::sync::Arc::new(AttachmentFiles),
         );
+        app.contribute::<dyn aphel_sdk::notifications::NotificationMessenger>(std::sync::Arc::new(
+            notices::StaffNotices,
+        ));
         app.openapi_tag(opt_out_http::TAG, "Communication opt-outs")
             .routes(|_| opt_out_http::router());
         app.contribute::<dyn aphel_sdk::platform::application::mail::MailRecipientPolicy>(

@@ -690,6 +690,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `messaging_media_too_large` | 422 | The media is above the channel limit (100 MB for WhatsApp). |
 | `messaging_media_unsupported` | 422 | The channel cannot download media. |
 | `messaging_no_conversation` | 422 | The record has no linked conversation to send the message to. |
+| `messaging_no_notice_channel` | 503 | No active phone channel is marked to send staff notifications. |
 | `messaging_payload_too_large` | 422 | Payload above 1 MB. |
 | `messaging_plugin_failed` | 503 | The plugin that provides the channel failed or answered something unexpected. |
 | `messaging_provider_timeout` | 503 | The messaging provider took too long to answer; the message is retried. |

@@ -92,6 +92,7 @@ async fn response(
         } else {
             None
         },
+        notices: channel.notices.clone(),
         created_at: timestamp(channel.created_at),
         updated_at: timestamp(channel.updated_at),
     })
@@ -105,6 +106,7 @@ struct ValidatedChannel {
     config: Value,
     secrets: BTreeMap<String, String>,
     clear: Vec<String>,
+    notices: crate::model::ChannelNotices,
 }
 
 async fn validate(
@@ -193,6 +195,30 @@ async fn validate(
             "o usuário precisa ser membro ativo da organização",
         ));
     }
+    let notices = match request.notices {
+        Some(notices) => {
+            let clean = |value: Option<String>, max: usize| {
+                value
+                    .map(|value| value.trim().chars().take(max).collect::<String>())
+                    .filter(|value| !value.is_empty())
+            };
+            let notices = crate::model::ChannelNotices {
+                enabled: notices.enabled,
+                template_name: clean(notices.template_name, 512),
+                template_language: clean(notices.template_language, 16),
+            };
+            if notices.template_name.is_some() != notices.template_language.is_some() {
+                violations.push(FieldViolation::new(
+                    "notices.template_language",
+                    "informe o nome e o idioma do modelo juntos",
+                ));
+            }
+            notices
+        }
+        None => existing
+            .map(|(channel, _)| channel.notices.clone())
+            .unwrap_or_default(),
+    };
     if !violations.is_empty() {
         return Err(AppError::invalid_fields_code(
             CHANNEL_INVALID,
@@ -210,6 +236,7 @@ async fn validate(
         config: validated.config,
         secrets,
         clear,
+        notices,
     })
 }
 
@@ -227,6 +254,7 @@ fn audit_changes(
                     Value::Null,
                     Value::Null,
                     Value::Null,
+                    Value::Null,
                 ]
             },
             |channel| {
@@ -236,21 +264,31 @@ fn audit_changes(
                     json!(channel.is_active),
                     json!(channel.acting_user_id),
                     channel.config.clone(),
+                    json!(channel.notices),
                 ]
             },
         )
     };
     let old = describe(before);
     let new = describe(after);
-    ["kind", "name", "is_active", "acting_user_id", "config"]
-        .into_iter()
-        .zip(old.into_iter().zip(new))
-        .filter(|(_, (old, new))| old != new)
-        .map(|(field, (old, new))| FieldChange::new(field, old, new))
-        .chain(secrets.iter().map(|name| {
+    [
+        "kind",
+        "name",
+        "is_active",
+        "acting_user_id",
+        "config",
+        "notices",
+    ]
+    .into_iter()
+    .zip(old.into_iter().zip(new))
+    .filter(|(_, (old, new))| old != new)
+    .map(|(field, (old, new))| FieldChange::new(field, old, new))
+    .chain(
+        secrets.iter().map(|name| {
             FieldChange::new(format!("secrets.{name}"), json!(REDACTED), json!(REDACTED))
-        }))
-        .collect()
+        }),
+    )
+    .collect()
 }
 
 async fn record_change(
@@ -402,6 +440,7 @@ async fn create_channel(
         imap_uid_validity: None,
         imap_last_uid: None,
         acting_user_id: validated.acting_user_id,
+        notices: validated.notices.clone(),
         created_by: user_uuid(scope)?,
         created_at: now,
         updated_at: now,
@@ -488,6 +527,7 @@ async fn update_channel(
         config: validated.config.clone(),
         is_active: validated.is_active,
         acting_user_id: validated.acting_user_id,
+        notices: validated.notices.clone(),
         status: if changed {
             "pending".to_owned()
         } else {

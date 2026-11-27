@@ -5805,6 +5805,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The phone where the signed-in user gets the notifications chosen for the `message` channel, and whether a messaging channel is set up to send them (`available`). */
+        get: operations["notifications_phone_get"];
+        /** @description Saves (or, empty, removes) the phone of the signed-in user for message notifications, in international format. */
+        put: operations["notifications_phone_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/preferences": {
         parameters: {
             query?: never;
@@ -12176,6 +12194,13 @@ export interface components {
             required: boolean;
         };
         ChannelKind: string;
+        ChannelNotices: {
+            enabled: boolean;
+            /** @example pt_BR */
+            template_language?: string | null;
+            /** @example aviso_equipe */
+            template_name?: string | null;
+        };
         ChannelOption: {
             label: {
                 [key: string]: string;
@@ -12190,6 +12215,7 @@ export interface components {
             kind?: null | components["schemas"]["ChannelKind"];
             /** @example Sales WhatsApp */
             name: string;
+            notices?: null | components["schemas"]["ChannelNotices"];
             secrets?: {
                 [key: string]: string;
             };
@@ -12207,6 +12233,7 @@ export interface components {
             last_error?: string | null;
             last_polled_at?: string | null;
             name: string;
+            notices: components["schemas"]["ChannelNotices"];
             secrets?: {
                 [key: string]: boolean;
             } | null;
@@ -13949,6 +13976,7 @@ export interface components {
                 last_error?: string | null;
                 last_polled_at?: string | null;
                 name: string;
+                notices: components["schemas"]["ChannelNotices"];
                 secrets?: {
                     [key: string]: boolean;
                 } | null;
@@ -15569,6 +15597,13 @@ export interface components {
                 reply_count: number;
                 updated_at: string;
                 visibility: components["schemas"]["NoteVisibility"];
+            };
+        };
+        Data_NotificationPhoneResponse: {
+            data: {
+                available: boolean;
+                /** @example +5561999990000 */
+                phone?: string | null;
             };
         };
         Data_NotificationPreferencesResponse: {
@@ -21796,7 +21831,7 @@ export interface components {
         /** @enum {string} */
         NoteVisibility: "team" | "private";
         /** @enum {string} */
-        NotificationChannel: "in_app" | "email" | "push";
+        NotificationChannel: "in_app" | "email" | "push" | "message";
         NotificationPageMeta: {
             /** @example 313737333834363030303030303030307c30313930 */
             next_cursor?: string | null;
@@ -21804,6 +21839,11 @@ export interface components {
         NotificationPageResponse: {
             data: components["schemas"]["NotificationResponse"][];
             meta: components["schemas"]["NotificationPageMeta"];
+        };
+        NotificationPhoneResponse: {
+            available: boolean;
+            /** @example +5561999990000 */
+            phone?: string | null;
         };
         NotificationPreferenceItem: {
             channel: components["schemas"]["NotificationChannel"];
@@ -22398,6 +22438,7 @@ export interface components {
                 last_error?: string | null;
                 last_polled_at?: string | null;
                 name: string;
+                notices: components["schemas"]["ChannelNotices"];
                 secrets?: {
                     [key: string]: boolean;
                 } | null;
@@ -25664,6 +25705,10 @@ export interface components {
         };
         SaveLayoutRequest: {
             layout: components["schemas"]["FormLayout"];
+        };
+        SaveNotificationPhoneRequest: {
+            /** @example +55 61 99999-0000 */
+            phone?: string | null;
         };
         SavePolicyRequest: {
             calendar_id?: string | null;
@@ -56332,6 +56377,95 @@ export interface operations {
                 };
             };
             /** @description Invalid `unread`, `cursor` or `per_page` (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    notifications_phone_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notification phone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_NotificationPhoneResponse"];
+                };
+            };
+            /** @description Missing or invalid session (`unauthorized`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    notifications_phone_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveNotificationPhoneRequest"];
+            };
+        };
+        responses: {
+            /** @description Notification phone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_NotificationPhoneResponse"];
+                };
+            };
+            /** @description Missing or invalid session (`unauthorized`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid phone (`validation_error` on `phone`) */
             422: {
                 headers: {
                     [name: string]: unknown;

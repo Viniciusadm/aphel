@@ -11,6 +11,7 @@ CREATE TABLE messaging_channels (
   imap_uid_validity BIGINT UNSIGNED NULL,
   imap_last_uid BIGINT UNSIGNED NULL,
   acting_user_id CHAR(36) NULL,
+  notices JSON NULL,
   created_by CHAR(36) NOT NULL,
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),

@@ -109,6 +109,13 @@ function ChannelForm({
   const [clearSecrets, setClearSecrets] = useState<string[]>([])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
+  const [notices, setNotices] = useState({
+    enabled: channel?.notices?.enabled ?? false,
+    template_name: channel?.notices?.template_name ?? '',
+    template_language: channel?.notices?.template_language ?? '',
+  })
+  const phoneChannel = provider.contact_kind === 'phone'
+  const templated = provider.family === 'whatsapp'
 
   const save = async () => {
     setSaving(true)
@@ -128,6 +135,15 @@ function ChannelForm({
       ),
       secrets: Object.fromEntries(Object.entries(secrets).filter(([, value]) => value.trim() !== '')),
       clear_secrets: clearSecrets,
+      ...(phoneChannel
+        ? {
+            notices: {
+              enabled: notices.enabled,
+              template_name: templated ? notices.template_name.trim() || null : null,
+              template_language: templated ? notices.template_language.trim() || null : null,
+            },
+          }
+        : {}),
     }
     try {
       const saved = channel
@@ -283,6 +299,45 @@ function ChannelForm({
 
       <FormSection title={t('editor.sections.options')}>
         <ToggleField type="switch" label={t('editor.active')} description={t('editor.activeHelp')} checked={isActive} onCheckedChange={setIsActive} />
+        {phoneChannel && (
+          <ToggleField
+            type="switch"
+            label={t('editor.notices')}
+            description={t('editor.noticesHelp')}
+            checked={notices.enabled}
+            onCheckedChange={(enabled) => setNotices((current) => ({ ...current, enabled }))}
+          />
+        )}
+        {phoneChannel && templated && notices.enabled && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field
+              id={`${prefix}-notice-template`}
+              label={t('editor.noticeTemplate')}
+              description={t('editor.noticeTemplateHelp')}
+              error={errors['notices.template_name']}
+            >
+              <Input
+                id={`${prefix}-notice-template`}
+                value={notices.template_name}
+                maxLength={512}
+                onChange={(event) => setNotices((current) => ({ ...current, template_name: event.target.value }))}
+              />
+            </Field>
+            <Field
+              id={`${prefix}-notice-language`}
+              label={t('editor.noticeLanguage')}
+              error={errors['notices.template_language']}
+            >
+              <Input
+                id={`${prefix}-notice-language`}
+                value={notices.template_language}
+                maxLength={16}
+                placeholder="pt_BR"
+                onChange={(event) => setNotices((current) => ({ ...current, template_language: event.target.value }))}
+              />
+            </Field>
+          </div>
+        )}
         <details className="group rounded-md border px-3 py-2 text-sm" open={Boolean(actingUserId)}>
           <summary className="cursor-pointer font-medium">{t('editor.sections.advanced')}</summary>
           <div className="mt-3">

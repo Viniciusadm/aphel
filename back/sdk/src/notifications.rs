@@ -17,7 +17,7 @@ pub trait NotificationKindExt {
     fn parse(value: &str) -> Option<NotificationKind>;
     fn lookup(value: &str) -> Option<NotificationKindDefinition>;
     fn definition(&self) -> Option<NotificationKindDefinition>;
-    fn channels(&self) -> &'static [NotificationChannel];
+    fn channels(&self) -> Vec<NotificationChannel>;
     fn supports(&self, channel: NotificationChannel) -> bool;
     fn default_enabled(&self, channel: NotificationChannel) -> bool;
 }
@@ -50,10 +50,17 @@ impl NotificationKindExt for NotificationKind {
         Self::lookup(self.as_str())
     }
 
-    fn channels(&self) -> &'static [NotificationChannel] {
-        self.definition()
-            .map(|definition| definition.channels)
-            .unwrap_or(&[])
+    fn channels(&self) -> Vec<NotificationChannel> {
+        let mut channels = self
+            .definition()
+            .map(|definition| definition.channels.to_vec())
+            .unwrap_or_default();
+        if channels.contains(&NotificationChannel::InApp)
+            && !channels.contains(&NotificationChannel::Message)
+        {
+            channels.push(NotificationChannel::Message);
+        }
+        channels
     }
 
     fn supports(&self, channel: NotificationChannel) -> bool {
@@ -71,6 +78,7 @@ impl NotificationKindExt for NotificationKind {
             NotificationChannel::InApp => true,
             NotificationChannel::Email => definition.email_default,
             NotificationChannel::Push => definition.push_default,
+            NotificationChannel::Message => false,
         }
     }
 }
@@ -425,4 +433,24 @@ pub fn runtime_notification_kind(
         email_default,
         push_default,
     }
+}
+
+#[async_trait::async_trait]
+pub trait NotificationMessenger: Send + Sync {
+    async fn ready(&self, ctx: &crate::Ctx<'_>) -> Result<bool, crate::AppError>;
+    async fn send(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        to: &str,
+        title: &str,
+        body: Option<&str>,
+        link: Option<&str>,
+    ) -> Result<(), crate::AppError>;
+}
+
+pub fn messenger(ctx: &crate::Ctx<'_>) -> Option<std::sync::Arc<dyn NotificationMessenger>> {
+    ctx.app()
+        .contributions::<dyn NotificationMessenger>()
+        .into_iter()
+        .next()
 }

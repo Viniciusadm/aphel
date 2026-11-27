@@ -49,7 +49,8 @@ where
     let in_app = enabled(NotificationChannel::InApp);
     let email = enabled(NotificationChannel::Email);
     let push = enabled(NotificationChannel::Push);
-    if !in_app && !email && !push {
+    let message = enabled(NotificationChannel::Message);
+    if !in_app && !email && !push && !message {
         return Ok(DispatchOutcome::Muted);
     }
     let (title, body) = match &intent.localized {
@@ -102,6 +103,12 @@ where
         ports
             .jobs()
             .enqueue(&mut tx, push_job(notification.id))
+            .await?;
+    }
+    if message {
+        ports
+            .jobs()
+            .enqueue(&mut tx, crate::message::message_job(notification.id))
             .await?;
     }
     ports.transactions().commit(tx).await?;

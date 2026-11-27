@@ -7,6 +7,17 @@ use uuid::Uuid;
 
 use crate::channels::ChannelKind;
 
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub(crate) struct ChannelNotices {
+    pub(crate) enabled: bool,
+    #[serde(default)]
+    #[schema(example = "aviso_equipe")]
+    pub(crate) template_name: Option<String>,
+    #[serde(default)]
+    #[schema(example = "pt_BR")]
+    pub(crate) template_language: Option<String>,
+}
+
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub(crate) struct ChannelRequest {
     #[schema(example = "whatsapp")]
@@ -24,6 +35,8 @@ pub(crate) struct ChannelRequest {
     pub(crate) secrets: BTreeMap<String, String>,
     #[serde(default)]
     pub(crate) clear_secrets: Vec<String>,
+    #[serde(default)]
+    pub(crate) notices: Option<ChannelNotices>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -47,6 +60,7 @@ pub(crate) struct ChannelResponse {
     pub(crate) config: Option<Value>,
     pub(crate) secrets: Option<BTreeMap<String, bool>>,
     pub(crate) webhook_url: Option<String>,
+    pub(crate) notices: ChannelNotices,
     pub(crate) created_at: String,
     pub(crate) updated_at: String,
 }

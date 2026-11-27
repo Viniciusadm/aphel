@@ -41056,6 +41056,124 @@
         "x-aphel-module": "notifications"
       }
     },
+    "/api/v1/notifications/phone": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "description": "The phone where the signed-in user gets the notifications chosen for the `message` channel, and whether a messaging channel is set up to send them (`available`).",
+        "operationId": "notifications_phone_get",
+        "responses": {
+          "200": {
+            "description": "Notification phone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_NotificationPhoneResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "notifications"
+      },
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "description": "Saves (or, empty, removes) the phone of the signed-in user for message notifications, in international format.",
+        "operationId": "notifications_phone_save",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveNotificationPhoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Notification phone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_NotificationPhoneResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid phone (`validation_error` on `phone`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "notifications"
+      }
+    },
     "/api/v1/notifications/preferences": {
       "get": {
         "tags": [
@@ -82237,6 +82355,31 @@
       "ChannelKind": {
         "type": "string"
       },
+      "ChannelNotices": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "template_language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "pt_BR"
+          },
+          "template_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "aviso_equipe"
+          }
+        }
+      },
       "ChannelOption": {
         "type": "object",
         "required": [
@@ -82300,6 +82443,16 @@
             "type": "string",
             "example": "Sales WhatsApp"
           },
+          "notices": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChannelNotices"
+              }
+            ]
+          },
           "secrets": {
             "type": "object",
             "additionalProperties": {
@@ -82321,6 +82474,7 @@
           "is_active",
           "status",
           "created_by",
+          "notices",
           "created_at",
           "updated_at"
         ],
@@ -82375,6 +82529,9 @@
           },
           "name": {
             "type": "string"
+          },
+          "notices": {
+            "$ref": "#/components/schemas/ChannelNotices"
           },
           "secrets": {
             "type": [
@@ -89123,6 +89280,7 @@
               "is_active",
               "status",
               "created_by",
+              "notices",
               "created_at",
               "updated_at"
             ],
@@ -89177,6 +89335,9 @@
               },
               "name": {
                 "type": "string"
+              },
+              "notices": {
+                "$ref": "#/components/schemas/ChannelNotices"
               },
               "secrets": {
                 "type": [
@@ -95630,6 +95791,32 @@
               },
               "visibility": {
                 "$ref": "#/components/schemas/NoteVisibility"
+              }
+            }
+          }
+        }
+      },
+      "Data_NotificationPhoneResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "available"
+            ],
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "+5561999990000"
               }
             }
           }
@@ -119342,7 +119529,8 @@
         "enum": [
           "in_app",
           "email",
-          "push"
+          "push",
+          "message"
         ]
       },
       "NotificationPageMeta": {
@@ -119372,6 +119560,24 @@
           },
           "meta": {
             "$ref": "#/components/schemas/NotificationPageMeta"
+          }
+        }
+      },
+      "NotificationPhoneResponse": {
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "+5561999990000"
           }
         }
       },
@@ -121640,6 +121846,7 @@
                 "is_active",
                 "status",
                 "created_by",
+                "notices",
                 "created_at",
                 "updated_at"
               ],
@@ -121694,6 +121901,9 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "notices": {
+                  "$ref": "#/components/schemas/ChannelNotices"
                 },
                 "secrets": {
                   "type": [
@@ -134576,6 +134786,18 @@
         "properties": {
           "layout": {
             "$ref": "#/components/schemas/FormLayout"
+          }
+        }
+      },
+      "SaveNotificationPhoneRequest": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "+55 61 99999-0000"
           }
         }
       },

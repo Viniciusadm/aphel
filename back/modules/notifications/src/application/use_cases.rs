@@ -36,7 +36,11 @@ pub fn effective_preferences(stored: &[PreferenceSetting]) -> Vec<PreferenceSett
         .collect();
     NotificationKind::all()
         .into_iter()
-        .flat_map(|kind| kind.channels().iter().map(move |channel| (kind, *channel)))
+        .flat_map(|kind| {
+            kind.channels()
+                .into_iter()
+                .map(move |channel| (kind, channel))
+        })
         .map(|(kind, channel)| PreferenceSetting {
             kind,
             channel,

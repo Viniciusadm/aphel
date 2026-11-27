@@ -17,6 +17,7 @@ pub enum NotificationChannelSchema {
     InApp,
     Email,
     Push,
+    Message,
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

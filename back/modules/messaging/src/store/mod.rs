@@ -28,6 +28,7 @@ pub(crate) struct StoredChannel {
     pub(crate) imap_uid_validity: Option<u64>,
     pub(crate) imap_last_uid: Option<u64>,
     pub(crate) acting_user_id: Option<Uuid>,
+    pub(crate) notices: crate::model::ChannelNotices,
     pub(crate) created_by: Uuid,
     pub(crate) created_at: NaiveDateTime,
     pub(crate) updated_at: NaiveDateTime,
@@ -124,7 +125,7 @@ fn optional_id(value: Option<Uuid>) -> Option<String> {
     value.map(|id| id.to_string())
 }
 
-const CHANNEL_COLUMNS: &str = "id, kind, name, config, is_active, status, last_error, last_checked_at, last_polled_at, imap_uid_validity, imap_last_uid, acting_user_id, created_by, created_at, updated_at";
+const CHANNEL_COLUMNS: &str = "id, kind, name, config, is_active, status, last_error, last_checked_at, last_polled_at, imap_uid_validity, imap_last_uid, acting_user_id, notices, created_by, created_at, updated_at";
 
 fn channel_from_row(row: &MySqlRow) -> Result<StoredChannel, AppError> {
     let kind: String = row.try_get("kind")?;
@@ -143,6 +144,10 @@ fn channel_from_row(row: &MySqlRow) -> Result<StoredChannel, AppError> {
         imap_uid_validity: row.try_get("imap_uid_validity")?,
         imap_last_uid: row.try_get("imap_last_uid")?,
         acting_user_id: optional_uuid_column(row, "acting_user_id")?,
+        notices: row
+            .try_get::<Option<Json<crate::model::ChannelNotices>>, _>("notices")?
+            .map(|Json(notices)| notices)
+            .unwrap_or_default(),
         created_by: uuid_column(row, "created_by")?,
         created_at: row.try_get("created_at")?,
         updated_at: row.try_get("updated_at")?,
@@ -185,7 +190,7 @@ pub(crate) async fn polling_channels(pool: &MySqlPool) -> Result<Vec<StoredChann
 
 pub(crate) async fn insert_channel(tx: &mut Tx, channel: &StoredChannel) -> Result<(), AppError> {
     sqlx::query(
-        "INSERT INTO messaging_channels (id, kind, name, config, is_active, status, acting_user_id, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO messaging_channels (id, kind, name, config, is_active, status, acting_user_id, notices, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(channel.id.to_string())
     .bind(channel.kind.as_str())
@@ -194,6 +199,7 @@ pub(crate) async fn insert_channel(tx: &mut Tx, channel: &StoredChannel) -> Resu
     .bind(channel.is_active)
     .bind(&channel.status)
     .bind(optional_id(channel.acting_user_id))
+    .bind(Json(&channel.notices))
     .bind(channel.created_by.to_string())
     .bind(channel.created_at)
     .bind(channel.updated_at)
@@ -204,7 +210,7 @@ pub(crate) async fn insert_channel(tx: &mut Tx, channel: &StoredChannel) -> Resu
 
 pub(crate) async fn update_channel(tx: &mut Tx, channel: &StoredChannel) -> Result<(), AppError> {
     sqlx::query(
-        "UPDATE messaging_channels SET name = ?, config = ?, is_active = ?, status = ?, last_error = ?, acting_user_id = ?, imap_uid_validity = ?, imap_last_uid = ?, updated_at = ? WHERE id = ?",
+        "UPDATE messaging_channels SET name = ?, config = ?, is_active = ?, status = ?, last_error = ?, acting_user_id = ?, notices = ?, imap_uid_validity = ?, imap_last_uid = ?, updated_at = ? WHERE id = ?",
     )
     .bind(&channel.name)
     .bind(Json(&channel.config))
@@ -212,6 +218,7 @@ pub(crate) async fn update_channel(tx: &mut Tx, channel: &StoredChannel) -> Resu
     .bind(&channel.status)
     .bind(&channel.last_error)
     .bind(optional_id(channel.acting_user_id))
+    .bind(Json(&channel.notices))
     .bind(channel.imap_uid_validity)
     .bind(channel.imap_last_uid)
     .bind(channel.updated_at)
@@ -219,6 +226,16 @@ pub(crate) async fn update_channel(tx: &mut Tx, channel: &StoredChannel) -> Resu
     .execute(&mut **tx)
     .await?;
     Ok(())
+}
+
+pub(crate) async fn notice_channels(pool: &MySqlPool) -> Result<Vec<StoredChannel>, AppError> {
+    let sql = format!(
+        "SELECT {CHANNEL_COLUMNS} FROM messaging_channels WHERE is_active = 1 AND JSON_EXTRACT(notices, '$.enabled') = TRUE ORDER BY name, id"
+    );
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .fetch_all(pool)
+        .await?;
+    rows.iter().map(channel_from_row).collect()
 }
 
 pub(crate) async fn delete_channel(tx: &mut Tx, id: Uuid) -> Result<(), AppError> {
