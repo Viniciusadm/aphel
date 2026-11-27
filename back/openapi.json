@@ -3054,7 +3054,7 @@
         },
         "responses": {
           "201": {
-            "description": "Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude) or `openai_compatible` (OpenAI, DeepSeek, Ollama...). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription",
+            "description": "Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude), `openai_compatible` (OpenAI, DeepSeek, Ollama...) or `plugin:<key>` for a provider a plugin calls itself (see `GET /ai/provider-presets`). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription",
             "content": {
               "application/json": {
                 "schema": {
@@ -3328,6 +3328,55 @@
           },
           "422": {
             "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai/provider-presets": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "operationId": "ai_provider_presets",
+        "responses": {
+          "200": {
+            "description": "Ready-made AI providers contributed by plugins to `ai.provider`: name, protocol (`anthropic`, `openai_compatible` or `plugin:<key>` for a provider the plugin calls itself), address, where to get a key and suggested models with capabilities and prices. Creating a provider from a preset is a normal `POST /ai/profiles` with these values. Needs `settings.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_AiProviderPreset"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `settings.manage` (`permission_denied`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -77146,6 +77195,62 @@
           }
         }
       },
+      "AiProviderPreset": {
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "label",
+          "protocol",
+          "base_url",
+          "requires_key",
+          "models"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "example": "https://api.anthropic.com"
+          },
+          "key": {
+            "type": "string",
+            "example": "anthropic"
+          },
+          "key_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "https://console.anthropic.com/settings/keys"
+          },
+          "label": {
+            "type": "object"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiModelBody"
+            }
+          },
+          "name": {
+            "type": "string",
+            "example": "Anthropic (Claude)"
+          },
+          "plugin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "ai_anthropic"
+          },
+          "protocol": {
+            "type": "string",
+            "example": "anthropic"
+          },
+          "requires_key": {
+            "type": "boolean"
+          }
+        }
+      },
       "AiQueryRequest": {
         "type": "object",
         "required": [
@@ -100931,6 +101036,73 @@
                 },
                 "updated_at": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_AiProviderPreset": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "name",
+                "label",
+                "protocol",
+                "base_url",
+                "requires_key",
+                "models"
+              ],
+              "properties": {
+                "base_url": {
+                  "type": "string",
+                  "example": "https://api.anthropic.com"
+                },
+                "key": {
+                  "type": "string",
+                  "example": "anthropic"
+                },
+                "key_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "https://console.anthropic.com/settings/keys"
+                },
+                "label": {
+                  "type": "object"
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AiModelBody"
+                  }
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Anthropic (Claude)"
+                },
+                "plugin": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "ai_anthropic"
+                },
+                "protocol": {
+                  "type": "string",
+                  "example": "anthropic"
+                },
+                "requires_key": {
+                  "type": "boolean"
                 }
               }
             }

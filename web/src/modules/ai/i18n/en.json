@@ -25,7 +25,7 @@
     "description": "AI services and their models, with prices to compute cost.",
     "add": "Other provider",
     "emptyTitle": "No providers",
-    "emptyDescription": "Start with OpenAI, DeepSeek or Anthropic using the buttons above, or add another compatible service.",
+    "emptyDescription": "Start from one of the ready-made providers with the buttons above (they come from the installed AI plugins), or add another compatible service.",
     "inactive": "Inactive",
     "noKey": "No key",
     "test": "Test",
@@ -345,7 +345,8 @@
   },
   "protocols": {
     "openai_compatible": "OpenAI compatible",
-    "anthropic": "Anthropic (Claude)"
+    "anthropic": "Anthropic (Claude)",
+    "plugin": "Plugin: {{name}}"
   },
   "capabilities": {
     "chat": "Chat",

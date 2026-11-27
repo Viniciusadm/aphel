@@ -174,6 +174,7 @@ pub(crate) fn default_base_url(protocol: Protocol) -> &'static str {
     match protocol {
         Protocol::Anthropic => "https://api.anthropic.com",
         Protocol::OpenAiCompatible => "https://api.openai.com/v1",
+        Protocol::Plugin(_) => "",
     }
 }
 
@@ -328,7 +329,7 @@ pub(crate) fn validated(
             Some(protocol) => profile.protocol = protocol,
             None => violations.push(FieldViolation::new(
                 "protocol",
-                "must be anthropic or openai_compatible",
+                "must be anthropic, openai_compatible or plugin:<provider plugin>",
             )),
         }
     }
@@ -338,8 +339,11 @@ pub(crate) fn validated(
     if profile.base_url.is_empty() {
         profile.base_url = default_base_url(profile.protocol).to_owned();
     }
-    if !(profile.base_url.starts_with("https://") || profile.base_url.starts_with("http://"))
-        || profile.base_url.chars().count() > 500
+    let plugin_without_url =
+        matches!(profile.protocol, Protocol::Plugin(_)) && profile.base_url.is_empty();
+    if !plugin_without_url
+        && (!(profile.base_url.starts_with("https://") || profile.base_url.starts_with("http://"))
+            || profile.base_url.chars().count() > 500)
     {
         violations.push(FieldViolation::new(
             "base_url",

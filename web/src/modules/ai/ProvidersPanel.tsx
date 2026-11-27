@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Server, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -26,53 +27,15 @@ import {
   aiApi,
   aiKeys,
   useAiProfiles,
+  useAiProviderPresets,
   type AiCapability,
+  type AiProviderPreset,
   type AiModel,
   type AiProfile,
   type AiProtocol,
 } from './api'
 
-interface Preset {
-  key: 'openai' | 'deepseek' | 'anthropic'
-  name: string
-  protocol: AiProtocol
-  base_url: string
-  models: AiModel[]
-}
-
-const PRESETS: Preset[] = [
-  {
-    key: 'openai',
-    name: 'OpenAI',
-    protocol: 'openai_compatible',
-    base_url: 'https://api.openai.com/v1',
-    models: [
-      { model: 'gpt-4o-mini', capabilities: ['chat', 'tools', 'structured'] },
-      { model: 'gpt-4o-mini-transcribe', capabilities: ['transcription'] },
-      { model: 'text-embedding-3-small', capabilities: ['embeddings'] },
-    ],
-  },
-  {
-    key: 'deepseek',
-    name: 'DeepSeek',
-    protocol: 'openai_compatible',
-    base_url: 'https://api.deepseek.com',
-    models: [
-      { model: 'deepseek-v4-flash', capabilities: ['chat', 'tools'] },
-      { model: 'deepseek-v4-pro', capabilities: ['chat', 'tools'] },
-    ],
-  },
-  {
-    key: 'anthropic',
-    name: 'Anthropic',
-    protocol: 'anthropic',
-    base_url: 'https://api.anthropic.com',
-    models: [
-      { model: 'claude-haiku-5-5', capabilities: ['chat', 'tools', 'structured'] },
-      { model: 'claude-sonnet-5-5', capabilities: ['chat', 'tools', 'structured'] },
-    ],
-  },
-]
+type Preset = AiProviderPreset
 
 function priceKeys(capabilities: AiCapability[]): ('input_price' | 'output_price' | 'audio_minute_price')[] {
   const keys: ('input_price' | 'output_price' | 'audio_minute_price')[] = []
@@ -117,6 +80,11 @@ function draftFrom(profile: AiProfile | null, preset?: Preset): Draft {
   }
 }
 
+function protocolLabel(protocol: AiProtocol, t: (key: string, options?: Record<string, unknown>) => string): string {
+  if (protocol.startsWith('plugin:')) return t('protocols.plugin', { name: protocol.slice('plugin:'.length) })
+  return t(`protocols.${protocol}`)
+}
+
 function price(value: string | null | undefined): string | null {
   const trimmed = (value ?? '').trim().replace(',', '.')
   return trimmed === '' ? null : trimmed
@@ -125,6 +93,9 @@ function price(value: string | null | undefined): string | null {
 export function ProvidersPanel() {
   const t = useModuleTranslation(AI_KEY)
   const profiles = useAiProfiles()
+  const presets = useAiProviderPresets()
+  const { i18n } = useTranslation()
+  const locale = i18n.language
   const [editing, setEditing] = useState<{ profile: AiProfile | null; preset?: Preset } | null>(null)
   const [deleting, setDeleting] = useState<AiProfile | null>(null)
   const queryClient = useQueryClient()
@@ -148,10 +119,10 @@ export function ProvidersPanel() {
           <p className="text-sm text-muted-foreground">{t('providers.description')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {PRESETS.map((preset) => (
+          {(presets.data ?? []).map((preset) => (
             <Button key={preset.key} size="sm" variant="outline" onClick={() => setEditing({ profile: null, preset })}>
               <Plus aria-hidden="true" />
-              {preset.name}
+              {preset.label[locale] ?? preset.name}
             </Button>
           ))}
           <Button size="sm" onClick={() => setEditing({ profile: null })}>
@@ -218,7 +189,7 @@ function ProfileRow({ profile, onEdit, onDelete }: { profile: AiProfile; onEdit:
     <li className="grid gap-2 rounded-md border bg-card px-3 py-2">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium">{profile.name}</span>
-        <Badge variant="secondary">{t(`protocols.${profile.protocol}`)}</Badge>
+        <Badge variant="secondary">{protocolLabel(profile.protocol, t)}</Badge>
         {!profile.is_active && <Badge variant="warning">{t('providers.inactive')}</Badge>}
         {!profile.api_key_configured && <Badge variant="warning">{t('providers.noKey')}</Badge>}
         <div className="ml-auto flex gap-2">
@@ -352,9 +323,9 @@ function ProfileDialog({
             <Field label={t('providers.protocol')} description={t('providers.protocolHelp')}>
               {(control) => (
                 <NativeSelect {...control} value={draft.protocol} onValueChange={(value) => set('protocol', value as AiProtocol)}>
-                  {AI_PROTOCOLS.map((protocol) => (
+                  {[...AI_PROTOCOLS, ...(draft.protocol.startsWith('plugin:') ? [draft.protocol] : [])].map((protocol) => (
                     <option key={protocol} value={protocol}>
-                      {t(`protocols.${protocol}`)}
+                      {protocolLabel(protocol, t)}
                     </option>
                   ))}
                 </NativeSelect>

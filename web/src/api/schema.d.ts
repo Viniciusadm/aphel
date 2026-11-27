@@ -530,6 +530,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai/provider-presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_provider_presets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ai/query": {
         parameters: {
             query?: never;
@@ -10931,6 +10947,23 @@ export interface components {
             message: string;
             ok: boolean;
         };
+        AiProviderPreset: {
+            /** @example https://api.anthropic.com */
+            base_url: string;
+            /** @example anthropic */
+            key: string;
+            /** @example https://console.anthropic.com/settings/keys */
+            key_url?: string | null;
+            label: Record<string, never>;
+            models: components["schemas"]["AiModelBody"][];
+            /** @example Anthropic (Claude) */
+            name: string;
+            /** @example ai_anthropic */
+            plugin?: string | null;
+            /** @example anthropic */
+            protocol: string;
+            requires_key: boolean;
+        };
         AiQueryRequest: {
             /** @example open deals above 10k with no activity in the last 30 days */
             question: string;
@@ -16990,6 +17023,25 @@ export interface components {
                 /** @example openai_compatible */
                 protocol: string;
                 updated_at: string;
+            }[];
+        };
+        Data_Vec_AiProviderPreset: {
+            data: {
+                /** @example https://api.anthropic.com */
+                base_url: string;
+                /** @example anthropic */
+                key: string;
+                /** @example https://console.anthropic.com/settings/keys */
+                key_url?: string | null;
+                label: Record<string, never>;
+                models: components["schemas"]["AiModelBody"][];
+                /** @example Anthropic (Claude) */
+                name: string;
+                /** @example ai_anthropic */
+                plugin?: string | null;
+                /** @example anthropic */
+                protocol: string;
+                requires_key: boolean;
             }[];
         };
         Data_Vec_ApiTokenResponse: {
@@ -29338,7 +29390,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude) or `openai_compatible` (OpenAI, DeepSeek, Ollama...). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription */
+            /** @description Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude), `openai_compatible` (OpenAI, DeepSeek, Ollama...) or `plugin:<key>` for a provider a plugin calls itself (see `GET /ai/provider-presets`). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -29529,6 +29581,44 @@ export interface operations {
             };
             /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_provider_presets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ready-made AI providers contributed by plugins to `ai.provider`: name, protocol (`anthropic`, `openai_compatible` or `plugin:<key>` for a provider the plugin calls itself), address, where to get a key and suggested models with capabilities and prices. Creating a provider from a preset is a normal `POST /ai/profiles` with these values. Needs `settings.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_AiProviderPreset"];
+                };
+            };
+            /** @description Missing `settings.manage` (`permission_denied`) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

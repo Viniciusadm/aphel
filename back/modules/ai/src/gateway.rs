@@ -240,7 +240,7 @@ impl AiGateway for Gateway {
                 started: Instant::now(),
             };
             let endpoint = endpoint(ctx, candidate).await?;
-            let result = provider::complete(&endpoint, &request)
+            let result = provider::complete(ctx, &endpoint, &request)
                 .await
                 .and_then(|response| check_output(&request, &response).map(|()| response));
             let (call_id, cost) = record(
@@ -308,7 +308,7 @@ impl AiGateway for Gateway {
                 number: u8::try_from(index + 1).unwrap_or(u8::MAX),
                 started: Instant::now(),
             };
-            let result = provider::embed(&endpoint(ctx, candidate).await?, &texts).await;
+            let result = provider::embed(ctx, &endpoint(ctx, candidate).await?, &texts).await;
             let (call_id, _) = record(
                 ctx,
                 &attempt,
@@ -353,7 +353,7 @@ impl AiGateway for Gateway {
                 number: u8::try_from(index + 1).unwrap_or(u8::MAX),
                 started: Instant::now(),
             };
-            let result = provider::transcribe(&endpoint(ctx, candidate).await?, &audio)
+            let result = provider::transcribe(ctx, &endpoint(ctx, candidate).await?, &audio)
                 .await
                 .and_then(|(text, usage)| {
                     if text.trim().is_empty() {
@@ -414,6 +414,7 @@ pub(crate) async fn test_model(
     let started = Instant::now();
     if model.supports(AiCapability::Chat) {
         provider::complete(
+            ctx,
             &endpoint,
             &AiRequest::new(
                 "This is a connection check. Answer with the single word ok.",
@@ -423,7 +424,7 @@ pub(crate) async fn test_model(
         )
         .await?;
     } else if model.supports(AiCapability::Embeddings) {
-        provider::embed(&endpoint, &["ping".to_owned()]).await?;
+        provider::embed(ctx, &endpoint, &["ping".to_owned()]).await?;
     } else {
         return Ok(format!(
             "{} is saved; transcription is checked on the first audio",

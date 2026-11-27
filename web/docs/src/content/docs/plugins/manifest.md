@@ -257,6 +257,7 @@ These three tables reject unknown keys.
 | `contribute[].name` | string | | Lowercase key, unique within its point. |
 | `contribute[].title` | string | none | |
 | `contribute[].data` | any | null | Data passed with the contribution. |
+| `contribute[].timeout_seconds` | integer | 30 | How long one call of the contribution may run, 1 to 180. For contributions that wait on slow services, such as an AI provider. |
 
 An operation provided by a plugin needs a backend with `on-operation`. See [Automation and widgets](/_aphel/docs/plugins/automation-and-widgets/) and [Lifecycle](/_aphel/docs/plugins/lifecycle/).
 

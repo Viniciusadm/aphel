@@ -25,6 +25,7 @@ use aphel_sdk::platform::domain::access::Permission;
 pub(crate) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(list_profiles, create_profile))
+        .routes(routes!(list_presets))
         .routes(routes!(update_profile, delete_profile))
         .routes(routes!(test_profile))
         .routes(routes!(get_routing, replace_routing))
@@ -195,6 +196,93 @@ pub(crate) struct ReplaceAiRoutingRequest {
     pub(crate) routes: Vec<AiRouteBody>,
 }
 
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct AiProviderPreset {
+    #[schema(example = "anthropic")]
+    pub(crate) key: String,
+    #[schema(example = "Anthropic (Claude)")]
+    pub(crate) name: String,
+    #[schema(value_type = Object, example = json!({ "pt-BR": "Anthropic (Claude)", "en": "Anthropic (Claude)" }))]
+    pub(crate) label: std::collections::BTreeMap<String, String>,
+    #[schema(example = "anthropic")]
+    pub(crate) protocol: String,
+    #[schema(example = "https://api.anthropic.com")]
+    pub(crate) base_url: String,
+    #[schema(example = "https://console.anthropic.com/settings/keys")]
+    pub(crate) key_url: Option<String>,
+    pub(crate) requires_key: bool,
+    pub(crate) models: Vec<AiModelBody>,
+    #[schema(example = "ai_anthropic")]
+    pub(crate) plugin: Option<String>,
+}
+
+fn preset_of(
+    contribution: &aphel_kernel::modules::RuntimeContribution,
+) -> Option<AiProviderPreset> {
+    let data = &contribution.data;
+    let text = |key: &str| {
+        data.get(key)
+            .and_then(serde_json::Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned)
+    };
+    let protocol = match text("protocol").as_deref() {
+        Some("anthropic") => crate::provider::Protocol::Anthropic,
+        Some("openai_compatible") => crate::provider::Protocol::OpenAiCompatible,
+        Some("plugin") | None => crate::provider::Protocol::plugin(contribution.name)?,
+        Some(_) => return None,
+    };
+    let label: std::collections::BTreeMap<String, String> = data
+        .get("label")
+        .cloned()
+        .and_then(|label| serde_json::from_value(label).ok())
+        .unwrap_or_default();
+    let models: Vec<AiModelBody> = data
+        .get("models")
+        .cloned()
+        .and_then(|models| serde_json::from_value(models).ok())
+        .unwrap_or_default();
+    Some(AiProviderPreset {
+        key: contribution.name.to_owned(),
+        name: contribution
+            .title
+            .clone()
+            .or_else(|| label.get("pt-BR").cloned())
+            .unwrap_or_else(|| contribution.name.to_owned()),
+        label,
+        protocol: protocol.as_str().to_owned(),
+        base_url: text("base_url")
+            .unwrap_or_else(|| profiles::default_base_url(protocol).to_owned()),
+        key_url: text("key_url").filter(|url| url.starts_with("https://")),
+        requires_key: data
+            .get("requires_key")
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(true),
+        models,
+        plugin: contribution.source.clone(),
+    })
+}
+
+#[utoipa::path(get, path = "/ai/provider-presets", tag = TAG, operation_id = "ai_provider_presets", security(("session_cookie" = [])),
+    responses(
+        (status = 200, description = "Ready-made AI providers contributed by plugins to `ai.provider`: name, protocol (`anthropic`, `openai_compatible` or `plugin:<key>` for a provider the plugin calls itself), address, where to get a key and suggested models with capabilities and prices. Creating a provider from a preset is a normal `POST /ai/profiles` with these values. Needs `settings.manage`", body = Data<Vec<AiProviderPreset>>),
+        (status = 403, description = "Missing `settings.manage` (`permission_denied`)", body = ErrorEnvelope),
+    ))]
+async fn list_presets(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+) -> Result<Json<Data<Vec<AiProviderPreset>>>, ApiError> {
+    require_manage(&tenant.scope)?;
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let mut presets: Vec<AiProviderPreset> = crate::provider::provider_contributions(&ctx)
+        .iter()
+        .filter_map(|contribution| preset_of(contribution))
+        .collect();
+    presets.sort_by(|left, right| left.name.cmp(&right.name));
+    Ok(Json(Data::new(presets)))
+}
+
 fn require_manage(
     scope: &aphel_sdk::platform::domain::access::AccessScope,
 ) -> Result<(), AppError> {
@@ -221,7 +309,7 @@ async fn list_profiles(
 #[utoipa::path(post, path = "/ai/profiles", tag = TAG, operation_id = "ai_profiles_create", security(("session_cookie" = [])),
     request_body = SaveAiProfileRequest,
     responses(
-        (status = 201, description = "Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude) or `openai_compatible` (OpenAI, DeepSeek, Ollama...). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription", body = Data<AiProfileResponse>),
+        (status = 201, description = "Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude), `openai_compatible` (OpenAI, DeepSeek, Ollama...) or `plugin:<key>` for a provider a plugin calls itself (see `GET /ai/provider-presets`). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription", body = Data<AiProfileResponse>),
         (status = 409, description = "Another provider has this name (`ai_profile_name_taken`)", body = ErrorEnvelope),
         (status = 422, description = "Invalid fields (`validation_error`) or too many providers (`too_many_ai_profiles`)", body = ErrorEnvelope),
     ))]

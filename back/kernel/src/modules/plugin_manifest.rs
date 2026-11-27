@@ -87,6 +87,21 @@ pub struct ContributionSpec {
     pub title: Option<String>,
     #[serde(default)]
     pub data: serde_json::Value,
+    #[serde(default)]
+    pub timeout_seconds: Option<u64>,
+}
+
+pub const DEFAULT_CONTRIBUTION_TIMEOUT_SECONDS: u64 = 30;
+pub const MAX_CONTRIBUTION_TIMEOUT_SECONDS: u64 = 180;
+
+impl ContributionSpec {
+    pub fn timeout(&self) -> std::time::Duration {
+        std::time::Duration::from_secs(
+            self.timeout_seconds
+                .unwrap_or(DEFAULT_CONTRIBUTION_TIMEOUT_SECONDS)
+                .clamp(1, MAX_CONTRIBUTION_TIMEOUT_SECONDS),
+        )
+    }
 }
 
 impl Provides {
@@ -184,6 +199,15 @@ fn provision_violations(
         }
         if !valid_key(&contribution.name) {
             violations.push((format!("{path}.name"), "must be a lowercase key".to_owned()));
+        }
+        if contribution
+            .timeout_seconds
+            .is_some_and(|seconds| !(1..=MAX_CONTRIBUTION_TIMEOUT_SECONDS).contains(&seconds))
+        {
+            violations.push((
+                format!("{path}.timeout_seconds"),
+                format!("must be between 1 and {MAX_CONTRIBUTION_TIMEOUT_SECONDS}"),
+            ));
         }
         if contribute[..index].iter().any(|previous| {
             previous.point == contribution.point && previous.name == contribution.name

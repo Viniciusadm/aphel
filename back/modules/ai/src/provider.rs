@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
+use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::ai::{
     AiAudio, AiContent, AiMessage, AiRequest, AiResponse, AiRole, AiStop, AiToolCall, AiUsage,
@@ -21,27 +22,122 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const ANTHROPIC_VERSION: &str = "2023-06-01";
 const STRUCTURED_TOOL: &str = "respond";
 
+pub(crate) const PROVIDER_POINT: &str = "ai.provider";
+const PLUGIN_PREFIX: &str = "plugin:";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Protocol {
     Anthropic,
     OpenAiCompatible,
+    Plugin(&'static str),
 }
 
 impl Protocol {
-    pub(crate) const ALL: [Self; 2] = [Self::Anthropic, Self::OpenAiCompatible];
-
     pub(crate) fn as_str(&self) -> &'static str {
         match self {
             Self::Anthropic => "anthropic",
             Self::OpenAiCompatible => "openai_compatible",
+            Self::Plugin(key) => key,
         }
     }
 
     pub(crate) fn parse(value: &str) -> Option<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|protocol| protocol.as_str() == value)
+        match value {
+            "anthropic" => Some(Self::Anthropic),
+            "openai_compatible" => Some(Self::OpenAiCompatible),
+            other => {
+                let name = other.strip_prefix(PLUGIN_PREFIX)?;
+                let valid = !name.is_empty()
+                    && name.len() <= 80
+                    && name
+                        .chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+                valid.then(|| Self::Plugin(aphel_sdk::notifications::intern(other)))
+            }
+        }
     }
+
+    pub(crate) fn plugin(name: &str) -> Option<Self> {
+        Self::parse(&format!("{PLUGIN_PREFIX}{name}"))
+    }
+
+    fn contribution(&self) -> Option<&'static str> {
+        match self {
+            Self::Plugin(key) => key.strip_prefix(PLUGIN_PREFIX),
+            _ => None,
+        }
+    }
+}
+
+pub(crate) fn provider_contributions(
+    ctx: &Ctx<'_>,
+) -> Vec<std::sync::Arc<aphel_kernel::modules::RuntimeContribution>> {
+    ctx.app().runtime_contributions(PROVIDER_POINT)
+}
+
+fn plugin_error(output: &Value) -> Option<AppError> {
+    let error = output.get("error")?;
+    let message: String = error
+        .get("message")
+        .and_then(Value::as_str)
+        .unwrap_or("the AI provider plugin reported an error")
+        .chars()
+        .take(300)
+        .collect();
+    Some(match error.get("code").and_then(Value::as_str) {
+        Some("auth_failed") => unavailable(PROVIDER_AUTH_FAILED, message),
+        Some("rate_limited") => AppError::too_many_requests_code(PROVIDER_RATE_LIMITED, message),
+        Some("timeout") => unavailable(PROVIDER_TIMEOUT, message),
+        Some("refused") => refused(),
+        Some("unsupported") => unavailable(UNSUPPORTED, message),
+        _ => unavailable(PROVIDER_ERROR, message),
+    })
+}
+
+async fn call_plugin(
+    ctx: &Ctx<'_>,
+    endpoint: &Endpoint,
+    op: &str,
+    payload: Value,
+) -> Result<Value, AppError> {
+    let name = endpoint.protocol.contribution().unwrap_or_default();
+    let contribution = provider_contributions(ctx)
+        .into_iter()
+        .find(|contribution| contribution.name == name)
+        .ok_or_else(|| {
+            unavailable(
+                PROVIDER_ERROR,
+                format!("the AI provider plugin {name} is not installed or is turned off"),
+            )
+        })?;
+    let mut input = json!({
+        "op": op,
+        "base_url": endpoint.base_url,
+        "api_key": endpoint.api_key,
+        "model": endpoint.model,
+        "json_schema": endpoint.json_schema,
+    });
+    if let (Value::Object(target), Value::Object(extra)) = (&mut input, payload) {
+        target.extend(extra);
+    }
+    let output = contribution.call(ctx, input).await.map_err(|error| {
+        unavailable(
+            PROVIDER_ERROR,
+            format!("the AI provider plugin failed: {error}"),
+        )
+    })?;
+    match plugin_error(&output) {
+        Some(error) => Err(error),
+        None => Ok(output),
+    }
+}
+
+fn plugin_usage(output: &Value) -> AiUsage {
+    output
+        .get("usage")
+        .cloned()
+        .and_then(|usage| serde_json::from_value(usage).ok())
+        .unwrap_or_default()
 }
 
 #[derive(Debug, Clone)]
@@ -180,12 +276,23 @@ fn trimmed_base(endpoint: &Endpoint) -> &str {
 }
 
 pub(crate) async fn complete(
+    ctx: &Ctx<'_>,
     endpoint: &Endpoint,
     request: &AiRequest,
 ) -> Result<AiResponse, AppError> {
     let response = match endpoint.protocol {
         Protocol::Anthropic => anthropic_complete(endpoint, request).await?,
         Protocol::OpenAiCompatible => openai_complete(endpoint, request).await?,
+        Protocol::Plugin(_) => {
+            let output =
+                call_plugin(ctx, endpoint, "complete", json!({ "request": request })).await?;
+            serde_json::from_value(output).map_err(|_| {
+                unavailable(
+                    PROVIDER_ERROR,
+                    "the AI provider plugin sent an unreadable answer",
+                )
+            })?
+        }
     };
     ensure_answer(&response)?;
     Ok(response)
@@ -477,9 +584,25 @@ async fn openai_complete(endpoint: &Endpoint, request: &AiRequest) -> Result<AiR
 }
 
 pub(crate) async fn embed(
+    ctx: &Ctx<'_>,
     endpoint: &Endpoint,
     texts: &[String],
 ) -> Result<(Vec<Vec<f32>>, AiUsage), AppError> {
+    if let Protocol::Plugin(_) = endpoint.protocol {
+        let output = call_plugin(ctx, endpoint, "embed", json!({ "texts": texts })).await?;
+        let vectors: Vec<Vec<f32>> = output
+            .get("vectors")
+            .cloned()
+            .and_then(|vectors| serde_json::from_value(vectors).ok())
+            .unwrap_or_default();
+        if vectors.len() != texts.len() {
+            return Err(unavailable(
+                EMPTY_RESPONSE,
+                "the AI provider returned fewer embeddings than texts",
+            ));
+        }
+        return Ok((vectors, plugin_usage(&output)));
+    }
     if endpoint.protocol != Protocol::OpenAiCompatible {
         return Err(unavailable(
             UNSUPPORTED,
@@ -530,9 +653,33 @@ pub(crate) async fn embed(
 }
 
 pub(crate) async fn transcribe(
+    ctx: &Ctx<'_>,
     endpoint: &Endpoint,
     audio: &AiAudio,
 ) -> Result<(String, AiUsage), AppError> {
+    if let Protocol::Plugin(_) = endpoint.protocol {
+        use base64::Engine;
+        let output = call_plugin(
+            ctx,
+            endpoint,
+            "transcribe",
+            json!({
+                "audio": {
+                    "base64": base64::engine::general_purpose::STANDARD.encode(&audio.bytes),
+                    "mime_type": audio.mime_type,
+                    "file_name": audio.file_name,
+                    "language": audio.language,
+                }
+            }),
+        )
+        .await?;
+        let text = output
+            .get("text")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        return Ok((text, plugin_usage(&output)));
+    }
     if endpoint.protocol != Protocol::OpenAiCompatible {
         return Err(unavailable(
             UNSUPPORTED,

@@ -93,14 +93,12 @@ The `esign` module sends PDFs attached to deals to **Clicksign** and tracks thei
 
 ## AI assistant
 
-The `ai` module adds summaries, next-step suggestions, a writing assistant and natural-language queries.
+The `ai` module adds summaries, next-step suggestions, a writing assistant and natural-language queries, and serves the AI tasks of other modules. It keeps the routing, limits, costs and the call log; the services it talks to are the providers in AI, Providers.
+
+A provider speaks one of two APIs built into the module, the Anthropic API or the OpenAI-compatible Chat Completions API (OpenAI, DeepSeek, Ollama, LM Studio and similar, at any address, including the local network), or is a plugin that calls its own API (`plugin:<key>`). Plugins contribute to the `ai.provider` point: with `protocol = "anthropic"` or `"openai_compatible"` the contribution is a ready-made provider (address, where to get a key, suggested models) that appears as a button in AI, Providers; with `protocol = "plugin"` the module also calls the contribution for `complete`, `embed` and `transcribe`, passing `base_url`, `api_key`, `model` and the request, and expects the response, the vectors or the text back, or `{ error: { code, message } }` with `auth_failed`, `rate_limited`, `timeout`, `refused`, `unsupported` or another code. Such a contribution should set `timeout_seconds` (up to 180). The `ai_anthropic`, `ai_openai` and `ai_deepseek` plugins bring the ready-made providers; blueprints that use AI install them.
 
 | Setting | Meaning |
 | --- | --- |
-| Provider | `Anthropic` or an OpenAI-compatible service (OpenAI, Ollama, LM Studio). Default Anthropic. |
-| Provider URL | Optional. Empty uses the provider's public address. For a local Ollama use `http://localhost:11434/v1`. |
-| Model | Required. Default `claude-sonnet-5-5`. |
-| API key | Secret. Optional for local OpenAI-compatible servers. |
 | Daily limit | Calls to the provider per day, 1 to 100000. Default 200. |
 | Limit per user per hour | 1 to 10000. Default 60. |
 | Send personal data | On by default. When off, fields marked as personal data and names of people are not sent. Sensitive fields are never sent. |

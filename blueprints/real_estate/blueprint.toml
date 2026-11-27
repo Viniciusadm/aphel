@@ -22,6 +22,9 @@ recommended = [
 runtime = [
   { key = "br_public_data", with = "enrichment" },
   { key = "whatsapp_meta", with = "messaging" },
+  { key = "ai_anthropic", with = "ai" },
+  { key = "ai_openai", with = "ai" },
+  { key = "ai_deepseek", with = "ai" },
 ]
 
 [configuration]

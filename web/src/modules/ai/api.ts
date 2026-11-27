@@ -20,7 +20,7 @@ export const AI_PROTOCOLS = ['openai_compatible', 'anthropic'] as const
 export type AiFeature = (typeof AI_FEATURES)[number]
 export type AiTier = (typeof AI_TIERS)[number]
 export type AiCapability = (typeof AI_CAPABILITIES)[number]
-export type AiProtocol = (typeof AI_PROTOCOLS)[number]
+export type AiProtocol = (typeof AI_PROTOCOLS)[number] | `plugin:${string}`
 export type ComposeContext = 'note' | 'email' | 'message'
 
 export interface AiTaskStatus {
@@ -66,6 +66,18 @@ export interface AiProfile {
   models: AiModel[]
   created_at: string
   updated_at: string
+}
+
+export interface AiProviderPreset {
+  key: string
+  name: string
+  label: Record<string, string>
+  protocol: AiProtocol
+  base_url: string
+  key_url?: string | null
+  requires_key: boolean
+  models: AiModel[]
+  plugin?: string | null
 }
 
 export interface SaveAiProfile {
@@ -193,6 +205,7 @@ export const aiKeys = {
   status: () => [...aiKeys.all, 'status'] as const,
   calls: (filters: AiCallFilters) => [...aiKeys.all, 'calls', filters] as const,
   profiles: () => [...aiKeys.all, 'profiles'] as const,
+  presets: () => [...aiKeys.all, 'presets'] as const,
   routing: () => [...aiKeys.all, 'routing'] as const,
 }
 
@@ -215,6 +228,7 @@ export const aiApi = {
       },
     }),
   profiles: () => api.get<AiProfile[]>(`${BASE}/profiles`),
+  presets: () => api.get<AiProviderPreset[]>(`${BASE}/provider-presets`),
   createProfile: (body: SaveAiProfile) => api.post<AiProfile>(`${BASE}/profiles`, body),
   updateProfile: (id: string, body: SaveAiProfile, version: string) =>
     api.patch<AiProfile>(`${BASE}/profiles/${encodeURIComponent(id)}`, body, { headers: { 'If-Match': version } }),
@@ -225,6 +239,10 @@ export const aiApi = {
     }),
   routing: () => api.get<AiRouting>(`${BASE}/routing`),
   saveRouting: (routes: AiRoute[]) => api.put<AiRouting>(`${BASE}/routing`, { routes }),
+}
+
+export function useAiProviderPresets(enabled = true) {
+  return useQuery({ queryKey: aiKeys.presets(), queryFn: aiApi.presets, enabled, staleTime: 60_000 })
 }
 
 export function useAiProfiles(enabled = true) {

@@ -684,7 +684,13 @@ pub async fn on_contribution(
         None,
     )?;
     let scope = capability_scope(plugin, scope);
-    let (mut store, bindings) = instantiate(plugin, scope, ACTION_TIMEOUT, false).await?;
+    let timeout = plugin
+        .manifest
+        .contribute
+        .iter()
+        .find(|contribution| contribution.point == point && contribution.name == name)
+        .map_or(ACTION_TIMEOUT, |contribution| contribution.timeout());
+    let (mut store, bindings) = instantiate(plugin, scope, timeout, false).await?;
     execution
         .scope(async {
             bindings
