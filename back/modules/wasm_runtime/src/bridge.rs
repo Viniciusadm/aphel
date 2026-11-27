@@ -73,6 +73,7 @@ pub fn provided_operations(plugin: &Arc<LoadedPlugin>) -> Result<Vec<OperationEn
             let mut spec = OperationSpec::read(intern(&operation.description));
             spec.effect = effect;
             spec.idempotent = operation.idempotent;
+            spec.durable = operation.idempotent && effect != Effect::Read;
             spec.permission = operation.permission.as_deref().map(intern);
             spec.input_schema = operation.input_schema.clone();
             spec.output_schema = operation.output_schema.clone();

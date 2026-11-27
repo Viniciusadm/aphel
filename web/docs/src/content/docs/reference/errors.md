@@ -490,6 +490,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
+| `document_delivery_invalid` | 422 | A document delivered by a plugin has no content (or more than 20 MB), no file name or an unknown document type. |
 | `document_file_missing` | 409 | The stored file of the document or pending file no longer exists. |
 | `document_inbox_item_closed` | 409 | The pending file was already kept or discarded. |
 | `document_inbox_item_not_found` | 404 | Pending file not found. |

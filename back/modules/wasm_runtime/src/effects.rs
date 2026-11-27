@@ -658,15 +658,32 @@ async fn execute(
             .await?;
         }
         Command::Invoke { operation, input } => {
-            crate::bridge::invoke(
+            let input = input.to_string();
+            let call = crate::bridge::invoke(
                 plugin,
                 scope,
                 false,
                 std::time::Instant::now() + std::time::Duration::from_secs(30),
                 &operation,
-                &input.to_string(),
-            )
-            .await?;
+                &input,
+            );
+            let own = plugin
+                .manifest
+                .provides
+                .operations
+                .iter()
+                .any(|provided| provided.key == operation);
+            match ExecutionContext::current().filter(|_| own) {
+                Some(parent) => {
+                    parent
+                        .external_response(&format!("{}:deferred", plugin.key), Uuid::now_v7())?
+                        .scope(call)
+                        .await?;
+                }
+                None => {
+                    call.await?;
+                }
+            }
         }
     }
     receipt::finish_noop(pool).await?;
@@ -718,6 +735,7 @@ async fn execute_http_with_result(
         http_result(
             crate::net::fetch(
                 plugin,
+                None,
                 std::time::Instant::now() + HTTP_EFFECT_TIMEOUT,
                 request,
             )

@@ -20,6 +20,7 @@ pub mod operations {
     pub const CUSTOMER_PORTAL_ACCESS: &str = "customer_portal.access";
     pub const DEALS_MOVE_PIPELINE: &str = "deals.move_pipeline";
     pub const DEALS_MOVE_STAGE: &str = "deals.move_stage";
+    pub const DOCUMENT_LIBRARY_DELIVER: &str = "document_library.deliver";
     pub const DUPLICATES_CHECK: &str = "duplicates.check";
     pub const DUPLICATES_DISMISS: &str = "duplicates.dismiss";
     pub const DUPLICATES_MERGE: &str = "duplicates.merge";

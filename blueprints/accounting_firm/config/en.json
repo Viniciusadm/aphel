@@ -105,6 +105,20 @@
               "v[aá]lida\\s+at[eé]\\s+(\\d{2}/\\d{2}/\\d{4})"
             ]
           },
+          "position": 0
+        },
+        {
+          "key": "sitfis",
+          "name": "Tax Situation Report (SITFIS)",
+          "group_name": "Certificates",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "SITFIS_{DDMMAA}.pdf",
+          "validity": "none",
+          "versioning": "replace",
+          "rules": [],
+          "extraction": {},
           "position": 1
         },
         {
@@ -344,7 +358,7 @@
           "name_pattern": "Cont_Social.pdf",
           "validity": "none",
           "versioning": "replace",
-          "position": 101
+          "position": 12
         },
         {
           "key": "alter",
@@ -367,7 +381,7 @@
               "(\\d+)\\s*A?\\s*ALTERACAO\\s+E\\s+CONSOLIDACAO"
             ]
           },
-          "position": 102
+          "position": 13
         },
         {
           "key": "cnpj",
@@ -385,7 +399,7 @@
               "text": "COMPROVANTE DE INSCRICAO E DE SITUACAO CADASTRAL"
             }
           ],
-          "position": 103
+          "position": 14
         },
         {
           "key": "dif",
@@ -397,7 +411,7 @@
           "name_pattern": "DIF.pdf",
           "validity": "none",
           "versioning": "replace",
-          "position": 104
+          "position": 15
         },
         {
           "key": "licenciamento",
@@ -409,7 +423,7 @@
           "name_pattern": "Licenciamento.pdf",
           "validity": "none",
           "versioning": "replace",
-          "position": 105
+          "position": 16
         },
         {
           "key": "dre_balanco",
@@ -429,7 +443,7 @@
               "DEMONSTRACAO\\s+DO\\s+RESULTADO[^0-9]{0,80}?(20\\d{2})"
             ]
           },
-          "position": 106
+          "position": 17
         },
         {
           "key": "folha",
@@ -447,7 +461,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 201
+          "position": 18
         },
         {
           "key": "guia_inss",
@@ -465,7 +479,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 202
+          "position": 19
         },
         {
           "key": "guia_fgts",
@@ -483,7 +497,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 203
+          "position": 20
         },
         {
           "key": "guia_pis",
@@ -501,7 +515,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 301
+          "position": 21
         },
         {
           "key": "guia_cofins",
@@ -519,7 +533,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 302
+          "position": 22
         },
         {
           "key": "guia_irpj",
@@ -537,7 +551,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 303
+          "position": 23
         },
         {
           "key": "guia_csll",
@@ -555,7 +569,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 304
+          "position": 24
         },
         {
           "key": "guia_simples",
@@ -573,7 +587,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 305
+          "position": 25
         },
         {
           "key": "guia_parc",
@@ -585,7 +599,7 @@
           "name_pattern": "Guia_Parc_{TAL}.pdf",
           "validity": "none",
           "versioning": "sequence",
-          "position": 306
+          "position": 26
         },
         {
           "key": "guia_iss",
@@ -603,7 +617,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 307
+          "position": 27
         },
         {
           "key": "guia_icms",
@@ -621,7 +635,7 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 308
+          "position": 28
         }
       ],
       "owner_rules": [

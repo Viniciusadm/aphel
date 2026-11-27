@@ -19,6 +19,8 @@ recommended = [
 runtime = [
   { key = "br_public_data", with = "enrichment" },
   "br_cnae",
+  { key = "dexion", with = "connectors" },
+  { key = "serpro", with = "certificates" },
   { key = "esign_a1", with = "esign" },
 ]
 

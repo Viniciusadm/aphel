@@ -154,6 +154,21 @@ fn info<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
     })
 }
 
+struct Identities;
+
+#[async_trait]
+impl aphel_sdk::certificates::RecordIdentityProvider for Identities {
+    async fn client_identity(
+        &self,
+        ctx: &Ctx<'_>,
+        record_type: &str,
+        record_id: Uuid,
+        purpose: &str,
+    ) -> Result<aphel_sdk::certificates::Secret, AppError> {
+        service::client_identity(ctx, record_type, record_id, purpose).await
+    }
+}
+
 struct ExpiringHandler;
 
 #[async_trait]
@@ -231,6 +246,7 @@ impl Module for CertificatesModule {
             ),
             info,
         );
+        app.contribute::<dyn aphel_sdk::certificates::RecordIdentityProvider>(Arc::new(Identities));
         app.on(RecordPurged, DEFAULT_PRIORITY, |ctx, args| {
             Box::pin(forget(ctx, args))
         });

@@ -20,6 +20,7 @@ export declare const operations: {
   readonly CUSTOMER_PORTAL_ACCESS: 'customer_portal.access'
   readonly DEALS_MOVE_PIPELINE: 'deals.move_pipeline'
   readonly DEALS_MOVE_STAGE: 'deals.move_stage'
+  readonly DOCUMENT_LIBRARY_DELIVER: 'document_library.deliver'
   readonly DUPLICATES_CHECK: 'duplicates.check'
   readonly DUPLICATES_DISMISS: 'duplicates.dismiss'
   readonly DUPLICATES_MERGE: 'duplicates.merge'

@@ -20,6 +20,7 @@ export const operations = Object.freeze({
   CUSTOMER_PORTAL_ACCESS: 'customer_portal.access',
   DEALS_MOVE_PIPELINE: 'deals.move_pipeline',
   DEALS_MOVE_STAGE: 'deals.move_stage',
+  DOCUMENT_LIBRARY_DELIVER: 'document_library.deliver',
   DUPLICATES_CHECK: 'duplicates.check',
   DUPLICATES_DISMISS: 'duplicates.dismiss',
   DUPLICATES_MERGE: 'duplicates.merge',

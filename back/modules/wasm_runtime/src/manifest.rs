@@ -430,6 +430,8 @@ pub struct PermissionSpec {
 pub struct HttpSpec {
     #[serde(default)]
     pub allowed_hosts: Vec<String>,
+    #[serde(default)]
+    pub certificate_origins: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1134,6 +1136,26 @@ impl PluginManifest {
                 ));
             }
         }
+        for (index, origin) in self.http.certificate_origins.iter().enumerate() {
+            if !crate::net::valid_tls_origin(origin) {
+                violations.push(FieldViolation::new(
+                    format!("http.certificate_origins[{index}]"),
+                    "must be an exact HTTPS origin without path, credentials, query or fragment",
+                ));
+            }
+        }
+        if !self.http.certificate_origins.is_empty()
+            && !self
+                .requires
+                .iter()
+                .chain(&self.optional_requires)
+                .any(|permission| permission == aphel_sdk::certificates::USE_PERMISSION)
+        {
+            violations.push(FieldViolation::new(
+                "http.certificate_origins",
+                "needs certificates.use in requires or optional_requires",
+            ));
+        }
         if self.actions.len() > MAX_ACTIONS {
             violations.push(FieldViolation::new(
                 "actions",
@@ -1249,7 +1271,12 @@ impl PluginManifest {
             ));
         }
         for (index, operation) in self.operations.iter().enumerate() {
-            if !catalog.operations.contains(&operation.as_str())
+            let own = self
+                .provides
+                .operations
+                .iter()
+                .any(|provided| &provided.key == operation);
+            if !(catalog.operations.contains(&operation.as_str()) || own)
                 || self.operations[..index].contains(operation)
             {
                 violations.push(FieldViolation::new(

@@ -218,6 +218,19 @@ Declare a setting with `type = "http_credential"` and `http_origins = ["https://
 The credential is encrypted under a dedicated `plugin_http` vault owner and cannot be retrieved with `ctx.secret`. Pass `authentication: "setting_key"` in JavaScript direct requests or deferred HTTP commands; Rust requests use `.authentication("setting_key")`. Only the reference is persisted in the job, and the credential and exact HTTPS origin are checked again at execution. Rotation/removal affects subsequent calls. Caller headers cannot override the header supplied by the credential. Standard inline authentication headers (`Authorization`, `Proxy-Authorization`, `Cookie`, `X-API-Key`) are rejected in deferred commands; use a reference for other secret headers as well. Network policy, host allowlists and disabled redirects still apply. mTLS and HTTP authentication references can be used together.
 
 
+### A record's certificate
+
+When the certificate belongs to a company or person of the organization (a Brazilian e-CNPJ in the [digital certificate vault](/_aphel/docs/admin/certificates/)), use it instead of uploading a copy. Declare the origins in `[http] certificate_origins`, require `certificates.use`, and pass `client_identity = "record:<record type>:<record id>"` in a direct request:
+
+```rust
+ctx.http().send(
+    HttpRequest::new("POST", "https://auth.example.gov.br/authenticate")
+        .client_identity(format!("record:organizations.organization:{firm_id}")),
+)?;
+```
+
+The backend reads the certificate from the vault only for that request, with the permissions of the call: the caller must hold `certificates.use`, and each use is recorded as `certificate.used`. It is not available to deferred HTTP effects. An expired certificate or a record without one fails the request.
+
 ## Signing without exposing private keys
 
 Use `type = "signing_identity"` and an explicit `signing_algorithms = ["rsa_pkcs1_sha256"]` list. Upload the same PEM format as mTLS. A `tls_identity` may also declare `signing_algorithms` to use its existing certificate for both purposes; mTLS alone never grants signing access. Standalone signing credentials have the separate vault owner `plugin_signing` and cannot be read with `ctx.secret`.

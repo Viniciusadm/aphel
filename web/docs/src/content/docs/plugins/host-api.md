@@ -237,6 +237,7 @@ The live list, including whether each module is enabled, is `GET /api/v1/wasm-ru
 | `email.unlink` | write | yes | `{ thread_id, record_type, record_id }` |
 | `enrichment.apply` | write | yes | `{ lookup_id, items: [data_key], only_blank? }` returns `{ company_id, source, cnpj, fields }` |
 | `enrichment.lookup` | write | no | `{ company_id, cnpj? }` returns `{ id, company_id, cnpj, source, fetched_at, items }` |
+| `document_library.deliver` | write | | `{ record_type, record_id, document_type (key), file_name, content_base64, issued_on?, expires_on?, identifier?, source_detail? }` returns `{ outcome: stored, already_stored or pending, document_id?, pending_id?, reason? }`; needs `document_library.upload` and read access to the record |
 | `enrichment.cnpj` | external | | `{ cnpj }` returns `{ cnpj, source, data }` with every item the source gave (`legal_name`, `activity`, `cnae_main` and `cnae_secondary` as 7-digit codes, the address…); nothing is stored; needs `enrichment.use` |
 | `enrichment.postal_code` | read | | `{ postal_code }` returns `{ postal_code, source, address }` |
 | `certificates.info` | read | | `{ record_type, record_id }` returns the certificate without the key: `{ kind, holder_name, holder_document, issuer, not_after, status, chain }` |
@@ -347,7 +348,7 @@ A command is checked when you defer it and again when it runs. A failing effect 
 | `kv_delete` | `collection`, `id` | |
 | `emit` | `name`, `record_type?`, `record_id?`, `payload` | Name must be declared (`403 plugin_event_not_declared`). |
 | `notify` | `name`, `recipient_user_id`, `title`, `body?`, `record_type?`, `record_id?`, `link?`, `data?`, `dedupe_key?` | Name must be declared (`403 plugin_notification_not_declared`). |
-| `invoke` | `operation`, `input` | The operation must be listed in `operations` and be durable (`422 plugin_effect_not_supported`). |
+| `invoke` | `operation`, `input` | The operation must be listed in `operations` and be durable (`422 plugin_effect_not_supported`): a module operation that declares it, or an idempotent `write` or `external` operation a plugin provides. |
 | `email` | `to`, `to_name?`, `subject`, `text`, `html?`, `purpose?` | Needs `emails.send` in `requires` (`403 plugin_email_not_allowed`). `purpose` is `transactional` (default) or `marketing`. Subject one line of up to 200 characters; bodies up to 100 KiB. Recipients on the opt-out list are skipped. At most 120 e-mails per minute per plugin. Without `html`, `text` is escaped and used as the HTML body. |
 | `http` | `method`, `url`, `headers?`, `body?`, `client_identity?`, `on_response?`, `context?` | The host must be in `allowed_hosts` (`403 plugin_host_not_allowed`). Sent with an `Idempotency-Key` header equal to the effect id and a 30 second limit. Every response is saved; network interruption produces an unknown outcome. See durable HTTP results below. |
 

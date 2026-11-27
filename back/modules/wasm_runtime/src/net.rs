@@ -54,8 +54,49 @@ fn failed(message: impl Into<String>) -> AppError {
     AppError::unavailable_code(HTTP_FAILED, message)
 }
 
+async fn record_identity(
+    plugin: &LoadedPlugin,
+    scope: Option<&aphel_sdk::platform::domain::access::AccessScope>,
+    record_type: &str,
+    record_id: uuid::Uuid,
+    url: &reqwest::Url,
+) -> Result<aphel_sdk::certificates::Secret, AppError> {
+    authorize_identity(url, &plugin.manifest.http.certificate_origins)?;
+    let scope = scope.ok_or_else(|| {
+        AppError::forbidden_code(
+            "plugin_record_identity_unavailable",
+            "a record certificate can only be used in a direct call, not in a deferred effect",
+        )
+    })?;
+    let provider = aphel_sdk::platform::modules::app()
+        .contributions::<dyn aphel_sdk::certificates::RecordIdentityProvider>()
+        .into_iter()
+        .next()
+        .ok_or_else(|| {
+            AppError::unavailable_code(
+                "plugin_record_identity_unavailable",
+                "the certificates module is not enabled",
+            )
+        })?;
+    let runtime = aphel_sdk::runtime()?;
+    let ctx = runtime.ctx(scope).await?;
+    provider
+        .client_identity(
+            &ctx,
+            record_type,
+            record_id,
+            &format!(
+                "mTLS {} ({})",
+                url.origin().ascii_serialization(),
+                plugin.key
+            ),
+        )
+        .await
+}
+
 pub async fn fetch(
     plugin: &LoadedPlugin,
+    scope: Option<&aphel_sdk::platform::domain::access::AccessScope>,
     deadline: Instant,
     request: wit::HttpRequest,
 ) -> Result<wit::HttpResponse, AppError> {
@@ -83,17 +124,23 @@ pub async fn fetch(
         ));
     }
     let identity_client = if let Some(name) = request.client_identity.as_deref() {
-        let setting = identity_setting(&plugin.manifest, name, &url)?;
-        let pem = state
-            .secrets()
-            .reveal(
-                &aphel_sdk::platform::domain::access::AccessScope::system(),
-                &crate::host::setting_secret_key(&plugin.key, setting),
-            )
-            .await?
-            .ok_or_else(|| {
-                AppError::Configuration("client identity is not configured".to_owned())
-            })?;
+        let pem = if let Some((record_type, record_id)) =
+            aphel_sdk::certificates::parse_record_identity(name)
+        {
+            record_identity(plugin, scope, record_type, record_id, &url).await?
+        } else {
+            let setting = identity_setting(&plugin.manifest, name, &url)?;
+            state
+                .secrets()
+                .reveal(
+                    &aphel_sdk::platform::domain::access::AccessScope::system(),
+                    &crate::host::setting_secret_key(&plugin.key, setting),
+                )
+                .await?
+                .ok_or_else(|| {
+                    AppError::Configuration("client identity is not configured".to_owned())
+                })?
+        };
         // Build per request: renewal/revocation takes effect without a shared identity cache.
         Some(
             Client::builder()

@@ -259,3 +259,16 @@ pub(crate) fn sign(key_pem: &str, algorithm: &str, data: &[u8]) -> Result<Vec<u8
         .sign_to_vec()
         .map_err(|_| AppError::Internal("could not sign".to_owned()))
 }
+
+pub(crate) fn pem_chain(chain: &[Vec<u8>]) -> Result<String, AppError> {
+    let mut out = String::new();
+    for der in chain {
+        let certificate = X509::from_der(der)
+            .map_err(|_| AppError::Internal("stored certificate chain is invalid".to_owned()))?;
+        let pem = certificate
+            .to_pem()
+            .map_err(|_| AppError::Internal("stored certificate chain is invalid".to_owned()))?;
+        out.push_str(&String::from_utf8_lossy(&pem));
+    }
+    Ok(out)
+}

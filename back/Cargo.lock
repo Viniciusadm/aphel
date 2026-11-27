@@ -1120,6 +1120,7 @@ dependencies = [
  "aphel-sdk",
  "async-trait",
  "axum",
+ "base64 0.22.1",
  "chrono",
  "pdf-extract",
  "regex",

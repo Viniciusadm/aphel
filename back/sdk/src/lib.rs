@@ -177,6 +177,7 @@ pub mod notifications;
 
 pub mod configuration;
 
+pub mod certificates;
 pub mod connectors;
 pub mod customer_portal;
 

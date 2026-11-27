@@ -1015,7 +1015,8 @@ impl Host for CallState {
             return answer(Err(error));
         }
         let plugin = self.plugin.clone();
-        answer(net::fetch(&plugin, self.deadline, request).await)
+        let scope = self.scope.clone();
+        answer(net::fetch(&plugin, Some(&scope), self.deadline, request).await)
     }
 
     async fn notify(&mut self, notification: wit::Notification) -> HostResult<()> {

@@ -1,3 +1,4 @@
+mod deliver;
 mod dto;
 mod http;
 mod identifiers;
@@ -190,6 +191,13 @@ impl Module for DocumentLibraryModule {
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        app.operation(
+            aphel_sdk::operation!("document_library.deliver"),
+            aphel_kernel::modules::OperationSpec::write(
+                "Deliver a document of a known type to a record, as a plugin that fetched it (a certificate, a tax slip): { record_type, record_id, document_type (key), file_name, content_base64 (up to 20 MB), issued_on?, expires_on?, identifier?, source_detail? } -> { outcome: stored|already_stored|pending, document_id?, pending_id?, reason? }. Dates the caller gives win over what is read from the text. Needs document_library.upload and read access to the record",
+            ),
+            deliver::deliver,
+        );
         app.entity(type_definition()?);
         app.entity(document_definition()?);
         app.filter(RecordSaving, DEFAULT_PRIORITY, |ctx, saving| {
