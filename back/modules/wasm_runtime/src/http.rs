@@ -2562,6 +2562,15 @@ impl aphel_sdk::platform::modules::runtime_catalog::PluginAdministration for Plu
         })
     }
 
+    async fn install_bundled(
+        &self,
+        state: &AppState,
+        scope: &AccessScope,
+        key: &str,
+    ) -> Result<aphel_sdk::platform::modules::runtime_catalog::BundledInstall, AppError> {
+        crate::bundle::install(state, scope, key).await
+    }
+
     async fn set_enabled(
         &self,
         state: &AppState,

@@ -19,6 +19,10 @@ recommended = [
   "enrichment",
   "esign",
 ]
+runtime = [
+  { key = "br_public_data", with = "enrichment" },
+  { key = "whatsapp_meta", with = "messaging" },
+]
 
 [configuration]
 packages = ["real_estate"]

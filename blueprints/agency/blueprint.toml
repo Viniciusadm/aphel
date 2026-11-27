@@ -28,6 +28,9 @@ recommended = [
   "publication",
   "media",
 ]
+runtime = [
+  { key = "br_public_data", with = "enrichment" },
+]
 
 [configuration]
 packages = ["agency"]

@@ -80,7 +80,8 @@ packages = ["freelancer"]
 | `extends` | Key of a parent blueprint. Chains are resolved from the root down. An unknown parent or a cycle is an error. |
 | `[plugins] required` | Modules that are always installed. |
 | `[plugins] recommended` | Modules pre-selected in the installer. A module that is required is never also listed as recommended. |
-| `[plugins] exclude` | Modules removed from the lists inherited from the parent chain, before this blueprint adds its own. |
+| `[plugins] exclude` | Modules removed from the lists inherited from the parent chain, before this blueprint adds its own. Also removes runtime plugins with that key. |
+| `[plugins] runtime` | Runtime plugins (`.aphelplugin`) the installer installs from the plugin bundle. Each entry is a key (`"br_public_data"`) or a table `{ key = "br_public_data", with = "enrichment" }`, installed only when the module named by `with` is enabled. Entries merge through `extends`; a child entry with the same key replaces the parent's `with`. |
 | `[navigation] home` | Path of the home screen. |
 | `[[navigation.sections]]` | Sidebar sections, each with a `key`, a `label` (a string, or a table of labels by language) and the `items` it contains. A section with the same key as an inherited one replaces its label and adds items. |
 | `[[roles]]` | Roles created at install, each with a `key`, a `label` and a list of `permissions`. Permissions the build does not know are ignored, and the rest are granted at the organization scope. A role with the same key as an inherited one replaces its label and adds permissions. |
@@ -101,6 +102,12 @@ permissions = ["people.read", "deals.read"]
 ```
 
 The blueprints that ship today define no roles and no navigation sections. Only `crm` sets the navigation home.
+
+## Runtime plugins of a blueprint
+
+Some capabilities live in runtime plugins rather than in modules, such as the data sources of `enrichment` (`br_public_data`) and the WhatsApp channel of Meta (`whatsapp_meta`). The blueprint lists them under `[plugins] runtime`, and the installer installs them right after the roles, before the configuration packages, with the first administrator as the actor. The packages come from the plugin bundle: the `plugin-bundle/` folder of the repository, shipped next to the binary and in the Docker image, or the folder in `PLUGIN_BUNDLE_DIR`. When several versions of a plugin are there, the newest is used. A plugin that is already installed is left as it is. `make plugin-bundle` copies the newest `<key>-<version>.aphelplugin` of every plugin the blueprints name from `../plugins/<key>/` into `plugin-bundle/` (`cargo run -p xtask -- plugins bundle --from <folder>` for another source).
+
+If a package is missing or an install fails, the other plugins and the configuration packages are still applied, and the error appears in `GET /api/v1/blueprint` (`blueprint_plugins_failed`, listing each plugin). After adding the package, apply the blueprint again with `POST /api/v1/blueprint/configuration`.
 
 ## Configuration packages of a blueprint
 

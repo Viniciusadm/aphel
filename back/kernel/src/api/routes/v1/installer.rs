@@ -306,8 +306,57 @@ async fn apply_blueprint(
     business: Option<&serde_json::Value>,
 ) -> Result<(), AppError> {
     install_blueprint_roles(state, business).await?;
+    let plugins = install_blueprint_plugins(state, scope, business).await;
     let context = crate::Ctx::from_state(state, scope).await?;
-    crate::application::installer::apply_blueprint_configuration(&context, business).await
+    crate::application::installer::apply_blueprint_configuration(&context, business).await?;
+    plugins
+}
+
+async fn install_blueprint_plugins(
+    state: &AppState,
+    scope: &crate::domain::access::AccessScope,
+    business: Option<&serde_json::Value>,
+) -> Result<(), AppError> {
+    let wanted: Vec<_> = state
+        .app
+        .contributions::<dyn crate::application::installer::InstallerBlueprintSource>()
+        .into_iter()
+        .flat_map(|source| source.runtime_plugins(business))
+        .filter(|plugin| {
+            plugin
+                .with
+                .as_deref()
+                .is_none_or(|module| state.app.is_enabled(module))
+        })
+        .collect();
+    if wanted.is_empty() {
+        return Ok(());
+    }
+    let administration = crate::modules::runtime_catalog::plugin_administration()?;
+    let mut failures = Vec::new();
+    for plugin in wanted {
+        if let Err(error) = administration
+            .install_bundled(state, scope, &plugin.key)
+            .await
+        {
+            tracing::error!(
+                plugin = plugin.key,
+                "blueprint plugin install failed: {error}"
+            );
+            failures.push(format!("{}: {error}", plugin.key));
+        }
+    }
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(AppError::conflict_code(
+            "blueprint_plugins_failed",
+            format!(
+                "some plugins of the blueprint were not installed ({})",
+                failures.join("; ")
+            ),
+        ))
+    }
 }
 
 async fn install_blueprint_roles(

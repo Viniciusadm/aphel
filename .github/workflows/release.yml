@@ -76,7 +76,8 @@ jobs:
         run: |
           mkdir -p dist digests
           archive="aphel-$TRIPLE.tar.gz"
-          tar -czf "dist/$archive" -C out aphel
+          cp -r plugin-bundle out/plugin-bundle
+          tar -czf "dist/$archive" -C out aphel plugin-bundle
           (cd dist && sha256sum "$archive" > "$archive.sha256")
           touch "digests/${DIGEST#sha256:}"
 

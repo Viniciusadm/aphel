@@ -6,7 +6,7 @@ NPM := npm --prefix web
 .DEFAULT_GOAL := help
 
 .PHONY: help up down modules dev-back dev-web lint fmt api-types build
-.PHONY: sdk catalog-docs probe blocks-wasm build-windows connector connector-windows
+.PHONY: sdk catalog-docs probe blocks-wasm build-windows connector connector-windows plugin-bundle
 
 help:
 	@echo "Targets:"
@@ -78,6 +78,9 @@ api-types: | web/node_modules
 
 build: modules
 	./build.sh
+
+plugin-bundle:
+	$(CARGO) run -q -p xtask -- plugins bundle
 
 build-windows: modules
 	APHEL_TARGET=x86_64-pc-windows-gnu ./build.sh

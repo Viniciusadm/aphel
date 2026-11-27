@@ -1,5 +1,6 @@
 pub mod automation;
 pub mod bridge;
+pub mod bundle;
 mod catalog;
 pub mod changes;
 pub mod committed;

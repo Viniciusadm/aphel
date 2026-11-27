@@ -178,6 +178,32 @@ impl aphel_kernel::application::installer::InstallerBlueprintSource for Blueprin
             })
             .unwrap_or_default()
     }
+    fn runtime_plugins(
+        &self,
+        business: Option<&serde_json::Value>,
+    ) -> Vec<aphel_kernel::application::installer::modules::InstallerRuntimePlugin> {
+        let Some(key) = business
+            .and_then(|business| business.get("business_type"))
+            .and_then(serde_json::Value::as_str)
+        else {
+            return Vec::new();
+        };
+        catalog()
+            .resolve(key)
+            .map(|blueprint| {
+                blueprint
+                    .runtime
+                    .into_iter()
+                    .map(|plugin| {
+                        aphel_kernel::application::installer::modules::InstallerRuntimePlugin {
+                            key: plugin.key,
+                            with: plugin.with,
+                        }
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
     fn validate(
         &self,
         input: Option<serde_json::Value>,

@@ -91,6 +91,7 @@ The tables below list every code that the platform and the built-in modules defi
 | `approval_moment_unknown` | 422 | The approval moment is not one of the moments known to this installation. |
 | `approval_not_revocable` | 409 | Only an approval that was not used yet can be revoked. |
 | `attachment_not_found` | 404 | Attachment was not found. |
+| `blueprint_plugins_failed` | 409 | Some runtime plugins of the blueprint were not installed; the message names each one and why. Apply the blueprint again after fixing it. |
 | `concurrent_modification` | 409 | The record was changed by another request; retry. |
 | `contract_unavailable` | 503 | No enabled module provides the operation or contract that was called. |
 | `csrf_header_missing` | 403 | Requests that change data must send the X-Requested-With: aphel header. |
@@ -132,6 +133,7 @@ The tables below list every code that the platform and the built-in modules defi
 | `logo_not_found` | 404 | The organization has no logo. |
 | `mail_attachments_unsupported` | 422 | This mailer cannot send attachments. |
 | `mail_not_configured` | 422 | No outgoing mail transport is configured. |
+| `media_asset_in_use` | 409 | The library file is attached to other records; remove it from them before deleting the asset. |
 | `member_not_found` | 404 | Member was not found. |
 | `metrics_disabled` | 404 | Metrics are disabled. |
 | `metrics_unauthorized` | 401 | A valid metrics token is required. |
@@ -162,8 +164,6 @@ The tables below list every code that the platform and the built-in modules defi
 | `plugin_authority_inactive` | 403 | The original authority is no longer active. |
 | `plugin_execution_cycle` | 409 | The plugin execution chain is cyclic or exceeds 16 entries. |
 | `publication_approvals_unavailable` | 409 / 503 | A configured approval provider is disabled (blocked publication), or an enabled provider cannot be evaluated (retryable). Enable or restore the provider. |
-| `media_asset_in_use` | 409 | The library file is attached to other records; remove it from them before deleting the asset. |
-| `site_target_unavailable` | 422 | The page chosen for the site home page or menu is not published on the site. |
 | `publication_definition_invalid` | 409 | The publication definition of the record type does not match its fields. |
 | `publication_idempotency_conflict` | 409 | The idempotency key was already used for a different publication command. |
 | `publication_not_publishable` | 422 | The record type does not take part in publication. |
@@ -191,14 +191,15 @@ The tables below list every code that the platform and the built-in modules defi
 | `role_key_taken` | 409 | Another role already uses this key. |
 | `role_not_found` | 404 | Role was not found. |
 | `session_not_found` | 404 | Session not found. |
+| `site_target_unavailable` | 422 | The page chosen for the site home page or menu is not published on the site. |
 | `sso_required` | 403 | This email must sign in with single sign-on. |
 | `system_field_locked` | 422 | Only the label and the position of system fields can be changed. |
 | `system_role_locked` | 409 | System roles cannot be deleted, renamed by key or, for the administrator, have permissions changed. |
 | `team_cycle` | 422 | A team cannot be placed under itself or one of its sub-teams. |
 | `team_not_found` | 404 | Team was not found. |
-| `too_many_api_tokens` | 422 | The user already has the maximum number of active API tokens (50). |
 | `tenant_not_found` | 404 | No tenant is served at the requested host (multi-tenant installations only). |
 | `tenant_unavailable` | 503 | The tenant at the requested host is suspended, being provisioned or being deleted, or could not be started. |
+| `too_many_api_tokens` | 422 | The user already has the maximum number of active API tokens (50). |
 | `too_many_fields` | 422 | The record type reached the maximum number of custom fields. |
 | `two_factor_already_enabled` | 409 | Two-factor authentication is already enabled. |
 | `two_factor_attempts_exceeded` | 401 | Too many wrong codes; the partial session was revoked and the user must sign in again. |
@@ -930,6 +931,8 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_backend_invalid` | 422 | backend.wasm is not a valid component of the plugin world. |
 | `plugin_backend_missing` | 422 | The plugin declares runtime callbacks but has no backend.wasm. |
 | `plugin_batch_invalid` | 422 | An item of a batch of record writes is invalid; the message names the item. |
+| `plugin_bundle_missing` | 404 | The plugin bundle folder has no package of the plugin a blueprint asks for. |
+| `plugin_bundle_needs_review` | 409 | A bundled plugin needs a review before installing; install it from the plugins screen. |
 | `plugin_catalog_changed` | 503 | The plugin changed while its backend was loading. |
 | `plugin_catalog_unavailable` | 503 | The plugin catalog is not ready; retry the request. |
 | `plugin_conflicts_unacknowledged` | 409 | The plugin overlaps with another installed plugin; send `acknowledge_conflicts=true` to proceed. |
@@ -956,7 +959,9 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_host_not_allowed` | 403/422 | The URL host is not allowed by the plugin's `allowed_hosts` or by the network policy. |
 | `plugin_http_effect_failed` | 503 | The remote service answered with an error; the request is retried with the same Idempotency-Key. |
 | `plugin_http_failed` | 503 | The outbound HTTP call of the plugin failed. |
+| `plugin_installer_missing` | 409 | A plugin installed from the operator console needs an active administrator to run on behalf of, and the organization has none. |
 | `plugin_kv_not_a_counter` | 409 | The sequence was set to a negative value. |
+| `plugin_management_disabled` | 403 | The platform operator turned plugin and module management off for this organization. |
 | `plugin_manifest_invalid` | 422 | plugin.toml is invalid. |
 | `plugin_module_conflict_blocked` | 409 | The module cannot be disabled while a plugin uses it. |
 | `plugin_not_found` | 404 | The plugin is not installed. |
@@ -969,8 +974,6 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_operation_permission_invalid` | 422 | The operation requires an invalid permission. |
 | `plugin_operation_timeout` | 503 | The operation did not finish within the plugin call time. |
 | `plugin_operation_unknown` | 404 | The operation does not exist or its module is disabled. |
-| `plugin_management_disabled` | 403 | The platform operator turned plugin and module management off for this organization. |
-| `plugin_installer_missing` | 409 | A plugin installed from the operator console needs an active administrator to run on behalf of, and the organization has none. |
 | `plugin_owner_inactive` | 503 | The plugin acts with the permissions of the member who installed it, who is no longer active. |
 | `plugin_pack_aphel_incompatible` | 422 | The pack needs a newer version of Aphel (`requires_aphel`). |
 | `plugin_pack_dependency_cycle` | 422 | Two plugins of the pack depend on each other. |
@@ -988,21 +991,21 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_raw_body_outside_route` | 409 | Respond-bytes is only available while handling a route. |
 | `plugin_raw_body_too_large` | 413 | The route body exceeds the maximum size. |
 | `plugin_read_only` | 403 | This plugin execution cannot produce side effects. |
-| `plugin_site_invalid` | 422 | The `[site]` section or the `site/` templates of the package break a rule; the message lists every problem. |
-| `site_route_conflict` | 409 | A site page of the plugin has the same path shape as a page of another installed plugin. |
-| `site_path_taken` | 422 | The address is already used by another page of the site. |
-| `site_request_forbidden` | 403 | A site route call that changes data came without the `X-Aphel-Site` header sent by the site scripts. |
-| `site_route_not_found` | 404 | No installed plugin has this site route. |
-| `site_path_redirect_shadowed` | 409 | A page of the site already answers at the old address of the redirect, so the redirect would never apply. |
-| `site_redirect_not_found` | 404 | The site redirect does not exist. |
 | `plugin_reference_permission_required` | 422 | A reference field requires a permission the plugin does not declare. |
 | `plugin_role_preset_unknown` | 422 | Unknown role presets. |
 | `plugin_route_not_found` | 404 | The plugin has no route for that method and path. |
 | `plugin_secret_not_declared` | 404 | The plugin did not declare that secret setting. |
 | `plugin_settings_invalid` | 422 | The plugin settings have invalid fields. |
+| `plugin_site_invalid` | 422 | The `[site]` section or the `site/` templates of the package break a rule; the message lists every problem. |
 | `plugin_unavailable` | 503 | The plugin is not installed or is disabled. |
 | `plugin_web_unacknowledged` | 409 | The plugin ships integrated web code that an administrator must explicitly accept for this version. |
 | `plugin_write_in_hook` | 409 | Plugins cannot execute side effects inside a record hook; use a durable event handler. |
+| `site_path_redirect_shadowed` | 409 | A page of the site already answers at the old address of the redirect, so the redirect would never apply. |
+| `site_path_taken` | 422 | The address is already used by another page of the site. |
+| `site_redirect_not_found` | 404 | The site redirect does not exist. |
+| `site_request_forbidden` | 403 | A site route call that changes data came without the `X-Aphel-Site` header sent by the site scripts. |
+| `site_route_conflict` | 409 | A site page of the plugin has the same path shape as a page of another installed plugin. |
+| `site_route_not_found` | 404 | No installed plugin has this site route. |
 
 ### Webhooks (`webhooks`)
 

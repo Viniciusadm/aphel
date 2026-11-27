@@ -53,7 +53,9 @@ RUN apt-get update \
     && chown -R aphel:aphel /app
 WORKDIR /app
 COPY --from=back /usr/local/bin/aphel /usr/local/bin/aphel
-ENV HTTP_HOST=0.0.0.0 \
+COPY plugin-bundle/ /app/plugin-bundle/
+ENV PLUGIN_BUNDLE_DIR=/app/plugin-bundle \
+    HTTP_HOST=0.0.0.0 \
     HTTP_PORT=3001 \
     RUST_LOG=info
 USER 10001:10001

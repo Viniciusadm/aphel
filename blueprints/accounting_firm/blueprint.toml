@@ -9,6 +9,12 @@ required = [
   "connectors",
   "document_library",
 ]
+recommended = [
+  "enrichment",
+]
+runtime = [
+  { key = "br_public_data", with = "enrichment" },
+]
 
 [configuration]
 packages = ["accounting_firm"]

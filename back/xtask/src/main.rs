@@ -24,6 +24,7 @@ const SDK_PLUGIN_WITS: [&str; 2] = [
 ];
 
 mod arch;
+mod bundle;
 mod themes;
 
 type Failure = Box<dyn std::error::Error>;
@@ -71,9 +72,11 @@ fn main() -> ExitCode {
         ["arch", "check", "--report-only"] => arch::run(arch::Mode::ReportOnly, false),
         ["arch", "check", "--report-only", "--details"] => arch::run(arch::Mode::ReportOnly, true),
         ["arch", "baseline"] => arch::run(arch::Mode::WriteBaseline, false),
+        ["plugins", "bundle"] => bundle::run(None),
+        ["plugins", "bundle", "--from", source] => bundle::run(Some(source)),
         _ => {
             eprintln!(
-                "usage: cargo run -p xtask -- modules|themes sync [--check] | arch check [--report-only] [--details] | arch baseline"
+                "usage: cargo run -p xtask -- modules|themes sync [--check] | arch check [--report-only] [--details] | arch baseline | plugins bundle [--from <plugins dir>]"
             );
             return ExitCode::from(2);
         }

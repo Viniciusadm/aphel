@@ -13,6 +13,33 @@ pub struct Plugins {
     pub recommended: Vec<String>,
     #[serde(default)]
     pub exclude: Vec<String>,
+    #[serde(default)]
+    pub runtime: Vec<RuntimePlugin>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RuntimePlugin {
+    pub key: String,
+    pub with: Option<String>,
+}
+
+impl<'de> Deserialize<'de> for RuntimePlugin {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Raw {
+            Key(String),
+            Table {
+                key: String,
+                #[serde(default)]
+                with: Option<String>,
+            },
+        }
+        Ok(match Raw::deserialize(deserializer)? {
+            Raw::Key(key) => Self { key, with: None },
+            Raw::Table { key, with } => Self { key, with },
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -80,6 +107,7 @@ pub struct ResolvedBlueprint {
     pub lineage: Vec<String>,
     pub required: Vec<String>,
     pub recommended: Vec<String>,
+    pub runtime: Vec<RuntimePlugin>,
     pub navigation: Navigation,
     pub roles: Vec<Role>,
     pub configuration: Configuration,
@@ -213,6 +241,7 @@ impl Catalog {
         let leaf = chain.last().expect("lineage always holds the blueprint");
         let mut required: Vec<String> = Vec::new();
         let mut recommended: Vec<String> = Vec::new();
+        let mut runtime: Vec<RuntimePlugin> = Vec::new();
         let mut navigation = Navigation::default();
         let mut roles: Vec<Role> = Vec::new();
         let mut configuration = Configuration::default();
@@ -227,6 +256,16 @@ impl Catalog {
             recommended.retain(|plugin| !excluded.contains(plugin.as_str()));
             push_unique(&mut required, &blueprint.plugins.required);
             push_unique(&mut recommended, &blueprint.plugins.recommended);
+            runtime.retain(|plugin| !excluded.contains(plugin.key.as_str()));
+            for plugin in &blueprint.plugins.runtime {
+                match runtime
+                    .iter_mut()
+                    .find(|existing| existing.key == plugin.key)
+                {
+                    Some(existing) => existing.with.clone_from(&plugin.with),
+                    None => runtime.push(plugin.clone()),
+                }
+            }
             if blueprint.navigation.home.is_some() {
                 navigation.home.clone_from(&blueprint.navigation.home);
             }
@@ -269,6 +308,7 @@ impl Catalog {
                 .collect(),
             required,
             recommended,
+            runtime,
             navigation,
             roles,
             configuration,

@@ -51,6 +51,9 @@ recommended = [
   "tagging",
   "reports",
 ]
+runtime = [
+  { key = "whatsapp_meta", with = "messaging" },
+]
 
 [configuration]
 packages = ["service_desk"]
