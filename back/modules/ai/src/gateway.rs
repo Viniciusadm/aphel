@@ -217,7 +217,54 @@ fn needs_for(request: &AiRequest) -> Vec<AiCapability> {
     if !request.tools.is_empty() {
         needs.push(AiCapability::Tools);
     }
+    if request.messages.iter().any(|message| message.has_files()) {
+        needs.push(AiCapability::Files);
+    }
     needs
+}
+
+fn logged_request(request: &AiRequest) -> Value {
+    let mut request = request.clone();
+    for content in request
+        .messages
+        .iter_mut()
+        .flat_map(|message| message.content.iter_mut())
+    {
+        if let aphel_sdk::ai::AiContent::File { data, .. } = content {
+            *data = format!("[{} bytes not kept]", data.len() / 4 * 3);
+        }
+    }
+    json!(request)
+}
+
+pub(crate) const UNSUPPORTED_FILE: &str = "ai_file_unsupported";
+const MAX_FILE_BYTES: usize = 20 * 1024 * 1024;
+
+fn check_files(request: &AiRequest) -> Result<(), AppError> {
+    let mut total = 0usize;
+    for content in request.messages.iter().flat_map(|message| &message.content) {
+        if let aphel_sdk::ai::AiContent::File {
+            media_type, data, ..
+        } = content
+        {
+            if !aphel_sdk::ai::AI_FILE_TYPES.contains(&media_type.as_str()) {
+                return Err(AppError::validation_code(
+                    UNSUPPORTED_FILE,
+                    format!(
+                        "{media_type} files cannot be sent to AI; use PDF, PNG, JPEG, WebP or GIF"
+                    ),
+                ));
+            }
+            total += data.len() / 4 * 3;
+        }
+    }
+    if total > MAX_FILE_BYTES {
+        return Err(AppError::validation_code(
+            UNSUPPORTED_FILE,
+            "the files of one AI request must add up to at most 20 MB",
+        ));
+    }
+    Ok(())
 }
 
 #[async_trait]
@@ -229,6 +276,7 @@ impl AiGateway for Gateway {
         request: AiRequest,
     ) -> Result<AiOutcome, AppError> {
         let settings = AiSettings::load(ctx).await?;
+        check_files(&request)?;
         let candidates = candidates(ctx, &options, &needs_for(&request)).await?;
         reserve(ctx, &settings).await?;
         let mut last_error = None;
@@ -254,7 +302,7 @@ impl AiGateway for Gateway {
                 store::config::save_payload(
                     ctx.pool(),
                     &call_id.to_string(),
-                    &json!(request),
+                    &logged_request(&request),
                     result
                         .as_ref()
                         .ok()

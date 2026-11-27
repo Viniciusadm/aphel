@@ -19712,6 +19712,7 @@ export interface components {
             uploaded_by?: null | components["schemas"]["UserReferenceResponse"];
         };
         FillRequest: {
+            file_ids?: string[];
             record_id: string;
             /** @example tickets.ticket */
             record_type: string;
@@ -29390,7 +29391,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude), `openai_compatible` (OpenAI, DeepSeek, Ollama...) or `plugin:<key>` for a provider a plugin calls itself (see `GET /ai/provider-presets`). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription */
+            /** @description Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude), `openai_compatible` (OpenAI, DeepSeek, Ollama...) or `plugin:<key>` for a provider a plugin calls itself (see `GET /ai/provider-presets`). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), files (reads PDF and images sent in the messages), embeddings, transcription */
             201: {
                 headers: {
                     [name: string]: unknown;

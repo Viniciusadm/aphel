@@ -21,6 +21,8 @@ struct FillPayload {
     #[serde(default)]
     text: Option<String>,
     #[serde(default)]
+    file_ids: Vec<Uuid>,
+    #[serde(default)]
     requested_by: Option<String>,
 }
 
@@ -30,6 +32,7 @@ pub(crate) fn fill_job(
     trigger: &'static str,
     overwrite: bool,
     text: Option<String>,
+    file_ids: Vec<Uuid>,
     requested_by: Option<String>,
 ) -> Job {
     Job::new(
@@ -40,6 +43,7 @@ pub(crate) fn fill_job(
             trigger: trigger.to_owned(),
             overwrite,
             text,
+            file_ids,
             requested_by,
         }),
     )
@@ -87,6 +91,7 @@ impl JobHandler for Fill {
                 trigger: trigger_of(&payload.trigger),
                 overwrite: payload.overwrite,
                 text: payload.text,
+                file_ids: payload.file_ids,
                 requested_by: payload.requested_by,
             },
         )

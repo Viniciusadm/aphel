@@ -3054,7 +3054,7 @@
         },
         "responses": {
           "201": {
-            "description": "Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude), `openai_compatible` (OpenAI, DeepSeek, Ollama...) or `plugin:<key>` for a provider a plugin calls itself (see `GET /ai/provider-presets`). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription",
+            "description": "Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude), `openai_compatible` (OpenAI, DeepSeek, Ollama...) or `plugin:<key>` for a provider a plugin calls itself (see `GET /ai/provider-presets`). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), files (reads PDF and images sent in the messages), embeddings, transcription",
             "content": {
               "application/json": {
                 "schema": {
@@ -111175,6 +111175,12 @@
           "record_id"
         ],
         "properties": {
+          "file_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "record_id": {
             "type": "string"
           },

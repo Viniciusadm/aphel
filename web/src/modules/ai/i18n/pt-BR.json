@@ -353,7 +353,8 @@
     "tools": "Ferramentas",
     "structured": "Saída estruturada",
     "embeddings": "Embeddings",
-    "transcription": "Transcrição"
+    "transcription": "Transcrição",
+    "files": "Arquivos (PDF e imagens)"
   },
   "tiers": {
     "fast": {

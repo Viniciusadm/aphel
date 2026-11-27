@@ -309,7 +309,7 @@ async fn list_profiles(
 #[utoipa::path(post, path = "/ai/profiles", tag = TAG, operation_id = "ai_profiles_create", security(("session_cookie" = [])),
     request_body = SaveAiProfileRequest,
     responses(
-        (status = 201, description = "Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude), `openai_compatible` (OpenAI, DeepSeek, Ollama...) or `plugin:<key>` for a provider a plugin calls itself (see `GET /ai/provider-presets`). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), embeddings, transcription", body = Data<AiProfileResponse>),
+        (status = 201, description = "Provider created (`ai_profile.created`). `protocol` is `anthropic` (Claude), `openai_compatible` (OpenAI, DeepSeek, Ollama...) or `plugin:<key>` for a provider a plugin calls itself (see `GET /ai/provider-presets`). The key is stored encrypted. Each model lists its capabilities: chat, tools, structured (native JSON Schema output), files (reads PDF and images sent in the messages), embeddings, transcription", body = Data<AiProfileResponse>),
         (status = 409, description = "Another provider has this name (`ai_profile_name_taken`)", body = ErrorEnvelope),
         (status = 422, description = "Invalid fields (`validation_error`) or too many providers (`too_many_ai_profiles`)", body = ErrorEnvelope),
     ))]

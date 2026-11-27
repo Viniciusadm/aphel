@@ -1,3 +1,4 @@
+mod attachments;
 mod decisions;
 mod examples;
 mod fill;
@@ -36,6 +37,25 @@ pub(crate) const MANAGE: Permission = Permission::from_static(MANAGE_KEY);
 const HOOK_PRIORITY: i32 = DEFAULT_PRIORITY + 50;
 const OP_FILL: OperationKey<FillRequest, FillQueued> = operation!("ai_fields.fill");
 
+pub(crate) fn file_ids(raw: &[String]) -> Result<Vec<uuid::Uuid>, AppError> {
+    if raw.len() > attachments::MAX_FILES {
+        return Err(AppError::validation_code(
+            attachments::FILE_UNSUPPORTED,
+            format!("send at most {} files", attachments::MAX_FILES),
+        ));
+    }
+    raw.iter()
+        .map(|id| {
+            uuid::Uuid::parse_str(id.trim()).map_err(|_| {
+                AppError::not_found_code(
+                    attachments::FILE_NOT_ATTACHED,
+                    "the file is not attached to this record",
+                )
+            })
+        })
+        .collect()
+}
+
 async fn queue_fill(ctx: &Ctx<'_>, request: FillRequest) -> Result<FillQueued, AppError> {
     let record = accessible_record(
         ctx,
@@ -55,6 +75,7 @@ async fn queue_fill(ctx: &Ctx<'_>, request: FillRequest) -> Result<FillQueued, A
                 TRIGGER_OPERATION,
                 !person,
                 request.text.filter(|text| !text.trim().is_empty()),
+                file_ids(&request.file_ids)?,
                 person.then(|| ctx.scope.user_id().as_str().to_owned()),
             ),
         )
@@ -123,7 +144,7 @@ impl Module for AiFieldsModule {
         app.operation(
             OP_FILL,
             OperationSpec::write(
-                "Ask the AI to fill the empty fields of a record it is set up for, from the record's own text or from the text given: { record_type, record_id, text? } -> { queued: true }",
+                "Ask the AI to fill the empty fields of a record it is set up for, from the record's own text or from the text given, and from files attached to the record (PDF or image, up to 5, read by models with the files capability): { record_type, record_id, text?, file_ids? } -> { queued: true }",
             )
             .with_schemas(
                 json!({
@@ -131,7 +152,8 @@ impl Module for AiFieldsModule {
                     "properties": {
                         "record_type": { "type": "string" },
                         "record_id": { "type": "string" },
-                        "text": { "type": "string" }
+                        "text": { "type": "string" },
+                        "file_ids": { "type": "array", "items": { "type": "string" }, "maxItems": 5 }
                     },
                     "required": ["record_type", "record_id"]
                 }),

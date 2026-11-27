@@ -40,8 +40,8 @@ export const aiFieldsApi = {
     api.get<AiDecision[]>(`/v1/ai-fields/records/${encodeURIComponent(recordType)}/${encodeURIComponent(recordId)}/decisions`),
   accept: (id: string) => api.post<AiDecision>(`${decision(id)}/accept`),
   dismiss: (id: string) => api.post<AiDecision>(`${decision(id)}/dismiss`),
-  fill: (recordType: string, recordId: string) =>
-    api.post<AiDecision[]>('/v1/ai-fields/fill', { record_type: recordType, record_id: recordId }),
+  fill: (recordType: string, recordId: string, fileIds: string[] = []) =>
+    api.post<AiDecision[]>('/v1/ai-fields/fill', { record_type: recordType, record_id: recordId, file_ids: fileIds }),
   examples: (status: ExampleStatus, page: number) =>
     api.get<{ data: AiExample[]; meta: { total: number; page: number; per_page: number } }>('/v1/ai-fields/examples', {
       query: { status, page: String(page), per_page: '25' },

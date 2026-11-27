@@ -14,7 +14,7 @@ export const FEATURE_TASKS: Record<AiFeature, string> = {
   query: 'ai.query',
 }
 export const AI_TIERS = ['fast', 'strong', 'long_context', 'embedding', 'transcription'] as const
-export const AI_CAPABILITIES = ['chat', 'tools', 'structured', 'embeddings', 'transcription'] as const
+export const AI_CAPABILITIES = ['chat', 'tools', 'structured', 'files', 'embeddings', 'transcription'] as const
 export const AI_PROTOCOLS = ['openai_compatible', 'anthropic'] as const
 
 export type AiFeature = (typeof AI_FEATURES)[number]

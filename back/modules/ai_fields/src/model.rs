@@ -250,6 +250,8 @@ pub(crate) struct FillRequest {
     pub(crate) record_id: String,
     #[serde(default)]
     pub(crate) text: Option<String>,
+    #[serde(default)]
+    pub(crate) file_ids: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

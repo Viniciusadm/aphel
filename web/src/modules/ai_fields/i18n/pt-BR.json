@@ -2,7 +2,10 @@
   "name": "Campos com IA",
   "description": "Campos preenchidos pela IA a partir do que as pessoas escreveram, com confiança, fila de revisão e aprendizado com as correções.",
   "nav": "Revisão da IA",
-  "settings": { "label": "Campos com IA", "description": "Quais campos a IA preenche, como e com que confiança mínima." },
+  "settings": {
+    "label": "Campos com IA",
+    "description": "Quais campos a IA preenche, como e com que confiança mínima."
+  },
   "status": {
     "applied": "Preenchido",
     "suggested": "Para revisar",
@@ -12,7 +15,11 @@
     "not_found": "Não encontrado",
     "superseded": "Substituído"
   },
-  "kinds": { "classify": "Classificar", "extract": "Copiar do texto", "identify": "Achar pessoa ou empresa" },
+  "kinds": {
+    "classify": "Classificar",
+    "extract": "Copiar do texto",
+    "identify": "Achar pessoa ou empresa"
+  },
   "section": {
     "title": "Preenchido pela IA",
     "confidence": "{{value}}% de confiança",
@@ -24,7 +31,11 @@
     "filled": "A IA analisou o registro",
     "accepted": "Valor aceito",
     "dismissed": "Sugestão dispensada",
-    "help": "Valores abaixo da confiança mínima esperam alguém aceitar. Se você mudar um valor da IA, a correção vira um exemplo para a revisão."
+    "help": "Valores abaixo da confiança mínima esperam alguém aceitar. Se você mudar um valor da IA, a correção vira um exemplo para a revisão.",
+    "fillTitle": "Preencher com IA",
+    "fillDescription": "Marque os anexos que a IA deve ler junto com o texto do registro (até {{count}}, em PDF ou imagem). Sem nenhum marcado, ela usa só o texto.",
+    "fillSubmit": "Preencher",
+    "cancel": "Cancelar"
   },
   "review": {
     "title": "Revisão da IA",
@@ -79,6 +90,10 @@
     "saving": "Salvando…",
     "saved": "Campo salvo",
     "cancel": "Cancelar",
-    "errors": { "field": "Escolha um campo.", "threshold": "Use um número de 0 a 100.", "generic": "Não foi possível salvar." }
+    "errors": {
+      "field": "Escolha um campo.",
+      "threshold": "Use um número de 0 a 100.",
+      "generic": "Não foi possível salvar."
+    }
   }
 }

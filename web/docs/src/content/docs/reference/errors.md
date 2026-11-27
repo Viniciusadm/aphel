@@ -255,6 +255,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | --- | --- | --- |
 | `ai_capability_unsupported` | 503 | The routed model or its provider cannot do this kind of request (for example embeddings on an Anthropic provider). |
 | `ai_empty_response` | 503 | The AI provider returned an empty answer. |
+| `ai_file_unsupported` | 422 | A file sent to the AI is not a PDF, PNG, JPEG, WebP or GIF, or the files of one request add up to more than 20 MB. |
 | `ai_invalid_calls_query` | 422 | The query parameter that filters AI calls must be a positive integer. |
 | `ai_invalid_instruction` | 422 | The writing assistant request has invalid fields. |
 | `ai_invalid_prompt` | 422 | The prompt has invalid fields. |
@@ -291,6 +292,8 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `ai_fields_decision_not_found` | 404 | AI suggestion not found, or you cannot edit its record. |
 | `ai_fields_example_changed` | 409 | Someone changed the correction example in the meantime; reload it and try again. |
 | `ai_fields_example_not_found` | 404 | Correction example not found. |
+| `ai_fields_file_not_attached` | 404 | A file chosen for the AI is not attached to the record. |
+| `ai_fields_file_unsupported` | 422 | A file chosen for the AI is not a PDF or image, is larger than 10 MB, or more than 5 files were chosen. |
 | `ai_fields_invalid_example` | 422 | The example has an invalid correct value or note, has no correct value to approve, or the status filter is unknown. |
 | `ai_fields_invalid_rule` | 422 | The AI field rule names an unknown record type or field, a way of filling the field does not support, a confidence above 100 or instructions that are too long. |
 | `ai_fields_not_configured` | 503 | No AI model is routed for the task "Fill fields with AI". |

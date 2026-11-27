@@ -232,6 +232,7 @@ async fn fill_record(
             trigger: TRIGGER_MANUAL,
             overwrite: false,
             text: request.text,
+            file_ids: crate::file_ids(&request.file_ids)?,
             requested_by: Some(ctx.scope.user_id().as_str().to_owned()),
         },
     )

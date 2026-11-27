@@ -1,13 +1,20 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, Loader2, Sparkles, X } from 'lucide-react'
+import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { DialogForm } from '@/components/ui/dialog-form'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { notifyError, notifySuccess } from '@/components/feedback'
 import type { RecordTabRenderProps } from '@/kernel/modules/define'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
-import { recordsKeys } from '@/sdk'
+import { recordsKeys, useAttachments } from '@/sdk'
+
+const AI_FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif']
+const MAX_FILES = 5
 import { AI_FIELDS_KEY, aiFieldsApi, aiFieldsKeys, useRecordDecisions, type AiDecision } from './api'
 
 export const STATUS_VARIANT: Record<string, 'secondary' | 'warning' | 'success' | 'outline'> = {
@@ -59,7 +66,7 @@ export function useDecisionActions(recordType: string, recordId: string) {
     onError: (error) => notifyError(error),
   })
   const fill = useMutation({
-    mutationFn: () => aiFieldsApi.fill(recordType, recordId),
+    mutationFn: (fileIds: string[] = []) => aiFieldsApi.fill(recordType, recordId, fileIds),
     onSuccess: () => {
       notifySuccess(t('section.filled'))
       refresh()
@@ -92,6 +99,11 @@ export function DecisionsSection({ recordType, recordId, readOnly }: RecordTabRe
   const t = useModuleTranslation(AI_FIELDS_KEY)
   const decisions = useRecordDecisions(recordType, recordId)
   const { accept, dismiss, fill } = useDecisionActions(recordType, recordId)
+  const attachments = useAttachments({ recordType, recordId })
+  const [choosing, setChoosing] = useState(false)
+  const readable = (attachments.data?.data ?? []).filter((attachment) =>
+    AI_FILE_TYPES.includes(attachment.file.mime_type.split(';')[0].trim().toLowerCase()),
+  )
   if (decisions.isPending) return <Skeleton className="h-20 w-full" />
   if (decisions.isError) return <ErrorState onRetry={() => void decisions.refetch()} />
   return (
@@ -99,7 +111,12 @@ export function DecisionsSection({ recordType, recordId, readOnly }: RecordTabRe
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{t('section.title')}</h3>
         {!readOnly && (
-          <Button size="sm" variant="outline" disabled={fill.isPending} onClick={() => fill.mutate()}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={fill.isPending}
+            onClick={() => (readable.length > 0 ? setChoosing(true) : fill.mutate([]))}
+          >
             {fill.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
             {fill.isPending ? t('section.filling') : t('section.fill')}
           </Button>
@@ -116,6 +133,68 @@ export function DecisionsSection({ recordType, recordId, readOnly }: RecordTabRe
         ))}
       </ul>
       <p className="text-xs text-muted-foreground">{t('section.help')}</p>
+      {choosing && (
+        <FillDialog
+          files={readable.map((attachment) => ({ id: attachment.file.id, name: attachment.file.original_name }))}
+          pending={fill.isPending}
+          onClose={() => setChoosing(false)}
+          onFill={(fileIds) => fill.mutate(fileIds, { onSuccess: () => setChoosing(false) })}
+        />
+      )}
     </section>
+  )
+}
+
+function FillDialog({
+  files,
+  pending,
+  onClose,
+  onFill,
+}: {
+  files: { id: string; name: string }[]
+  pending: boolean
+  onClose: () => void
+  onFill: (fileIds: string[]) => void
+}) {
+  const t = useModuleTranslation(AI_FIELDS_KEY)
+  const [selected, setSelected] = useState<string[]>([])
+  const toggle = (id: string, checked: boolean) =>
+    setSelected((current) => (checked ? [...current, id] : current.filter((item) => item !== id)))
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogForm
+          onSubmit={(event) => {
+            event.preventDefault()
+            onFill(selected)
+          }}
+          title={t('section.fillTitle')}
+          description={t('section.fillDescription', { count: MAX_FILES })}
+          cancelLabel={t('section.cancel')}
+          submitLabel={pending ? t('section.filling') : t('section.fillSubmit')}
+          onCancel={onClose}
+          pending={pending}
+          submitDisabled={pending}
+        >
+          <ul className="grid gap-2">
+            {files.map((file) => {
+              const checked = selected.includes(file.id)
+              return (
+                <li key={file.id}>
+                  <label className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={checked}
+                      disabled={!checked && selected.length >= MAX_FILES}
+                      onCheckedChange={(value) => toggle(file.id, value === true)}
+                    />
+                    <span className="truncate">{file.name}</span>
+                  </label>
+                </li>
+              )
+            })}
+          </ul>
+        </DialogForm>
+      </DialogContent>
+    </Dialog>
   )
 }

@@ -373,6 +373,7 @@ export interface components {
             }[];
         };
         FillRequest: {
+            file_ids?: string[];
             record_id: string;
             /** @example tickets.ticket */
             record_type: string;

@@ -111,15 +111,17 @@ pub enum AiCapability {
     Structured,
     Embeddings,
     Transcription,
+    Files,
 }
 
 impl AiCapability {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Chat,
         Self::Tools,
         Self::Structured,
         Self::Embeddings,
         Self::Transcription,
+        Self::Files,
     ];
 
     pub fn as_str(&self) -> &'static str {
@@ -129,6 +131,7 @@ impl AiCapability {
             Self::Structured => "structured",
             Self::Embeddings => "embeddings",
             Self::Transcription => "transcription",
+            Self::Files => "files",
         }
     }
 
@@ -187,6 +190,35 @@ pub enum AiContent {
         #[serde(default)]
         is_error: bool,
     },
+    File {
+        media_type: String,
+        #[serde(default)]
+        name: Option<String>,
+        data: String,
+    },
+}
+
+pub const AI_FILE_TYPES: [&str; 5] = [
+    "application/pdf",
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+    "image/gif",
+];
+
+impl AiContent {
+    pub fn file(media_type: impl Into<String>, name: Option<String>, bytes: &[u8]) -> Self {
+        use base64::Engine;
+        Self::File {
+            media_type: media_type.into(),
+            name,
+            data: base64::engine::general_purpose::STANDARD.encode(bytes),
+        }
+    }
+
+    pub fn is_image(&self) -> bool {
+        matches!(self, Self::File { media_type, .. } if media_type.starts_with("image/"))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -208,6 +240,12 @@ impl AiMessage {
             role: AiRole::Assistant,
             content: vec![AiContent::Text { text: text.into() }],
         }
+    }
+
+    pub fn has_files(&self) -> bool {
+        self.content
+            .iter()
+            .any(|content| matches!(content, AiContent::File { .. }))
     }
 
     pub fn text(&self) -> String {

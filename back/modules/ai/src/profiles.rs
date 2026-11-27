@@ -269,7 +269,7 @@ fn models(
                 Some(_) => {}
                 None => violations.push(FieldViolation::new(
                     format!("{path}.capabilities.{capability_index}"),
-                    "must be chat, tools, structured, embeddings or transcription",
+                    "must be chat, tools, structured, embeddings, transcription or files",
                 )),
             }
         }

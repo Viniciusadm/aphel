@@ -320,6 +320,12 @@ fn anthropic_messages(messages: &[AiMessage]) -> Vec<Value> {
                         "content": content,
                         "is_error": is_error,
                     }),
+                    AiContent::File {
+                        media_type, data, ..
+                    } => json!({
+                        "type": if content.is_image() { "image" } else { "document" },
+                        "source": { "type": "base64", "media_type": media_type, "data": data },
+                    }),
                 })
                 .collect();
             json!({ "role": role(message.role), "content": content })
@@ -466,7 +472,37 @@ fn openai_messages(system: &str, messages: &[AiMessage]) -> Vec<Value> {
             out.extend(results);
             continue;
         }
-        let mut entry = json!({ "role": role(message.role), "content": text });
+        let content = if message.has_files() {
+            let mut parts = Vec::new();
+            if !text.is_empty() {
+                parts.push(json!({ "type": "text", "text": text }));
+            }
+            for content in &message.content {
+                if let AiContent::File {
+                    media_type,
+                    name,
+                    data,
+                } = content
+                {
+                    let url = format!("data:{media_type};base64,{data}");
+                    parts.push(if content.is_image() {
+                        json!({ "type": "image_url", "image_url": { "url": url } })
+                    } else {
+                        json!({
+                            "type": "file",
+                            "file": {
+                                "filename": name.clone().unwrap_or_else(|| "document.pdf".to_owned()),
+                                "file_data": url,
+                            },
+                        })
+                    });
+                }
+            }
+            Value::Array(parts)
+        } else {
+            json!(text)
+        };
+        let mut entry = json!({ "role": role(message.role), "content": content });
         if !calls.is_empty() {
             entry["tool_calls"] = Value::Array(calls);
         }

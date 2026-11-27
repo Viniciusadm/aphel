@@ -353,7 +353,8 @@
     "tools": "Tools",
     "structured": "Structured output",
     "embeddings": "Embeddings",
-    "transcription": "Transcription"
+    "transcription": "Transcription",
+    "files": "Files (PDF and images)"
   },
   "tiers": {
     "fast": {

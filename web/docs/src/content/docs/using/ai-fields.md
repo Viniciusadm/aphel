@@ -37,6 +37,8 @@ The AI runs in the background right after the record is created, so the values s
 
 ## On the record
 
+**Preencher campos vazios com IA** asks the AI to fill the empty fields now. When the record has PDF or image attachments, a dialog lets you check up to 5 of them for the AI to read along with the text, such as the documents of an admission. Reading files needs a model with the **Arquivos** capability routed to the task (Claude and GPT-4o mini have it in the ready-made providers); plugins and automations send the same files with `file_ids` in the `ai_fields.fill` operation. The file contents are not kept in the AI call log, only their size.
+
 The **Preenchido pela IA** section lists each value the AI worked on, with its state and confidence:
 
 | State | Meaning |

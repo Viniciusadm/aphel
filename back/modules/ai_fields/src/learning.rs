@@ -81,6 +81,7 @@ pub(crate) async fn after_save(
                         TRIGGER_CREATED,
                         !is_person(ctx.scope),
                         None,
+                        Vec::new(),
                         is_person(ctx.scope).then(|| ctx.scope.user_id().as_str().to_owned()),
                     ),
                 )
