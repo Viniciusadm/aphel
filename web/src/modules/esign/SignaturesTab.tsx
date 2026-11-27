@@ -21,8 +21,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { fileDownloadUrl, formatDateTime, useAttachments, useRecordFormatting } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { RecordTabRenderProps } from '@/kernel/modules/define'
-import {ESIGN_KEY, SEND_PERMISSION, esignApi, esignKeys, useEsignRequests, useEsignStatus, useInvalidateEsign, type EsignRequest, type EsignRequestStatus, type EsignSignerInput, type EsignSignerStatus} from '@/sdk'
+import {ESIGN_KEY, SEND_PERMISSION, esignApi, esignKeys, useEsignRequests, useEsignStatus, useInvalidateEsign, type EsignRequest, type EsignRequestStatus, type EsignSignerInput, type EsignSignerStatus, type EsignProvider} from '@/sdk'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 type Deal = components['schemas']['DealResponse']
 type Contact = components['schemas']['ContactResponse']
@@ -36,7 +37,9 @@ const KNOWN_ERRORS = [
   'esign_provider_unauthorized',
   'esign_provider_unavailable',
   'esign_request_closed',
-  'deal_not_found',
+  'esign_record_not_found',
+  'esign_provider_required',
+  'esign_order_unsupported',
   'permission_denied',
 ]
 
@@ -68,10 +71,12 @@ function notifyKnown(error: unknown, translate: (key: string) => string) {
   }
 }
 
-export function DealSignaturesTab({ recordId, readOnly }: RecordTabRenderProps) {
+const DEAL = 'deals.deal'
+
+export function RecordSignaturesTab({ recordType, recordId, readOnly }: RecordTabRenderProps) {
   const t = useModuleTranslation(ESIGN_KEY)
   const { hasPermission } = useSession()
-  const requests = useEsignRequests(recordId)
+  const requests = useEsignRequests(recordType, recordId)
   const status = useEsignStatus()
   const [sending, setSending] = useState(false)
   const canSend = !readOnly && hasPermission(SEND_PERMISSION)
@@ -97,9 +102,6 @@ export function DealSignaturesTab({ recordId, readOnly }: RecordTabRenderProps) 
       {status.data && !status.data.configured && (
         <p className="rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-sm">{t('deal.notConfigured')}</p>
       )}
-      {status.data?.environment === 'sandbox' && (
-        <p className="text-xs text-muted-foreground">{t('deal.sandbox')}</p>
-      )}
       {requests.isPending ? (
         <div className="grid gap-2" aria-busy="true">
           <Skeleton className="h-20 w-full" />
@@ -121,7 +123,15 @@ export function DealSignaturesTab({ recordId, readOnly }: RecordTabRenderProps) 
           ))}
         </ul>
       )}
-      {canSend && <SendDialog dealId={recordId} open={sending} onOpenChange={setSending} />}
+      {canSend && (
+        <SendDialog
+          recordType={recordType}
+          recordId={recordId}
+          providers={status.data?.providers ?? []}
+          open={sending}
+          onOpenChange={setSending}
+        />
+      )}
     </section>
   )
 }
@@ -206,20 +216,22 @@ interface SignerDraft extends EsignSignerInput {
 }
 
 interface SendDialogProps {
-  dealId: string
+  recordType: string
+  recordId: string
+  providers: EsignProvider[]
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-function SendDialog({ dealId, open, onOpenChange }: SendDialogProps) {
+function SendDialog({ recordType, recordId, providers, open, onOpenChange }: SendDialogProps) {
   const t = useModuleTranslation(ESIGN_KEY)
   const queryClient = useQueryClient()
   const invalidate = useInvalidateEsign()
-  const attachments = useAttachments({ recordType: 'deals.deal', recordId: dealId })
+  const attachments = useAttachments({ recordType, recordId })
   const deal = useQuery({
-    queryKey: [...esignKeys.all, 'deal', dealId],
-    queryFn: () => api.get<Deal>(`/v1/deals/${encodeURIComponent(dealId)}`),
-    enabled: open,
+    queryKey: [...esignKeys.all, 'deal', recordId],
+    queryFn: () => api.get<Deal>(`/v1/deals/${encodeURIComponent(recordId)}`),
+    enabled: open && recordType === DEAL,
   })
   const contactId = deal.data?.contact_id ?? null
   const contact = useQuery({
@@ -232,6 +244,10 @@ function SendDialog({ dealId, open, onOpenChange }: SendDialogProps) {
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
   const [nextKey, setNextKey] = useState(1)
+  const [providerKey, setProviderKey] = useState<string | null>(null)
+  const [ordered, setOrdered] = useState(false)
+  const provider = providers.find((item) => item.key === providerKey) ?? (providers.length === 1 ? providers[0] : undefined)
+  const canOrder = Boolean(provider?.ordered) && signers.length > 1
 
   const pdfs = (attachments.data?.data ?? []).filter(
     (attachment) =>
@@ -263,6 +279,7 @@ function SendDialog({ dealId, open, onOpenChange }: SendDialogProps) {
 
   const valid =
     Boolean(chosenFile) &&
+    Boolean(provider) &&
     signers.length > 0 &&
     signers.every((signer) => signer.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signer.email.trim()))
 
@@ -271,7 +288,10 @@ function SendDialog({ dealId, open, onOpenChange }: SendDialogProps) {
     setPending(true)
     try {
       await esignApi.create({
-        deal_id: dealId,
+        record_type: recordType,
+        record_id: recordId,
+        provider: provider?.key,
+        ordered: canOrder && ordered,
         file_id: chosenFile,
         signers: signers.map(({ name, email, contact_id }) => ({
           name: name.trim(),
@@ -306,6 +326,25 @@ function SendDialog({ dealId, open, onOpenChange }: SendDialogProps) {
           submitDisabled={!valid || pending}
         >
         <div className="grid gap-4">
+          {providers.length > 1 && (
+            <Field id="esign-provider" label={t('dialog.provider')}>
+              <NativeSelect
+                id="esign-provider"
+                value={providerKey ?? ''}
+                onValueChange={setProviderKey}
+                disabled={pending}
+              >
+                <option value="" disabled>
+                  {t('dialog.providerPlaceholder')}
+                </option>
+                {providers.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+          )}
           <Field id="esign-file" label={t('dialog.file')}>
             {attachments.isPending ? (
               <Skeleton className="h-9 w-full" />
@@ -388,6 +427,15 @@ function SendDialog({ dealId, open, onOpenChange }: SendDialogProps) {
               </Button>
             </div>
           </fieldset>
+          {canOrder && (
+            <ToggleField
+              label={t('dialog.ordered')}
+              description={t('dialog.orderedHelp')}
+              checked={ordered}
+              onCheckedChange={setOrdered}
+              disabled={pending}
+            />
+          )}
           <Field label={t('dialog.message')}>
             {(fieldControl) => <Textarea
               {...fieldControl}

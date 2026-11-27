@@ -20,7 +20,7 @@ pub const DESCRIPTOR: ContractDescriptor = ContractDescriptor {
         KeyEntry::new(
             "documents.signature_provider",
             KeyKind::ExtensionPoint,
-            "Electronic signature delivery providers",
+            "Electronic signature providers contributed by plugins: send, cancel and signed_document, with notices back through esign.notice",
         ),
     ],
 };
@@ -84,15 +84,6 @@ pub struct DocumentFile {
 pub struct EnvelopeSigner {
     pub name: String,
     pub email: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct EnvelopeRequest {
-    pub name: String,
-    pub file_name: String,
-    pub content: Vec<u8>,
-    pub signers: Vec<EnvelopeSigner>,
-    pub message: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

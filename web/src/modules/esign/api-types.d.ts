@@ -6,10 +6,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Signature requests of a deal, newest first (up to 100). Requires `esign.view` (or `esign.send`) and `deals.read` on the deal. */
+        /** @description Signature requests of a record, newest first (up to 100). Requires `esign.view` (or `esign.send`) and read access to the record. */
         get: operations["esign_requests_list"];
         put?: never;
-        /** @description Queues a PDF attached to the deal for electronic signature and publishes `esign.queued`. The worker reauthorizes the request, sends it to Clicksign and publishes `esign.sent` after confirmation. The initial status is `queued`; `delivery_unknown` means provider confirmation is pending or uncertain and must be checked before submitting another request. `quote_id` (optional) ties the request to a quote version of the deal (usually the PDF generated from it by the proposals module) and goes in the event payload. Requires `esign.send` and access to the deal and the file. No legal validity of its own: the validity is the provider's. */
+        /** @description Queues a PDF attached to any record for electronic signature and publishes `esign.queued`. The worker reauthorizes the request, sends it to the provider (a plugin contributing to `documents.signature_provider`; `provider` may be left out when only one is installed) and publishes `esign.sent` after confirmation. `ordered` asks the signers to sign one after another, in the order given, when the provider supports it. The initial status is `queued`; `delivery_unknown` means provider confirmation is pending or uncertain and must be checked before submitting another request. `related_type`/`related_id` (optional) tie the request to another readable record (for example the quote a PDF was generated from) and go in the event payload. Requires `esign.send` and read access to the record and the file. No legal validity of its own: the validity is the provider's. */
         post: operations["esign_requests_create"];
         delete?: never;
         options?: never;
@@ -42,7 +42,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Cancels a queued request locally or queues cancellation of a sent request (`cancel_pending`, `esign.cancel_queued`). The worker publishes `esign.cancelled` after Clicksign confirms it. Requires `esign.send`. */
+        /** @description Cancels a queued request locally or queues cancellation of a sent request (`cancel_pending`, `esign.cancel_queued`). The worker publishes `esign.cancelled` after the provider confirms it. Requires `esign.send`. */
         post: operations["esign_requests_cancel"];
         delete?: never;
         options?: never;
@@ -57,27 +57,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Provider, environment, whether the access token is configured (never the token itself) and the webhook URL to register in Clicksign. Requires `esign.view` or `esign.send`. */
+        /** @description The signature providers installed by plugins (key, name, whether they collect signatures in order and the largest PDF they take) and whether at least one exists. Requires `esign.view` or `esign.send`. */
         get: operations["esign_status"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/public/esign/webhook": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @description Receives Clicksign webhooks. No session: the body must be signed with the webhook secret configured in the module (`Content-Hmac: sha256=<hex(hmac_sha256(secret, raw body))>`). Idempotent by body: repeated deliveries answer `duplicate`. Updates the signer and request status and publishes `esign.signed`, `esign.refused`, `esign.cancelled`, `esign.completed` or `esign.expired` on the deal. */
-        post: operations["esign_public_webhook"];
         delete?: never;
         options?: never;
         head?: never;
@@ -228,50 +211,44 @@ export interface components {
             id: string;
             name: string;
         };
-        Data_EsignWebhookResult: {
-            data: {
-                /** @example applied */
-                status: string;
-            };
-        };
-        EsignWebhookResult: {
-            /** @example applied */
-            status: string;
-        };
         Data_EsignStatus: {
             data: {
                 configured: boolean;
-                /** @example sandbox */
-                environment: string;
                 legal_notice: string;
-                /** @example clicksign */
-                provider: string;
-                webhook_url: string;
+                providers: components["schemas"]["EsignProvider"][];
             };
+        };
+        EsignProvider: {
+            /** @example clicksign */
+            key: string;
+            /** @example Clicksign */
+            label: string;
+            /** Format: int64 */
+            max_file_bytes: number;
+            ordered: boolean;
         };
         EsignStatus: {
             configured: boolean;
-            /** @example sandbox */
-            environment: string;
             legal_notice: string;
-            /** @example clicksign */
-            provider: string;
-            webhook_url: string;
+            providers: components["schemas"]["EsignProvider"][];
         };
         Data_EsignRequest: {
             data: {
                 completed_at?: string | null;
                 created_at: string;
                 created_by: string;
-                deal_id: string;
-                /** @example sandbox */
-                environment: string;
                 file_id: string;
                 file_name: string;
                 id: string;
                 message?: string | null;
+                ordered: boolean;
                 /** @example clicksign */
                 provider: string;
+                record_id: string;
+                /** @example deals.deal */
+                record_type: string;
+                related_id?: string | null;
+                related_type?: string | null;
                 signed_file_id?: string | null;
                 signers: components["schemas"]["EsignSigner"][];
                 /** @example sent */
@@ -293,15 +270,18 @@ export interface components {
             completed_at?: string | null;
             created_at: string;
             created_by: string;
-            deal_id: string;
-            /** @example sandbox */
-            environment: string;
             file_id: string;
             file_name: string;
             id: string;
             message?: string | null;
+            ordered: boolean;
             /** @example clicksign */
             provider: string;
+            record_id: string;
+            /** @example deals.deal */
+            record_type: string;
+            related_id?: string | null;
+            related_type?: string | null;
             signed_file_id?: string | null;
             signers: components["schemas"]["EsignSigner"][];
             /** @example sent */
@@ -309,10 +289,17 @@ export interface components {
             updated_at: string;
         };
         CreateEsignRequest: {
-            deal_id: string;
             file_id: string;
             message?: string | null;
-            quote_id?: string | null;
+            ordered?: boolean;
+            /** @example clicksign */
+            provider?: string | null;
+            record_id: string;
+            /** @example deals.deal */
+            record_type: string;
+            related_id?: string | null;
+            /** @example quotes.quote */
+            related_type?: string | null;
             signers: components["schemas"]["EsignSignerInput"][];
         };
         EsignSignerInput: {
@@ -334,15 +321,18 @@ export interface components {
                 completed_at?: string | null;
                 created_at: string;
                 created_by: string;
-                deal_id: string;
-                /** @example sandbox */
-                environment: string;
                 file_id: string;
                 file_name: string;
                 id: string;
                 message?: string | null;
+                ordered: boolean;
                 /** @example clicksign */
                 provider: string;
+                record_id: string;
+                /** @example deals.deal */
+                record_type: string;
+                related_id?: string | null;
+                related_type?: string | null;
                 signed_file_id?: string | null;
                 signers: components["schemas"]["EsignSigner"][];
                 /** @example sent */
@@ -364,7 +354,9 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                deal_id: string;
+                /** @example deals.deal */
+                record_type: string;
+                record_id: string;
             };
             cookie?: never;
         };
@@ -388,7 +380,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Deal not found or not visible (`deal_not_found`) or module disabled (`module_disabled`) */
+            /** @description Record not found or not visible (`esign_record_not_found`) or module disabled (`module_disabled`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -397,7 +389,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Invalid deal id (`esign_invalid_request`) */
+            /** @description Invalid record (`esign_invalid_request`) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -451,7 +443,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Deal not found (`deal_not_found`), file not found or module disabled (`module_disabled`) */
+            /** @description Record not found (`esign_record_not_found`), related record not found (`esign_related_not_found`), file not found or module disabled (`module_disabled`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -469,7 +461,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Invalid request (`esign_invalid_request`), file not attached to the deal (`esign_file_not_attached`), not a PDF (`esign_file_not_pdf`), above 20 MB (`esign_file_too_large`) or refused by the provider (`esign_provider_rejected`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            /** @description Invalid request (`esign_invalid_request`), several providers and none chosen (`esign_provider_required`), order not supported by the provider (`esign_order_unsupported`), file not attached to the record (`esign_file_not_attached`), not a PDF (`esign_file_not_pdf`), above the provider limit (`esign_file_too_large`) or refused by the provider (`esign_provider_rejected`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -487,7 +479,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Access token not configured (`esign_not_configured`), refused (`esign_provider_unauthorized`) or provider unavailable (`esign_provider_unavailable`) */
+            /** @description No provider installed or provider not configured (`esign_not_configured`), credentials refused (`esign_provider_unauthorized`) or provider unavailable (`esign_provider_unavailable`) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -528,7 +520,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Request not found (`esign_request_not_found`), deal not visible (`deal_not_found`) or module disabled (`module_disabled`) */
+            /** @description Request not found (`esign_request_not_found`), record not visible (`esign_record_not_found`) or module disabled (`module_disabled`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -666,88 +658,6 @@ export interface operations {
             };
             /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
             429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    esign_public_webhook: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
-                "Idempotency-Key"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** @description Clicksign webhook payload (up to 512 KB) */
-        requestBody: {
-            content: {
-                "application/json": Record<string, never>;
-            };
-        };
-        responses: {
-            /** @description `applied`, `ignored` (event without effect or unknown envelope) or `duplicate` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Data_EsignWebhookResult"];
-                };
-            };
-            /** @description Missing or invalid `Content-Hmac` (`invalid_webhook_signature`) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Module disabled (`module_disabled`) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Body is not JSON (`esign_invalid_webhook_payload`) or above 512 KB (`esign_webhook_payload_too_large`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Too many requests (`rate_limited`) */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Webhook secret not configured (`esign_webhook_not_configured`) or no member able to act for the request (`esign_owner_unavailable`) */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };

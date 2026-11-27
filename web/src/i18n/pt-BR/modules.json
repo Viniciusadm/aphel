@@ -438,9 +438,9 @@
       "description": "Consulta dados públicos pelas fontes instaladas em plugins (dados da empresa pelo CNPJ, endereço pelo CEP) e preenche os campos escolhidos, registrando a fonte de cada valor."
     },
     "esign": {
-      "appears": "como aba de assinaturas em Oportunidades e na linha do tempo",
+      "appears": "como aba de assinaturas nas fichas dos registros e na linha do tempo",
       "name": "Assinatura eletrônica",
-      "description": "Envia PDFs anexados às oportunidades para assinatura eletrônica na Clicksign e acompanha o status por webhook. Sem validade jurídica própria: a validade é a do provedor."
+      "description": "Envia PDFs anexados a qualquer registro para assinatura eletrônica pelos provedores que os plugins trazem (como a Clicksign) e acompanha o status. Sem validade jurídica própria: a validade é a do provedor."
     },
     "followers": {
       "appears": "como botão de seguir nas fichas dos registros",

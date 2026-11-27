@@ -1,4 +1,3 @@
-use aphel_contract_crm::CrmRecordTypes;
 use bytes::Bytes;
 use chrono::Utc;
 use futures::StreamExt;
@@ -10,25 +9,24 @@ use aphel_kernel::errors::{AppError, CodedKind, FieldViolation};
 use aphel_sdk::platform::application::files::{ListAttachmentsQuery, UploadFileCommand};
 use aphel_sdk::platform::application::organization_admin::ListWindow;
 use aphel_sdk::platform::application::shared::{
-    Actor, AuditEntry, DomainEvent, FieldChange, Job, RecordRef, RecordType,
+    Actor, AuditEntry, DomainEvent, FieldChange, Job, RecordRef,
 };
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
 
-use crate::clicksign::Clicksign;
-use crate::provider::{NoticeKind, SignatureProvider, WebhookNotice};
+use crate::provider::{self, NoticeKind, WebhookNotice};
 use crate::store::{
     self, RequestRow, SIGNER_PENDING, SIGNER_REFUSED, SIGNER_SIGNED, STATUS_CANCELLED,
     STATUS_COMPLETED, STATUS_EXPIRED, STATUS_REFUSED, STATUS_SENT, SignerRow,
 };
 use crate::{
-    ACCESS_TOKEN_SETTING, ATTACH_SIGNED_SETTING, CANCELLED, COMPLETED, DEAL, ENVIRONMENT_SETTING,
-    EXPIRED, PRODUCTION, REFUSED, SANDBOX, SIGNED, SIGNED_FILE_ATTACHED, job_kind, job_unique_key,
-    secret, settings, user_uuid,
+    ATTACH_SIGNED_SETTING, CANCELLED, COMPLETED, EXPIRED, REFUSED, SIGNED, SIGNED_FILE_ATTACHED,
+    job_kind, job_unique_key, settings, user_uuid,
 };
 
-pub(crate) const NOT_CONFIGURED: &str = "esign_not_configured";
-pub(crate) const DEAL_NOT_FOUND: &str = "deal_not_found";
+pub(crate) const RECORD_NOT_FOUND: &str = "esign_record_not_found";
+pub(crate) const RELATED_NOT_FOUND: &str = "esign_related_not_found";
+pub(crate) const ORDER_UNSUPPORTED: &str = "esign_order_unsupported";
 pub(crate) const REQUEST_NOT_FOUND: &str = "esign_request_not_found";
 pub(crate) const FILE_NOT_ATTACHED: &str = "esign_file_not_attached";
 pub(crate) const FILE_NOT_PDF: &str = "esign_file_not_pdf";
@@ -52,15 +50,8 @@ pub(crate) fn request_not_found() -> AppError {
     )
 }
 
-pub(crate) fn deal_not_found() -> AppError {
-    AppError::not_found_code(DEAL_NOT_FOUND, "oportunidade não encontrada")
-}
-
-fn not_configured() -> AppError {
-    AppError::unavailable_code(
-        NOT_CONFIGURED,
-        "configure o token de acesso da Clicksign nas configurações da extensão",
-    )
+pub(crate) fn record_not_found() -> AppError {
+    AppError::not_found_code(RECORD_NOT_FOUND, "registro não encontrado")
 }
 
 pub(crate) struct SignerInput {
@@ -70,11 +61,25 @@ pub(crate) struct SignerInput {
 }
 
 pub(crate) struct SendInput {
-    pub(crate) deal_id: Uuid,
+    pub(crate) record: RecordRef,
+    pub(crate) related: Option<RecordRef>,
     pub(crate) file_id: Uuid,
     pub(crate) signers: Vec<SignerInput>,
     pub(crate) message: Option<String>,
-    pub(crate) quote_id: Option<Uuid>,
+    pub(crate) provider: Option<String>,
+    pub(crate) ordered: bool,
+}
+
+pub(crate) fn record_of(request: &RequestRow) -> Result<RecordRef, AppError> {
+    RecordRef::parse(&request.record_type, &request.record_id.to_string())
+}
+
+pub(crate) fn related_of(request: &RequestRow) -> Option<RecordRef> {
+    RecordRef::parse(
+        request.related_type.as_deref()?,
+        &request.related_id?.to_string(),
+    )
+    .ok()
 }
 
 fn is_missing(error: &AppError) -> bool {
@@ -89,67 +94,20 @@ fn is_missing(error: &AppError) -> bool {
     )
 }
 
-pub(crate) async fn ensure_quote(
+pub(crate) async fn ensure_related(
     ctx: &Ctx<'_>,
     scope: &AccessScope,
-    quote_id: Uuid,
-    deal_id: Uuid,
+    related: &RecordRef,
 ) -> Result<(), AppError> {
-    let not_found = || AppError::not_found_code("quote_not_found", "quote not found for this deal");
-    let quote = load_record(ctx, scope, aphel_contract_crm::keys::QUOTE, quote_id)
+    load_record(ctx, scope, related.record_type.as_str(), related.record_id)
         .await?
-        .ok_or_else(not_found)?;
-    if quote
-        .get("deal_id")
-        .and_then(Value::as_str)
-        .and_then(|id| Uuid::parse_str(id).ok())
-        == Some(deal_id)
-    {
-        Ok(())
-    } else {
-        Err(not_found())
-    }
-}
-
-pub(crate) async fn environment(ctx: &Ctx<'_>) -> Result<String, AppError> {
-    let settings = settings(ctx).await?;
-    Ok(
-        match settings.get(ENVIRONMENT_SETTING).and_then(Value::as_str) {
-            Some(PRODUCTION) => PRODUCTION,
-            _ => SANDBOX,
-        }
-        .to_owned(),
-    )
-}
-
-pub(crate) async fn is_configured(ctx: &Ctx<'_>) -> Result<bool, AppError> {
-    Ok(secret(ctx, ACCESS_TOKEN_SETTING)
-        .await?
-        .is_some_and(|token| !token.trim().is_empty()))
-}
-
-pub(crate) async fn build_provider(
-    ctx: &Ctx<'_>,
-    environment: &str,
-) -> Result<Clicksign, AppError> {
-    let token = secret(ctx, ACCESS_TOKEN_SETTING)
-        .await?
-        .map(|token| token.trim().to_owned())
-        .filter(|token| !token.is_empty())
-        .ok_or_else(not_configured)?;
-    Ok(Clicksign::new(environment == PRODUCTION, token))
-}
-
-pub(crate) async fn provider(
-    ctx: &Ctx<'_>,
-    environment: &str,
-) -> Result<std::sync::Arc<dyn SignatureProvider>, AppError> {
-    aphel_sdk::documents::signature_provider(
-        ctx,
-        crate::clicksign::PROVIDER_KEY,
-        &serde_json::json!({"environment":environment}),
-    )
-    .await
+        .map(drop)
+        .ok_or_else(|| {
+            AppError::not_found_code(
+                RELATED_NOT_FOUND,
+                "o registro relacionado não foi encontrado",
+            )
+        })
 }
 
 async fn load_record(
@@ -169,20 +127,20 @@ async fn load_record(
     }
 }
 
-pub(crate) async fn load_deal(
+pub(crate) async fn load_target(
     ctx: &Ctx<'_>,
     scope: &AccessScope,
-    deal_id: Uuid,
+    record: &RecordRef,
 ) -> Result<Value, AppError> {
-    load_record(ctx, scope, DEAL, deal_id)
+    load_record(ctx, scope, record.record_type.as_str(), record.record_id)
         .await?
-        .ok_or_else(deal_not_found)
+        .ok_or_else(record_not_found)
 }
 
 pub(crate) async fn ensure_attached(
     ctx: &Ctx<'_>,
     scope: &AccessScope,
-    deal_id: Uuid,
+    record: &RecordRef,
     file_id: Uuid,
 ) -> Result<(), AppError> {
     let files = ctx.files().await?;
@@ -191,8 +149,8 @@ pub(crate) async fn ensure_attached(
             .list_attachments(
                 scope,
                 ListAttachmentsQuery {
-                    record_type: DEAL.to_owned(),
-                    record_id: deal_id.to_string(),
+                    record_type: record.record_type.as_str().to_owned(),
+                    record_id: record.record_id.to_string(),
                 },
                 ListWindow {
                     offset: (page - 1) * ATTACHMENT_PAGE_SIZE,
@@ -213,7 +171,7 @@ pub(crate) async fn ensure_attached(
     }
     Err(AppError::validation_code(
         FILE_NOT_ATTACHED,
-        "o arquivo escolhido não está anexado a esta oportunidade",
+        "o arquivo escolhido não está anexado a este registro",
     ))
 }
 
@@ -257,13 +215,12 @@ pub(crate) async fn record_event(
     tx: &mut Tx,
     scope: &AccessScope,
     event_type: &str,
-    deal_id: Uuid,
+    record: RecordRef,
     payload: Value,
     changes: Vec<FieldChange>,
 ) -> Result<(), AppError> {
     let actor = Actor::from_scope(scope);
     let now = Utc::now();
-    let record = RecordRef::new(RecordType::DEAL, deal_id);
     ctx.events()
         .publish(
             tx,
@@ -375,10 +332,14 @@ fn signer_summary(signers: &[SignerRow]) -> Value {
 pub(crate) fn event_payload(request: &RequestRow, signers: &[SignerRow], extra: Value) -> Value {
     let mut payload = json!({
         "request_id": request.id,
-        "deal_id": request.deal_id,
+        "record_type": request.record_type,
+        "record_id": request.record_id,
+        "related_type": request.related_type,
+        "related_id": request.related_id,
         "file_id": request.file_id,
         "file_name": request.file_name,
         "provider": request.provider,
+        "ordered": request.ordered,
         "status": request.status,
         "signers": signer_summary(signers),
     });
@@ -394,9 +355,9 @@ pub(crate) async fn send(
     input: SendInput,
 ) -> Result<(RequestRow, Vec<SignerRow>), AppError> {
     let (signers, message) = validate(&input)?;
-    load_deal(ctx, scope, input.deal_id).await?;
-    if let Some(quote_id) = input.quote_id {
-        ensure_quote(ctx, scope, quote_id, input.deal_id).await?;
+    load_target(ctx, scope, &input.record).await?;
+    if let Some(related) = &input.related {
+        ensure_related(ctx, scope, related).await?;
     }
     for signer in &signers {
         if let Some(contact_id) = signer.contact_id {
@@ -411,9 +372,14 @@ pub(crate) async fn send(
                 })?;
         }
     }
-    let environment = environment(ctx).await?;
-    let provider = provider(ctx, &environment).await?;
-    ensure_attached(ctx, scope, input.deal_id, input.file_id).await?;
+    let provider = provider::choose(ctx, input.provider.as_deref())?;
+    if input.ordered && !provider.ordered && signers.len() > 1 {
+        return Err(AppError::validation_code(
+            ORDER_UNSUPPORTED,
+            format!("{} não colhe assinaturas em ordem", provider.label),
+        ));
+    }
+    ensure_attached(ctx, scope, &input.record, input.file_id).await?;
     let file = read_file(ctx, scope, input.file_id).await?;
     let is_pdf = file.mime_type.eq_ignore_ascii_case("application/pdf")
         || file.content.starts_with(b"%PDF-");
@@ -423,20 +389,33 @@ pub(crate) async fn send(
             "só é possível enviar arquivos PDF para assinatura",
         ));
     }
-    if file.content.len() > MAX_FILE_BYTES {
+    let limit = usize::try_from(provider.max_file_bytes)
+        .unwrap_or(MAX_FILE_BYTES)
+        .min(MAX_FILE_BYTES);
+    if file.content.len() > limit {
         return Err(AppError::validation_code(
             FILE_TOO_LARGE,
-            "o PDF passa do limite de 20 MB do envio para assinatura",
+            format!(
+                "o PDF passa do limite de {} MB de {}",
+                limit / (1024 * 1024),
+                provider.label
+            ),
         ));
     }
     let now = Utc::now();
     let request = RequestRow {
         id: Uuid::now_v7(),
-        deal_id: input.deal_id,
+        record_type: input.record.record_type.as_str().to_owned(),
+        record_id: input.record.record_id,
+        related_type: input
+            .related
+            .as_ref()
+            .map(|related| related.record_type.as_str().to_owned()),
+        related_id: input.related.as_ref().map(|related| related.record_id),
         file_id: input.file_id,
         file_name: file.file_name.chars().take(255).collect(),
-        provider: provider.key().to_owned(),
-        environment,
+        provider: provider.key.clone(),
+        ordered: input.ordered && signers.len() > 1,
         provider_envelope_id: String::new(),
         provider_document_id: None,
         status: "queued".to_owned(),
@@ -470,23 +449,19 @@ pub(crate) async fn send(
         &mut tx,
         scope,
         crate::QUEUED,
-        request.deal_id,
-        event_payload(
-            &request,
-            &rows,
-            json!({ "environment": request.environment, "quote_id": input.quote_id }),
-        ),
+        input.record.clone(),
+        event_payload(&request, &rows, json!({})),
         vec![
             FieldChange::new("request_id", Value::Null, json!(request.id)),
             FieldChange::new("file_id", Value::Null, json!(request.file_id)),
             FieldChange::new("signers", Value::Null, json!(rows.len())),
-            FieldChange::new("quote_id", Value::Null, json!(input.quote_id)),
+            FieldChange::new("provider", Value::Null, json!(request.provider)),
             FieldChange::new("status", Value::Null, json!("queued")),
         ],
     )
     .await?;
     ctx.jobs().enqueue(&mut tx, Job::new("esign.deliver", json!({
-        "request_id": request.id, "quote_id": input.quote_id,
+        "request_id": request.id,
         "authority": aphel_sdk::platform::infrastructure::deferred_authority::DeferredAuthority::capture(scope),
     })).with_max_attempts(1).with_unique_key(format!("esign.deliver:{}", request.id))).await?;
     tx.commit().await?;
@@ -501,7 +476,7 @@ pub(crate) async fn cancel(
     let current = store::find_request(ctx.pool(), request_id)
         .await?
         .ok_or_else(request_not_found)?;
-    load_deal(ctx, scope, current.deal_id).await?;
+    load_target(ctx, scope, &record_of(&current)?).await?;
     let mut tx = ctx.begin().await?;
     let mut request = store::lock_request(&mut tx, request_id)
         .await?
@@ -534,7 +509,7 @@ pub(crate) async fn cancel(
         } else {
             crate::CANCEL_QUEUED
         },
-        request.deal_id,
+        record_of(&request)?,
         event_payload(&request, &signers, json!({ "source": "user" })),
         vec![FieldChange::new(
             "status",
@@ -555,15 +530,16 @@ pub(crate) async fn deliver_cancel(
     let current = store::find_request(ctx.pool(), request_id)
         .await?
         .ok_or_else(request_not_found)?;
-    load_deal(ctx, scope, current.deal_id).await?;
+    load_target(ctx, scope, &record_of(&current)?).await?;
     if current.status != "delivery_unknown" {
         return Err(AppError::conflict_code(
             REQUEST_CLOSED,
             "esta solicitação de assinatura já foi encerrada",
         ));
     }
-    let provider = provider(ctx, &current.environment).await?;
-    provider.cancel(&current.provider_envelope_id).await?;
+    provider::find(ctx, &current.provider)?
+        .cancel(ctx, &current.provider_envelope_id)
+        .await?;
     let now = Utc::now();
     let mut tx = ctx.begin().await?;
     let mut request = store::lock_request(&mut tx, request_id)
@@ -583,7 +559,7 @@ pub(crate) async fn deliver_cancel(
         &mut tx,
         scope,
         CANCELLED,
-        request.deal_id,
+        record_of(&request)?,
         event_payload(&request, &signers, json!({ "source": "user" })),
         vec![
             FieldChange::new("request_id", json!(request.id), json!(request.id)),
@@ -606,11 +582,11 @@ pub(crate) async fn apply_notice(
     scope: &AccessScope,
     request_id: Uuid,
     notice: &WebhookNotice,
-    body_hash: &str,
+    receipt_key: &str,
 ) -> Result<NoticeOutcome, AppError> {
     let mut tx = ctx.begin().await?;
     let fresh =
-        store::record_receipt(&mut tx, body_hash, Some(request_id), &notice.event_name).await?;
+        store::record_receipt(&mut tx, receipt_key, Some(request_id), &notice.event_name).await?;
     if !fresh {
         return Ok(NoticeOutcome::Duplicate);
     }
@@ -695,7 +671,7 @@ pub(crate) async fn apply_notice(
             &mut tx,
             scope,
             event,
-            request.deal_id,
+            record_of(&request)?,
             event_payload(&request, &signers, extra.clone()),
             changes,
         )
@@ -724,11 +700,11 @@ pub(crate) async fn apply_notice(
 
 pub(crate) async fn record_ignored(
     ctx: &Ctx<'_>,
-    body_hash: &str,
+    receipt_key: &str,
     event_name: &str,
 ) -> Result<(), AppError> {
     let mut tx = ctx.begin().await?;
-    store::record_receipt(&mut tx, body_hash, None, event_name).await?;
+    store::record_receipt(&mut tx, receipt_key, None, event_name).await?;
     Ok(tx.commit().await?)
 }
 
@@ -743,9 +719,8 @@ pub(crate) async fn attach_signed(ctx: &Ctx<'_>, request_id: Uuid) -> Result<(),
     let Some(document_id) = request.provider_document_id.clone() else {
         return Ok(());
     };
-    let provider = provider(ctx, &request.environment).await?;
-    let Some(content) = provider
-        .signed_document(&request.provider_envelope_id, &document_id)
+    let Some(content) = provider::find(ctx, &request.provider)?
+        .signed_document(ctx, &request.provider_envelope_id, &document_id)
         .await?
     else {
         return Err(AppError::unavailable_code(
@@ -766,7 +741,7 @@ pub(crate) async fn attach_signed(ctx: &Ctx<'_>, request_id: Uuid) -> Result<(),
             UploadFileCommand {
                 file_name: format!("{stem} (assinado).pdf"),
                 content: Bytes::from(content),
-                attach_to: Some(RecordRef::new(RecordType::DEAL, request.deal_id)),
+                attach_to: Some(record_of(&request)?),
                 ip: None,
             },
         )
@@ -780,7 +755,7 @@ pub(crate) async fn attach_signed(ctx: &Ctx<'_>, request_id: Uuid) -> Result<(),
         &mut tx,
         scope,
         SIGNED_FILE_ATTACHED,
-        request.deal_id,
+        record_of(&request)?,
         event_payload(
             &request,
             &signers,

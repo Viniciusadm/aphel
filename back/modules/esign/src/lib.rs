@@ -1,5 +1,4 @@
 use aphel_contract_automation::AutomationBuilder;
-pub(crate) mod clicksign;
 pub(crate) mod delivery;
 pub(crate) mod exposed_operations;
 pub(crate) mod http;
@@ -8,7 +7,6 @@ pub(crate) mod runtime;
 pub(crate) mod service;
 pub(crate) mod store;
 pub(crate) mod triggers;
-pub(crate) mod webhook;
 
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -18,12 +16,13 @@ use aphel_kernel::Ctx;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{
-    AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind, SettingOption,
-    module_secret_key, module_settings,
+    AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind, module_settings,
 };
 use aphel_sdk::platform::application::access::{AccessRepository, build_access_scope};
 use aphel_sdk::platform::application::files::{FileReferenceColumn, FileReferenceSource};
-use aphel_sdk::platform::application::public_events::{PublicEventDefinition, event};
+use aphel_sdk::platform::application::public_events::{
+    PublicEventDefinition, PublicResource, event,
+};
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::{AccessScope, Permission, PermissionDefinition};
 use aphel_sdk::platform::infrastructure::repositories::mysql_access::MySqlAccessRepository;
@@ -44,66 +43,61 @@ pub(crate) const COMPLETED: &str = "esign.completed";
 pub(crate) const EXPIRED: &str = "esign.expired";
 pub(crate) const SIGNED_FILE_ATTACHED: &str = "esign.signed_file_attached";
 
+const REQUEST_RESOURCE: PublicResource = PublicResource::payload("esign.request");
+
 const PUBLIC_EVENTS: &[PublicEventDefinition] = &[
     event(
         QUEUED,
-        aphel_sdk::deals::RESOURCE,
+        REQUEST_RESOURCE,
         "A signature request was queued for delivery",
     ),
     event(
         CANCEL_QUEUED,
-        aphel_sdk::deals::RESOURCE,
+        REQUEST_RESOURCE,
         "A signature cancellation was queued",
     ),
     event(
         FAILED,
-        aphel_sdk::deals::RESOURCE,
+        REQUEST_RESOURCE,
         "A signature delivery could not be confirmed",
     ),
     event(
         SENT,
-        aphel_sdk::deals::RESOURCE,
-        "A document of the deal was sent for electronic signature",
+        REQUEST_RESOURCE,
+        "A document of a record was sent for electronic signature",
     ),
     event(
         SIGNED,
-        aphel_sdk::deals::RESOURCE,
-        "A signer signed a document of the deal",
+        REQUEST_RESOURCE,
+        "A signer signed a document of a record",
     ),
     event(
         REFUSED,
-        aphel_sdk::deals::RESOURCE,
-        "A signer refused a document of the deal",
+        REQUEST_RESOURCE,
+        "A signer refused a document of a record",
     ),
     event(
         CANCELLED,
-        aphel_sdk::deals::RESOURCE,
-        "A signature request of the deal was cancelled",
+        REQUEST_RESOURCE,
+        "A signature request of a record was cancelled",
     ),
     event(
         COMPLETED,
-        aphel_sdk::deals::RESOURCE,
-        "Every signer signed a document of the deal",
+        REQUEST_RESOURCE,
+        "Every signer signed a document of a record",
     ),
     event(
         EXPIRED,
-        aphel_sdk::deals::RESOURCE,
-        "A signature request of the deal expired",
+        REQUEST_RESOURCE,
+        "A signature request of a record expired",
     ),
     event(
         SIGNED_FILE_ATTACHED,
-        aphel_sdk::deals::RESOURCE,
-        "The signed file was attached to the deal",
+        REQUEST_RESOURCE,
+        "The signed file was attached to the record",
     ),
 ];
-pub(crate) const ENVIRONMENT_SETTING: &str = "environment";
-pub(crate) const ACCESS_TOKEN_SETTING: &str = "access_token";
-pub(crate) const WEBHOOK_SECRET_SETTING: &str = "webhook_secret";
 pub(crate) const ATTACH_SIGNED_SETTING: &str = "attach_signed_document";
-pub(crate) const PRODUCTION: &str = "production";
-pub(crate) const SANDBOX: &str = "sandbox";
-
-pub(crate) const DEAL: &str = aphel_contract_crm::keys::DEAL;
 
 pub(crate) fn job_kind(kind: &str) -> String {
     format!("{KEY}.{kind}")
@@ -115,14 +109,6 @@ pub(crate) fn job_unique_key(key: &str) -> String {
 
 pub(crate) async fn settings(ctx: &Ctx<'_>) -> Result<Value, AppError> {
     module_settings(ctx.pool(), KEY).await
-}
-
-pub(crate) async fn secret(ctx: &Ctx<'_>, name: &str) -> Result<Option<String>, AppError> {
-    Ok(ctx
-        .secrets()?
-        .reveal(&AccessScope::system(), &module_secret_key(KEY, name))
-        .await?
-        .map(|secret| secret.expose().to_owned()))
 }
 
 pub(crate) fn user_uuid(scope: &AccessScope) -> Result<Uuid, AppError> {
@@ -167,52 +153,13 @@ impl Module for EsignModule {
     fn manifest(&self) -> Manifest {
         Manifest::new(KEY, "Electronic signature", APHEL_VERSION)
             .description(
-                "Sends PDFs attached to deals for electronic signature on Clicksign and tracks their status through webhooks. It has no legal validity of its own: validity comes from the provider",
+                "Sends PDFs attached to any record for electronic signature, one or several signers, in order when the provider supports it, through the providers that plugins contribute to `documents.signature_provider`, and tracks their status. It has no legal validity of its own: validity comes from the provider",
             )
-            .optional(aphel_sdk::deals::KEY)
             .optional("tasks")
             .setting(
                 SettingField::new(
-                    ENVIRONMENT_SETTING,
-                    "Ambiente",
-                    SettingKind::Select {
-                        options: vec![
-                            SettingOption {
-                                value: SANDBOX,
-                                label: "Sandbox (testes)",
-                            },
-                            SettingOption {
-                                value: PRODUCTION,
-                                label: "Produção",
-                            },
-                        ],
-                    },
-                )
-                .required()
-                .default_value(json!(SANDBOX)),
-            )
-            .setting(
-                SettingField::new(
-                    ACCESS_TOKEN_SETTING,
-                    "Token de acesso da Clicksign",
-                    SettingKind::Secret,
-                )
-                .required()
-                .help("Gerado em Configurações → API na Clicksign; guardado cifrado e nunca exibido"),
-            )
-            .setting(
-                SettingField::new(
-                    WEBHOOK_SECRET_SETTING,
-                    "Segredo HMAC do webhook",
-                    SettingKind::Secret,
-                )
-                .required()
-                .help("Chave HMAC SHA256 do webhook cadastrado na Clicksign (cabeçalho Content-Hmac)"),
-            )
-            .setting(
-                SettingField::new(
                     ATTACH_SIGNED_SETTING,
-                    "Anexar o PDF assinado à oportunidade",
+                    "Anexar o PDF assinado ao registro",
                     SettingKind::Boolean,
                 )
                 .default_value(json!(true)),
@@ -226,15 +173,11 @@ impl Module for EsignModule {
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
         app.contract(aphel_sdk::documents::DESCRIPTOR);
-        app.contribute::<dyn aphel_sdk::documents::SignatureProviderFactory>(std::sync::Arc::new(
-            provider::ClicksignFactory,
-        ));
         app.openapi_tag(
             TAG,
-            "Sends PDFs attached to deals for electronic signature on Clicksign and tracks their status through webhooks",
+            "Electronic signature of PDFs attached to records, through provider plugins",
         )
         .routes(|_| http::router())
-        .public_routes(|_| webhook::router())
         .triggers(triggers::esign_triggers())
         .worker(runtime::esign_worker)
         .contribute::<dyn FileReferenceSource>(std::sync::Arc::new(EsignFileReferences));
@@ -250,7 +193,7 @@ impl Module for EsignModule {
     async fn export_data(&self, ctx: &mut ModuleCtx<'_>) -> Result<Value, AppError> {
         let total = store::count_requests(ctx.pool).await?;
         Ok(json!({
-            "provider": clicksign::PROVIDER_KEY,
+            "providers": store::providers_used(ctx.pool).await?,
             "requests_total": total,
             "secrets": "not exported",
         }))

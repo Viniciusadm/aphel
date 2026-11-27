@@ -29,9 +29,11 @@ export function sendQuoteForSignature(
   message: string | null,
 ) {
   return api.post<EsignRequest>('/v1/esign/requests', {
-    deal_id: dealId,
+    record_type: 'deals.deal',
+    record_id: dealId,
+    related_type: 'quotes.quote',
+    related_id: quoteId,
     file_id: fileId,
-    quote_id: quoteId,
     signers,
     message: message ?? undefined,
   })

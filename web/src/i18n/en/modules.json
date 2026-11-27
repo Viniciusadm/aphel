@@ -438,9 +438,9 @@
       "description": "Looks up public data in the sources installed by plugins (company data by CNPJ, address by postal code) and fills the chosen fields, recording the source of each value."
     },
     "esign": {
-      "appears": "as a signatures tab on Deals and in the timeline",
+      "appears": "as a signatures tab on record pages and in the timeline",
       "name": "Electronic signature",
-      "description": "Sends PDFs attached to deals for electronic signature in Clicksign and tracks the status through webhooks. No legal validity of its own: the validity is the provider's."
+      "description": "Sends PDFs attached to any record for electronic signature through the providers that plugins bring (such as Clicksign) and tracks the status. No legal validity of its own: the validity is the provider's."
     },
     "followers": {
       "appears": "as a follow button on record pages",

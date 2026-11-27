@@ -6,7 +6,7 @@ import {ESIGN_KEY, SEND_PERMISSION, VIEW_PERMISSION} from '@/sdk'
 import { EsignEventContent } from './EventContent'
 import { EsignSettingsPanel } from './SettingsPanel'
 
-const DealSignaturesTab = lazyComponent(async () => (await import('./DealSignaturesTab')).DealSignaturesTab)
+const RecordSignaturesTab = lazyComponent(async () => (await import('./SignaturesTab')).RecordSignaturesTab)
 
 const eventRenderer: TimelineRenderer = {
   icon: FileSignature,
@@ -20,12 +20,12 @@ const esignModule = defineModule({
   translations: { 'pt-BR': () => import('./i18n/pt-BR.json'), en: () => import('./i18n/en.json') },
   settingsPanel: EsignSettingsPanel,
   register(app) {
-    app.recordSection('deal', {
+    app.recordSection('*', {
       key: `${ESIGN_KEY}.signatures`,
       label: 'tab',
       icon: FileSignature,
       permission: [VIEW_PERMISSION, SEND_PERMISSION],
-      render: DealSignaturesTab,
+      render: RecordSignaturesTab,
     })
     for (const event of EVENTS) app.eventRenderer(`esign.${event}`, eventRenderer)
   },

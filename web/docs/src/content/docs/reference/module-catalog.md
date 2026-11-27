@@ -206,13 +206,13 @@ Duplicate detection rules, the duplicate queue and record merging.
 
 ### Electronic signature (`esign`)
 
-Sends PDFs attached to deals for electronic signature on Clicksign and tracks their status through webhooks. It has no legal validity of its own: validity comes from the provider.
+Sends PDFs attached to any record for electronic signature, one or several signers, in order when the provider supports it, through the providers that plugins contribute to `documents.signature_provider`, and tracks their status. It has no legal validity of its own: validity comes from the provider.
 
 | | |
 | --- | --- |
 | Layer | capability |
 | Depends on | none |
-| Optional dependencies | `deals`, `tasks` |
+| Optional dependencies | `tasks` |
 | Permissions | `esign.send`, `esign.view` |
 | Web package | yes |
 | Blueprints | Recommended by `agency`, `consultancy`, `real_estate`. |

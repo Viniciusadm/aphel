@@ -1,53 +1,37 @@
-import { Copy } from 'lucide-react'
-import { notifySuccess } from '@/components/feedback'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
-import {ESIGN_KEY, useEsignStatus} from '@/sdk'
-import { Field } from '@/components/ui/field'
+import { ESIGN_KEY, useEsignStatus } from '@/sdk'
 
 export function EsignSettingsPanel() {
   const t = useModuleTranslation(ESIGN_KEY)
   const status = useEsignStatus()
 
-  const copy = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value)
-      notifySuccess(t('settingsPanel.copied'))
-    } catch {
-      return
-    }
-  }
-
   return (
     <div className="grid gap-3">
       <p className="text-sm text-muted-foreground">{t('legalNotice')}</p>
-      <ol className="grid list-decimal gap-1 pl-5 text-sm text-muted-foreground">
-        <li>{t('settingsPanel.stepToken')}</li>
-        <li>{t('settingsPanel.stepWebhook')}</li>
-        <li>{t('settingsPanel.stepSecret')}</li>
-      </ol>
       {status.isPending ? (
         <Skeleton className="h-9 w-full" />
       ) : status.data ? (
-        <Field id="esign-webhook-url" label={t('settingsPanel.webhookUrl')}>
-          <div className="flex gap-2">
-            <Input placeholder={t('placeholders.webhookUrl')} id="esign-webhook-url" readOnly value={status.data.webhook_url} className="min-w-0 font-mono text-xs" />
-            <Button
-              type="button"
-              size="icon"
-              variant="outline"
-              aria-label={t('settingsPanel.copy')}
-              onClick={() => void copy(status.data.webhook_url)}
-            >
-              <Copy aria-hidden="true" />
-            </Button>
+        status.data.providers.length === 0 ? (
+          <p className="rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-sm">{t('settingsPanel.noProvider')}</p>
+        ) : (
+          <div className="grid gap-1">
+            <p className="text-sm font-medium">{t('settingsPanel.providers')}</p>
+            <ul className="grid gap-1 text-sm">
+              {status.data.providers.map((provider) => (
+                <li key={provider.key}>
+                  {provider.label}
+                  <span className="text-xs text-muted-foreground">
+                    {' · '}
+                    {t('settingsPanel.maxSize', { size: Math.floor(provider.max_file_bytes / (1024 * 1024)) })}
+                    {provider.ordered ? ` · ${t('settingsPanel.ordered')}` : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-muted-foreground">{t('settingsPanel.providerSettings')}</p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {status.data.configured ? t('settingsPanel.configured') : t('settingsPanel.notConfigured')}
-          </p>
-        </Field>
+        )
       ) : (
         <p className="text-xs text-muted-foreground">{t('settingsPanel.enableFirst')}</p>
       )}

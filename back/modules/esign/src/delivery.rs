@@ -1,4 +1,3 @@
-use aphel_contract_crm::CrmPermissions;
 use async_trait::async_trait;
 use chrono::Utc;
 use serde_json::{Value, json};
@@ -9,10 +8,10 @@ use aphel_kernel::errors::AppError;
 use aphel_sdk::Runtime;
 use aphel_sdk::platform::application::access::Authorizer;
 use aphel_sdk::platform::application::shared::{FieldChange, JobContext, JobHandler};
-use aphel_sdk::platform::domain::access::{AccessScope, Permission};
+use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::platform::infrastructure::deferred_authority::DeferredAuthority;
 
-use crate::provider::{EnvelopeRequest, EnvelopeSigner};
+use crate::provider::{self, EnvelopeRequest, EnvelopeSigner};
 use crate::{service, store};
 
 pub(crate) struct Deliver {
@@ -82,7 +81,6 @@ impl Deliver {
                 return Err(aphel_sdk::platform::modules::module_disabled());
             }
             scope.require(&crate::SEND)?;
-            scope.require(&Permission::DEALS_READ)?;
             let ctx = ctx.with_scope(&scope);
             if cancel {
                 reserve(&ctx, id, expected, "delivery_unknown").await?;
@@ -115,7 +113,7 @@ impl Deliver {
                     &mut tx,
                     &system,
                     crate::FAILED,
-                    current.deal_id,
+                    service::record_of(&current)?,
                     service::event_payload(
                         &current,
                         &signers,
@@ -152,44 +150,56 @@ async fn reserve(ctx: &Ctx<'_>, id: Uuid, expected: &str, next: &str) -> Result<
     Ok(())
 }
 
+fn record_name(ctx: &Ctx<'_>, record_type: &str, record: &Value) -> Option<String> {
+    let definition = ctx.registry().require(record_type).ok()?;
+    definition
+        .title_field
+        .iter()
+        .filter_map(|field| record.get(field).and_then(Value::as_str))
+        .map(str::trim)
+        .find(|text| !text.is_empty())
+        .map(str::to_owned)
+}
+
 async fn send(
     ctx: &Ctx<'_>,
     id: Uuid,
     request: &store::RequestRow,
-    payload: &Value,
+    _payload: &Value,
 ) -> Result<(), AppError> {
-    let deal = service::load_deal(ctx, ctx.scope, request.deal_id).await?;
-    service::ensure_attached(ctx, ctx.scope, request.deal_id, request.file_id).await?;
-    if let Some(quote_id) = payload.get("quote_id").and_then(Value::as_str) {
-        let quote_id = Uuid::parse_str(quote_id)
-            .map_err(|_| AppError::Validation("invalid quote id".to_owned()))?;
-        service::ensure_quote(ctx, ctx.scope, quote_id, request.deal_id).await?;
+    let record = service::record_of(request)?;
+    let target = service::load_target(ctx, ctx.scope, &record).await?;
+    service::ensure_attached(ctx, ctx.scope, &record, request.file_id).await?;
+    if let Some(related) = service::related_of(request) {
+        service::ensure_related(ctx, ctx.scope, &related).await?;
     }
     let file = service::read_file(ctx, ctx.scope, request.file_id).await?;
-    let provider = service::provider(ctx, &request.environment).await?;
+    let provider = provider::find(ctx, &request.provider)?;
     let mut signers = store::signers_of(ctx.pool(), &[id]).await?;
-    let name = format!(
-        "{} - {}",
-        deal.get("title")
-            .and_then(Value::as_str)
-            .unwrap_or_default(),
-        file.file_name
-    );
+    let name = match record_name(ctx, &request.record_type, &target) {
+        Some(title) => format!("{title} - {}", file.file_name),
+        None => file.file_name.clone(),
+    };
     reserve(ctx, id, "queued", "delivery_unknown").await?;
     let sent = provider
-        .send(&EnvelopeRequest {
-            name: name.chars().take(200).collect(),
-            file_name: file.file_name,
-            content: file.content,
-            signers: signers
-                .iter()
-                .map(|signer| EnvelopeSigner {
-                    name: signer.name.clone(),
-                    email: signer.email.clone(),
-                })
-                .collect(),
-            message: request.message.clone(),
-        })
+        .send(
+            ctx,
+            &EnvelopeRequest {
+                reference: id.to_string(),
+                name: name.chars().take(200).collect(),
+                file_name: file.file_name,
+                content: file.content,
+                signers: signers
+                    .iter()
+                    .map(|signer| EnvelopeSigner {
+                        name: signer.name.clone(),
+                        email: signer.email.clone(),
+                    })
+                    .collect(),
+                ordered: request.ordered,
+                message: request.message.clone(),
+            },
+        )
         .await?;
     let mut tx = ctx.begin().await?;
     let mut current = store::lock_request(&mut tx, id)
@@ -209,11 +219,11 @@ async fn send(
         &mut tx,
         ctx.scope,
         crate::SENT,
-        current.deal_id,
+        record,
         service::event_payload(
             &current,
             &signers,
-            json!({ "quote_id": payload.get("quote_id"), "requested_by": current.created_by }),
+            json!({ "requested_by": current.created_by }),
         ),
         vec![FieldChange::new(
             "status",

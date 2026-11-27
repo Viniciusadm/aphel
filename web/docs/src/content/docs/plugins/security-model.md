@@ -67,7 +67,7 @@ Backends call the network only with `http-fetch` or a deferred `http` effect.
 - The destination host must be listed in the manifest's `[http] allowed_hosts`. The administrator sees the list in the consent dialog. Matching is by host name; `*.example.com` covers subdomains but not the apex domain.
 - The request goes through the same outbound policy as webhooks: absolute `http` or `https` URLs, no credentials or fragments in the URL, HTTPS when the installation requires it, and no private or loopback addresses or local names (`localhost`, `.local`, `.internal`) unless the operator explicitly allowed private networks. Addresses are checked when the name is resolved, which protects against DNS tricks.
 - Redirects are not followed, so an allowed host cannot send the plugin to a host that is not allowed. Proxies are not used.
-- Requests and responses are limited to 5 MiB, connecting to 5 seconds, and the whole request to the time left in the call.
+- Requests and responses are limited to 16 MiB, connecting to 5 seconds, and the whole request to the time left in the call.
 
 ## Secrets
 

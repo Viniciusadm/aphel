@@ -17,7 +17,7 @@ All of this needs the `settings.manage` permission, except mailboxes, which each
 | Microsoft | `microsoft` | Settings, Modules | An app registration in Microsoft Entra ID |
 | Single sign-on | `sso` | Settings, Modules | An OpenID Connect provider |
 | Telephony | `telephony` plus a provider module | Settings, Modules | A telephony provider module |
-| Electronic signature | `esign` | Settings, Modules | A Clicksign account |
+| Electronic signature | `esign` | Settings, Modules and Plugins | A signature provider plugin, such as Clicksign |
 | AI assistant | `ai` | Settings, Modules | An Anthropic or OpenAI-compatible endpoint |
 | CNPJ enrichment | `enrichment` | Settings, Modules | Nothing, it uses public APIs |
 | Messaging channels | `messaging` | Messaging, Channels | Channels from plugins (WhatsApp of Meta, Z-API) or an IMAP and SMTP mailbox |
@@ -85,11 +85,15 @@ The `telephony` module logs calls as tasks and keeps call outcomes. Click-to-cal
 
 ## Electronic signature
 
-The `esign` module sends PDFs attached to deals to **Clicksign** and tracks their status through webhooks. It has no legal validity of its own: validity comes from the provider.
+The `esign` module sends PDFs attached to any record (a deal, a company, a ticket, a document of the library) for electronic signature and tracks their status, with the **Assinaturas** tab on the record. One or several signers, signing in order when the provider supports it. The signed PDF is attached back to the record when the setting is on. It has no legal validity of its own: validity comes from the provider.
+
+The providers are plugins that contribute to `documents.signature_provider`. The data of the contribution has `label`, `ordered` (whether it collects signatures in order) and `max_file_bytes`; the module calls it with `op` = `send` (`reference`, `name`, `file_name`, `content_base64`, `signers`, `ordered`, `message`, answering `envelope_id`, `document_id`, `signer_ids`), `cancel` (`envelope_id`) and `signed_document` (`envelope_id`, `document_id`, answering `content_base64` or nothing while not ready), or gets `{ error: { code, message } }` with `unauthorized`, `not_configured`, `rejected` or another code. The provider tells the module what happened with the `esign.notice` operation (`event_id`, `event_name`, `kind`, `references`, `signer_email`), which only the plugin of the provider of the request may call, idempotent by `event_id`. When several providers are installed, the person picks one when sending.
+
+The `esign_clicksign` plugin brings **Clicksign** (PDF up to 8 MB):
 
 1. In Clicksign, generate an access token in the API settings.
-2. In Settings, Modules, configure Electronic signature: the environment (`sandbox` or `production`, default sandbox), the access token, the HMAC secret of the webhook and whether to attach the signed PDF to the deal.
-3. In Clicksign, register the webhook address `<public address>/api/v1/public/esign/webhook` with the same HMAC secret. Requests are verified with the `Content-Hmac` header.
+2. In Settings, Plugins, configure the plugin: the environment (`sandbox` or `production`, default sandbox), the access token and the HMAC secret of the webhook.
+3. In Clicksign, register the webhook address `<public address>/api/v1/public/p/esign_clicksign/webhook` with the same HMAC secret. Requests are verified with the `Content-Hmac` header.
 
 ## AI assistant
 

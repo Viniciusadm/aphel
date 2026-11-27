@@ -1,4 +1,3 @@
-use aphel_contract_crm::CrmPermissions;
 use axum::Json;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
@@ -17,11 +16,12 @@ use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope};
 use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{AuthContext, JsonBody};
 use aphel_sdk::platform::application::access::Authorizer;
-use aphel_sdk::platform::domain::access::{AccessScope, Permission};
+use aphel_sdk::platform::application::shared::RecordRef;
+use aphel_sdk::platform::domain::access::AccessScope;
 
 use crate::service::{self, INVALID_REQUEST, SendInput, SignerInput};
 use crate::store::{self, RequestRow, SignerRow};
-use crate::{KEY, SEND, TAG, VIEW, can};
+use crate::{SEND, TAG, VIEW, can};
 
 pub(crate) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -81,13 +81,16 @@ impl From<SignerRow> for EsignSigner {
 #[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct EsignRequest {
     pub(crate) id: String,
-    pub(crate) deal_id: String,
+    #[schema(example = "deals.deal")]
+    pub(crate) record_type: String,
+    pub(crate) record_id: String,
+    pub(crate) related_type: Option<String>,
+    pub(crate) related_id: Option<String>,
     pub(crate) file_id: String,
     pub(crate) file_name: String,
     #[schema(example = "clicksign")]
     pub(crate) provider: String,
-    #[schema(example = "sandbox")]
-    pub(crate) environment: String,
+    pub(crate) ordered: bool,
     #[schema(example = "sent")]
     pub(crate) status: String,
     pub(crate) message: Option<String>,
@@ -102,11 +105,14 @@ pub(crate) struct EsignRequest {
 pub(crate) fn present(row: RequestRow, signers: Vec<SignerRow>) -> EsignRequest {
     EsignRequest {
         id: row.id.to_string(),
-        deal_id: row.deal_id.to_string(),
+        record_type: row.record_type,
+        record_id: row.record_id.to_string(),
+        related_type: row.related_type,
+        related_id: row.related_id.map(|id| id.to_string()),
         file_id: row.file_id.to_string(),
         file_name: row.file_name,
         provider: row.provider,
-        environment: row.environment,
+        ordered: row.ordered,
         status: row.status,
         message: row.message,
         signed_file_id: row.signed_file_id.map(|id| id.to_string()),
@@ -137,19 +143,27 @@ pub(crate) async fn present_many(
 }
 
 #[derive(Debug, Serialize, ToSchema)]
-pub(crate) struct EsignStatus {
+pub(crate) struct EsignProvider {
     #[schema(example = "clicksign")]
-    pub(crate) provider: String,
-    #[schema(example = "sandbox")]
-    pub(crate) environment: String,
+    pub(crate) key: String,
+    #[schema(example = "Clicksign")]
+    pub(crate) label: String,
+    pub(crate) ordered: bool,
+    pub(crate) max_file_bytes: u64,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct EsignStatus {
     pub(crate) configured: bool,
-    pub(crate) webhook_url: String,
+    pub(crate) providers: Vec<EsignProvider>,
     pub(crate) legal_notice: String,
 }
 
 #[derive(Debug, Deserialize, IntoParams)]
 pub(crate) struct EsignListQuery {
-    pub(crate) deal_id: String,
+    #[param(example = "deals.deal")]
+    pub(crate) record_type: String,
+    pub(crate) record_id: String,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -161,24 +175,44 @@ pub(crate) struct EsignSignerInput {
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub(crate) struct CreateEsignRequest {
-    pub(crate) deal_id: String,
+    #[schema(example = "deals.deal")]
+    pub(crate) record_type: String,
+    pub(crate) record_id: String,
     pub(crate) file_id: String,
     pub(crate) signers: Vec<EsignSignerInput>,
     pub(crate) message: Option<String>,
-    pub(crate) quote_id: Option<String>,
+    #[schema(example = "clicksign")]
+    pub(crate) provider: Option<String>,
+    #[serde(default)]
+    pub(crate) ordered: bool,
+    #[schema(example = "quotes.quote")]
+    pub(crate) related_type: Option<String>,
+    pub(crate) related_id: Option<String>,
+}
+
+fn record_ref(record_type: &str, record_id: &str, field: &str) -> Result<RecordRef, AppError> {
+    RecordRef::parse(record_type.trim(), record_id.trim()).map_err(|_| {
+        AppError::invalid_fields_code(
+            INVALID_REQUEST,
+            "invalid record",
+            vec![FieldViolation::new(
+                field,
+                "must be a valid record type and id",
+            )],
+        )
+    })
 }
 
 impl CreateEsignRequest {
     pub(crate) fn into_input(self) -> Result<SendInput, AppError> {
-        let deal_id = parse_uuid(&self.deal_id, "deal_id")?;
+        let record = record_ref(&self.record_type, &self.record_id, "record_id")?;
         let file_id = parse_uuid(&self.file_id, "file_id")?;
-        let quote_id = self
-            .quote_id
-            .as_deref()
-            .map(str::trim)
-            .filter(|raw| !raw.is_empty())
-            .map(|raw| parse_uuid(raw, "quote_id"))
-            .transpose()?;
+        let related = match (self.related_type.as_deref(), self.related_id.as_deref()) {
+            (Some(kind), Some(id)) if !kind.trim().is_empty() && !id.trim().is_empty() => {
+                Some(record_ref(kind, id, "related_id")?)
+            }
+            _ => None,
+        };
         let mut signers = Vec::with_capacity(self.signers.len());
         for (index, signer) in self.signers.into_iter().enumerate() {
             let contact_id = signer
@@ -195,11 +229,13 @@ impl CreateEsignRequest {
             });
         }
         Ok(SendInput {
-            deal_id,
+            record,
+            related,
             file_id,
             signers,
             message: self.message,
-            quote_id,
+            provider: self.provider,
+            ordered: self.ordered,
         })
     }
 }
@@ -210,7 +246,7 @@ impl CreateEsignRequest {
     tag = TAG,
     operation_id = "esign_status",
     security(("session_cookie" = [])),
-    description = "Provider, environment, whether the access token is configured (never the token itself) and the webhook URL to register in Clicksign. Requires `esign.view` or `esign.send`.",
+    description = "The signature providers installed by plugins (key, name, whether they collect signatures in order and the largest PDF they take) and whether at least one exists. Requires `esign.view` or `esign.send`.",
     responses(
         (status = 200, description = "Module status", body = Data<EsignStatus>),
         (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
@@ -223,16 +259,22 @@ async fn status(
 ) -> Result<Json<Data<EsignStatus>>, ApiError> {
     require_viewer(&tenant.scope)?;
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let providers: Vec<EsignProvider> = crate::provider::providers(&ctx)
+        .into_iter()
+        .map(|provider| EsignProvider {
+            key: provider.key,
+            label: provider.label,
+            ordered: provider.ordered,
+            max_file_bytes: provider.max_file_bytes,
+        })
+        .collect();
     Ok(Json(Data {
         data: EsignStatus {
-            provider: crate::clicksign::PROVIDER_KEY.to_owned(),
-            environment: service::environment(&ctx).await?,
-            configured: service::is_configured(&ctx).await?,
-            webhook_url: format!(
-                "{}/api/v1/public/{KEY}/webhook",
-                state.auth_settings.app_base_url.get().trim_end_matches('/')
-            ),
-            legal_notice: "Sem validade jurídica própria: a validade da assinatura é a do provedor (Clicksign).".to_owned(),
+            configured: !providers.is_empty(),
+            providers,
+            legal_notice:
+                "Sem validade jurídica própria: a validade da assinatura é a do provedor escolhido."
+                    .to_owned(),
         },
     }))
 }
@@ -243,13 +285,13 @@ async fn status(
     tag = TAG,
     operation_id = "esign_requests_list",
     security(("session_cookie" = [])),
-    description = "Signature requests of a deal, newest first (up to 100). Requires `esign.view` (or `esign.send`) and `deals.read` on the deal.",
+    description = "Signature requests of a record, newest first (up to 100). Requires `esign.view` (or `esign.send`) and read access to the record.",
     params(EsignListQuery),
     responses(
         (status = 200, description = "Signature requests", body = Data<Vec<EsignRequest>>),
         (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
-        (status = 404, description = "Deal not found or not visible (`deal_not_found`) or module disabled (`module_disabled`)", body = ErrorEnvelope),
-        (status = 422, description = "Invalid deal id (`esign_invalid_request`)", body = ErrorEnvelope),
+        (status = 404, description = "Record not found or not visible (`esign_record_not_found`) or module disabled (`module_disabled`)", body = ErrorEnvelope),
+        (status = 422, description = "Invalid record (`esign_invalid_request`)", body = ErrorEnvelope),
     )
 )]
 async fn list_requests(
@@ -261,11 +303,11 @@ async fn list_requests(
         .map_err(|rejection| AppError::validation_code(INVALID_REQUEST, rejection.body_text()))?;
     require_viewer(&tenant.scope)?;
     let scope = &tenant.scope;
-    scope.require(&Permission::DEALS_READ)?;
     let ctx = Ctx::from_state(&state, scope).await?;
-    let deal_id = parse_uuid(&query.deal_id, "deal_id")?;
-    service::load_deal(&ctx, scope, deal_id).await?;
-    let rows = store::list_for_deal(ctx.pool(), deal_id).await?;
+    let record = record_ref(&query.record_type, &query.record_id, "record_id")?;
+    service::load_target(&ctx, scope, &record).await?;
+    let rows =
+        store::list_for_record(ctx.pool(), record.record_type.as_str(), record.record_id).await?;
     Ok(Json(Data {
         data: present_many(&ctx, rows).await?,
     }))
@@ -277,14 +319,14 @@ async fn list_requests(
     tag = TAG,
     operation_id = "esign_requests_create",
     security(("session_cookie" = [])),
-    description = "Queues a PDF attached to the deal for electronic signature and publishes `esign.queued`. The worker reauthorizes the request, sends it to Clicksign and publishes `esign.sent` after confirmation. The initial status is `queued`; `delivery_unknown` means provider confirmation is pending or uncertain and must be checked before submitting another request. `quote_id` (optional) ties the request to a quote version of the deal (usually the PDF generated from it by the proposals module) and goes in the event payload. Requires `esign.send` and access to the deal and the file. No legal validity of its own: the validity is the provider's.",
+    description = "Queues a PDF attached to any record for electronic signature and publishes `esign.queued`. The worker reauthorizes the request, sends it to the provider (a plugin contributing to `documents.signature_provider`; `provider` may be left out when only one is installed) and publishes `esign.sent` after confirmation. `ordered` asks the signers to sign one after another, in the order given, when the provider supports it. The initial status is `queued`; `delivery_unknown` means provider confirmation is pending or uncertain and must be checked before submitting another request. `related_type`/`related_id` (optional) tie the request to another readable record (for example the quote a PDF was generated from) and go in the event payload. Requires `esign.send` and read access to the record and the file. No legal validity of its own: the validity is the provider's.",
     request_body = CreateEsignRequest,
     responses(
         (status = 201, description = "Request queued", body = Data<EsignRequest>),
         (status = 403, description = "Missing `esign.send` or no access to the file (`permission_denied`)", body = ErrorEnvelope),
-        (status = 404, description = "Deal not found (`deal_not_found`), file not found or module disabled (`module_disabled`)", body = ErrorEnvelope),
-        (status = 422, description = "Invalid request (`esign_invalid_request`), file not attached to the deal (`esign_file_not_attached`), not a PDF (`esign_file_not_pdf`), above 20 MB (`esign_file_too_large`) or refused by the provider (`esign_provider_rejected`)", body = ErrorEnvelope),
-        (status = 503, description = "Access token not configured (`esign_not_configured`), refused (`esign_provider_unauthorized`) or provider unavailable (`esign_provider_unavailable`)", body = ErrorEnvelope),
+        (status = 404, description = "Record not found (`esign_record_not_found`), related record not found (`esign_related_not_found`), file not found or module disabled (`module_disabled`)", body = ErrorEnvelope),
+        (status = 422, description = "Invalid request (`esign_invalid_request`), several providers and none chosen (`esign_provider_required`), order not supported by the provider (`esign_order_unsupported`), file not attached to the record (`esign_file_not_attached`), not a PDF (`esign_file_not_pdf`), above the provider limit (`esign_file_too_large`) or refused by the provider (`esign_provider_rejected`)", body = ErrorEnvelope),
+        (status = 503, description = "No provider installed or provider not configured (`esign_not_configured`), credentials refused (`esign_provider_unauthorized`) or provider unavailable (`esign_provider_unavailable`)", body = ErrorEnvelope),
     )
 )]
 async fn create_request(
@@ -294,7 +336,6 @@ async fn create_request(
 ) -> Result<(StatusCode, Json<Data<EsignRequest>>), ApiError> {
     let scope = &tenant.scope;
     scope.require(&SEND)?;
-    scope.require(&Permission::DEALS_READ)?;
     let ctx = Ctx::from_state(&state, scope).await?;
     let (row, signer_rows) = service::send(&ctx, scope, request.into_input()?).await?;
     Ok((
@@ -315,7 +356,7 @@ async fn create_request(
     responses(
         (status = 200, description = "Signature request", body = Data<EsignRequest>),
         (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
-        (status = 404, description = "Request not found (`esign_request_not_found`), deal not visible (`deal_not_found`) or module disabled (`module_disabled`)", body = ErrorEnvelope),
+        (status = 404, description = "Request not found (`esign_request_not_found`), record not visible (`esign_record_not_found`) or module disabled (`module_disabled`)", body = ErrorEnvelope),
     )
 )]
 async fn get_request(
@@ -325,13 +366,12 @@ async fn get_request(
 ) -> Result<Json<Data<EsignRequest>>, ApiError> {
     require_viewer(&tenant.scope)?;
     let scope = &tenant.scope;
-    scope.require(&Permission::DEALS_READ)?;
     let ctx = Ctx::from_state(&state, scope).await?;
     let id = Uuid::parse_str(request_id.trim()).map_err(|_| service::request_not_found())?;
     let row = store::find_request(ctx.pool(), id)
         .await?
         .ok_or_else(service::request_not_found)?;
-    service::load_deal(&ctx, scope, row.deal_id).await?;
+    service::load_target(&ctx, scope, &service::record_of(&row)?).await?;
     let mut items = present_many(&ctx, vec![row]).await?;
     Ok(Json(Data {
         data: items.remove(0),
@@ -344,7 +384,7 @@ async fn get_request(
     tag = TAG,
     operation_id = "esign_requests_cancel",
     security(("session_cookie" = [])),
-    description = "Cancels a queued request locally or queues cancellation of a sent request (`cancel_pending`, `esign.cancel_queued`). The worker publishes `esign.cancelled` after Clicksign confirms it. Requires `esign.send`.",
+    description = "Cancels a queued request locally or queues cancellation of a sent request (`cancel_pending`, `esign.cancel_queued`). The worker publishes `esign.cancelled` after the provider confirms it. Requires `esign.send`.",
     params(("request_id" = String, Path, description = "Signature request id")),
     responses(
         (status = 200, description = "Request cancelled locally or cancellation queued", body = Data<EsignRequest>),
@@ -362,7 +402,6 @@ async fn cancel_request(
 ) -> Result<Json<Data<EsignRequest>>, ApiError> {
     let scope = &tenant.scope;
     scope.require(&SEND)?;
-    scope.require(&Permission::DEALS_READ)?;
     let ctx = Ctx::from_state(&state, scope).await?;
     let id = Uuid::parse_str(request_id.trim()).map_err(|_| service::request_not_found())?;
     let row = service::cancel(&ctx, scope, id).await?;

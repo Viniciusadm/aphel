@@ -24004,11 +24004,20 @@
         "tags": [
           "esign"
         ],
-        "description": "Signature requests of a deal, newest first (up to 100). Requires `esign.view` (or `esign.send`) and `deals.read` on the deal.",
+        "description": "Signature requests of a record, newest first (up to 100). Requires `esign.view` (or `esign.send`) and read access to the record.",
         "operationId": "esign_requests_list",
         "parameters": [
           {
-            "name": "deal_id",
+            "name": "record_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "deals.deal"
+          },
+          {
+            "name": "record_id",
             "in": "path",
             "required": true,
             "schema": {
@@ -24038,7 +24047,7 @@
             }
           },
           "404": {
-            "description": "Deal not found or not visible (`deal_not_found`) or module disabled (`module_disabled`)",
+            "description": "Record not found or not visible (`esign_record_not_found`) or module disabled (`module_disabled`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24048,7 +24057,7 @@
             }
           },
           "422": {
-            "description": "Invalid deal id (`esign_invalid_request`)",
+            "description": "Invalid record (`esign_invalid_request`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24082,7 +24091,7 @@
         "tags": [
           "esign"
         ],
-        "description": "Queues a PDF attached to the deal for electronic signature and publishes `esign.queued`. The worker reauthorizes the request, sends it to Clicksign and publishes `esign.sent` after confirmation. The initial status is `queued`; `delivery_unknown` means provider confirmation is pending or uncertain and must be checked before submitting another request. `quote_id` (optional) ties the request to a quote version of the deal (usually the PDF generated from it by the proposals module) and goes in the event payload. Requires `esign.send` and access to the deal and the file. No legal validity of its own: the validity is the provider's.",
+        "description": "Queues a PDF attached to any record for electronic signature and publishes `esign.queued`. The worker reauthorizes the request, sends it to the provider (a plugin contributing to `documents.signature_provider`; `provider` may be left out when only one is installed) and publishes `esign.sent` after confirmation. `ordered` asks the signers to sign one after another, in the order given, when the provider supports it. The initial status is `queued`; `delivery_unknown` means provider confirmation is pending or uncertain and must be checked before submitting another request. `related_type`/`related_id` (optional) tie the request to another readable record (for example the quote a PDF was generated from) and go in the event payload. Requires `esign.send` and read access to the record and the file. No legal validity of its own: the validity is the provider's.",
         "operationId": "esign_requests_create",
         "parameters": [
           {
@@ -24128,7 +24137,7 @@
             }
           },
           "404": {
-            "description": "Deal not found (`deal_not_found`), file not found or module disabled (`module_disabled`)",
+            "description": "Record not found (`esign_record_not_found`), related record not found (`esign_related_not_found`), file not found or module disabled (`module_disabled`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24148,7 +24157,7 @@
             }
           },
           "422": {
-            "description": "Invalid request (`esign_invalid_request`), file not attached to the deal (`esign_file_not_attached`), not a PDF (`esign_file_not_pdf`), above 20 MB (`esign_file_too_large`) or refused by the provider (`esign_provider_rejected`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "description": "Invalid request (`esign_invalid_request`), several providers and none chosen (`esign_provider_required`), order not supported by the provider (`esign_order_unsupported`), file not attached to the record (`esign_file_not_attached`), not a PDF (`esign_file_not_pdf`), above the provider limit (`esign_file_too_large`) or refused by the provider (`esign_provider_rejected`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24168,7 +24177,7 @@
             }
           },
           "503": {
-            "description": "Access token not configured (`esign_not_configured`), refused (`esign_provider_unauthorized`) or provider unavailable (`esign_provider_unavailable`)",
+            "description": "No provider installed or provider not configured (`esign_not_configured`), credentials refused (`esign_provider_unauthorized`) or provider unavailable (`esign_provider_unavailable`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24228,7 +24237,7 @@
             }
           },
           "404": {
-            "description": "Request not found (`esign_request_not_found`), deal not visible (`deal_not_found`) or module disabled (`module_disabled`)",
+            "description": "Request not found (`esign_request_not_found`), record not visible (`esign_record_not_found`) or module disabled (`module_disabled`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24264,7 +24273,7 @@
         "tags": [
           "esign"
         ],
-        "description": "Cancels a queued request locally or queues cancellation of a sent request (`cancel_pending`, `esign.cancel_queued`). The worker publishes `esign.cancelled` after Clicksign confirms it. Requires `esign.send`.",
+        "description": "Cancels a queued request locally or queues cancellation of a sent request (`cancel_pending`, `esign.cancel_queued`). The worker publishes `esign.cancelled` after the provider confirms it. Requires `esign.send`.",
         "operationId": "esign_requests_cancel",
         "parameters": [
           {
@@ -24375,7 +24384,7 @@
         "tags": [
           "esign"
         ],
-        "description": "Provider, environment, whether the access token is configured (never the token itself) and the webhook URL to register in Clicksign. Requires `esign.view` or `esign.send`.",
+        "description": "The signature providers installed by plugins (key, name, whether they collect signatures in order and the largest PDF they take) and whether at least one exists. Requires `esign.view` or `esign.send`.",
         "operationId": "esign_status",
         "responses": {
           "200": {
@@ -50798,111 +50807,6 @@
           }
         },
         "x-aphel-module": "kernel"
-      }
-    },
-    "/api/v1/public/esign/webhook": {
-      "post": {
-        "tags": [
-          "esign"
-        ],
-        "description": "Receives Clicksign webhooks. No session: the body must be signed with the webhook secret configured in the module (`Content-Hmac: sha256=<hex(hmac_sha256(secret, raw body))>`). Idempotent by body: repeated deliveries answer `duplicate`. Updates the signer and request status and publishes `esign.signed`, `esign.refused`, `esign.cancelled`, `esign.completed` or `esign.expired` on the deal.",
-        "operationId": "esign_public_webhook",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "Clicksign webhook payload (up to 512 KB)",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "`applied`, `ignored` (event without effect or unknown envelope) or `duplicate`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Data_EsignWebhookResult"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid `Content-Hmac` (`invalid_webhook_signature`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Module disabled (`module_disabled`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Body is not JSON (`esign_invalid_webhook_payload`) or above 512 KB (`esign_webhook_payload_too_large`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests (`rate_limited`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Webhook secret not configured (`esign_webhook_not_configured`) or no member able to act for the request (`esign_owner_unavailable`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "x-aphel-module": "esign"
       }
     },
     "/api/v1/public/files/{token}": {
@@ -84477,14 +84381,12 @@
       "CreateEsignRequest": {
         "type": "object",
         "required": [
-          "deal_id",
+          "record_type",
+          "record_id",
           "file_id",
           "signers"
         ],
         "properties": {
-          "deal_id": {
-            "type": "string"
-          },
           "file_id": {
             "type": "string"
           },
@@ -84494,11 +84396,35 @@
               "null"
             ]
           },
-          "quote_id": {
+          "ordered": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "clicksign"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "deals.deal"
+          },
+          "related_id": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "related_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "quotes.quote"
           },
           "signers": {
             "type": "array",
@@ -91545,11 +91471,12 @@
             "type": "object",
             "required": [
               "id",
-              "deal_id",
+              "record_type",
+              "record_id",
               "file_id",
               "file_name",
               "provider",
-              "environment",
+              "ordered",
               "status",
               "created_by",
               "created_at",
@@ -91569,13 +91496,6 @@
               "created_by": {
                 "type": "string"
               },
-              "deal_id": {
-                "type": "string"
-              },
-              "environment": {
-                "type": "string",
-                "example": "sandbox"
-              },
               "file_id": {
                 "type": "string"
               },
@@ -91591,9 +91511,31 @@
                   "null"
                 ]
               },
+              "ordered": {
+                "type": "boolean"
+              },
               "provider": {
                 "type": "string",
                 "example": "clicksign"
+              },
+              "record_id": {
+                "type": "string"
+              },
+              "record_type": {
+                "type": "string",
+                "example": "deals.deal"
+              },
+              "related_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "related_type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "signed_file_id": {
                 "type": [
@@ -91627,49 +91569,22 @@
           "data": {
             "type": "object",
             "required": [
-              "provider",
-              "environment",
               "configured",
-              "webhook_url",
+              "providers",
               "legal_notice"
             ],
             "properties": {
               "configured": {
                 "type": "boolean"
               },
-              "environment": {
-                "type": "string",
-                "example": "sandbox"
-              },
               "legal_notice": {
                 "type": "string"
               },
-              "provider": {
-                "type": "string",
-                "example": "clicksign"
-              },
-              "webhook_url": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      },
-      "Data_EsignWebhookResult": {
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "properties": {
-          "data": {
-            "type": "object",
-            "required": [
-              "status"
-            ],
-            "properties": {
-              "status": {
-                "type": "string",
-                "example": "applied"
+              "providers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EsignProvider"
+                }
               }
             }
           }
@@ -102973,11 +102888,12 @@
               "type": "object",
               "required": [
                 "id",
-                "deal_id",
+                "record_type",
+                "record_id",
                 "file_id",
                 "file_name",
                 "provider",
-                "environment",
+                "ordered",
                 "status",
                 "created_by",
                 "created_at",
@@ -102997,13 +102913,6 @@
                 "created_by": {
                   "type": "string"
                 },
-                "deal_id": {
-                  "type": "string"
-                },
-                "environment": {
-                  "type": "string",
-                  "example": "sandbox"
-                },
                 "file_id": {
                   "type": "string"
                 },
@@ -103019,9 +102928,31 @@
                     "null"
                   ]
                 },
+                "ordered": {
+                  "type": "boolean"
+                },
                 "provider": {
                   "type": "string",
                   "example": "clicksign"
+                },
+                "record_id": {
+                  "type": "string"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "deals.deal"
+                },
+                "related_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "related_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "signed_file_id": {
                   "type": [
@@ -109853,15 +109784,43 @@
           }
         }
       },
+      "EsignProvider": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "ordered",
+          "max_file_bytes"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "clicksign"
+          },
+          "label": {
+            "type": "string",
+            "example": "Clicksign"
+          },
+          "max_file_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "ordered": {
+            "type": "boolean"
+          }
+        }
+      },
       "EsignRequest": {
         "type": "object",
         "required": [
           "id",
-          "deal_id",
+          "record_type",
+          "record_id",
           "file_id",
           "file_name",
           "provider",
-          "environment",
+          "ordered",
           "status",
           "created_by",
           "created_at",
@@ -109881,13 +109840,6 @@
           "created_by": {
             "type": "string"
           },
-          "deal_id": {
-            "type": "string"
-          },
-          "environment": {
-            "type": "string",
-            "example": "sandbox"
-          },
           "file_id": {
             "type": "string"
           },
@@ -109903,9 +109855,31 @@
               "null"
             ]
           },
+          "ordered": {
+            "type": "boolean"
+          },
           "provider": {
             "type": "string",
             "example": "clicksign"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "deals.deal"
+          },
+          "related_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "related_type": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "signed_file_id": {
             "type": [
@@ -109994,41 +109968,22 @@
       "EsignStatus": {
         "type": "object",
         "required": [
-          "provider",
-          "environment",
           "configured",
-          "webhook_url",
+          "providers",
           "legal_notice"
         ],
         "properties": {
           "configured": {
             "type": "boolean"
           },
-          "environment": {
-            "type": "string",
-            "example": "sandbox"
-          },
           "legal_notice": {
             "type": "string"
           },
-          "provider": {
-            "type": "string",
-            "example": "clicksign"
-          },
-          "webhook_url": {
-            "type": "string"
-          }
-        }
-      },
-      "EsignWebhookResult": {
-        "type": "object",
-        "required": [
-          "status"
-        ],
-        "properties": {
-          "status": {
-            "type": "string",
-            "example": "applied"
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EsignProvider"
+            }
           }
         }
       },
@@ -140924,6 +140879,11 @@
       "x-aphel-module": "booking"
     },
     {
+      "name": "esign",
+      "description": "Electronic signature of PDFs attached to records, through provider plugins",
+      "x-aphel-module": "esign"
+    },
+    {
       "name": "reminders",
       "description": "Reminders: before a task is due and standalone reminders linked to a record",
       "x-aphel-module": "reminders"
@@ -141012,11 +140972,6 @@
       "name": "enrichment",
       "description": "Public data lookups by CNPJ and postal code, from sources contributed by plugins",
       "x-aphel-module": "enrichment"
-    },
-    {
-      "name": "esign",
-      "description": "Sends PDFs attached to deals for electronic signature on Clicksign and tracks their status through webhooks",
-      "x-aphel-module": "esign"
     },
     {
       "name": "forecast",

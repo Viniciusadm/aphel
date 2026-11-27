@@ -20,11 +20,14 @@ export interface EsignSigner {
 
 export interface EsignRequest {
   id: string
-  deal_id: string
+  record_type: string
+  record_id: string
+  related_type?: string | null
+  related_id?: string | null
   file_id: string
   file_name: string
   provider: string
-  environment: string
+  ordered: boolean
   status: EsignRequestStatus
   message?: string | null
   signed_file_id?: string | null
@@ -35,11 +38,16 @@ export interface EsignRequest {
   signers: EsignSigner[]
 }
 
+export interface EsignProvider {
+  key: string
+  label: string
+  ordered: boolean
+  max_file_bytes: number
+}
+
 export interface EsignStatus {
-  provider: string
-  environment: string
   configured: boolean
-  webhook_url: string
+  providers: EsignProvider[]
   legal_notice: string
 }
 
@@ -50,10 +58,15 @@ export interface EsignSignerInput {
 }
 
 export interface CreateEsignRequest {
-  deal_id: string
+  record_type: string
+  record_id: string
   file_id: string
   signers: EsignSignerInput[]
   message?: string
+  provider?: string
+  ordered?: boolean
+  related_type?: string
+  related_id?: string
 }
 
 const BASE = '/v1/esign'
@@ -61,12 +74,13 @@ const BASE = '/v1/esign'
 export const esignKeys = {
   all: [ESIGN_KEY] as const,
   status: () => [...esignKeys.all, 'status'] as const,
-  requests: (dealId: string) => [...esignKeys.all, 'requests', dealId] as const,
+  requests: (recordType: string, recordId: string) => [...esignKeys.all, 'requests', recordType, recordId] as const,
 }
 
 export const esignApi = {
   status: () => api.get<EsignStatus>(`${BASE}/status`),
-  requests: (dealId: string) => api.get<EsignRequest[]>(`${BASE}/requests`, { query: { deal_id: dealId } }),
+  requests: (recordType: string, recordId: string) =>
+    api.get<EsignRequest[]>(`${BASE}/requests`, { query: { record_type: recordType, record_id: recordId } }),
   create: (body: CreateEsignRequest) => api.post<EsignRequest>(`${BASE}/requests`, body),
   cancel: (requestId: string) => api.post<EsignRequest>(`${BASE}/requests/${encodeURIComponent(requestId)}/cancel`),
 }
@@ -75,8 +89,8 @@ export function useEsignStatus(enabled = true) {
   return useQuery({ queryKey: esignKeys.status(), queryFn: esignApi.status, enabled, staleTime: 60_000 })
 }
 
-export function useEsignRequests(dealId: string) {
-  return useQuery({ queryKey: esignKeys.requests(dealId), queryFn: () => esignApi.requests(dealId), refetchInterval: (query) => query.state.data?.some((request) => ['queued', 'sending', 'cancel_pending', 'cancelling', 'delivery_unknown'].includes(request.status) && Date.now() - Date.parse(request.updated_at) < 10 * 60_000) ? 3000 : false })
+export function useEsignRequests(recordType: string, recordId: string) {
+  return useQuery({ queryKey: esignKeys.requests(recordType, recordId), queryFn: () => esignApi.requests(recordType, recordId), refetchInterval: (query) => query.state.data?.some((request) => ['queued', 'sending', 'cancel_pending', 'cancelling', 'delivery_unknown'].includes(request.status) && Date.now() - Date.parse(request.updated_at) < 10 * 60_000) ? 3000 : false })
 }
 
 export function useInvalidateEsign() {

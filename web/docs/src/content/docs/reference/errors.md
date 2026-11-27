@@ -486,22 +486,23 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | --- | --- | --- |
 | `esign_delivery_claimed` | 409 | The signature request is no longer pending. |
 | `esign_delivery_unknown` | 409 | The previous provider call has an unknown outcome; reconcile it with the provider before retrying. |
-| `esign_file_not_attached` | 422 | The chosen file is not attached to the deal. |
+| `esign_file_not_attached` | 422 | The chosen file is not attached to the record. |
 | `esign_file_not_pdf` | 422 | Only PDF files can be sent for signature. |
-| `esign_file_too_large` | 422 | The PDF exceeds the 20 MB limit for signature requests. |
+| `esign_file_too_large` | 422 | The PDF exceeds the limit of the chosen provider (at most 20 MB). |
 | `esign_invalid_request` | 422 | The signature request has invalid fields. |
-| `esign_invalid_webhook_payload` | 422 | The webhook body must be JSON. |
-| `esign_not_configured` | 503 | The Clicksign access token is not configured in the module settings. |
+| `esign_not_configured` | 503 | No signature provider is installed, the chosen one is not, or its plugin is missing its credentials. |
+| `esign_notice_not_allowed` | 403 | Only the plugin of a signature provider can deliver its notices (`esign.notice`). |
+| `esign_order_unsupported` | 422 | The chosen provider cannot collect signatures in order. |
 | `esign_owner_unavailable` | 503 | No active member can act on this signature request. |
 | `esign_provider_rejected` | 422 | The signature provider rejected the request. |
-| `esign_provider_unauthorized` | 503 | O provedor de assinatura recusou o token de acesso configurado. |
+| `esign_provider_required` | 422 | Several signature providers are installed; choose one. |
+| `esign_provider_unauthorized` | 503 | The signature provider refused the credentials of its plugin. |
 | `esign_provider_unavailable` | 503 | The signature provider could not be reached. |
+| `esign_record_not_found` | 404 | The record of the signature request was not found or is not visible. |
+| `esign_related_not_found` | 404 | The related record was not found or is not visible. |
 | `esign_request_closed` | 409 | This signature request cannot be cancelled. |
 | `esign_request_not_found` | 404 | The signature request was not found. |
 | `esign_signed_document_unavailable` | 503 | The signed PDF is not available at the provider yet. |
-| `esign_webhook_not_configured` | 503 | The webhook secret is not configured. |
-| `esign_webhook_payload_too_large` | 422 | The webhook body exceeds 512 KB. |
-| `invalid_webhook_signature` | 401 | The webhook signature is missing, malformed, outside the time window or wrong. |
 
 ### Email (`email`)
 

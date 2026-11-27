@@ -172,18 +172,18 @@ The WIT contract includes HTTP `client-identity` / `authentication`, `effect-res
 | `method` | `GET`, `POST`, ... (case-insensitive). |
 | `url` | Absolute URL. |
 | `headers` | List of name/value pairs. |
-| `body` | Optional bytes, up to 5 MiB. |
+| `body` | Optional bytes, up to 16 MiB. |
 | `authentication` | Optional name of a declared `http_credential`; JS `authentication`, Rust `.authentication(name)`. Resolved in the backend for the allowed HTTPS origin. |
 | `client-identity` | Optional name of a declared `tls_identity` setting; JS `clientIdentity`, Rust `.client_identity(name)`. See [Client certificates](/_aphel/docs/plugins/settings-and-secrets/#client-certificates-mtls). |
 
-The response has `status`, `headers` and `body` (bytes, up to 5 MiB). A non-2xx status is returned as a normal response, not as an error. The JavaScript response also has `ok`, `text()`, `json()` and `header(name)`; the request accepts `json` as a shortcut for a JSON body.
+The response has `status`, `headers` and `body` (bytes, up to 16 MiB). A non-2xx status is returned as a normal response, not as an error. The JavaScript response also has `ok`, `text()`, `json()` and `header(name)`; the request accepts `json` as a shortcut for a JSON body.
 
 Policy:
 
 - The URL host must match `[http] allowed_hosts`, otherwise `403 plugin_host_not_allowed`.
 - Only `http` and `https` URLs without credentials or fragments. HTTPS may be required by the installation's outbound policy. Private networks, loopback and local names (`localhost`, `.local`, `.internal`) are refused unless the operator allowed them. A refused URL gives `422 plugin_host_not_allowed`.
 - Redirects are not followed: a `3xx` is returned to you. No proxy is used.
-- The call is limited by the time left in the current entry point (a request needs at least 100 ms left) and 5 seconds to connect. Failures give `503 plugin_http_failed`; so does a response above 5 MiB.
+- The call is limited by the time left in the current entry point (a request needs at least 100 ms left) and 5 seconds to connect. Failures give `503 plugin_http_failed`; so does a response above 16 MiB.
 - The headers `host`, `content-length`, `connection`, `transfer-encoding`, `proxy-authorization` and `upgrade` are dropped.
 
 ## Notifications and events
@@ -237,8 +237,10 @@ The live list, including whether each module is enabled, is `GET /api/v1/wasm-ru
 | `email.unlink` | write | yes | `{ thread_id, record_type, record_id }` |
 | `enrichment.apply` | write | yes | `{ lookup_id, items: [data_key], only_blank? }` returns `{ company_id, source, cnpj, fields }` |
 | `enrichment.lookup` | write | no | `{ company_id, cnpj? }` returns `{ id, company_id, cnpj, source, fetched_at, items }` |
+| `enrichment.postal_code` | read | | `{ postal_code }` returns `{ postal_code, source, address }` |
 | `esign.cancel` | write | yes | `{ id }` |
-| `esign.send` | write | yes | `{ deal_id, file_id, signers: [{ name, email, contact_id? }], message?, quote_id? }` |
+| `esign.notice` | write | no | `{ event_id, event_name, kind?: signer_signed\|signer_refused\|completed\|cancelled\|expired, references, signer_email? }` returns `{ result: applied\|ignored\|duplicate }`, only for the plugin of the request's signature provider |
+| `esign.send` | write | yes | `{ record_type, record_id, file_id, signers: [{ name, email, contact_id? }], message?, provider?, ordered?, related_type?, related_id? }` |
 | `exports.request` | write | yes | `{ record_type, format: csv\|xlsx, filter?, sort?, search?, archived?, columns? }` returns the export request |
 | `favorites.add` | write | yes | `{ favorite_type: record\|view, record_type?, record_id?, view_id? }`, needs a user actor |
 | `favorites.list` | read | | `{}` returns `{ data }`, needs a user actor |

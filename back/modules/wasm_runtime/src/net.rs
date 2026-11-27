@@ -11,8 +11,8 @@ use aphel_sdk::platform::application::outbound_http::UrlRejection;
 use aphel_sdk::platform::infrastructure::outbound_http::network::parse_webhook_url;
 use aphel_sdk::platform::infrastructure::outbound_http::{GuardedResolver, OutboundNetworkPolicy};
 
-pub const MAX_RESPONSE_BYTES: usize = 5 * 1024 * 1024;
-pub const MAX_REQUEST_BYTES: usize = 5 * 1024 * 1024;
+pub const MAX_RESPONSE_BYTES: usize = 16 * 1024 * 1024;
+pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 const MIN_REMAINING: Duration = Duration::from_millis(100);
 const MAX_CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const HOST_NOT_ALLOWED: &str = "plugin_host_not_allowed";

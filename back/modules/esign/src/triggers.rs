@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::{CANCELLED, COMPLETED, DEAL, EXPIRED, REFUSED, SENT, SIGNED};
+use crate::{CANCELLED, COMPLETED, EXPIRED, REFUSED, SENT, SIGNED};
 use aphel_contract_automation::application::AutomationTrigger;
 use aphel_contract_automation::application::triggers::{TriggerCandidate, event_context};
 use aphel_sdk::platform::application::shared::DomainEvent;
@@ -24,8 +24,8 @@ impl AutomationTrigger for EsignTrigger {
         self.description
     }
 
-    fn supports(&self, record_type: &str) -> bool {
-        record_type == DEAL
+    fn supports(&self, _record_type: &str) -> bool {
+        true
     }
 
     fn listens_to(&self, event_type: &str) -> bool {
@@ -62,7 +62,7 @@ pub(crate) fn esign_triggers() -> Vec<Arc<dyn AutomationTrigger>> {
         trigger(
             SENT,
             "Documento enviado para assinatura",
-            "Quando um PDF da oportunidade é enviado para assinatura eletrônica",
+            "Quando um PDF do registro é enviado para assinatura eletrônica",
         ),
         trigger(
             SIGNED,

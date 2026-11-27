@@ -1,47 +1,27 @@
 {
   "name": "Electronic signature",
-  "description": "Sends PDFs attached to deals for electronic signature in Clicksign and tracks the status through webhooks. No legal validity of its own: the validity is the provider's.",
+  "description": "Sends PDFs attached to any record for electronic signature, by one or more signers and in order when the provider allows, through the providers that plugins bring (such as Clicksign), and tracks the status. No legal validity of its own: the validity is the provider's.",
   "tab": "Signatures",
-  "legalNotice": "Aphel has no legal validity of its own for signatures: the validity is Clicksign's, which collects the signatures and the evidence.",
+  "legalNotice": "Aphel has no legal validity of its own for signatures: the validity is that of the chosen provider, which collects the signatures and the evidence.",
   "settings": {
-    "environment": {
-      "label": "Environment",
-      "help": "Sandbox for testing; production for real signatures",
-      "options": {
-        "sandbox": "Sandbox (testing)",
-        "production": "Production"
-      }
-    },
-    "access_token": {
-      "label": "Clicksign access token",
-      "help": "Generated in Settings → API in Clicksign; stored encrypted and never shown"
-    },
-    "webhook_secret": {
-      "label": "Webhook HMAC secret",
-      "help": "HMAC SHA256 key of the webhook registered in Clicksign (Content-Hmac header)"
-    },
     "attach_signed_document": {
-      "label": "Attach the signed PDF to the deal",
-      "help": "When completed, downloads the signed document and attaches it to the deal"
+      "label": "Attach the signed PDF to the record",
+      "help": "When finished, downloads the signed document and attaches it to the record"
     }
   },
   "settingsPanel": {
-    "stepToken": "In Clicksign, generate an API access token and paste it into \"Access token\".",
-    "stepWebhook": "Register a webhook in Clicksign pointing to the address below.",
-    "stepSecret": "Copy the webhook HMAC SHA256 key into \"Webhook HMAC secret\".",
-    "webhookUrl": "Webhook address",
-    "copy": "Copy webhook address",
-    "copied": "Address copied",
-    "configured": "Access token configured.",
-    "notConfigured": "Access token not configured yet.",
-    "enableFirst": "Enable the module to see the webhook address."
+    "providers": "Installed providers",
+    "maxSize": "PDF up to {{size}} MB",
+    "ordered": "signing in order",
+    "providerSettings": "Credentials and webhook of each provider are in its plugin settings.",
+    "noProvider": "No signature provider installed. Install a signature plugin, such as the Clicksign one.",
+    "enableFirst": "Enable the module to see the providers."
   },
   "deal": {
     "title": "Signatures",
-    "description": "Send PDFs attached to this deal (such as generated proposals) for electronic signature and track the status.",
+    "description": "Send PDFs attached to this record (such as proposals and contracts) for electronic signature and track the status.",
     "send": "Send for signature",
-    "notConfigured": "Configure the Clicksign access token in the module settings to send documents.",
-    "sandbox": "Test environment (sandbox): signatures have no real effect.",
+    "notConfigured": "No signature provider installed. Ask an administrator to install a signature plugin.",
     "emptyTitle": "No signature requests",
     "emptyDescription": "Choose an attached PDF and the signers to send.",
     "sentAt": "Created on {{date}}",
@@ -52,19 +32,19 @@
     "cancel": "Cancel",
     "cancelled": "Cancellation requested",
     "sent": "Document queued for signature",
-    "deliveryUnknown": "Delivery is awaiting confirmation. If the job fails, check the request in Clicksign before creating another one."
+    "deliveryUnknown": "Delivery awaits confirmation. If processing fails, check the request at the provider before creating another one."
   },
   "confirmCancel": {
     "title": "Cancel signature request?",
-    "description": "\"{{name}}\" will be cancelled in Clicksign and the signers will no longer be able to sign.",
+    "description": "\"{{name}}\" will be cancelled at the provider and the signers can no longer sign.",
     "confirm": "Cancel request"
   },
   "dialog": {
     "title": "Send for signature",
-    "description": "The PDF and the signers' data (name and email) will be sent to Clicksign.",
+    "description": "The PDF and the signers' data (name and email) will be sent to the signature provider.",
     "file": "Document (attached PDF)",
     "filePlaceholder": "Choose the PDF",
-    "noPdf": "No PDF attached to this deal. Attach a file or generate a proposal first.",
+    "noPdf": "No PDF attached to this record. Attach a file first.",
     "signers": "Signers",
     "noSigners": "Add at least one signer.",
     "signerName": "Signer {{index}} name",
@@ -79,7 +59,11 @@
     "privacy": "Each signer gets the invitation by email and confirms their identity with a code sent to the email.",
     "close": "Close",
     "confirm": "Send",
-    "sending": "Sending…"
+    "sending": "Sending…",
+    "provider": "Signature provider",
+    "providerPlaceholder": "Choose the provider",
+    "ordered": "Sign in order",
+    "orderedHelp": "Each signer gets the invitation only after the previous one signs, in the order of the list."
   },
   "status": {
     "sent": "Waiting",
@@ -106,26 +90,25 @@
     "cancelled": "Signature request cancelled",
     "completed": "Signature completed by all signers",
     "expired": "Signature request expired",
-    "signed_file_attached": "Signed PDF attached to the deal",
+    "signed_file_attached": "Signed PDF attached to the record",
     "signers": "Signers: {{names}}",
-    "byProvider": "Cancelled in Clicksign",
+    "byProvider": "Cancelled at the provider",
     "queued": "Signature delivery queued",
     "cancel_queued": "Signature cancellation queued",
     "failed": "Signature delivery could not be confirmed"
   },
   "errors": {
-    "esign_not_configured": "Configure the Clicksign access token",
-    "esign_file_not_attached": "The file is not attached to this deal",
+    "esign_not_configured": "No signature provider installed or configured",
+    "esign_file_not_attached": "The file is not attached to this record",
     "esign_file_not_pdf": "Only PDFs can be sent",
-    "esign_file_too_large": "The PDF is larger than 20 MB",
-    "esign_provider_rejected": "Clicksign refused the request",
-    "esign_provider_unauthorized": "Clicksign refused the access token",
-    "esign_provider_unavailable": "Clicksign is unavailable right now",
+    "esign_file_too_large": "The PDF is above the provider limit",
+    "esign_provider_rejected": "The provider refused the request",
+    "esign_provider_unauthorized": "The provider refused the plugin credentials",
+    "esign_provider_unavailable": "The provider is unavailable right now",
     "esign_request_closed": "This request is already closed",
-    "deal_not_found": "Deal not found",
-    "permission_denied": "You are not allowed to do this"
-  },
-  "placeholders": {
-    "webhookUrl": "https://"
+    "permission_denied": "You are not allowed to do this",
+    "esign_record_not_found": "Record not found",
+    "esign_provider_required": "Choose the signature provider",
+    "esign_order_unsupported": "This provider cannot collect signatures in order"
   }
 }

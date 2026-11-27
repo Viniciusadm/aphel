@@ -23,4 +23,5 @@ runtime = [
   { key = "ai_anthropic", with = "ai" },
   { key = "ai_openai", with = "ai" },
   { key = "ai_deepseek", with = "ai" },
+  { key = "esign_clicksign", with = "esign" },
 ]

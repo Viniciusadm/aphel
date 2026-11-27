@@ -18,11 +18,14 @@ pub(crate) const SIGNER_REFUSED: &str = "refused";
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct RequestRow {
     pub(crate) id: Uuid,
-    pub(crate) deal_id: Uuid,
+    pub(crate) record_type: String,
+    pub(crate) record_id: Uuid,
+    pub(crate) related_type: Option<String>,
+    pub(crate) related_id: Option<Uuid>,
     pub(crate) file_id: Uuid,
     pub(crate) file_name: String,
     pub(crate) provider: String,
-    pub(crate) environment: String,
+    pub(crate) ordered: bool,
     pub(crate) provider_envelope_id: String,
     pub(crate) provider_document_id: Option<String>,
     pub(crate) status: String,
@@ -57,7 +60,7 @@ pub(crate) struct SignerRow {
     pub(crate) refused_at: Option<DateTime<Utc>>,
 }
 
-const REQUEST_COLUMNS: &str = "id, deal_id, file_id, file_name, provider, environment, provider_envelope_id, provider_document_id, status, message, signed_file_id, created_by, created_at, updated_at, completed_at";
+const REQUEST_COLUMNS: &str = "id, record_type, record_id, related_type, related_id, file_id, file_name, provider, ordered, provider_envelope_id, provider_document_id, status, message, signed_file_id, created_by, created_at, updated_at, completed_at";
 const SIGNER_COLUMNS: &str = "id, request_id, position, contact_id, name, email, provider_signer_id, status, signed_at, refused_at";
 
 fn uuid(row: &MySqlRow, column: &str) -> Result<Uuid, AppError> {
@@ -85,11 +88,14 @@ fn optional_utc(row: &MySqlRow, column: &str) -> Result<Option<DateTime<Utc>>, A
 fn request(row: &MySqlRow) -> Result<RequestRow, AppError> {
     Ok(RequestRow {
         id: uuid(row, "id")?,
-        deal_id: uuid(row, "deal_id")?,
+        record_type: row.try_get("record_type")?,
+        record_id: uuid(row, "record_id")?,
+        related_type: row.try_get("related_type")?,
+        related_id: optional_uuid(row, "related_id")?,
         file_id: uuid(row, "file_id")?,
         file_name: row.try_get("file_name")?,
         provider: row.try_get("provider")?,
-        environment: row.try_get("environment")?,
+        ordered: row.try_get("ordered")?,
         provider_envelope_id: row.try_get("provider_envelope_id")?,
         provider_document_id: row.try_get("provider_document_id")?,
         status: row.try_get("status")?,
@@ -123,14 +129,17 @@ pub(crate) async fn insert_request(
     signers: &[SignerRow],
 ) -> Result<(), AppError> {
     sqlx::query(
-        "INSERT INTO esign_requests (id, deal_id, file_id, file_name, provider, environment, provider_envelope_id, provider_document_id, status, message, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO esign_requests (id, record_type, record_id, related_type, related_id, file_id, file_name, provider, ordered, provider_envelope_id, provider_document_id, status, message, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(row.id.to_string())
-    .bind(row.deal_id.to_string())
+    .bind(&row.record_type)
+    .bind(row.record_id.to_string())
+    .bind(&row.related_type)
+    .bind(row.related_id.map(|id| id.to_string()))
     .bind(row.file_id.to_string())
     .bind(&row.file_name)
     .bind(&row.provider)
-    .bind(&row.environment)
+    .bind(row.ordered)
     .bind(&row.provider_envelope_id)
     .bind(&row.provider_document_id)
     .bind(&row.status)
@@ -185,6 +194,7 @@ pub(crate) async fn lock_request(tx: &mut Tx, id: Uuid) -> Result<Option<Request
 
 pub(crate) async fn find_by_reference(
     pool: &MySqlPool,
+    provider: &str,
     references: &[String],
 ) -> Result<Option<RequestRow>, AppError> {
     if references.is_empty() {
@@ -192,9 +202,9 @@ pub(crate) async fn find_by_reference(
     }
     let placeholders = vec!["?"; references.len()].join(", ");
     let sql = format!(
-        "SELECT {REQUEST_COLUMNS} FROM esign_requests WHERE (provider_envelope_id IN ({placeholders}) OR provider_document_id IN ({placeholders})) ORDER BY created_at DESC LIMIT 1"
+        "SELECT {REQUEST_COLUMNS} FROM esign_requests WHERE provider = ? AND (provider_envelope_id IN ({placeholders}) OR provider_document_id IN ({placeholders})) ORDER BY created_at DESC LIMIT 1"
     );
-    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql));
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(provider.to_owned());
     for reference in references.iter().chain(references.iter()) {
         query = query.bind(reference.clone());
     }
@@ -206,15 +216,17 @@ pub(crate) async fn find_by_reference(
         .transpose()
 }
 
-pub(crate) async fn list_for_deal(
+pub(crate) async fn list_for_record(
     pool: &MySqlPool,
-    deal_id: Uuid,
+    record_type: &str,
+    record_id: Uuid,
 ) -> Result<Vec<RequestRow>, AppError> {
     let sql = format!(
-        "SELECT {REQUEST_COLUMNS} FROM esign_requests WHERE deal_id = ? ORDER BY created_at DESC LIMIT 100"
+        "SELECT {REQUEST_COLUMNS} FROM esign_requests WHERE record_type = ? AND record_id = ? ORDER BY created_at DESC LIMIT 100"
     );
     sqlx::query(sqlx::AssertSqlSafe(sql))
-        .bind(deal_id.to_string())
+        .bind(record_type)
+        .bind(record_id.to_string())
         .fetch_all(pool)
         .await?
         .iter()
@@ -308,15 +320,15 @@ pub(crate) async fn set_signed_file(tx: &mut Tx, id: Uuid, file_id: Uuid) -> Res
 
 pub(crate) async fn record_receipt(
     tx: &mut Tx,
-    body_hash: &str,
+    receipt_key: &str,
     request_id: Option<Uuid>,
     event_name: &str,
 ) -> Result<bool, AppError> {
     let result = sqlx::query(
-        "INSERT IGNORE INTO esign_webhook_receipts (id, body_hash, request_id, event_name) VALUES (?, ?, ?, ?)",
+        "INSERT IGNORE INTO esign_notice_receipts (id, receipt_key, request_id, event_name) VALUES (?, ?, ?, ?)",
     )
     .bind(Uuid::now_v7().to_string())
-    .bind(body_hash)
+    .bind(receipt_key)
     .bind(request_id.map(|id| id.to_string()))
     .bind(event_name)
     .execute(&mut **tx)
@@ -336,6 +348,14 @@ pub(crate) async fn recent_senders(pool: &MySqlPool) -> Result<Vec<Uuid>, AppErr
         .collect())
 }
 
+pub(crate) async fn providers_used(pool: &MySqlPool) -> Result<Vec<String>, AppError> {
+    Ok(
+        sqlx::query_scalar("SELECT DISTINCT provider FROM esign_requests ORDER BY provider")
+            .fetch_all(pool)
+            .await?,
+    )
+}
+
 pub(crate) async fn count_requests(pool: &MySqlPool) -> Result<i64, AppError> {
     Ok(sqlx::query_scalar("SELECT COUNT(*) FROM esign_requests")
         .fetch_one(pool)
@@ -344,7 +364,7 @@ pub(crate) async fn count_requests(pool: &MySqlPool) -> Result<i64, AppError> {
 
 pub(crate) async fn purge(tx: &mut Tx) -> Result<(), AppError> {
     for sql in [
-        "DELETE FROM esign_webhook_receipts",
+        "DELETE FROM esign_notice_receipts",
         "DELETE FROM esign_signers",
         "DELETE FROM esign_requests",
     ] {
