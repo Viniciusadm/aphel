@@ -470,7 +470,7 @@
     "messaging": {
       "appears": "como aba de conversas nas fichas de contatos e oportunidades",
       "name": "Canais de mensagem",
-      "description": "Caixa de entrada compartilhada com WhatsApp Cloud API e e-mail (IMAP/SMTP), com as conversas na timeline do contato"
+      "description": "Caixa de entrada compartilhada para WhatsApp, e-mail e outros canais, com as conversas na timeline do contato"
     },
     "notes": {
       "appears": "como aba de notas nas fichas, no cadastro rápido do botão + e na linha do tempo",

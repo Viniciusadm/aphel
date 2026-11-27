@@ -216,7 +216,6 @@ These routes need no credential and no CSRF header. Each has its own protection.
 | `/api/v1/public/book/*` | Public booking pages | Signed management links for changes |
 | `/api/v1/public/quotes/{token}` | Public quote page, accept and reject | Signed link |
 | `/api/v1/public/forms/*` | Lead forms | Allowed-origin checks and a 64 KB body limit |
-| `/api/v1/public/messaging/whatsapp/{channel_id}` | WhatsApp Cloud API callbacks | Verify token and signature |
 | `/api/v1/public/esign/webhook` | Electronic signature provider callbacks | Signature with the configured webhook secret |
 | `/api/v1/public/google/*`, `/api/v1/public/microsoft/*`, `/api/v1/public/sso/*` | Sign-in flows | Provider state parameters |
 | `/api/v1/public/themes/*`, `/api/v1/public/wasm-runtime` | Static design assets and the list of enabled plugin web bundles | Read-only, no secrets |

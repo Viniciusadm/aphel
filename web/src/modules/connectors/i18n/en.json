@@ -1,4 +1,6 @@
 {
+  "name": "Local connectors",
+  "description": "Programs installed on the company's computers that send files from folders and read local systems",
   "settings": {
     "label": "Local connectors",
     "description": "Programs installed on the organization's computers that send files from folders and read local systems."

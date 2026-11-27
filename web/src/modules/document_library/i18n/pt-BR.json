@@ -1,4 +1,6 @@
 {
+  "name": "Biblioteca de documentos",
+  "description": "Documentos por empresa ou pessoa, com tipos, validade, versões, reconhecimento automático e fila de pendências",
   "nav": {
     "inbox": "Documentos pendentes"
   },

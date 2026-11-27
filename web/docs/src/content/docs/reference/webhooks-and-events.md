@@ -531,4 +531,4 @@ Success answers `200` with `{ "data": { "request_id": "...", "status": "succeede
 
 ## Other callbacks
 
-Other modules receive provider callbacks on their own public routes under `/api/v1/public/` (WhatsApp Cloud API, the electronic signature provider, sign-in providers). They are tied to the module that configures them and verify the provider's own signature; see [Authentication](/_aphel/docs/reference/authentication/#public-endpoints).
+Other modules receive provider callbacks on their own public routes under `/api/v1/public/` (the electronic signature provider, sign-in providers); plugins receive theirs under `/api/v1/public/p/{plugin}/` (WhatsApp of Meta and Z-API). They are tied to the module that configures them and verify the provider's own signature; see [Authentication](/_aphel/docs/reference/authentication/#public-endpoints).

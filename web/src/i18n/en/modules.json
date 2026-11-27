@@ -470,7 +470,7 @@
     "messaging": {
       "appears": "as a conversations tab on contacts and deals",
       "name": "Messaging channels",
-      "description": "Shared inbox with WhatsApp Cloud API and e-mail (IMAP/SMTP), with conversations on the contact timeline"
+      "description": "Shared inbox for WhatsApp, e-mail and other channels, with conversations on the contact timeline"
     },
     "notes": {
       "appears": "as a notes tab on records, in the quick add of the + button and in the timeline",

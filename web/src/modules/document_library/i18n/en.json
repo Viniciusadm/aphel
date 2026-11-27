@@ -1,4 +1,6 @@
 {
+  "name": "Document library",
+  "description": "Documents per company or person, with types, validity, versions, automatic recognition and a pending queue",
   "nav": {
     "inbox": "Pending documents"
   },

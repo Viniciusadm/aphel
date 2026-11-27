@@ -1,6 +1,6 @@
 {
   "name": "Canais de mensagem",
-  "description": "Caixa de entrada compartilhada com WhatsApp Cloud API e e-mail (IMAP/SMTP), com as conversas na timeline do contato",
+  "description": "Caixa de entrada compartilhada para WhatsApp, e-mail e outros canais, com as conversas na timeline do contato",
   "settings": {
     "create_unknown_contacts": {
       "label": "Criar contato para remetente desconhecido",

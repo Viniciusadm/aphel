@@ -1,4 +1,3 @@
-pub(crate) mod whatsapp;
 use crate::{KEY, store::StoredChannel};
 use aphel_kernel::{
     Ctx,
@@ -9,7 +8,6 @@ use aphel_kernel::{
 };
 pub(crate) use aphel_sdk::messaging::*;
 use std::collections::BTreeMap;
-pub(crate) use whatsapp::{APP_SECRET, VERIFY_TOKEN, parse_webhook};
 pub(crate) fn secret_name(channel_id: uuid::Uuid, name: &str) -> String {
     format!("channel:{channel_id}:{name}")
 }
@@ -95,23 +93,4 @@ pub(crate) async fn remove_credentials(
         remove_credential(ctx, tx, channel.id, name).await?;
     }
     Ok(())
-}
-
-pub(crate) fn http_error(error: &reqwest::Error) -> ChannelError {
-    if error.is_timeout() {
-        ChannelError::transient(
-            "messaging_provider_timeout",
-            "the provider did not answer in time",
-        )
-    } else if error.is_connect() {
-        ChannelError::transient(
-            "messaging_provider_unreachable",
-            "could not connect to the provider",
-        )
-    } else {
-        ChannelError::transient(
-            "messaging_provider_error",
-            "communication with the provider failed",
-        )
-    }
 }

@@ -671,8 +671,6 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `messaging_provider_unreachable` | 503 | The messaging provider could not be reached; the message is retried. |
 | `messaging_record_not_accessible` | 422 | The record does not exist or the user cannot read it. |
 | `whatsapp_auth_failed` | 422 | WhatsApp rejected the access token; generate a new one and save the channel again. |
-| `whatsapp_invalid_signature` | 401 | The WhatsApp webhook signature is wrong. |
-| `whatsapp_invalid_verify_token` | 403 | The WhatsApp verification token is wrong. |
 | `whatsapp_provider_error` | 503 | WhatsApp answered with an error; the message shows the reason. |
 | `whatsapp_window_closed` | 422 | The 24-hour window to reply on WhatsApp is closed; send an approved template. |
 

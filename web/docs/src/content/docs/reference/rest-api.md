@@ -181,7 +181,7 @@ The table lists every tag of the OpenAPI document, the module that contributes i
 | `lifecycle` | `leads` | 12 | Lifecycle stages of people and organizations: automatic transitions, stage history, conversion report, lead inbox actions (qualify, disqualify, convert) and disqualification reasons |
 | `line-items` | `line_items` | 6 | Scoped record line items and total policy |
 | `communication` | `messaging` | 3 | Communication opt-outs |
-| `messaging` | `messaging` | 16 | Shared inbox for WhatsApp Cloud API and email (IMAP/SMTP) |
+| `messaging` | `messaging` | 16 | Shared inbox for the channels contributed by modules and plugins |
 | `microsoft` | `microsoft` | 7 | Login with a Microsoft account (Entra ID), Outlook calendar meeting sync and Outlook mailboxes |
 | `currencies` | `money` | 9 | Enabled currencies of the organization and dated exchange rates to the base currency |
 | `notes` | `notes` | 8 | Notes attached to records |

@@ -17,7 +17,6 @@ pub(crate) mod links;
 pub(crate) mod media;
 pub(crate) mod model;
 pub(crate) mod notifications;
-pub(crate) mod public;
 pub(crate) mod sending;
 pub(crate) mod store;
 use store::reference_cleanup;
@@ -31,8 +30,7 @@ use uuid::Uuid;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{
-    AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind,
-    module_secret_key, module_settings,
+    AppBuilder, Manifest, Migration, Module, ModuleCtx, SettingField, SettingKind, module_settings,
 };
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::{AccessScope, Permission, PermissionDefinition};
@@ -56,8 +54,6 @@ pub(crate) const CHANNEL_DELETED: &str = "messaging_channel.deleted";
 pub(crate) const SETTING_CREATE_CONTACTS: &str = "create_unknown_contacts";
 pub(crate) const SETTING_ACTING_USER: &str = "acting_user_email";
 
-pub(crate) const PUBLIC_WHATSAPP_PATH: &str = "/api/v1/public/messaging/whatsapp";
-
 pub(crate) fn job_kind(kind: &str) -> String {
     format!("{KEY}.{kind}")
 }
@@ -68,14 +64,6 @@ pub(crate) fn job_unique_key(key: &str) -> String {
 
 pub(crate) async fn settings(ctx: &Ctx<'_>) -> Result<Value, AppError> {
     module_settings(ctx.pool(), KEY).await
-}
-
-pub(crate) async fn secret(ctx: &Ctx<'_>, name: &str) -> Result<Option<String>, AppError> {
-    Ok(ctx
-        .secrets()?
-        .reveal(&AccessScope::system(), &module_secret_key(KEY, name))
-        .await?
-        .map(|secret| secret.expose().to_owned()))
 }
 
 pub(crate) fn user_uuid(scope: &AccessScope) -> Result<Uuid, AppError> {
@@ -204,9 +192,6 @@ impl Module for MessagingModule {
         app.contribute::<dyn aphel_sdk::platform::application::files::FileReferenceSource>(
             std::sync::Arc::new(AttachmentFiles),
         );
-        app.contribute::<dyn aphel_sdk::messaging::MessagingChannel>(std::sync::Arc::new(
-            channels::whatsapp::WhatsappChannel,
-        ));
         app.openapi_tag(opt_out_http::TAG, "Communication opt-outs")
             .routes(|_| opt_out_http::router());
         app.contribute::<dyn aphel_sdk::platform::application::mail::MailRecipientPolicy>(
@@ -214,10 +199,9 @@ impl Module for MessagingModule {
         );
         app.openapi_tag(
             TAG,
-            "Shared inbox for WhatsApp Cloud API and email (IMAP/SMTP)",
+            "Shared inbox for the channels contributed by modules and plugins",
         )
         .routes(|_| channel_routes::router().merge(inbox_routes::router()))
-        .public_routes(|_| public::router())
         .triggers(triggers::messaging_triggers())
         .action(std::sync::Arc::new(automation::SendMessage))
         .worker(jobs::messaging_worker);

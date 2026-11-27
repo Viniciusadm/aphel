@@ -174,21 +174,6 @@ where
     row.as_ref().map(channel_from_row).transpose()
 }
 
-pub(crate) async fn find_channel_for_webhook(
-    pool: &MySqlPool,
-    id: Uuid,
-    kind: ChannelKind,
-) -> Result<Option<StoredChannel>, AppError> {
-    let row = sqlx::query(AssertSqlSafe(format!(
-        "SELECT {CHANNEL_COLUMNS} FROM messaging_channels WHERE id = ? AND kind = ?"
-    )))
-    .bind(id.to_string())
-    .bind(kind.as_str())
-    .fetch_optional(pool)
-    .await?;
-    row.as_ref().map(channel_from_row).transpose()
-}
-
 pub(crate) async fn polling_channels(pool: &MySqlPool) -> Result<Vec<StoredChannel>, AppError> {
     let rows = sqlx::query(AssertSqlSafe(format!(
         "SELECT {CHANNEL_COLUMNS} FROM messaging_channels WHERE kind = 'email' AND is_active = 1"

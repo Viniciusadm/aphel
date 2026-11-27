@@ -1,4 +1,6 @@
 {
+  "name": "Conectores locais",
+  "description": "Programas instalados nos computadores da empresa que enviam arquivos de pastas e leem sistemas locais",
   "settings": {
     "label": "Conectores locais",
     "description": "Programas instalados nos computadores do escritório que enviam arquivos de pastas e leem sistemas locais."

@@ -375,7 +375,7 @@ A library of images and files (`media.asset`) with name, alternative text, capti
 
 ### Messaging channels (`messaging`)
 
-Shared inbox for WhatsApp Cloud API and email (IMAP/SMTP), with conversations on the contact timeline.
+Shared inbox for the channels contributed by modules and plugins (email, WhatsApp), with conversations on the contact timeline.
 
 | | |
 | --- | --- |

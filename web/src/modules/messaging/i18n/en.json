@@ -1,6 +1,6 @@
 {
   "name": "Messaging channels",
-  "description": "Shared inbox with WhatsApp Cloud API and e-mail (IMAP/SMTP), with conversations on the contact timeline",
+  "description": "Shared inbox for WhatsApp, e-mail and other channels, with conversations on the contact timeline",
   "settings": {
     "create_unknown_contacts": {
       "label": "Create a contact for unknown senders",
