@@ -13,6 +13,72 @@
         "key": "dexion_code",
         "label": "Código Dexion",
         "type": "text"
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "honorarios",
+        "label": "Honorários mensais",
+        "type": "currency",
+        "config": {
+          "currency": "BRL"
+        }
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "dia_vencimento",
+        "label": "Dia de vencimento dos honorários",
+        "type": "number",
+        "config": {
+          "min": 1,
+          "max": 31,
+          "decimals": 0
+        }
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "regime_tributario",
+        "label": "Regime tributário",
+        "type": "select",
+        "options": [
+          {
+            "value": "mei",
+            "label": "MEI",
+            "color": "#6e7781"
+          },
+          {
+            "value": "simples",
+            "label": "Simples Nacional",
+            "color": "#1f6feb"
+          },
+          {
+            "value": "presumido",
+            "label": "Lucro Presumido",
+            "color": "#8250df"
+          },
+          {
+            "value": "real",
+            "label": "Lucro Real",
+            "color": "#d1631a"
+          }
+        ]
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "inscricao_estadual",
+        "label": "Inscrição estadual",
+        "type": "text"
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "inscricao_municipal",
+        "label": "Inscrição municipal",
+        "type": "text"
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "responsavel_escritorio",
+        "label": "Responsável no escritório",
+        "type": "user"
       }
     ],
     "document_types": {
@@ -570,6 +636,124 @@
           "field": "dexion_code"
         }
       ]
-    }
+    },
+    "teams": [
+      {
+        "key": "contabil",
+        "name": "Contábil"
+      },
+      {
+        "key": "fiscal",
+        "name": "Fiscal"
+      },
+      {
+        "key": "departamento_pessoal",
+        "name": "Departamento pessoal"
+      },
+      {
+        "key": "societario",
+        "name": "Societário"
+      }
+    ],
+    "services": [
+      {
+        "key": "segunda_via_guia",
+        "name": "Segunda via de guia de imposto",
+        "description": "DAS, DARF, GPS ou outra guia que a empresa precisa pagar.",
+        "team": "fiscal",
+        "default_priority": "high",
+        "execution_mode": "manual",
+        "required_info": [
+          "Qual guia",
+          "Competência"
+        ],
+        "ai_instructions": "Use quando o cliente pede uma guia de imposto para pagar ou uma segunda via.",
+        "customer_requestable": true
+      },
+      {
+        "key": "certidao",
+        "name": "Certidão ou declaração",
+        "description": "Certidão negativa, declaração de faturamento ou outro documento oficial.",
+        "team": "fiscal",
+        "default_priority": "normal",
+        "execution_mode": "manual",
+        "required_info": [
+          "Qual documento",
+          "Para que vai usar"
+        ],
+        "ai_instructions": "Use para pedidos de certidões e declarações que o escritório emite ou consulta.",
+        "customer_requestable": true
+      },
+      {
+        "key": "admissao",
+        "name": "Admissão de funcionário",
+        "description": "Contratação de um novo funcionário.",
+        "team": "departamento_pessoal",
+        "default_priority": "high",
+        "execution_mode": "manual",
+        "required_info": [
+          "Nome do funcionário",
+          "Cargo e salário",
+          "Data de início"
+        ],
+        "ai_instructions": "Use quando o cliente vai contratar alguém.",
+        "customer_requestable": true
+      },
+      {
+        "key": "rescisao",
+        "name": "Rescisão de contrato",
+        "description": "Desligamento de um funcionário.",
+        "team": "departamento_pessoal",
+        "default_priority": "high",
+        "execution_mode": "manual",
+        "required_info": [
+          "Nome do funcionário",
+          "Tipo de desligamento",
+          "Último dia trabalhado"
+        ],
+        "ai_instructions": "Use para demissões, pedidos de demissão e fim de contrato.",
+        "customer_requestable": true
+      },
+      {
+        "key": "ferias",
+        "name": "Férias de funcionário",
+        "description": "Programação e cálculo de férias.",
+        "team": "departamento_pessoal",
+        "default_priority": "normal",
+        "execution_mode": "manual",
+        "required_info": [
+          "Nome do funcionário",
+          "Período desejado"
+        ],
+        "ai_instructions": "Use para pedidos de férias de funcionários do cliente.",
+        "customer_requestable": true
+      },
+      {
+        "key": "alteracao_contratual",
+        "name": "Alteração contratual",
+        "description": "Mudança de endereço, sócios, capital, atividade ou nome da empresa.",
+        "team": "societario",
+        "default_priority": "normal",
+        "execution_mode": "manual",
+        "required_info": [
+          "O que muda"
+        ],
+        "ai_instructions": "Use para mudanças no contrato social ou no cadastro da empresa nos órgãos.",
+        "customer_requestable": true
+      },
+      {
+        "key": "duvida_contabil",
+        "name": "Dúvida para o escritório",
+        "description": "Qualquer dúvida sobre impostos, folha, contabilidade ou prazos.",
+        "team": "contabil",
+        "default_priority": "normal",
+        "execution_mode": "manual",
+        "required_info": [
+          "A dúvida"
+        ],
+        "ai_instructions": "Use quando o cliente só quer uma orientação.",
+        "customer_requestable": true
+      }
+    ]
   }
 }

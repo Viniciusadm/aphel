@@ -13,6 +13,72 @@
         "key": "dexion_code",
         "label": "Dexion code",
         "type": "text"
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "honorarios",
+        "label": "Monthly fee",
+        "type": "currency",
+        "config": {
+          "currency": "BRL"
+        }
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "dia_vencimento",
+        "label": "Fee due day",
+        "type": "number",
+        "config": {
+          "min": 1,
+          "max": 31,
+          "decimals": 0
+        }
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "regime_tributario",
+        "label": "Tax regime",
+        "type": "select",
+        "options": [
+          {
+            "value": "mei",
+            "label": "MEI",
+            "color": "#6e7781"
+          },
+          {
+            "value": "simples",
+            "label": "Simples Nacional",
+            "color": "#1f6feb"
+          },
+          {
+            "value": "presumido",
+            "label": "Presumed profit",
+            "color": "#8250df"
+          },
+          {
+            "value": "real",
+            "label": "Actual profit",
+            "color": "#d1631a"
+          }
+        ]
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "inscricao_estadual",
+        "label": "State registration",
+        "type": "text"
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "inscricao_municipal",
+        "label": "Municipal registration",
+        "type": "text"
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "responsavel_escritorio",
+        "label": "Responsible at the firm",
+        "type": "user"
       }
     ],
     "document_types": {
@@ -570,6 +636,124 @@
           "field": "dexion_code"
         }
       ]
-    }
+    },
+    "teams": [
+      {
+        "key": "contabil",
+        "name": "Accounting"
+      },
+      {
+        "key": "fiscal",
+        "name": "Tax"
+      },
+      {
+        "key": "departamento_pessoal",
+        "name": "Payroll"
+      },
+      {
+        "key": "societario",
+        "name": "Corporate"
+      }
+    ],
+    "services": [
+      {
+        "key": "segunda_via_guia",
+        "name": "Copy of a tax slip",
+        "description": "DAS, DARF, GPS or another slip the company has to pay.",
+        "team": "fiscal",
+        "default_priority": "high",
+        "execution_mode": "manual",
+        "required_info": [
+          "Which slip",
+          "Period"
+        ],
+        "ai_instructions": "Use when the client asks for a tax slip to pay or a copy of one.",
+        "customer_requestable": true
+      },
+      {
+        "key": "certidao",
+        "name": "Certificate or statement",
+        "description": "Clearance certificate, revenue statement or another official document.",
+        "team": "fiscal",
+        "default_priority": "normal",
+        "execution_mode": "manual",
+        "required_info": [
+          "Which document",
+          "What it is for"
+        ],
+        "ai_instructions": "Use for requests of certificates and statements the firm issues or looks up.",
+        "customer_requestable": true
+      },
+      {
+        "key": "admissao",
+        "name": "Employee hiring",
+        "description": "Hiring a new employee.",
+        "team": "departamento_pessoal",
+        "default_priority": "high",
+        "execution_mode": "manual",
+        "required_info": [
+          "Employee name",
+          "Role and salary",
+          "Start date"
+        ],
+        "ai_instructions": "Use when the client is hiring someone.",
+        "customer_requestable": true
+      },
+      {
+        "key": "rescisao",
+        "name": "Employment termination",
+        "description": "An employee leaving.",
+        "team": "departamento_pessoal",
+        "default_priority": "high",
+        "execution_mode": "manual",
+        "required_info": [
+          "Employee name",
+          "Kind of termination",
+          "Last day worked"
+        ],
+        "ai_instructions": "Use for dismissals, resignations and end of contracts.",
+        "customer_requestable": true
+      },
+      {
+        "key": "ferias",
+        "name": "Employee vacation",
+        "description": "Scheduling and calculating vacations.",
+        "team": "departamento_pessoal",
+        "default_priority": "normal",
+        "execution_mode": "manual",
+        "required_info": [
+          "Employee name",
+          "Desired period"
+        ],
+        "ai_instructions": "Use for vacation requests of the client's employees.",
+        "customer_requestable": true
+      },
+      {
+        "key": "alteracao_contratual",
+        "name": "Change to the articles",
+        "description": "Change of address, partners, capital, activity or name of the company.",
+        "team": "societario",
+        "default_priority": "normal",
+        "execution_mode": "manual",
+        "required_info": [
+          "What changes"
+        ],
+        "ai_instructions": "Use for changes to the articles or to the company's registration at the agencies.",
+        "customer_requestable": true
+      },
+      {
+        "key": "duvida_contabil",
+        "name": "Question for the firm",
+        "description": "Any question about taxes, payroll, accounting or deadlines.",
+        "team": "contabil",
+        "default_priority": "normal",
+        "execution_mode": "manual",
+        "required_info": [
+          "The question"
+        ],
+        "ai_instructions": "Use when the client only wants guidance.",
+        "customer_requestable": true
+      }
+    ]
   }
 }
