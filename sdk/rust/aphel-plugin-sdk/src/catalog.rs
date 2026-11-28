@@ -21,6 +21,7 @@ pub mod operations {
     pub const DEALS_MOVE_PIPELINE: &str = "deals.move_pipeline";
     pub const DEALS_MOVE_STAGE: &str = "deals.move_stage";
     pub const DOCUMENT_LIBRARY_DELIVER: &str = "document_library.deliver";
+    pub const DOCUMENTS_RENDER: &str = "documents.render";
     pub const DUPLICATES_CHECK: &str = "duplicates.check";
     pub const DUPLICATES_DISMISS: &str = "duplicates.dismiss";
     pub const DUPLICATES_MERGE: &str = "duplicates.merge";
@@ -32,6 +33,7 @@ pub mod operations {
     pub const ENRICHMENT_LOOKUP: &str = "enrichment.lookup";
     pub const ENRICHMENT_POSTAL_CODE: &str = "enrichment.postal_code";
     pub const ESIGN_CANCEL: &str = "esign.cancel";
+    pub const ESIGN_GET: &str = "esign.get";
     pub const ESIGN_NOTICE: &str = "esign.notice";
     pub const ESIGN_SEND: &str = "esign.send";
     pub const EXPORTS_REQUEST: &str = "exports.request";

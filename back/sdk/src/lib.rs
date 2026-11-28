@@ -156,6 +156,7 @@ pub mod files {
         delete_objects, discard, find, public_url, put_bytes, read_all, register, release,
     };
     pub use crate::generated_files::*;
+    pub use aphel_kernel::application::files::NewFile;
     pub use aphel_kernel::infrastructure::storage::references::delete_unreferenced_files;
 }
 

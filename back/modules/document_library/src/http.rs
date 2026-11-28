@@ -510,6 +510,7 @@ async fn upload_document(
         owner,
         type_id,
         metadata: metadata.map(Detected::from).unwrap_or_default(),
+        unregistered: None,
     };
     let response = match service::ingest(&ctx, incoming, content).await? {
         Outcome::Stored(document) => UploadResponse {

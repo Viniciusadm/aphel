@@ -650,6 +650,20 @@
           "rules": [],
           "extraction": {},
           "position": 29
+        },
+        {
+          "key": "demonstrativo_faturamento",
+          "name": "Demonstrativo de faturamento",
+          "group_name": "Fiscal",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Faturamento_{DDMMAA}.pdf",
+          "validity": "none",
+          "versioning": "sequence",
+          "rules": [],
+          "extraction": {},
+          "position": 30
         }
       ],
       "owner_rules": [

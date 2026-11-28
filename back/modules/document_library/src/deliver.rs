@@ -88,9 +88,6 @@ pub(crate) fn deliver<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a>
             ctx.now(),
         )
         .await?;
-        let mut tx = ctx.begin().await?;
-        aphel_sdk::files::register(ctx.pool(), &mut tx, &stored).await?;
-        tx.commit().await.map_err(AppError::from)?;
         let incoming = Incoming {
             file_id: stored.id,
             file_name: name,
@@ -111,6 +108,7 @@ pub(crate) fn deliver<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a>
                     .map(|value| value.chars().take(100).collect()),
                 ..Detected::default()
             },
+            unregistered: Some(stored),
         };
         let output = match service::ingest(ctx, incoming, content).await? {
             Outcome::Stored(document) => json!({ "outcome": "stored", "document_id": document.id }),

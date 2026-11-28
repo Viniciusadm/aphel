@@ -442,6 +442,16 @@ pub(crate) struct Incoming {
     pub(crate) owner: Option<RecordRef>,
     pub(crate) type_id: Option<Uuid>,
     pub(crate) metadata: Detected,
+    /// A file already in storage whose row is written in the same transaction as the
+    /// document or the inbox item, so a delivery commits once.
+    pub(crate) unregistered: Option<aphel_sdk::files::NewFile>,
+}
+
+async fn register_pending(ctx: &Ctx<'_>, tx: &mut Tx, incoming: &Incoming) -> Result<(), AppError> {
+    if let Some(file) = &incoming.unregistered {
+        aphel_sdk::files::register(ctx.pool(), tx, file).await?;
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone)]
@@ -699,6 +709,7 @@ async fn pend(
         created_at: ctx.now(),
     };
     let mut tx = ctx.begin().await?;
+    register_pending(ctx, &mut tx, incoming).await?;
     store::insert_inbox(&mut tx, &item).await?;
     tx.commit().await?;
     Ok(Outcome::Pending(item))
@@ -788,6 +799,7 @@ async fn place(
         .find(|document| document.checksum == incoming.checksum)
     {
         let same = (*same).clone();
+        register_pending(ctx, &mut tx, incoming).await?;
         tx.commit().await?;
         return Ok(Outcome::AlreadyStored(same));
     }
@@ -846,6 +858,7 @@ async fn place(
         created_by: actor_id(ctx),
         created_at: ctx.now(),
     };
+    register_pending(ctx, &mut tx, incoming).await?;
     store::insert_document(&mut tx, &document).await?;
     let replaced: Vec<Uuid> = slot.iter().map(|document| document.id).collect();
     store::mark_replaced(&mut tx, &replaced, document.id).await?;
@@ -942,6 +955,7 @@ pub(crate) async fn resolve(
         owner: Some(owner.clone()),
         type_id: Some(kind.id),
         metadata: resolution.metadata,
+        unregistered: None,
     };
     let analysis = analyze(ctx, &incoming, content).await?;
     let document = match place(
@@ -1103,6 +1117,7 @@ pub(crate) async fn test(
         owner: None,
         type_id: None,
         metadata: Detected::default(),
+        unregistered: None,
     };
     let mut analysis = analyze(ctx, &incoming, content).await?;
     let mut rules_match = None;

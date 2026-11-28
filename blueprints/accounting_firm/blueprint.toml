@@ -12,6 +12,7 @@ required = [
   "customer_portal",
   "certificates",
   "finance",
+  "documents",
 ]
 recommended = [
   "enrichment",

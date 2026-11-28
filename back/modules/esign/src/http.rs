@@ -31,7 +31,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(cancel_request))
 }
 
-fn require_viewer(scope: &AccessScope) -> Result<(), AppError> {
+pub(crate) fn require_viewer(scope: &AccessScope) -> Result<(), AppError> {
     if !can(scope, &VIEW) {
         scope.require(&SEND)?;
     }

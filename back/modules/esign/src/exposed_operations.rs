@@ -36,6 +36,20 @@ fn send<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
     })
 }
 
+fn get<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
+    Box::pin(async move {
+        crate::http::require_viewer(ctx.scope)?;
+        let input: RequestId = operation_input(input)?;
+        let id = Uuid::parse_str(input.id.trim()).map_err(|_| service::request_not_found())?;
+        let row = store::find_request(ctx.pool(), id)
+            .await?
+            .ok_or_else(service::request_not_found)?;
+        service::load_target(ctx, ctx.scope, &service::record_of(&row)?).await?;
+        let mut items = present_many(ctx, vec![row]).await?;
+        operation_output(items.remove(0))
+    })
+}
+
 fn cancel<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
     Box::pin(async move {
         ctx.scope.require(&SEND)?;
@@ -149,10 +163,18 @@ fn notice<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
 
 const OP_ESIGN_SEND: OperationKey<Value, Value> = operation!("esign.send");
 const OP_ESIGN_CANCEL: OperationKey<Value, Value> = operation!("esign.cancel");
+const OP_ESIGN_GET: OperationKey<Value, Value> = operation!("esign.get");
 const OP_ESIGN_NOTICE: OperationKey<Value, Value> = operation!("esign.notice");
 
 pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
     app.operation(OP_ESIGN_SEND, OperationSpec::write("Queue a PDF attached to a record for electronic signature (needs esign.send and read access to the record): { record_type, record_id, file_id, signers: [{ name, email, contact_id? }], message?, provider?, ordered?, related_type?, related_id? }").durable(), send);
+    app.operation(
+        OP_ESIGN_GET,
+        OperationSpec::read(
+            "A signature request with its status and signers (needs esign.view or esign.send and read access to the record): { id } -> { id, record_type, record_id, file_id, file_name, provider, status, signed_file_id, completed_at, signers }",
+        ),
+        get,
+    );
     app.operation(
         OP_ESIGN_CANCEL,
         OperationSpec::write(

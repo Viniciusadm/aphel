@@ -44,6 +44,7 @@ async fn receive(ctx: &Ctx<'_>, file: IntakeFile) -> Result<IntakeOutcome, AppEr
         owner: None,
         type_id: None,
         metadata: Detected::default(),
+        unregistered: None,
     };
     Ok(match service::ingest(ctx, incoming, content).await? {
         Outcome::Stored(document) => IntakeOutcome {
