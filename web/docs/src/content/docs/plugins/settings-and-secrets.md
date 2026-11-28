@@ -231,6 +231,18 @@ ctx.http().send(
 
 The backend reads the certificate from the vault only for that request, with the permissions of the call: the caller must hold `certificates.use`, and each use is recorded as `certificate.used`. It is not available to deferred HTTP effects. An expired certificate or a record without one fails the request.
 
+To hand the certificate to a service that keeps its own copy (an invoicing service, for example), use `send-certificate` instead (Rust `ctx.http().send_certificate(certificate, file_field, password_field, request)`, JavaScript `ctx.http.sendCertificate({ certificate, fileField, passwordField, url })`). The host rebuilds the PKCS#12 from the vault with a fresh random password and sends a `multipart/form-data` body with the file in `file_field` and the password in `password_field`; the plugin builds the rest of the request (method, URL, headers) without a body and never sees the key or the password. The origin must be in `certificate_origins` or be the HTTPS host of one of the plugin's `setting_hosts`, the same rules of `certificates.use` apply, and each export is recorded as `certificate.used` with `algorithm` `pkcs12_export`.
+
+```rust
+ctx.http().send_certificate(
+    &format!("record:organizations.organization:{company_id}"),
+    "file",
+    "password",
+    HttpRequest::new("POST", format!("{base}/api/v1/establishments/{id}/certificate"))
+        .bearer(&api_key),
+)?;
+```
+
 ## Signing without exposing private keys
 
 Use `type = "signing_identity"` and an explicit `signing_algorithms = ["rsa_pkcs1_sha256"]` list. Upload the same PEM format as mTLS. A `tls_identity` may also declare `signing_algorithms` to use its existing certificate for both purposes; mTLS alone never grants signing access. Standalone signing credentials have the separate vault owner `plugin_signing` and cannot be read with `ctx.secret`.

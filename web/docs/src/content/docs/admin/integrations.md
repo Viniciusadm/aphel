@@ -116,7 +116,21 @@ The `fiscal_audit` plugin audits the NF-e, NFC-e and NFS-e (ABRASF) XMLs the cli
 | R4 | The CST is one of those accepted for the CFOP (`5102: 00,20`, one line per CFOP) | Firm default, off until you review it |
 | R5 | NFS-e: ISS rate and withholdings (ISS, INSS, IRRF, CSLL, PIS, COFINS) by CNAE and taker; a taker not listed is R5-A | **Regras de NFS-e** of the company |
 
-R1 to R4 are **Regras de auditoria de NF-e**: a rule with a company overrides the default for that company. Each problem is an **Achado fiscal** (warning or error), which the team resolves or ignores with a note; changing a rule audits that company's notes again, keeping what was resolved or ignored. `fiscal_audit.summary` gives the open findings per company and month, and `fiscal_audit.import` (`{ file_id }`) imports a stored file for other plugins. The **Fiscal** role preset gives the audit to the fiscal team.
+R1 to R4 are **Regras de auditoria de NF-e**: a rule with a company overrides the default for that company. Each problem is an **Achado fiscal** (warning or error), which the team resolves or ignores with a note; changing a rule audits that company's notes again, keeping what was resolved or ignored. `fiscal_audit.summary` gives the open findings per company and month, and `fiscal_audit.import` (`{ file_id }`, or `{ name, content_base64 }`) imports a file for other plugins, such as the notes received through the Emissor. The **Fiscal** role preset gives the audit to the fiscal team.
+
+## Invoices (Emissor)
+
+The `fiscal_emissor` plugin issues service invoices (NFS-e) and NF-e of the firm and of its clients through the **Emissor**, the separate invoicing service that talks to the city halls and the SEFAZ. Aphel keeps the fiscal documents (in the `fiscal_core` plugin, with the PDV's NFC-e) and the Emissor numbers, signs and transmits them.
+
+1. **Connection.** In the plugin settings put the Emissor address (HTTPS), the partner key (`fk_partner_…`, with the scopes `accounts:manage`, `documents:*`, `establishments:*`, `dfe:*`, `webhooks:manage` and `sso:create`), a secret of 32 to 128 visible characters for the callbacks, and the environment (homologation first). Then call `POST /api/v1/p/fiscal_emissor/setup` with `{ "public_url": "https://<this Aphel>" }` once: it registers `…/api/v1/public/p/fiscal_emissor/webhook` in the Emissor with that secret.
+2. **Companies.** On a company, **Notas fiscais** › **Ligar ao Emissor** creates its sub-account and establishment from its fields: CNPJ, name, address (the IBGE city code comes from the postal code), **Inscrição estadual** (empty is ISENTO, and then the company does not issue NF-e), **Inscrição municipal** and **Regime tributário** (MEI, Simples Nacional or not opting). Missing fields are listed. **Atualizar dados no Emissor** sends them again.
+3. **Certificate.** **Enviar certificado** hands the company's A1 from the [certificate vault](/_aphel/docs/admin/certificates/) to the Emissor; it is sent again whenever the certificate is added or replaced in the vault. The plugin never sees the key: Aphel rebuilds the file with a one-time password and records the use as `certificate.used`. The Emissor's warnings of expiring certificates show on the company and become the event `plugin.fiscal_emissor.certificate_expiring`.
+4. **Issuing.** **Emitir NFS-e** asks for the customer, amount, description, national service code (cTribNac), NBS (when the code has more than one, the error lists them) and, optionally, the ISS rate and the period. The fee of a receivable in [Finance](/_aphel/docs/admin/finance/) is issued by the firm's company (setting) to the entry's company with the configured service, NBS (113022100, accounting services, by default) and description: on the entry, **Nota fiscal** › **Emitir NFS-e dos honorários**, or automatically when the recurring charge is created or paid (setting). Each request is issued once, however often it is repeated.
+5. **Results.** The Emissor's callbacks are checked (signature, five-minute window, each event once) and move the note to authorized, rejected or cancelled; every hour the plugin also fetches events that did not arrive. An authorized note gets its PDF and XML, and the PDF goes to the document library of the company that received it, as **Nota fiscal emitida**. A rejection shows the authority's message, publishes `plugin.fiscal_emissor.document_failed` for automations and can be sent again with the same number after the data is fixed. **Cancelar nota** asks for a reason of at least 15 characters.
+6. **Received notes.** Notes the companies receive arrive from the Emissor and go to the [fiscal audit](#fiscal-audit) when `fiscal_audit` is installed.
+7. **Fine-tuning.** **Abrir no Emissor** opens the Emissor panel for that company with a one-time link, for series, ICMS by state and the request to issue in production.
+
+`fiscal_emissor.issue` (administrators and managers) issues and cancels; `fiscal_emissor.manage` (administrators) links companies and sends certificates. The accounting firm blueprint installs both plugins; nothing is issued until the connection is configured.
 
 ## Payroll (departamento pessoal)
 
@@ -128,15 +142,6 @@ The `br_payroll` plugin brings the firm's payroll work with its clients to the [
 - **Vacations.** The client sees each employee's vacation situation under the CLT and requests vacations (start, days, selling a third, advancing the 13th); a request that exceeds the available days is refused. Each request is a **Pedido de férias** and opens a ticket with the chosen service.
 - **Termination estimate.** The five CLT kinds with the employee's salary, hiring date, vacations and the INSS and IRRF tables of the payroll system, the same calculation as GDoc. Nothing is saved.
 - **Hiring.** The client starts an **Admissão** with the CPF (the name comes from the SERPRO when the `serpro` plugin is installed), fills the contract and personal data (the address from the postal code), attaches the documents and can have the AI read them to fill the empty fields (`ai_fields` set up for **Admissão**), then sends it, which opens a ticket.
-
-## SERPRO
-
-The `serpro` plugin uses the SERPRO APIs the firm contracts. In the plugin settings put the consumer key and secret (as user and password of the **consumer** credential) and choose the firm's company, which must have its e-CNPJ in the [certificate vault](/_aphel/docs/admin/certificates/).
-
-- **CND.** Every hour it looks at the active companies with a CNPJ that have no valid **CND - Receita Federal** in the document library or whose CND expires within the configured days (15 by default), up to the configured number per hour, each one at most once a day. It asks the Consulta CND API and delivers the PDF to the library.
-- **SITFIS.** When the CND is not issued because of pending debts, it asks the tax situation report through the Integra Contador, authenticating with the firm's e-CNPJ from the vault (each use recorded) and the client's power of attorney, and delivers it to the library as **Relatório de Situação Fiscal (SITFIS)** when it is ready.
-- **Errors** become the events `plugin.serpro.check_failed` (with the SERPRO message), `plugin.serpro.cnd_not_issued`, `plugin.serpro.cnd_issued` and `plugin.serpro.sitfis_delivered` on the company, for automations, for example to open a task for the person responsible.
-- **CPF.** `serpro.cpf` (`{ cpf }`) answers name, situation and birth date, for the admission of employees; it needs `serpro.cpf`.
 
 ## SERPRO
 

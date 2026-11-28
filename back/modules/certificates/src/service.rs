@@ -354,6 +354,50 @@ pub(crate) async fn client_identity(
     Ok(Secret::new(pem))
 }
 
+pub(crate) async fn export_pkcs12(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+    record_id: Uuid,
+    purpose: &str,
+) -> Result<(Vec<u8>, Secret), AppError> {
+    ctx.scope.require(&USE)?;
+    let row = store::of_record(ctx.pool(), record_type, record_id)
+        .await?
+        .ok_or_else(not_found)?;
+    if row.not_after <= Utc::now() {
+        return Err(AppError::validation_code(
+            EXPIRED,
+            "o certificado deste registro venceu",
+        ));
+    }
+    let key = ctx
+        .secrets()?
+        .reveal(&AccessScope::system(), &secret_key(row.id))
+        .await?
+        .ok_or_else(not_found)?;
+    let chain: Vec<Vec<u8>> = row
+        .chain
+        .iter()
+        .filter_map(|der| STANDARD.decode(der).ok())
+        .collect();
+    let (file, password) = pkcs12::build(key.expose(), &chain)?;
+    let mut payload = summary(&row);
+    payload["algorithm"] = json!("pkcs12_export");
+    payload["purpose"] = json!(purpose.chars().take(200).collect::<String>());
+    let mut tx = ctx.begin().await?;
+    publish(
+        ctx,
+        &mut tx,
+        record_ref(record_type, record_id)?,
+        "certificate.used",
+        payload,
+        None,
+    )
+    .await?;
+    tx.commit().await?;
+    Ok((file, Secret::new(password)))
+}
+
 pub(crate) async fn notify_expiring(ctx: &Ctx<'_>) -> Result<(), AppError> {
     let now = Utc::now();
     let horizon = now + chrono::Duration::days(THRESHOLDS[0]);

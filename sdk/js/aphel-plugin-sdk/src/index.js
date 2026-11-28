@@ -176,29 +176,38 @@ const http = Object.freeze({
     } else if (body !== undefined) {
       bytes = body
     }
-    const response = call(() => host.httpFetch({ method, url, headers: headerList, body: bytes, clientIdentity, authentication }))
-    const responseBytes = new Uint8Array(response.body)
-    return {
-      status: response.status,
-      ok: response.status >= 200 && response.status < 300,
-      headers: response.headers,
-      header(name) {
-        const lower = name.toLowerCase()
-        return response.headers.find(([key]) => key.toLowerCase() === lower)?.[1] ?? null
-      },
-      body: responseBytes,
-      text() {
-        return decoder.decode(responseBytes)
-      },
-      json() {
-        return JSON.parse(decoder.decode(responseBytes))
-      },
-    }
+    return wrapResponse(call(() => host.httpFetch({ method, url, headers: headerList, body: bytes, clientIdentity, authentication })))
+  },
+  sendCertificate({ certificate, fileField = 'file', passwordField = 'password', method = 'POST', url, headers = {}, authentication } = {}) {
+    const headerList = Object.entries(headers).map(([name, value]) => [name, String(value)])
+    return wrapResponse(
+      call(() => host.sendCertificate(certificate, fileField, passwordField, { method, url, headers: headerList, body: undefined, clientIdentity: undefined, authentication })),
+    )
   },
   get(url) {
     return http.send({ method: 'GET', url })
   },
 })
+
+function wrapResponse(response) {
+  const responseBytes = new Uint8Array(response.body)
+  return {
+    status: response.status,
+    ok: response.status >= 200 && response.status < 300,
+    headers: response.headers,
+    header(name) {
+      const lower = name.toLowerCase()
+      return response.headers.find(([key]) => key.toLowerCase() === lower)?.[1] ?? null
+    },
+    body: responseBytes,
+    text() {
+      return decoder.decode(responseBytes)
+    },
+    json() {
+      return JSON.parse(decoder.decode(responseBytes))
+    },
+  }
+}
 
 export const ctx = Object.freeze({
   records,

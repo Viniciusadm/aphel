@@ -987,6 +987,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_bundle_needs_review` | 409 | A bundled plugin needs a review before installing; install it from the plugins screen. |
 | `plugin_catalog_changed` | 503 | The plugin changed while its backend was loading. |
 | `plugin_catalog_unavailable` | 503 | The plugin catalog is not ready; retry the request. |
+| `plugin_certificate_send_invalid` | 403/422 | The certificate send names no record certificate, has a body, client identity or content type, uses invalid form field names, or the plugin does not declare `certificates.use`. |
 | `plugin_conflicts_unacknowledged` | 409 | The plugin overlaps with another installed plugin; send `acknowledge_conflicts=true` to proceed. |
 | `plugin_contract_unavailable` | 422 | No enabled provider exists for a contract the plugin requires. |
 | `plugin_contribution_unknown` | 404 | The plugin does not contribute the requested item to the extension point. |
@@ -1008,7 +1009,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_file_too_large` | 413 | The file is larger than plugins are allowed to read. |
 | `plugin_has_dependents` | 409 | The change would break other enabled plugins that depend on it. |
 | `plugin_hook_patch_invalid` | 422 | Hook patches must be JSON objects. |
-| `plugin_host_not_allowed` | 403/422 | The URL host is not allowed by the plugin's `allowed_hosts` or by the network policy. |
+| `plugin_host_not_allowed` | 403/422 | The URL host is not allowed by the plugin's `allowed_hosts` or `setting_hosts` or by the network policy. |
 | `plugin_http_effect_failed` | 503 | The remote service answered with an error; the request is retried with the same Idempotency-Key. |
 | `plugin_http_failed` | 503 | The outbound HTTP call of the plugin failed. |
 | `plugin_installer_missing` | 409 | A plugin installed from the operator console needs an active administrator to run on behalf of, and the organization has none. |

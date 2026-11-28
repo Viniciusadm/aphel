@@ -260,6 +260,26 @@ pub(crate) fn sign(key_pem: &str, algorithm: &str, data: &[u8]) -> Result<Vec<u8
         .map_err(|_| AppError::Internal("could not sign".to_owned()))
 }
 
+/// Rebuilds a PKCS#12 file from the stored key and chain, with a random password.
+pub(crate) fn build(key_pem: &str, chain: &[Vec<u8>]) -> Result<(Vec<u8>, String), AppError> {
+    let broken = || AppError::Internal("stored certificate is unreadable".to_owned());
+    let key = PKey::private_key_from_pem(key_pem.as_bytes()).map_err(|_| broken())?;
+    let (leaf, rest) = chain.split_first().ok_or_else(broken)?;
+    let leaf = X509::from_der(leaf).map_err(|_| broken())?;
+    let mut cas = openssl::stack::Stack::new().map_err(|_| broken())?;
+    for der in rest {
+        cas.push(X509::from_der(der).map_err(|_| broken())?)
+            .map_err(|_| broken())?;
+    }
+    let mut secret = [0u8; 24];
+    openssl::rand::rand_bytes(&mut secret).map_err(|_| broken())?;
+    let password: String = secret.iter().map(|byte| format!("{byte:02x}")).collect();
+    let mut builder = Pkcs12::builder();
+    builder.pkey(&key).cert(&leaf).ca(cas).name("certificate");
+    let file = builder.build2(&password).map_err(|_| broken())?;
+    Ok((file.to_der().map_err(|_| broken())?, password))
+}
+
 pub(crate) fn pem_chain(chain: &[Vec<u8>]) -> Result<String, AppError> {
     let mut out = String::new();
     for der in chain {
@@ -271,4 +291,43 @@ pub(crate) fn pem_chain(chain: &[Vec<u8>]) -> Result<String, AppError> {
         out.push_str(&String::from_utf8_lossy(&pem));
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use openssl::asn1::Asn1Time;
+    use openssl::rsa::Rsa;
+    use openssl::x509::X509NameBuilder;
+
+    #[test]
+    fn rebuilt_file_opens_with_its_password() {
+        let key = PKey::from_rsa(Rsa::generate(2048).unwrap()).unwrap();
+        let mut name = X509NameBuilder::new().unwrap();
+        name.append_entry_by_nid(Nid::COMMONNAME, "EMPRESA TESTE LTDA:11444777000161")
+            .unwrap();
+        let name = name.build();
+        let mut builder = X509::builder().unwrap();
+        builder.set_version(2).unwrap();
+        builder.set_subject_name(&name).unwrap();
+        builder.set_issuer_name(&name).unwrap();
+        builder.set_pubkey(&key).unwrap();
+        builder
+            .set_not_before(&Asn1Time::days_from_now(0).unwrap())
+            .unwrap();
+        builder
+            .set_not_after(&Asn1Time::days_from_now(30).unwrap())
+            .unwrap();
+        builder.sign(&key, MessageDigest::sha256()).unwrap();
+        let certificate = builder.build();
+        let key_pem = String::from_utf8(key.private_key_to_pem_pkcs8().unwrap()).unwrap();
+        let (file, password) = build(&key_pem, &[certificate.to_der().unwrap()]).unwrap();
+        assert_eq!(password.len(), 48);
+        let parsed = Pkcs12::from_der(&file).unwrap().parse2(&password).unwrap();
+        assert_eq!(
+            parsed.cert.unwrap().to_der().unwrap(),
+            certificate.to_der().unwrap()
+        );
+        assert!(Pkcs12::from_der(&file).unwrap().parse2("wrong").is_err());
+    }
 }

@@ -190,6 +190,7 @@ interface host {
   sign-bytes: func(identity: string, algorithm: string, data: list<u8>) -> result<signature, plugin-error>;
   effect-result: func(id: string) -> result<option<string>, plugin-error>;
   http-fetch: func(request: http-request) -> result<http-response, plugin-error>;
+  send-certificate: func(certificate: string, file-field: string, password-field: string, request: http-request) -> result<http-response, plugin-error>;
 
   notify: func(notification: notification) -> result<_, plugin-error>;
   emit: func(name: string, record-type: option<string>, record-id: option<string>, payload-json: string) -> result<_, plugin-error>;

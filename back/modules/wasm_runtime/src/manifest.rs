@@ -432,6 +432,9 @@ pub struct HttpSpec {
     pub allowed_hosts: Vec<String>,
     #[serde(default)]
     pub certificate_origins: Vec<String>,
+    /// Text settings whose value is a URL; the host of the configured value is allowed.
+    #[serde(default)]
+    pub setting_hosts: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -789,6 +792,26 @@ impl PluginManifest {
             })
     }
 
+    /// Host of the URL an administrator configured in one of `http.setting_hosts`.
+    pub fn setting_host_allowed(
+        &self,
+        settings: &serde_json::Map<String, Value>,
+        host: &str,
+    ) -> bool {
+        let host = host.trim_end_matches('.').to_ascii_lowercase();
+        self.http.setting_hosts.iter().any(|key| {
+            settings
+                .get(key)
+                .and_then(Value::as_str)
+                .and_then(|value| reqwest::Url::parse(value.trim()).ok())
+                .and_then(|url| {
+                    url.host_str()
+                        .map(|configured| configured.trim_end_matches('.').to_ascii_lowercase())
+                })
+                .is_some_and(|configured| configured == host)
+        })
+    }
+
     pub fn event_type(&self, name: &str) -> String {
         format!("{PLUGIN_EVENT_PREFIX}{}.{name}", self.key)
     }
@@ -1141,6 +1164,18 @@ impl PluginManifest {
                 violations.push(FieldViolation::new(
                     format!("http.certificate_origins[{index}]"),
                     "must be an exact HTTPS origin without path, credentials, query or fragment",
+                ));
+            }
+        }
+        for (index, key) in self.http.setting_hosts.iter().enumerate() {
+            if !self
+                .settings
+                .iter()
+                .any(|setting| setting.key == *key && setting.kind == "text")
+            {
+                violations.push(FieldViolation::new(
+                    format!("http.setting_hosts[{index}]"),
+                    "must name a text setting of this plugin",
                 ));
             }
         }

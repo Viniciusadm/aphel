@@ -114,7 +114,9 @@ pub async fn fetch(
         }
     })?;
     let host = url.host_str().unwrap_or_default();
-    if !plugin.manifest.host_allowed(host) {
+    if !plugin.manifest.host_allowed(host)
+        && !plugin.manifest.setting_host_allowed(&plugin.settings, host)
+    {
         return Err(AppError::forbidden_code(
             HOST_NOT_ALLOWED,
             format!(
@@ -302,6 +304,127 @@ pub(crate) fn identity_setting<'a>(
     Ok(setting)
 }
 
+/// Sends the PKCS#12 of a record's certificate as a multipart form, built by the host so
+/// the plugin never sees the key or the password.
+pub async fn send_certificate(
+    plugin: &LoadedPlugin,
+    scope: &aphel_sdk::platform::domain::access::AccessScope,
+    deadline: Instant,
+    certificate: &str,
+    file_field: &str,
+    password_field: &str,
+    mut request: wit::HttpRequest,
+) -> Result<wit::HttpResponse, AppError> {
+    let invalid =
+        |message: &str| AppError::validation_code("plugin_certificate_send_invalid", message);
+    let field_ok = |name: &str| {
+        !name.is_empty()
+            && name.len() <= 64
+            && name
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
+    };
+    if !field_ok(file_field) || !field_ok(password_field) || file_field == password_field {
+        return Err(invalid(
+            "the form field names must be distinct letters, digits, _ or -",
+        ));
+    }
+    if request.body.is_some() || request.client_identity.is_some() {
+        return Err(invalid(
+            "the request must have no body and no client identity",
+        ));
+    }
+    if request
+        .headers
+        .iter()
+        .any(|(name, _)| name.eq_ignore_ascii_case("content-type"))
+    {
+        return Err(invalid("the host sets the content type"));
+    }
+    let (record_type, record_id) = aphel_sdk::certificates::parse_record_identity(certificate)
+        .ok_or_else(|| invalid("the certificate must be record:<record type>:<record id>"))?;
+    let url = reqwest::Url::parse(&request.url).map_err(|_| invalid("the URL is invalid"))?;
+    let setting_origin = url.scheme() == "https"
+        && url
+            .host_str()
+            .is_some_and(|host| plugin.manifest.setting_host_allowed(&plugin.settings, host));
+    if !setting_origin {
+        authorize_identity(&url, &plugin.manifest.http.certificate_origins)?;
+    }
+    if !plugin
+        .manifest
+        .requires
+        .iter()
+        .chain(&plugin.manifest.optional_requires)
+        .any(|permission| permission == aphel_sdk::certificates::USE_PERMISSION)
+    {
+        return Err(AppError::forbidden_code(
+            "plugin_certificate_send_invalid",
+            "the plugin does not declare certificates.use",
+        ));
+    }
+    let provider = aphel_sdk::platform::modules::app()
+        .contributions::<dyn aphel_sdk::certificates::RecordIdentityProvider>()
+        .into_iter()
+        .next()
+        .ok_or_else(|| {
+            AppError::unavailable_code(
+                "plugin_record_identity_unavailable",
+                "the certificates module is not enabled",
+            )
+        })?;
+    let runtime = aphel_sdk::runtime()?;
+    let ctx = runtime.ctx(scope).await?;
+    let (file, password) = provider
+        .export_pkcs12(
+            &ctx,
+            record_type,
+            record_id,
+            &format!(
+                "PKCS#12 to {} ({})",
+                url.origin().ascii_serialization(),
+                plugin.key
+            ),
+        )
+        .await?;
+    let boundary = format!("aphel-{}", uuid::Uuid::new_v4().simple());
+    let body = certificate_form(
+        &boundary,
+        password_field,
+        password.expose(),
+        file_field,
+        &file,
+    );
+    request.headers.push((
+        "content-type".to_owned(),
+        format!("multipart/form-data; boundary={boundary}"),
+    ));
+    request.body = Some(body);
+    fetch(plugin, Some(scope), deadline, request).await
+}
+
+fn certificate_form(
+    boundary: &str,
+    password_field: &str,
+    password: &str,
+    file_field: &str,
+    file: &[u8],
+) -> Vec<u8> {
+    let mut body = Vec::with_capacity(file.len() + 512);
+    body.extend_from_slice(
+        format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{password_field}\"\r\n\r\n{password}\r\n").as_bytes(),
+    );
+    body.extend_from_slice(
+        format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"{file_field}\"; filename=\"certificate.pfx\"\r\nContent-Type: application/x-pkcs12\r\n\r\n"
+        )
+        .as_bytes(),
+    );
+    body.extend_from_slice(file);
+    body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+    body
+}
+
 fn authorize_identity(url: &reqwest::Url, origins: &[String]) -> Result<(), AppError> {
     if url.scheme() == "https"
         && origins.iter().any(|origin| {
@@ -334,6 +457,32 @@ mod tests {
         ] {
             assert!(authorize_identity(&reqwest::Url::parse(denied).unwrap(), &origins).is_err());
         }
+    }
+    #[test]
+    fn certificate_form_has_both_parts() {
+        let file = [0x30u8, 0x82, 0x00, 0x0d, 0x0a, 0xff];
+        let body = certificate_form("b1", "password", "secret", "file", &file);
+        let expected = [
+            b"--b1\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\nsecret\r\n".as_slice(),
+            b"--b1\r\nContent-Disposition: form-data; name=\"file\"; filename=\"certificate.pfx\"\r\nContent-Type: application/x-pkcs12\r\n\r\n",
+            &file,
+            b"\r\n--b1--\r\n",
+        ]
+        .concat();
+        assert_eq!(body, expected);
+    }
+    #[test]
+    fn setting_hosts_allow_only_the_configured_host() {
+        let manifest: crate::manifest::PluginManifest = serde_json::from_value(serde_json::json!({"key":"test","name":"Test","version":"1.0.0","api":1,
+            "http":{"setting_hosts":["base_url"]},
+            "settings":[{"key":"base_url","label":"URL","type":"text"},{"key":"other","label":"Other","type":"text"}]})).unwrap();
+        let settings = serde_json::json!({"base_url":" https://Emissor.Example.com/api ","other":"https://other.example.com"});
+        let settings = settings.as_object().unwrap();
+        assert!(manifest.setting_host_allowed(settings, "emissor.example.com"));
+        assert!(manifest.setting_host_allowed(settings, "emissor.example.com."));
+        assert!(!manifest.setting_host_allowed(settings, "other.example.com"));
+        assert!(!manifest.setting_host_allowed(settings, "x.emissor.example.com"));
+        assert!(!manifest.setting_host_allowed(&serde_json::Map::new(), "emissor.example.com"));
     }
     #[test]
     fn rejects_invalid_credentials_and_origin_declarations() {

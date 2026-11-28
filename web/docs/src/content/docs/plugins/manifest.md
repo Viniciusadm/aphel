@@ -177,6 +177,7 @@ At most 20 role presets. See [Permissions and roles](/_aphel/docs/plugins/permis
 | --- | --- | --- | --- | --- |
 | `allowed_hosts` | array of strings | no | `[]` | At most 20 lowercase host names with at least two labels, such as `api.example.com`. `*.example.com` matches subdomains of `example.com` but not `example.com` itself. Error: `must be a lowercase host name such as api.example.com or *.example.com`. |
 | `certificate_origins` | array of strings | no | `[]` | Exact HTTPS origins where the backend may present the A1 certificate of a record as its TLS client certificate (`client_identity = "record:<record type>:<record id>"`). Needs `certificates.use` in `requires` or `optional_requires`. See [Settings and secrets](/_aphel/docs/plugins/settings-and-secrets/#a-records-certificate). |
+| `setting_hosts` | array of strings | no | `[]` | Keys of the plugin's own `text` settings whose value is a URL. The host of the URL an administrator saves there is allowed too, for services each organization runs on its own address. The usual outbound rules (HTTPS, no private networks) still apply. |
 
 ## `[[actions]]`, `[[emits]]`, `[[notifications]]`, `[[widgets]]`
 

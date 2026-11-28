@@ -296,6 +296,32 @@ pub(crate) fn http_fetch(request: HttpRequest) -> Result<HttpResponse, PluginErr
     })
 }
 
+pub(crate) fn send_certificate(
+    certificate: &str,
+    file_field: &str,
+    password_field: &str,
+    request: HttpRequest,
+) -> Result<HttpResponse, PluginError> {
+    let response = host::send_certificate(
+        certificate,
+        file_field,
+        password_field,
+        &wit::HttpRequest {
+            client_identity: request.client_identity,
+            authentication: request.authentication,
+            method: request.method,
+            url: request.url,
+            headers: request.headers,
+            body: request.body,
+        },
+    )?;
+    Ok(HttpResponse {
+        status: response.status,
+        headers: response.headers,
+        body: response.body,
+    })
+}
+
 pub(crate) fn notify(notification: Notification) -> Result<(), PluginError> {
     Ok(host::notify(&wit::Notification {
         kind: notification.kind,

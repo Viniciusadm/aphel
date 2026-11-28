@@ -167,6 +167,16 @@ impl aphel_sdk::certificates::RecordIdentityProvider for Identities {
     ) -> Result<aphel_sdk::certificates::Secret, AppError> {
         service::client_identity(ctx, record_type, record_id, purpose).await
     }
+
+    async fn export_pkcs12(
+        &self,
+        ctx: &Ctx<'_>,
+        record_type: &str,
+        record_id: Uuid,
+        purpose: &str,
+    ) -> Result<(Vec<u8>, aphel_sdk::certificates::Secret), AppError> {
+        service::export_pkcs12(ctx, record_type, record_id, purpose).await
+    }
 }
 
 struct ExpiringHandler;

@@ -636,6 +636,20 @@
             ]
           },
           "position": 28
+        },
+        {
+          "key": "nota_fiscal",
+          "name": "Issued invoice",
+          "group_name": "Tax",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "NF_{DDMMAA}.pdf",
+          "validity": "none",
+          "versioning": "sequence",
+          "rules": [],
+          "extraction": {},
+          "position": 29
         }
       ],
       "owner_rules": [

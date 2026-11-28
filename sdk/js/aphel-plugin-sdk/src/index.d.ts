@@ -190,6 +190,8 @@ export interface HttpResponse {
 
 export interface Http {
   send(request: HttpRequest): HttpResponse
+  /** Sends the record's certificate (`record:<type>:<id>`) as a PKCS#12 multipart form built by the host, with a fresh password in `passwordField`. Needs `certificates.use` and an origin in `http.certificate_origins` or `http.setting_hosts`. */
+  sendCertificate(request: { certificate: string; fileField?: string; passwordField?: string; method?: string; url: string; headers?: Record<string, string>; authentication?: string }): HttpResponse
   get(url: string): HttpResponse
 }
 

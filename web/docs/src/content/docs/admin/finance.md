@@ -34,6 +34,10 @@ Settings, **Cobranças recorrentes** creates monthly receivables for every compa
 
 Charges are made by billing plugins that contribute to `finance.payment_provider`. With one installed, **Gerar cobrança** on an open receivable asks the plugin for a bank slip or Pix (`op` = `create_charge`, with the entry, the amount, the due date and the payer), and keeps the link and the code on the entry. The plugin reports the payment with the `finance.charge_paid` operation (`{ reference, amount, paid_on?, method?, event_id? }`), which only the plugin of that provider may call and which ignores a repeated `event_id`.
 
+## Service invoices
+
+With the `fiscal_emissor` plugin, the fee of a receivable becomes an NFS-e issued by the firm to the entry's company: on the entry (**Nota fiscal**) or automatically when the recurring charge is created or paid. See [Invoices (Emissor)](/_aphel/docs/admin/integrations/#invoices-emissor).
+
 ## Customer area
 
 The **Financeiro** section of the [customer area](/_aphel/docs/admin/customer-area/) (role `financeiro`, or `admin`) lists the company's receivables of the last twelve months and those still open, with the payment link and the copy-and-paste code when there is a charge.

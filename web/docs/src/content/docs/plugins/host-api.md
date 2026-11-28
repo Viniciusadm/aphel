@@ -26,7 +26,7 @@ The three restrictions below apply to the functions marked in the **Effect** col
 | Operation provided by the plugin, effect `write` or `external`; contribution | Yes | Yes | |
 | Operation provided by the plugin, effect `read`; dashboard widget | No | No | `403 plugin_read_only` |
 
-The functions guarded by this table are `create-record`, `update-record`, `delete-record`, `update-record-if`, `apply-records`, `upload-file`, `kv-set`, `kv-delete`, `kv-increment`, `kv-set-if-absent`, `next-number`, `http-fetch`, `notify` and `emit`. `invoke` of a writing operation follows the same table.
+The functions guarded by this table are `create-record`, `update-record`, `delete-record`, `update-record-if`, `apply-records`, `upload-file`, `kv-set`, `kv-delete`, `kv-increment`, `kv-set-if-absent`, `next-number`, `http-fetch`, `send-certificate`, `notify` and `emit`. `invoke` of a writing operation follows the same table.
 
 ## Records
 
@@ -180,11 +180,15 @@ The response has `status`, `headers` and `body` (bytes, up to 16 MiB). A non-2xx
 
 Policy:
 
-- The URL host must match `[http] allowed_hosts`, otherwise `403 plugin_host_not_allowed`.
+- The URL host must match `[http] allowed_hosts`, or be the host of the URL saved in one of the `[http] setting_hosts` settings, otherwise `403 plugin_host_not_allowed`.
 - Only `http` and `https` URLs without credentials or fragments. HTTPS may be required by the installation's outbound policy. Private networks, loopback and local names (`localhost`, `.local`, `.internal`) are refused unless the operator allowed them. A refused URL gives `422 plugin_host_not_allowed`.
 - Redirects are not followed: a `3xx` is returned to you. No proxy is used.
 - The call is limited by the time left in the current entry point (a request needs at least 100 ms left) and 5 seconds to connect. Failures give `503 plugin_http_failed`; so does a response above 16 MiB.
 - The headers `host`, `content-length`, `connection`, `transfer-encoding`, `proxy-authorization` and `upgrade` are dropped.
+
+### send-certificate
+
+`send-certificate(certificate, file-field, password-field, request) -> response` sends the PKCS#12 of a record's certificate (`record:<type>:<id>`) as a multipart form built by the host. Effect: yes, like `http-fetch`. The request must have no body, client identity or `content-type`. See [A record's certificate](/_aphel/docs/plugins/settings-and-secrets/#a-records-certificate).
 
 ## Notifications and events
 

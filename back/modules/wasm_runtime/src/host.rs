@@ -1019,6 +1019,32 @@ impl Host for CallState {
         answer(net::fetch(&plugin, Some(&scope), self.deadline, request).await)
     }
 
+    async fn send_certificate(
+        &mut self,
+        certificate: String,
+        file_field: String,
+        password_field: String,
+        request: wit::HttpRequest,
+    ) -> HostResult<wit::HttpResponse> {
+        if let Err(error) = outside_transaction(self) {
+            return answer(Err(error));
+        }
+        let plugin = self.plugin.clone();
+        let scope = self.scope.clone();
+        answer(
+            net::send_certificate(
+                &plugin,
+                &scope,
+                self.deadline,
+                &certificate,
+                &file_field,
+                &password_field,
+                request,
+            )
+            .await,
+        )
+    }
+
     async fn notify(&mut self, notification: wit::Notification) -> HostResult<()> {
         if let Err(error) = outside_transaction(self) {
             return answer(Err(error));

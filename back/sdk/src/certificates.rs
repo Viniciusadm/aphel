@@ -13,6 +13,16 @@ pub trait RecordIdentityProvider: Send + Sync {
         record_id: uuid::Uuid,
         purpose: &str,
     ) -> Result<Secret, crate::AppError>;
+
+    /// The record's certificate as a PKCS#12 file protected by a fresh random password,
+    /// for handing it over to a service that keeps its own copy. Every export is audited.
+    async fn export_pkcs12(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        record_type: &str,
+        record_id: uuid::Uuid,
+        purpose: &str,
+    ) -> Result<(Vec<u8>, Secret), crate::AppError>;
 }
 
 pub fn parse_record_identity(name: &str) -> Option<(&str, uuid::Uuid)> {

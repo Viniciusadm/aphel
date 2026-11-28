@@ -740,6 +740,20 @@ impl Http<'_> {
     pub fn get(&self, url: &str) -> Result<HttpResponse> {
         self.send(HttpRequest::new("GET", url))
     }
+
+    /// Sends the certificate of a record (`record:<type>:<id>`) as a PKCS#12 multipart form
+    /// built by the host: the file in `file_field` and a fresh password in `password_field`.
+    /// The request carries no body; the plugin never sees the key or the password. Needs
+    /// `certificates.use` and an origin in `http.certificate_origins` or `http.setting_hosts`.
+    pub fn send_certificate(
+        &self,
+        certificate: &str,
+        file_field: &str,
+        password_field: &str,
+        request: HttpRequest,
+    ) -> Result<HttpResponse> {
+        adapter::send_certificate(certificate, file_field, password_field, request)
+    }
 }
 
 #[derive(Debug, Clone)]

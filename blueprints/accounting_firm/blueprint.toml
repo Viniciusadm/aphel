@@ -22,6 +22,8 @@ runtime = [
   "br_cnae",
   { key = "dexion", with = "connectors" },
   { key = "fiscal_audit", with = "connectors" },
+  "fiscal_core",
+  "fiscal_emissor",
   { key = "serpro", with = "certificates" },
   { key = "br_payroll", with = "customer_portal" },
   { key = "esign_a1", with = "esign" },
