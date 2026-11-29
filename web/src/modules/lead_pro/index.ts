@@ -42,7 +42,7 @@ const leadProModule = defineModule({
       permission: READ_PERMISSION,
       order: NAV_ORDER.modules,
     })
-    app.recordSection('contact', {
+    app.recordSection('people.person', {
       key: `${LEAD_PRO_KEY}.temperature`,
       group: 'insights',
       label: 'tab',

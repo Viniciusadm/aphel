@@ -9,9 +9,9 @@ const certificatesModule = defineModule({
   key: CERTIFICATES_KEY,
   translations: { 'pt-BR': () => import('./i18n/pt-BR.json'), en: () => import('./i18n/en.json') },
   register(app) {
-    for (const recordType of ['company', 'contact'] as const) {
+    for (const [name, recordType] of [['company', 'organizations.organization'], ['contact', 'people.person']] as const) {
       app.recordSection(recordType, {
-        key: `${CERTIFICATES_KEY}.${recordType}`,
+        key: `${CERTIFICATES_KEY}.${name}`,
         label: 'section.title',
         icon: KeyRound,
         permission: [VIEW_PERMISSION, MANAGE_PERMISSION],

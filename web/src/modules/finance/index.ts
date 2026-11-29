@@ -23,7 +23,7 @@ const financeModule = defineModule({
     ])
     app.nav({ section: 'records', to: FINANCE_PATH, label: 'nav.finance', icon: Receipt, permission: [FINANCE_READ], order: 70 })
     app.recordSection(ENTRY_RECORD_TYPE, { key: 'finance.payments', label: 'payment.list', icon: Wallet, permission: [FINANCE_READ], render: PaymentsSection })
-    app.recordSection('company', { key: 'finance.company', label: 'company.title', icon: Receipt, permission: [FINANCE_READ], render: CompanyFinanceSection })
+    app.recordSection('organizations.organization', { key: 'finance.company', label: 'company.title', icon: Receipt, permission: [FINANCE_READ], render: CompanyFinanceSection })
     CONFIG_KINDS.forEach((kind, index) => {
       app.settings('data', {
         group: 'finance',
