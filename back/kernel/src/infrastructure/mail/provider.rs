@@ -36,7 +36,7 @@ impl SmtpMailerProvider {
                 .fetch_optional(&self.pool)
                 .await?;
         let config = settings.map(|settings| settings.0).unwrap_or_default();
-        let mail = config.get("mail").filter(|mail| {
+        let mail = config.pointer("/configuration/mail").filter(|mail| {
             mail.get("host")
                 .and_then(serde_json::Value::as_str)
                 .is_some_and(|host| !host.is_empty())
