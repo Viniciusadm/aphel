@@ -28,14 +28,48 @@ pub struct PackManifest {
     pub description: Option<String>,
     #[serde(default)]
     pub role_presets: Vec<String>,
+    #[serde(default)]
     pub plugins: Vec<PackPluginEntry>,
     #[serde(default)]
     pub requires_aphel: Option<String>,
     #[serde(default)]
     pub requires_modules: Vec<String>,
     #[serde(default)]
+    pub configuration: Vec<String>,
+    #[serde(default)]
     pub provision: Vec<ProvisionSpec>,
 }
+
+#[derive(Debug, Clone)]
+pub struct PackConfiguration {
+    pub folder: String,
+    pub packages: BTreeMap<String, Value>,
+}
+
+impl PackConfiguration {
+    pub fn for_locale(&self, locale: &str) -> Option<&Value> {
+        self.packages
+            .get(locale)
+            .or_else(|| {
+                locale
+                    .split('-')
+                    .next()
+                    .and_then(|language| self.packages.get(language))
+            })
+            .or_else(|| self.packages.get(FALLBACK_LOCALE))
+            .or_else(|| self.packages.values().next())
+    }
+
+    pub fn name(&self, locale: &str) -> String {
+        self.for_locale(locale)
+            .and_then(|package| package.get("name"))
+            .and_then(Value::as_str)
+            .map_or_else(|| self.folder.clone(), str::to_owned)
+    }
+}
+
+const FALLBACK_LOCALE: &str = "en";
+const MAX_PACK_CONFIGURATION: usize = 16;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -152,6 +186,7 @@ pub struct PackMember {
 pub struct PluginPack {
     pub manifest: PackManifest,
     pub members: Vec<PackMember>,
+    pub configuration: Vec<PackConfiguration>,
 }
 
 impl PluginPack {
@@ -305,10 +340,26 @@ pub fn read_pack(bytes: &[u8]) -> Result<PluginPack, AppError> {
     if let Err(problems) = provision_order(&manifest.provision) {
         violations.extend(problems);
     }
-    if manifest.plugins.is_empty() || manifest.plugins.len() > MAX_PACK_PLUGINS {
+    if manifest.plugins.len() > MAX_PACK_PLUGINS {
         violations.push(FieldViolation::new(
             "plugins",
-            format!("must list between 1 and {MAX_PACK_PLUGINS} plugins"),
+            format!("must list at most {MAX_PACK_PLUGINS} plugins"),
+        ));
+    }
+    if manifest.plugins.is_empty()
+        && manifest.requires_modules.is_empty()
+        && manifest.configuration.is_empty()
+        && manifest.provision.is_empty()
+    {
+        violations.push(FieldViolation::new(
+            "plugins",
+            "the pack must bring plugins, modules, configuration or provisioned resources",
+        ));
+    }
+    if manifest.configuration.len() > MAX_PACK_CONFIGURATION {
+        violations.push(FieldViolation::new(
+            "configuration",
+            format!("must list at most {MAX_PACK_CONFIGURATION} folders"),
         ));
     }
     if !violations.is_empty() {
@@ -399,8 +450,72 @@ pub fn read_pack(bytes: &[u8]) -> Result<PluginPack, AppError> {
             setting_violations,
         ));
     }
+    let configuration = read_configuration(&manifest, &files)?;
     let members = install_order(members)?;
-    Ok(PluginPack { manifest, members })
+    Ok(PluginPack {
+        manifest,
+        members,
+        configuration,
+    })
+}
+
+fn read_configuration(
+    manifest: &PackManifest,
+    files: &BTreeMap<String, Vec<u8>>,
+) -> Result<Vec<PackConfiguration>, AppError> {
+    let mut violations = Vec::new();
+    let mut configuration = Vec::with_capacity(manifest.configuration.len());
+    let mut seen = BTreeSet::new();
+    for (index, folder) in manifest.configuration.iter().enumerate() {
+        let path = format!("configuration[{index}]");
+        let folder = folder.trim_matches('/').to_owned();
+        if folder.is_empty() || !seen.insert(folder.clone()) {
+            violations.push(FieldViolation::new(
+                &path,
+                "must be a distinct folder of the pack",
+            ));
+            continue;
+        }
+        let prefix = format!("{folder}/");
+        let mut packages = BTreeMap::new();
+        for (file, content) in files {
+            let Some(locale) = file
+                .strip_prefix(&prefix)
+                .and_then(|name| name.strip_suffix(".json"))
+                .filter(|locale| !locale.is_empty() && !locale.contains('/'))
+            else {
+                continue;
+            };
+            match serde_json::from_slice::<Value>(content) {
+                Ok(package)
+                    if package.get("format").and_then(Value::as_str) == Some("aphel-config") =>
+                {
+                    packages.insert(locale.to_owned(), package);
+                }
+                _ => violations.push(FieldViolation::new(
+                    &path,
+                    format!("{file} is not an aphel-config package"),
+                )),
+            }
+        }
+        if packages.is_empty() {
+            violations.push(FieldViolation::new(
+                &path,
+                format!("{folder} has no <locale>.json configuration package"),
+            ));
+            continue;
+        }
+        configuration.push(PackConfiguration { folder, packages });
+    }
+    if violations.is_empty() {
+        Ok(configuration)
+    } else {
+        Err(AppError::invalid_fields_code(
+            PACK_INVALID,
+            "invalid pack configuration",
+            violations,
+        ))
+    }
 }
 
 fn setting_problem(

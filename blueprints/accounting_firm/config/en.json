@@ -3,17 +3,11 @@
   "format_version": 1,
   "min_aphel_version": "0.1.0",
   "name": "Accounting firm",
-  "description": "Clients' document library with 35 types (certificates, company documents, payroll and tax slips), recognition rules for the Federal District certificates and the company found from its folder (Dexion code). Document requests go to the person responsible at the office. Includes the automation (a draft) that e-mails the signed PDF to the client. Also includes, as drafts, the WhatsApp notice of portal requests to the person in charge and the signed PDF sent by WhatsApp.",
+  "description": "Clients' document library with 35 types (certificates, company documents, payroll and tax slips), recognition rules for the Federal District certificates. Document requests go to the person responsible at the office. Includes the automation (a draft) that e-mails the signed PDF to the client. Also includes, as drafts, the WhatsApp notice of portal requests to the person in charge and the signed PDF sent by WhatsApp.",
   "author": "Aphel",
   "locale": "en",
   "sections": {
     "fields": [
-      {
-        "record_type": "organizations.organization",
-        "key": "dexion_code",
-        "label": "Dexion code",
-        "type": "text"
-      },
       {
         "record_type": "organizations.organization",
         "key": "honorarios",
@@ -868,18 +862,6 @@
           "position": 34,
           "request_assignee_field": "responsavel_escritorio",
           "request_service": "Certificate or statement"
-        }
-      ],
-      "owner_rules": [
-        {
-          "pattern": "(?:^|/)(?<value>\\d{6})/",
-          "record_type": "organizations.organization",
-          "field": "dexion_code"
-        },
-        {
-          "pattern": "(?:^|/)[^/]* - (?<value>\\d+)(?:/|$)",
-          "record_type": "organizations.organization",
-          "field": "dexion_code"
         }
       ]
     },

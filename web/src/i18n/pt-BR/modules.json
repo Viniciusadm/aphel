@@ -237,7 +237,7 @@
     "packInstalling": "Instalando…",
     "packInstalled": "Pacote {{name}} instalado. Recarregando…",
     "packResultTitle": "O pacote {{name}} não terminou de instalar",
-    "packResultDescription": "Um plugin falhou e os seguintes não foram instalados. Corrija o problema e envie o pacote de novo: ele continua de onde parou.",
+    "packResultDescription": "Um plugin ou uma configuração falhou. Corrija o problema e envie o pacote de novo: ele continua de onde parou.",
     "packResultClose": "Entendi",
     "packStatus": {
       "installed": "Instalado",
@@ -249,7 +249,17 @@
     "packLabel_one": "pacote · versão {{version}} · 1 plugin",
     "packLabel_other": "pacote · versão {{version}} · {{count}} plugins",
     "looseTitle": "Plugins avulsos",
-    "packPresetsDescription": "O pacote já marcou os papéis que sugere. Desmarque o que não quiser criar; papéis que já existem só recebem as permissões que faltam."
+    "packPresetsDescription": "O pacote já marcou os papéis que sugere. Desmarque o que não quiser criar; papéis que já existem só recebem as permissões que faltam.",
+    "packModulesTitle": "Módulos que serão ativados",
+    "packModulesDescription": "O pacote precisa destes módulos. Eles são ativados antes dos plugins, junto com os módulos de que dependem.",
+    "packConfigurationTitle": "Configurações que o pacote aplica",
+    "packConfigurationDescription": "Aplicadas depois dos plugins, no idioma da organização, como um pacote de configuração. O que já está igual não muda.",
+    "packConfirmPack": "Instalar pacote",
+    "packConfigurationStatus": {
+      "applied": "Aplicada",
+      "failed": "Falhou",
+      "skipped": "Não aplicada"
+    }
   },
   "placeholders": {
     "none": "Nenhum",

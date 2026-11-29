@@ -170,7 +170,7 @@ pub(crate) struct OwnerRuleItem {
     pub(crate) pattern: String,
     #[schema(example = "organizations.organization")]
     pub(crate) record_type: String,
-    #[schema(example = "dexion_code")]
+    #[schema(example = "client_code")]
     pub(crate) field: String,
 }
 

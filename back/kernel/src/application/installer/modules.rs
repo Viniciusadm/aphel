@@ -46,12 +46,6 @@ pub struct InstallerSection {
     pub items: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct InstallerRuntimePlugin {
-    pub key: String,
-    pub with: Option<String>,
-}
-
 #[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 pub struct InstallerRole {
     pub key: String,

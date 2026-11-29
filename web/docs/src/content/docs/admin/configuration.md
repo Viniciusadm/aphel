@@ -28,7 +28,6 @@ Boolean variables accept `0`, `false`, `no` and `off` as false unless the table 
 | `TENANT_EXPORT_DIR` | `storage/tenant-exports` | Folder on the server where the console writes the export of a tenant deleted with a copy. |
 | `TENANT_DATABASE_MAX_CONNECTIONS` | `10` | Maximum connections of each tenant's database pool in a multi-tenant installation. |
 | `RUN_MIGRATIONS` | `true` | Apply pending migrations when `serve` or `worker` starts. Set to a false value to run them only through `aphel migrate` or `aphel upgrade`. |
-| `PLUGIN_BUNDLE_DIR` | `plugin-bundle` next to the binary, or in the current folder or a parent | Folder with the runtime plugin packages that ship with Aphel. The installer installs from it the plugins a blueprint lists under `[plugins] runtime`. The Docker image sets `/app/plugin-bundle`. See [Blueprints](/_aphel/docs/admin/blueprints/#runtime-plugins-of-a-blueprint). |
 | `RUST_LOG` | `info` | Log filter in `tracing` syntax. Logs go to standard error. |
 | `HTTP_TRUSTED_PROXIES` | empty | Comma-separated list of IP addresses or CIDR networks (for example `10.0.0.0/8, 192.168.1.5`) of reverse proxies. When the direct peer is in the list, the client address is taken from `X-Forwarded-For`. Invalid entries are ignored with a warning. |
 
@@ -143,7 +142,7 @@ Settings that live in the database are edited under Settings in the app. They re
 | API tokens | Requests per window | 600 | 1 to 100000, per token. |
 | API tokens | Window | 60 s | 1 to 3600. |
 
-Files are downloaded only through authenticated endpoints, with one exception: a module can issue a temporary public link to one file (at most 7 days; messaging uses 1 hour so a provider such as Omni Z-API can fetch outgoing media). With S3 storage the link is a pre-signed bucket URL; with local disk it is `/api/v1/public/files/{token}`, a token sealed with `APP_ENCRYPTION_KEY` that expires on its own and cannot be altered.
+Files are downloaded only through authenticated endpoints, with one exception: a module can issue a temporary public link to one file (at most 7 days; messaging uses 1 hour so a channel provider can fetch outgoing media). With S3 storage the link is a pre-signed bucket URL; with local disk it is `/api/v1/public/files/{token}`, a token sealed with `APP_ENCRYPTION_KEY` that expires on its own and cannot be altered.
 
 The Site screen exists only when the `site` module is enabled. It also previews a theme before it goes live (only in the browser that opens the preview, for 30 minutes), manages redirects added by hand (an old path to a site path or another website, permanent or temporary), lists the redirects of moved addresses (remove one to make the old address answer 404 again) and refreshes every page on demand.
 

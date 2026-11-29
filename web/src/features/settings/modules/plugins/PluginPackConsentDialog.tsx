@@ -9,6 +9,7 @@ import { PluginConflictList } from './PluginConflictList'
 import { PluginDeclarationList } from './PluginDeclarationList'
 import { PluginRolePresetChecklist } from './PluginRolePresetChecklist'
 import { PluginWebAdmission } from './PluginWebAdmission'
+import { useModuleName } from '../text'
 import type { PackAction, PackPluginConsent, PluginPackConsent } from './types'
 
 interface PluginPackConsentDialogProps {
@@ -31,6 +32,7 @@ function settingValue(value: unknown): string {
 
 export function PluginPackConsentDialog({ pack, pending, onCancel, onConfirm }: PluginPackConsentDialogProps) {
   const { t } = useTranslation('modules')
+  const moduleName = useModuleName()
   const changing = pack.plugins.filter((plugin) => plugin.action !== 'unchanged')
   const consents = changing.flatMap((plugin) => (plugin.consent ? [plugin.consent] : []))
   const presetsSource = {
@@ -48,7 +50,7 @@ export function PluginPackConsentDialog({ pack, pending, onCancel, onConfirm }: 
   const conflicts = consents.flatMap((consent) => consent.conflicts)
   const blocked = consents.some((consent) => consent.module_conflicts.some((plan) => plan.blocked_by.length > 0))
   const needsWeb = changing.some((plugin) => plugin.consent?.has_web)
-  const nothingToDo = changing.length === 0
+  const nothingToDo = changing.length === 0 && pack.modules_to_enable.length === 0 && pack.configuration.length === 0
   const title = pack.installed_version
     ? t('plugins.packConsentUpgradeTitle', { name: pack.name, from: pack.installed_version, version: pack.version })
     : t('plugins.packConsentTitle', { name: pack.name, version: pack.version })
@@ -72,6 +74,28 @@ export function PluginPackConsentDialog({ pack, pending, onCancel, onConfirm }: 
               ))}
             </ol>
           </section>
+          {pack.modules_to_enable.length > 0 && (
+            <section className="grid gap-2">
+              <h3 className="font-medium">{t('plugins.packModulesTitle')}</h3>
+              <p className="text-xs text-muted-foreground">{t('plugins.packModulesDescription')}</p>
+              <ul className="flex flex-wrap gap-2">
+                {pack.modules_to_enable.map((key) => (
+                  <li key={key}><Badge tone="neutral">{moduleName({ key, name: key })}</Badge></li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {pack.configuration.length > 0 && (
+            <section className="grid gap-2">
+              <h3 className="font-medium">{t('plugins.packConfigurationTitle')}</h3>
+              <p className="text-xs text-muted-foreground">{t('plugins.packConfigurationDescription')}</p>
+              <ul className="grid gap-1">
+                {pack.configuration.map((item) => (
+                  <li key={item.folder} className="rounded-md border px-3 py-2">{item.name}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           {needsWeb && <PluginWebAdmission checked={webAdmitted} onChange={setWebAdmitted} />}
           {conflicts.length > 0 && (
             <PluginConflictList conflicts={conflicts} acknowledged={acknowledged} onAcknowledge={setAcknowledged} />
@@ -99,7 +123,11 @@ export function PluginPackConsentDialog({ pack, pending, onCancel, onConfirm }: 
             }
             onClick={() => onConfirm(selected, acknowledged, webAdmitted)}
           >
-            {pending ? t('plugins.packInstalling') : t('plugins.packConfirm', { count: changing.length })}
+            {pending
+              ? t('plugins.packInstalling')
+              : changing.length > 0
+                ? t('plugins.packConfirm', { count: changing.length })
+                : t('plugins.packConfirmPack')}
           </Button>
         </DialogFooter>
       </DialogContent>

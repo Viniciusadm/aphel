@@ -212,7 +212,7 @@ pub(crate) struct AiProviderPreset {
     pub(crate) key_url: Option<String>,
     pub(crate) requires_key: bool,
     pub(crate) models: Vec<AiModelBody>,
-    #[schema(example = "ai_anthropic")]
+    #[schema(example = "acme_ai")]
     pub(crate) plugin: Option<String>,
 }
 

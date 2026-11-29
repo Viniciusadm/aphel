@@ -3,17 +3,11 @@
   "format_version": 1,
   "min_aphel_version": "0.1.0",
   "name": "Escritório de contabilidade",
-  "description": "Biblioteca de documentos dos clientes com os 35 tipos (certidões, documentos da empresa, DP e guias fiscais), as regras de reconhecimento das certidões do DF e a identificação da empresa pela pasta (código do Dexion). Pedidos de documento vão para o responsável no escritório. Inclui o aviso (em rascunho) que envia o PDF assinado por e-mail ao cliente. Inclui também, em rascunho, o aviso por WhatsApp ao responsável sobre pedidos do portal e o envio do PDF assinado por WhatsApp.",
+  "description": "Biblioteca de documentos dos clientes com os 35 tipos (certidões, documentos da empresa, DP e guias fiscais), as regras de reconhecimento das certidões do DF. Pedidos de documento vão para o responsável no escritório. Inclui o aviso (em rascunho) que envia o PDF assinado por e-mail ao cliente. Inclui também, em rascunho, o aviso por WhatsApp ao responsável sobre pedidos do portal e o envio do PDF assinado por WhatsApp.",
   "author": "Aphel",
   "locale": "pt-BR",
   "sections": {
     "fields": [
-      {
-        "record_type": "organizations.organization",
-        "key": "dexion_code",
-        "label": "Código Dexion",
-        "type": "text"
-      },
       {
         "record_type": "organizations.organization",
         "key": "honorarios",
@@ -868,18 +862,6 @@
           "position": 34,
           "request_assignee_field": "responsavel_escritorio",
           "request_service": "Certidão ou declaração"
-        }
-      ],
-      "owner_rules": [
-        {
-          "pattern": "(?:^|/)(?<value>\\d{6})/",
-          "record_type": "organizations.organization",
-          "field": "dexion_code"
-        },
-        {
-          "pattern": "(?:^|/)[^/]* - (?<value>\\d+)(?:/|$)",
-          "record_type": "organizations.organization",
-          "field": "dexion_code"
         }
       ]
     },

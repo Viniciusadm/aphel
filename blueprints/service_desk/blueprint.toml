@@ -51,12 +51,6 @@ recommended = [
   "tagging",
   "reports",
 ]
-runtime = [
-  { key = "whatsapp_meta", with = "messaging" },
-  { key = "ai_anthropic", with = "ai" },
-  { key = "ai_openai", with = "ai" },
-  { key = "ai_deepseek", with = "ai" },
-]
 
 [configuration]
 packages = ["service_desk"]

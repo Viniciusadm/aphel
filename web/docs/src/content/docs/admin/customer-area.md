@@ -21,7 +21,7 @@ The company's page lists who reaches it, where the role can be changed, the invi
 
 ## Sign in with a company identifier
 
-Clients sign in with their e-mail and password. A plugin can also accept an identifier of the company: with `br_identity`, the sign-in page asks for **E-mail ou CNPJ**. The password is still the one of the person's own account: Aphel finds the companies whose identifier field holds the value and signs in an account with access to one of them whose password matches. When accounts of the same company share a password, the most recently used one signs in, so give each person their own password.
+Clients sign in with their e-mail and password. A plugin can let clients sign in with a company identifier instead: the sign-in page then asks for the e-mail or that identifier. The password is still the one of the person's own account: Aphel finds the companies whose identifier field holds the value and signs in an account with access to one of them whose password matches. When accounts of the same company share a password, the most recently used one signs in, so give each person their own password.
 
 - A wrong identifier, a company without access and a wrong password give the same message.
 - Attempts are limited like e-mail sign-in: 10 per identifier every 15 minutes, besides the limit per network address.
@@ -67,13 +67,13 @@ A section is an island (see [Site pages](/_aphel/docs/plugins/site-pages/#island
 ```toml
 [[contribute]]
 point = "customer_portal.section"
-name = "payroll"
+name = "requests"
 
 [contribute.data]
-label = { "pt-BR" = "Departamento pessoal", en = "Payroll" }
-island = "br_payroll:entries"
+label = { "pt-BR" = "Solicitações", en = "Requests" }
+island = "my_plugin:requests"
 order = 40
-roles = [{ key = "dp", label = { "pt-BR" = "Departamento pessoal", en = "Payroll" } }]
+roles = [{ key = "requests", label = { "pt-BR" = "Solicitações", en = "Requests" } }]
 ```
 
 The island calls the plugin's own site routes, which receive the signed-in customer in `request.customer`. Before answering, the route checks the access with the operation `customer_portal.access` (`{ customer_id, company_id }`, with `request.customer.id`; `person_id` is also accepted), which answers the person's `role` in that company, the `sections` the role sees and the `person_id`, or `403 customer_portal_no_access`.

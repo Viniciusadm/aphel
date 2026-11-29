@@ -146,7 +146,11 @@ export interface PluginPackConsent {
   role_presets: string[]
   web: boolean
   plugins: PackPluginConsent[]
+  modules_to_enable: string[]
+  configuration: { folder: string; name: string }[]
 }
+
+export type PackConfigurationStatus = 'applied' | 'failed' | 'skipped'
 
 export type PackPluginStatus = 'installed' | 'upgraded' | 'unchanged' | 'failed' | 'skipped'
 
@@ -157,6 +161,7 @@ export interface PluginPackResult {
   description: string | null
   complete: boolean
   plugins: { key: string; version: string; action: PackAction; status: PackPluginStatus; error: PackPluginError | null }[]
+  configuration: { folder: string; name: string; status: PackConfigurationStatus; error: PackPluginError | null }[]
 }
 
 export const PLUGINS_PATH = '/v1/wasm-runtime'

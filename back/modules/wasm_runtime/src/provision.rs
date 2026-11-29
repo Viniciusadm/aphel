@@ -21,6 +21,7 @@ use aphel_sdk::provisioning::{
 use aphel_sdk::records::RecordCtx;
 
 pub const RECORD_KIND: &str = "record";
+const CONFIG_MODULE: &str = "config_packages";
 pub const PACK_APHEL_INCOMPATIBLE: &str = "plugin_pack_aphel_incompatible";
 pub const PACK_MODULE_UNAVAILABLE: &str = "plugin_pack_module_unavailable";
 pub const PACK_PROVISIONER_UNKNOWN: &str = "plugin_pack_provisioner_unknown";
@@ -186,6 +187,9 @@ pub async fn requirements(
     {
         required.push(module.to_owned());
     }
+    if !manifest.configuration.is_empty() && !required.iter().any(|key| key == CONFIG_MODULE) {
+        required.push(CONFIG_MODULE.to_owned());
+    }
     if required.is_empty() {
         return Ok(Requirements {
             modules_to_enable: Vec::new(),
@@ -194,22 +198,54 @@ pub async fn requirements(
     let modules = aphel_sdk::platform::modules::runtime::module_use_cases(state)?
         .list(scope)
         .await?;
+    let modules: BTreeMap<String, (bool, Vec<String>)> = modules
+        .iter()
+        .map(|view| {
+            (
+                view.descriptor.key().to_owned(),
+                (
+                    view.enabled(),
+                    view.dependencies
+                        .iter()
+                        .map(|dependency| dependency.key.clone())
+                        .collect(),
+                ),
+            )
+        })
+        .collect();
     let mut modules_to_enable = Vec::new();
+    let mut visited = BTreeSet::new();
     for key in &required {
-        match modules.iter().find(|view| view.descriptor.key() == key) {
-            None => {
-                return Err(AppError::conflict_code(
-                    PACK_MODULE_UNAVAILABLE,
-                    format!(
-                        "the pack needs the module {key}, which is not part of this Aphel build. Update Aphel before installing it"
-                    ),
-                ));
-            }
-            Some(view) if !view.enabled() => modules_to_enable.push(key.clone()),
-            Some(_) => {}
-        }
+        enable_order(key, &modules, &mut visited, &mut modules_to_enable)?;
     }
     Ok(Requirements { modules_to_enable })
+}
+
+fn enable_order(
+    key: &str,
+    modules: &BTreeMap<String, (bool, Vec<String>)>,
+    visited: &mut BTreeSet<String>,
+    order: &mut Vec<String>,
+) -> Result<(), AppError> {
+    if !visited.insert(key.to_owned()) {
+        return Ok(());
+    }
+    let Some((enabled, dependencies)) = modules.get(key) else {
+        return Err(AppError::conflict_code(
+            PACK_MODULE_UNAVAILABLE,
+            format!(
+                "the pack needs the module {key}, which is not part of this Aphel build. Update Aphel before installing it"
+            ),
+        ));
+    };
+    if *enabled {
+        return Ok(());
+    }
+    for dependency in dependencies {
+        enable_order(dependency, modules, visited, order)?;
+    }
+    order.push(key.to_owned());
+    Ok(())
 }
 
 pub fn module_contracts(state: &AppState, keys: &[String]) -> Vec<String> {

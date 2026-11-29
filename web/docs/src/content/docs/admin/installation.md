@@ -125,7 +125,7 @@ Aphel also runs on a Windows server (Windows 10 or Windows Server 2019 and later
 
    The binary is `back/target/x86_64-pc-windows-gnu/release/aphel.exe`; the web app is inside it.
 
-3. On the server, put `aphel.exe`, `.env` and the `plugin-bundle` folder of the repository (the plugins the blueprints install) in a folder such as `C:\Aphel`, and set the file storage folder (Settings, File storage) to an absolute path such as `D:\AphelStorage`.
+3. On the server, put `aphel.exe` and `.env` in a folder such as `C:\Aphel`, and set the file storage folder (Settings, File storage) to an absolute path such as `D:\AphelStorage`.
 
 4. Run it as a Windows service with a service wrapper such as [NSSM](https://nssm.cc/). One process with the worker is enough for an office:
 

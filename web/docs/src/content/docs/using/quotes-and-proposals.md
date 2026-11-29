@@ -167,34 +167,33 @@ On a deal, open the **Proposals** tab (needs `proposals.generate` and permission
 
 ## Electronic signature
 
-The e-signature module sends PDFs attached to a deal to Clicksign for signature and tracks the status. Aphel has no legal validity of its own for signatures: validity comes from the provider.
+The e-signature module sends PDFs attached to a deal to a signature provider for signature and tracks the status. Aphel has no legal validity of its own for signatures: validity comes from the provider.
 
 ### Set up (administrator)
 
-1. In Clicksign, generate an API access token and register a webhook pointing to the address shown in Aphel.
+1. Install a signature provider plugin, from **Settings > Plugins** or through a [plugin pack](/_aphel/docs/plugins/packs/), and configure it as its own documentation says. Its secrets are stored encrypted and never shown again.
 2. In **Settings > Modules**, open **Electronic signature** and click **Configure**.
-3. Choose the **Environment** (Sandbox for tests, Production for real signatures), paste the **Clicksign access token** and the **Webhook HMAC secret**. Both secrets are stored encrypted and never shown again.
-4. Decide whether to **Attach the signed PDF to the deal** (on by default).
+3. Decide whether to **Attach the signed PDF to the deal** (on by default).
 
-In sandbox, signatures have no real effect.
+See [Electronic signature](/_aphel/docs/admin/integrations/#electronic-signature) for what a provider plugin contributes.
 
 ### Send a document
 
-On a deal, open **Signatures**, click **Send for signature** (needs `esign.send`), choose an attached PDF (up to 20 MB), add signers (up to 20, name and email; deal contacts can be added in one click), add an optional message (up to 1000 characters) and click **Send**. Each signer gets an invitation by email and confirms identity with a code.
+On a deal, open **Signatures**, click **Send for signature** (needs `esign.send`), choose an attached PDF (up to 20 MB), add signers (up to 20, name and email; deal contacts can be added in one click), add an optional message (up to 1000 characters) and click **Send**. The provider invites each signer in its own way, usually by email.
 
 From a quote in Approved, Sent or Accepted state, **Send for signature** generates the quote PDF with Proposals and sends it to one signer. It needs both Proposals and e-signature enabled.
 
 | Status | Meaning |
 | --- | --- |
-| Queued, Sending | Delivery to Clicksign in progress. |
+| Queued, Sending | Delivery to the provider in progress. |
 | Waiting | Sent; signers have not all signed. |
 | Completed | Everyone signed. The signed PDF is attached to the deal if the option is on. |
 | Refused, Cancelled, Expired | Closed without completion. |
 | Cancellation queued, Cancelling | A cancel was requested. |
 | Failed | Delivery failed. |
-| Check with provider | Delivery is unconfirmed. Check Clicksign before creating another request. |
+| Check with provider | Delivery is unconfirmed. Check the provider before creating another request. |
 
-Cancel a request from the deal to cancel it in Clicksign. Signature events (sent, signed, refused, cancelled, completed, expired) appear in the deal timeline and are available as automation triggers.
+Cancel a request from the deal to cancel it at the provider. Signature events (sent, signed, refused, cancelled, completed, expired) appear in the deal timeline and are available as automation triggers.
 
 ### Signature queue and delivery
 

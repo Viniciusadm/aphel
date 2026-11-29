@@ -1,6 +1,5 @@
 pub mod automation;
 pub mod bridge;
-pub mod bundle;
 mod catalog;
 pub mod changes;
 pub mod committed;
@@ -19,6 +18,7 @@ pub mod modules;
 pub mod net;
 pub mod notify;
 pub mod pack;
+pub mod pack_configuration;
 pub mod package;
 pub mod provision;
 pub mod registry;

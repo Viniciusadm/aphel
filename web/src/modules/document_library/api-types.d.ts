@@ -373,7 +373,7 @@ export interface components {
             status: string;
         };
         DocumentOwnerRule: {
-            /** @example dexion_code */
+            /** @example client_code */
             field: string;
             /** @example (?:^|/)[^/]* - (?<value>\d+)(?:/|$) */
             pattern: string;
@@ -536,7 +536,7 @@ export interface components {
         };
         Data_Vec_DocumentOwnerRule: {
             data: {
-                /** @example dexion_code */
+                /** @example client_code */
                 field: string;
                 /** @example (?:^|/)[^/]* - (?<value>\d+)(?:/|$) */
                 pattern: string;

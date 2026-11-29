@@ -21,19 +21,6 @@ required = [
 recommended = [
   "enrichment",
 ]
-runtime = [
-  "br_identity",
-  { key = "br_public_data", with = "enrichment" },
-  "br_cnae",
-  { key = "dexion", with = "connectors" },
-  { key = "revenue_statement", with = "connectors" },
-  { key = "fiscal_audit", with = "connectors" },
-  "fiscal_core",
-  "fiscal_emissor",
-  { key = "serpro", with = "certificates" },
-  { key = "br_payroll", with = "customer_portal" },
-  { key = "esign_a1", with = "esign" },
-]
 
 [configuration]
-packages = ["accounting_firm", "accounting_firm_payroll"]
+packages = ["accounting_firm"]

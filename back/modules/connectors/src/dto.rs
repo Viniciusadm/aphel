@@ -40,7 +40,7 @@ pub(crate) struct ConnectorResponse {
     #[schema(example = "apc_1a2b3c4d")]
     pub(crate) token_prefix: String,
     pub(crate) online: bool,
-    #[schema(example = json!(["dexion"]))]
+    #[schema(example = json!(["erp"]))]
     pub(crate) sources: Vec<String>,
     pub(crate) agent_version: Option<String>,
     pub(crate) agent_host: Option<String>,
@@ -183,9 +183,9 @@ impl From<Intake> for IntakeResponse {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub(crate) struct SourceResponse {
-    #[schema(example = "dexion")]
+    #[schema(example = "erp")]
     pub(crate) key: String,
-    #[schema(example = "Dexion")]
+    #[schema(example = "ERP")]
     pub(crate) label: String,
     #[schema(example = "firebird")]
     pub(crate) kind: String,
@@ -293,14 +293,14 @@ pub(crate) struct HeartbeatRequest {
     #[schema(example = "CAC-GFIN-ASSINA")]
     pub(crate) host: Option<String>,
     #[serde(default)]
-    #[schema(example = json!(["dexion"]))]
+    #[schema(example = json!(["erp"]))]
     pub(crate) sources: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub(crate) struct AgentRequestResponse {
     pub(crate) id: String,
-    #[schema(example = "dexion")]
+    #[schema(example = "erp")]
     pub(crate) source: String,
     #[schema(example = "companies")]
     pub(crate) query: String,

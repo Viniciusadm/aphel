@@ -91,7 +91,6 @@ The tables below list every code that the platform and the built-in modules defi
 | `approval_moment_unknown` | 422 | The approval moment is not one of the moments known to this installation. |
 | `approval_not_revocable` | 409 | Only an approval that was not used yet can be revoked. |
 | `attachment_not_found` | 404 | Attachment was not found. |
-| `blueprint_plugins_failed` | 409 | Some runtime plugins of the blueprint were not installed; the message names each one and why. Apply the blueprint again after fixing it. |
 | `concurrent_modification` | 409 | The record was changed by another request; retry. |
 | `contract_unavailable` | 503 | No enabled module provides the operation or contract that was called. |
 | `csrf_header_missing` | 403 | Requests that change data must send the X-Requested-With: aphel header. |
@@ -986,8 +985,6 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_backend_invalid` | 422 | backend.wasm is not a valid component of the plugin world. |
 | `plugin_backend_missing` | 422 | The plugin declares runtime callbacks but has no backend.wasm. |
 | `plugin_batch_invalid` | 422 | An item of a batch of record writes is invalid; the message names the item. |
-| `plugin_bundle_missing` | 404 | The plugin bundle folder has no package of the plugin a blueprint asks for. |
-| `plugin_bundle_needs_review` | 409 | A bundled plugin needs a review before installing; install it from the plugins screen. |
 | `plugin_catalog_changed` | 503 | The plugin changed while its backend was loading. |
 | `plugin_catalog_unavailable` | 503 | The plugin catalog is not ready; retry the request. |
 | `plugin_certificate_send_invalid` | 403/422 | The certificate send names no record certificate, has a body, client identity or content type, uses invalid form field names, or the plugin does not declare `certificates.use`. |
@@ -1032,6 +1029,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_operation_unknown` | 404 | The operation does not exist or its module is disabled. |
 | `plugin_owner_inactive` | 503 | The plugin acts with the permissions of the member who installed it, who is no longer active. |
 | `plugin_pack_aphel_incompatible` | 422 | The pack needs a newer version of Aphel (`requires_aphel`). |
+| `plugin_pack_configuration_invalid` | 422 | A configuration package of the pack does not fit this installation; the fields list the issues of its plan. |
 | `plugin_pack_dependency_cycle` | 422 | Two plugins of the pack depend on each other. |
 | `plugin_pack_invalid` | 422 | The `.aphelpack` file or its `pack.toml` is invalid. |
 | `plugin_pack_missing_dependency` | 422 | A plugin of the pack needs an operation that neither Aphel nor the pack offers. |

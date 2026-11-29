@@ -1,11 +1,13 @@
 ---
 title: Plugin packs
-description: Ship several plugins as one .aphelpack file, installed in dependency order with one consent, optional settings and suggested roles.
+description: Ship a whole system as one .aphelpack file: plugins in dependency order, the native modules they need, configuration packages, settings and suggested roles, under one consent.
 sidebar:
   order: 56
 ---
 
 A plugin pack bundles several plugins in one file, like a modpack. The administrator sends one `.aphelpack`, reviews one consent screen and Aphel installs every plugin in the order their dependencies need. Use a pack when a system is made of plugins that work together, such as a point of sale with its catalog, payments, fiscal documents and printing.
+
+A pack can also turn on native modules and apply [configuration packages](/_aphel/docs/admin/config-packages/), so one file sets up a vertical on top of a blueprint: install Aphel with a blueprint (or blank), then send the pack. Aphel itself knows nothing about the plugins of a pack.
 
 After installing, the plugins stay grouped under the pack name on the plugins screen. Each plugin can still be enabled, disabled, configured or uninstalled on its own.
 
@@ -36,10 +38,11 @@ path = "../retail_catalog"
 | `version` | string | yes | Semantic version of the pack. |
 | `description` | string | no | Shown on the consent screen. |
 | `role_presets` | array of strings | no | Role presets that come checked on the consent screen. Each must be declared by a plugin of the pack. |
-| `plugins[].path` | string | yes in the source | Folder of the plugin, relative to `pack.toml`. |
+| `plugins[].path` | string | yes in the source | Folder of the plugin, relative to `pack.toml`. A pack may have no plugins when it brings modules, configuration or resources. |
 | `plugins[].settings` | table | no | Setting values for that plugin. Secrets are refused. |
 | `requires_aphel` | string | no | Semantic version requirement for Aphel, such as `">=0.1.0"`. |
-| `requires_modules` | array of strings | no | Native modules the pack needs, such as `["site", "publication"]`. |
+| `requires_modules` | array of strings | no | Native modules the pack needs, such as `["site", "publication"]`. Disabled ones are enabled with their dependencies, see [Requirements](#requirements). |
+| `configuration` | array of strings | no | Folders of the pack with configuration packages, one `<locale>.json` per language (`en.json`, `pt-BR.json`), applied after the plugins. See [Configuration](#configuration). |
 | `provision` | array of tables | no | Records and settings the pack creates after installing, see [Provisioning](#provisioning). |
 
 The order of `[[plugins]]` does not matter. Aphel computes it.
@@ -82,7 +85,25 @@ Pack settings only fill settings that have no value yet. A value the administrat
 
 ## Requirements
 
-`requires_aphel` is checked before anything is installed: an older Aphel fails with 422 `plugin_pack_aphel_incompatible`. Each module in `requires_modules` must be part of the Aphel build, or the pack fails with 422 `plugin_pack_module_unavailable`. A required module that is built in but disabled is listed on the consent screen and enabled by the install, before the plugins. When a plugin of the pack declares entities, the module that administers objects (`objects`) is required too, even if `requires_modules` does not list it.
+`requires_aphel` is checked before anything is installed: an older Aphel fails with 422 `plugin_pack_aphel_incompatible`. Each module in `requires_modules` must be part of the Aphel build, or the pack fails with 422 `plugin_pack_module_unavailable`. A required module that is built in but disabled is listed on the consent screen and enabled by the install, before the plugins, together with the modules it depends on (dependencies first). When a plugin of the pack declares entities, the module that administers objects (`objects`) is required too, and a pack with `configuration` requires `config_packages`, even if `requires_modules` does not list them.
+
+## Configuration
+
+Each folder in `configuration` holds one [configuration package](/_aphel/docs/admin/config-packages/) (`format = "aphel-config"`) per language:
+
+```text
+my-pack/
+├── pack.toml          # configuration = ["config/payroll", "config/documents"]
+└── config/
+    ├── payroll/
+    │   ├── en.json
+    │   └── pt-BR.json
+    └── documents/
+        ├── en.json
+        └── pt-BR.json
+```
+
+`aphel-plugin bundle` copies the JSON files of each folder into the `.aphelpack`. After the plugins went in, Aphel picks the file of the organization's language (then its base language, then `en`, then the first one) and applies it like an install from Settings, Configuration packages, so it may refer to the fields and entities of the pack's plugins. Each package is reported in `configuration` with `applied`, `failed` (with the error; `plugin_pack_configuration_invalid` lists the issues of the plan) or `skipped` (a plugin failed first). A failure makes the response 207; sending the pack again applies it again, and items that are already equal stay unchanged.
 
 ## Provisioning
 
@@ -140,8 +161,8 @@ If a plugin fails while installing, the following plugins are skipped and the sc
 
 | Request | What it does |
 | --- | --- |
-| `POST /api/v1/wasm-runtime/packs?dry_run=true` | Multipart field `package`. Returns the pack, its plugins in order with `action`, `consent`, `error` and `settings`, the modules it will enable (`modules_to_enable`) and the planned resources (`provisions`). Nothing is installed. |
-| `POST /api/v1/wasm-runtime/packs` | Installs. `acknowledge_web_version=<pack version>` admits the frontend code of every plugin of the pack, `acknowledge_conflicts=true` acknowledges overlaps with plugins outside the pack and `role_presets` (comma separated) picks the roles. Returns `modules_enabled` and the status of every resource in `provisions`. 201 when everything went in, 207 when a plugin or a resource failed. |
+| `POST /api/v1/wasm-runtime/packs?dry_run=true` | Multipart field `package`. Returns the pack, its plugins in order with `action`, `consent`, `error` and `settings`, the modules it will enable (`modules_to_enable`), the configuration packages (`configuration`) and the planned resources (`provisions`). Nothing is installed. |
+| `POST /api/v1/wasm-runtime/packs` | Installs. `acknowledge_web_version=<pack version>` admits the frontend code of every plugin of the pack, `acknowledge_conflicts=true` acknowledges overlaps with plugins outside the pack and `role_presets` (comma separated) picks the roles. Returns `modules_enabled`, the status of every configuration package in `configuration` and of every resource in `provisions`. 201 when everything went in, 207 when a plugin, a configuration package or a resource failed. |
 | `GET /api/v1/wasm-runtime/packs` | Installed packs and the plugins that belong to each. |
 
 All of them need `system.manage`. Installing publishes `plugin.pack_installed` and one `plugin.installed` per plugin.

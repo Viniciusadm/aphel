@@ -196,11 +196,11 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         SourceResponse: {
-            /** @example dexion */
+            /** @example erp */
             key: string;
             /** @example firebird */
             kind: string;
-            /** @example Dexion */
+            /** @example ERP */
             label: string;
             queries: string[];
         };
@@ -272,7 +272,7 @@ export interface components {
             online: boolean;
             /**
              * @example [
-             *       "dexion"
+             *       "erp"
              *     ]
              */
             sources: string[];
@@ -329,7 +329,7 @@ export interface components {
                 online: boolean;
                 /**
                  * @example [
-                 *       "dexion"
+                 *       "erp"
                  *     ]
                  */
                 sources: string[];
@@ -339,11 +339,11 @@ export interface components {
         };
         Data_Vec_SourceResponse: {
             data: {
-                /** @example dexion */
+                /** @example erp */
                 key: string;
                 /** @example firebird */
                 kind: string;
-                /** @example Dexion */
+                /** @example ERP */
                 label: string;
                 queries: string[];
             }[];
@@ -373,7 +373,7 @@ export interface components {
                 params: Record<string, never>;
                 /** @example companies */
                 query: string;
-                /** @example dexion */
+                /** @example erp */
                 source: string;
                 statement: string;
             };
@@ -383,7 +383,7 @@ export interface components {
             params: Record<string, never>;
             /** @example companies */
             query: string;
-            /** @example dexion */
+            /** @example erp */
             source: string;
             statement: string;
         };
@@ -392,7 +392,7 @@ export interface components {
             host?: string | null;
             /**
              * @example [
-             *       "dexion"
+             *       "erp"
              *     ]
              */
             sources?: string[];
@@ -493,7 +493,7 @@ export interface components {
                 online: boolean;
                 /**
                  * @example [
-                 *       "dexion"
+                 *       "erp"
                  *     ]
                  */
                 sources: string[];

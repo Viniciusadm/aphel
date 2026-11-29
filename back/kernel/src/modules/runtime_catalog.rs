@@ -38,12 +38,6 @@ pub struct PluginInstallRequest {
     pub acknowledge_web_version: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BundledInstall {
-    Installed,
-    AlreadyInstalled,
-}
-
 pub struct PluginToggleRequest {
     pub enabled: bool,
     pub acknowledge_conflicts: bool,
@@ -107,13 +101,6 @@ pub trait PluginAdministration: Send + Sync {
     ) -> Result<serde_json::Value, AppError>;
 
     async fn readiness(&self, state: &AppState) -> Result<serde_json::Value, AppError>;
-
-    async fn install_bundled(
-        &self,
-        state: &AppState,
-        scope: &AccessScope,
-        key: &str,
-    ) -> Result<BundledInstall, AppError>;
 
     async fn settings(&self, state: &AppState, key: &str) -> Result<serde_json::Value, AppError>;
 

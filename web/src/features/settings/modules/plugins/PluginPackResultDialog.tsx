@@ -3,12 +3,18 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field-error'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import type { PackPluginStatus, PluginPackResult } from './types'
+import type { PackConfigurationStatus, PackPluginStatus, PluginPackResult } from './types'
 
 const STATUS_TONE: Record<PackPluginStatus, 'success' | 'neutral' | 'destructive' | 'warning'> = {
   installed: 'success',
   upgraded: 'success',
   unchanged: 'neutral',
+  failed: 'destructive',
+  skipped: 'warning',
+}
+
+const CONFIGURATION_TONE: Record<PackConfigurationStatus, 'success' | 'destructive' | 'warning'> = {
+  applied: 'success',
   failed: 'destructive',
   skipped: 'warning',
 }
@@ -34,6 +40,25 @@ export function PluginPackResultDialog({ result, onClose }: { result: PluginPack
             </li>
           ))}
         </ol>
+        {result.configuration.length > 0 && (
+          <section className="grid gap-2 text-sm">
+            <h3 className="font-medium">{t('plugins.packConfigurationTitle')}</h3>
+            <ul className="grid gap-2">
+              {result.configuration.map((item) => (
+                <li key={item.folder} className="grid gap-1 rounded-md border px-3 py-2">
+                  <div className="flex items-center gap-2">
+                    <span className="flex-1 font-medium">{item.name}</span>
+                    <Badge tone={CONFIGURATION_TONE[item.status]}>{t(`plugins.packConfigurationStatus.${item.status}`)}</Badge>
+                  </div>
+                  {item.error && <FieldError>{item.error.message}</FieldError>}
+                  {item.error?.fields.map((field) => (
+                    <p key={field} className="text-xs text-destructive">{field}</p>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <DialogFooter>
           <Button type="button" onClick={onClose}>
             {t('plugins.packResultClose')}

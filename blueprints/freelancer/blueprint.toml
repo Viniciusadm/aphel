@@ -14,11 +14,6 @@ recommended = [
   "google",
   "ai",
 ]
-runtime = [
-  { key = "ai_anthropic", with = "ai" },
-  { key = "ai_openai", with = "ai" },
-  { key = "ai_deepseek", with = "ai" },
-]
 
 [configuration]
 packages = ["freelancer"]

@@ -10288,7 +10288,7 @@ export interface paths {
         /** @description Lists the plugin packs installed in this Aphel with the plugins that still belong to each (permission `system.manage`). */
         get: operations["plugin_packs_list"];
         put?: never;
-        /** @description Installs or upgrades a plugin pack: an `.aphelpack` zip with `pack.toml` and the `.aphelplugin` packages it lists, sent as the multipart field `package` (permission `system.manage`). The plugins are installed in dependency order (a plugin that calls an operation or listens to an event of another plugin of the pack comes after it). Every plugin is validated before anything is installed; call first with `dry_run=true` to get each plugin's consent, action (`install`, `upgrade`, `unchanged`), error and the pack settings that will apply. Plugins whose package did not change are skipped. Pack settings fill only the settings that have no value yet. `acknowledge_web_version=<pack version>` admits the integrated frontend code of every plugin of the pack. If a plugin fails while installing, the following ones are skipped and the response is 207; sending the pack again continues from there. `requires_aphel` and `requires_modules` are checked first (`plugin_pack_aphel_incompatible`, `plugin_pack_module_unavailable`); required modules that are disabled are enabled before the plugins (the module that administers objects counts as required when a plugin declares entities). After the plugins, the `[[provision]]` resources are created in dependency order and reported in `provisions` (`created`, `updated`, `kept`, `user_changed`, `removed`, `failed`, `skipped`); a failed resource makes the response 207 and is retried on the next install. Publishes `plugin.pack_installed`. */
+        /** @description Installs or upgrades a plugin pack: an `.aphelpack` zip with `pack.toml` and the `.aphelplugin` packages it lists, sent as the multipart field `package` (permission `system.manage`). The plugins are installed in dependency order (a plugin that calls an operation or listens to an event of another plugin of the pack comes after it). Every plugin is validated before anything is installed; call first with `dry_run=true` to get each plugin's consent, action (`install`, `upgrade`, `unchanged`), error and the pack settings that will apply. Plugins whose package did not change are skipped. Pack settings fill only the settings that have no value yet. `acknowledge_web_version=<pack version>` admits the integrated frontend code of every plugin of the pack. If a plugin fails while installing, the following ones are skipped and the response is 207; sending the pack again continues from there. `requires_aphel` and `requires_modules` are checked first (`plugin_pack_aphel_incompatible`, `plugin_pack_module_unavailable`); required modules that are disabled are enabled before the plugins, dependencies first (the module that administers objects counts as required when a plugin declares entities, and `config_packages` when the pack has `configuration`). After the plugins, the configuration packages of `configuration` are applied in the organization's language and reported in `configuration` (`applied`, `failed`, `skipped`), then the `[[provision]]` resources are created in dependency order and reported in `provisions` (`created`, `updated`, `kept`, `user_changed`, `removed`, `failed`, `skipped`); a failed resource makes the response 207 and is retried on the next install. Publishes `plugin.pack_installed`. */
         post: operations["plugin_packs_install"];
         delete?: never;
         options?: never;
@@ -11008,7 +11008,7 @@ export interface components {
             params: Record<string, never>;
             /** @example companies */
             query: string;
-            /** @example dexion */
+            /** @example erp */
             source: string;
             statement: string;
         };
@@ -11316,7 +11316,7 @@ export interface components {
             models: components["schemas"]["AiModelBody"][];
             /** @example Anthropic (Claude) */
             name: string;
-            /** @example ai_anthropic */
+            /** @example acme_ai */
             plugin?: string | null;
             /** @example anthropic */
             protocol: string;
@@ -12773,6 +12773,16 @@ export interface components {
         ConfigSectionsResponse: {
             sections: string[];
         };
+        ConfigurationPlanResponse: {
+            folder: string;
+            name: string;
+        };
+        ConfigurationResultResponse: {
+            error?: null | components["schemas"]["PackPluginError"];
+            folder: string;
+            name: string;
+            status: string;
+        };
         ConfigureImportRequest: {
             mapping: (string | null)[];
             options: components["schemas"]["ImportOptionsDto"];
@@ -12806,7 +12816,7 @@ export interface components {
             online: boolean;
             /**
              * @example [
-             *       "dexion"
+             *       "erp"
              *     ]
              */
             sources: string[];
@@ -13750,7 +13760,7 @@ export interface components {
                 params: Record<string, never>;
                 /** @example companies */
                 query: string;
-                /** @example dexion */
+                /** @example erp */
                 source: string;
                 statement: string;
             };
@@ -14439,7 +14449,7 @@ export interface components {
                 online: boolean;
                 /**
                  * @example [
-                 *       "dexion"
+                 *       "erp"
                  *     ]
                  */
                 sources: string[];
@@ -16221,6 +16231,7 @@ export interface components {
         };
         Data_PluginPackConsentResponse: {
             data: {
+                configuration: components["schemas"]["ConfigurationPlanResponse"][];
                 description?: string | null;
                 installed_version?: string | null;
                 key: string;
@@ -16236,6 +16247,7 @@ export interface components {
         Data_PluginPackResponse: {
             data: {
                 complete: boolean;
+                configuration: components["schemas"]["ConfigurationResultResponse"][];
                 description?: string | null;
                 key: string;
                 modules_enabled: string[];
@@ -17524,7 +17536,7 @@ export interface components {
                 models: components["schemas"]["AiModelBody"][];
                 /** @example Anthropic (Claude) */
                 name: string;
-                /** @example ai_anthropic */
+                /** @example acme_ai */
                 plugin?: string | null;
                 /** @example anthropic */
                 protocol: string;
@@ -17781,7 +17793,7 @@ export interface components {
                 online: boolean;
                 /**
                  * @example [
-                 *       "dexion"
+                 *       "erp"
                  *     ]
                  */
                 sources: string[];
@@ -17950,7 +17962,7 @@ export interface components {
         };
         Data_Vec_DocumentOwnerRule: {
             data: {
-                /** @example dexion_code */
+                /** @example client_code */
                 field: string;
                 /** @example (?:^|/)[^/]* - (?<value>\d+)(?:/|$) */
                 pattern: string;
@@ -18927,11 +18939,11 @@ export interface components {
         };
         Data_Vec_SourceResponse: {
             data: {
-                /** @example dexion */
+                /** @example erp */
                 key: string;
                 /** @example firebird */
                 kind: string;
-                /** @example Dexion */
+                /** @example ERP */
                 label: string;
                 queries: string[];
             }[];
@@ -19536,7 +19548,7 @@ export interface components {
             title?: string | null;
         };
         DocumentOwnerRule: {
-            /** @example dexion_code */
+            /** @example client_code */
             field: string;
             /** @example (?:^|/)[^/]* - (?<value>\d+)(?:/|$) */
             pattern: string;
@@ -20676,7 +20688,7 @@ export interface components {
             host?: string | null;
             /**
              * @example [
-             *       "dexion"
+             *       "erp"
              *     ]
              */
             sources?: string[];
@@ -24635,6 +24647,7 @@ export interface components {
             version: string;
         };
         PluginPackConsentResponse: {
+            configuration: components["schemas"]["ConfigurationPlanResponse"][];
             description?: string | null;
             installed_version?: string | null;
             key: string;
@@ -24648,6 +24661,7 @@ export interface components {
         };
         PluginPackResponse: {
             complete: boolean;
+            configuration: components["schemas"]["ConfigurationResultResponse"][];
             description?: string | null;
             key: string;
             modules_enabled: string[];
@@ -26862,11 +26876,11 @@ export interface components {
             field: string;
         };
         SourceResponse: {
-            /** @example dexion */
+            /** @example erp */
             key: string;
             /** @example firebird */
             kind: string;
-            /** @example Dexion */
+            /** @example ERP */
             label: string;
             queries: string[];
         };

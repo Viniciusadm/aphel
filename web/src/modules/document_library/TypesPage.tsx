@@ -94,7 +94,7 @@ function OwnerRules() {
                 )}
               </Field>
               <Field label={t('ownerRules.field')} error={errors[`rules.${index}.field`]}>
-                {(control) => <Input {...control} spellCheck={false} value={rule.field} placeholder="dexion_code" onChange={(event) => update(index, { field: event.target.value })} />}
+                {(control) => <Input {...control} spellCheck={false} value={rule.field} placeholder="client_code" onChange={(event) => update(index, { field: event.target.value })} />}
               </Field>
               <Button type="button" size="icon" variant="ghost" aria-label={t('ownerRules.remove')} onClick={() => setRules(current.filter((_, position) => position !== index))}>
                 <X />

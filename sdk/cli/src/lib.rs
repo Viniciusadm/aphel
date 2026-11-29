@@ -188,10 +188,14 @@ fn bundle(dir: &Path, output: Option<PathBuf>) -> Result<(), Failure> {
     };
     let key = text("key")?;
     let version = text("version")?;
-    let plugins = source
-        .get_mut("plugins")
-        .and_then(toml::Value::as_array_mut)
-        .ok_or("pack.toml needs [[plugins]] entries")?;
+    let configuration = configuration_files(dir, &source)?;
+    let mut no_plugins = Vec::new();
+    let plugins = match source.get_mut("plugins") {
+        Some(value) => value
+            .as_array_mut()
+            .ok_or("plugins in pack.toml must be [[plugins]] entries")?,
+        None => &mut no_plugins,
+    };
     let staging = std::env::temp_dir().join(format!("aphel-bundle-{key}-{}", std::process::id()));
     fs::create_dir_all(&staging)?;
     let mut packages = Vec::new();
@@ -232,14 +236,57 @@ fn bundle(dir: &Path, output: Option<PathBuf>) -> Result<(), Failure> {
         archive.start_file(file.as_str(), options)?;
         archive.write_all(&fs::read(staged)?)?;
     }
+    for (file, path) in &configuration {
+        archive.start_file(file.as_str(), options)?;
+        archive.write_all(&fs::read(path)?)?;
+    }
     archive.finish()?;
     fs::remove_dir_all(&staging)?;
     println!(
-        "bundled {} with {} plugins",
+        "bundled {} with {} plugins and {} configuration packages",
         output.display(),
-        packages.len()
+        packages.len(),
+        source
+            .get("configuration")
+            .and_then(toml::Value::as_array)
+            .map_or(0, Vec::len)
     );
     Ok(())
+}
+
+fn configuration_files(
+    dir: &Path,
+    source: &toml::Table,
+) -> Result<Vec<(String, PathBuf)>, Failure> {
+    let Some(entries) = source.get("configuration") else {
+        return Ok(Vec::new());
+    };
+    let entries = entries
+        .as_array()
+        .ok_or("configuration in pack.toml must be a list of folders")?;
+    let mut files = Vec::new();
+    for entry in entries {
+        let folder = entry
+            .as_str()
+            .ok_or("each configuration entry must be a folder path")?
+            .trim_matches('/');
+        let mut found = 0;
+        for item in fs::read_dir(dir.join(folder))? {
+            let path = item?.path();
+            let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+                continue;
+            };
+            if path.is_file() && name.ends_with(".json") {
+                files.push((format!("{folder}/{name}"), path.clone()));
+                found += 1;
+            }
+        }
+        if found == 0 {
+            return Err(format!("{folder} has no <locale>.json configuration package").into());
+        }
+    }
+    files.sort();
+    Ok(files)
 }
 
 fn new(program: &str, args: &[String]) -> Result<(), Failure> {

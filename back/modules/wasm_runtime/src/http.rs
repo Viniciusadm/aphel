@@ -913,6 +913,7 @@ pub(crate) struct PluginPackConsentResponse {
     web: bool,
     plugins: Vec<PackPluginConsentResponse>,
     modules_to_enable: Vec<String>,
+    configuration: Vec<crate::pack_configuration::ConfigurationPlanResponse>,
     provisions: Vec<crate::provision::ProvisionPlanResponse>,
 }
 
@@ -934,6 +935,7 @@ pub(crate) struct PluginPackResponse {
     complete: bool,
     plugins: Vec<PackPluginResultResponse>,
     modules_enabled: Vec<String>,
+    configuration: Vec<crate::pack_configuration::ConfigurationResultResponse>,
     provisions: Vec<crate::provision::ProvisionResultResponse>,
 }
 
@@ -1021,7 +1023,7 @@ async fn list_packs(
     tag = TAG,
     operation_id = "plugin_packs_install",
     security(("session_cookie" = [])),
-    description = "Installs or upgrades a plugin pack: an `.aphelpack` zip with `pack.toml` and the `.aphelplugin` packages it lists, sent as the multipart field `package` (permission `system.manage`). The plugins are installed in dependency order (a plugin that calls an operation or listens to an event of another plugin of the pack comes after it). Every plugin is validated before anything is installed; call first with `dry_run=true` to get each plugin's consent, action (`install`, `upgrade`, `unchanged`), error and the pack settings that will apply. Plugins whose package did not change are skipped. Pack settings fill only the settings that have no value yet. `acknowledge_web_version=<pack version>` admits the integrated frontend code of every plugin of the pack. If a plugin fails while installing, the following ones are skipped and the response is 207; sending the pack again continues from there. `requires_aphel` and `requires_modules` are checked first (`plugin_pack_aphel_incompatible`, `plugin_pack_module_unavailable`); required modules that are disabled are enabled before the plugins (the module that administers objects counts as required when a plugin declares entities). After the plugins, the `[[provision]]` resources are created in dependency order and reported in `provisions` (`created`, `updated`, `kept`, `user_changed`, `removed`, `failed`, `skipped`); a failed resource makes the response 207 and is retried on the next install. Publishes `plugin.pack_installed`.",
+    description = "Installs or upgrades a plugin pack: an `.aphelpack` zip with `pack.toml` and the `.aphelplugin` packages it lists, sent as the multipart field `package` (permission `system.manage`). The plugins are installed in dependency order (a plugin that calls an operation or listens to an event of another plugin of the pack comes after it). Every plugin is validated before anything is installed; call first with `dry_run=true` to get each plugin's consent, action (`install`, `upgrade`, `unchanged`), error and the pack settings that will apply. Plugins whose package did not change are skipped. Pack settings fill only the settings that have no value yet. `acknowledge_web_version=<pack version>` admits the integrated frontend code of every plugin of the pack. If a plugin fails while installing, the following ones are skipped and the response is 207; sending the pack again continues from there. `requires_aphel` and `requires_modules` are checked first (`plugin_pack_aphel_incompatible`, `plugin_pack_module_unavailable`); required modules that are disabled are enabled before the plugins, dependencies first (the module that administers objects counts as required when a plugin declares entities, and `config_packages` when the pack has `configuration`). After the plugins, the configuration packages of `configuration` are applied in the organization's language and reported in `configuration` (`applied`, `failed`, `skipped`), then the `[[provision]]` resources are created in dependency order and reported in `provisions` (`created`, `updated`, `kept`, `user_changed`, `removed`, `failed`, `skipped`); a failed resource makes the response 207 and is retried on the next install. Publishes `plugin.pack_installed`.",
     params(InstallParams),
     request_body(content_type = "multipart/form-data", description = "Field `package` with the .aphelpack file and optional `role_presets` (comma separated)"),
     responses(
@@ -1152,6 +1154,7 @@ pub(crate) async fn install_pack_bytes(
                 .any(|member| member.package.manifest.web.is_some()),
             plugins,
             modules_to_enable: requirements.modules_to_enable.clone(),
+            configuration: crate::pack_configuration::plan(state, scope, &pack).await?,
             provisions: crate::provision::plan(
                 state,
                 scope,
@@ -1308,11 +1311,14 @@ pub(crate) async fn install_pack_bytes(
                 ),
             ),
         ],
-        ip,
+        ip.clone(),
     )
     .await?;
     tx.commit().await.map_err(AppError::from)?;
     registry::invalidate().await;
+    let (configuration, configuration_failed) =
+        crate::pack_configuration::apply(state, scope, ip, &pack, failed).await?;
+    failed |= configuration_failed;
     let provisions = if failed {
         Vec::new()
     } else {
@@ -1336,6 +1342,7 @@ pub(crate) async fn install_pack_bytes(
             complete: !failed,
             plugins: results,
             modules_enabled: requirements.modules_to_enable,
+            configuration,
             provisions,
         })?,
     ))
@@ -2560,15 +2567,6 @@ impl aphel_sdk::platform::modules::runtime_catalog::PluginAdministration for Plu
                 }
             }
         })
-    }
-
-    async fn install_bundled(
-        &self,
-        state: &AppState,
-        scope: &AccessScope,
-        key: &str,
-    ) -> Result<aphel_sdk::platform::modules::runtime_catalog::BundledInstall, AppError> {
-        crate::bundle::install(state, scope, key).await
     }
 
     async fn set_enabled(

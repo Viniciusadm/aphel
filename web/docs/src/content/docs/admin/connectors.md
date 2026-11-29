@@ -48,11 +48,11 @@ The program is `aphel-connector.exe`, one file with no other dependency. It need
    files_per_minute = 120
    scan_minutes = 10
 
-   [sources.dexion]
+   [sources.erp]
    kind = "firebird"
    host = "127.0.0.1"
    port = 3050
-   database = "D:/Dados/Dexion.fdb"
+   database = "D:/Dados/ERP.fdb"
    user = "APHEL_LEITURA"
    password = "…"
    charset = "WIN1252"
@@ -78,7 +78,7 @@ Build it from the source with `make connector-windows` (output in `connector/tar
 
 ## Local systems
 
-Modules and plugins can declare a local data source, such as the Dexion ERP database, with the queries they need. The connection to each source (path, user, password) is set up in the connector program itself and never comes to Aphel. The program reports which sources it has configured, and only those receive queries.
+Modules and plugins can declare a local data source, such as an ERP database, with the queries they need. The connection to each source (path, user, password) is set up in the connector program itself and never comes to Aphel. The program reports which sources it has configured, and only those receive queries.
 
 The program runs only the queries that installed modules and plugins declared; Aphel cannot send it free SQL. Use a read-only database user for these connections.
 

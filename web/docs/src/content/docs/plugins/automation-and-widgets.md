@@ -212,7 +212,7 @@ With the `messaging` module on, a contribution to `messaging.channel` adds a cha
 
 | Key | Meaning |
 | --- | --- |
-| `label` | Localized name, for example `{ "pt-BR" = "WhatsApp (Z-API Omni)", en = "..." }`. |
+| `label` | Localized name, for example `{ "pt-BR" = "WhatsApp (meu provedor)", en = "WhatsApp (my provider)" }`. |
 | `family` | `whatsapp` applies WhatsApp rules: 24-hour reply window (only templates after it), message size, buttons and lists. Omit it for plain text channels. |
 | `reply_window_seconds` | Overrides the window of the family; `0` means the provider has none and free text goes at any time. |
 | `contact_kind` | `phone` (default), `email` or `web`: how senders are matched to contacts. |

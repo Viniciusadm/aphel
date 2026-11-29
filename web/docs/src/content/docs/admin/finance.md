@@ -36,7 +36,7 @@ Charges are made by billing plugins that contribute to `finance.payment_provider
 
 ## Service invoices
 
-With the `fiscal_emissor` plugin, the fee of a receivable becomes an NFS-e issued by the firm to the entry's company: on the entry (**Nota fiscal**) or automatically when the recurring charge is created or paid. See [Invoices (Emissor)](/_aphel/docs/admin/integrations/#invoices-emissor).
+Finance issues no invoices itself. An invoicing plugin can turn the fee of a receivable into a service invoice issued by the firm to the entry's company, on the entry or automatically when the recurring charge is created or paid; the plugin documents its own setup.
 
 ## Customer area
 
