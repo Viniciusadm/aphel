@@ -8,6 +8,7 @@ pub struct UploadFileCommand {
     pub content: Bytes,
     pub attach_to: Option<RecordRef>,
     pub ip: Option<String>,
+    pub allow_data_xml: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

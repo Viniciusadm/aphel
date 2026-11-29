@@ -2,7 +2,8 @@
   "name": "Biblioteca de documentos",
   "description": "Documentos por empresa ou pessoa, com tipos, validade, versões, reconhecimento automático e fila de pendências",
   "nav": {
-    "inbox": "Documentos pendentes"
+    "inbox": "Documentos pendentes",
+    "matrix": "Situação dos documentos"
   },
   "settings": {
     "label": "Tipos de documento",
@@ -65,13 +66,15 @@
     "unrecognized": "Tipo não reconhecido",
     "owner_not_found": "Empresa ou pessoa não encontrada",
     "incomplete": "Faltam dados",
-    "older_version": "Mais antigo que o guardado"
+    "older_version": "Mais antigo que o guardado",
+    "same_date": "Mesma data, arquivo diferente"
   },
   "reasonHelp": {
     "unrecognized": "Nenhuma regra de tipo de documento reconheceu o texto, e o nome do arquivo não segue o formato tipo_CNPJ.pdf. Escolha o tipo e a empresa.",
     "owner_not_found": "O documento foi reconhecido, mas o CNPJ ou o código da pasta não corresponde a nenhum cadastro. Escolha a empresa ou cadastre o identificador nela.",
     "incomplete": "Não foi possível ler a data, a competência ou o número que o nome do documento precisa. Preencha o que falta.",
-    "older_version": "Já existe uma versão mais nova guardada. Guarde só se este for mesmo o documento certo."
+    "older_version": "Já existe uma versão mais nova guardada. Guarde só se este for mesmo o documento certo.",
+    "same_date": "Já existe um documento emitido nesta data com outro conteúdo. Guarde este só se ele substituir o atual."
   },
   "inbox": {
     "title": "Documentos pendentes",
@@ -181,7 +184,12 @@
       "fileName": "Nome que receberia",
       "incomplete": "faltam dados",
       "text": "Ver o texto lido do PDF"
-    }
+    },
+    "expected": "Documento esperado",
+    "expectedHelp": "Todo registro destes tipos deve ter este documento; o que falta aparece na situação dos documentos.",
+    "warnDays": "Avisar com quantos dias de antecedência",
+    "portalRoles": "Quem vê na área do cliente",
+    "portalRolesHelp": "Nenhum marcado: todos os usuários da empresa. O administrador sempre vê."
   },
   "types": {
     "title": "Tipos de documento",
@@ -213,5 +221,24 @@
     "add": "Adicionar regra",
     "save": "Salvar regras",
     "saved": "Regras salvas"
+  },
+  "matrix": {
+    "title": "Situação dos documentos",
+    "description": "O que cada registro tem, o que está vencendo e o que falta, entre os tipos esperados.",
+    "search": "Buscar",
+    "record": "Registro",
+    "kind": "Tipo de registro",
+    "empty": "Nenhum tipo de documento é esperado. Marque um tipo como esperado nas configurações.",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "page": "Página {{page}} de {{pages}}",
+    "situation": {
+      "missing": "Falta",
+      "expired": "Vencido",
+      "due_5": "Até 5 dias",
+      "due_15": "Até 15 dias",
+      "expiring": "Vencendo",
+      "valid": "Em dia"
+    }
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "Certificados digitais",
-  "description": "Cofre dos certificados A1 de empresas e pessoas: só a senha certa abre o arquivo e o titular precisa ser o CNPJ ou CPF do registro; a chave fica cifrada, o vencimento vira aviso para as automações e cada uso para assinar fica registrado.",
+  "description": "Cofre dos certificados A1 de empresas e pessoas: só a senha certa abre o arquivo e o titular precisa ser o documento do registro; a chave fica cifrada, o vencimento vira aviso para as automações e cada uso para assinar fica registrado.",
   "section": {
     "title": "Certificado digital",
     "description": "Certificado A1 usado para assinar documentos e falar com órgãos em nome deste registro.",
@@ -17,7 +17,7 @@
   },
   "upload": {
     "title": "Enviar certificado A1",
-    "description": "O arquivo é aberto só com a senha informada e o CNPJ ou CPF de dentro dele precisa ser o deste registro. A senha não fica guardada.",
+    "description": "O arquivo é aberto só com a senha informada e o documento do titular precisa ser o deste registro. A senha não fica guardada.",
     "file": "Arquivo do certificado (.pfx ou .p12)",
     "fileHelp": "Até 64 KB.",
     "password": "Senha do certificado",
@@ -53,8 +53,9 @@
   "errors": {
     "certificate_invalid_file": "O arquivo não é um certificado A1 válido",
     "certificate_wrong_password": "A senha não abre este certificado",
-    "certificate_holder_mismatch": "O certificado é de outro CNPJ ou CPF",
-    "certificate_record_without_document": "Cadastre o CNPJ ou CPF do registro primeiro",
+    "certificate_holder_mismatch": "O certificado é de outro titular",
+    "certificate_record_without_document": "Cadastre o documento do registro primeiro",
+    "certificate_identity_unavailable": "Instale o plugin que lê o titular dos certificados",
     "certificate_expired": "O certificado já venceu"
   }
 }

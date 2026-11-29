@@ -80,5 +80,5 @@ export interface ConfigKind {
 export const CONFIG_KINDS: ConfigKind[] = [
   { key: 'accounts', recordType: ACCOUNT_RECORD_TYPE, layout: ['name', 'kind', 'details', 'opening_balance', 'is_active'], defaults: { kind: 'bank', is_active: true, opening_balance: 0 } },
   { key: 'categories', recordType: CATEGORY_RECORD_TYPE, layout: ['name', 'direction', 'is_active'], defaults: { direction: 'in', is_active: true } },
-  { key: 'plans', recordType: PLAN_RECORD_TYPE, layout: ['name', 'amount_field', 'day_field', 'default_day', 'days_ahead', 'category_id', 'account_id', 'is_active'], defaults: { amount_field: 'honorarios', day_field: 'dia_vencimento', default_day: 10, days_ahead: 10, is_active: true } },
+  { key: 'plans', recordType: PLAN_RECORD_TYPE, layout: ['name', 'amount_field', 'day_field', 'default_day', 'days_ahead', 'category_id', 'account_id', 'is_active'], defaults: { default_day: 10, days_ahead: 10, is_active: true } },
 ]

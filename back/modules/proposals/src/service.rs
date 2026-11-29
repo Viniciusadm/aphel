@@ -559,6 +559,7 @@ pub(crate) async fn generate(
                 content: bytes::Bytes::from(content),
                 attach_to: Some(attach_to.clone()),
                 ip: None,
+                allow_data_xml: false,
             },
         )
         .await?;

@@ -119,7 +119,7 @@ function CertificateCard({ certificate, onRemove }: { certificate: Certificate; 
   return (
     <div className="grid gap-2 rounded-md border bg-card px-3 py-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary">{t(`kinds.${certificate.kind}`)}</Badge>
+        <Badge variant="secondary">{t(`kinds.${certificate.kind}`, { defaultValue: certificate.kind })}</Badge>
         <Badge variant={STATUS_VARIANT[certificate.status]}>{t(`status.${certificate.status}`)}</Badge>
         {onRemove && (
           <Button size="sm" variant="ghost" className="ml-auto" aria-label={t('section.remove')} onClick={onRemove}>

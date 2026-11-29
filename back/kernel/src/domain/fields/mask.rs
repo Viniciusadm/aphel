@@ -72,6 +72,13 @@ impl TextMask {
         Self::ALL.into_iter().find(|mask| mask.as_str() == value)
     }
 
+    pub fn complete(&self, base: &str) -> Option<String> {
+        match self {
+            Self::Cnpj => complete_cnpj(base),
+            _ => None,
+        }
+    }
+
     pub fn normalize(&self, text: &str) -> Result<String, InvalidMaskedValue> {
         let invalid = InvalidMaskedValue(*self);
         let normalized = match self {

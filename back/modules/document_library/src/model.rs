@@ -30,6 +30,7 @@ pub(crate) const REASON_UNRECOGNIZED: &str = "unrecognized";
 pub(crate) const REASON_OWNER_NOT_FOUND: &str = "owner_not_found";
 pub(crate) const REASON_INCOMPLETE: &str = "incomplete";
 pub(crate) const REASON_OLDER: &str = "older_version";
+pub(crate) const REASON_SAME_DATE: &str = "same_date";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[schema(as = DocumentRuleScope)]
@@ -86,6 +87,9 @@ pub(crate) struct DocumentType {
     pub(crate) extraction: Extraction,
     pub(crate) position: i32,
     pub(crate) is_active: bool,
+    pub(crate) is_expected: bool,
+    pub(crate) warn_days: u32,
+    pub(crate) portal_roles: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use aphel_contract_automation::application::AutomationTrigger;
 use aphel_contract_automation::application::triggers::record_event_trigger;
-use aphel_sdk::tickets::{TICKET, TICKET_REOPENED, TICKET_RESOLVED};
+use aphel_sdk::tickets::{TICKET, TICKET_CANCELED, TICKET_REOPENED, TICKET_RESOLVED};
 
 fn is_ticket(record_type: &str) -> bool {
     record_type == TICKET
@@ -14,6 +14,12 @@ pub(crate) fn ticket_triggers() -> Vec<Arc<dyn AutomationTrigger>> {
             TICKET_RESOLVED,
             "Chamado resolvido",
             "The ticket entered a done stage",
+            is_ticket,
+        ),
+        record_event_trigger(
+            TICKET_CANCELED,
+            "Chamado cancelado",
+            "The ticket entered a canceled stage",
             is_ticket,
         ),
         record_event_trigger(

@@ -39,6 +39,8 @@ function Documents(props: PortalSectionProps) {
   const [note, setNote] = useState('')
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [filter, setFilter] = useState('')
+  const [selected, setSelected] = useState<string[]>([])
 
   useEffect(() => {
     portalJson<Listing>(sectionPath(props))
@@ -82,14 +84,51 @@ function Documents(props: PortalSectionProps) {
       .filter(Boolean)
       .join(' · ')
 
+  const downloadUrl = (id: string) => `/_aphel/site/api/customer_portal${sectionPath(props, `download/${id}`)}`
+
+  const downloadSelected = async () => {
+    for (const id of selected) {
+      const link = document.createElement('a')
+      link.href = downloadUrl(id)
+      link.download = ''
+      link.click()
+      await new Promise((resolve) => setTimeout(resolve, 400))
+    }
+  }
+
+  const toggle = (id: string, checked: boolean) => setSelected((current) => (checked ? [...current, id] : current.filter((item) => item !== id)))
+
+  const kinds = listing.groups.flatMap((group) => group.types)
+  const groups = listing.groups
+    .map((group) => ({ ...group, types: group.types.filter((kind) => !filter || kind.key === filter) }))
+    .filter((group) => group.types.length > 0)
+
   return (
     <div className="ap-group">
+      <div className="ap-row">
+        <label className="ap-field">
+          <span>{t.filter}</span>
+          <select className="ap-select" value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <option value="">{t.allTypes}</option>
+            {kinds.map((kind) => (
+              <option key={kind.key} value={kind.key}>
+                {kind.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {selected.length > 0 && (
+          <button type="button" className="ap-button" onClick={() => void downloadSelected()}>
+            {format(t.downloadSelected, { count: String(selected.length) })}
+          </button>
+        )}
+      </div>
       {message && (
         <p className="ap-notice" role="status">
           {message}
         </p>
       )}
-      {listing.groups.map((group) => (
+      {groups.map((group) => (
         <section key={group.name} className="ap-group">
           <h2>{group.name}</h2>
           <ul className="ap-list">
@@ -98,6 +137,9 @@ function Documents(props: PortalSectionProps) {
               return (
                 <li key={kind.key} className="ap-item">
                   <div>
+                    {latest && (
+                      <input type="checkbox" aria-label={format(t.select, { name: kind.name })} checked={selected.includes(latest.id)} onChange={(event) => toggle(latest.id, event.target.checked)} />
+                    )}{' '}
                     <strong>{kind.name}</strong>
                     <div className="ap-muted">
                       {latest ? (
@@ -117,8 +159,9 @@ function Documents(props: PortalSectionProps) {
                         <ul className="ap-list">
                           {kind.documents.slice(1).map((item) => (
                             <li key={item.id} className="ap-row">
+                              <input type="checkbox" aria-label={format(t.select, { name: describe(item) || kind.name })} checked={selected.includes(item.id)} onChange={(event) => toggle(item.id, event.target.checked)} />
                               <span>{describe(item) || kind.name}</span>
-                              <a href={`/_aphel/site/api/customer_portal${sectionPath(props, `download/${item.id}`)}`}>
+                              <a href={downloadUrl(item.id)}>
                                 {t.download}
                               </a>
                             </li>
@@ -129,7 +172,7 @@ function Documents(props: PortalSectionProps) {
                   </div>
                   <div className="ap-row">
                     {latest && (
-                      <a className="ap-button" data-variant="outline" href={`/_aphel/site/api/customer_portal${sectionPath(props, `download/${latest.id}`)}`}>
+                      <a className="ap-button" data-variant="outline" href={downloadUrl(latest.id)}>
                         {t.download}
                       </a>
                     )}

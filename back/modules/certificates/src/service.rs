@@ -4,6 +4,7 @@ use chrono::Utc;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+use crate::identity;
 use crate::pkcs12::{self, CertificateInfo};
 use crate::store::{self, CertificateRow};
 use crate::{MANAGE, USE, VIEW};
@@ -19,6 +20,7 @@ use aphel_sdk::platform::domain::access::AccessScope;
 pub(crate) const NOT_FOUND: &str = "certificate_not_found";
 pub(crate) const RECORD_NOT_FOUND: &str = "certificate_record_not_found";
 pub(crate) const HOLDER_MISMATCH: &str = "certificate_holder_mismatch";
+const IDENTITY_UNAVAILABLE: &str = "certificate_identity_unavailable";
 pub(crate) const RECORD_WITHOUT_DOCUMENT: &str = "certificate_record_without_document";
 pub(crate) const EXPIRED: &str = "certificate_expired";
 const SECRET_OWNER: &str = "certificate";
@@ -123,21 +125,36 @@ pub(crate) async fn upload(
 ) -> Result<CertificateRow, AppError> {
     ctx.scope.require(&MANAGE)?;
     let record = load_record(ctx, record_type, record_id).await?;
-    let opened = pkcs12::open(file, password)?;
+    let profiles = identity::profiles(ctx);
+    if profiles.is_empty() {
+        return Err(AppError::validation_code(
+            IDENTITY_UNAVAILABLE,
+            "nenhum plugin instalado sabe ler o titular deste tipo de certificado",
+        ));
+    }
+    let opened = pkcs12::open(file, password, &profiles)?;
     let info: &CertificateInfo = &opened.info;
-    let scheme = if info.kind == "e-cnpj" {
-        aphel_sdk::party::directory::CNPJ
-    } else {
-        aphel_sdk::party::directory::CPF
+    let unreadable = || {
+        AppError::validation_code(
+            HOLDER_MISMATCH,
+            format!(
+                "o certificado de {} não traz um documento que identifique o titular",
+                info.holder_name
+            ),
+        )
     };
+    let profile = profiles
+        .iter()
+        .find(|profile| profile.kind == info.kind)
+        .ok_or_else(unreadable)?;
+    let scheme = info.identifier.as_deref().ok_or_else(unreadable)?;
     let expected = record_document(ctx, record_type, &record, scheme).ok_or_else(|| {
         AppError::validation_code(
             RECORD_WITHOUT_DOCUMENT,
-            if scheme == aphel_sdk::party::directory::CNPJ {
-                "cadastre o CNPJ do registro antes de enviar o certificado e-CNPJ"
-            } else {
-                "cadastre o CPF do registro antes de enviar o certificado e-CPF"
-            },
+            format!(
+                "cadastre o {} do registro antes de enviar o certificado {}",
+                profile.document, profile.kind
+            ),
         )
     })?;
     if info.holder_document.as_deref() != Some(expected.as_str()) {
@@ -162,7 +179,7 @@ pub(crate) async fn upload(
         id: current.as_ref().map_or_else(Uuid::now_v7, |row| row.id),
         record_type: record_type.to_owned(),
         record_id,
-        kind: info.kind.to_owned(),
+        kind: info.kind.chars().take(16).collect(),
         holder_name: info.holder_name.chars().take(255).collect(),
         holder_document: info.holder_document.clone(),
         responsible_name: info

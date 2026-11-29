@@ -85,6 +85,7 @@
       "types": [
         {
           "key": "cnd",
+          "is_expected": true,
           "name": "Federal tax clearance (CND)",
           "group_name": "Certificates",
           "record_types": [
@@ -123,6 +124,7 @@
         },
         {
           "key": "fgts",
+          "is_expected": true,
           "name": "FGTS clearance certificate",
           "group_name": "Certificates",
           "record_types": [
@@ -151,6 +153,7 @@
         },
         {
           "key": "gdf",
+          "is_expected": true,
           "name": "Federal District tax clearance",
           "group_name": "Certificates",
           "record_types": [
@@ -239,6 +242,7 @@
         },
         {
           "key": "trab_nac",
+          "is_expected": true,
           "name": "National labor certificate (TST)",
           "group_name": "Certificates",
           "record_types": [
@@ -447,6 +451,9 @@
         },
         {
           "key": "folha",
+          "portal_roles": [
+            "dp"
+          ],
           "name": "Payroll",
           "group_name": "Payroll / HR",
           "record_types": [
@@ -465,6 +472,9 @@
         },
         {
           "key": "guia_inss",
+          "portal_roles": [
+            "dp"
+          ],
           "name": "INSS slip",
           "group_name": "Payroll / HR",
           "record_types": [
@@ -483,6 +493,9 @@
         },
         {
           "key": "guia_fgts",
+          "portal_roles": [
+            "dp"
+          ],
           "name": "FGTS slip (payroll)",
           "group_name": "Payroll / HR",
           "record_types": [
@@ -795,6 +808,15 @@
         ],
         "ai_instructions": "Use when the client only wants guidance.",
         "customer_requestable": true
+      }
+    ],
+    "finance_plans": [
+      {
+        "name": "Monthly fees",
+        "amount_field": "honorarios",
+        "day_field": "dia_vencimento",
+        "default_day": 10,
+        "days_ahead": 10
       }
     ]
   }

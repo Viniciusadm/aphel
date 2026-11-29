@@ -11,9 +11,12 @@ mod recognize;
 mod section;
 mod service;
 mod store;
+mod triggers;
+mod vocabulary;
 
 use std::sync::Arc;
 
+use aphel_contract_automation::AutomationBuilder;
 use async_trait::async_trait;
 use serde_json::Value;
 
@@ -75,8 +78,10 @@ impl JobHandler for ExpireHandler {
         let scope = AccessScope::system();
         let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
         let expired = service::expire_due(&ctx).await?;
-        if expired > 0 {
-            tracing::info!(expired, "documents expired");
+        let expiring = service::warn_expiring(&ctx).await?;
+        let missing = service::notice_missing(&ctx).await?;
+        if expired + expiring + missing > 0 {
+            tracing::info!(expired, expiring, missing, "documents checked");
         }
         Ok(())
     }
@@ -128,6 +133,7 @@ fn document_definition() -> Result<EntityDefinition, AppError> {
     .capabilities(
         EntityTraits::default()
             .primary_type()
+            .automatable()
             .localized_labels(labels("Documents"))
             .singular_labels(labels("Document"))
             .free_text_fields(&["notes"]),
@@ -182,6 +188,7 @@ impl Module for DocumentLibraryModule {
                 "library_documents",
                 "document_inbox",
                 "document_owner_rules",
+                "library_gaps",
             ])
             .migration(Migration::new(
                 1,
@@ -234,6 +241,7 @@ impl Module for DocumentLibraryModule {
         ));
         app.openapi_tag(http::TAG, DESCRIPTION)
             .routes(|_| http::router())
+            .triggers(triggers::document_triggers())
             .worker(|_| {
                 WorkerParts::default()
                     .handler(Arc::new(ExpireHandler))

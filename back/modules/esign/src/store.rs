@@ -234,6 +234,37 @@ pub(crate) async fn list_for_record(
         .collect()
 }
 
+pub(crate) async fn list_by_status(
+    pool: &MySqlPool,
+    statuses: &[&str],
+    offset: u64,
+    limit: u32,
+) -> Result<(Vec<RequestRow>, u64), AppError> {
+    let placeholders = vec!["?"; statuses.len()].join(", ");
+    let sql = format!(
+        "SELECT {REQUEST_COLUMNS} FROM esign_requests WHERE status IN ({placeholders}) ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?"
+    );
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql));
+    for status in statuses {
+        query = query.bind(*status);
+    }
+    let rows = query
+        .bind(limit)
+        .bind(offset)
+        .fetch_all(pool)
+        .await?
+        .iter()
+        .map(request)
+        .collect::<Result<Vec<_>, _>>()?;
+    let sql = format!("SELECT COUNT(*) FROM esign_requests WHERE status IN ({placeholders})");
+    let mut count = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(sql));
+    for status in statuses {
+        count = count.bind(*status);
+    }
+    let total = count.fetch_one(pool).await?;
+    Ok((rows, u64::try_from(total).unwrap_or(0)))
+}
+
 pub(crate) async fn signers_of(
     pool: &MySqlPool,
     request_ids: &[Uuid],

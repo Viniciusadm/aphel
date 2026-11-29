@@ -38,6 +38,7 @@ http-body.workspace = true
 object_store.workspace = true
 cron.workspace = true
 infer.workspace = true
+roxmltree.workspace = true
 rust_decimal.workspace = true
 regex.workspace = true
 phonenumber.workspace = true

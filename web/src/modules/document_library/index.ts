@@ -1,6 +1,6 @@
-import { FileStack, FolderOpen, Inbox } from 'lucide-react'
+import { FileStack, FolderOpen, Grid3x3, Inbox } from 'lucide-react'
 import { defineModule } from '@/kernel/modules/define'
-import { DOCUMENT_LIBRARY_KEY, INBOX_PATH, MANAGE_PERMISSION, READ_PERMISSION } from './api'
+import { DOCUMENT_LIBRARY_KEY, INBOX_PATH, MANAGE_PERMISSION, MATRIX_PATH, READ_PERMISSION } from './api'
 import { DocumentsTab } from './DocumentsTab'
 import { useHasDocumentTypes } from './visibility'
 import { InboxNavBadge } from './InboxPage'
@@ -14,7 +14,18 @@ const documentLibraryModule = defineModule({
         path: INBOX_PATH.slice(1),
         lazy: async () => ({ Component: (await import('./InboxPage')).InboxPage }),
       },
+      {
+        path: MATRIX_PATH.slice(1),
+        lazy: async () => ({ Component: (await import('./MatrixPage')).MatrixPage }),
+      },
     ])
+    app.nav({
+      to: MATRIX_PATH,
+      label: 'nav.matrix',
+      icon: Grid3x3,
+      permission: READ_PERMISSION,
+      order: 194,
+    })
     app.nav({
       to: INBOX_PATH,
       label: 'nav.inbox',

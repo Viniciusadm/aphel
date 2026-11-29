@@ -56,7 +56,7 @@ fn fields(request: &TypeRequest) -> Vec<(String, Value)> {
                 .collect()
         })
         .unwrap_or_default();
-    for key in ["validity_days", "rules", "extraction"] {
+    for key in ["validity_days", "rules", "extraction", "portal_roles"] {
         if !pairs.iter().any(|(existing, _)| existing == key) {
             pairs.push((key.to_owned(), Value::Null));
         }
@@ -271,6 +271,9 @@ impl ConfigSection<Tx> for DocumentTypesSection {
                         extraction: input.extraction,
                         position: input.position,
                         is_active: input.is_active,
+                        is_expected: input.is_expected,
+                        warn_days: input.warn_days,
+                        portal_roles: input.portal_roles,
                     };
                     store::save_type(tx, &kind).await?;
                 }

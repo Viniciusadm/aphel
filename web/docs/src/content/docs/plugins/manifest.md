@@ -158,7 +158,7 @@ See [Settings and secrets](/_aphel/docs/plugins/settings-and-secrets/).
 
 | Key | Type | Required | Default | Rules |
 | --- | --- | --- | --- | --- |
-| `permissions[].key` | string | yes | | Must start with `<plugin key>.`, be a valid permission (lowercase letters, digits, `_`, dot-separated, at most 100 characters) and not already exist in Aphel. Error: `must be <plugin key>.<action> with lowercase letters and underscores`. |
+| `permissions[].key` | string | yes | | Must start with `<plugin key>.` or with `<contract>.` for a contract listed in `provides.contracts` (so consumers require `payroll_source.read` instead of a permission named after one provider), be a valid permission (lowercase letters, digits, `_`, dot-separated, at most 100 characters) and not already exist in Aphel. Error: `must be <plugin key>.<action> with lowercase letters and underscores`. |
 | `permissions[].label` | string | yes | | 1 to 120 characters. |
 | `permissions[].description` | string | no | none | |
 | `permissions[].grant_to` | array of strings | no | `[]` | Role keys that receive the permission with organization scope when the plugin is installed or its grants are reapplied. Each must be a lowercase key of at most 64 characters. A role that does not exist is skipped. |
@@ -289,7 +289,7 @@ An operation provided by a plugin needs a backend with `on-operation`. See [Auto
 | `key` | `core`, `default` when `[ui]` is declared | Reserved for interface plugins. |
 | Top level | `conflicts_with` | Removed. Provide the contract of the module you replace through `provides.contracts`. |
 | `role_presets[].key` | `admin` | The administrator role is not assignable by plugins. |
-| `permissions[].key` | Keys not prefixed by `<plugin key>.`, or keys already in the permission catalog | Plugins can only create their own permissions. |
+| `permissions[].key` | Keys not prefixed by `<plugin key>.` or a provided contract, or keys already in the permission catalog | Plugins can only create their own permissions. |
 | Managed entity field keys | `id`, `created_at`, `updated_at`, `created_by`, `owner_id`, `deleted_at`, `archived_at` | System columns. |
 | Dynamic entity field keys | `name`, `title`, `owner_id`, `created_by`, `created_at`, `updated_at` | System fields and the generated title field. Conflict: `plugin_field_conflict`. |
 | `routes[].path` | Anything containing `..` or not starting with `/` | |

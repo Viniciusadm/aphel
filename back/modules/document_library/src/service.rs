@@ -6,6 +6,8 @@ use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::records::{RecordMutation, publish_mutation};
 use aphel_sdk::Ctx;
 use aphel_sdk::platform::application::access::Authorizer;
+use aphel_sdk::platform::application::organization_admin::ListWindow;
+use aphel_sdk::platform::application::query::{ArchivedFilter, RecordQuery};
 use aphel_sdk::platform::application::shared::{FieldChange, RecordRef, RecordType};
 use aphel_sdk::platform::database::Tx;
 use aphel_sdk::platform::domain::access::Permission;
@@ -13,12 +15,13 @@ use aphel_sdk::records::{RecordAccess, accessible_record};
 
 use crate::model::{
     Document, DocumentType, Extraction, INBOX_DISCARDED, INBOX_OPEN, INBOX_RESOLVED, InboxItem,
-    OwnerRule, REASON_INCOMPLETE, REASON_OLDER, REASON_OWNER_NOT_FOUND, REASON_UNRECOGNIZED, Rule,
-    RuleScope, STATUS_EXPIRED, STATUS_VALID, VALIDITIES, VALIDITY_FIXED, VERSION_PERIOD,
-    VERSION_SEQUENCE, VERSIONINGS,
+    OwnerRule, REASON_INCOMPLETE, REASON_OLDER, REASON_OWNER_NOT_FOUND, REASON_SAME_DATE,
+    REASON_UNRECOGNIZED, Rule, RuleScope, STATUS_EXPIRED, STATUS_VALID, VALIDITIES, VALIDITY_FIXED,
+    VERSION_PERIOD, VERSION_SEQUENCE, VERSIONINGS,
 };
 use crate::owners::{self, Owner};
 use crate::recognize::{self, Detected, Text};
+use crate::vocabulary;
 use crate::{identifiers, pdf_text, store};
 
 pub(crate) const DOCUMENT: &str = "document_library.document";
@@ -71,6 +74,19 @@ pub(crate) async fn announce(
     payload: Value,
     changes: Vec<FieldChange>,
 ) -> Result<(), AppError> {
+    announce_from(ctx, tx, record, event_type, payload, changes, None).await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn announce_from(
+    ctx: &Ctx<'_>,
+    tx: &mut Tx,
+    record: RecordRef,
+    event_type: &'static str,
+    payload: Value,
+    changes: Vec<FieldChange>,
+    ip: Option<String>,
+) -> Result<(), AppError> {
     publish_mutation(
         ctx.events(),
         ctx.audit(),
@@ -82,7 +98,7 @@ pub(crate) async fn announce(
             event_type,
             payload,
             changes,
-            ip: None,
+            ip,
         },
     )
     .await
@@ -114,6 +130,9 @@ pub(crate) struct TypeInput {
     pub(crate) extraction: Extraction,
     pub(crate) position: i32,
     pub(crate) is_active: bool,
+    pub(crate) is_expected: bool,
+    pub(crate) warn_days: u32,
+    pub(crate) portal_roles: Vec<String>,
 }
 
 fn check_patterns(field: &str, patterns: &[String], violations: &mut Vec<FieldViolation>) {
@@ -143,6 +162,23 @@ pub(crate) fn validate_type(
     input: &TypeInput,
 ) -> Vec<FieldViolation> {
     let mut violations = Vec::new();
+    if input.warn_days > 365 {
+        violations.push(FieldViolation::new(
+            "warn_days",
+            "warn at most 365 days before",
+        ));
+    }
+    if input.portal_roles.len() > 20
+        || input
+            .portal_roles
+            .iter()
+            .any(|role| role.is_empty() || role.len() > 64)
+    {
+        violations.push(FieldViolation::new(
+            "portal_roles",
+            "choose up to 20 roles of the customer area",
+        ));
+    }
     let key_ok = !input.key.is_empty()
         && input.key.len() <= 64
         && input.key.chars().all(|character| {
@@ -301,6 +337,9 @@ pub(crate) async fn save_type(
         extraction: input.extraction,
         position: input.position,
         is_active: input.is_active,
+        is_expected: input.is_expected,
+        warn_days: input.warn_days,
+        portal_roles: input.portal_roles,
     };
     let mut tx = ctx.begin().await?;
     store::save_type(&mut tx, &kind).await?;
@@ -492,10 +531,11 @@ pub(crate) async fn analyze(
     content: Vec<u8>,
 ) -> Result<Analysis, AppError> {
     let types = store::types(ctx.pool()).await?;
+    let vocabulary = vocabulary::load(ctx);
     let text = pdf_text::extract(&incoming.file_name, content)
         .await
         .and_then(|raw| Text::new(&raw));
-    let by_name = recognize::from_file_name(&types, &incoming.file_name);
+    let by_name = recognize::from_file_name(&vocabulary, &types, &incoming.file_name);
     let (kind, matched_by) = if let Some(id) = incoming.type_id {
         (
             types.iter().find(|kind| kind.id == id).cloned(),
@@ -514,11 +554,8 @@ pub(crate) async fn analyze(
     };
     let mut identifiers = Vec::new();
     if let Some(text) = &text {
-        if kind.as_ref().is_some_and(|kind| kind.owner_by_root) {
-            identifiers.extend(identifiers::cnpj_roots(text.raw()));
-        }
-        identifiers.extend(identifiers::cnpjs(text.raw()));
-        identifiers.extend(identifiers::cpfs(text.raw()));
+        let by_root = kind.as_ref().is_some_and(|kind| kind.owner_by_root);
+        identifiers.extend(identifiers::find(&vocabulary, text.raw(), by_root));
     }
     if let Some(identifier) = by_name.as_ref().and_then(|found| found.identifier.clone()) {
         identifiers.push(identifier);
@@ -540,14 +577,16 @@ pub(crate) async fn analyze(
             };
             match from_path {
                 Some(owner) => Some(owner),
-                None => owners::from_identifiers(ctx, &identifiers, &record_types).await?,
+                None => {
+                    owners::from_identifiers(ctx, &vocabulary, &identifiers, &record_types).await?
+                }
             }
         }
     };
     let today = today(ctx).await?;
     let found = match (&kind, &text) {
         (Some(kind), Some(text)) if matched_by != Some("file_name") => {
-            recognize::extract(kind, text)
+            recognize::extract(&vocabulary, kind, text)
         }
         (Some(kind), _) => {
             let extra = by_name
@@ -556,10 +595,10 @@ pub(crate) async fn analyze(
                 .and_then(|found| found.extra.clone());
             match &text {
                 Some(text) => merge(
-                    recognize::extract(kind, text),
-                    &recognize::from_extra(kind, extra.as_deref(), today),
+                    recognize::extract(&vocabulary, kind, text),
+                    &recognize::from_extra(&vocabulary, kind, extra.as_deref(), today),
                 ),
-                None => recognize::from_extra(kind, extra.as_deref(), today),
+                None => recognize::from_extra(&vocabulary, kind, extra.as_deref(), today),
             }
         }
         _ => Detected::default(),
@@ -826,6 +865,30 @@ async fn place(
         )
         .await;
     }
+    if !force
+        && let Some(issued) = detected.issued_on
+        && let Some(existing) = slot
+            .iter()
+            .find(|document| document.issued_on == Some(issued))
+    {
+        let existing = existing.id;
+        drop(tx);
+        let detail = format!(
+            "{}: a different file issued on {} is already kept",
+            kind.name,
+            issued.format("%d/%m/%Y")
+        );
+        return pend(
+            ctx,
+            incoming,
+            REASON_SAME_DATE,
+            &detail,
+            analysis,
+            Some(existing),
+            detected_json,
+        )
+        .await;
+    }
     let status = if detected.expires_on.is_some_and(|expires| expires < today) {
         STATUS_EXPIRED
     } else {
@@ -1059,11 +1122,15 @@ pub(crate) async fn file_content(
     })
 }
 
-pub(crate) async fn download(ctx: &Ctx<'_>, id: Uuid) -> Result<FileContent, AppError> {
+pub(crate) async fn download(
+    ctx: &Ctx<'_>,
+    id: Uuid,
+    ip: Option<String>,
+) -> Result<FileContent, AppError> {
     let document = readable_document(ctx, id).await?;
     let content = file_content(ctx, document.file_id, document.name.clone()).await?;
     let mut tx = ctx.begin().await?;
-    announce(
+    announce_from(
         ctx,
         &mut tx,
         document_ref(document.id),
@@ -1074,6 +1141,7 @@ pub(crate) async fn download(ctx: &Ctx<'_>, id: Uuid) -> Result<FileContent, App
             "record_id": document.record_id.to_string(),
         }),
         Vec::new(),
+        ip,
     )
     .await?;
     tx.commit().await?;
@@ -1144,13 +1212,16 @@ pub(crate) async fn test(
             extraction: candidate.extraction,
             position: candidate.position,
             is_active: true,
+            is_expected: candidate.is_expected,
+            warn_days: candidate.warn_days,
+            portal_roles: candidate.portal_roles,
         };
         rules_match = analysis
             .text
             .as_ref()
             .map(|text| recognize::rules_match(&kind.rules, text));
         if let Some(text) = &analysis.text {
-            analysis.detected = recognize::extract(&kind, text);
+            analysis.detected = recognize::extract(&vocabulary::load(ctx), &kind, text);
         }
         analysis.kind = Some(kind);
         analysis.matched_by = Some("chosen");
@@ -1208,4 +1279,226 @@ pub(crate) async fn expire_due(ctx: &Ctx<'_>) -> Result<u64, AppError> {
 
 pub(crate) async fn content_of(ctx: &Ctx<'_>, file_id: Uuid) -> Result<Vec<u8>, AppError> {
     read_content(ctx, file_id).await
+}
+
+pub(crate) fn situation(
+    today: NaiveDate,
+    warn_days: u32,
+    document: Option<&Document>,
+) -> &'static str {
+    let Some(document) = document else {
+        return "missing";
+    };
+    if document.status == STATUS_EXPIRED {
+        return "expired";
+    }
+    match document.expires_on.map(|date| (date - today).num_days()) {
+        Some(days) if days < 0 => "expired",
+        Some(days) if days <= 5 => "due_5",
+        Some(days) if days <= 15 => "due_15",
+        Some(days) if days <= i64::from(warn_days) => "expiring",
+        _ => "valid",
+    }
+}
+
+pub(crate) fn best(documents: &[Document], record_id: Uuid, type_id: Uuid) -> Option<&Document> {
+    documents
+        .iter()
+        .filter(|document| document.record_id == record_id && document.document_type_id == type_id)
+        .max_by_key(|document| {
+            (
+                document.status != STATUS_EXPIRED,
+                document.expires_on.unwrap_or(NaiveDate::MAX),
+                document.created_at,
+            )
+        })
+}
+
+pub(crate) struct MatrixRow {
+    pub(crate) record_id: Uuid,
+    pub(crate) title: String,
+    pub(crate) cells: Vec<(Uuid, &'static str, Option<Uuid>, Option<NaiveDate>)>,
+}
+
+async fn expected_types(ctx: &Ctx<'_>) -> Result<Vec<DocumentType>, AppError> {
+    Ok(store::types(ctx.pool())
+        .await?
+        .into_iter()
+        .filter(|kind| kind.is_active && kind.is_expected)
+        .collect())
+}
+
+async fn records_page(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+    search: Option<String>,
+    offset: u32,
+    limit: u32,
+) -> Result<(Vec<(Uuid, String)>, u64), AppError> {
+    let title_field = ctx
+        .registry()
+        .require(record_type)?
+        .title_field
+        .clone()
+        .unwrap_or_else(|| "name".into());
+    let listing = ctx
+        .list_records(
+            record_type,
+            RecordQuery {
+                filter: None,
+                sort: Vec::new(),
+                search,
+                archived: ArchivedFilter::Exclude,
+                window: ListWindow {
+                    offset: offset.into(),
+                    limit: limit.into(),
+                },
+            },
+        )
+        .await?;
+    let items = listing
+        .items
+        .iter()
+        .filter_map(|item| {
+            let id = Uuid::parse_str(item.get("id")?.as_str()?).ok()?;
+            let title = item
+                .get(title_field.as_str())
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned();
+            Some((id, title))
+        })
+        .collect();
+    Ok((items, listing.total))
+}
+
+pub(crate) async fn matrix(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+    search: Option<String>,
+    offset: u32,
+    limit: u32,
+) -> Result<(Vec<MatrixRow>, u64), AppError> {
+    require(ctx, READ)?;
+    let kinds: Vec<DocumentType> = expected_types(ctx)
+        .await?
+        .into_iter()
+        .filter(|kind| kind.record_types.iter().any(|known| known == record_type))
+        .collect();
+    if kinds.is_empty() {
+        return Ok((Vec::new(), 0));
+    }
+    let (records, total) = records_page(ctx, record_type, search, offset, limit).await?;
+    let ids: Vec<Uuid> = records.iter().map(|(id, _)| *id).collect();
+    let documents = store::current_for_records(ctx.pool(), record_type, &ids).await?;
+    let today = today(ctx).await?;
+    let rows = records
+        .into_iter()
+        .map(|(record_id, title)| MatrixRow {
+            record_id,
+            title,
+            cells: kinds
+                .iter()
+                .map(|kind| {
+                    let document = best(&documents, record_id, kind.id);
+                    (
+                        kind.id,
+                        situation(today, kind.warn_days, document),
+                        document.map(|document| document.id),
+                        document.and_then(|document| document.expires_on),
+                    )
+                })
+                .collect(),
+        })
+        .collect();
+    Ok((rows, total))
+}
+
+pub(crate) async fn warn_expiring(ctx: &Ctx<'_>) -> Result<u64, AppError> {
+    let today = today(ctx).await?;
+    let mut warned = 0;
+    for document in store::due_to_warn(ctx.pool(), today).await? {
+        let mut tx = ctx.begin().await?;
+        if store::mark_warned(&mut tx, document.id).await? {
+            announce(
+                ctx,
+                &mut tx,
+                document_ref(document.id),
+                "document.expiring",
+                json!({
+                    "document_id": document.id.to_string(),
+                    "record_type": document.record_type,
+                    "record_id": document.record_id.to_string(),
+                    "expires_on": document.expires_on,
+                }),
+                Vec::new(),
+            )
+            .await?;
+            warned += 1;
+        }
+        tx.commit().await?;
+    }
+    Ok(warned)
+}
+
+const GAP_PAGE: u32 = 200;
+const GAP_RECORDS: u32 = 20_000;
+
+pub(crate) async fn notice_missing(ctx: &Ctx<'_>) -> Result<u64, AppError> {
+    let kinds = expected_types(ctx).await?;
+    let mut record_types: Vec<&str> = kinds
+        .iter()
+        .flat_map(|kind| kind.record_types.iter().map(String::as_str))
+        .collect();
+    record_types.sort_unstable();
+    record_types.dedup();
+    let mut noticed = 0;
+    for record_type in record_types {
+        let known = store::gaps(ctx.pool(), record_type).await?;
+        let mut offset = 0;
+        loop {
+            let (records, total) = records_page(ctx, record_type, None, offset, GAP_PAGE).await?;
+            let ids: Vec<Uuid> = records.iter().map(|(id, _)| *id).collect();
+            let documents = store::current_for_records(ctx.pool(), record_type, &ids).await?;
+            for record_id in ids {
+                for kind in kinds
+                    .iter()
+                    .filter(|kind| kind.record_types.iter().any(|known| known == record_type))
+                {
+                    let missing = best(&documents, record_id, kind.id).is_none();
+                    let listed = known.contains(&(record_id, kind.id));
+                    if missing && !listed {
+                        let mut tx = ctx.begin().await?;
+                        if store::insert_gap(&mut tx, record_type, record_id, kind.id).await? {
+                            announce(
+                                ctx,
+                                &mut tx,
+                                RecordRef::new(
+                                    RecordType::parse(record_type.to_owned())?,
+                                    record_id,
+                                ),
+                                "document.missing",
+                                json!({
+                                    "document_type": kind.key,
+                                    "record_type": record_type,
+                                    "record_id": record_id.to_string(),
+                                }),
+                                Vec::new(),
+                            )
+                            .await?;
+                            noticed += 1;
+                        }
+                        tx.commit().await?;
+                    } else if !missing && listed {
+                        store::delete_gap(ctx.pool(), record_type, record_id, kind.id).await?;
+                    }
+                }
+            }
+            offset += GAP_PAGE;
+            if u64::from(offset) >= total || offset >= GAP_RECORDS {
+                break;
+            }
+        }
+    }
+    Ok(noticed)
 }

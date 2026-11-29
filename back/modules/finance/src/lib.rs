@@ -1,5 +1,6 @@
 mod http;
 mod portal;
+mod section;
 mod service;
 mod store;
 mod triggers;
@@ -440,6 +441,11 @@ impl Module for FinanceModule {
             OperationSpec::write("Report that a charge created by a billing plugin was paid; only the plugin that contributes the provider may call it, idempotent by event_id: { reference, amount, paid_on?, method?, event_id? } -> { entry_id, paid_amount, status }"),
             charge_paid,
         );
+        app.contribute(Arc::new(
+            aphel_sdk::configuration::ConfigSectionFactory::new(80, |pool, _| {
+                Arc::new(section::PlansSection::new(pool.clone()))
+            }),
+        ));
         app.openapi_tag(TAG, "Receivables, payables and payments")
             .routes(|_| http::router())
             .triggers(triggers::finance_triggers())

@@ -23,6 +23,7 @@ import {
   type DocumentTypeRequest,
   type TestResult,
 } from './api'
+import { PortalRoles } from './PortalRoles'
 import { monthLabel } from './format'
 
 const EXTRACTIONS = ['expires', 'issued', 'period', 'year', 'identifier'] as const
@@ -43,6 +44,9 @@ function emptyType(position: number): DocumentTypeRequest {
     extraction: {},
     position,
     is_active: true,
+    is_expected: false,
+    warn_days: 30,
+    portal_roles: [],
   }
 }
 
@@ -270,6 +274,11 @@ export function TypeEditor({ kind, position, onClose }: { kind: DocumentType | n
           <div className="grid gap-2 sm:grid-cols-2">
             <ToggleField type="switch" label={t('editor.byRoot')} description={t('editor.byRootHelp')} checked={draft.owner_by_root ?? false} onCheckedChange={(owner_by_root) => set({ owner_by_root })} />
             <ToggleField type="switch" label={t('editor.active')} checked={draft.is_active ?? true} onCheckedChange={(is_active) => set({ is_active })} />
+            <ToggleField type="switch" label={t('editor.expected')} description={t('editor.expectedHelp')} checked={draft.is_expected ?? false} onCheckedChange={(is_expected) => set({ is_expected })} />
+            <Field label={t('editor.warnDays')} error={errors.warn_days}>
+              <Input type="number" min={0} max={365} value={draft.warn_days ?? 30} onChange={(event) => set({ warn_days: Number(event.target.value) })} />
+            </Field>
+            <PortalRoles value={draft.portal_roles ?? []} onChange={(portal_roles) => set({ portal_roles })} />
           </div>
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-medium">{t('editor.rules')}</legend>

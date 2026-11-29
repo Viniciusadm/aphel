@@ -14,12 +14,14 @@ export type OwnerRule = Schemas['DocumentOwnerRule']
 export type UploadResult = Schemas['DocumentUploadResponse']
 export type TestResult = Schemas['DocumentTestResponse']
 export type DocumentMetadata = Schemas['DocumentMetadataRequest']
+export type MatrixRow = Schemas['DocumentMatrixRow']
 
 export const DOCUMENT_LIBRARY_KEY = 'document_library'
 export const READ_PERMISSION = 'document_library.read'
 export const UPLOAD_PERMISSION = 'document_library.upload'
 export const MANAGE_PERMISSION = 'document_library.manage'
 export const INBOX_PATH = '/documents/inbox'
+export const MATRIX_PATH = '/documents/matrix'
 
 const BASE = '/v1/document-library'
 
@@ -88,6 +90,20 @@ export const libraryApi = {
 
 export function useDocumentTypes(enabled = true) {
   return useQuery({ queryKey: libraryKeys.types(), queryFn: libraryApi.types, staleTime: 60_000, enabled })
+}
+
+export interface MatrixPage {
+  data: MatrixRow[]
+  meta: { total: number; page: number; per_page: number }
+}
+
+export function useMatrix(recordType: string, search: string, page: number) {
+  const params = new URLSearchParams({ record_type: recordType, search, page: String(page) })
+  return useQuery({
+    queryKey: [...libraryKeys.all, 'matrix', recordType, search, page],
+    queryFn: () => api.get<MatrixPage>(`${BASE}/matrix?${params.toString()}`),
+    enabled: recordType !== '',
+  })
 }
 
 export function useOwnerRules() {

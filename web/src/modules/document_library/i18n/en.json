@@ -2,7 +2,8 @@
   "name": "Document library",
   "description": "Documents per company or person, with types, validity, versions, automatic recognition and a pending queue",
   "nav": {
-    "inbox": "Pending documents"
+    "inbox": "Pending documents",
+    "matrix": "Document situation"
   },
   "settings": {
     "label": "Document types",
@@ -65,13 +66,15 @@
     "unrecognized": "Type not recognized",
     "owner_not_found": "Company or person not found",
     "incomplete": "Details missing",
-    "older_version": "Older than the one kept"
+    "older_version": "Older than the one kept",
+    "same_date": "Same date, different file"
   },
   "reasonHelp": {
     "unrecognized": "No document type rule recognized the text, and the file name does not follow type_CNPJ.pdf. Choose the type and the company.",
     "owner_not_found": "The document was recognized, but its CNPJ or folder code matches no record. Choose the company or add the identifier to it.",
     "incomplete": "The date, month or number the document name needs could not be read. Fill in what is missing.",
-    "older_version": "A newer version is already kept. Keep this one only if it is really the right document."
+    "older_version": "A newer version is already kept. Keep this one only if it is really the right document.",
+    "same_date": "A document issued on this date with other content is already kept. Keep this one only if it replaces the current one."
   },
   "inbox": {
     "title": "Pending documents",
@@ -181,7 +184,12 @@
       "fileName": "Name it would get",
       "incomplete": "details missing",
       "text": "See the text read from the PDF"
-    }
+    },
+    "expected": "Expected document",
+    "expectedHelp": "Every record of these kinds should have this document; gaps show in the document situation.",
+    "warnDays": "Warn how many days before",
+    "portalRoles": "Who sees it in the customer area",
+    "portalRolesHelp": "None ticked: every user of the company. The administrator always sees it."
   },
   "types": {
     "title": "Document types",
@@ -213,5 +221,24 @@
     "add": "Add rule",
     "save": "Save rules",
     "saved": "Rules saved"
+  },
+  "matrix": {
+    "title": "Document situation",
+    "description": "What each record has, what is about to expire and what is missing, among the expected types.",
+    "search": "Search",
+    "record": "Record",
+    "kind": "Kind of record",
+    "empty": "No document type is expected. Mark a type as expected in the settings.",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}",
+    "situation": {
+      "missing": "Missing",
+      "expired": "Expired",
+      "due_5": "5 days or less",
+      "due_15": "15 days or less",
+      "expiring": "Expiring",
+      "valid": "Up to date"
+    }
   }
 }

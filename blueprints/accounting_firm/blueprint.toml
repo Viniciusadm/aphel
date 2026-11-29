@@ -12,15 +12,19 @@ required = [
   "customer_portal",
   "certificates",
   "finance",
+  "objects",
+  "config_packages",
 ]
 recommended = [
   "enrichment",
   "esign",
 ]
 runtime = [
+  "br_identity",
   { key = "br_public_data", with = "enrichment" },
   "br_cnae",
   { key = "dexion", with = "connectors" },
+  { key = "revenue_statement", with = "connectors" },
   { key = "fiscal_audit", with = "connectors" },
   "fiscal_core",
   "fiscal_emissor",
@@ -30,4 +34,4 @@ runtime = [
 ]
 
 [configuration]
-packages = ["accounting_firm"]
+packages = ["accounting_firm", "accounting_firm_payroll"]

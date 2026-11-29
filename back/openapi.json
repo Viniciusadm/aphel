@@ -12146,7 +12146,7 @@
         "tags": [
           "certificates"
         ],
-        "description": "Stores the A1 certificate (PKCS#12, `.pfx`/`.p12`, base64, up to 64 KB) of a record. Only the password given opens it, and the CNPJ (e-CNPJ) or CPF (e-CPF) inside must be the document of the record (its CNPJ or CPF identifier field). The private key goes to the encrypted vault; the password is not kept. Replaces the record's certificate. Publishes `certificate.added` or `certificate.replaced`. Needs `certificates.manage`.",
+        "description": "Stores the A1 certificate (PKCS#12, `.pfx`/`.p12`, base64, up to 64 KB) of a record. Only the password given opens it, and the holder document inside, read with the `certificates.identity` profiles of the installed plugins, must be the document of the record (its identifier field of that scheme). The private key goes to the encrypted vault; the password is not kept. Replaces the record's certificate. Publishes `certificate.added` or `certificate.replaced`. Needs `certificates.manage`.",
         "operationId": "certificates_upload",
         "parameters": [
           {
@@ -12202,7 +12202,7 @@
             }
           },
           "422": {
-            "description": "Not a PKCS#12 file (`certificate_invalid_file`), wrong password (`certificate_wrong_password`), certificate of another document (`certificate_holder_mismatch`), record without CNPJ or CPF (`certificate_record_without_document`) or expired (`certificate_expired`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "description": "Not a PKCS#12 file (`certificate_invalid_file`), wrong password (`certificate_wrong_password`), certificate of another document (`certificate_holder_mismatch`), record without that document (`certificate_record_without_document`), no plugin able to read the holder (`certificate_identity_unavailable`) or expired (`certificate_expired`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -20367,6 +20367,78 @@
         "x-aphel-module": "document_library"
       }
     },
+    "/api/v1/document-library/matrix": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_matrix",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DocumentMatrixRow"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
     "/api/v1/document-library/owner-rules": {
       "get": {
         "tags": [
@@ -24794,6 +24866,113 @@
           }
         ],
         "x-aphel-module": "kernel"
+      }
+    },
+    "/api/v1/esign/queue": {
+      "get": {
+        "tags": [
+          "esign"
+        ],
+        "description": "Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`).",
+        "operationId": "esign_queue",
+        "parameters": [
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "example": "pending"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signature requests with the record title",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_EsignQueueItem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Module disabled (`module_disabled`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown group (`esign_invalid_request`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "esign"
       }
     },
     "/api/v1/esign/requests": {
@@ -92400,7 +92579,10 @@
               "rules",
               "extraction",
               "position",
-              "is_active"
+              "is_active",
+              "is_expected",
+              "warn_days",
+              "portal_roles"
             ],
             "properties": {
               "extraction": {
@@ -92415,6 +92597,9 @@
               "is_active": {
                 "type": "boolean"
               },
+              "is_expected": {
+                "type": "boolean"
+              },
               "key": {
                 "type": "string"
               },
@@ -92426,6 +92611,12 @@
               },
               "owner_by_root": {
                 "type": "boolean"
+              },
+              "portal_roles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               },
               "position": {
                 "type": "integer",
@@ -92456,6 +92647,11 @@
               },
               "versioning": {
                 "type": "string"
+              },
+              "warn_days": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
               }
             }
           }
@@ -104440,7 +104636,10 @@
                 "rules",
                 "extraction",
                 "position",
-                "is_active"
+                "is_active",
+                "is_expected",
+                "warn_days",
+                "portal_roles"
               ],
               "properties": {
                 "extraction": {
@@ -104455,6 +104654,9 @@
                 "is_active": {
                   "type": "boolean"
                 },
+                "is_expected": {
+                  "type": "boolean"
+                },
                 "key": {
                   "type": "string"
                 },
@@ -104466,6 +104668,12 @@
                 },
                 "owner_by_root": {
                   "type": "boolean"
+                },
+                "portal_roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 },
                 "position": {
                   "type": "integer",
@@ -104496,6 +104704,11 @@
                 },
                 "versioning": {
                   "type": "string"
+                },
+                "warn_days": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
                 }
               }
             }
@@ -110221,6 +110434,57 @@
           }
         }
       },
+      "DocumentMatrixCell": {
+        "type": "object",
+        "required": [
+          "document_type_id",
+          "situation"
+        ],
+        "properties": {
+          "document_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "document_type_id": {
+            "type": "string"
+          },
+          "expires_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "situation": {
+            "type": "string",
+            "example": "due_15"
+          }
+        }
+      },
+      "DocumentMatrixRow": {
+        "type": "object",
+        "required": [
+          "record_id",
+          "title",
+          "cells"
+        ],
+        "properties": {
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentMatrixCell"
+            }
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "DocumentMetadataRequest": {
         "type": "object",
         "properties": {
@@ -110466,6 +110730,9 @@
           "is_active": {
             "type": "boolean"
           },
+          "is_expected": {
+            "type": "boolean"
+          },
           "key": {
             "type": "string",
             "example": "cnd"
@@ -110480,6 +110747,12 @@
           },
           "owner_by_root": {
             "type": "boolean"
+          },
+          "portal_roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "position": {
             "type": "integer",
@@ -110515,6 +110788,11 @@
           "versioning": {
             "type": "string",
             "example": "replace"
+          },
+          "warn_days": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
           }
         },
         "additionalProperties": false
@@ -110534,7 +110812,10 @@
           "rules",
           "extraction",
           "position",
-          "is_active"
+          "is_active",
+          "is_expected",
+          "warn_days",
+          "portal_roles"
         ],
         "properties": {
           "extraction": {
@@ -110549,6 +110830,9 @@
           "is_active": {
             "type": "boolean"
           },
+          "is_expected": {
+            "type": "boolean"
+          },
           "key": {
             "type": "string"
           },
@@ -110560,6 +110844,12 @@
           },
           "owner_by_root": {
             "type": "boolean"
+          },
+          "portal_roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "position": {
             "type": "integer",
@@ -110590,6 +110880,11 @@
           },
           "versioning": {
             "type": "string"
+          },
+          "warn_days": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
           }
         }
       },
@@ -111887,6 +112182,21 @@
           },
           "self_signing": {
             "type": "boolean"
+          }
+        }
+      },
+      "EsignQueueItem": {
+        "type": "object",
+        "required": [
+          "record_title",
+          "request"
+        ],
+        "properties": {
+          "record_title": {
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/EsignRequest"
           }
         }
       },
@@ -124250,6 +124560,43 @@
           }
         }
       },
+      "Page_DocumentMatrixRow": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "record_id",
+                "title",
+                "cells"
+              ],
+              "properties": {
+                "cells": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentMatrixCell"
+                  }
+                },
+                "record_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        }
+      },
       "Page_DuplicateCandidateResponse": {
         "type": "object",
         "required": [
@@ -124406,6 +124753,36 @@
                 },
                 "visibility_is_default": {
                   "type": "boolean"
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        }
+      },
+      "Page_EsignQueueItem": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "record_title",
+                "request"
+              ],
+              "properties": {
+                "record_title": {
+                  "type": "string"
+                },
+                "request": {
+                  "$ref": "#/components/schemas/EsignRequest"
                 }
               }
             }

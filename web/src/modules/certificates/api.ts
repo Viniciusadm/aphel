@@ -12,7 +12,7 @@ export interface Certificate {
   record_type: string
   record_id: string
   record_name?: string | null
-  kind: 'e-cnpj' | 'e-cpf'
+  kind: string
   holder_name: string
   holder_document?: string | null
   responsible_name?: string | null

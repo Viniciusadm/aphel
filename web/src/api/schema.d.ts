@@ -1745,7 +1745,7 @@ export interface paths {
         /** @description The A1 certificate of a record (metadata only: the private key never leaves the vault), or null. Needs `certificates.view` or `certificates.manage` and read access to the record. */
         get: operations["certificates_get"];
         put?: never;
-        /** @description Stores the A1 certificate (PKCS#12, `.pfx`/`.p12`, base64, up to 64 KB) of a record. Only the password given opens it, and the CNPJ (e-CNPJ) or CPF (e-CPF) inside must be the document of the record (its CNPJ or CPF identifier field). The private key goes to the encrypted vault; the password is not kept. Replaces the record's certificate. Publishes `certificate.added` or `certificate.replaced`. Needs `certificates.manage`. */
+        /** @description Stores the A1 certificate (PKCS#12, `.pfx`/`.p12`, base64, up to 64 KB) of a record. Only the password given opens it, and the holder document inside, read with the `certificates.identity` profiles of the installed plugins, must be the document of the record (its identifier field of that scheme). The private key goes to the encrypted vault; the password is not kept. Replaces the record's certificate. Publishes `certificate.added` or `certificate.replaced`. Needs `certificates.manage`. */
         post: operations["certificates_upload"];
         /** @description Removes the certificate of a record and its private key (`certificate.removed`). Needs `certificates.manage`. */
         delete: operations["certificates_remove"];
@@ -2979,6 +2979,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/document-library/matrix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["document_library_matrix"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/document-library/owner-rules": {
         parameters: {
             query?: never;
@@ -3638,6 +3654,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["entity_records_access"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/esign/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`). */
+        get: operations["esign_queue"];
         put?: never;
         post?: never;
         delete?: never;
@@ -14685,10 +14718,12 @@ export interface components {
                 group_name: string;
                 id: string;
                 is_active: boolean;
+                is_expected: boolean;
                 key: string;
                 name: string;
                 name_pattern: string;
                 owner_by_root: boolean;
+                portal_roles: string[];
                 /** Format: int32 */
                 position: number;
                 record_types: string[];
@@ -14697,6 +14732,8 @@ export interface components {
                 /** Format: int32 */
                 validity_days?: number | null;
                 versioning: string;
+                /** Format: int32 */
+                warn_days: number;
             };
         };
         Data_DocumentUploadResponse: {
@@ -17804,10 +17841,12 @@ export interface components {
                 group_name: string;
                 id: string;
                 is_active: boolean;
+                is_expected: boolean;
                 key: string;
                 name: string;
                 name_pattern: string;
                 owner_by_root: boolean;
+                portal_roles: string[];
                 /** Format: int32 */
                 position: number;
                 record_types: string[];
@@ -17816,6 +17855,8 @@ export interface components {
                 /** Format: int32 */
                 validity_days?: number | null;
                 versioning: string;
+                /** Format: int32 */
+                warn_days: number;
             }[];
         };
         Data_Vec_DomainCheckEntry: {
@@ -19315,6 +19356,19 @@ export interface components {
             source: string;
             source_detail?: string | null;
         };
+        DocumentMatrixCell: {
+            document_id?: string | null;
+            document_type_id: string;
+            /** Format: date */
+            expires_on?: string | null;
+            /** @example due_15 */
+            situation: string;
+        };
+        DocumentMatrixRow: {
+            cells: components["schemas"]["DocumentMatrixCell"][];
+            record_id: string;
+            title: string;
+        };
         DocumentMetadataRequest: {
             /** Format: date */
             expires_on?: string | null;
@@ -19378,6 +19432,7 @@ export interface components {
             /** @example Certidões */
             group_name: string;
             is_active?: boolean;
+            is_expected?: boolean;
             /** @example cnd */
             key: string;
             /** @example CND - Receita Federal */
@@ -19385,6 +19440,7 @@ export interface components {
             /** @example Cert_CND_{DDMMAA}.pdf */
             name_pattern: string;
             owner_by_root?: boolean;
+            portal_roles?: string[];
             /** Format: int32 */
             position?: number;
             /**
@@ -19400,16 +19456,20 @@ export interface components {
             validity_days?: number | null;
             /** @example replace */
             versioning: string;
+            /** Format: int32 */
+            warn_days?: number;
         };
         DocumentTypeResponse: {
             extraction: components["schemas"]["DocumentExtraction"];
             group_name: string;
             id: string;
             is_active: boolean;
+            is_expected: boolean;
             key: string;
             name: string;
             name_pattern: string;
             owner_by_root: boolean;
+            portal_roles: string[];
             /** Format: int32 */
             position: number;
             record_types: string[];
@@ -19418,6 +19478,8 @@ export interface components {
             /** Format: int32 */
             validity_days?: number | null;
             versioning: string;
+            /** Format: int32 */
+            warn_days: number;
         };
         DocumentUploadResponse: {
             document?: null | components["schemas"]["LibraryDocumentResponse"];
@@ -19765,6 +19827,10 @@ export interface components {
             max_file_bytes: number;
             ordered: boolean;
             self_signing: boolean;
+        };
+        EsignQueueItem: {
+            record_title: string;
+            request: components["schemas"]["EsignRequest"];
         };
         EsignRequest: {
             completed_at?: string | null;
@@ -22949,6 +23015,14 @@ export interface components {
             }[];
             meta: components["schemas"]["PageMeta"];
         };
+        Page_DocumentMatrixRow: {
+            data: {
+                cells: components["schemas"]["DocumentMatrixCell"][];
+                record_id: string;
+                title: string;
+            }[];
+            meta: components["schemas"]["PageMeta"];
+        };
         Page_DuplicateCandidateResponse: {
             data: {
                 detected_at: string;
@@ -22990,6 +23064,13 @@ export interface components {
                 /** @example metadata */
                 visibility: string;
                 visibility_is_default: boolean;
+            }[];
+            meta: components["schemas"]["PageMeta"];
+        };
+        Page_EsignQueueItem: {
+            data: {
+                record_title: string;
+                request: components["schemas"]["EsignRequest"];
             }[];
             meta: components["schemas"]["PageMeta"];
         };
@@ -36265,7 +36346,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description Not a PKCS#12 file (`certificate_invalid_file`), wrong password (`certificate_wrong_password`), certificate of another document (`certificate_holder_mismatch`), record without CNPJ or CPF (`certificate_record_without_document`) or expired (`certificate_expired`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            /** @description Not a PKCS#12 file (`certificate_invalid_file`), wrong password (`certificate_wrong_password`), certificate of another document (`certificate_holder_mismatch`), record without that document (`certificate_record_without_document`), no plugin able to read the holder (`certificate_identity_unavailable`) or expired (`certificate_expired`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -41980,6 +42061,40 @@ export interface operations {
             };
         };
     };
+    document_library_matrix: {
+        parameters: {
+            query: {
+                record_type: string;
+                search?: string;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DocumentMatrixRow"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     document_library_owner_rules: {
         parameters: {
             query?: never;
@@ -45148,6 +45263,67 @@ export interface operations {
             };
             /** @description Missing the read permission of the record type (`permission_denied`) */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    esign_queue: {
+        parameters: {
+            query?: {
+                /** @example pending */
+                group?: string | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signature requests with the record title */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_EsignQueueItem"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Module disabled (`module_disabled`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown group (`esign_invalid_request`) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -772,6 +772,7 @@ pub(crate) async fn store_signed(
                 content: Bytes::from(content),
                 attach_to: Some(record_of(request)?),
                 ip: None,
+                allow_data_xml: false,
             },
         )
         .await?

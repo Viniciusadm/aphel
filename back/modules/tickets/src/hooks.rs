@@ -15,7 +15,9 @@ use aphel_sdk::platform::application::shared::{
 };
 use aphel_sdk::platform::infrastructure::audit::MySqlAuditLog;
 use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
-use aphel_sdk::tickets::{CHANNEL_INTERNAL, TICKET, TICKET_REOPENED, TICKET_RESOLVED};
+use aphel_sdk::tickets::{
+    CHANNEL_INTERNAL, TICKET, TICKET_CANCELED, TICKET_REOPENED, TICKET_RESOLVED,
+};
 use aphel_sdk::workflow::{StageKind, WorkflowReader, changed_field, stage_change};
 
 pub(crate) const PARENT_LOCKED: &str = "ticket_parent_locked";
@@ -220,23 +222,21 @@ pub(crate) async fn after_save(
     };
     let now = chrono::Utc::now();
     let event = match mark {
-        StageMark::Resolved => Some(TICKET_RESOLVED),
-        StageMark::Reopened => Some(TICKET_REOPENED),
-        StageMark::Closed => None,
+        StageMark::Resolved => TICKET_RESOLVED,
+        StageMark::Reopened => TICKET_REOPENED,
+        StageMark::Closed => TICKET_CANCELED,
     };
     store::mark_stage(ctx.tx, args.record.record_id, mark, now).await?;
-    if let Some(event) = event {
-        MySqlEventPublisher::new()
-            .publish(
-                ctx.tx,
-                DomainEvent::new(Actor::from_scope(ctx.scope), event, now)
-                    .with_record(args.record.clone())
-                    .with_payload(json!({
-                        "from_stage_id": change.from.map(|id| id.to_string()),
-                        "stage_id": change.to.map(|id| id.to_string()),
-                    })),
-            )
-            .await?;
-    }
+    MySqlEventPublisher::new()
+        .publish(
+            ctx.tx,
+            DomainEvent::new(Actor::from_scope(ctx.scope), event, now)
+                .with_record(args.record.clone())
+                .with_payload(json!({
+                    "from_stage_id": change.from.map(|id| id.to_string()),
+                    "stage_id": change.to.map(|id| id.to_string()),
+                })),
+        )
+        .await?;
     Ok(())
 }

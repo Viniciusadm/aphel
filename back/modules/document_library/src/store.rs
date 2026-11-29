@@ -25,7 +25,7 @@ fn optional_uuid(value: Option<String>, column: &str) -> Result<Option<Uuid>, Ap
 macro_rules! types {
     () => {
         "SELECT id, `key`, name, group_name, record_types, name_pattern, validity, validity_days, versioning, \
-         owner_by_root, rules, extraction, position, is_active FROM document_types "
+         owner_by_root, rules, extraction, position, is_active, is_expected, warn_days, portal_roles FROM document_types "
     };
 }
 
@@ -50,6 +50,9 @@ fn document_type(row: &MySqlRow) -> Result<DocumentType, AppError> {
         extraction: extraction.0,
         position: row.try_get("position")?,
         is_active: row.try_get("is_active")?,
+        is_expected: row.try_get("is_expected")?,
+        warn_days: row.try_get("warn_days")?,
+        portal_roles: row.try_get::<Json<Vec<String>>, _>("portal_roles")?.0,
     })
 }
 
@@ -87,13 +90,14 @@ pub(crate) async fn type_key_taken(
 pub(crate) async fn save_type(tx: &mut Tx, kind: &DocumentType) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO document_types (id, `key`, name, group_name, record_types, name_pattern, validity, validity_days, \
-         versioning, owner_by_root, rules, extraction, position, is_active) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) \
+         versioning, owner_by_root, rules, extraction, position, is_active, is_expected, warn_days, portal_roles) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) \
          ON DUPLICATE KEY UPDATE `key` = VALUES(`key`), name = VALUES(name), group_name = VALUES(group_name), \
          record_types = VALUES(record_types), name_pattern = VALUES(name_pattern), validity = VALUES(validity), \
          validity_days = VALUES(validity_days), versioning = VALUES(versioning), owner_by_root = VALUES(owner_by_root), \
          rules = VALUES(rules), extraction = VALUES(extraction), position = VALUES(position), \
-         is_active = VALUES(is_active), updated_at = CURRENT_TIMESTAMP(6)",
+         is_active = VALUES(is_active), is_expected = VALUES(is_expected), warn_days = VALUES(warn_days), \
+         portal_roles = VALUES(portal_roles), updated_at = CURRENT_TIMESTAMP(6)",
     )
     .bind(kind.id.to_string())
     .bind(&kind.key)
@@ -109,6 +113,9 @@ pub(crate) async fn save_type(tx: &mut Tx, kind: &DocumentType) -> Result<(), Ap
     .bind(Json(&kind.extraction))
     .bind(kind.position)
     .bind(kind.is_active)
+    .bind(kind.is_expected)
+    .bind(kind.warn_days)
+    .bind(Json(&kind.portal_roles))
     .execute(&mut **tx)
     .await?;
     Ok(())
@@ -282,6 +289,115 @@ pub(crate) async fn mark_expired(tx: &mut Tx, id: Uuid) -> Result<bool, AppError
     .execute(&mut **tx)
     .await?;
     Ok(done.rows_affected() > 0)
+}
+
+pub(crate) async fn current_for_records(
+    pool: &Db,
+    record_type: &str,
+    ids: &[Uuid],
+) -> Result<Vec<Document>, AppError> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut query = sqlx::QueryBuilder::new(documents!());
+    query.push("WHERE record_type = ");
+    query.push_bind(record_type.to_owned());
+    query.push(" AND status IN (");
+    query.push_bind(STATUS_VALID);
+    query.push(", ");
+    query.push_bind(STATUS_EXPIRED);
+    query.push(") AND record_id IN (");
+    let mut list = query.separated(", ");
+    for id in ids {
+        list.push_bind(id.to_string());
+    }
+    query.push(")");
+    query
+        .build()
+        .fetch_all(pool)
+        .await?
+        .iter()
+        .map(document)
+        .collect()
+}
+
+pub(crate) async fn due_to_warn(pool: &Db, today: NaiveDate) -> Result<Vec<Document>, AppError> {
+    sqlx::query(concat!(
+        documents!(),
+        "WHERE status = ? AND warned_at IS NULL AND expires_on >= ? AND expires_on <= \
+         DATE_ADD(?, INTERVAL (SELECT warn_days FROM document_types t WHERE t.id = library_documents.document_type_id) DAY) \
+         ORDER BY expires_on LIMIT 5000"
+    ))
+    .bind(STATUS_VALID)
+    .bind(today)
+    .bind(today)
+    .fetch_all(pool)
+    .await?
+    .iter()
+    .map(document)
+    .collect()
+}
+
+pub(crate) async fn mark_warned(tx: &mut Tx, id: Uuid) -> Result<bool, AppError> {
+    let done = sqlx::query(
+        "UPDATE library_documents SET warned_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND warned_at IS NULL",
+    )
+    .bind(id.to_string())
+    .execute(&mut **tx)
+    .await?;
+    Ok(done.rows_affected() > 0)
+}
+
+pub(crate) async fn gaps(pool: &Db, record_type: &str) -> Result<Vec<(Uuid, Uuid)>, AppError> {
+    let rows =
+        sqlx::query("SELECT record_id, document_type_id FROM library_gaps WHERE record_type = ?")
+            .bind(record_type)
+            .fetch_all(pool)
+            .await?;
+    rows.iter()
+        .map(|row| {
+            let record: String = row.try_get("record_id")?;
+            let kind: String = row.try_get("document_type_id")?;
+            Ok((
+                parse_uuid(&record, "library_gaps.record_id")?,
+                parse_uuid(&kind, "library_gaps.document_type_id")?,
+            ))
+        })
+        .collect()
+}
+
+pub(crate) async fn insert_gap(
+    tx: &mut Tx,
+    record_type: &str,
+    record_id: Uuid,
+    type_id: Uuid,
+) -> Result<bool, AppError> {
+    let done = sqlx::query(
+        "INSERT IGNORE INTO library_gaps (record_type, record_id, document_type_id) VALUES (?, ?, ?)",
+    )
+    .bind(record_type)
+    .bind(record_id.to_string())
+    .bind(type_id.to_string())
+    .execute(&mut **tx)
+    .await?;
+    Ok(done.rows_affected() > 0)
+}
+
+pub(crate) async fn delete_gap(
+    pool: &Db,
+    record_type: &str,
+    record_id: Uuid,
+    type_id: Uuid,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "DELETE FROM library_gaps WHERE record_type = ? AND record_id = ? AND document_type_id = ?",
+    )
+    .bind(record_type)
+    .bind(record_id.to_string())
+    .bind(type_id.to_string())
+    .execute(pool)
+    .await?;
+    Ok(())
 }
 
 macro_rules! inbox {

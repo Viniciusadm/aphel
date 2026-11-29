@@ -83,6 +83,7 @@ http-body = "1"
 object_store = { version = "0.14", features = ["aws"] }
 cron = "0.17"
 infer = "0.22"
+roxmltree = "0.21"
 rust_decimal = "1"
 regex = "1"
 pdf-extract = "0.12"

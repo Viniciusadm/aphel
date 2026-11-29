@@ -26,7 +26,7 @@ The three restrictions below apply to the functions marked in the **Effect** col
 | Operation provided by the plugin, effect `write` or `external`; contribution | Yes | Yes | |
 | Operation provided by the plugin, effect `read`; dashboard widget | No | No | `403 plugin_read_only` |
 
-The functions guarded by this table are `create-record`, `update-record`, `delete-record`, `update-record-if`, `apply-records`, `upload-file`, `kv-set`, `kv-delete`, `kv-increment`, `kv-set-if-absent`, `next-number`, `http-fetch`, `send-certificate`, `notify` and `emit`. `invoke` of a writing operation follows the same table.
+The functions guarded by this table are `create-record`, `update-record`, `delete-record`, `update-record-if`, `apply-records`, `upload-file`, `detach-file`, `kv-set`, `kv-delete`, `kv-increment`, `kv-set-if-absent`, `next-number`, `http-fetch`, `send-certificate`, `notify` and `emit`. `invoke` of a writing operation follows the same table.
 
 ## Records
 
@@ -132,8 +132,10 @@ Sets a free-text reason (trimmed; empty clears it) that is stored with the audit
 
 | Function | Description |
 | --- | --- |
-| `upload-file(record-type, record-id, filename, body) -> string` | Stores a file attached to a record. Returns the file as a JSON string: `{ id, name, content_type, size, checksum, created_at, download_path }`. The upload limits and permissions of the files API apply. Effect: yes. JavaScript `ctx.uploadFile`, Rust `ctx.upload_file`. |
-| `read-file(file-id) -> (file-json, bytes)` | Reads a file the caller may download. Fails with `413 plugin_file_too_large` above 10 MiB. JavaScript `ctx.readFile` returns `{ file, body }`. |
+| `upload-file(record-type, record-id, filename, body) -> string` | Stores a file attached to a record. Returns the file as a JSON string: `{ id, name, content_type, size, checksum, created_at, download_path }`. The upload limits and permissions of the files API apply. A plugin may also store a `.xml` file that is well-formed, has no DTD or stylesheet and contains no HTML or SVG; it is kept as `application/xml` and, like every file, only downloaded as an attachment with `nosniff` and a sandboxing policy. Effect: yes. JavaScript `ctx.uploadFile`, Rust `ctx.upload_file`. |
+| `read-file(file-id) -> (file-json, bytes)` | Reads a file the caller may download. Fails with `413 plugin_file_too_large` above 25 MiB. JavaScript `ctx.readFile` returns `{ file, body }`. |
+| `list-files(record-type, record-id) -> string` | JSON array of the files attached to a record the caller can read (at most 200), each as in `upload-file`. JavaScript `ctx.listFiles`, Rust `ctx.list_files`. |
+| `detach-file(record-type, record-id, file-id)` | Removes a file from a record the caller can update; the stored file is kept. `404 file_not_found` when the record does not have it. Effect: yes. JavaScript `ctx.detachFile`, Rust `ctx.detach_file`. |
 | `respond-bytes(content-type, filename?, body)` | Makes the route answer with a file. Routes only. See [Routes](/_aphel/docs/plugins/routes/#downloads-and-raw-bodies). |
 
 ## Authorization
@@ -399,7 +401,7 @@ The directory functions (`list-users`, `list-roles`, `list-teams`) and `organiza
 | `plugin_notification_not_declared`, `plugin_notification_invalid`, `plugin_notification_recipient_invalid`, `plugin_notification_record_not_readable` | 404 / 422 / 422 / 403 | `notify` problems. |
 | `plugin_operation_not_declared`, `plugin_operation_unknown`, `plugin_operation_timeout` | 403 / 404 / 503 | `invoke` problems. |
 | `plugin_secret_not_declared` | 404 | `secret` of an undeclared key. |
-| `plugin_file_too_large` | 413 | `read-file` above 10 MiB. |
+| `plugin_file_too_large` | 413 | `read-file` above 25 MiB. |
 | `plugin_raw_body_outside_route`, `plugin_raw_body_invalid`, `plugin_raw_body_too_large` | 409 / 422 / 413 | `respond-bytes` problems. |
 | `plugin_directory_unavailable` | 403 | `list-users` without a usable identity. |
 | `plugin_execution_cycle` | 409 | A plugin would enter its own call chain, or the chain exceeds 16. |

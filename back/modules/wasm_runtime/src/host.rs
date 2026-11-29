@@ -839,6 +839,24 @@ impl Host for CallState {
         answer(crate::files::read(&scope, &file_id).await)
     }
 
+    async fn list_files(&mut self, record_type: String, record_id: String) -> HostResult<String> {
+        let scope = self.scope.clone();
+        answer(crate::files::list(&scope, &record_type, &record_id).await)
+    }
+
+    async fn detach_file(
+        &mut self,
+        record_type: String,
+        record_id: String,
+        file_id: String,
+    ) -> HostResult<()> {
+        if let Err(error) = outside_transaction(self) {
+            return answer(Err(error));
+        }
+        let scope = self.scope.clone();
+        answer(crate::files::detach(&scope, &record_type, &record_id, &file_id).await)
+    }
+
     async fn respond_bytes(
         &mut self,
         content_type: String,

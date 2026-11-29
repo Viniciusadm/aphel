@@ -3,9 +3,10 @@ use uuid::Uuid;
 
 use crate::application::access::{Authorizer, PERMISSION_DENIED};
 use crate::application::files::{
-    AttachFileCommand, AttachmentView, DetectedContent, FilePorts, FileRepository, FilesTx,
-    GeneratedFileKind, ListAttachmentsQuery, NewAttachment, NewFile, RecordAccessChecker,
-    StoredFile, UploadFileCommand, detect_mime_type, sanitize_file_name, sha256_hex, storage_key,
+    APPLICATION_XML, AttachFileCommand, AttachmentView, DetectedContent, FilePorts, FileRepository,
+    FilesTx, GeneratedFileKind, ListAttachmentsQuery, NewAttachment, NewFile, RecordAccessChecker,
+    StoredFile, UploadFileCommand, detect_mime_type, is_data_xml, sanitize_file_name, sha256_hex,
+    storage_key,
 };
 use crate::application::organization_admin::{ListWindow, Listing};
 use crate::application::security::Clock;
@@ -114,13 +115,17 @@ where
         }
 
         let original_name = sanitize_file_name(&command.file_name);
-        let mime_type = match detect_mime_type(&command.content, &original_name) {
-            DetectedContent::Allowed(mime_type) => mime_type,
-            DetectedContent::Rejected(_) | DetectedContent::Unknown => {
-                return Err(AppError::validation_code(
-                    FILE_TYPE_NOT_ALLOWED,
-                    "this file type is not allowed",
-                ));
+        let mime_type = if command.allow_data_xml && is_data_xml(&command.content, &original_name) {
+            APPLICATION_XML.to_owned()
+        } else {
+            match detect_mime_type(&command.content, &original_name) {
+                DetectedContent::Allowed(mime_type) => mime_type,
+                DetectedContent::Rejected(_) | DetectedContent::Unknown => {
+                    return Err(AppError::validation_code(
+                        FILE_TYPE_NOT_ALLOWED,
+                        "this file type is not allowed",
+                    ));
+                }
             }
         };
 

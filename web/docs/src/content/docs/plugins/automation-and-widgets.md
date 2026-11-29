@@ -227,6 +227,14 @@ With the `messaging` module on, a contribution to `messaging.channel` adds a cha
 
 Answer `{ error: { code, message, permanent } }` for a known failure: `permanent: true` stops retries. Received messages and delivery statuses go back through the `messaging.ingest` operation (declare it in `operations`), which only the plugin that contributes the channel kind may call for its channels. Public routes accept gzip bodies (`Content-Encoding: gzip`), and `body_raw` holds the decoded bytes for signature checks.
 
+### Certificate identity (`certificates.identity`)
+
+Data only: no backend is needed. Each contribution is a profile that reads the holder of an A1 certificate. `data` takes `kind`, `priority` (lower first), `identifier` (the identifier scheme of the record to compare with), `document` (its name, used in messages), `strip_common_name_number` and `holder`, plus optional `responsible_name`, `responsible_document` and `responsible_birth`. Each of those fields names the `oid` of a subject alternative `otherName`, with optional `start` and `length` to cut the value, `digits` (keep only digits and require that many) and `date_format`. The first profile whose holder is present in the certificate wins.
+
+### Document recognition (`document_library.recognition`)
+
+Data only. `months` (twelve names without accents) and `long_date` (a regular expression with day, month name and year groups) read written dates; `issued` lists the default patterns of an issue date; `schemes` maps an identifier length to a scheme; `file_name` (`pattern`, `min_digits`) takes the identifier at the end of a file name; `identifiers` are rules with `pattern` (its groups are joined), `mask` (a field mask), `append`, `complete` (compute check digits), `confirm_within` (the check digits must appear within that many characters after the match) and `by_root` (only for types that find the owner by root).
+
 ## Privacy requests
 
 Privacy requests (export, anonymize, delete a data subject's data) are handled by Aphel for its own records and for your entities. If you keep personal data elsewhere, for example in key-value storage or an external service, opt in to be asked.

@@ -9,19 +9,19 @@ use openssl::x509::{X509, X509NameRef};
 
 use aphel_kernel::errors::AppError;
 
+use crate::identity::Profile;
+
 pub(crate) const WRONG_PASSWORD: &str = "certificate_wrong_password";
 pub(crate) const INVALID_FILE: &str = "certificate_invalid_file";
 
-const OID_CPF_HOLDER: &[u8] = &[0x06, 0x05, 0x60, 0x4C, 0x01, 0x03, 0x01];
-const OID_RESPONSIBLE_NAME: &[u8] = &[0x06, 0x05, 0x60, 0x4C, 0x01, 0x03, 0x02];
-const OID_CNPJ: &[u8] = &[0x06, 0x05, 0x60, 0x4C, 0x01, 0x03, 0x03];
-const OID_RESPONSIBLE: &[u8] = &[0x06, 0x05, 0x60, 0x4C, 0x01, 0x03, 0x04];
+const UNIDENTIFIED_KIND: &str = "x509";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct CertificateInfo {
     pub(crate) holder_name: String,
     pub(crate) holder_document: Option<String>,
-    pub(crate) kind: &'static str,
+    pub(crate) kind: String,
+    pub(crate) identifier: Option<String>,
     pub(crate) responsible_name: Option<String>,
     pub(crate) responsible_document: Option<String>,
     pub(crate) responsible_birth: Option<NaiveDate>,
@@ -69,44 +69,6 @@ fn parse(bytes: &[u8], password: &str) -> Result<openssl::pkcs12::ParsedPkcs12_2
     }
 }
 
-fn read_length(der: &[u8], at: usize) -> Option<(usize, usize)> {
-    let first = *der.get(at)?;
-    if first & 0x80 == 0 {
-        return Some((usize::from(first), 1));
-    }
-    let count = usize::from(first & 0x7F);
-    if count == 0 || count > 4 {
-        return None;
-    }
-    let mut length = 0usize;
-    for index in 0..count {
-        length = (length << 8) | usize::from(*der.get(at + 1 + index)?);
-    }
-    Some((length, 1 + count))
-}
-
-fn other_name(der: &[u8], oid: &[u8]) -> Option<String> {
-    let start = der.windows(oid.len()).position(|window| window == oid)? + oid.len();
-    let mut at = start;
-    if *der.get(at)? == 0xA0 {
-        let (_, size) = read_length(der, at + 1)?;
-        at += 1 + size;
-    }
-    let tag = *der.get(at)?;
-    if !matches!(tag, 0x04 | 0x0C | 0x13 | 0x16) {
-        return None;
-    }
-    let (length, size) = read_length(der, at + 1)?;
-    let value = der.get(at + 1 + size..at + 1 + size + length)?;
-    let text: String = value.iter().map(|byte| char::from(*byte)).collect();
-    let text = text.trim().to_owned();
-    (!text.is_empty()).then_some(text)
-}
-
-fn digits(value: &str) -> String {
-    value.chars().filter(char::is_ascii_digit).collect()
-}
-
 fn entry(name: &X509NameRef, nid: Nid) -> Option<String> {
     name.entries_by_nid(nid)
         .next()
@@ -123,41 +85,20 @@ fn time(value: &openssl::asn1::Asn1TimeRef) -> Result<DateTime<Utc>, AppError> {
     DateTime::from_timestamp(seconds, 0).ok_or_else(|| invalid("data inválida no certificado"))
 }
 
-fn birth(value: &str) -> Option<NaiveDate> {
-    let value = value.get(0..8)?;
-    if value.chars().all(|c| c == '0') {
-        return None;
-    }
-    NaiveDate::parse_from_str(value, "%d%m%Y").ok()
-}
-
-fn info(certificate: &X509) -> Result<CertificateInfo, AppError> {
+fn info(certificate: &X509, profiles: &[Profile]) -> Result<CertificateInfo, AppError> {
     let der = certificate
         .to_der()
         .map_err(|_| invalid("certificado ilegível"))?;
     let common_name = entry(certificate.subject_name(), Nid::COMMONNAME).unwrap_or_default();
-    let cnpj = other_name(&der, OID_CNPJ)
-        .map(|value| digits(&value))
-        .filter(|value| value.len() == 14);
-    let (kind, holder_document, responsible_raw) = match cnpj {
-        Some(cnpj) => ("e-cnpj", Some(cnpj), other_name(&der, OID_RESPONSIBLE)),
-        None => {
-            let raw = other_name(&der, OID_CPF_HOLDER);
-            let cpf = raw
-                .as_deref()
-                .and_then(|value| value.get(8..19))
-                .map(digits)
-                .filter(|value| value.len() == 11);
-            ("e-cpf", cpf, raw)
-        }
-    };
-    let responsible_document = responsible_raw
-        .as_deref()
-        .and_then(|value| value.get(8..19))
-        .map(digits)
-        .filter(|value| value.len() == 11 && value.chars().any(|c| c != '0'));
+    let identified = profiles
+        .iter()
+        .find_map(|profile| profile.holder.text(&der).map(|holder| (profile, holder)));
+    let profile = identified.as_ref().map(|(profile, _)| *profile);
     let holder_name = match common_name.rsplit_once(':') {
-        Some((name, suffix)) if suffix.chars().all(|c| c.is_ascii_digit()) => {
+        Some((name, suffix))
+            if profile.is_some_and(|profile| profile.strip_common_name_number)
+                && suffix.chars().all(|c| c.is_ascii_digit()) =>
+        {
             name.trim().to_owned()
         }
         _ => common_name.trim().to_owned(),
@@ -175,19 +116,21 @@ fn info(certificate: &X509) -> Result<CertificateInfo, AppError> {
         .unwrap_or_default();
     Ok(CertificateInfo {
         holder_name,
-        holder_document,
-        kind,
-        responsible_name: if kind == "e-cnpj" {
-            other_name(&der, OID_RESPONSIBLE_NAME)
-        } else {
-            None
-        },
-        responsible_document: if kind == "e-cnpj" {
-            responsible_document
-        } else {
-            None
-        },
-        responsible_birth: responsible_raw.as_deref().and_then(birth),
+        kind: profile.map_or_else(
+            || UNIDENTIFIED_KIND.to_owned(),
+            |profile| profile.kind.clone(),
+        ),
+        identifier: profile.map(|profile| profile.identifier.clone()),
+        responsible_name: profile
+            .and_then(|profile| profile.responsible_name.as_ref())
+            .and_then(|field| field.text(&der)),
+        responsible_document: profile
+            .and_then(|profile| profile.responsible_document.as_ref())
+            .and_then(|field| field.text(&der)),
+        responsible_birth: profile
+            .and_then(|profile| profile.responsible_birth.as_ref())
+            .and_then(|field| field.date(&der)),
+        holder_document: identified.map(|(_, holder)| holder),
         issuer: entry(certificate.issuer_name(), Nid::COMMONNAME).unwrap_or_default(),
         serial,
         not_before: time(certificate.not_before())?,
@@ -196,7 +139,7 @@ fn info(certificate: &X509) -> Result<CertificateInfo, AppError> {
     })
 }
 
-pub(crate) fn open(bytes: &[u8], password: &str) -> Result<Opened, AppError> {
+pub(crate) fn open(bytes: &[u8], password: &str, profiles: &[Profile]) -> Result<Opened, AppError> {
     let parsed = parse(bytes, password)?;
     let key: PKey<Private> = parsed
         .pkey
@@ -229,7 +172,7 @@ pub(crate) fn open(bytes: &[u8], password: &str) -> Result<Opened, AppError> {
     Ok(Opened {
         key_pem,
         chain,
-        info: info(&leaf)?,
+        info: info(&leaf, profiles)?,
     })
 }
 

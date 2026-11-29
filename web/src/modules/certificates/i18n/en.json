@@ -1,6 +1,6 @@
 {
   "name": "Digital certificates",
-  "description": "Vault of the A1 certificates of companies and people: only the right password opens a file and its holder must be the record's CNPJ or CPF; the key stays encrypted, expiry turns into automation notices and each signing use is recorded.",
+  "description": "Vault of the A1 certificates of companies and people: only the right password opens a file and its holder must be the record's document; the key stays encrypted, expiry turns into automation notices and each signing use is recorded.",
   "section": {
     "title": "Digital certificate",
     "description": "A1 certificate used to sign documents and reach agencies on behalf of this record.",
@@ -17,7 +17,7 @@
   },
   "upload": {
     "title": "Send A1 certificate",
-    "description": "The file is opened only with the password given and the CNPJ or CPF inside it must be this record's. The password is not kept.",
+    "description": "The file is opened only with the password given and the document inside it must be this record's. The password is not kept.",
     "file": "Certificate file (.pfx or .p12)",
     "fileHelp": "Up to 64 KB.",
     "password": "Certificate password",
@@ -53,8 +53,9 @@
   "errors": {
     "certificate_invalid_file": "The file is not a valid A1 certificate",
     "certificate_wrong_password": "The password does not open this certificate",
-    "certificate_holder_mismatch": "The certificate belongs to another CNPJ or CPF",
-    "certificate_record_without_document": "Add the record's CNPJ or CPF first",
+    "certificate_holder_mismatch": "The certificate belongs to another document",
+    "certificate_record_without_document": "Add the record's document first",
+    "certificate_identity_unavailable": "Install the plugin that reads certificate holders",
     "certificate_expired": "The certificate has expired"
   }
 }

@@ -5,11 +5,15 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::model::{STATUS_EXPIRED, STATUS_VALID};
+use crate::model::{DocumentType, STATUS_EXPIRED, STATUS_VALID};
 use crate::{service, store};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
-use aphel_sdk::customer_portal::{PortalCall, PortalReply, PortalSection, PortalSectionInfo};
+use aphel_sdk::customer_portal::{
+    ADMIN_ROLE, PortalCall, PortalReply, PortalSection, PortalSectionInfo,
+};
+use aphel_sdk::platform::application::organization_admin::ListWindow;
+use aphel_sdk::platform::application::query::{ArchivedFilter, Filter, RecordQuery};
 use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
 
 pub(crate) const ISLANDS: &[&str] = &["documents"];
@@ -26,12 +30,20 @@ fn company(call: &PortalCall) -> Result<RecordRef, AppError> {
     ))
 }
 
+fn visible_to(kind: &DocumentType, role: &str) -> bool {
+    role == ADMIN_ROLE
+        || kind.portal_roles.is_empty()
+        || kind.portal_roles.iter().any(|allowed| allowed == role)
+}
+
 async fn list(ctx: &Ctx<'_>, call: &PortalCall) -> Result<Value, AppError> {
     let owner = company(call)?;
     let types: Vec<_> = store::types(ctx.pool())
         .await?
         .into_iter()
-        .filter(|kind| kind.is_active && service::allowed(kind, &owner))
+        .filter(|kind| {
+            kind.is_active && service::allowed(kind, &owner) && visible_to(kind, &call.role)
+        })
         .collect();
     let documents =
         store::owner_documents(ctx.pool(), owner.record_type.as_str(), owner.record_id).await?;
@@ -91,9 +103,15 @@ async fn download(ctx: &Ctx<'_>, call: &PortalCall, id: &str) -> Result<PortalRe
     {
         return Err(not_found());
     }
+    let visible = store::find_type(ctx.pool(), document.document_type_id)
+        .await?
+        .is_some_and(|kind| visible_to(&kind, &call.role));
+    if !visible {
+        return Err(not_found());
+    }
     let content = service::file_content(ctx, document.file_id, document.name.clone()).await?;
     let mut tx = ctx.begin().await?;
-    service::announce(
+    service::announce_from(
         ctx,
         &mut tx,
         service::document_ref(document.id),
@@ -107,6 +125,7 @@ async fn download(ctx: &Ctx<'_>, call: &PortalCall, id: &str) -> Result<PortalRe
             "channel": "customer_portal",
         }),
         Vec::new(),
+        call.ip.clone(),
     )
     .await?;
     tx.commit().await?;
@@ -122,6 +141,36 @@ struct RequestInput {
     type_key: String,
     #[serde(default)]
     note: Option<String>,
+}
+
+async fn open_request(
+    ctx: &Ctx<'_>,
+    call: &PortalCall,
+    subject: &str,
+) -> Result<Option<Value>, AppError> {
+    let filter: Filter = serde_json::from_value(json!({ "op": "and", "conditions": [
+        { "field": "organization_id", "operator": "eq", "value": call.company_id.to_string() },
+        { "field": "subject", "operator": "eq", "value": subject },
+        { "field": "resolved_at", "operator": "is_empty" },
+        { "field": "closed_at", "operator": "is_empty" },
+    ] }))
+    .map_err(|error| AppError::Validation(error.to_string()))?;
+    let listing = ctx
+        .list_records(
+            aphel_sdk::tickets::TICKET,
+            RecordQuery {
+                filter: Some(filter),
+                sort: Vec::new(),
+                search: None,
+                archived: ArchivedFilter::Exclude,
+                window: ListWindow {
+                    offset: 0,
+                    limit: 1,
+                },
+            },
+        )
+        .await?;
+    Ok(listing.items.into_iter().next())
 }
 
 async fn request(ctx: &Ctx<'_>, call: &PortalCall) -> Result<Value, AppError> {
@@ -142,7 +191,12 @@ async fn request(ctx: &Ctx<'_>, call: &PortalCall) -> Result<Value, AppError> {
     let kind = store::types(ctx.pool())
         .await?
         .into_iter()
-        .find(|kind| kind.key == input.type_key && kind.is_active && service::allowed(kind, &owner))
+        .find(|kind| {
+            kind.key == input.type_key
+                && kind.is_active
+                && service::allowed(kind, &owner)
+                && visible_to(kind, &call.role)
+        })
         .ok_or_else(|| {
             AppError::invalid_fields_code(
                 INVALID_REQUEST,
@@ -154,21 +208,35 @@ async fn request(ctx: &Ctx<'_>, call: &PortalCall) -> Result<Value, AppError> {
         .note
         .map(|note| note.trim().chars().take(2_000).collect::<String>())
         .filter(|note| !note.is_empty());
-    let subject: String = format!("Pedido de documento: {}", kind.name)
+    let prefix = if ctx.organization_locale().await?.starts_with("pt") {
+        "Pedido de documento"
+    } else {
+        "Document request"
+    };
+    let subject: String = format!("{prefix}: {}", kind.name)
         .chars()
         .take(200)
         .collect();
+    if let Some(open) = open_request(ctx, call, &subject).await? {
+        return Ok(json!({ "number": open.get("number"), "subject": subject }));
+    }
+    let assignee = ctx
+        .load_record(owner.record_type.as_str(), owner.record_id)
+        .await?
+        .and_then(|record| record.get("owner_id").cloned())
+        .filter(|value| !value.is_null());
+    let mut values = json!({
+        "subject": subject,
+        "description": note,
+        "channel": "web",
+        "organization_id": call.company_id.to_string(),
+        "requester_id": call.person_id.to_string(),
+    });
+    if let Some(assignee) = assignee {
+        values["owner_id"] = assignee;
+    }
     let created = ctx
-        .create_record(
-            aphel_sdk::tickets::TICKET,
-            json!({
-                "subject": subject,
-                "description": note,
-                "channel": "web",
-                "organization_id": call.company_id.to_string(),
-                "requester_id": call.person_id.to_string(),
-            }),
-        )
+        .create_record(aphel_sdk::tickets::TICKET, values)
         .await?;
     Ok(json!({ "number": created.get("number"), "subject": subject }))
 }

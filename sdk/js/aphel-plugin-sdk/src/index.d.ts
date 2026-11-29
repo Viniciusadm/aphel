@@ -269,6 +269,8 @@ export interface Ctx {
   setAuditReason(reason: string | null): void
   uploadFile(recordType: string, recordId: string, filename: string, body: Uint8Array | string): JsonObject
   readFile(fileId: string): { file: JsonObject; body: Uint8Array }
+  listFiles(recordType: string, recordId: string): Json
+  detachFile(recordType: string, recordId: string, fileId: string): void
   respondBytes(contentType: string, filename: string | null, body: Uint8Array | string): void
   organization(): JsonObject
   listUsers(query?: JsonObject): JsonObject

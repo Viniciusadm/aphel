@@ -25,7 +25,7 @@ When a message arrives by WhatsApp, email or another channel of the shared inbox
 - An email whose subject carries a ticket number such as `#123` joins that ticket, reopening it when it was resolved.
 - Otherwise a new ticket is opened with the first line of the message as subject, the message as description, the contact as requester and the channel (WhatsApp, email, web or other), and the conversation is linked to it.
 
-Email auto-replies and bounces never open or reopen tickets. The **Open tickets for received messages** setting of the `tickets` module turns this off. Automations can react with the triggers **Ticket resolved** and **Ticket reopened**.
+Email auto-replies and bounces never open or reopen tickets. The **Open tickets for received messages** setting of the `tickets` module turns this off. Automations can react with the triggers **Ticket resolved**, **Ticket canceled** and **Ticket reopened**.
 
 The **Conversations** section of the ticket lists its conversations, and the agent replies from the inbox. The first reply a person sends in a linked conversation fills **First response** and stops the first-response SLA clock; notices sent by automations don't count.
 

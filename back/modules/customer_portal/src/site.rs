@@ -278,6 +278,7 @@ async fn section_call(
                 path,
                 query,
                 body,
+                ip: request.client.clone(),
             },
         )
         .await?;

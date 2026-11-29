@@ -4,35 +4,12 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::model::{DocumentType, Rule, RuleScope, VALIDITY_DOCUMENT, VALIDITY_FIXED};
+use crate::vocabulary::Vocabulary;
 
 const HEADER_LINES: usize = 6;
 const MIN_TEXT_CHARS: usize = 30;
 
-const DEFAULT_ISSUED: [&str; 7] = [
-    r"emitid[ao]\s+(?:gratuitamente\s+)?(?:pela\s+internet\s+)?(?:via\s+internet\s+)?em:?\s*(\d{2}/\d{2}/\d{4})",
-    r"certid[aã]o\s+emitida\s+em\s+(\d{2}/\d{2}/\d{4})",
-    r"expedi[cç][aã]o\s*:\s*(\d{2}/\d{2}/\d{4})",
-    r"obtida\s+em\s+(\d{2}/\d{2}/\d{4})",
-    r"nesta\s+data\s*\(?(\d{2}/\d{2}/\d{4})",
-    r"gerado\s+em:?\s*(\d{2}/\d{2}/\d{4})",
-    r"emitid[ao]\s+[aà]s\s+\d{1,2}:\d{2}(?::\d{2})?\s+do\s+dia\s+(\d{2}/\d{2}/\d{4})",
-];
 const ANY_DATE: &str = r"\b(\d{2}/\d{2}/\d{4})\b";
-
-const MONTHS: [(&str, u32); 12] = [
-    ("janeiro", 1),
-    ("fevereiro", 2),
-    ("marco", 3),
-    ("abril", 4),
-    ("maio", 5),
-    ("junho", 6),
-    ("julho", 7),
-    ("agosto", 8),
-    ("setembro", 9),
-    ("outubro", 10),
-    ("novembro", 11),
-    ("dezembro", 12),
-];
 
 pub(crate) struct Text {
     raw: String,
@@ -142,7 +119,7 @@ fn first_capture(patterns: &[String], text: &Text) -> Option<String> {
     None
 }
 
-pub(crate) fn parse_date(value: &str) -> Option<NaiveDate> {
+pub(crate) fn parse_date(vocabulary: &Vocabulary, value: &str) -> Option<NaiveDate> {
     let value = value.trim();
     for format in ["%d/%m/%Y", "%d.%m.%Y", "%d-%m-%Y", "%Y-%m-%d"] {
         if let Ok(date) = NaiveDate::parse_from_str(value, format) {
@@ -150,21 +127,23 @@ pub(crate) fn parse_date(value: &str) -> Option<NaiveDate> {
         }
     }
     let folded = aphel_sdk::text::fold(value);
-    let regex = Regex::new(r"(\d{1,2})\s+de\s+([a-z]+)\s+de\s+(\d{4})").ok()?;
+    let regex = Regex::new(vocabulary.long_date.as_deref()?).ok()?;
     let found = regex.captures(&folded)?;
-    let month = MONTHS
-        .iter()
-        .find(|(name, _)| *name == &found[2])
-        .map(|(_, month)| *month)?;
-    NaiveDate::from_ymd_opt(found[3].parse().ok()?, month, found[1].parse().ok()?)
+    let name = found.get(2)?.as_str();
+    let month = vocabulary.months.iter().position(|month| month == name)? + 1;
+    NaiveDate::from_ymd_opt(
+        found.get(3)?.as_str().parse().ok()?,
+        u32::try_from(month).ok()?,
+        found.get(1)?.as_str().parse().ok()?,
+    )
 }
 
-pub(crate) fn parse_period(value: &str) -> Option<NaiveDate> {
+pub(crate) fn parse_period(vocabulary: &Vocabulary, value: &str) -> Option<NaiveDate> {
     let digits: String = value.chars().filter(char::is_ascii_digit).collect();
     let (month, year) = match digits.len() {
         6 => (digits[..2].parse().ok()?, digits[2..].parse().ok()?),
         8 => {
-            return parse_date(value)
+            return parse_date(vocabulary, value)
                 .and_then(|date| NaiveDate::from_ymd_opt(date.year(), date.month(), 1));
         }
         _ => return None,
@@ -190,25 +169,24 @@ pub(crate) struct Detected {
     pub(crate) identifier: Option<String>,
 }
 
-pub(crate) fn extract(kind: &DocumentType, text: &Text) -> Detected {
+pub(crate) fn extract(vocabulary: &Vocabulary, kind: &DocumentType, text: &Text) -> Detected {
     let extraction = &kind.extraction;
     let issued = if extraction.issued.is_empty() {
-        let defaults: Vec<String> = DEFAULT_ISSUED
-            .iter()
-            .map(|pattern| (*pattern).to_owned())
-            .collect();
-        first_capture(&defaults, text).or_else(|| first_capture(&[ANY_DATE.to_owned()], text))
+        first_capture(&vocabulary.issued, text)
+            .or_else(|| first_capture(&[ANY_DATE.to_owned()], text))
     } else {
         first_capture(&extraction.issued, text)
     };
     let mut detected = Detected {
-        issued_on: issued.as_deref().and_then(parse_date),
+        issued_on: issued
+            .as_deref()
+            .and_then(|value| parse_date(vocabulary, value)),
         expires_on: first_capture(&extraction.expires, text)
             .as_deref()
-            .and_then(parse_date),
+            .and_then(|value| parse_date(vocabulary, value)),
         period: first_capture(&extraction.period, text)
             .as_deref()
-            .and_then(parse_period),
+            .and_then(|value| parse_period(vocabulary, value)),
         year: first_capture(&extraction.year, text).and_then(|value| value.parse().ok()),
         identifier: first_capture(&extraction.identifier, text),
     };
@@ -266,6 +244,7 @@ pub(crate) struct FileNameMatch<'a> {
 }
 
 pub(crate) fn from_file_name<'a>(
+    vocabulary: &Vocabulary,
     types: &'a [DocumentType],
     file_name: &str,
 ) -> Option<FileNameMatch<'a>> {
@@ -275,16 +254,20 @@ pub(crate) fn from_file_name<'a>(
         .unwrap_or(file_name)
         .trim()
         .to_lowercase();
-    let trailing = Regex::new(r"[_\-. ]?([0-9a-z]{14}|\d{11})$").ok()?;
-    let (rest, identifier) = match trailing.captures(&stem) {
-        Some(found) if found[1].chars().filter(char::is_ascii_digit).count() >= 11 => {
-            let start = found
-                .get(0)
-                .map(|matched| matched.start())
-                .unwrap_or(stem.len());
-            (stem[..start].to_owned(), Some(found[1].to_uppercase()))
-        }
-        _ => (stem.clone(), None),
+    let trailing = vocabulary.file_name.as_ref().and_then(|rule| {
+        let regex = Regex::new(&rule.pattern).ok()?;
+        let found = regex.captures(&stem)?;
+        let value = found.get(1)?.as_str();
+        (value.chars().filter(char::is_ascii_digit).count() >= rule.min_digits).then(|| {
+            (
+                found.get(0).map_or(stem.len(), |all| all.start()),
+                value.to_uppercase(),
+            )
+        })
+    });
+    let (rest, identifier) = match trailing {
+        Some((start, value)) => (stem[..start].to_owned(), Some(value)),
+        None => (stem.clone(), None),
     };
     let rest = rest.trim_end_matches(['_', '-', '.', ' ']);
     let mut candidates: Vec<&DocumentType> = types.iter().filter(|kind| kind.is_active).collect();
@@ -312,7 +295,12 @@ pub(crate) fn from_file_name<'a>(
     None
 }
 
-pub(crate) fn from_extra(kind: &DocumentType, extra: Option<&str>, today: NaiveDate) -> Detected {
+pub(crate) fn from_extra(
+    vocabulary: &Vocabulary,
+    kind: &DocumentType,
+    extra: Option<&str>,
+    today: NaiveDate,
+) -> Detected {
     let mut detected = Detected {
         issued_on: Some(today),
         identifier: extra.map(str::to_owned),
@@ -320,7 +308,7 @@ pub(crate) fn from_extra(kind: &DocumentType, extra: Option<&str>, today: NaiveD
     };
     if let Some(extra) = extra {
         if extra.len() == 6 && extra.chars().all(|character| character.is_ascii_digit()) {
-            detected.period = parse_period(extra);
+            detected.period = parse_period(vocabulary, extra);
             detected.identifier = None;
         } else if extra.len() == 4 && extra.chars().all(|character| character.is_ascii_digit()) {
             detected.year = extra.parse().ok();

@@ -33,6 +33,7 @@ pub struct PortalCall {
     pub path: String,
     pub query: BTreeMap<String, String>,
     pub body: Value,
+    pub ip: Option<String>,
 }
 
 pub enum PortalReply {

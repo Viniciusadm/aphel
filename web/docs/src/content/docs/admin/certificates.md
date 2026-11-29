@@ -12,7 +12,7 @@ The `certificates` module keeps the A1 digital certificates (PKCS#12, `.pfx` or 
 On the page of the company or person, the **Certificado digital** section has **Enviar certificado**. Choose the file and type its password.
 
 - Only the password typed opens the file. Aphel never tries other passwords or a default one.
-- The CNPJ (e-CNPJ) or CPF (e-CPF) inside the certificate must be the document of the record (its CNPJ or CPF field). A certificate of another company is refused, and so is an expired one.
+- The holder document inside the certificate must be the document of the record. A plugin teaches Aphel how to read it: with **Identificação brasileira** (`br_identity`, installed by the accounting firm blueprint) the CNPJ of an e-CNPJ and the CPF of an e-CPF are compared with the record's CNPJ or CPF field. Without such a plugin no certificate is accepted. A certificate of another company is refused, and so is an expired one.
 - The private key goes to the encrypted vault (`APP_ENCRYPTION_KEY`) and never comes back through the API. The password is not kept.
 - Aphel reads the holder, the responsible person of an e-CNPJ (name, CPF and birth date), the certificate authority, the serial number and the validity. Sending another certificate replaces the record's one.
 

@@ -444,6 +444,17 @@ impl Ctx {
         adapter::read_file(file_id)
     }
 
+    pub fn list_files(&self, record_type: &str, record_id: &str) -> Result<Vec<Value>> {
+        Ok(adapter::list_files(record_type, record_id)?
+            .as_array()
+            .cloned()
+            .unwrap_or_default())
+    }
+
+    pub fn detach_file(&self, record_type: &str, record_id: &str, file_id: &str) -> Result<()> {
+        adapter::detach_file(record_type, record_id, file_id)
+    }
+
     pub fn respond_bytes(
         &self,
         content_type: &str,

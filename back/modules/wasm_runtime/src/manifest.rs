@@ -1067,9 +1067,19 @@ impl PluginManifest {
             }
         }
         let prefix = format!("{}.", self.key);
+        let contract_prefixes: Vec<String> = self
+            .provides
+            .contracts
+            .iter()
+            .filter_map(|contract| contract.split('@').next())
+            .map(|name| format!("{name}."))
+            .collect();
         for (index, declared) in self.permissions.iter().enumerate() {
             let path = format!("permissions[{index}]");
-            let valid = declared.key.starts_with(&prefix)
+            let valid = (declared.key.starts_with(&prefix)
+                || contract_prefixes
+                    .iter()
+                    .any(|contract| declared.key.starts_with(contract)))
                 && Permission::parse(declared.key.clone())
                     .is_ok_and(|permission| !is_known_permission(&permission));
             if !valid {

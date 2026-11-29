@@ -1,4 +1,4 @@
-import { FileSignature } from 'lucide-react'
+import { FileSignature, ListChecks } from 'lucide-react'
 import { type TimelineRenderer } from '@/sdk'
 import { defineModule } from '@/kernel/modules/define'
 import { lazyComponent } from '@/lib/lazy-component'
@@ -20,6 +20,19 @@ const esignModule = defineModule({
   translations: { 'pt-BR': () => import('./i18n/pt-BR.json'), en: () => import('./i18n/en.json') },
   settingsPanel: EsignSettingsPanel,
   register(app) {
+    app.routes([
+      {
+        path: 'signatures',
+        lazy: async () => ({ Component: (await import('./QueuePage')).QueuePage }),
+      },
+    ])
+    app.nav({
+      to: '/signatures',
+      label: 'nav.queue',
+      icon: ListChecks,
+      permission: [VIEW_PERMISSION, SEND_PERMISSION],
+      order: 196,
+    })
     app.recordSection('*', {
       key: `${ESIGN_KEY}.signatures`,
       label: 'tab',

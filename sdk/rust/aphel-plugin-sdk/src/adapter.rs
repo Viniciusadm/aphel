@@ -240,6 +240,18 @@ pub(crate) fn read_file(file_id: &str) -> Result<(Value, Vec<u8>), PluginError> 
     Ok((value(&file), body))
 }
 
+pub(crate) fn list_files(record_type: &str, record_id: &str) -> Result<Value, PluginError> {
+    Ok(value(&host::list_files(record_type, record_id)?))
+}
+
+pub(crate) fn detach_file(
+    record_type: &str,
+    record_id: &str,
+    file_id: &str,
+) -> Result<(), PluginError> {
+    Ok(host::detach_file(record_type, record_id, file_id)?)
+}
+
 pub(crate) fn respond_bytes(
     content_type: &str,
     filename: Option<&str>,

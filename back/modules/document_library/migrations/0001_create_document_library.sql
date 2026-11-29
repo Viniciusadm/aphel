@@ -13,6 +13,9 @@ CREATE TABLE document_types (
   extraction JSON NOT NULL,
   position INT NOT NULL DEFAULT 0,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
+  is_expected TINYINT(1) NOT NULL DEFAULT 0,
+  warn_days INT UNSIGNED NOT NULL DEFAULT 30,
+  portal_roles JSON NOT NULL,
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   PRIMARY KEY (id),
@@ -38,6 +41,7 @@ CREATE TABLE library_documents (
   source_detail VARCHAR(1000) NULL,
   replaced_by CHAR(36) NULL,
   notes TEXT NULL,
+  warned_at DATETIME(6) NULL,
   created_by CHAR(36) NULL,
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
@@ -86,4 +90,13 @@ CREATE TABLE document_owner_rules (
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   PRIMARY KEY (id),
   KEY document_owner_rules_position_index (position)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE library_gaps (
+  record_type VARCHAR(64) NOT NULL,
+  record_id CHAR(36) NOT NULL,
+  document_type_id CHAR(36) NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (record_type, record_id, document_type_id),
+  CONSTRAINT library_gaps_type_fk FOREIGN KEY (document_type_id) REFERENCES document_types (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -6,6 +6,7 @@ pub const MAX_FILE_NAME_CHARS: usize = 200;
 pub const DEFAULT_FILE_NAME: &str = "file";
 pub const TEXT_PLAIN: &str = "text/plain";
 pub const TEXT_CSV: &str = "text/csv";
+pub const APPLICATION_XML: &str = "application/xml";
 
 const MAX_EXTENSION_CHARS: usize = 16;
 const MARKUP_SNIFF_BYTES: usize = 1024;
@@ -71,6 +72,34 @@ pub fn detect_mime_type(content: &[u8], file_name: &str) -> DetectedContent {
     } else {
         DetectedContent::Allowed(TEXT_PLAIN.to_owned())
     }
+}
+
+pub fn is_data_xml(content: &[u8], file_name: &str) -> bool {
+    if !extension_of(file_name).is_some_and(|extension| extension.eq_ignore_ascii_case("xml")) {
+        return false;
+    }
+    let Ok(text) = std::str::from_utf8(content) else {
+        return false;
+    };
+    if text.contains("<?xml-stylesheet") {
+        return false;
+    }
+    let Ok(document) = roxmltree::Document::parse(text.trim_start_matches('\u{feff}')) else {
+        return false;
+    };
+    document
+        .descendants()
+        .filter(|node| node.is_element())
+        .all(|node| {
+            let tag = node.tag_name();
+            !["html", "svg", "script"]
+                .iter()
+                .any(|name| tag.name().eq_ignore_ascii_case(name))
+                && !matches!(
+                    tag.namespace(),
+                    Some("http://www.w3.org/1999/xhtml" | "http://www.w3.org/2000/svg")
+                )
+        })
 }
 
 pub fn is_allowed_mime_type(mime: &str) -> bool {

@@ -12,9 +12,9 @@ use uuid::Uuid;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::state::AppState;
-use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope};
+use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope, Page};
 use aphel_sdk::platform::api::error::ApiError;
-use aphel_sdk::platform::api::extractors::{AuthContext, JsonBody};
+use aphel_sdk::platform::api::extractors::{AuthContext, JsonBody, Pagination, PaginationQuery};
 use aphel_sdk::platform::application::access::Authorizer;
 use aphel_sdk::platform::application::shared::RecordRef;
 use aphel_sdk::platform::domain::access::AccessScope;
@@ -26,6 +26,7 @@ use crate::{SEND, TAG, VIEW, can};
 pub(crate) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(status))
+        .routes(routes!(queue))
         .routes(routes!(list_requests, create_request))
         .routes(routes!(get_request))
         .routes(routes!(cancel_request))
@@ -314,6 +315,93 @@ async fn list_requests(
     Ok(Json(Data {
         data: present_many(&ctx, rows).await?,
     }))
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub(crate) struct EsignQueueQuery {
+    #[param(example = "pending")]
+    pub(crate) group: Option<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct EsignQueueItem {
+    pub(crate) record_title: String,
+    pub(crate) request: EsignRequest,
+}
+
+fn queue_statuses(group: &str) -> Result<&'static [&'static str], AppError> {
+    match group {
+        "pending" => Ok(&["queued", "sending", "sent", "cancel_pending", "cancelling"]),
+        "completed" => Ok(&["completed"]),
+        "failed" => Ok(&["failed", "delivery_unknown", "refused", "expired"]),
+        _ => Err(AppError::invalid_fields_code(
+            INVALID_REQUEST,
+            "invalid group",
+            vec![FieldViolation::new(
+                "group",
+                "must be pending, completed or failed",
+            )],
+        )),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/esign/queue",
+    tag = TAG,
+    operation_id = "esign_queue",
+    security(("session_cookie" = [])),
+    description = "Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`).",
+    params(EsignQueueQuery, PaginationQuery),
+    responses(
+        (status = 200, description = "Signature requests with the record title", body = Page<EsignQueueItem>),
+        (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Module disabled (`module_disabled`)", body = ErrorEnvelope),
+        (status = 422, description = "Unknown group (`esign_invalid_request`)", body = ErrorEnvelope),
+    )
+)]
+async fn queue(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    pagination: Pagination,
+    Query(query): Query<EsignQueueQuery>,
+) -> Result<Json<Page<EsignQueueItem>>, ApiError> {
+    require_viewer(&tenant.scope)?;
+    let scope = &tenant.scope;
+    let ctx = Ctx::from_state(&state, scope).await?;
+    let statuses = queue_statuses(query.group.as_deref().unwrap_or("pending"))?;
+    let (rows, total) = store::list_by_status(
+        ctx.pool(),
+        statuses,
+        pagination.offset(),
+        pagination.per_page,
+    )
+    .await?;
+    let mut visible = Vec::with_capacity(rows.len());
+    let mut titles = Vec::with_capacity(rows.len());
+    for row in rows {
+        let Ok(record) = service::load_target(&ctx, scope, &service::record_of(&row)?).await else {
+            continue;
+        };
+        titles.push(
+            ["name", "title", "number"]
+                .iter()
+                .find_map(|key| record.get(*key).and_then(serde_json::Value::as_str))
+                .unwrap_or_default()
+                .to_owned(),
+        );
+        visible.push(row);
+    }
+    let items = present_many(&ctx, visible)
+        .await?
+        .into_iter()
+        .zip(titles)
+        .map(|(request, record_title)| EsignQueueItem {
+            record_title,
+            request,
+        })
+        .collect();
+    Ok(Json(Page::new(items, total, pagination)))
 }
 
 #[utoipa::path(

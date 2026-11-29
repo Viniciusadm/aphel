@@ -81,6 +81,7 @@ Each section is owned by a module. If the module is disabled, the section is ski
 | `knowledge_articles` | Knowledge base articles, as drafts or published |
 | `ai` | AI provider profiles, their models and the routing of tasks |
 | `ai_field_rules` | Fields the AI fills |
+| `finance_plans` | Recurrence plans of the finance module |
 | `ai_agents` | AI agents |
 | `bots` | Bots and their menus |
 | `dashboard_boards` | Dashboard boards |
@@ -99,6 +100,7 @@ These sections carry the setup of a service desk. Items in them point to each ot
 | `knowledge_articles` | `{ key, title, summary?, body, team?, published }` | The content is written to the draft. With `published: true` the article is also published in the same transaction, without an approval step; the revision and the publication record the reason `config_package`. `published: false` never withdraws an article that is already published. Reference kind `knowledge.article`. |
 | `ai` | `{ profiles: [{ key, name, protocol, base_url?, is_active, models: [{ model, label?, capabilities, input_price?, output_price?, audio_minute_price? }] }], routes: [{ target, models: [{ profile, model }], enabled }] }` | `protocol` is `openai_compatible`, `anthropic` or `plugin:<key>` (a provider plugin). A route `target` is `tier:<level>` or `task:<task>`, and each model names a profile key. The API key never goes in a package: add it to each profile after installing. When `routes` is present, it replaces the current routes. |
 | `ai_field_rules` | `[{ record_type, field, kind, instructions?, threshold, enabled }]` | `kind` is `classify`, `extract` or `identify`; `threshold` goes from 0 to 100. |
+| `finance_plans` | `[{ name, amount_field, day_field?, default_day?, days_ahead? }]` | A plan creates one receivable per company each month from the custom field `amount_field`; plans are matched by name. |
 | `ai_agents` | `{ key, name, record_type, instructions?, conditions?, tools, success_conditions?, requires_approval, max_steps, tier, position, enabled }` | `tier` is `fast`, `strong` or `long_context`. Reference kind `ai_agents.agent`. |
 | `bots` | `{ key, name, position, enabled, definition }` | `definition` holds the greeting, menus, options and profiles. An option that talks with an AI agent names it with `"agent": "<agent key>"`. Channels are not carried: a new bot serves every channel, and an existing bot keeps its channels. |
 | `dashboard_boards` | `{ key, name, team?, period, rotation_seconds, refresh_seconds, pages: [{ title, widgets: [{ key, size, settings? }] }] }` | Named boards for wall screens. Without `team` the board covers the whole organization. `size` is `small`, `medium` or `large`; `period` is any preset except `custom`. Paired screens are not carried: pair them and pick the board on each screen. Reference kind `dashboard.board`. |

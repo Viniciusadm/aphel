@@ -111,6 +111,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/document-library/matrix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["document_library_matrix"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/document-library/owner-rules": {
         parameters: {
             query?: never;
@@ -195,6 +211,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        DocumentMatrixRow: {
+            cells: components["schemas"]["DocumentMatrixCell"][];
+            record_id: string;
+            title: string;
+        };
+        DocumentMatrixCell: {
+            document_id?: string | null;
+            document_type_id: string;
+            /** Format: date */
+            expires_on?: string | null;
+            /** @example due_15 */
+            situation: string;
+        };
         DocumentMetadataRequest: {
             /** Format: date */
             expires_on?: string | null;
@@ -282,12 +311,31 @@ export interface components {
             /** @example organizations.organization */
             record_type: string;
         };
-        DocumentExtraction: {
-            expires?: string[];
-            identifier?: string[];
-            issued?: string[];
-            period?: string[];
-            year?: string[];
+        LibraryRecordDocumentsResponse: {
+            documents: components["schemas"]["LibraryDocumentResponse"][];
+            types: components["schemas"]["DocumentTypeResponse"][];
+        };
+        DocumentTypeResponse: {
+            extraction: components["schemas"]["DocumentExtraction"];
+            group_name: string;
+            id: string;
+            is_active: boolean;
+            is_expected: boolean;
+            key: string;
+            name: string;
+            name_pattern: string;
+            owner_by_root: boolean;
+            portal_roles: string[];
+            /** Format: int32 */
+            position: number;
+            record_types: string[];
+            rules: components["schemas"]["DocumentRule"][];
+            validity: string;
+            /** Format: int32 */
+            validity_days?: number | null;
+            versioning: string;
+            /** Format: int32 */
+            warn_days: number;
         };
         DocumentRule: {
             /** Format: int32 */
@@ -298,23 +346,12 @@ export interface components {
         };
         /** @enum {string} */
         DocumentRuleScope: "header" | "line" | "anywhere";
-        DocumentTypeResponse: {
-            extraction: components["schemas"]["DocumentExtraction"];
-            group_name: string;
-            id: string;
-            is_active: boolean;
-            key: string;
-            name: string;
-            name_pattern: string;
-            owner_by_root: boolean;
-            /** Format: int32 */
-            position: number;
-            record_types: string[];
-            rules: components["schemas"]["DocumentRule"][];
-            validity: string;
-            /** Format: int32 */
-            validity_days?: number | null;
-            versioning: string;
+        DocumentExtraction: {
+            expires?: string[];
+            identifier?: string[];
+            issued?: string[];
+            period?: string[];
+            year?: string[];
         };
         Data_DocumentTestResponse: {
             data: {
@@ -336,10 +373,12 @@ export interface components {
                 group_name: string;
                 id: string;
                 is_active: boolean;
+                is_expected: boolean;
                 key: string;
                 name: string;
                 name_pattern: string;
                 owner_by_root: boolean;
+                portal_roles: string[];
                 /** Format: int32 */
                 position: number;
                 record_types: string[];
@@ -348,6 +387,8 @@ export interface components {
                 /** Format: int32 */
                 validity_days?: number | null;
                 versioning: string;
+                /** Format: int32 */
+                warn_days: number;
             };
         };
         DocumentTypeRequest: {
@@ -355,6 +396,7 @@ export interface components {
             /** @example Certidões */
             group_name: string;
             is_active?: boolean;
+            is_expected?: boolean;
             /** @example cnd */
             key: string;
             /** @example CND - Receita Federal */
@@ -362,6 +404,7 @@ export interface components {
             /** @example Cert_CND_{DDMMAA}.pdf */
             name_pattern: string;
             owner_by_root?: boolean;
+            portal_roles?: string[];
             /** Format: int32 */
             position?: number;
             /**
@@ -377,6 +420,8 @@ export interface components {
             validity_days?: number | null;
             /** @example replace */
             versioning: string;
+            /** Format: int32 */
+            warn_days?: number;
         };
         Data_Vec_DocumentTypeResponse: {
             data: {
@@ -384,10 +429,12 @@ export interface components {
                 group_name: string;
                 id: string;
                 is_active: boolean;
+                is_expected: boolean;
                 key: string;
                 name: string;
                 name_pattern: string;
                 owner_by_root: boolean;
+                portal_roles: string[];
                 /** Format: int32 */
                 position: number;
                 record_types: string[];
@@ -396,6 +443,8 @@ export interface components {
                 /** Format: int32 */
                 validity_days?: number | null;
                 versioning: string;
+                /** Format: int32 */
+                warn_days: number;
             }[];
         };
         Data_LibraryRecordDocumentsResponse: {
@@ -403,10 +452,6 @@ export interface components {
                 documents: components["schemas"]["LibraryDocumentResponse"][];
                 types: components["schemas"]["DocumentTypeResponse"][];
             };
-        };
-        LibraryRecordDocumentsResponse: {
-            documents: components["schemas"]["LibraryDocumentResponse"][];
-            types: components["schemas"]["DocumentTypeResponse"][];
         };
         DocumentOwnerRulesRequest: {
             rules: components["schemas"]["DocumentOwnerRule"][];
@@ -420,6 +465,29 @@ export interface components {
                 /** @example organizations.organization */
                 record_type: string;
             }[];
+        };
+        Page_DocumentMatrixRow: {
+            data: {
+                cells: components["schemas"]["DocumentMatrixCell"][];
+                record_id: string;
+                title: string;
+            }[];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /**
+         * @example {
+         *       "page": 1,
+         *       "per_page": 25,
+         *       "total": 120
+         *     }
+         */
+        PageMeta: {
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            per_page: number;
+            /** Format: int64 */
+            total: number;
         };
         Data_LibraryDocumentResponse: {
             data: {
@@ -764,6 +832,40 @@ export interface operations {
             };
             /** @description The type is not kept for this kind of record, or information is missing (`document_owner_not_allowed`, `document_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    document_library_matrix: {
+        parameters: {
+            query: {
+                record_type: string;
+                search?: string;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DocumentMatrixRow"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

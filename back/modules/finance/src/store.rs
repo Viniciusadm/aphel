@@ -237,6 +237,25 @@ pub(crate) async fn active_plans(pool: &Db) -> Result<Vec<Plan>, AppError> {
         .collect()
 }
 
+pub(crate) async fn upsert_plan(tx: &mut Tx, plan: &Plan) -> Result<(), AppError> {
+    sqlx::query(
+        "INSERT INTO finance_plans (id, name, category_id, account_id, amount_field, day_field, default_day, days_ahead) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE amount_field = VALUES(amount_field), \
+         day_field = VALUES(day_field), default_day = VALUES(default_day), days_ahead = VALUES(days_ahead)",
+    )
+    .bind(&plan.id)
+    .bind(&plan.name)
+    .bind(&plan.category_id)
+    .bind(&plan.account_id)
+    .bind(&plan.amount_field)
+    .bind(&plan.day_field)
+    .bind(plan.default_day)
+    .bind(plan.days_ahead)
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
 pub(crate) async fn plan_entry_exists(
     pool: &Db,
     plan_id: &str,

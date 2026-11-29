@@ -16,7 +16,7 @@ Records of a kind that has document types (for example companies) get a **Docume
 ## How a file is recognized
 
 1. **Type.** The text of the PDF is read and compared with the rules of each active type, in order. Every required rule must appear in the text and, when the type has optional rules, at least one of them. Accents, case and hyphens do not matter. A rule can look anywhere, only in the first lines (header) or on a given line. When no rule matches, or the PDF has no text, the file name is tried: `type_IDENTIFIER.pdf`, such as `licenciamento_11222333000181.pdf`, `folha_082026_11222333000181.pdf` or `alter_05_11222333000181.pdf`.
-2. **Owner.** In this order: the record the file was uploaded on; the folder it came from (see [Company from the folder](#company-from-the-folder)); the CNPJ or CPF in the text (checked with its check digits; for types marked **Achar a empresa pela raiz do CNPJ**, the root goes to the headquarters); the identifier in the file name.
+2. **Owner.** In this order: the record the file was uploaded on; the folder it came from (see [Company from the folder](#company-from-the-folder)); the CNPJ or CPF in the text (checked with its check digits; for types marked **Achar a empresa pela raiz do CNPJ**, the root goes to the headquarters); the identifier in the file name. Which identifiers exist, how month names and issue dates are written comes from plugins: Brazilian documents need **Identificação brasileira** (`br_identity`).
 3. **Details.** The issue date, validity, month (competência), year and number are read with the type's patterns. When a type has no issue date pattern, the usual phrases of Brazilian certificates are tried ("emitida em", "expedição", "gerado em"…) and then the first date in the text.
 4. **Validity.** **Lida do documento** uses the validity found in the text, or the issue date plus the days when it is missing; **Dias fixos** always adds the days to the issue date; **Sem validade** never expires.
 5. **Name.** The type's file name pattern is filled in: `{DDMMAA}` validity (or issue) date, `{MMAAAA}` month, `{AAAA}` year, `{XX}` number with two digits, `{TAL}` number as written. The original extension is added when the pattern has none.
@@ -70,3 +70,15 @@ Point a watched folder of a [local connector](/_aphel/docs/admin/connectors/) at
 | `document_library.read` | See the Documents tab of records the person can read, and open the documents. |
 | `document_library.upload` | Upload documents to records the person can edit, and edit a document's validity, dates and notes. |
 | `document_library.manage` | Manage types and folder rules, and handle pending documents. |
+
+## Expected documents and situation
+
+Mark a document type as **expected** when every record of its kinds should have one, and set how many days before expiry it should warn (30 by default). **Situation of documents** lists the records you can read against the expected types: missing, expired, 5 days or less, 15 days or less, expiring or up to date.
+
+The daily check publishes `document.expiring` once when a document enters the warning window, `document.expired` when its validity passes and `document.missing` once for each record that lacks an expected type. All three are automation triggers, and documents are records automations can act on.
+
+A different file with the same issue date as the one kept goes to the pending queue instead of replacing it.
+
+## Customer area
+
+A type can be limited to roles of the customer area, such as payroll only for the payroll role; the customer administrator always sees everything. Asking for a document that already has an open ticket returns that ticket, and a new ticket is assigned to the owner of the company record. Downloads are recorded with the client address.

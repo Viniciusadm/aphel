@@ -10,9 +10,9 @@ use aphel_sdk::platform::application::query::{
 };
 use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
 
-use crate::identifiers::scheme_of;
 use crate::model::OwnerRule;
 use crate::recognize::compile;
+use crate::vocabulary::Vocabulary;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Owner {
@@ -106,12 +106,16 @@ pub(crate) async fn from_path(
 
 pub(crate) async fn from_identifiers(
     ctx: &Ctx<'_>,
+    vocabulary: &Vocabulary,
     identifiers: &[String],
     record_types: &[String],
 ) -> Result<Option<Owner>, AppError> {
     for identifier in identifiers {
+        let Some(scheme) = vocabulary.scheme_of(identifier) else {
+            continue;
+        };
         let mut query = PartyQuery::new(PartyLookup::Identifier {
-            scheme: scheme_of(identifier).to_owned(),
+            scheme: scheme.to_owned(),
             values: vec![identifier.clone()],
         });
         for record_type in record_types {

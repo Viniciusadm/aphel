@@ -126,12 +126,12 @@ async fn get_certificate(
 
 #[utoipa::path(post, path = "/certificates", tag = TAG, operation_id = "certificates_upload",
     security(("session_cookie" = [])),
-    description = "Stores the A1 certificate (PKCS#12, `.pfx`/`.p12`, base64, up to 64 KB) of a record. Only the password given opens it, and the CNPJ (e-CNPJ) or CPF (e-CPF) inside must be the document of the record (its CNPJ or CPF identifier field). The private key goes to the encrypted vault; the password is not kept. Replaces the record's certificate. Publishes `certificate.added` or `certificate.replaced`. Needs `certificates.manage`.",
+    description = "Stores the A1 certificate (PKCS#12, `.pfx`/`.p12`, base64, up to 64 KB) of a record. Only the password given opens it, and the holder document inside, read with the `certificates.identity` profiles of the installed plugins, must be the document of the record (its identifier field of that scheme). The private key goes to the encrypted vault; the password is not kept. Replaces the record's certificate. Publishes `certificate.added` or `certificate.replaced`. Needs `certificates.manage`.",
     request_body = UploadCertificateRequest,
     responses(
         (status = 201, description = "Certificate stored", body = Data<CertificateResponse>),
         (status = 404, description = "Record not found (`certificate_record_not_found`)", body = ErrorEnvelope),
-        (status = 422, description = "Not a PKCS#12 file (`certificate_invalid_file`), wrong password (`certificate_wrong_password`), certificate of another document (`certificate_holder_mismatch`), record without CNPJ or CPF (`certificate_record_without_document`) or expired (`certificate_expired`)", body = ErrorEnvelope),
+        (status = 422, description = "Not a PKCS#12 file (`certificate_invalid_file`), wrong password (`certificate_wrong_password`), certificate of another document (`certificate_holder_mismatch`), record without that document (`certificate_record_without_document`), no plugin able to read the holder (`certificate_identity_unavailable`) or expired (`certificate_expired`)", body = ErrorEnvelope),
     ))]
 async fn upload_certificate(
     State(state): State<AppState>,

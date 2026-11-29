@@ -1,4 +1,21 @@
 export interface paths {
+    "/api/v1/esign/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`). */
+        get: operations["esign_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/esign/requests": {
         parameters: {
             query?: never;
@@ -308,15 +325,6 @@ export interface components {
             email: string;
             name: string;
         };
-        ErrorEnvelope: {
-            error: components["schemas"]["ErrorBody"];
-        };
-        ErrorBody: {
-            /** @example validation_error */
-            code: string;
-            details?: Record<string, never> | null;
-            message: string;
-        };
         Data_Vec_EsignRequest: {
             data: {
                 completed_at?: string | null;
@@ -341,6 +349,41 @@ export interface components {
                 updated_at: string;
             }[];
         };
+        ErrorEnvelope: {
+            error: components["schemas"]["ErrorBody"];
+        };
+        ErrorBody: {
+            /** @example validation_error */
+            code: string;
+            details?: Record<string, never> | null;
+            message: string;
+        };
+        Page_EsignQueueItem: {
+            data: {
+                record_title: string;
+                request: components["schemas"]["EsignRequest"];
+            }[];
+            meta: components["schemas"]["PageMeta"];
+        };
+        /**
+         * @example {
+         *       "page": 1,
+         *       "per_page": 25,
+         *       "total": 120
+         *     }
+         */
+        PageMeta: {
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            per_page: number;
+            /** Format: int64 */
+            total: number;
+        };
+        EsignQueueItem: {
+            record_title: string;
+            request: components["schemas"]["EsignRequest"];
+        };
     };
     responses: never;
     parameters: never;
@@ -350,6 +393,67 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    esign_queue: {
+        parameters: {
+            query?: {
+                /** @example pending */
+                group?: string | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signature requests with the record title */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_EsignQueueItem"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Module disabled (`module_disabled`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown group (`esign_invalid_request`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     esign_requests_list: {
         parameters: {
             query?: never;

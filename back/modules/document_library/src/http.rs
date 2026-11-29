@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::multipart::MultipartRejection;
-use axum::extract::{DefaultBodyLimit, Multipart, Path, State};
+use axum::extract::{DefaultBodyLimit, Multipart, Path, Query, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use utoipa_axum::router::{OpenApiRouter, UtoipaMethodRouterExt};
@@ -8,19 +8,20 @@ use utoipa_axum::routes;
 use uuid::Uuid;
 
 use crate::dto::{
-    DocumentResponse, InboxCountResponse, InboxItemResponse, MetadataRequest, OwnerResponse,
-    OwnerRuleItem, OwnerRulesRequest, RecordDocumentsResponse, ResolveRequest, TestResponse,
-    TypeRequest, TypeResponse, UploadResponse,
+    DocumentResponse, InboxCountResponse, InboxItemResponse, MatrixCellResponse, MatrixRowResponse,
+    MetadataRequest, OwnerResponse, OwnerRuleItem, OwnerRulesRequest, RecordDocumentsResponse,
+    ResolveRequest, TestResponse, TypeRequest, TypeResponse, UploadResponse,
 };
 use crate::model::{InboxItem, SOURCE_UPLOAD};
 use crate::recognize::Detected;
 use crate::service::{self, Incoming, Outcome, Resolution, UPLOAD};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
-use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope};
+use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope, Page};
 use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{
-    AuthContext, JsonBody, invalid_multipart, read_multipart_bytes, read_multipart_text,
+    AuthContext, ClientInfo, JsonBody, Pagination, PaginationQuery, invalid_multipart,
+    read_multipart_bytes, read_multipart_text,
 };
 use aphel_sdk::platform::api::state::AppState;
 use aphel_sdk::platform::application::fields::CustomFieldPorts;
@@ -47,6 +48,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(record_documents))
         .routes(routes!(upload_document).layer(DefaultBodyLimit::disable()))
         .routes(routes!(document_file))
+        .routes(routes!(matrix))
 }
 
 fn parse_id(value: &str, code: &'static str, message: &'static str) -> Result<Uuid, AppError> {
@@ -541,6 +543,7 @@ async fn upload_document(
 async fn document_file(
     State(state): State<AppState>,
     tenant: AuthContext,
+    client: ClientInfo,
     Path(document_id): Path<String>,
 ) -> Result<Response, ApiError> {
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
@@ -549,7 +552,9 @@ async fn document_file(
         service::DOCUMENT_NOT_FOUND,
         "document not found",
     )?;
-    Ok(file_response(service::download(&ctx, id).await?))
+    Ok(file_response(
+        service::download(&ctx, id, client.0.ip).await?,
+    ))
 }
 
 fn file_response(file: service::FileContent) -> Response {
@@ -578,4 +583,54 @@ fn file_response(file: service::FileContent) -> Response {
         file.content,
     )
         .into_response()
+}
+
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct MatrixQuery {
+    record_type: String,
+    search: Option<String>,
+}
+
+#[utoipa::path(get, path = "/document-library/matrix", tag = TAG, operation_id = "document_library_matrix",
+    params(MatrixQuery, PaginationQuery),
+    responses(
+        (status = 200, description = "Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed", body = Page<MatrixRowResponse>),
+        (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
+    ))]
+async fn matrix(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    pagination: Pagination,
+    Query(query): Query<MatrixQuery>,
+) -> Result<Json<Page<MatrixRowResponse>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let (rows, total) = service::matrix(
+        &ctx,
+        &query.record_type,
+        query.search.filter(|search| !search.trim().is_empty()),
+        u32::try_from(pagination.offset()).unwrap_or(u32::MAX),
+        pagination.per_page,
+    )
+    .await?;
+    let items = rows
+        .into_iter()
+        .map(|row| MatrixRowResponse {
+            record_id: row.record_id.to_string(),
+            title: row.title,
+            cells: row
+                .cells
+                .into_iter()
+                .map(
+                    |(kind, situation, document, expires_on)| MatrixCellResponse {
+                        document_type_id: kind.to_string(),
+                        situation: situation.to_owned(),
+                        document_id: document.map(|id| id.to_string()),
+                        expires_on,
+                    },
+                )
+                .collect(),
+        })
+        .collect();
+    Ok(Json(Page::new(items, total, pagination)))
 }

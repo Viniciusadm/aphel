@@ -111,5 +111,27 @@
     "esign_record_not_found": "Record not found",
     "esign_provider_required": "Choose the signature provider",
     "esign_order_unsupported": "This provider cannot collect signatures in order"
+  },
+  "nav": {
+    "queue": "Signatures"
+  },
+  "queue": {
+    "title": "Signature queue",
+    "description": "Signature requests of every record you can see.",
+    "empty": "No request in this situation.",
+    "record": "Record",
+    "file": "Document",
+    "status": "Status",
+    "updated": "Updated",
+    "original": "Original",
+    "signed": "Signed",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}",
+    "group": {
+      "pending": "In progress",
+      "completed": "Signed",
+      "failed": "With problems"
+    }
   }
 }

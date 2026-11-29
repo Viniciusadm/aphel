@@ -273,6 +273,12 @@ export const ctx = Object.freeze({
     const [file, body] = call(() => host.readFile(fileId))
     return { file: parse(file), body: new Uint8Array(body) }
   },
+  listFiles(recordType, recordId) {
+    return parse(call(() => host.listFiles(recordType, recordId)))
+  },
+  detachFile(recordType, recordId, fileId) {
+    call(() => host.detachFile(recordType, recordId, fileId))
+  },
   respondBytes(contentType, filename, body) {
     const bytes = typeof body === 'string' ? encoder.encode(body) : body
     call(() => host.respondBytes(contentType, filename ?? undefined, bytes))

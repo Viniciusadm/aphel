@@ -153,6 +153,7 @@ async fn upload(
                 content: form.file.content,
                 attach_to,
                 ip: client.0.ip,
+                allow_data_xml: false,
             },
         )
         .await?;

@@ -111,5 +111,27 @@
     "esign_record_not_found": "Registro não encontrado",
     "esign_provider_required": "Escolha o provedor de assinatura",
     "esign_order_unsupported": "Este provedor não colhe assinaturas em ordem"
+  },
+  "nav": {
+    "queue": "Assinaturas"
+  },
+  "queue": {
+    "title": "Fila de assinaturas",
+    "description": "Pedidos de assinatura de todos os registros que você pode ver.",
+    "empty": "Nenhum pedido nesta situação.",
+    "record": "Registro",
+    "file": "Documento",
+    "status": "Situação",
+    "updated": "Atualizado em",
+    "original": "Original",
+    "signed": "Assinado",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "page": "Página {{page}} de {{pages}}",
+    "group": {
+      "pending": "Em andamento",
+      "completed": "Assinados",
+      "failed": "Com problema"
+    }
   }
 }

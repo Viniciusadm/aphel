@@ -37,6 +37,16 @@ pub(crate) struct TypeRequest {
     pub(crate) position: i32,
     #[serde(default = "active")]
     pub(crate) is_active: bool,
+    #[serde(default)]
+    pub(crate) is_expected: bool,
+    #[serde(default = "warn_window")]
+    pub(crate) warn_days: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) portal_roles: Vec<String>,
+}
+
+fn warn_window() -> u32 {
+    30
 }
 
 fn active() -> bool {
@@ -63,6 +73,9 @@ impl From<DocumentType> for TypeRequest {
             extraction: kind.extraction,
             position: kind.position,
             is_active: kind.is_active,
+            is_expected: kind.is_expected,
+            warn_days: kind.warn_days,
+            portal_roles: kind.portal_roles,
         }
     }
 }
@@ -83,6 +96,9 @@ impl From<TypeRequest> for TypeInput {
             extraction: request.extraction,
             position: request.position,
             is_active: request.is_active,
+            is_expected: request.is_expected,
+            warn_days: request.warn_days,
+            portal_roles: request.portal_roles,
         }
     }
 }
@@ -104,6 +120,9 @@ pub(crate) struct TypeResponse {
     pub(crate) extraction: Extraction,
     pub(crate) position: i32,
     pub(crate) is_active: bool,
+    pub(crate) is_expected: bool,
+    pub(crate) warn_days: u32,
+    pub(crate) portal_roles: Vec<String>,
 }
 
 impl From<DocumentType> for TypeResponse {
@@ -123,6 +142,9 @@ impl From<DocumentType> for TypeResponse {
             extraction: kind.extraction,
             position: kind.position,
             is_active: kind.is_active,
+            is_expected: kind.is_expected,
+            warn_days: kind.warn_days,
+            portal_roles: kind.portal_roles,
         }
     }
 }
@@ -345,4 +367,23 @@ pub(crate) struct TestResponse {
     #[schema(value_type = Object)]
     pub(crate) detected: Value,
     pub(crate) file_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[schema(as = DocumentMatrixCell)]
+pub(crate) struct MatrixCellResponse {
+    pub(crate) document_type_id: String,
+    #[schema(example = "due_15")]
+    pub(crate) situation: String,
+    pub(crate) document_id: Option<String>,
+    #[schema(value_type = Option<String>, format = Date)]
+    pub(crate) expires_on: Option<chrono::NaiveDate>,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[schema(as = DocumentMatrixRow)]
+pub(crate) struct MatrixRowResponse {
+    pub(crate) record_id: String,
+    pub(crate) title: String,
+    pub(crate) cells: Vec<MatrixCellResponse>,
 }

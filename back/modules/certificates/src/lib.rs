@@ -1,4 +1,5 @@
 mod http;
+mod identity;
 mod pkcs12;
 mod service;
 mod store;
@@ -39,7 +40,7 @@ pub(crate) const MANAGE: Permission = Permission::from_static("certificates.mana
 pub(crate) const USE: Permission = Permission::from_static("certificates.use");
 const EXPIRING_JOB: &str = "certificates.expiring";
 const EXPIRING_CRON: &str = "0 0 7 * * *";
-const DESCRIPTION: &str = "A vault of A1 digital certificates (PKCS#12) per record: only the password given opens a file and its holder must be the record's CNPJ or CPF, the private key stays encrypted, the holder, responsible person, authority and validity are read from it, expiry is announced to automations, and authorized modules and plugins sign with a record's certificate, each use audited";
+const DESCRIPTION: &str = "A vault of A1 digital certificates (PKCS#12) per record: only the password given opens a file and its holder, read with the profiles that plugins contribute, must be the record's document, the private key stays encrypted, the holder, responsible person, authority and validity are read from it, expiry is announced to automations, and authorized modules and plugins sign with a record's certificate, each use audited";
 
 const REQUEST_RESOURCE: PublicResource = PublicResource::payload("certificates.certificate");
 const PUBLIC_EVENTS: &[PublicEventDefinition] = &[
