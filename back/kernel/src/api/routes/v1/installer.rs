@@ -154,12 +154,23 @@ pub async fn install_organization(
 ) -> Result<crate::application::installer::Installation, AppError> {
     let business = command.business.clone();
     let installation = use_cases(state)?.install(command).await?;
+    let user_id = installation.user_id.clone();
+    let state = state.clone();
+    crate::tenancy::spawn(async move { configure_installation(&state, &user_id, business).await })
+        .await
+        .map_err(|error| AppError::Internal(format!("installation setup stopped: {error}")))??;
+    Ok(installation)
+}
+
+async fn configure_installation(
+    state: &AppState,
+    user_id: &crate::domain::value_objects::UserId,
+    business: Option<serde_json::Value>,
+) -> Result<(), AppError> {
     state.app.enabled().refresh(&state.db()?).await?;
     let pool = state.db()?;
     let scope = crate::infrastructure::repositories::mysql_access::build_requester_scope(
-        &pool,
-        &installation.user_id,
-        None,
+        &pool, user_id, None,
     )
     .await?
     .ok_or_else(|| {
@@ -184,7 +195,7 @@ pub async fn install_organization(
     state.organization_config.refresh().await;
     let outcome = apply_blueprint(state, &scope, business.as_ref()).await;
     record_configuration(state, outcome).await;
-    Ok(installation)
+    Ok(())
 }
 
 fn use_cases(state: &AppState) -> Result<InstallerUseCases<MySqlInstallerPorts>, AppError> {
@@ -291,8 +302,14 @@ async fn reapply_blueprint(
         .scope
         .require(&crate::domain::access::Permission::SETTINGS_MANAGE)?;
     let business = installer_settings(&state).await?;
-    let outcome = apply_blueprint(&state, &tenant.scope, business.as_ref()).await;
-    record_configuration(&state, outcome).await;
+    let task_state = state.clone();
+    let scope = tenant.scope.clone();
+    crate::tenancy::spawn(async move {
+        let outcome = apply_blueprint(&task_state, &scope, business.as_ref()).await;
+        record_configuration(&task_state, outcome).await;
+    })
+    .await
+    .map_err(|error| AppError::Internal(format!("blueprint setup stopped: {error}")))?;
     installed_blueprint(State(state), tenant).await
 }
 
