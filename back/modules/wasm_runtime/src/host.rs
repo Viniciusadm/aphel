@@ -650,10 +650,14 @@ async fn organization() -> Result<String, AppError> {
                     "the organization is not installed yet",
                 )
             })?;
+    let time_zone =
+        aphel_sdk::platform::infrastructure::query::organization_timezone(&runtime_pool()?).await?;
+    let today = chrono::Utc::now().with_timezone(&time_zone).date_naive();
     Ok(serde_json::json!({
         "name": organization.name.as_str(),
         "locale": organization.locale,
         "time_zone": organization.timezone,
+        "today": today.to_string(),
         "currency": organization.currency,
         "primary_color": organization.primary_color,
         "public_base_url": public_url.get(),

@@ -111,6 +111,21 @@ function Documents(props: PortalSectionProps) {
                         <span className="ap-badge">{t.none}</span>
                       )}
                     </div>
+                    {kind.documents.length > 1 && (
+                      <details className="ap-muted">
+                        <summary>{format(t.previous, { count: String(kind.documents.length - 1) })}</summary>
+                        <ul className="ap-list">
+                          {kind.documents.slice(1).map((item) => (
+                            <li key={item.id} className="ap-row">
+                              <span>{describe(item) || kind.name}</span>
+                              <a href={`/_aphel/site/api/customer_portal${sectionPath(props, `download/${item.id}`)}`}>
+                                {t.download}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                   </div>
                   <div className="ap-row">
                     {latest && (
