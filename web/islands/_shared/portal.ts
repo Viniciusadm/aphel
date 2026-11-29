@@ -83,14 +83,14 @@ const CSS = `
 .ap-tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:.6rem .9rem;font:inherit;cursor:pointer;color:inherit}
 .ap-tab[aria-selected=true]{border-bottom-color:var(--ap-accent);font-weight:600}
 .ap-tab:focus-visible,.ap-button:focus-visible,.ap-select:focus-visible,.ap-input:focus-visible{outline:2px solid var(--ap-accent);outline-offset:2px}
-.ap-select,.ap-input,.ap-textarea{font:inherit;padding:.45rem .6rem;border:1px solid var(--ap-border);border-radius:var(--ap-radius);background:#fff;color:inherit;max-width:100%}
+.ap-select,.ap-input,.ap-textarea{font:inherit;padding:.45rem .6rem;border:1px solid var(--ap-border);border-radius:var(--ap-radius);background:var(--bg,#fff);color:inherit;max-width:100%}
 .ap-textarea{width:100%;min-height:5rem}
 .ap-button{appearance:none;font:inherit;cursor:pointer;padding:.45rem .9rem;border-radius:var(--site-button-radius,var(--ap-radius));border:1px solid var(--ap-accent);background:var(--ap-accent);color:var(--ap-on-accent)}
 .ap-button[data-variant=outline]{background:transparent;color:var(--ap-accent)}
 .ap-button:disabled{opacity:.6;cursor:default}
-.ap-card{border:1px solid var(--ap-border);border-radius:var(--ap-radius);padding:1rem;background:#fff}
+.ap-card{border:1px solid var(--ap-border);border-radius:var(--ap-radius);padding:1rem;background:var(--ap-surface)}
 .ap-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
-.ap-item{border:1px solid var(--ap-border);border-radius:var(--ap-radius);padding:.75rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;background:#fff}
+.ap-item{border:1px solid var(--ap-border);border-radius:var(--ap-radius);padding:.75rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;background:var(--ap-surface)}
 .ap-badge{display:inline-block;font-size:.8rem;padding:.1rem .5rem;border-radius:999px;background:var(--ap-surface);border:1px solid var(--ap-border)}
 .ap-badge[data-tone=warning]{border-color:var(--site-color-warning,#d97706)}
 .ap-badge[data-tone=success]{border-color:var(--site-color-success,#16a34a)}
