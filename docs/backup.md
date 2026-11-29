@@ -9,7 +9,7 @@ A complete Aphel backup has two parts, which must be copied together:
 
 The database holds the references to the files; one without the other produces broken attachments. Settings made on screen (public address, SMTP, storage) live in the database, and their secrets in the vault encrypted with `APP_ENCRYPTION_KEY`. The `.env` (or `/etc/aphel/aphel.env`) is not included in the automatic backup: keep a copy of it in a safe, separate place, because it contains passwords and the encryption key (without it the restored secrets are not readable).
 
-To move the data to another installation independently of the database schema, use the [full export](data/org-export-format.md) (`aphel org export`), which can be restored into an empty installation through the installer or with `aphel org import`.
+To move the data to another installation independently of the database schema, use the [full export](../web/docs/src/content/docs/using/data-tools.md) (`aphel org export`), which can be restored into an empty installation through the installer or with `aphel org import`.
 
 ## Example scripts
 

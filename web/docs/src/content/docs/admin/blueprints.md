@@ -1,6 +1,6 @@
 ---
 title: Blueprints
-description: What a blueprint is, the eight blueprints that ship with Aphel, and how to read a blueprint.toml file.
+description: What a blueprint is, the eleven blueprints that ship with Aphel, and how to read a blueprint.toml file.
 sidebar:
   order: 6
 ---
@@ -13,11 +13,11 @@ A blueprint is chosen once, at install time. It does not stay in control afterwa
 
 Blueprints live in the `blueprints/` folder of the repository and are embedded in the binary. A blueprint is offered in the installer only if every module it names is compiled into the build.
 
-All blueprints except `crm` extend `crm`, so they include everything in `crm` first.
+A blueprint can extend another one, and then includes everything in its parent first. The CRM variants extend `crm`, `accounting_firm` extends `service_desk`, and `service_desk` and `retail` stand on their own.
 
-| Key | Name | Adds on top of `crm` | Configuration package |
+| Key | Name | Modules (variants: on top of the parent) | Configuration package |
 | --- | --- | --- | --- |
-| `crm` | CRM | Required: `people`, `organizations`, `deals`, `notes`, `tagging`, `integrations`, `exports`, `org_export`. Recommended: `timeline`, `dashboard`, `reminders`, `favorites`, `followers`, `imports`, `bulk_actions`, `duplicates`, `trash`, `privacy`, `notifications`, `objects`, `search`, `saved_views`, `record_layouts`, `formulas`, `validation_rules`, `config_packages`, `calendar`, `tasks`, `workflow`, `money`, `documents` | `crm` |
+| `crm` | CRM | Required: `people`, `organizations`, `deals`, `notes`, `tagging`, `integrations`, `exports`, `org_export`. Recommended: `timeline`, `dashboard`, `reminders`, `favorites`, `followers`, `imports`, `bulk_actions`, `duplicates`, `trash`, `privacy`, `notifications`, `objects`, `search`, `saved_views`, `record_layouts`, `formulas`, `validation_rules`, `config_packages`, `calendar`, `business_calendar`, `tasks`, `workflow`, `money`, `documents` | `crm` |
 | `freelancer` | Freelancer | Recommended: `booking`, `catalog_items`, `quotes`, `email`, `automations`, `google`, `ai` | `crm`, then `freelancer` |
 | `agency` | Agency | Recommended: `leads`, `catalog_items`, `line_items`, `deals_revenue`, `pricing`, `quotes`, `proposals`, `email`, `sequences`, `segments`, `automations`, `reports`, `booking`, `google`, `microsoft`, `ai`, `enrichment`, `esign` | `crm`, then `agency` |
 | `consultancy` | Consultancy | Recommended: `booking`, `catalog_items`, `line_items`, `deals_revenue`, `quotes`, `proposals`, `approvals`, `email`, `reports`, `google`, `microsoft`, `ai`, `esign` | `crm` |
@@ -25,6 +25,9 @@ All blueprints except `crm` extend `crm`, so they include everything in `crm` fi
 | `saas` | SaaS | Recommended: `leads`, `scoring`, `line_items`, `deals_revenue`, `renewals`, `goals`, `forecast`, `segments`, `automations`, `webhooks`, `google`, `microsoft`, `sso`, `ai` | `crm`, then `saas` |
 | `sales` | B2B Sales | Recommended: `leads`, `assignment`, `scoring`, `goals`, `forecast`, `reports`, `telephony`, `email`, `sequences`, `segments`, `automations`, `approvals`, `google`, `microsoft`, `sso`, `ai`, `enrichment` | `crm`, then `sales` |
 | `other` | Other business | Recommended: `leads`, `catalog_items`, `quotes`, `email`, `automations`, `reports` | `crm` |
+| `service_desk` | Service desk | Required: `people`, `organizations`, `workflow`, `service_catalog`, `dependencies`, `tickets`, `sla`, `notes`, `messaging`, `ai`, `ai_fields`, `integrations`, `exports`, `org_export`. Recommended: `knowledge`, `ai_agents`, `approvals`, `bots`, `publication`, `business_calendar`, `assignment`, `automations`, `notifications`, `followers`, `timeline`, `dashboard`, `tasks`, `email`, `telephony`, `imports`, `bulk_actions`, `duplicates`, `trash`, `privacy`, `objects`, `search`, `saved_views`, `record_layouts`, `formulas`, `validation_rules`, `config_packages`, `tagging`, `reports` | `service_desk` |
+| `accounting_firm` | Accounting firm | On top of `service_desk`. Required: `connectors`, `document_library`, `site`, `customer_portal`, `certificates`, `finance`. Recommended: `enrichment`, `esign` | `accounting_firm` |
+| `retail` | Retail and point of sale | Required: `catalog_items`, `objects`. Recommended: `money`, `documents`, `notifications`, `search`, `exports`, `saved_views`, `privacy`, `trash`, `site`, `publication`, `media` | none |
 
 What the descriptions say about each variant:
 
@@ -33,6 +36,9 @@ What the descriptions say about each variant:
 - **Real Estate:** sales and rental workflow, property details, rental fields shown only for rentals, showings, inspections and client profile tags.
 - **SaaS:** from trial to closed subscription, with plan, MRR, seats, trial end and renewal date.
 - **B2B Sales:** a consultative pipeline with qualification, demo, proposal and negotiation, and account industry, size and revenue.
+- **Service desk:** requests from customers and between teams, with services, responsible teams, blocking sub-tickets, SLA deadlines in working hours and the customer conversation.
+- **Accounting firm:** the service desk plus local connectors for the office's folders and systems, and the clients' document library.
+- **Retail and point of sale:** catalog, prices, sales and the plugins that complete each sale.
 
 The installer always installs the blueprint's **required** modules, together with their dependencies. It pre-selects the **recommended** modules that need no settings. You can add or remove recommended modules on the Features step. Recommended modules that need credentials, such as `google` or `esign`, are left for you to enable later. See [Integrations](/_aphel/docs/admin/integrations/).
 
@@ -101,7 +107,7 @@ label = "Account executive"
 permissions = ["people.read", "deals.read"]
 ```
 
-The blueprints that ship today define no roles and no navigation sections. Only `crm` sets the navigation home.
+The blueprints that ship today define no roles. `crm`, `service_desk` and `retail` set the navigation home and sections, and their variants inherit them.
 
 ## Runtime plugins of a blueprint
 

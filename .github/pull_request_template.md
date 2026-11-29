@@ -20,10 +20,10 @@
 
 ## Checklist
 
-- [ ] `make lint` and `make test` pass locally
-- [ ] New or updated tests cover the change (use cases with fakes, repositories with `#[sqlx::test]` including isolation between organizations, components with Vitest)
-- [ ] Code in English, UI texts via i18n in pt-BR, no explanatory comments
+- [ ] `make lint` passes locally (and `make probe` after changes to access filters, hook order, the entity registry, operations or event actors)
+- [ ] Behaviour that needs a database was checked by hand on a throwaway instance, if applicable
+- [ ] Code in English, UI texts via i18n in pt-BR and en, no explanatory comments
 - [ ] Business mutations publish an event and write audit in the same transaction
 - [ ] New or changed routes have a `utoipa` annotation; `back/openapi.json` and `web/src/api/schema.d.ts` regenerated
-- [ ] New migrations (never edit one that has already been published), if the database changes
-- [ ] Documentation updated (`docs/`, `README.md`, `back/README.md`), if applicable
+- [ ] Database changes rewrite the schema for fresh installs, in the migrations of the table owner
+- [ ] Documentation updated (`web/docs/src/content/docs`, `README.md`, `back/README.md`), if applicable

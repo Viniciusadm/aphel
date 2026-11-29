@@ -10,7 +10,7 @@ This page explains the ideas the rest of the documentation builds on. Each secti
 ## The big picture
 
 ```text
-                 one installation = one company = one MySQL database
+                 one company = one organization = one MySQL database
 
   +---------------------------------------------------------------+
   | Blueprint   chooses modules, navigation, roles, configuration |
@@ -23,16 +23,16 @@ This page explains the ideas the rest of the documentation builds on. Each secti
   +---------------------------------------------------------------+
 ```
 
-The kernel is always on and knows no business domain. Everything a user recognizes as a feature comes from a module or a plugin. A blueprint is the recipe that picks them.
+The kernel is always on and knows no business domain. The only module that is also always on is the plugin runtime (`wasm_runtime`). Everything a user recognizes as a feature comes from a module or a plugin. A blueprint is the recipe that picks them.
 
 ## Installation and organization
 
-One installation serves one company, called **the organization**. The company's name, logo, color, language, time zone, currency and security policy are stored once for the whole installation. There is no organization switcher, no tenant identifier on the tables and no cross-company data.
+A company using Aphel is called **the organization**. Its name, logo, color, language, time zone, currency and security policy are stored once in its database. There is no organization switcher, no tenant identifier on the tables and no cross-company data.
 
-To serve another company, run another installation with its own database. Users join an installation by invitation, and each user has exactly one role.
+An installation serves one company by default. It can also [serve many companies](/_aphel/docs/admin/multi-tenancy/) from one process: each one keeps its own database, users, modules, plugins and files and is reached through its own host names. Users join an organization by invitation, and each user has exactly one role.
 
 :::note
-Do not confuse "the organization" (your company, one per installation) with the **organization record type**, which represents a customer company in the CRM. The record type is data inside the installation.
+Do not confuse "the organization" (your company, one per database) with the **organization record type**, which represents a customer company in the CRM. The record type is data inside the installation.
 :::
 
 The first administrator and the company are created only by the setup wizard (see the [Quickstart](/_aphel/docs/start/quickstart/)).
@@ -46,9 +46,9 @@ A **blueprint** is the identity of a system. It is a small file that lists:
 - extra roles;
 - the **configuration packages** applied after installation, for example the default sales pipeline and lost reasons.
 
-A blueprint can extend another one. The shipped blueprints are `crm`, and `agency`, `consultancy`, `freelancer`, `real_estate`, `saas`, `sales` and `other`, all extending `crm`. The setup wizard reads the blueprint, enables its required modules, applies its configuration packages and remembers the choice. A blank system skips the blueprint and enables only what you pick.
+A blueprint can extend another one. The shipped blueprints are `crm` with the variants that extend it (`agency`, `consultancy`, `freelancer`, `real_estate`, `saas`, `sales` and `other`), `service_desk`, `accounting_firm` (which extends `service_desk`) and `retail`. The setup wizard reads the blueprint, enables its required modules, applies its configuration packages and remembers the choice. A blank system skips the blueprint and enables only what you pick.
 
-"Required" is a property of the blueprint. No module is required by the platform itself: only the kernel is always on.
+"Required" is a property of the blueprint. The platform itself requires only the kernel and the plugin runtime (`wasm_runtime`).
 
 See [Blueprints](/_aphel/docs/admin/blueprints/) and [Configuration packages](/_aphel/docs/admin/config-packages/).
 

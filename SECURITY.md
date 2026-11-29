@@ -35,7 +35,7 @@ Do not access, change or delete third-party data to demonstrate the problem; use
 
 Of particular interest:
 
-- breaking the isolation between organizations (multi-tenancy);
+- breaking the isolation between companies (tenants) of a multi-company installation;
 - authentication, session, CSRF or authorization flaws (access beyond the role's permissions);
 - SQL injection, XSS, malicious uploads, access to files without permission;
 - leakage of secrets (passwords, tokens, keys) in responses, logs or exports.

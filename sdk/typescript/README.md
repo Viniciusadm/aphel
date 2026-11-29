@@ -95,4 +95,4 @@ for await (const deal of aphel.paginate('/api/v1/deals', { filter: { status: 'op
 | Errors | `AphelApiError` / `isAphelApiError(error, code?)`; codes in `docs/api/errors.md` |
 | Types | `Schemas['ContactResponse']`, `paths`, `components`, `operations` |
 
-See also [`docs/api/sdk.md`](../../docs/api/sdk.md).
+See also [REST API](../../web/docs/src/content/docs/reference/rest-api.md).

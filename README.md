@@ -2,9 +2,9 @@
 
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
 
-**Aphel** is an open source platform for composing business systems from plugins. A small core (identity, records, events, jobs and the plugin runtime) knows no business domain; everything else is a plugin, and a **blueprint** chooses which plugins, configuration and navigation make up a system. The `crm` blueprint, with variants for freelancers, agencies, real estate agencies, consultancies, SaaS organizations and sales teams, is the system Aphel ships today; a blank system is also possible.
+**Aphel** is an open source platform for composing business systems from plugins. A small core (identity, records, events, jobs and the plugin runtime) knows no business domain; everything else is a module or a plugin, and a **blueprint** chooses which of them, configuration and navigation make up a system. Aphel ships blueprints for CRM (with variants for freelancers, agencies, real estate agencies, consultancies, SaaS companies, B2B sales teams and other businesses), service desk, accounting firms and retail; a blank system is also possible.
 
-Fields, workflow, automations and plugins adapt each installation without changing the code. It runs as **a single binary** (Rust) with the web interface (React) embedded, on top of MySQL. Each installation serves **one company** (the organization): to serve another company, spin up another installation with its own database.
+Fields, workflow, automations and plugins adapt each installation without changing the code. It runs as **a single binary** (Rust) with the web interface (React) embedded, on top of MySQL. Each company (the organization) has **its own database**. An installation serves one company by default, or [many companies](web/docs/src/content/docs/admin/multi-tenancy.md) from one process, routed by host name.
 
 > Current version: **0.1**. See what exists in [Features](#features-of-the-crm-blueprint-in-v01).
 
@@ -29,7 +29,7 @@ The installer offers a blueprint or a blank system. A blueprint (`blueprints/<ke
 - **Installation:** setup wizard on first access, organization settings (name, logo, color, language, time zone, currency).
 - **REST API** at `/api/v1`, documented at `/api/docs` (OpenAPI 3.1).
 
-Interface in English and Brazilian Portuguese, responsive (mobile, tablet and desktop), with light and dark themes.
+Interface in English and Brazilian Portuguese, responsive (mobile, tablet and desktop), with a light theme.
 
 ## Installing with Docker
 

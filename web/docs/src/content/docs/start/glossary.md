@@ -91,7 +91,7 @@ sidebar:
 : A value sent in the `Idempotency-Key` header of a `POST` so that a retry returns the original result instead of repeating the action. See [REST API](/_aphel/docs/reference/rest-api/).
 
 **Installation**
-: One running Aphel with its own database. It serves exactly one company. See [Concepts](/_aphel/docs/start/concepts/).
+: One running Aphel. It serves one company with its own database, or [many companies](/_aphel/docs/admin/multi-tenancy/), each with its own database. See [Concepts](/_aphel/docs/start/concepts/).
 
 **Installer**
 : The setup wizard, available only until the first company is created. It creates the organization and the first administrator and applies the chosen blueprint. See [Quickstart](/_aphel/docs/start/quickstart/).
@@ -120,7 +120,7 @@ sidebar:
 ## O
 
 **Organization**
-: The one company an installation serves. Its settings are stored once for the whole installation. Not to be confused with the organization record type, which represents a customer company. See [Concepts](/_aphel/docs/start/concepts/).
+: The company that owns a database. Its settings are stored once in that database. Not to be confused with the organization record type, which represents a customer company. See [Concepts](/_aphel/docs/start/concepts/).
 
 **Outbox**
 : The table where domain events are written in the same transaction as the change, so that none is lost. A dispatcher turns them into consumer jobs. See [Architecture](/_aphel/docs/start/architecture/).

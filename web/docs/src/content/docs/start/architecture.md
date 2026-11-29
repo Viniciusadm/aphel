@@ -37,6 +37,8 @@ Aphel is a **modular monolith**. One Rust binary contains the HTTP server, the w
 
 The two processes share nothing except the database and file storage. You can run several of each. The state that must be consistent between processes (the job queue, the outbox, rate limit counters, the enabled module set, the entity registry version) lives in MySQL.
 
+In multi-company mode (`CONTROL_DATABASE_URL` instead of `DATABASE_URL`), the same processes serve many companies, each with its own database: requests are routed by host name and the worker runs the jobs of every active company. See [Serving many companies](/_aphel/docs/admin/multi-tenancy/).
+
 ## Source layout
 
 | Crate or folder | What it is |

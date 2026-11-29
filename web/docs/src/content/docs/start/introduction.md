@@ -5,9 +5,9 @@ sidebar:
   order: 1
 ---
 
-Aphel is an open source platform for composing business systems from plugins. A small core provides identity, access control, records, events, background jobs and the plugin runtime. The core knows no business domain. Everything else, such as contacts, deals, tasks or quotes, is a module or a plugin that you can turn on or off.
+Aphel is an open source platform for composing business systems from plugins. A small core provides identity, access control, records, events, background jobs and the plugin runtime. The core knows no business domain. Everything else, such as contacts, deals, tasks or quotes, is a module or a plugin. Apart from the plugin runtime itself, you can turn each one on or off.
 
-A **blueprint** decides which modules, configuration and navigation make up a system. The system Aphel ships today is the `crm` blueprint and its variants for freelancers, agencies, real estate, consultancies, SaaS organizations and B2B sales teams. You can also start from a blank system and pick only the features you want.
+A **blueprint** decides which modules, configuration and navigation make up a system. Aphel ships the `crm` blueprint and its variants for freelancers, agencies, real estate, consultancies, SaaS companies, B2B sales teams and other businesses, plus blueprints for a service desk, accounting firms and retail. You can also start from a blank system and pick only the features you want.
 
 The current version is 0.1.
 
@@ -23,7 +23,7 @@ The current version is 0.1.
 ## What you get
 
 - **One binary.** The backend is written in Rust. The React web application is embedded in the same executable, so one process serves both the interface and the API.
-- **One installation, one company.** Each installation serves a single organization and has its own MySQL database. To serve another company, run another installation. There is no multi-tenancy and no organization switching.
+- **One database per company.** Each company has its own MySQL database. An installation serves one company by default, and the same binary can [serve many](/_aphel/docs/admin/multi-tenancy/) from one process, routed by host name, with an operator console. There is no organization switching.
 - **MySQL 8.** All data lives in MySQL. Files go to local disk by default, or to S3-compatible storage if you configure it.
 - **Blueprints.** At first start, a setup wizard asks about the business and chooses a blueprint, or lets you start blank. See [Blueprints](/_aphel/docs/admin/blueprints/).
 - **Modules.** Features compiled into the binary, such as people, deals, tasks, email, dashboards and automations. Administrators enable and disable them without restarting. See [Modules](/_aphel/docs/admin/modules/).
@@ -32,11 +32,11 @@ The current version is 0.1.
 - **Access control.** Roles with permissions limited to own, team or organization records, plus per-field visibility. See [Roles and permissions](/_aphel/docs/admin/roles-and-permissions/).
 - **Reliable integration.** Every business change publishes a domain event and an audit entry in the same transaction. Events feed webhooks, automations and plugins. See [Events](/_aphel/docs/plugins/events/) and [Webhooks and events](/_aphel/docs/reference/webhooks-and-events/).
 - **REST API.** Everything the interface does goes through `/api/v1`, documented as OpenAPI 3.1 at `/api/openapi.json` and browsable at `/api/docs`.
-- **Interface.** English and Brazilian Portuguese, responsive, light and dark themes, installable as a progressive web app with limited offline support.
+- **Interface.** English and Brazilian Portuguese, responsive, light theme, installable as a progressive web app with limited offline support.
 
 ## What it is not
 
-- It is not multi-tenant. One installation never holds data from two companies.
+- It is not shared-table multi-tenancy. Rows of two companies never live in the same table.
 - It is not a hosted service. You run it yourself, with your own MySQL.
 - It is not a collection of microservices. It is a modular monolith: one process for the HTTP server and optionally a second process for the worker, both from the same binary.
 - Its core is not a CRM. The CRM is a blueprint built from modules, and a system without it is possible.
