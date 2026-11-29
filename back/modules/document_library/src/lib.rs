@@ -189,6 +189,7 @@ impl Module for DocumentLibraryModule {
                 "document_inbox",
                 "document_owner_rules",
                 "library_gaps",
+                "library_downloads",
             ])
             .migration(Migration::new(
                 1,

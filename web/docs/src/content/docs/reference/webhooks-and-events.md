@@ -129,6 +129,7 @@ Events appear in the catalog only while their module is enabled. Resource names 
 | `esign.completed` | `deals.deal` | Every signer signed a document of the deal |
 | `esign.expired` | `deals.deal` | A signature request of the deal expired |
 | `esign.signed_file_attached` | `deals.deal` | The signed file was attached to the deal |
+| `esign.signed_file_emailed` | `deals.deal` | The signed file was sent by e-mail from the signature request |
 
 ### Lead forms (`forms`)
 

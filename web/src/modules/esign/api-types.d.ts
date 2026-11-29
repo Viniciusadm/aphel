@@ -1,4 +1,21 @@
 export interface paths {
+    "/api/v1/esign/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Asks a provider that signs by itself who would sign a document of the record, so what is missing (for example a digital certificate that is absent or expired) is known before sending; for other providers the list is empty. Requires `esign.send` and read access to the record. */
+        get: operations["esign_check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/esign/queue": {
         parameters: {
             query?: never;
@@ -6,7 +23,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`). */
+        /** @description Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). `search` matches the file name and the signers' names and e-mails. Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`). */
         get: operations["esign_queue"];
         put?: never;
         post?: never;
@@ -61,6 +78,23 @@ export interface paths {
         put?: never;
         /** @description Cancels a queued request locally or queues cancellation of a sent request (`cancel_pending`, `esign.cancel_queued`). The worker publishes `esign.cancelled` after the provider confirms it. Requires `esign.send`. */
         post: operations["esign_requests_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/esign/requests/{request_id}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Sends the signed PDF of a request by e-mail, from the company's SMTP, to up to 10 addresses, one message each, and publishes `esign.signed_file_emailed`. Requires `esign.send` and read access to the record and the file. */
+        post: operations["esign_requests_email"];
         delete?: never;
         options?: never;
         head?: never;
@@ -250,6 +284,10 @@ export interface components {
             legal_notice: string;
             providers: components["schemas"]["EsignProvider"][];
         };
+        EsignEmailRequest: {
+            message?: string | null;
+            recipients: string[];
+        };
         Data_EsignRequest: {
             data: {
                 completed_at?: string | null;
@@ -349,15 +387,6 @@ export interface components {
                 updated_at: string;
             }[];
         };
-        ErrorEnvelope: {
-            error: components["schemas"]["ErrorBody"];
-        };
-        ErrorBody: {
-            /** @example validation_error */
-            code: string;
-            details?: Record<string, never> | null;
-            message: string;
-        };
         Page_EsignQueueItem: {
             data: {
                 record_title: string;
@@ -384,6 +413,23 @@ export interface components {
             record_title: string;
             request: components["schemas"]["EsignRequest"];
         };
+        ErrorEnvelope: {
+            error: components["schemas"]["ErrorBody"];
+        };
+        ErrorBody: {
+            /** @example validation_error */
+            code: string;
+            details?: Record<string, never> | null;
+            message: string;
+        };
+        Data_EsignCheck: {
+            data: {
+                signers: string[];
+            };
+        };
+        EsignCheck: {
+            signers: string[];
+        };
     };
     responses: never;
     parameters: never;
@@ -393,11 +439,81 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    esign_check: {
+        parameters: {
+            query: {
+                record_type: string;
+                record_id: string;
+                provider?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who would sign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_EsignCheck"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Record not found (`esign_record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The provider cannot sign for this record (`esign_provider_rejected`) or none was chosen (`esign_provider_required`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Provider not configured or unavailable (`esign_not_configured`, `esign_provider_unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     esign_queue: {
         parameters: {
             query?: {
                 /** @example pending */
                 group?: string | null;
+                search?: string | null;
                 page?: number;
                 per_page?: number;
             };
@@ -715,6 +831,90 @@ export interface operations {
                 };
             };
             /** @description Provider not configured or unavailable (`esign_not_configured`, `esign_provider_unauthorized`, `esign_provider_unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    esign_requests_email: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Signature request id */
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EsignEmailRequest"];
+            };
+        };
+        responses: {
+            /** @description E-mail sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_EsignRequest"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Request not found (`esign_request_not_found`) or record not visible (`esign_record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid addresses or message (`esign_invalid_request`) or e-mail not configured (`mail_not_configured`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No signed file yet (`esign_signed_document_unavailable`) */
             503: {
                 headers: {
                     [name: string]: unknown;

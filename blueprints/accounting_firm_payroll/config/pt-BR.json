@@ -3,7 +3,7 @@
   "format_version": 1,
   "min_aphel_version": "0.1.0",
   "name": "Escritório de contabilidade: departamento pessoal",
-  "description": "Campos da admissão que a IA preenche a partir dos documentos e avisos ao responsável do escritório pelos pedidos do cliente. Precisa do plugin Departamento pessoal instalado; os avisos entram como rascunho.",
+  "description": "Campos da admissão que a IA preenche a partir dos documentos. Precisa do plugin Departamento pessoal instalado.",
   "author": "Aphel",
   "locale": "pt-BR",
   "sections": {
@@ -196,116 +196,43 @@
         "kind": "extract",
         "threshold": 70,
         "enabled": true
-      }
-    ],
-    "automations": [
-      {
-        "key": "payroll_accident_reported",
-        "name": "Avisar comunicação de acidente",
-        "record_type": "organizations.organization",
-        "trigger": {
-          "type": "plugin.br_payroll.accident_reported"
-        },
-        "definition": {
-          "start": "notify",
-          "steps": [
-            {
-              "id": "notify",
-              "type": "action",
-              "action": "send_notification",
-              "config": {
-                "recipients": [
-                  {
-                    "type": "field",
-                    "field": "responsavel_escritorio"
-                  }
-                ],
-                "title": "Acidente de trabalho comunicado: {{record.name}}"
-              }
-            }
-          ]
-        }
       },
       {
-        "key": "payroll_vacation_requested",
-        "name": "Avisar pedido de férias",
-        "record_type": "organizations.organization",
-        "trigger": {
-          "type": "plugin.br_payroll.vacation_requested"
-        },
-        "definition": {
-          "start": "notify",
-          "steps": [
-            {
-              "id": "notify",
-              "type": "action",
-              "action": "send_notification",
-              "config": {
-                "recipients": [
-                  {
-                    "type": "field",
-                    "field": "responsavel_escritorio"
-                  }
-                ],
-                "title": "Pedido de férias: {{record.name}}"
-              }
-            }
-          ]
-        }
+        "record_type": "br_payroll.admission",
+        "field": "name",
+        "kind": "extract",
+        "instructions": "Nome completo da pessoa que está sendo admitida, nunca o de pais ou dependentes.",
+        "threshold": 70,
+        "enabled": true
       },
       {
-        "key": "payroll_admission_sent",
-        "name": "Avisar admissão enviada",
-        "record_type": "organizations.organization",
-        "trigger": {
-          "type": "plugin.br_payroll.admission_sent"
-        },
-        "definition": {
-          "start": "notify",
-          "steps": [
-            {
-              "id": "notify",
-              "type": "action",
-              "action": "send_notification",
-              "config": {
-                "recipients": [
-                  {
-                    "type": "field",
-                    "field": "responsavel_escritorio"
-                  }
-                ],
-                "title": "Admissão enviada: {{record.name}}"
-              }
-            }
-          ]
-        }
+        "record_type": "br_payroll.admission",
+        "field": "sex",
+        "kind": "classify",
+        "threshold": 70,
+        "enabled": true
       },
       {
-        "key": "payroll_entries_sent",
-        "name": "Avisar lançamentos enviados",
-        "record_type": "organizations.organization",
-        "trigger": {
-          "type": "plugin.br_payroll.entries_sent"
-        },
-        "definition": {
-          "start": "notify",
-          "steps": [
-            {
-              "id": "notify",
-              "type": "action",
-              "action": "send_notification",
-              "config": {
-                "recipients": [
-                  {
-                    "type": "field",
-                    "field": "responsavel_escritorio"
-                  }
-                ],
-                "title": "Lançamentos do mês enviados: {{record.name}}"
-              }
-            }
-          ]
-        }
+        "record_type": "br_payroll.admission",
+        "field": "phone",
+        "kind": "extract",
+        "threshold": 70,
+        "enabled": true
+      },
+      {
+        "record_type": "br_payroll.admission",
+        "field": "email",
+        "kind": "extract",
+        "threshold": 70,
+        "enabled": true
+      },
+      {
+        "record_type": "br_payroll.admission",
+        "field": "dependents",
+        "kind": "extract",
+        "instructions": "Um dependente por linha: nome, nascimento (dd/mm/aaaa), parentesco.",
+        "threshold": 70,
+        "enabled": true
       }
     ]
   }

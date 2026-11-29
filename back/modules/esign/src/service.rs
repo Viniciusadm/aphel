@@ -7,6 +7,8 @@ use uuid::Uuid;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, CodedKind, FieldViolation};
 use aphel_sdk::platform::application::files::{ListAttachmentsQuery, UploadFileCommand};
+use aphel_sdk::platform::application::mail::templates::escape_html;
+use aphel_sdk::platform::application::mail::{EmailAttachment, EmailMessage, SharedMailer};
 use aphel_sdk::platform::application::organization_admin::ListWindow;
 use aphel_sdk::platform::application::shared::{
     Actor, AuditEntry, DomainEvent, FieldChange, Job, RecordRef,
@@ -21,7 +23,7 @@ use crate::store::{
 };
 use crate::{
     ATTACH_SIGNED_SETTING, CANCELLED, COMPLETED, EXPIRED, REFUSED, SIGNED, SIGNED_FILE_ATTACHED,
-    job_kind, job_unique_key, settings, user_uuid,
+    SIGNED_FILE_EMAILED, job_kind, job_unique_key, settings, user_uuid,
 };
 
 pub(crate) const RECORD_NOT_FOUND: &str = "esign_record_not_found";
@@ -35,6 +37,7 @@ pub(crate) const INVALID_REQUEST: &str = "esign_invalid_request";
 pub(crate) const REQUEST_CLOSED: &str = "esign_request_closed";
 pub(crate) const ATTACH_JOB: &str = "attach_signed";
 pub(crate) const SIGNED_NOT_READY: &str = "esign_signed_document_unavailable";
+const MAX_EMAIL_RECIPIENTS: usize = 10;
 
 pub(crate) const MAX_SIGNERS: usize = 20;
 pub(crate) const MAX_FILE_BYTES: usize = 20 * 1024 * 1024;
@@ -799,4 +802,137 @@ pub(crate) async fn store_signed(
     )
     .await?;
     Ok(tx.commit().await?)
+}
+
+pub(crate) async fn email_signed(
+    ctx: &Ctx<'_>,
+    scope: &AccessScope,
+    mailer: SharedMailer,
+    request_id: Uuid,
+    recipients: Vec<String>,
+    message: Option<String>,
+) -> Result<(RequestRow, Vec<SignerRow>), AppError> {
+    let request = store::find_request(ctx.pool(), request_id)
+        .await?
+        .ok_or_else(request_not_found)?;
+    let record = record_of(&request)?;
+    load_target(ctx, scope, &record).await?;
+    let Some(file_id) = request.signed_file_id else {
+        return Err(AppError::unavailable_code(
+            SIGNED_NOT_READY,
+            "o PDF assinado ainda não está disponível",
+        ));
+    };
+    let mut to: Vec<String> = recipients
+        .iter()
+        .map(|email| email.trim().to_lowercase())
+        .filter(|email| !email.is_empty())
+        .collect();
+    to.sort();
+    to.dedup();
+    let message = message
+        .map(|message| message.trim().to_owned())
+        .filter(|message| !message.is_empty());
+    let mut violations = Vec::new();
+    if to.is_empty() || to.len() > MAX_EMAIL_RECIPIENTS || !to.iter().all(|email| is_email(email)) {
+        violations.push(FieldViolation::new(
+            "recipients",
+            format!("informe de 1 a {MAX_EMAIL_RECIPIENTS} e-mails válidos"),
+        ));
+    }
+    if message
+        .as_ref()
+        .is_some_and(|message| message.chars().count() > MAX_MESSAGE_CHARS)
+    {
+        violations.push(FieldViolation::new(
+            "message",
+            format!("use no máximo {MAX_MESSAGE_CHARS} caracteres"),
+        ));
+    }
+    if !violations.is_empty() {
+        return Err(AppError::invalid_fields_code(
+            INVALID_REQUEST,
+            "revise os dados do e-mail",
+            violations,
+        ));
+    }
+    let file = read_file(ctx, scope, file_id).await?;
+    let portuguese = ctx.organization_locale().await?.starts_with("pt");
+    let subject = if portuguese {
+        format!("Documento assinado: {}", request.file_name)
+    } else {
+        format!("Signed document: {}", request.file_name)
+    };
+    let text = message.unwrap_or_else(|| {
+        if portuguese {
+            "Segue em anexo o documento assinado.".to_owned()
+        } else {
+            "The signed document is attached.".to_owned()
+        }
+    });
+    let html = format!("<p>{}</p>", escape_html(&text).replace('\n', "<br>"));
+    for email in &to {
+        mailer
+            .send_with_attachments(
+                EmailMessage {
+                    to: email.clone(),
+                    subject: subject.clone(),
+                    html: html.clone(),
+                    text: text.clone(),
+                    calendar: None,
+                },
+                vec![EmailAttachment {
+                    filename: file.file_name.clone(),
+                    content_type: file.mime_type.clone(),
+                    bytes: file.content.clone(),
+                }],
+            )
+            .await?;
+    }
+    let mut tx = ctx.begin().await?;
+    let signers = store::signers_in_tx(&mut tx, request.id).await?;
+    record_event(
+        ctx,
+        &mut tx,
+        scope,
+        SIGNED_FILE_EMAILED,
+        record,
+        event_payload(
+            &request,
+            &signers,
+            json!({ "signed_file_id": file_id, "recipients": to.len() }),
+        ),
+        vec![FieldChange::new(
+            "emailed_to",
+            Value::Null,
+            json!(to.join(", ")),
+        )],
+    )
+    .await?;
+    tx.commit().await?;
+    Ok((request, signers))
+}
+
+pub(crate) async fn check(
+    ctx: &Ctx<'_>,
+    scope: &AccessScope,
+    record: &RecordRef,
+    provider: Option<&str>,
+) -> Result<Vec<String>, AppError> {
+    let provider = provider::choose(ctx, provider)?;
+    load_target(ctx, scope, record).await?;
+    if !provider.self_signing {
+        return Ok(Vec::new());
+    }
+    Ok(provider
+        .plan(
+            ctx,
+            record.record_type.as_str(),
+            &record.record_id.to_string(),
+        )
+        .await?
+        .into_iter()
+        .take(MAX_SIGNERS)
+        .map(|signer| signer.name)
+        .collect())
 }

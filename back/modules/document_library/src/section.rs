@@ -19,7 +19,7 @@ use aphel_sdk::platform::domain::access::AccessScope;
 
 use crate::dto::{OwnerRuleItem, TypeRequest};
 use crate::model::{DocumentType, OwnerRule};
-use crate::service::{TypeInput, validate_owner_rules, validate_type};
+use crate::service::{TypeInput, given, validate_owner_rules, validate_type};
 use crate::store;
 
 pub(crate) const SECTION: &str = "document_types";
@@ -56,7 +56,14 @@ fn fields(request: &TypeRequest) -> Vec<(String, Value)> {
                 .collect()
         })
         .unwrap_or_default();
-    for key in ["validity_days", "rules", "extraction", "portal_roles"] {
+    for key in [
+        "validity_days",
+        "rules",
+        "extraction",
+        "portal_roles",
+        "request_assignee_field",
+        "request_service",
+    ] {
         if !pairs.iter().any(|(existing, _)| existing == key) {
             pairs.push((key.to_owned(), Value::Null));
         }
@@ -274,6 +281,8 @@ impl ConfigSection<Tx> for DocumentTypesSection {
                         is_expected: input.is_expected,
                         warn_days: input.warn_days,
                         portal_roles: input.portal_roles,
+                        request_assignee_field: given(input.request_assignee_field),
+                        request_service: given(input.request_service),
                     };
                     store::save_type(tx, &kind).await?;
                 }

@@ -1,3 +1,6 @@
+use aphel_kernel::domain::UserId;
+use aphel_sdk::platform::application::auth::UserRepository;
+use aphel_sdk::platform::infrastructure::repositories::mysql_users::MySqlUserRepository;
 use sqlx::MySqlPool;
 
 use aphel_kernel::errors::AppError;
@@ -12,6 +15,27 @@ pub async fn notification_phone(
             .fetch_optional(pool)
             .await?,
     )
+}
+
+pub(crate) struct Phones;
+
+#[async_trait::async_trait]
+impl aphel_sdk::notifications::UserPhones for Phones {
+    async fn phone(
+        &self,
+        ctx: &aphel_sdk::Ctx<'_>,
+        user_id: &str,
+    ) -> Result<Option<String>, AppError> {
+        let id = UserId::new(user_id.to_owned())?;
+        let active = MySqlUserRepository::new(ctx.pool().clone())
+            .find_by_id(&id)
+            .await?
+            .is_some_and(|user| user.is_active());
+        if !active {
+            return Ok(None);
+        }
+        notification_phone(ctx.pool(), user_id).await
+    }
 }
 
 pub async fn save_notification_phone(

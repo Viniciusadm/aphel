@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -12,6 +13,7 @@ use aphel_sdk::platform::application::organization_admin::ListWindow;
 use aphel_sdk::platform::application::query::{
     Filter, FilterOperator, RecordQuery, RecordQueryEngine, SortSpec,
 };
+use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
 use aphel_sdk::tickets::TICKET;
 use aphel_sdk::workflow::WorkflowReader;
 
@@ -62,6 +64,35 @@ async fn services(ctx: &Ctx<'_>) -> Result<Vec<Value>, AppError> {
         .collect())
 }
 
+async fn replies(ctx: &Ctx<'_>, ticket: &Value) -> Result<Vec<Value>, AppError> {
+    let uuid = |key: &str| {
+        ticket
+            .get(key)
+            .and_then(Value::as_str)
+            .and_then(|id| Uuid::parse_str(id).ok())
+    };
+    let since = ticket
+        .get("created_at")
+        .and_then(Value::as_str)
+        .and_then(|at| DateTime::parse_from_rfc3339(at).ok())
+        .map(|at| at.with_timezone(&Utc));
+    let (Some(service), Some(id), Some(requester), Some(since)) = (
+        aphel_sdk::messaging::record_replies(ctx.services()),
+        uuid("id"),
+        uuid("requester_id"),
+        since,
+    ) else {
+        return Ok(Vec::new());
+    };
+    let record = RecordRef::new(RecordType::from_static(TICKET), id);
+    Ok(service
+        .delivered_to(ctx, &record, requester, since)
+        .await?
+        .into_iter()
+        .map(|reply| json!({ "body": reply.body, "at": reply.at.to_rfc3339() }))
+        .collect())
+}
+
 async fn list(ctx: &Ctx<'_>, company: Uuid) -> Result<Value, AppError> {
     let query = ctx.query();
     let listing = RecordQueryEngine::new(&query)
@@ -87,7 +118,9 @@ async fn list(ctx: &Ctx<'_>, company: Uuid) -> Result<Value, AppError> {
     let mut items = Vec::new();
     for id in listing.items {
         if let Some(ticket) = ctx.load_record(TICKET, id).await? {
-            items.push(crate::party_tools::describe(ctx, &workflow, &ticket).await?);
+            let mut item = crate::party_tools::describe(ctx, &workflow, &ticket).await?;
+            item["replies"] = json!(replies(ctx, &ticket).await?);
+            items.push(item);
         }
     }
     Ok(json!({ "tickets": items, "services": services(ctx).await? }))

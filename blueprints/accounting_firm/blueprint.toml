@@ -14,10 +14,12 @@ required = [
   "finance",
   "objects",
   "config_packages",
+  "automations",
+  "email",
+  "esign",
 ]
 recommended = [
   "enrichment",
-  "esign",
 ]
 runtime = [
   "br_identity",

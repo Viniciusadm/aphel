@@ -42,6 +42,7 @@ pub(crate) const CANCELLED: &str = "esign.cancelled";
 pub(crate) const COMPLETED: &str = "esign.completed";
 pub(crate) const EXPIRED: &str = "esign.expired";
 pub(crate) const SIGNED_FILE_ATTACHED: &str = "esign.signed_file_attached";
+pub(crate) const SIGNED_FILE_EMAILED: &str = "esign.signed_file_emailed";
 
 const REQUEST_RESOURCE: PublicResource = PublicResource::payload("esign.request");
 
@@ -95,6 +96,11 @@ const PUBLIC_EVENTS: &[PublicEventDefinition] = &[
         SIGNED_FILE_ATTACHED,
         REQUEST_RESOURCE,
         "The signed file was attached to the record",
+    ),
+    event(
+        SIGNED_FILE_EMAILED,
+        REQUEST_RESOURCE,
+        "The signed file was sent by e-mail from the signature request",
     ),
 ];
 pub(crate) const ATTACH_SIGNED_SETTING: &str = "attach_signed_document";

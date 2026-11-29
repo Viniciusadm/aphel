@@ -32,6 +32,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
             remove_certificate
         ))
         .routes(routes!(list_certificates))
+        .routes(routes!(list_without_certificate))
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -213,5 +214,44 @@ async fn list_certificates(
             .map(str::to_owned);
         items.push(present(&row, name));
     }
+    Ok(Json(Data::new(items)))
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub(crate) struct MissingQuery {
+    #[param(example = "organizations.organization")]
+    pub(crate) record_type: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct RecordWithoutCertificate {
+    pub(crate) record_id: String,
+    pub(crate) name: String,
+    pub(crate) document: Option<String>,
+}
+
+#[utoipa::path(get, path = "/certificates/missing", tag = TAG, operation_id = "certificates_missing",
+    security(("session_cookie" = [])),
+    description = "The records of a kind the caller can read that have no certificate, by name, looking at up to 20,000 records. Needs `certificates.view` or `certificates.manage`.",
+    params(MissingQuery),
+    responses(
+        (status = 200, description = "Records without a certificate", body = Data<Vec<RecordWithoutCertificate>>),
+        (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
+    ))]
+async fn list_without_certificate(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Query(query): Query<MissingQuery>,
+) -> Result<Json<Data<Vec<RecordWithoutCertificate>>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let items = service::without_certificate(&ctx, query.record_type.trim())
+        .await?
+        .into_iter()
+        .map(|item| RecordWithoutCertificate {
+            record_id: item.record_id.to_string(),
+            name: item.name,
+            document: item.document,
+        })
+        .collect();
     Ok(Json(Data::new(items)))
 }

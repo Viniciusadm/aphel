@@ -137,7 +137,7 @@ pub(crate) fn preview(message: &StoredMessage) -> Option<String> {
     (!preview.is_empty()).then_some(preview)
 }
 
-async fn contact_by_peer(
+pub(crate) async fn contact_by_peer(
     ctx: &Ctx<'_>,
     scope: &AccessScope,
     kind: ChannelKind,

@@ -214,6 +214,7 @@ With the `messaging` module on, a contribution to `messaging.channel` adds a cha
 | --- | --- |
 | `label` | Localized name, for example `{ "pt-BR" = "WhatsApp (Z-API Omni)", en = "..." }`. |
 | `family` | `whatsapp` applies WhatsApp rules: 24-hour reply window (only templates after it), message size, buttons and lists. Omit it for plain text channels. |
+| `reply_window_seconds` | Overrides the window of the family; `0` means the provider has none and free text goes at any time. |
 | `contact_kind` | `phone` (default), `email` or `web`: how senders are matched to contacts. |
 | `fields`, `secrets` | Configuration fields and credentials shown in the channel dialog: `{ key, input_type, required, label, hint, options }`. Credentials stay in the vault and only reach the plugin in calls. |
 | `defaults` | Default values of `fields`. |

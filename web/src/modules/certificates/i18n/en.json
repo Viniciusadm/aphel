@@ -43,12 +43,27 @@
   },
   "page": {
     "title": "Digital certificates",
-    "description": "Every stored A1 certificate, the ones that expire first on top.",
+    "description": "The A1 certificates of companies and people, when they expire and who has none.",
     "emptyTitle": "No certificate stored",
     "emptyDescription": "Send the certificates on the page of each company or person.",
-    "record": "Record",
+    "record": "Name",
     "expires": "Expires on",
-    "status": "Status"
+    "document": "Document",
+    "daysLeft": "Days left",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "search": "Search by name, document or responsible person",
+    "clearSearch": "Clear search",
+    "noneMissing": "No company without a certificate",
+    "noneInView": "No certificate in this filter",
+    "views": {
+      "all": "All",
+      "expired": "Expired",
+      "under30": "Under 30 days",
+      "upTo60": "30 to 60 days",
+      "over60": "Over 60 days",
+      "missing": "Companies without certificate"
+    }
   },
   "errors": {
     "certificate_invalid_file": "The file is not a valid A1 certificate",

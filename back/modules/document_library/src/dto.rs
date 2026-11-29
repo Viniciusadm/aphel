@@ -43,6 +43,11 @@ pub(crate) struct TypeRequest {
     pub(crate) warn_days: u32,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) portal_roles: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(example = "account_manager")]
+    pub(crate) request_assignee_field: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) request_service: Option<String>,
 }
 
 fn warn_window() -> u32 {
@@ -76,6 +81,8 @@ impl From<DocumentType> for TypeRequest {
             is_expected: kind.is_expected,
             warn_days: kind.warn_days,
             portal_roles: kind.portal_roles,
+            request_assignee_field: kind.request_assignee_field,
+            request_service: kind.request_service,
         }
     }
 }
@@ -99,6 +106,8 @@ impl From<TypeRequest> for TypeInput {
             is_expected: request.is_expected,
             warn_days: request.warn_days,
             portal_roles: request.portal_roles,
+            request_assignee_field: request.request_assignee_field,
+            request_service: request.request_service,
         }
     }
 }
@@ -123,6 +132,8 @@ pub(crate) struct TypeResponse {
     pub(crate) is_expected: bool,
     pub(crate) warn_days: u32,
     pub(crate) portal_roles: Vec<String>,
+    pub(crate) request_assignee_field: Option<String>,
+    pub(crate) request_service: Option<String>,
 }
 
 impl From<DocumentType> for TypeResponse {
@@ -145,6 +156,8 @@ impl From<DocumentType> for TypeResponse {
             is_expected: kind.is_expected,
             warn_days: kind.warn_days,
             portal_roles: kind.portal_roles,
+            request_assignee_field: kind.request_assignee_field,
+            request_service: kind.request_service,
         }
     }
 }
@@ -386,4 +399,32 @@ pub(crate) struct MatrixRowResponse {
     pub(crate) record_id: String,
     pub(crate) title: String,
     pub(crate) cells: Vec<MatrixCellResponse>,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[schema(as = DocumentDownload)]
+pub(crate) struct DownloadResponse {
+    pub(crate) id: String,
+    pub(crate) document_id: String,
+    pub(crate) record_type: String,
+    pub(crate) record_id: String,
+    pub(crate) record_title: Option<String>,
+    pub(crate) file_name: String,
+    pub(crate) user_id: Option<String>,
+    pub(crate) customer_name: Option<String>,
+    pub(crate) ip: Option<String>,
+    pub(crate) downloaded_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[schema(as = DocumentInboxText)]
+pub(crate) struct InboxTextResponse {
+    pub(crate) text: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[schema(as = DocumentReprocessed)]
+pub(crate) struct ReprocessedResponse {
+    pub(crate) stored: u64,
+    pub(crate) pending: u64,
 }

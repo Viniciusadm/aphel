@@ -18,6 +18,8 @@ pub(crate) mod media;
 pub(crate) mod model;
 pub(crate) mod notices;
 pub(crate) mod notifications;
+pub(crate) mod outbound;
+pub(crate) mod outbound_action;
 pub(crate) mod sending;
 pub(crate) mod store;
 use store::reference_cleanup;
@@ -103,6 +105,7 @@ impl Module for MessagingModule {
             .depends_on(aphel_sdk::people::KEY, "*")
             .optional(aphel_sdk::deals::KEY)
             .optional("tasks")
+            .optional("notifications")
             .setting(
                 SettingField::new(
                     SETTING_CREATE_CONTACTS,
@@ -176,6 +179,9 @@ impl Module for MessagingModule {
         app.provide::<dyn aphel_sdk::messaging::ConversationHandling>(std::sync::Arc::new(
             handling::Handling,
         ));
+        app.provide::<dyn aphel_sdk::messaging::RecordReplies>(std::sync::Arc::new(
+            handling::Handling,
+        ));
         app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(std::sync::Arc::new(
             notifications::ConversationNotifications,
         ));
@@ -208,6 +214,7 @@ impl Module for MessagingModule {
         .routes(|_| channel_routes::router().merge(inbox_routes::router()))
         .triggers(triggers::messaging_triggers())
         .action(std::sync::Arc::new(automation::SendMessage))
+        .action(std::sync::Arc::new(outbound_action::SendToPhone))
         .worker(jobs::messaging_worker);
         app.permission(PermissionDefinition::administrative(VIEW));
         app.permission(PermissionDefinition::administrative(REPLY));

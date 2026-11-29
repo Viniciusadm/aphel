@@ -16,7 +16,7 @@ On the page of the company or person, the **Certificado digital** section has **
 - The private key goes to the encrypted vault (`APP_ENCRYPTION_KEY`) and never comes back through the API. The password is not kept.
 - Aphel reads the holder, the responsible person of an e-CNPJ (name, CPF and birth date), the certificate authority, the serial number and the validity. Sending another certificate replaces the record's one.
 
-Sending and removing need `certificates.manage` (administrators); seeing needs `certificates.view` (administrators and managers). Settings, **Certificados digitais** lists every certificate, the ones that expire first on top, with their status: valid, expires soon (30 days or less) or expired.
+Sending and removing need `certificates.manage` (administrators); seeing needs `certificates.view` (administrators and managers). **Certificados digitais** in the main menu lists every certificate with the name, document, responsible person, expiry date and days left, sortable by column and searchable. Counters filter by expiry: expired, under 30 days, 30 to 60 days, over 60 days, and **Empresas sem certificado** lists the companies that have none.
 
 ## Expiry
 

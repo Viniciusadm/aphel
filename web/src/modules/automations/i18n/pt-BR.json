@@ -465,6 +465,10 @@
     "enroll_in_sequence": {
       "label": "Inscrever em sequência",
       "description": "Inscreve o contato numa sequência; os e-mails saem pela caixa do responsável ou de quem publicou a automação."
+    },
+    "messaging_send_to_phone": {
+      "label": "Enviar mensagem para um telefone",
+      "description": "Envia uma mensagem (WhatsApp) a um telefone, abrindo a conversa se ainda não houver. Respeita quem pediu para não receber; na API oficial da Meta, fora da janela de 24 horas só vai o modelo aprovado."
     }
   },
   "properties": {
@@ -504,7 +508,12 @@
     "sequence_id": "Sequência",
     "sender": "Enviar pela caixa de",
     "attachments": "Anexos (ids de arquivo ou modelos)",
-    "attachment": "Anexo (id de arquivo ou modelo)"
+    "attachment": "Anexo (id de arquivo ou modelo)",
+    "to": "Destinatário",
+    "template_name": "Modelo aprovado (nome)",
+    "template_language": "Idioma do modelo",
+    "template_parameters": "Parâmetros do modelo",
+    "purpose": "Finalidade"
   },
   "hints": {
     "due_in": "Prazo contado a partir da execução.",
@@ -532,6 +541,10 @@
     "sender": {
       "record_owner": "Responsável pelo contato",
       "automation_author": "Quem publicou a automação"
+    },
+    "purpose": {
+      "transactional": "Atendimento",
+      "marketing": "Divulgação"
     }
   },
   "issues": {
@@ -631,5 +644,15 @@
     "amount": "0",
     "number": "0",
     "text": "Digite o texto"
+  },
+  "recipient": {
+    "type": "Para quem",
+    "field": "Pessoa ou telefone de um campo",
+    "record": "Telefone deste registro",
+    "user": "Usuário específico",
+    "phone": "Número de telefone",
+    "phonePlaceholder": "+55 61 99999-0000",
+    "related": "Campo do registro relacionado",
+    "ownPhone": "Telefone do próprio registro"
   }
 }

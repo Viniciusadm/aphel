@@ -17,7 +17,8 @@
     "open": "Em andamento",
     "resolved": "Concluído",
     "canceled": "Cancelado",
-    "createdAt": "aberto em {{date}}"
+    "createdAt": "aberto em {{date}}",
+    "replies": "Respostas recebidas ({{count}})"
   },
   "en": {
     "loading": "Loading…",
@@ -37,6 +38,7 @@
     "open": "In progress",
     "resolved": "Done",
     "canceled": "Canceled",
-    "createdAt": "opened on {{date}}"
+    "createdAt": "opened on {{date}}",
+    "replies": "Replies ({{count}})"
   }
 }

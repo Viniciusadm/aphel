@@ -14,11 +14,12 @@ use aphel_sdk::platform::domain::access::Permission;
 use aphel_sdk::records::{RecordAccess, accessible_record};
 
 use crate::model::{
-    Document, DocumentType, Extraction, INBOX_DISCARDED, INBOX_OPEN, INBOX_RESOLVED, InboxItem,
-    OwnerRule, REASON_INCOMPLETE, REASON_OLDER, REASON_OWNER_NOT_FOUND, REASON_SAME_DATE,
-    REASON_UNRECOGNIZED, Rule, RuleScope, STATUS_EXPIRED, STATUS_VALID, VALIDITIES, VALIDITY_FIXED,
-    VERSION_PERIOD, VERSION_SEQUENCE, VERSIONINGS,
+    Document, DocumentType, Download, DownloadFilter, Extraction, INBOX_DISCARDED, INBOX_OPEN,
+    INBOX_RESOLVED, InboxItem, OwnerRule, REASON_INCOMPLETE, REASON_OLDER, REASON_OWNER_NOT_FOUND,
+    REASON_SAME_DATE, REASON_UNRECOGNIZED, Rule, RuleScope, STATUS_EXPIRED, STATUS_VALID,
+    VALIDITIES, VALIDITY_FIXED, VERSION_PERIOD, VERSION_SEQUENCE, VERSIONINGS,
 };
+use crate::model::{SOURCE_CONNECTOR, SOURCE_PLUGIN};
 use crate::owners::{self, Owner};
 use crate::recognize::{self, Detected, Text};
 use crate::vocabulary;
@@ -133,6 +134,8 @@ pub(crate) struct TypeInput {
     pub(crate) is_expected: bool,
     pub(crate) warn_days: u32,
     pub(crate) portal_roles: Vec<String>,
+    pub(crate) request_assignee_field: Option<String>,
+    pub(crate) request_service: Option<String>,
 }
 
 fn check_patterns(field: &str, patterns: &[String], violations: &mut Vec<FieldViolation>) {
@@ -157,6 +160,12 @@ fn check_patterns(field: &str, patterns: &[String], violations: &mut Vec<FieldVi
     }
 }
 
+pub(crate) fn given(value: Option<String>) -> Option<String> {
+    value
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty())
+}
+
 pub(crate) fn validate_type(
     known: &dyn Fn(&str) -> bool,
     input: &TypeInput,
@@ -177,6 +186,26 @@ pub(crate) fn validate_type(
         violations.push(FieldViolation::new(
             "portal_roles",
             "choose up to 20 roles of the customer area",
+        ));
+    }
+    if input
+        .request_assignee_field
+        .as_ref()
+        .is_some_and(|field| field.trim().len() > 64)
+    {
+        violations.push(FieldViolation::new(
+            "request_assignee_field",
+            "choose a user field of the record",
+        ));
+    }
+    if input
+        .request_service
+        .as_ref()
+        .is_some_and(|service| service.trim().chars().count() > 150)
+    {
+        violations.push(FieldViolation::new(
+            "request_service",
+            "write a service name with up to 150 characters",
         ));
     }
     let key_ok = !input.key.is_empty()
@@ -340,6 +369,8 @@ pub(crate) async fn save_type(
         is_expected: input.is_expected,
         warn_days: input.warn_days,
         portal_roles: input.portal_roles,
+        request_assignee_field: given(input.request_assignee_field),
+        request_service: given(input.request_service),
     };
     let mut tx = ctx.begin().await?;
     store::save_type(&mut tx, &kind).await?;
@@ -1052,6 +1083,111 @@ pub(crate) async fn resolve(
     Ok(document)
 }
 
+pub(crate) async fn inbox_text(ctx: &Ctx<'_>, id: Uuid) -> Result<Option<String>, AppError> {
+    require(ctx, MANAGE)?;
+    let item = open_item(ctx, id).await?;
+    let content = read_content(ctx, item.file_id).await?;
+    Ok(pdf_text::extract(&item.file_name, content)
+        .await
+        .map(|text| text.chars().take(EXCERPT_CHARS).collect()))
+}
+
+pub(crate) struct Reprocessed {
+    pub(crate) stored: u64,
+    pub(crate) pending: u64,
+}
+
+pub(crate) async fn reprocess(ctx: &Ctx<'_>) -> Result<Reprocessed, AppError> {
+    require(ctx, MANAGE)?;
+    let mut done = Reprocessed {
+        stored: 0,
+        pending: 0,
+    };
+    for item in store::open_inbox(ctx.pool()).await? {
+        match reprocess_item(ctx, item.clone()).await {
+            Ok(true) => done.stored += 1,
+            Ok(false) => done.pending += 1,
+            Err(error) => {
+                tracing::warn!(%error, item = %item.id, "could not read a pending document again");
+                done.pending += 1;
+            }
+        }
+    }
+    Ok(done)
+}
+
+async fn reprocess_item(ctx: &Ctx<'_>, mut item: InboxItem) -> Result<bool, AppError> {
+    let content = read_content(ctx, item.file_id).await?;
+    let source = [SOURCE_CONNECTOR, SOURCE_PLUGIN]
+        .into_iter()
+        .find(|source| *source == item.source)
+        .unwrap_or(crate::model::SOURCE_UPLOAD);
+    let incoming = Incoming {
+        file_id: item.file_id,
+        file_name: item.file_name.clone(),
+        checksum: item.checksum.clone(),
+        size: content.len() as u64,
+        source,
+        source_detail: item.source_detail.clone(),
+        path: item
+            .source_detail
+            .clone()
+            .filter(|_| source == SOURCE_CONNECTOR),
+        owner: None,
+        type_id: None,
+        metadata: Detected::default(),
+        unregistered: None,
+    };
+    let analysis = analyze(ctx, &incoming, content).await?;
+    let ready = analysis
+        .kind
+        .as_ref()
+        .zip(analysis.owner.as_ref())
+        .filter(|(kind, owner)| allowed(kind, &owner.record));
+    let Some((kind, owner)) = ready else {
+        if let Some(kind) = &analysis.kind {
+            item.document_type_id = Some(kind.id);
+            item.reason = REASON_OWNER_NOT_FOUND.to_owned();
+            item.detail = None;
+        }
+        if let Some(owner) = &analysis.owner {
+            item.record_type = Some(owner.record.record_type.as_str().to_owned());
+            item.record_id = Some(owner.record.record_id);
+        }
+        item.found_identifier = analysis.identifiers.first().cloned();
+        item.detected = serde_json::to_value(&analysis.detected).unwrap_or(Value::Null);
+        store::suggest_inbox(ctx.pool(), &item).await?;
+        return Ok(false);
+    };
+    let outcome = place(
+        ctx,
+        &incoming,
+        kind,
+        &owner.record,
+        analysis.detected.clone(),
+        false,
+        &analysis,
+    )
+    .await?;
+    let (status, document_id) = match &outcome {
+        Outcome::Stored(document) | Outcome::AlreadyStored(document) => {
+            (INBOX_RESOLVED, Some(document.id))
+        }
+        Outcome::Pending(_) => (INBOX_DISCARDED, None),
+    };
+    let mut tx = ctx.begin().await?;
+    store::close_inbox(
+        &mut tx,
+        item.id,
+        status,
+        document_id,
+        actor_id(ctx).as_deref(),
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(document_id.is_some())
+}
+
 pub(crate) async fn discard(ctx: &Ctx<'_>, id: Uuid) -> Result<(), AppError> {
     require(ctx, MANAGE)?;
     let item = open_item(ctx, id).await?;
@@ -1122,6 +1258,72 @@ pub(crate) async fn file_content(
     })
 }
 
+pub(crate) async fn record_download(
+    ctx: &Ctx<'_>,
+    tx: &mut Tx,
+    document: &Document,
+    customer_name: Option<String>,
+    ip: Option<String>,
+) -> Result<(), AppError> {
+    let user_id = customer_name.is_none().then(|| actor_id(ctx)).flatten();
+    store::insert_download(
+        tx,
+        &Download {
+            id: Uuid::now_v7(),
+            document_id: document.id,
+            record_type: document.record_type.clone(),
+            record_id: document.record_id,
+            file_name: document.name.clone(),
+            user_id,
+            customer_name,
+            ip: ip.map(|ip| ip.chars().take(64).collect()),
+            downloaded_at: ctx.now(),
+        },
+    )
+    .await
+}
+
+pub(crate) struct DownloadSearch {
+    pub(crate) record_id: Option<String>,
+    pub(crate) user_id: Option<String>,
+    pub(crate) customers_only: bool,
+    pub(crate) from: Option<NaiveDate>,
+    pub(crate) to: Option<NaiveDate>,
+}
+
+pub(crate) async fn downloads(
+    ctx: &Ctx<'_>,
+    search: DownloadSearch,
+    offset: u64,
+    limit: u32,
+) -> Result<(Vec<Download>, u64), AppError> {
+    require(ctx, MANAGE)?;
+    let zone = ctx.organization_timezone().await?;
+    let start = |date: NaiveDate| {
+        date.and_time(chrono::NaiveTime::MIN)
+            .and_local_timezone(zone)
+            .earliest()
+            .map(|local| local.with_timezone(&chrono::Utc))
+    };
+    let record_id = match given(search.record_id) {
+        Some(value) => Some(Uuid::parse_str(&value).map_err(|_| {
+            AppError::invalid_fields(
+                "invalid record",
+                vec![FieldViolation::new("record_id", "must be a valid id")],
+            )
+        })?),
+        None => None,
+    };
+    let filter = DownloadFilter {
+        record_id,
+        user_id: given(search.user_id),
+        customers_only: search.customers_only,
+        from: search.from.and_then(start),
+        until: search.to.and_then(|date| date.succ_opt()).and_then(start),
+    };
+    store::downloads(ctx.pool(), &filter, offset, limit).await
+}
+
 pub(crate) async fn download(
     ctx: &Ctx<'_>,
     id: Uuid,
@@ -1130,6 +1332,7 @@ pub(crate) async fn download(
     let document = readable_document(ctx, id).await?;
     let content = file_content(ctx, document.file_id, document.name.clone()).await?;
     let mut tx = ctx.begin().await?;
+    record_download(ctx, &mut tx, &document, None, ip.clone()).await?;
     announce_from(
         ctx,
         &mut tx,
@@ -1215,6 +1418,8 @@ pub(crate) async fn test(
             is_expected: candidate.is_expected,
             warn_days: candidate.warn_days,
             portal_roles: candidate.portal_roles,
+            request_assignee_field: given(candidate.request_assignee_field),
+            request_service: given(candidate.request_service),
         };
         rules_match = analysis
             .text
@@ -1372,27 +1577,35 @@ async fn records_page(
     Ok((items, listing.total))
 }
 
-pub(crate) async fn matrix(
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, utoipa::ToSchema)]
+#[schema(as = DocumentSituationFilter)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum SituationFilter {
+    Missing,
+    Expired,
+    Expiring,
+}
+
+impl SituationFilter {
+    fn matches(self, situation: &str) -> bool {
+        match self {
+            Self::Missing => situation == "missing",
+            Self::Expired => situation == "expired",
+            Self::Expiring => matches!(situation, "due_5" | "due_15" | "expiring"),
+        }
+    }
+}
+
+async fn matrix_rows(
     ctx: &Ctx<'_>,
     record_type: &str,
-    search: Option<String>,
-    offset: u32,
-    limit: u32,
-) -> Result<(Vec<MatrixRow>, u64), AppError> {
-    require(ctx, READ)?;
-    let kinds: Vec<DocumentType> = expected_types(ctx)
-        .await?
-        .into_iter()
-        .filter(|kind| kind.record_types.iter().any(|known| known == record_type))
-        .collect();
-    if kinds.is_empty() {
-        return Ok((Vec::new(), 0));
-    }
-    let (records, total) = records_page(ctx, record_type, search, offset, limit).await?;
+    kinds: &[DocumentType],
+    records: Vec<(Uuid, String)>,
+) -> Result<Vec<MatrixRow>, AppError> {
     let ids: Vec<Uuid> = records.iter().map(|(id, _)| *id).collect();
     let documents = store::current_for_records(ctx.pool(), record_type, &ids).await?;
     let today = today(ctx).await?;
-    let rows = records
+    Ok(records
         .into_iter()
         .map(|(record_id, title)| MatrixRow {
             record_id,
@@ -1410,6 +1623,56 @@ pub(crate) async fn matrix(
                 })
                 .collect(),
         })
+        .collect())
+}
+
+pub(crate) async fn matrix(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+    search: Option<String>,
+    filter: Option<SituationFilter>,
+    offset: u32,
+    limit: u32,
+) -> Result<(Vec<MatrixRow>, u64), AppError> {
+    require(ctx, READ)?;
+    let kinds: Vec<DocumentType> = expected_types(ctx)
+        .await?
+        .into_iter()
+        .filter(|kind| kind.record_types.iter().any(|known| known == record_type))
+        .collect();
+    if kinds.is_empty() {
+        return Ok((Vec::new(), 0));
+    }
+    let Some(filter) = filter else {
+        let (records, total) = records_page(ctx, record_type, search, offset, limit).await?;
+        let rows = matrix_rows(ctx, record_type, &kinds, records).await?;
+        return Ok((rows, total));
+    };
+    let mut found = Vec::new();
+    let mut read = 0;
+    loop {
+        let (records, total) =
+            records_page(ctx, record_type, search.clone(), read, GAP_PAGE).await?;
+        found.extend(
+            matrix_rows(ctx, record_type, &kinds, records)
+                .await?
+                .into_iter()
+                .filter(|row| {
+                    row.cells
+                        .iter()
+                        .any(|(_, situation, _, _)| filter.matches(situation))
+                }),
+        );
+        read += GAP_PAGE;
+        if u64::from(read) >= total || read >= GAP_RECORDS {
+            break;
+        }
+    }
+    let total = found.len() as u64;
+    let rows = found
+        .into_iter()
+        .skip(offset as usize)
+        .take(limit as usize)
         .collect();
     Ok((rows, total))
 }

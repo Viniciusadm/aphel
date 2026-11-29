@@ -31,6 +31,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/document-library/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["document_library_downloads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/document-library/inbox": {
         parameters: {
             query?: never;
@@ -57,6 +73,22 @@ export interface paths {
         get: operations["document_library_inbox_count"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document-library/inbox/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["document_library_reprocess"];
         delete?: never;
         options?: never;
         head?: never;
@@ -105,6 +137,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["document_library_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document-library/inbox/{item_id}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["document_library_inbox_text"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -211,6 +259,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        DocumentDownload: {
+            customer_name?: string | null;
+            document_id: string;
+            downloaded_at: string;
+            file_name: string;
+            id: string;
+            ip?: string | null;
+            record_id: string;
+            record_title?: string | null;
+            record_type: string;
+            user_id?: string | null;
+        };
+        DocumentReprocessed: {
+            /** Format: int64 */
+            pending: number;
+            /** Format: int64 */
+            stored: number;
+        };
+        DocumentInboxText: {
+            text?: string | null;
+        };
         DocumentMatrixRow: {
             cells: components["schemas"]["DocumentMatrixCell"][];
             record_id: string;
@@ -329,6 +398,8 @@ export interface components {
             /** Format: int32 */
             position: number;
             record_types: string[];
+            request_assignee_field?: string | null;
+            request_service?: string | null;
             rules: components["schemas"]["DocumentRule"][];
             validity: string;
             /** Format: int32 */
@@ -382,6 +453,8 @@ export interface components {
                 /** Format: int32 */
                 position: number;
                 record_types: string[];
+                request_assignee_field?: string | null;
+                request_service?: string | null;
                 rules: components["schemas"]["DocumentRule"][];
                 validity: string;
                 /** Format: int32 */
@@ -413,6 +486,9 @@ export interface components {
              *     ]
              */
             record_types: string[];
+            /** @example account_manager */
+            request_assignee_field?: string | null;
+            request_service?: string | null;
             rules?: components["schemas"]["DocumentRule"][];
             /** @example from_document */
             validity: string;
@@ -438,6 +514,8 @@ export interface components {
                 /** Format: int32 */
                 position: number;
                 record_types: string[];
+                request_assignee_field?: string | null;
+                request_service?: string | null;
                 rules: components["schemas"]["DocumentRule"][];
                 validity: string;
                 /** Format: int32 */
@@ -489,6 +567,11 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        Data_DocumentInboxText: {
+            data: {
+                text?: string | null;
+            };
+        };
         Data_LibraryDocumentResponse: {
             data: {
                 /** Format: date-time */
@@ -523,6 +606,14 @@ export interface components {
             /** @example organizations.organization */
             record_type: string;
         };
+        Data_DocumentReprocessed: {
+            data: {
+                /** Format: int64 */
+                pending: number;
+                /** Format: int64 */
+                stored: number;
+            };
+        };
         Data_DocumentInboxCountResponse: {
             data: {
                 /** Format: int64 */
@@ -551,6 +642,21 @@ export interface components {
                 source: string;
                 source_detail?: string | null;
             }[];
+        };
+        Page_DocumentDownload: {
+            data: {
+                customer_name?: string | null;
+                document_id: string;
+                downloaded_at: string;
+                file_name: string;
+                id: string;
+                ip?: string | null;
+                record_id: string;
+                record_title?: string | null;
+                record_type: string;
+                user_id?: string | null;
+            }[];
+            meta: components["schemas"]["PageMeta"];
         };
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
@@ -664,6 +770,43 @@ export interface operations {
             };
         };
     };
+    document_library_downloads: {
+        parameters: {
+            query?: {
+                record_id?: string;
+                user_id?: string;
+                customers_only?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Downloads of documents, newest first: the file, the owner, who downloaded it (a user or a person of the customer area) and from which IP. Filtered by owner record, user, customer area and day (`from`, `to`, in the company's time zone). Needs `document_library.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DocumentDownload"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     document_library_inbox: {
         parameters: {
             query?: never;
@@ -700,6 +843,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Data_DocumentInboxCountResponse"];
+                };
+            };
+        };
+    };
+    document_library_reprocess: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every pending file is read again with the current types and rules: the ones that can now be placed are kept, the others stay pending with the new suggestion. Needs `document_library.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DocumentReprocessed"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -841,11 +1034,52 @@ export interface operations {
             };
         };
     };
+    document_library_inbox_text: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The beginning of the text read from the pending file, as the rules see it; null when there is none (an image, for example). Needs `document_library.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DocumentInboxText"];
+                };
+            };
+            /** @description Pending file not found (`document_inbox_item_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Already handled (`document_inbox_item_closed`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     document_library_matrix: {
         parameters: {
             query: {
                 record_type: string;
                 search?: string;
+                situation?: "missing" | "expired" | "expiring";
                 page?: number;
                 per_page?: number;
             };
@@ -855,7 +1089,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed */
+            /** @description Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed. `situation` (`missing`, `expired` or `expiring`) keeps the records with at least one expected type in it, looking at up to 20,000 records */
             200: {
                 headers: {
                     [name: string]: unknown;

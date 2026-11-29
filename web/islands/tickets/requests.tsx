@@ -18,6 +18,7 @@ interface Ticket {
   stage?: string | null
   situation?: 'open' | 'resolved' | 'canceled' | null
   created_at?: string | null
+  replies?: { body: string; at: string }[]
 }
 
 interface Service {
@@ -148,6 +149,19 @@ function Requests(props: PortalSectionProps) {
                   {ticket.service ? ` · ${ticket.service}` : ''}
                   {ticket.created_at ? ` · ${format(t.createdAt, { date: formatDate(ticket.created_at, props.locale) })}` : ''}
                 </div>
+                {ticket.replies && ticket.replies.length > 0 && (
+                  <details>
+                    <summary>{format(t.replies, { count: ticket.replies.length })}</summary>
+                    <ul className="ap-list">
+                      {ticket.replies.map((reply) => (
+                        <li key={reply.at}>
+                          <div className="ap-muted">{formatDate(reply.at, props.locale)}</div>
+                          <div className="ap-reply">{reply.body}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </div>
               <span className="ap-badge" data-tone={ticket.situation === 'resolved' ? 'success' : undefined}>
                 {ticket.stage || (ticket.situation ? t[ticket.situation] : '')}

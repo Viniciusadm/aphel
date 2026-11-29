@@ -18,15 +18,18 @@ const certificatesModule = defineModule({
         render: CertificateSection,
       })
     }
-    app.settings('data', {
-      group: 'compliance',
-      path: 'certificates',
+    app.routes([
+      {
+        path: 'certificates',
+        lazy: async () => ({ Component: (await import('./CertificatesPage')).CertificatesPage }),
+      },
+    ])
+    app.nav({
+      to: '/certificates',
       label: 'page.title',
-      description: 'page.description',
       icon: KeyRound,
-      permission: VIEW_PERMISSION,
-      order: 130,
-      lazy: async () => ({ Component: (await import('./CertificatesPage')).CertificatesPage }),
+      permission: [VIEW_PERMISSION, MANAGE_PERMISSION],
+      order: 197,
     })
   },
 })

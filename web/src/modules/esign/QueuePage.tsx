@@ -1,17 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '@/api'
+import { useSession } from '@/app/session/session-context'
+import { ConfirmDialog, notifySuccess } from '@/components/feedback'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
+import { SearchInput } from '@/components/ui/search-input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { components } from '@/modules/esign/api-types'
-import { ESIGN_KEY, esignKeys, fileDownloadUrl, formatDateTime, getRecordResource, useRecordFormatting, useRecordTypeName } from '@/sdk'
+import { ESIGN_KEY, SEND_PERMISSION, esignApi, esignKeys, fileDownloadUrl, formatDateTime, getRecordResource, useInvalidateEsign, useRecordFormatting, useRecordTypeName, type EsignRequest } from '@/sdk'
+import { EmailSignedDialog } from './EmailSignedDialog'
 
 type QueuePageData = components['schemas']['Page_EsignQueueItem']
 
@@ -23,9 +27,16 @@ export function QueuePage() {
   const formatting = useRecordFormatting()
   const [group, setGroup] = useState<(typeof GROUPS)[number]>('pending')
   const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const term = useDeferredValue(search.trim())
+  const { hasPermission } = useSession()
+  const canSend = hasPermission(SEND_PERMISSION)
+  const invalidate = useInvalidateEsign()
+  const [cancelling, setCancelling] = useState<EsignRequest | null>(null)
+  const [emailing, setEmailing] = useState<EsignRequest | null>(null)
   const queue = useQuery({
-    queryKey: [...esignKeys.all, 'queue', group, page],
-    queryFn: () => api.get<QueuePageData>('/v1/esign/queue', { query: { group, page } }),
+    queryKey: [...esignKeys.all, 'queue', group, term, page],
+    queryFn: () => api.get<QueuePageData>('/v1/esign/queue', { query: { group, search: term || undefined, page } }),
   })
   const meta = queue.data?.meta
   const pages = meta ? Math.max(1, Math.ceil(meta.total / meta.per_page)) : 1
@@ -40,6 +51,14 @@ export function QueuePage() {
           </Button>
         ))}
       </div>
+      <SearchInput
+        value={search}
+        onValueChange={(value) => { setSearch(value); setPage(1) }}
+        aria-label={t('queue.search')}
+        placeholder={t('queue.search')}
+        clearLabel={t('queue.clearSearch')}
+        wrapperClassName="max-w-sm"
+      />
       {queue.isError ? (
         <ErrorState onRetry={() => void queue.refetch()} />
       ) : !queue.data ? (
@@ -69,9 +88,17 @@ export function QueuePage() {
                     <td className="p-2"><Badge variant="outline">{t(`status.${request.status}`, { defaultValue: request.status })}</Badge></td>
                     <td className="p-2">{formatDateTime(request.updated_at, formatting)}</td>
                     <td className="p-2">
-                      <a className="underline" href={fileDownloadUrl(request.signed_file_id ?? request.file_id)}>
-                        {t(request.signed_file_id ? 'queue.signed' : 'queue.original')}
-                      </a>
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <a className="underline" href={fileDownloadUrl(request.signed_file_id ?? request.file_id)}>
+                          {t(request.signed_file_id ? 'queue.signed' : 'queue.original')}
+                        </a>
+                        {canSend && request.signed_file_id && (
+                          <Button size="sm" variant="outline" onClick={() => setEmailing(request as EsignRequest)}>{t('email.action')}</Button>
+                        )}
+                        {canSend && ['sent', 'queued'].includes(request.status) && (
+                          <Button size="sm" variant="outline" onClick={() => setCancelling(request as EsignRequest)}>{t('deal.cancel')}</Button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )
@@ -87,6 +114,21 @@ export function QueuePage() {
           <Button variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t('queue.next')}</Button>
         </div>
       )}
+      {emailing && <EmailSignedDialog request={emailing} onClose={() => setEmailing(null)} />}
+      <ConfirmDialog
+        open={cancelling !== null}
+        onOpenChange={(open) => !open && setCancelling(null)}
+        title={t('confirmCancel.title')}
+        description={t('confirmCancel.description', { name: cancelling?.file_name ?? '' })}
+        confirmLabel={t('confirmCancel.confirm')}
+        variant="destructive"
+        onConfirm={async () => {
+          if (!cancelling) return
+          await esignApi.cancel(cancelling.id)
+          notifySuccess(t('deal.cancelled'))
+          await invalidate()
+        }}
+      />
     </Page>
   )
 }

@@ -6,8 +6,8 @@ use sqlx::types::Json;
 use uuid::Uuid;
 
 use crate::model::{
-    Document, DocumentType, Extraction, INBOX_OPEN, InboxItem, OwnerRule, Rule, STATUS_EXPIRED,
-    STATUS_REPLACED, STATUS_VALID,
+    Document, DocumentType, Download, DownloadFilter, Extraction, INBOX_OPEN, InboxItem, OwnerRule,
+    Rule, STATUS_EXPIRED, STATUS_REPLACED, STATUS_VALID,
 };
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::database::Db;
@@ -25,7 +25,8 @@ fn optional_uuid(value: Option<String>, column: &str) -> Result<Option<Uuid>, Ap
 macro_rules! types {
     () => {
         "SELECT id, `key`, name, group_name, record_types, name_pattern, validity, validity_days, versioning, \
-         owner_by_root, rules, extraction, position, is_active, is_expected, warn_days, portal_roles FROM document_types "
+         owner_by_root, rules, extraction, position, is_active, is_expected, warn_days, portal_roles, \
+         request_assignee_field, request_service FROM document_types "
     };
 }
 
@@ -53,6 +54,8 @@ fn document_type(row: &MySqlRow) -> Result<DocumentType, AppError> {
         is_expected: row.try_get("is_expected")?,
         warn_days: row.try_get("warn_days")?,
         portal_roles: row.try_get::<Json<Vec<String>>, _>("portal_roles")?.0,
+        request_assignee_field: row.try_get("request_assignee_field")?,
+        request_service: row.try_get("request_service")?,
     })
 }
 
@@ -90,14 +93,16 @@ pub(crate) async fn type_key_taken(
 pub(crate) async fn save_type(tx: &mut Tx, kind: &DocumentType) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO document_types (id, `key`, name, group_name, record_types, name_pattern, validity, validity_days, \
-         versioning, owner_by_root, rules, extraction, position, is_active, is_expected, warn_days, portal_roles) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) \
+         versioning, owner_by_root, rules, extraction, position, is_active, is_expected, warn_days, portal_roles, \
+         request_assignee_field, request_service) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) \
          ON DUPLICATE KEY UPDATE `key` = VALUES(`key`), name = VALUES(name), group_name = VALUES(group_name), \
          record_types = VALUES(record_types), name_pattern = VALUES(name_pattern), validity = VALUES(validity), \
          validity_days = VALUES(validity_days), versioning = VALUES(versioning), owner_by_root = VALUES(owner_by_root), \
          rules = VALUES(rules), extraction = VALUES(extraction), position = VALUES(position), \
          is_active = VALUES(is_active), is_expected = VALUES(is_expected), warn_days = VALUES(warn_days), \
-         portal_roles = VALUES(portal_roles), updated_at = CURRENT_TIMESTAMP(6)",
+         portal_roles = VALUES(portal_roles), request_assignee_field = VALUES(request_assignee_field), \
+         request_service = VALUES(request_service), updated_at = CURRENT_TIMESTAMP(6)",
     )
     .bind(kind.id.to_string())
     .bind(&kind.key)
@@ -116,6 +121,8 @@ pub(crate) async fn save_type(tx: &mut Tx, kind: &DocumentType) -> Result<(), Ap
     .bind(kind.is_expected)
     .bind(kind.warn_days)
     .bind(Json(&kind.portal_roles))
+    .bind(&kind.request_assignee_field)
+    .bind(&kind.request_service)
     .execute(&mut **tx)
     .await?;
     Ok(())
@@ -517,6 +524,25 @@ pub(crate) async fn insert_inbox(tx: &mut Tx, item: &InboxItem) -> Result<(), Ap
     Ok(())
 }
 
+pub(crate) async fn suggest_inbox(pool: &Db, item: &InboxItem) -> Result<(), AppError> {
+    sqlx::query(
+        "UPDATE document_inbox SET reason = ?, detail = ?, document_type_id = ?, record_type = ?, record_id = ?, \
+         found_identifier = ?, detected = ? WHERE id = ? AND status = ?",
+    )
+    .bind(&item.reason)
+    .bind(&item.detail)
+    .bind(item.document_type_id.map(|id| id.to_string()))
+    .bind(&item.record_type)
+    .bind(item.record_id.map(|id| id.to_string()))
+    .bind(&item.found_identifier)
+    .bind(Json(&item.detected))
+    .bind(item.id.to_string())
+    .bind(INBOX_OPEN)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
 pub(crate) async fn close_inbox(
     tx: &mut Tx,
     id: Uuid,
@@ -571,4 +597,88 @@ pub(crate) async fn replace_owner_rules(tx: &mut Tx, rules: &[OwnerRule]) -> Res
             .await?;
     }
     Ok(())
+}
+
+pub(crate) async fn insert_download(tx: &mut Tx, download: &Download) -> Result<(), AppError> {
+    sqlx::query(
+        "INSERT INTO library_downloads (id, document_id, record_type, record_id, file_name, user_id, customer_name, ip, downloaded_at) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(download.id.to_string())
+    .bind(download.document_id.to_string())
+    .bind(&download.record_type)
+    .bind(download.record_id.to_string())
+    .bind(&download.file_name)
+    .bind(&download.user_id)
+    .bind(&download.customer_name)
+    .bind(&download.ip)
+    .bind(download.downloaded_at.naive_utc())
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+fn download_filter(query: &mut sqlx::QueryBuilder<sqlx::MySql>, filter: &DownloadFilter) {
+    query.push(" WHERE 1 = 1");
+    if let Some(record_id) = filter.record_id {
+        query.push(" AND record_id = ");
+        query.push_bind(record_id.to_string());
+    }
+    if let Some(user_id) = &filter.user_id {
+        query.push(" AND user_id = ");
+        query.push_bind(user_id.clone());
+    }
+    if filter.customers_only {
+        query.push(" AND customer_name IS NOT NULL");
+    }
+    if let Some(from) = filter.from {
+        query.push(" AND downloaded_at >= ");
+        query.push_bind(from.naive_utc());
+    }
+    if let Some(until) = filter.until {
+        query.push(" AND downloaded_at < ");
+        query.push_bind(until.naive_utc());
+    }
+}
+
+pub(crate) async fn downloads(
+    pool: &Db,
+    filter: &DownloadFilter,
+    offset: u64,
+    limit: u32,
+) -> Result<(Vec<Download>, u64), AppError> {
+    let mut query = sqlx::QueryBuilder::new(
+        "SELECT id, document_id, record_type, record_id, file_name, user_id, customer_name, ip, downloaded_at FROM library_downloads",
+    );
+    download_filter(&mut query, filter);
+    query.push(" ORDER BY downloaded_at DESC, id DESC LIMIT ");
+    query.push_bind(limit);
+    query.push(" OFFSET ");
+    query.push_bind(offset);
+    let items = query
+        .build()
+        .fetch_all(pool)
+        .await?
+        .iter()
+        .map(|row| {
+            let id: String = row.try_get("id")?;
+            let document_id: String = row.try_get("document_id")?;
+            let record_id: String = row.try_get("record_id")?;
+            Ok(Download {
+                id: parse_uuid(&id, "library_downloads.id")?,
+                document_id: parse_uuid(&document_id, "library_downloads.document_id")?,
+                record_type: row.try_get("record_type")?,
+                record_id: parse_uuid(&record_id, "library_downloads.record_id")?,
+                file_name: row.try_get("file_name")?,
+                user_id: row.try_get("user_id")?,
+                customer_name: row.try_get("customer_name")?,
+                ip: row.try_get("ip")?,
+                downloaded_at: utc(row.try_get("downloaded_at")?),
+            })
+        })
+        .collect::<Result<Vec<_>, AppError>>()?;
+    let mut count = sqlx::QueryBuilder::new("SELECT COUNT(*) FROM library_downloads");
+    download_filter(&mut count, filter);
+    let total: i64 = count.build_query_scalar().fetch_one(pool).await?;
+    Ok((items, u64::try_from(total).unwrap_or(0)))
 }

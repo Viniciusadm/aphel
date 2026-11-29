@@ -84,6 +84,10 @@ export const esignApi = {
     api.get<EsignRequest[]>(`${BASE}/requests`, { query: { record_type: recordType, record_id: recordId } }),
   create: (body: CreateEsignRequest) => api.post<EsignRequest>(`${BASE}/requests`, body),
   cancel: (requestId: string) => api.post<EsignRequest>(`${BASE}/requests/${encodeURIComponent(requestId)}/cancel`),
+  email: (requestId: string, body: { recipients: string[]; message?: string }) =>
+    api.post<EsignRequest>(`${BASE}/requests/${encodeURIComponent(requestId)}/email`, body),
+  check: (recordType: string, recordId: string, provider: string) =>
+    api.get<{ signers: string[] }>(`${BASE}/check`, { query: { record_type: recordType, record_id: recordId, provider } }),
 }
 
 export function useEsignStatus(enabled = true) {

@@ -1,12 +1,13 @@
 import { DialogForm } from '@/components/ui/dialog-form'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, FileSignature, Loader2, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Download, FileSignature, Loader2, Mail, Plus, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { api, isApiError } from '@/api'
 import type { components } from '@/modules/esign/api-types'
 import { useSession } from '@/app/session/session-context'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Badge, type BadgeProps } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,6 +25,7 @@ import type { RecordTabRenderProps } from '@/kernel/modules/define'
 import {ESIGN_KEY, SEND_PERMISSION, esignApi, esignKeys, useEsignRequests, useEsignStatus, useInvalidateEsign, type EsignRequest, type EsignRequestStatus, type EsignSignerInput, type EsignSignerStatus, type EsignProvider} from '@/sdk'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
+import { EmailSignedDialog } from './EmailSignedDialog'
 
 type Deal = components['schemas']['DealResponse']
 type Contact = components['schemas']['ContactResponse']
@@ -141,6 +143,7 @@ function RequestRow({ request, canCancel }: { request: EsignRequest; canCancel: 
   const formatting = useRecordFormatting()
   const invalidate = useInvalidateEsign()
   const [confirming, setConfirming] = useState(false)
+  const [emailing, setEmailing] = useState(false)
 
   const cancel = async () => {
     try {
@@ -191,12 +194,19 @@ function RequestRow({ request, canCancel }: { request: EsignRequest; canCancel: 
             </a>
           </Button>
         )}
+        {canCancel && request.signed_file_id && (
+          <Button size="sm" variant="outline" onClick={() => setEmailing(true)}>
+            <Mail aria-hidden="true" />
+            {t('email.action')}
+          </Button>
+        )}
         {canCancel && ['sent', 'queued'].includes(request.status) && (
           <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>
             {t('deal.cancel')}
           </Button>
         )}
       </div>
+      {emailing && <EmailSignedDialog request={request} onClose={() => setEmailing(false)} />}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
@@ -239,7 +249,7 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
     queryFn: () => api.get<Contact>(`/v1/people/${encodeURIComponent(contactId!)}`),
     enabled: open && Boolean(contactId),
   })
-  const [fileId, setFileId] = useState<string | null>(null)
+  const [fileIds, setFileIds] = useState<string[] | null>(null)
   const [signers, setSigners] = useState<SignerDraft[]>([])
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
@@ -254,7 +264,15 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
     (attachment) =>
       attachment.file.mime_type === 'application/pdf' || attachment.file.original_name.toLowerCase().endsWith('.pdf'),
   )
-  const chosenFile = fileId ?? pdfs[0]?.file.id ?? null
+  const chosen = fileIds ?? (pdfs[0] ? [pdfs[0].file.id] : [])
+  const check = useQuery({
+    queryKey: [...esignKeys.all, 'check', recordType, recordId, provider?.key ?? ''],
+    queryFn: () => esignApi.check(recordType, recordId, provider!.key),
+    enabled: open && selfSigning,
+    retry: false,
+    staleTime: 0,
+  })
+  const toggleFile = (id: string, checked: boolean) => setFileIds(checked ? [...chosen, id] : chosen.filter((value) => value !== id))
   const contactSuggestion =
     contact.data?.email && !signers.some((signer) => signer.contact_id === contact.data?.id) ? contact.data : null
 
@@ -262,7 +280,7 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
     if (pending) return
     onOpenChange(next)
     if (!next) {
-      setFileId(null)
+      setFileIds(null)
       setSigners([])
       setMessage('')
     }
@@ -279,34 +297,40 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
   const removeSigner = (key: number) => setSigners((current) => current.filter((signer) => signer.key !== key))
 
   const valid =
-    Boolean(chosenFile) &&
+    chosen.length > 0 &&
     Boolean(provider) &&
     (selfSigning ||
       (signers.length > 0 &&
         signers.every((signer) => signer.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signer.email.trim()))))
 
   const send = async () => {
-    if (!chosenFile || !valid) return
+    if (!valid) return
     setPending(true)
+    let remaining = chosen
     try {
-      await esignApi.create({
-        record_type: recordType,
-        record_id: recordId,
-        provider: provider?.key,
-        ordered: canOrder && ordered,
-        file_id: chosenFile,
-        signers: selfSigning ? [] : signers.map(({ name, email, contact_id }) => ({
-          name: name.trim(),
-          email: email.trim(),
-          contact_id,
-        })),
-        message: message.trim() || undefined,
-      })
-      notifySuccess(t('deal.sent'))
+      for (const fileId of chosen) {
+        await esignApi.create({
+          record_type: recordType,
+          record_id: recordId,
+          provider: provider?.key,
+          ordered: canOrder && ordered,
+          file_id: fileId,
+          signers: selfSigning ? [] : signers.map(({ name, email, contact_id }) => ({
+            name: name.trim(),
+            email: email.trim(),
+            contact_id,
+          })),
+          message: message.trim() || undefined,
+        })
+        remaining = remaining.filter((value) => value !== fileId)
+      }
+      notifySuccess(t('deal.sent', { count: chosen.length }))
       await Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: ['files'] })])
       setPending(false)
       close(false)
     } catch (error) {
+      setFileIds(remaining)
+      await invalidate()
       setPending(false)
       notifyKnown(error, t)
     }
@@ -347,7 +371,8 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
               </NativeSelect>
             </Field>
           )}
-          <Field id="esign-file" label={t('dialog.file')}>
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-sm font-medium">{t('dialog.file')}</legend>
             {attachments.isPending ? (
               <Skeleton className="h-9 w-full" />
             ) : attachments.isError ? (
@@ -355,15 +380,25 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
             ) : pdfs.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('dialog.noPdf')}</p>
             ) : (
-              <NativeSelect value={chosenFile ?? undefined} onValueChange={setFileId} disabled={pending} id="esign-file"><option value="" disabled>{t('dialog.filePlaceholder')}</option>
-                  {pdfs.map((attachment) => (
-                    <option key={attachment.id} value={attachment.file.id}>
-                      {attachment.file.original_name}
-                    </option>
-                  ))}
-                </NativeSelect>
+              <div className="grid max-h-48 gap-2 overflow-y-auto">
+                {pdfs.map((attachment) => (
+                  <label key={attachment.id} className="flex min-w-0 items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={chosen.includes(attachment.file.id)}
+                      disabled={pending}
+                      onCheckedChange={(checked) => toggleFile(attachment.file.id, checked === true)}
+                    />
+                    <span className="truncate">{attachment.file.original_name}</span>
+                  </label>
+                ))}
+              </div>
             )}
-          </Field>
+          </fieldset>
+          {selfSigning && check.isError && (
+            <p className="rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-sm" role="alert">
+              {t('dialog.notReady', { reason: check.error.message })}
+            </p>
+          )}
           {selfSigning ? (
             <p className="text-sm text-muted-foreground">{t('dialog.selfSigning', { provider: provider?.label ?? '' })}</p>
           ) : (

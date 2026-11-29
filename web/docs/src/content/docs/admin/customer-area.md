@@ -19,6 +19,32 @@ The company's page lists who reaches it, where the role can be changed, the invi
 
 **Roles.** `admin` sees every section. The other roles come from the installed sections: each section says which roles see it, and a section that names none is seen by everyone with access to the company. A plugin of payroll may declare a `dp` role, for example, so the person who only handles payroll sees just that section.
 
+## Sign in with a company identifier
+
+Clients sign in with their e-mail and password. A plugin can also accept an identifier of the company: with `br_identity`, the sign-in page asks for **E-mail ou CNPJ**. The password is still the one of the person's own account: Aphel finds the companies whose identifier field holds the value and signs in an account with access to one of them whose password matches. When accounts of the same company share a password, the most recently used one signs in, so give each person their own password.
+
+- A wrong identifier, a company without access and a wrong password give the same message.
+- Attempts are limited like e-mail sign-in: 10 per identifier every 15 minutes, besides the limit per network address.
+- Only the 10 most recently used accounts of a company are tried; anyone else signs in with the e-mail.
+- Passwords are recovered by e-mail, and the sign-in link by e-mail also needs the e-mail address.
+
+**From a plugin**, the identifier is data only:
+
+```toml
+[[contribute]]
+point = "customer_portal.login_identifier"
+name = "cnpj"
+
+[contribute.data]
+label = { "pt-BR" = "CNPJ", en = "CNPJ" }
+field = "tax_id"
+pattern = "[0-9A-Z]{12}[0-9]{2}"
+ignore = ".-/ "
+uppercase = true
+```
+
+`field` is a filterable field of the company record (`organizations.organization`). The typed value has the `ignore` characters removed and, with `uppercase`, is uppercased; it must then match the whole `pattern`. A value with `@` is always treated as an e-mail.
+
 ## On the site
 
 The area answers at `/area` under the site address and appears in *My account* (`/conta`). It needs a signed-in customer, is never cached and is not indexed. The page shows the companies of the person (a list to switch when there are several), and a tab for each section the person's role sees in the chosen company. The chosen company and section stay in the address (`?empresa=<id>&secao=<key>`), so the page can be bookmarked.
@@ -28,7 +54,7 @@ The area answers at `/area` under the site address and appears in *My account* (
 | Section | Module | What the person does |
 | --- | --- | --- |
 | **Documentos** | `document_library` | Sees the documents of the company by group and type (valid or expired, with dates), downloads them, and asks for a missing or expired one, which opens a request. Every download publishes `document.downloaded` with the customer, kept in the audit for privacy rules. |
-| **Pedidos** | `tickets` | Sees the requests of the company with their stage and opens a new one, choosing among the services marked **O cliente pode pedir pela área do cliente** in the service catalog. The request arrives with the company, the person as requester and the channel `web`, and follows the usual service, team and SLA rules. |
+| **Pedidos** | `tickets` | Sees the requests of the company with their stage and opens a new one, choosing among the services marked **O cliente pode pedir pela área do cliente** in the service catalog. The request arrives with the company, the person as requester and the channel `web`, and follows the usual service, team and SLA rules. It also shows the office's replies: messages already sent to the person who asked, in a conversation linked to the ticket after it was opened. Internal notes never appear. |
 
 Both are seen by every role. Plugins add others, such as payroll.
 

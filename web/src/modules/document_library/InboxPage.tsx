@@ -1,4 +1,5 @@
-import { CheckCheck, ExternalLink, FileQuestion, Inbox, Trash2 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { CheckCheck, ExternalLink, FileQuestion, Inbox, RefreshCw, Trash2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import { fieldViolations, isApiError } from '@/api'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
@@ -22,6 +23,7 @@ import {
   MANAGE_PERMISSION,
   inboxFileUrl,
   libraryApi,
+  libraryKeys,
   useDocumentTypes,
   useInbox,
   useInboxCount,
@@ -147,6 +149,24 @@ function ResolveDialog({ item, types, onClose }: { item: InboxItem; types: Docum
   )
 }
 
+function ExtractedText({ itemId }: { itemId: string }) {
+  const t = useModuleTranslation(DOCUMENT_LIBRARY_KEY)
+  const [open, setOpen] = useState(false)
+  const text = useQuery({ queryKey: [...libraryKeys.all, 'inbox-text', itemId], queryFn: () => libraryApi.inboxText(itemId), enabled: open })
+  return (
+    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer text-sm text-muted-foreground">{t('editor.test.text')}</summary>
+      {text.isError ? (
+        <ErrorState onRetry={() => void text.refetch()} />
+      ) : !text.data ? (
+        open && <Skeleton className="mt-1 h-16 w-full" />
+      ) : (
+        <pre className="mt-1 max-h-60 overflow-auto rounded border bg-background p-2 text-xs whitespace-pre-wrap">{text.data.text ?? t('editor.test.noText')}</pre>
+      )}
+    </details>
+  )
+}
+
 function InboxRow({ item, types, onResolve, onDiscard }: { item: InboxItem; types: DocumentType[]; onResolve: () => void; onDiscard: () => void }) {
   const t = useModuleTranslation(DOCUMENT_LIBRARY_KEY)
   const formatting = useRecordFormatting()
@@ -184,6 +204,7 @@ function InboxRow({ item, types, onResolve, onDiscard }: { item: InboxItem; type
         </div>
       </div>
       <p className="text-sm text-muted-foreground">{t(`reasonHelp.${item.reason}`, { defaultValue: '' })}</p>
+      <ExtractedText itemId={item.id} />
     </li>
   )
 }
@@ -195,11 +216,30 @@ export function InboxPage() {
   const invalidate = useInvalidateLibrary()
   const [resolving, setResolving] = useState<InboxItem | null>(null)
   const [discarding, setDiscarding] = useState<InboxItem | null>(null)
+  const [reprocessing, setReprocessing] = useState(false)
+  const reprocess = async () => {
+    setReprocessing(true)
+    try {
+      const result = await libraryApi.reprocess()
+      await invalidate()
+      notifySuccess(t('inbox.reprocessed', { stored: result.stored, pending: result.pending }))
+    } catch (failure) {
+      notifyError(failure)
+    } finally {
+      setReprocessing(false)
+    }
+  }
   const activeTypes = (types.data ?? []).filter((kind) => kind.is_active)
 
   return (
     <Page>
       <PageHeader title={t('inbox.title')} description={t('inbox.description')} />
+      {(inbox.data?.length ?? 0) > 0 && (
+        <Button variant="outline" className="justify-self-start self-start" disabled={reprocessing} onClick={() => void reprocess()}>
+          <RefreshCw aria-hidden="true" />
+          {t('inbox.reprocess')}
+        </Button>
+      )}
       {inbox.isPending || types.isPending ? (
         <div className="grid gap-2" aria-busy="true">
           <Skeleton className="h-20 w-full" />

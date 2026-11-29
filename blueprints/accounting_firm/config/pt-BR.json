@@ -3,7 +3,7 @@
   "format_version": 1,
   "min_aphel_version": "0.1.0",
   "name": "Escritório de contabilidade",
-  "description": "Biblioteca de documentos dos clientes com os 28 tipos (certidões, documentos da empresa, DP e guias fiscais), as regras de reconhecimento das certidões do DF e a identificação da empresa pela pasta (código do Dexion).",
+  "description": "Biblioteca de documentos dos clientes com os 35 tipos (certidões, documentos da empresa, DP e guias fiscais), as regras de reconhecimento das certidões do DF e a identificação da empresa pela pasta (código do Dexion). Pedidos de documento vão para o responsável no escritório. Inclui o aviso (em rascunho) que envia o PDF assinado por e-mail ao cliente. Inclui também, em rascunho, o aviso por WhatsApp ao responsável sobre pedidos do portal e o envio do PDF assinado por WhatsApp.",
   "author": "Aphel",
   "locale": "pt-BR",
   "sections": {
@@ -79,6 +79,12 @@
         "key": "responsavel_escritorio",
         "label": "Responsável no escritório",
         "type": "user"
+      },
+      {
+        "record_type": "organizations.organization",
+        "key": "whatsapp",
+        "label": "WhatsApp",
+        "type": "phone"
       }
     ],
     "document_types": {
@@ -106,7 +112,9 @@
               "v[aá]lida\\s+at[eé]\\s+(\\d{2}/\\d{2}/\\d{4})"
             ]
           },
-          "position": 0
+          "position": 0,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "sitfis",
@@ -120,7 +128,10 @@
           "versioning": "replace",
           "rules": [],
           "extraction": {},
-          "position": 1
+          "position": 1,
+          "is_expected": true,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "fgts",
@@ -149,7 +160,9 @@
               "validade\\s*:\\s*\\d{2}/\\d{2}/\\d{4}\\s+a\\s+(\\d{2}/\\d{2}/\\d{4})"
             ]
           },
-          "position": 2
+          "position": 2,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "gdf",
@@ -178,7 +191,9 @@
               "v[aá]lida\\s+at[eé]\\s+(\\d{1,2}\\s+de\\s+[a-zçã]+\\s+de\\s+\\d{4})"
             ]
           },
-          "position": 3
+          "position": 3,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "gdf_da",
@@ -206,7 +221,36 @@
               "v[aá]lida\\s+at[eé]\\s+(\\d{1,2}\\s+de\\s+[a-zçã]+\\s+de\\s+\\d{4})"
             ]
           },
-          "position": 4
+          "position": 4,
+          "is_expected": true,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
+        },
+        {
+          "key": "tjdft_especial",
+          "name": "Certidão Especial (TJDFT)",
+          "group_name": "Certidões",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_TJDFT_Especial_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "TRIBUNAL DE JUSTICA DO DISTRITO FEDERAL"
+            },
+            {
+              "scope": "header",
+              "text": "ESPECIAL"
+            }
+          ],
+          "is_expected": true,
+          "position": 5,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "falencia",
@@ -225,7 +269,10 @@
               "text": "FALENCIAS E RECUPERACOES"
             }
           ],
-          "position": 5
+          "position": 6,
+          "is_expected": true,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "protesto",
@@ -238,7 +285,9 @@
           "validity": "fixed_days",
           "validity_days": 30,
           "versioning": "replace",
-          "position": 6
+          "position": 7,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "trab_nac",
@@ -263,7 +312,9 @@
               "validade\\s*:\\s*(\\d{2}/\\d{2}/\\d{4})"
             ]
           },
-          "position": 7
+          "position": 8,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "trab_df",
@@ -283,7 +334,10 @@
               "text": "TRIBUNAL REGIONAL DO TRABALHO DA 10"
             }
           ],
-          "position": 8
+          "position": 9,
+          "is_expected": true,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "jf",
@@ -306,7 +360,10 @@
               "text": "CERTIDAO JUDICIAL"
             }
           ],
-          "position": 9
+          "position": 10,
+          "is_expected": true,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "criminal",
@@ -325,7 +382,10 @@
               "text": "ACOES CRIMINAIS"
             }
           ],
-          "position": 10
+          "position": 11,
+          "is_expected": true,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "simplificada",
@@ -350,7 +410,101 @@
               "emitid[ao]\\s+em:?\\s*(\\d{2}/\\d{2}/\\d{4})"
             ]
           },
-          "position": 11
+          "position": 12,
+          "is_expected": true,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
+        },
+        {
+          "key": "cnj",
+          "name": "Certidão de Improbidade e Inelegibilidade (CNJ)",
+          "group_name": "Certidões",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_CNJ_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "CONSELHO NACIONAL DE JUSTICA"
+            },
+            {
+              "scope": "anywhere",
+              "text": "IMPROBIDADE ADMINISTRATIVA"
+            }
+          ],
+          "extraction": {
+            "issued": [
+              "nesta\\s+data\\s*\\(?(\\d{2}/\\d{2}/\\d{4})",
+              "gerado\\s+em:?\\s*(\\d{2}/\\d{2}/\\d{4})"
+            ]
+          },
+          "is_expected": true,
+          "position": 13,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
+        },
+        {
+          "key": "cgu",
+          "name": "Certidão Negativa Correcional (CGU)",
+          "group_name": "Certidões",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_CGU_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "header",
+              "text": "CONTROLADORIA GERAL DA UNIAO"
+            }
+          ],
+          "is_expected": true,
+          "position": 14,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
+        },
+        {
+          "key": "tcu",
+          "name": "Certidão de Licitantes Inidôneos (TCU)",
+          "group_name": "Certidões",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Cert_TCU_{DDMMAA}.pdf",
+          "validity": "fixed_days",
+          "validity_days": 30,
+          "versioning": "replace",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "TRIBUNAL DE CONTAS DA UNIAO"
+            },
+            {
+              "scope": "anywhere",
+              "text": "INIDONE",
+              "required": false
+            },
+            {
+              "scope": "anywhere",
+              "text": "CONTAS JULGADAS IRREGULARES",
+              "required": false
+            }
+          ],
+          "extraction": {
+            "issued": [
+              "emitid[ao]\\s+[aà]s\\s+\\d{1,2}:\\d{2}(?::\\d{2})?\\s+do\\s+dia\\s+(\\d{2}/\\d{2}/\\d{4})"
+            ]
+          },
+          "is_expected": true,
+          "position": 15,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "cont_social",
@@ -362,7 +516,9 @@
           "name_pattern": "Cont_Social.pdf",
           "validity": "none",
           "versioning": "replace",
-          "position": 12
+          "position": 16,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "alter",
@@ -385,7 +541,9 @@
               "(\\d+)\\s*A?\\s*ALTERACAO\\s+E\\s+CONSOLIDACAO"
             ]
           },
-          "position": 13
+          "position": 17,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Alteração contratual"
         },
         {
           "key": "cnpj",
@@ -403,7 +561,9 @@
               "text": "COMPROVANTE DE INSCRICAO E DE SITUACAO CADASTRAL"
             }
           ],
-          "position": 14
+          "position": 18,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "dif",
@@ -415,7 +575,9 @@
           "name_pattern": "DIF.pdf",
           "validity": "none",
           "versioning": "replace",
-          "position": 15
+          "position": 19,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "licenciamento",
@@ -427,7 +589,9 @@
           "name_pattern": "Licenciamento.pdf",
           "validity": "none",
           "versioning": "replace",
-          "position": 16
+          "position": 20,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "dre_balanco",
@@ -447,7 +611,9 @@
               "DEMONSTRACAO\\s+DO\\s+RESULTADO[^0-9]{0,80}?(20\\d{2})"
             ]
           },
-          "position": 17
+          "position": 21,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "folha",
@@ -468,7 +634,8 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 18
+          "position": 22,
+          "request_assignee_field": "responsavel_escritorio"
         },
         {
           "key": "guia_inss",
@@ -489,7 +656,9 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 19
+          "position": 23,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "guia_fgts",
@@ -510,7 +679,9 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 20
+          "position": 24,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "guia_pis",
@@ -528,7 +699,9 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 21
+          "position": 25,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "guia_cofins",
@@ -546,7 +719,9 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 22
+          "position": 26,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "guia_irpj",
@@ -564,7 +739,9 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 23
+          "position": 27,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "guia_csll",
@@ -582,7 +759,9 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 24
+          "position": 28,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "guia_simples",
@@ -600,7 +779,9 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 25
+          "position": 29,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "guia_parc",
@@ -612,7 +793,9 @@
           "name_pattern": "Guia_Parc_{TAL}.pdf",
           "validity": "none",
           "versioning": "sequence",
-          "position": 26
+          "position": 30,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "guia_iss",
@@ -630,7 +813,9 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 27
+          "position": 31,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "guia_icms",
@@ -648,7 +833,9 @@
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
-          "position": 28
+          "position": 32,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Segunda via de guia de imposto"
         },
         {
           "key": "nota_fiscal",
@@ -662,7 +849,9 @@
           "versioning": "sequence",
           "rules": [],
           "extraction": {},
-          "position": 29
+          "position": 33,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         },
         {
           "key": "demonstrativo_faturamento",
@@ -676,7 +865,9 @@
           "versioning": "sequence",
           "rules": [],
           "extraction": {},
-          "position": 30
+          "position": 34,
+          "request_assignee_field": "responsavel_escritorio",
+          "request_service": "Certidão ou declaração"
         }
       ],
       "owner_rules": [
@@ -817,6 +1008,116 @@
         "day_field": "dia_vencimento",
         "default_day": 10,
         "days_ahead": 10
+      }
+    ],
+    "automations": [
+      {
+        "key": "enviar_pdf_assinado",
+        "name": "Enviar PDF assinado ao cliente",
+        "description": "Quando o PDF assinado é anexado à empresa, envia por e-mail ao endereço cadastrado nela, pela caixa de e-mail do responsável pelo registro",
+        "record_type": "organizations.organization",
+        "trigger": {
+          "type": "esign.signed_file_attached"
+        },
+        "definition": {
+          "start": "send",
+          "steps": [
+            {
+              "id": "send",
+              "type": "action",
+              "action": "send_owner_email",
+              "config": {
+                "to": [
+                  {
+                    "type": "field",
+                    "field": "email"
+                  }
+                ],
+                "subject": "Documento assinado: {{trigger.payload.file_name}}",
+                "body": "Olá! Segue em anexo o documento assinado {{trigger.payload.signed_file_name}}.",
+                "attachments": [
+                  "{{trigger.payload.signed_file_id}}"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "avisar_responsavel_pedido",
+        "name": "Avisar o responsável sobre pedido do portal",
+        "description": "Quando o cliente abre um pedido na área do cliente, envia uma mensagem ao responsável no escritório, no telefone de notificações dele. Na API oficial da Meta, informe um modelo aprovado na ação",
+        "record_type": "tickets.ticket",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "portal",
+          "steps": [
+            {
+              "id": "portal",
+              "type": "condition",
+              "filter": {
+                "op": "and",
+                "conditions": [
+                  {
+                    "field": "channel",
+                    "operator": "eq",
+                    "value": "web"
+                  },
+                  {
+                    "field": "requester_id",
+                    "operator": "is_not_empty"
+                  },
+                  {
+                    "field": "organization_id",
+                    "operator": "is_not_empty"
+                  }
+                ]
+              },
+              "next": "avisar"
+            },
+            {
+              "id": "avisar",
+              "type": "action",
+              "action": "messaging.send_to_phone",
+              "config": {
+                "to": {
+                  "type": "field",
+                  "field": "organization_id.responsavel_escritorio"
+                },
+                "body": "Novo pedido no portal (#{{record.number}}): {{record.subject}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "enviar_pdf_assinado_whatsapp",
+        "name": "Enviar PDF assinado por WhatsApp",
+        "description": "Quando o PDF assinado é anexado à empresa, envia o arquivo ao WhatsApp cadastrado nela. Na API oficial da Meta, fora da janela de 24 horas vai só o modelo aprovado, sem o arquivo",
+        "record_type": "organizations.organization",
+        "trigger": {
+          "type": "esign.signed_file_attached"
+        },
+        "definition": {
+          "start": "enviar",
+          "steps": [
+            {
+              "id": "enviar",
+              "type": "action",
+              "action": "messaging.send_to_phone",
+              "config": {
+                "to": {
+                  "type": "field",
+                  "field": "whatsapp"
+                },
+                "body": "Olá! Segue o documento assinado {{trigger.payload.signed_file_name}}.",
+                "attachment": "{{trigger.payload.signed_file_id}}"
+              }
+            }
+          ]
+        }
       }
     ]
   }

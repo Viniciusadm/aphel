@@ -188,6 +188,12 @@ Any runtime plugin can add a channel kind: it declares a `messaging.channel` con
 
 A phone channel can also send the staff's notifications: turn on **Usar para avisos da equipe** in the channel. Each person then sets their phone in the notification preferences and picks which notifications arrive by message. Outside the 24-hour window WhatsApp only delivers approved templates, so for WhatsApp set the name and language of an approved template with three variables (title, text and link); without one, the notification goes as plain text, which only arrives while the window is open. These messages go straight to the person and do not open conversations in the inbox.
 
+### Writing to a number without a conversation
+
+The automation action **Send a message to a phone** (`messaging.send_to_phone`) and the operation `messaging.send_to` write to a phone, to a user (on the phone set in the notification preferences, with the `notifications` module) or to a record with a phone, such as a person. The recipient can come from a field, also of a referenced record (`organization_id.owner_id`). The conversation is created when there is none; it is linked to the record that owns the phone, or to the contact found by the number, and to the record of the automation. Conversations with users are not linked to records. Without a chosen channel, the active phone channel with the latest conversation with that number is used, or the first one.
+
+Phone numbers must be in international format. Opt-outs (`privacy.manage`) also take phone numbers and block these messages. Channels with a reply window (`whatsapp_meta`) only accept the approved template for a number that has not written in the last 24 hours, so an attached file does not go then; `whatsapp_zapi` has no window.
+
 Email auto-replies and bounces stay in the conversation but are marked as automatic, so they don't open tickets or start automations that answer them.
 
 ## Webhooks

@@ -30,6 +30,8 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(list_requests, create_request))
         .routes(routes!(get_request))
         .routes(routes!(cancel_request))
+        .routes(routes!(email_signed))
+        .routes(routes!(check_send))
 }
 
 pub(crate) fn require_viewer(scope: &AccessScope) -> Result<(), AppError> {
@@ -321,6 +323,7 @@ async fn list_requests(
 pub(crate) struct EsignQueueQuery {
     #[param(example = "pending")]
     pub(crate) group: Option<String>,
+    pub(crate) search: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -351,7 +354,7 @@ fn queue_statuses(group: &str) -> Result<&'static [&'static str], AppError> {
     tag = TAG,
     operation_id = "esign_queue",
     security(("session_cookie" = [])),
-    description = "Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`).",
+    description = "Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). `search` matches the file name and the signers' names and e-mails. Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`).",
     params(EsignQueueQuery, PaginationQuery),
     responses(
         (status = 200, description = "Signature requests with the record title", body = Page<EsignQueueItem>),
@@ -370,9 +373,15 @@ async fn queue(
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
     let statuses = queue_statuses(query.group.as_deref().unwrap_or("pending"))?;
+    let search = query
+        .search
+        .as_deref()
+        .map(str::trim)
+        .filter(|search| !search.is_empty());
     let (rows, total) = store::list_by_status(
         ctx.pool(),
         statuses,
+        search,
         pagination.offset(),
         pagination.per_page,
     )
@@ -499,5 +508,95 @@ async fn cancel_request(
     let mut items = present_many(&ctx, vec![row]).await?;
     Ok(Json(Data {
         data: items.remove(0),
+    }))
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub(crate) struct EsignEmailRequest {
+    pub(crate) recipients: Vec<String>,
+    pub(crate) message: Option<String>,
+}
+
+#[utoipa::path(
+    post,
+    path = "/esign/requests/{request_id}/email",
+    tag = TAG,
+    operation_id = "esign_requests_email",
+    security(("session_cookie" = [])),
+    description = "Sends the signed PDF of a request by e-mail, from the company's SMTP, to up to 10 addresses, one message each, and publishes `esign.signed_file_emailed`. Requires `esign.send` and read access to the record and the file.",
+    params(("request_id" = String, Path, description = "Signature request id")),
+    request_body = EsignEmailRequest,
+    responses(
+        (status = 200, description = "E-mail sent", body = Data<EsignRequest>),
+        (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Request not found (`esign_request_not_found`) or record not visible (`esign_record_not_found`)", body = ErrorEnvelope),
+        (status = 503, description = "No signed file yet (`esign_signed_document_unavailable`)", body = ErrorEnvelope),
+        (status = 422, description = "Invalid addresses or message (`esign_invalid_request`) or e-mail not configured (`mail_not_configured`)", body = ErrorEnvelope),
+    )
+)]
+async fn email_signed(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path(request_id): Path<String>,
+    JsonBody(request): JsonBody<EsignEmailRequest>,
+) -> Result<Json<Data<EsignRequest>>, ApiError> {
+    let scope = &tenant.scope;
+    scope.require(&SEND)?;
+    let ctx = Ctx::from_state(&state, scope).await?;
+    let id = Uuid::parse_str(request_id.trim()).map_err(|_| service::request_not_found())?;
+    let (row, signers) = service::email_signed(
+        &ctx,
+        scope,
+        state.mailer(),
+        id,
+        request.recipients,
+        request.message,
+    )
+    .await?;
+    Ok(Json(Data {
+        data: present(row, signers),
+    }))
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub(crate) struct EsignCheckQuery {
+    pub(crate) record_type: String,
+    pub(crate) record_id: String,
+    pub(crate) provider: Option<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct EsignCheck {
+    pub(crate) signers: Vec<String>,
+}
+
+#[utoipa::path(
+    get,
+    path = "/esign/check",
+    tag = TAG,
+    operation_id = "esign_check",
+    security(("session_cookie" = [])),
+    description = "Asks a provider that signs by itself who would sign a document of the record, so what is missing (for example a digital certificate that is absent or expired) is known before sending; for other providers the list is empty. Requires `esign.send` and read access to the record.",
+    params(EsignCheckQuery),
+    responses(
+        (status = 200, description = "Who would sign", body = Data<EsignCheck>),
+        (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Record not found (`esign_record_not_found`)", body = ErrorEnvelope),
+        (status = 422, description = "The provider cannot sign for this record (`esign_provider_rejected`) or none was chosen (`esign_provider_required`)", body = ErrorEnvelope),
+        (status = 503, description = "Provider not configured or unavailable (`esign_not_configured`, `esign_provider_unavailable`)", body = ErrorEnvelope),
+    )
+)]
+async fn check_send(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Query(query): Query<EsignCheckQuery>,
+) -> Result<Json<Data<EsignCheck>>, ApiError> {
+    let scope = &tenant.scope;
+    scope.require(&SEND)?;
+    let ctx = Ctx::from_state(&state, scope).await?;
+    let record = record_ref(&query.record_type, &query.record_id, "record_id")?;
+    let signers = service::check(&ctx, scope, &record, query.provider.as_deref()).await?;
+    Ok(Json(Data {
+        data: EsignCheck { signers },
     }))
 }

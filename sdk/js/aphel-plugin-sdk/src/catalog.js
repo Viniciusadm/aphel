@@ -57,6 +57,7 @@ export const operations = Object.freeze({
   LINE_ITEMS_REPLACE: 'line_items.replace',
   MESSAGING_INGEST: 'messaging.ingest',
   MESSAGING_REPLY: 'messaging.reply',
+  MESSAGING_SEND_TO: 'messaging.send_to',
   NOTES_CREATE: 'notes.create',
   NOTES_DELETE: 'notes.delete',
   NOTES_GET: 'notes.get',

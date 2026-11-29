@@ -86,7 +86,7 @@ const CSS = `
 .ap-select,.ap-input,.ap-textarea{font:inherit;padding:.45rem .6rem;border:1px solid var(--ap-border);border-radius:var(--ap-radius);background:var(--bg,#fff);color:inherit;max-width:100%}
 .ap-textarea{width:100%;min-height:5rem}
 .ap-button{appearance:none;font:inherit;cursor:pointer;padding:.45rem .9rem;border-radius:var(--site-button-radius,var(--ap-radius));border:1px solid var(--ap-accent);background:var(--ap-accent);color:var(--ap-on-accent)}
-.ap-button[data-variant=outline]{background:transparent;color:var(--ap-accent)}
+.ap-button[data-variant=outline]{background:transparent;color:var(--fg,inherit)}
 .ap-button:disabled{opacity:.6;cursor:default}
 .ap-card{border:1px solid var(--ap-border);border-radius:var(--ap-radius);padding:1rem;background:var(--ap-surface)}
 .ap-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
@@ -99,6 +99,7 @@ const CSS = `
 .ap-field{display:grid;gap:.35rem}
 .ap-field label{font-weight:600;font-size:.95rem}
 .ap-group{display:grid;gap:.5rem}
+.ap-reply{white-space:pre-wrap;overflow-wrap:anywhere}
 `
 
 export function ensureStyles(): void {

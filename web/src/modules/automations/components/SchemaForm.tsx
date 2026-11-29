@@ -12,6 +12,7 @@ import { ConditionEditor } from './ConditionEditor'
 import { DurationInput } from './DurationInput'
 import { FieldValuesEditor } from './FieldValuesEditor'
 import { IssueList } from './IssueList'
+import { RecipientInput } from './RecipientInput'
 import {
   ActivityTypeSelect,
   FieldSelect,
@@ -90,6 +91,10 @@ function isUserSpec(schema: JsonSchema | undefined): boolean {
       return type?.const === 'record_owner' || type?.const === 'user'
     }),
   )
+}
+
+function isRecipientSpec(schema: JsonSchema): boolean {
+  return Boolean(schema.properties?.type?.enum?.includes('phone'))
 }
 
 function typeOf(schema: JsonSchema): string | undefined {
@@ -174,6 +179,8 @@ function SchemaProperty({ name, property, required, value, values, onChange, con
 
   if (property.writeOnly) {
     control = <SecretInput {...base} configured={values[`${name}_configured`] === true} onChange={onChange} />
+  } else if (isRecipientSpec(property)) {
+    control = <RecipientInput id={id} value={value} onChange={onChange} schema={context.schema} invalid={invalid} />
   } else if (isUserSpec(property)) {
     control = <UserSpecInput id={id} value={value} onChange={onChange} schema={context.schema} invalid={invalid} />
   } else if (type === 'array' && isUserSpec(property.items)) {

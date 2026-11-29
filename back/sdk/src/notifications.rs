@@ -448,6 +448,22 @@ pub trait NotificationMessenger: Send + Sync {
     ) -> Result<(), crate::AppError>;
 }
 
+#[async_trait::async_trait]
+pub trait UserPhones: Send + Sync {
+    async fn phone(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        user_id: &str,
+    ) -> Result<Option<String>, crate::AppError>;
+}
+
+pub fn user_phones(ctx: &crate::Ctx<'_>) -> Option<std::sync::Arc<dyn UserPhones>> {
+    ctx.app()
+        .contributions::<dyn UserPhones>()
+        .into_iter()
+        .next()
+}
+
 pub fn messenger(ctx: &crate::Ctx<'_>) -> Option<std::sync::Arc<dyn NotificationMessenger>> {
     ctx.app()
         .contributions::<dyn NotificationMessenger>()

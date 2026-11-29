@@ -1030,6 +1030,7 @@ dependencies = [
  "axum",
  "bytes",
  "chrono",
+ "regex",
  "serde",
  "serde_json",
  "sqlx",

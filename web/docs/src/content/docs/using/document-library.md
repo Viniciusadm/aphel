@@ -44,6 +44,8 @@ The replaced document stays in the history. The same content is never kept twice
 | Faltam dados | The name needs a date, month or number that could not be read. Fill it in. |
 | Mais antigo que o guardado | A newer version is kept. Keep it only if it is really the right document. |
 
+Each entry shows the text read from the file, which is what the rules see. After changing types or rules, **Ler de novo com as regras atuais** reads every pending file again and keeps the ones that can now be placed.
+
 **Guardar** opens the file's details, already filled with what was read, to confirm the type and the owner. **Descartar** leaves the file out of the library. The same file never creates two pending entries.
 
 ## Expiry
@@ -57,7 +59,7 @@ Every night the documents whose validity has passed become **Vencido** (`documen
 - **Types**: name, group, the kinds of record they are kept for, file name pattern, validity, versions, recognition rules and the patterns that read the details (regular expressions; the first group in parentheses is the value). **Testar com um PDF** shows what the type would do with a sample file (whether the rules match, the owner, the dates and the name) without keeping anything. A type with documents cannot be deleted; deactivate it instead.
 - **Company from the folder**: for files from a [local connector](/_aphel/docs/admin/connectors/), the part of the folder path that identifies the owner and the record field that holds it. For example `(?:^|/)(?<value>\d{6})/` takes `000822` from `XML/000822/Importados/2026-08/nota.pdf`, and `(?:^|/)[^/]* - (?<value>\d+)(?:/|$)` takes `822` from `EMPRESAS/ALTA PRESSAO - 822/`. Numbers match with or without leading zeros.
 
-Types and folder rules travel in configuration packages (section `document_types`). The **accounting firm** blueprint installs 28 types (certificates of the Federal District, company documents, payroll and tax slips) and the folder rules for an ERP code field.
+Types and folder rules travel in configuration packages (section `document_types`). The **accounting firm** blueprint installs 35 types (certificates, including CNJ, CGU, TCU and the special TJDFT one, company documents, payroll and tax slips) and the folder rules for an ERP code field. The certificates and the SITFIS report are marked as expected. Check the recognition rules of the CNJ, CGU, TCU and special TJDFT types against a real file with **Testar com um PDF**.
 
 ## Receiving files from folders
 
@@ -73,7 +75,7 @@ Point a watched folder of a [local connector](/_aphel/docs/admin/connectors/) at
 
 ## Expected documents and situation
 
-Mark a document type as **expected** when every record of its kinds should have one, and set how many days before expiry it should warn (30 by default). **Situation of documents** lists the records you can read against the expected types: missing, expired, 5 days or less, 15 days or less, expiring or up to date.
+Mark a document type as **expected** when every record of its kinds should have one, and set how many days before expiry it should warn (30 by default). **Situation of documents** lists the records you can read against the expected types: missing, expired, 5 days or less, 15 days or less, expiring or up to date. The list can be narrowed to the records with something missing, expired or expiring.
 
 The daily check publishes `document.expiring` once when a document enters the warning window, `document.expired` when its validity passes and `document.missing` once for each record that lacks an expected type. All three are automation triggers, and documents are records automations can act on.
 
@@ -81,4 +83,8 @@ A different file with the same issue date as the one kept goes to the pending qu
 
 ## Customer area
 
-A type can be limited to roles of the customer area, such as payroll only for the payroll role; the customer administrator always sees everything. Asking for a document that already has an open ticket returns that ticket, and a new ticket is assigned to the owner of the company record. Downloads are recorded with the client address.
+A type can be limited to roles of the customer area, such as payroll only for the payroll role; the customer administrator always sees everything. Asking for a document that already has an open ticket returns that ticket. Each type says, under **Pedidos da área do cliente**, which user field of the record holds the person the ticket goes to (the record owner when the field is empty or none is chosen) and which service of the catalog the ticket gets, which also sets its team. The accounting firm blueprint uses the **Responsável no escritório** field.
+
+## Downloads
+
+**Downloads de documentos** (needs `document_library.manage`) lists who downloaded each document, in the app or in the customer area, when and from which IP address, filtered by company, person and period.

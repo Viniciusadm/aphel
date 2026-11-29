@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use chrono::Utc;
@@ -13,6 +15,8 @@ use aphel_kernel::domain::Secret;
 use aphel_kernel::errors::AppError;
 use aphel_kernel::records::{RecordMutation, publish_mutation};
 use aphel_sdk::platform::application::access::Authorizer;
+use aphel_sdk::platform::application::organization_admin::ListWindow;
+use aphel_sdk::platform::application::query::{ArchivedFilter, RecordQuery};
 use aphel_sdk::platform::application::secrets::SecretKey;
 use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
 use aphel_sdk::platform::domain::access::AccessScope;
@@ -273,6 +277,85 @@ pub(crate) async fn of_record(
     }
     load_record(ctx, record_type, record_id).await?;
     store::of_record(ctx.pool(), record_type, record_id).await
+}
+
+pub(crate) struct WithoutCertificate {
+    pub(crate) record_id: Uuid,
+    pub(crate) name: String,
+    pub(crate) document: Option<String>,
+}
+
+const MISSING_PAGE: u64 = 200;
+const MISSING_SCANNED: u64 = 20_000;
+
+pub(crate) async fn without_certificate(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+) -> Result<Vec<WithoutCertificate>, AppError> {
+    if ctx.scope.scope_for(&VIEW).is_none() {
+        ctx.scope.require(&MANAGE)?;
+    }
+    let title = ctx
+        .registry()
+        .require(record_type)?
+        .title_field
+        .clone()
+        .unwrap_or_else(|| "name".into());
+    let held: HashSet<String> = store::record_ids(ctx.pool(), record_type)
+        .await?
+        .into_iter()
+        .collect();
+    let schemes: Vec<String> = identity::profiles(ctx)
+        .into_iter()
+        .map(|profile| profile.identifier)
+        .collect();
+    let mut found = Vec::new();
+    let mut offset = 0;
+    loop {
+        let listing = ctx
+            .list_records(
+                record_type,
+                RecordQuery {
+                    filter: None,
+                    sort: Vec::new(),
+                    search: None,
+                    archived: ArchivedFilter::Exclude,
+                    window: ListWindow {
+                        offset,
+                        limit: MISSING_PAGE,
+                    },
+                },
+            )
+            .await?;
+        for record in &listing.items {
+            let Some(raw) = record.get("id").and_then(Value::as_str) else {
+                continue;
+            };
+            if held.contains(raw) {
+                continue;
+            }
+            let Ok(record_id) = Uuid::parse_str(raw) else {
+                continue;
+            };
+            found.push(WithoutCertificate {
+                record_id,
+                name: record
+                    .get(title.as_str())
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                document: schemes
+                    .iter()
+                    .find_map(|scheme| record_document(ctx, record_type, record, scheme)),
+            });
+        }
+        offset += MISSING_PAGE;
+        if offset >= listing.total || offset >= MISSING_SCANNED {
+            break;
+        }
+    }
+    found.sort_by_key(|item| item.name.to_lowercase());
+    Ok(found)
 }
 
 pub(crate) struct Signed {

@@ -11,7 +11,7 @@
 <form method="post" action="{{ urls.login }}" class="stack">
   <input type="hidden" name="mode" value="password">
   <input type="hidden" name="next" value="{{ next }}">
-  <label>{{ texts.email }}<input type="email" name="email" autocomplete="email" required value="{{ values.email }}"></label>
+  <label>{{ texts.login_identifier }}<input type="{% if texts.identifiers %}text{% else %}email{% endif %}" name="email" autocomplete="username" required value="{{ values.email }}"></label>
   <label>{{ texts.password }}<input type="password" name="password" autocomplete="current-password" required></label>
   <a class="forgot" href="{{ urls.password }}">{{ texts.forgot_link }}</a>
   <button type="submit">{{ texts.login_submit }}</button>

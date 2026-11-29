@@ -90,6 +90,8 @@ pub(crate) struct DocumentType {
     pub(crate) is_expected: bool,
     pub(crate) warn_days: u32,
     pub(crate) portal_roles: Vec<String>,
+    pub(crate) request_assignee_field: Option<String>,
+    pub(crate) request_service: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -143,4 +145,26 @@ pub(crate) struct OwnerRule {
     pub(crate) record_type: String,
     pub(crate) field: String,
     pub(crate) position: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Download {
+    pub(crate) id: Uuid,
+    pub(crate) document_id: Uuid,
+    pub(crate) record_type: String,
+    pub(crate) record_id: Uuid,
+    pub(crate) file_name: String,
+    pub(crate) user_id: Option<String>,
+    pub(crate) customer_name: Option<String>,
+    pub(crate) ip: Option<String>,
+    pub(crate) downloaded_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub(crate) struct DownloadFilter {
+    pub(crate) record_id: Option<Uuid>,
+    pub(crate) user_id: Option<String>,
+    pub(crate) customers_only: bool,
+    pub(crate) from: Option<DateTime<Utc>>,
+    pub(crate) until: Option<DateTime<Utc>>,
 }

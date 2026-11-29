@@ -99,6 +99,24 @@ pub(crate) async fn of_person(
         .collect()
 }
 
+pub(crate) async fn persons_of_companies(
+    pool: &MySqlPool,
+    company_ids: &[String],
+) -> Result<Vec<String>, AppError> {
+    if company_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let marks = vec!["?"; company_ids.len()].join(", ");
+    let sql = format!(
+        "SELECT DISTINCT person_id FROM customer_portal_access WHERE company_id IN ({marks}) LIMIT 500"
+    );
+    let mut query = sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(sql));
+    for company_id in company_ids {
+        query = query.bind(company_id);
+    }
+    Ok(query.fetch_all(pool).await?)
+}
+
 pub(crate) async fn insert(
     tx: &mut Tx,
     row: &AccessRow,

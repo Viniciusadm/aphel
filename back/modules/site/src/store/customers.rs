@@ -94,6 +94,33 @@ pub(crate) async fn credentials(
         .transpose()
 }
 
+pub(crate) async fn credentials_of_persons(
+    pool: &Db,
+    person_ids: &[String],
+    limit: u32,
+) -> Result<Vec<(SiteCustomer, String)>, sqlx::Error> {
+    if person_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let marks = vec!["?"; person_ids.len()].join(", ");
+    let sql = format!(
+        "SELECT id, email, name, email_verified_at, person_id, password_hash FROM site_customers \
+         WHERE person_id IN ({marks}) AND password_hash IS NOT NULL AND deleted_at IS NULL \
+         ORDER BY last_login_at DESC, created_at DESC, id LIMIT ?"
+    );
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql));
+    for person_id in person_ids {
+        query = query.bind(person_id);
+    }
+    query
+        .bind(limit)
+        .fetch_all(pool)
+        .await?
+        .iter()
+        .map(|row| Ok((customer_of(row)?, row.try_get("password_hash")?)))
+        .collect()
+}
+
 pub(crate) async fn start_session(
     pool: &Db,
     customer_id: &str,

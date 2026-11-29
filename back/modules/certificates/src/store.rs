@@ -181,6 +181,18 @@ pub(crate) async fn mark_notified(pool: &MySqlPool, id: Uuid, days: i32) -> Resu
     Ok(())
 }
 
+pub(crate) async fn record_ids(
+    pool: &MySqlPool,
+    record_type: &str,
+) -> Result<Vec<String>, AppError> {
+    Ok(
+        sqlx::query_scalar("SELECT record_id FROM certificates WHERE record_type = ?")
+            .bind(record_type)
+            .fetch_all(pool)
+            .await?,
+    )
+}
+
 pub(crate) async fn all_ids(pool: &MySqlPool) -> Result<Vec<String>, AppError> {
     Ok(sqlx::query_scalar("SELECT id FROM certificates")
         .fetch_all(pool)

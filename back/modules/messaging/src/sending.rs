@@ -16,6 +16,7 @@ use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_sdk::messaging::{ChoiceOption, FamilyRules, OutgoingContent, OutgoingMedia};
 use aphel_sdk::platform::application::shared::{FieldChange, Job, JobContext};
+use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
 
 pub(crate) const SEND_JOB: &str = "send";
@@ -146,20 +147,18 @@ fn check_options(options: &[ChoiceOption], max_title: usize) -> Result<(), AppEr
     Ok(())
 }
 
-pub(crate) async fn queue_reply(
+pub(crate) struct Draft {
+    body: String,
+    content: OutgoingContent,
+}
+
+pub(crate) async fn check_draft(
     ctx: &Ctx<'_>,
-    scope: &AccessScope,
-    conversation_id: Uuid,
+    channel: &StoredChannel,
+    conversation: Option<&StoredConversation>,
     body: &str,
     content: OutgoingContent,
-) -> Result<(StoredChannel, StoredConversation, StoredMessage), AppError> {
-    let pool = ctx.pool().clone();
-    let conversation = store::find_conversation(&pool, conversation_id)
-        .await?
-        .ok_or_else(conversation_not_found)?;
-    let channel = store::find_channel(&pool, conversation.channel_id)
-        .await?
-        .ok_or_else(channel_not_found)?;
+) -> Result<Draft, AppError> {
     if !channel.is_active {
         return Err(AppError::conflict_code(
             CHANNEL_INACTIVE,
@@ -182,25 +181,59 @@ pub(crate) async fn queue_reply(
     }
     if let Some(window) = provider.reply_window()
         && !matches!(content, OutgoingContent::Template { .. })
-        && reply_window_end(&channel, &conversation).is_none_or(|end| end < text::now())
+        && conversation
+            .and_then(|conversation| reply_window_end(channel, conversation))
+            .is_none_or(|end| end < text::now())
     {
         return Err(AppError::validation_code(window.code, window.message));
     }
-    let now = text::now();
+    Ok(Draft { body, content })
+}
+
+pub(crate) async fn queue_reply(
+    ctx: &Ctx<'_>,
+    scope: &AccessScope,
+    conversation_id: Uuid,
+    body: &str,
+    content: OutgoingContent,
+) -> Result<(StoredChannel, StoredConversation, StoredMessage), AppError> {
+    let pool = ctx.pool().clone();
+    let conversation = store::find_conversation(&pool, conversation_id)
+        .await?
+        .ok_or_else(conversation_not_found)?;
+    let channel = store::find_channel(&pool, conversation.channel_id)
+        .await?
+        .ok_or_else(channel_not_found)?;
+    let draft = check_draft(ctx, &channel, Some(&conversation), body, content).await?;
     let mut tx = ctx.begin().await?;
     let mut conversation = store::find_conversation_for_update(&mut tx, conversation_id)
         .await?
         .ok_or_else(conversation_not_found)?;
+    let message = queue_in(ctx, &mut tx, scope, &channel, &mut conversation, draft).await?;
+    tx.commit().await?;
+    Ok((channel, conversation, message))
+}
+
+pub(crate) async fn queue_in(
+    ctx: &Ctx<'_>,
+    tx: &mut Tx,
+    scope: &AccessScope,
+    channel: &StoredChannel,
+    conversation: &mut StoredConversation,
+    draft: Draft,
+) -> Result<StoredMessage, AppError> {
+    let Draft { body, content } = draft;
+    let now = text::now();
     let message = StoredMessage {
         id: Uuid::now_v7(),
-        conversation_id,
+        conversation_id: conversation.id,
         channel_id: channel.id,
         direction: "out".to_owned(),
         external_id: None,
         sender: channel.address(),
         sender_name: None,
         subject: if channel_provider(channel.kind.as_str())?.uses_references() {
-            reply_subject(&conversation)
+            reply_subject(conversation)
         } else {
             None
         },
@@ -230,34 +263,34 @@ pub(crate) async fn queue_reply(
         read_at: None,
         created_at: now,
     };
-    store::insert_message(&mut tx, &message).await?;
+    store::insert_message(tx, &message).await?;
     conversation.last_message_at = now;
     conversation.last_message_preview = preview(&message);
     conversation.last_message_direction = Some("out".to_owned());
     conversation.unread_count = 0;
-    store::save_conversation(&mut tx, &conversation).await?;
+    store::save_conversation(tx, conversation).await?;
     ctx.jobs()
         .enqueue(
-            &mut tx,
+            tx,
             Job::new(job_kind(SEND_JOB), json!({ "message_id": message.id }))
                 .with_max_attempts(SEND_ATTEMPTS),
         )
         .await?;
     publish_on_records(
         ctx,
-        &mut tx,
+        tx,
         scope,
         MESSAGE_SENT,
-        &conversation,
-        message_payload(&channel, &conversation, &message),
+        conversation,
+        message_payload(channel, conversation, &message),
     )
     .await?;
     audit_conversation(
         ctx,
-        &mut tx,
+        tx,
         scope,
         MESSAGE_SENT,
-        &conversation,
+        conversation,
         vec![
             FieldChange::new("conversation_id", Value::Null, json!(conversation.id)),
             FieldChange::new("message_id", Value::Null, json!(message.id)),
@@ -265,8 +298,7 @@ pub(crate) async fn queue_reply(
         ],
     )
     .await?;
-    tx.commit().await?;
-    Ok((channel, conversation, message))
+    Ok(message)
 }
 
 pub(crate) async fn window_open(ctx: &Ctx<'_>, conversation_id: Uuid) -> Result<bool, AppError> {

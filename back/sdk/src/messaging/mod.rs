@@ -122,6 +122,29 @@ pub fn compiled_channel_provider(key: &str) -> Option<std::sync::Arc<dyn Messagi
 
 pub mod mentions;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentReply {
+    pub body: String,
+    pub at: chrono::DateTime<chrono::Utc>,
+}
+
+#[async_trait]
+pub trait RecordReplies: Send + Sync {
+    async fn delivered_to(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        record: &aphel_kernel::application::shared::RecordRef,
+        contact_id: uuid::Uuid,
+        since: chrono::DateTime<chrono::Utc>,
+    ) -> Result<Vec<SentReply>, AppError>;
+}
+
+pub fn record_replies(
+    services: &aphel_kernel::modules::Services,
+) -> Option<std::sync::Arc<dyn RecordReplies>> {
+    services.get::<dyn RecordReplies>()
+}
+
 pub const MESSAGE_RECEIVED: &str = "message.received";
 pub const MESSAGE_SENT: &str = "message.sent";
 

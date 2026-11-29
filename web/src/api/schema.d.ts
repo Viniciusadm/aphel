@@ -1771,6 +1771,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/certificates/missing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The records of a kind the caller can read that have no certificate, by name, looking at up to 20,000 records. Needs `certificates.view` or `certificates.manage`. */
+        get: operations["certificates_missing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/changes": {
         parameters: {
             query?: never;
@@ -1811,10 +1828,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Addresses that asked not to be contacted (permission `privacy.manage`). Scope `all` blocks every message sent by the platform on behalf of plugins and modules that check consent; `marketing` blocks only marketing messages. */
+        /** @description Email addresses and international phone numbers that asked not to be contacted (permission `privacy.manage`). Scope `all` blocks every message sent by the platform on behalf of plugins and modules that check consent; `marketing` blocks only marketing messages. */
         get: operations["communication_opt_outs_list"];
         put?: never;
-        /** @description Records that an address does not want to be contacted (permission `privacy.manage`). Publishes `communication.opted_out` with audit. */
+        /** @description Records that an email address or international phone number does not want to be contacted (permission `privacy.manage`). Publishes `communication.opted_out` with audit. */
         post: operations["communication_opt_outs_create"];
         delete?: never;
         options?: never;
@@ -2899,6 +2916,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/document-library/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["document_library_downloads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/document-library/inbox": {
         parameters: {
             query?: never;
@@ -2925,6 +2958,22 @@ export interface paths {
         get: operations["document_library_inbox_count"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document-library/inbox/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["document_library_reprocess"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2973,6 +3022,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["document_library_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document-library/inbox/{item_id}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["document_library_inbox_text"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3662,6 +3727,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/esign/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Asks a provider that signs by itself who would sign a document of the record, so what is missing (for example a digital certificate that is absent or expired) is known before sending; for other providers the list is empty. Requires `esign.send` and read access to the record. */
+        get: operations["esign_check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/esign/queue": {
         parameters: {
             query?: never;
@@ -3669,7 +3751,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`). */
+        /** @description Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). `search` matches the file name and the signers' names and e-mails. Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`). */
         get: operations["esign_queue"];
         put?: never;
         post?: never;
@@ -3724,6 +3806,23 @@ export interface paths {
         put?: never;
         /** @description Cancels a queued request locally or queues cancellation of a sent request (`cancel_pending`, `esign.cancel_queued`). The worker publishes `esign.cancelled` after the provider confirms it. Requires `esign.send`. */
         post: operations["esign_requests_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/esign/requests/{request_id}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Sends the signed PDF of a request by e-mail, from the company's SMTP, to up to 10 addresses, one message each, and publishes `esign.signed_file_emailed`. Requires `esign.send` and read access to the record and the file. */
+        post: operations["esign_requests_email"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12370,6 +12469,8 @@ export interface components {
             label: {
                 [key: string]: string;
             };
+            /** Format: int64 */
+            reply_window_seconds?: number | null;
             secrets: components["schemas"]["ChannelField"][];
             webhook_path?: string | null;
         };
@@ -14698,6 +14799,19 @@ export interface components {
                 open: number;
             };
         };
+        Data_DocumentInboxText: {
+            data: {
+                text?: string | null;
+            };
+        };
+        Data_DocumentReprocessed: {
+            data: {
+                /** Format: int64 */
+                pending: number;
+                /** Format: int64 */
+                stored: number;
+            };
+        };
         Data_DocumentTestResponse: {
             data: {
                 detected: Record<string, never>;
@@ -14727,6 +14841,8 @@ export interface components {
                 /** Format: int32 */
                 position: number;
                 record_types: string[];
+                request_assignee_field?: string | null;
+                request_service?: string | null;
                 rules: components["schemas"]["DocumentRule"][];
                 validity: string;
                 /** Format: int32 */
@@ -14888,6 +15004,11 @@ export interface components {
                 postal_code: string;
                 /** @example ViaCEP */
                 source: string;
+            };
+        };
+        Data_EsignCheck: {
+            data: {
+                signers: string[];
             };
         };
         Data_EsignRequest: {
@@ -17620,6 +17741,8 @@ export interface components {
                 label: {
                     [key: string]: string;
                 };
+                /** Format: int64 */
+                reply_window_seconds?: number | null;
                 secrets: components["schemas"]["ChannelField"][];
                 webhook_path?: string | null;
             }[];
@@ -17850,6 +17973,8 @@ export interface components {
                 /** Format: int32 */
                 position: number;
                 record_types: string[];
+                request_assignee_field?: string | null;
+                request_service?: string | null;
                 rules: components["schemas"]["DocumentRule"][];
                 validity: string;
                 /** Format: int32 */
@@ -18569,6 +18694,13 @@ export interface components {
                 label: string;
                 /** @example tickets.ticket */
                 record_type: string;
+            }[];
+        };
+        Data_Vec_RecordWithoutCertificate: {
+            data: {
+                document?: string | null;
+                name: string;
+                record_id: string;
             }[];
         };
         Data_Vec_RelationInfoResponse: {
@@ -19328,6 +19460,18 @@ export interface components {
             note?: string | null;
             reason_id: string;
         };
+        DocumentDownload: {
+            customer_name?: string | null;
+            document_id: string;
+            downloaded_at: string;
+            file_name: string;
+            id: string;
+            ip?: string | null;
+            record_id: string;
+            record_title?: string | null;
+            record_type: string;
+            user_id?: string | null;
+        };
         DocumentExtraction: {
             expires?: string[];
             identifier?: string[];
@@ -19355,6 +19499,9 @@ export interface components {
             /** @example connector */
             source: string;
             source_detail?: string | null;
+        };
+        DocumentInboxText: {
+            text?: string | null;
         };
         DocumentMatrixCell: {
             document_id?: string | null;
@@ -19398,6 +19545,12 @@ export interface components {
         };
         DocumentOwnerRulesRequest: {
             rules: components["schemas"]["DocumentOwnerRule"][];
+        };
+        DocumentReprocessed: {
+            /** Format: int64 */
+            pending: number;
+            /** Format: int64 */
+            stored: number;
         };
         DocumentResolveRequest: {
             document_type_id: string;
@@ -19449,6 +19602,9 @@ export interface components {
              *     ]
              */
             record_types: string[];
+            /** @example account_manager */
+            request_assignee_field?: string | null;
+            request_service?: string | null;
             rules?: components["schemas"]["DocumentRule"][];
             /** @example from_document */
             validity: string;
@@ -19473,6 +19629,8 @@ export interface components {
             /** Format: int32 */
             position: number;
             record_types: string[];
+            request_assignee_field?: string | null;
+            request_service?: string | null;
             rules: components["schemas"]["DocumentRule"][];
             validity: string;
             /** Format: int32 */
@@ -19817,6 +19975,13 @@ export interface components {
         };
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
+        };
+        EsignCheck: {
+            signers: string[];
+        };
+        EsignEmailRequest: {
+            message?: string | null;
+            recipients: string[];
         };
         EsignProvider: {
             /** @example clicksign */
@@ -23015,6 +23180,21 @@ export interface components {
             }[];
             meta: components["schemas"]["PageMeta"];
         };
+        Page_DocumentDownload: {
+            data: {
+                customer_name?: string | null;
+                document_id: string;
+                downloaded_at: string;
+                file_name: string;
+                id: string;
+                ip?: string | null;
+                record_id: string;
+                record_title?: string | null;
+                record_type: string;
+                user_id?: string | null;
+            }[];
+            meta: components["schemas"]["PageMeta"];
+        };
         Page_DocumentMatrixRow: {
             data: {
                 cells: components["schemas"]["DocumentMatrixCell"][];
@@ -25528,6 +25708,11 @@ export interface components {
             label: string;
             /** @example tickets.ticket */
             record_type: string;
+        };
+        RecordWithoutCertificate: {
+            document?: string | null;
+            name: string;
+            record_id: string;
         };
         RecoveryCodesResponse: {
             /**
@@ -36444,6 +36629,47 @@ export interface operations {
             };
         };
     };
+    certificates_missing: {
+        parameters: {
+            query: {
+                /** @example organizations.organization */
+                record_type: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Records without a certificate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_RecordWithoutCertificate"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     changes_list: {
         parameters: {
             query?: {
@@ -41884,6 +42110,43 @@ export interface operations {
             };
         };
     };
+    document_library_downloads: {
+        parameters: {
+            query?: {
+                record_id?: string;
+                user_id?: string;
+                customers_only?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Downloads of documents, newest first: the file, the owner, who downloaded it (a user or a person of the customer area) and from which IP. Filtered by owner record, user, customer area and day (`from`, `to`, in the company's time zone). Needs `document_library.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DocumentDownload"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     document_library_inbox: {
         parameters: {
             query?: never;
@@ -41920,6 +42183,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Data_DocumentInboxCountResponse"];
+                };
+            };
+        };
+    };
+    document_library_reprocess: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every pending file is read again with the current types and rules: the ones that can now be placed are kept, the others stay pending with the new suggestion. Needs `document_library.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DocumentReprocessed"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -42061,11 +42374,52 @@ export interface operations {
             };
         };
     };
+    document_library_inbox_text: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The beginning of the text read from the pending file, as the rules see it; null when there is none (an image, for example). Needs `document_library.manage` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_DocumentInboxText"];
+                };
+            };
+            /** @description Pending file not found (`document_inbox_item_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Already handled (`document_inbox_item_closed`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     document_library_matrix: {
         parameters: {
             query: {
                 record_type: string;
                 search?: string;
+                situation?: "missing" | "expired" | "expiring";
                 page?: number;
                 per_page?: number;
             };
@@ -42075,7 +42429,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed */
+            /** @description Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed. `situation` (`missing`, `expired` or `expiring`) keeps the records with at least one expected type in it, looking at up to 20,000 records */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -45281,11 +45635,81 @@ export interface operations {
             };
         };
     };
+    esign_check: {
+        parameters: {
+            query: {
+                record_type: string;
+                record_id: string;
+                provider?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who would sign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_EsignCheck"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Record not found (`esign_record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The provider cannot sign for this record (`esign_provider_rejected`) or none was chosen (`esign_provider_required`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Provider not configured or unavailable (`esign_not_configured`, `esign_provider_unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     esign_queue: {
         parameters: {
             query?: {
                 /** @example pending */
                 group?: string | null;
+                search?: string | null;
                 page?: number;
                 per_page?: number;
             };
@@ -45603,6 +46027,90 @@ export interface operations {
                 };
             };
             /** @description Provider not configured or unavailable (`esign_not_configured`, `esign_provider_unauthorized`, `esign_provider_unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    esign_requests_email: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Signature request id */
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EsignEmailRequest"];
+            };
+        };
+        responses: {
+            /** @description E-mail sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_EsignRequest"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Request not found (`esign_request_not_found`) or record not visible (`esign_record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid addresses or message (`esign_invalid_request`) or e-mail not configured (`mail_not_configured`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No signed file yet (`esign_signed_document_unavailable`) */
             503: {
                 headers: {
                     [name: string]: unknown;

@@ -22,6 +22,7 @@ export const UPLOAD_PERMISSION = 'document_library.upload'
 export const MANAGE_PERMISSION = 'document_library.manage'
 export const INBOX_PATH = '/documents/inbox'
 export const MATRIX_PATH = '/documents/matrix'
+export const DOWNLOADS_PATH = '/documents/downloads'
 
 const BASE = '/v1/document-library'
 
@@ -83,6 +84,8 @@ export const libraryApi = {
   upload: (input: UploadInput) => api.post<UploadResult>(`${BASE}/documents`, uploadForm(input)),
   inbox: () => api.get<InboxItem[]>(`${BASE}/inbox`),
   inboxCount: () => api.get<{ open: number }>(`${BASE}/inbox/count`),
+  inboxText: (id: string) => api.get<Schemas['DocumentInboxText']>(`${BASE}/inbox/${segment(id)}/text`),
+  reprocess: () => api.post<Schemas['DocumentReprocessed']>(`${BASE}/inbox/reprocess`),
   resolve: (id: string, body: { document_type_id: string; record_type: string; record_id: string; metadata?: DocumentMetadata }) =>
     api.post<LibraryDocument>(`${BASE}/inbox/${segment(id)}/resolve`, body),
   discard: (id: string) => api.post<void>(`${BASE}/inbox/${segment(id)}/discard`),
@@ -97,12 +100,35 @@ export interface MatrixPage {
   meta: { total: number; page: number; per_page: number }
 }
 
-export function useMatrix(recordType: string, search: string, page: number) {
+export function useMatrix(recordType: string, search: string, situation: string, page: number) {
   const params = new URLSearchParams({ record_type: recordType, search, page: String(page) })
+  if (situation) params.set('situation', situation)
   return useQuery({
-    queryKey: [...libraryKeys.all, 'matrix', recordType, search, page],
+    queryKey: [...libraryKeys.all, 'matrix', recordType, search, situation, page],
     queryFn: () => api.get<MatrixPage>(`${BASE}/matrix?${params.toString()}`),
     enabled: recordType !== '',
+  })
+}
+
+export interface DownloadQuery {
+  recordId: string | null
+  who: string
+  customersOnly: boolean
+  from: string
+  to: string
+  page: number
+}
+
+export function useDownloads(query: DownloadQuery) {
+  const params = new URLSearchParams({ page: String(query.page) })
+  if (query.recordId) params.set('record_id', query.recordId)
+  if (query.who) params.set('user_id', query.who)
+  if (query.customersOnly) params.set('customers_only', 'true')
+  if (query.from) params.set('from', query.from)
+  if (query.to) params.set('to', query.to)
+  return useQuery({
+    queryKey: [...libraryKeys.all, 'downloads', params.toString()],
+    queryFn: () => api.get<{ data: Schemas['DocumentDownload'][]; meta: { total: number; page: number; per_page: number } }>(`${BASE}/downloads?${params.toString()}`),
   })
 }
 

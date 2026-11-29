@@ -2,11 +2,13 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use aphel_contract_site::SiteCustomer;
+use aphel_contract_site::{SignInIdentity, SiteCustomer, SiteSignInIdentifiers};
+use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::api::rate_limit::SharedRateLimiter;
 use aphel_sdk::platform::api::state::AppState;
 use aphel_sdk::platform::application::mail::EmailMessage;
+use aphel_sdk::platform::domain::access::AccessScope;
 use axum::body::Bytes;
 use axum::http::request::Parts;
 use axum::http::{HeaderValue, Method, StatusCode, header};
@@ -291,6 +293,65 @@ fn texts(locale: &str) -> serde_json::Value {
     }
 }
 
+fn identifier_labels(locale: &str) -> Vec<String> {
+    aphel_sdk::platform::modules::app()
+        .contributions::<dyn SiteSignInIdentifiers>()
+        .iter()
+        .flat_map(|source| source.labels())
+        .filter_map(|labels| {
+            labels
+                .get(locale)
+                .or_else(|| {
+                    labels.get(if locale.starts_with("pt") {
+                        "pt-BR"
+                    } else {
+                        "en"
+                    })
+                })
+                .or_else(|| labels.values().next())
+                .cloned()
+        })
+        .collect()
+}
+
+fn sign_in_texts(locale: &str) -> serde_json::Value {
+    let mut texts = texts(locale);
+    let labels = identifier_labels(locale);
+    if labels.is_empty() {
+        texts["login_identifier"] = texts["email"].clone();
+        return texts;
+    }
+    let portuguese = locale.starts_with("pt");
+    let or = if portuguese { "ou" } else { "or" };
+    let names = format!(
+        "{} {or} {}",
+        text(&texts, "email"),
+        labels.join(&format!(" {or} "))
+    );
+    texts["invalid_login"] = json!(if portuguese {
+        format!("{names}, ou a senha, incorretos.")
+    } else {
+        format!("Wrong {names}, or password.")
+    });
+    texts["login_identifier"] = json!(names);
+    texts["identifiers"] = json!(true);
+    texts
+}
+
+async fn identify(state: &AppState, input: &str) -> Result<Option<SignInIdentity>, AppError> {
+    if input.contains('@') {
+        return Ok(None);
+    }
+    let scope = AccessScope::system();
+    let ctx = Ctx::from_state(state, &scope).await?;
+    for source in ctx.app().contributions::<dyn SiteSignInIdentifiers>() {
+        if let Some(identity) = source.identify(&ctx, input).await? {
+            return Ok(Some(identity));
+        }
+    }
+    Ok(None)
+}
+
 fn texts_of(pairs: &[(&str, &str)]) -> serde_json::Value {
     serde_json::Value::Object(
         pairs
@@ -411,7 +472,7 @@ impl AccountRequest<'_> {
     }
 
     fn render(&self, view: View, paths: &AccountPaths, next: &str) -> Response {
-        let texts = texts(&self.locale);
+        let texts = sign_in_texts(&self.locale);
         let values = json!({
             "site": self.site,
             "page": { "owner": "", "title": self.title(&view, &texts) },
@@ -545,7 +606,7 @@ async fn serve(
     paths: &AccountPaths,
     segments: &[&str],
 ) -> Result<Response, AppError> {
-    let texts = texts(&request.locale);
+    let texts = sign_in_texts(&request.locale);
     let pool = request.state.db()?;
     let method = request.parts.method.clone();
     let home = request.home_url(paths);
@@ -618,11 +679,20 @@ async fn serve(
                 }
                 return Ok(request.render(view, paths, &posted_next));
             }
-            let key = email.to_ascii_lowercase();
+            let identity = identify(request.state, &email).await?;
+            let key = identity
+                .as_ref()
+                .map_or_else(|| email.to_ascii_lowercase(), |found| found.key.clone());
             if LOGIN_ATTEMPTS.check(&key, RATE_LIMITED).await.is_err() {
                 return Ok((StatusCode::TOO_MANY_REQUESTS, RATE_LIMITED).into_response());
             }
-            match customers::authenticate(&pool, &email, field("password")).await? {
+            let signed_in = match identity {
+                Some(found) => {
+                    customers::authenticate_any(&pool, &found.person_ids, field("password")).await?
+                }
+                None => customers::authenticate(&pool, &email, field("password")).await?,
+            };
+            match signed_in {
                 Some(customer) => {
                     people_link::link(request.state, &customer.id).await;
                     let cookie = request.start_session(&customer.id).await?;

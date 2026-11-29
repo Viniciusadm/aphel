@@ -57,6 +57,7 @@ export declare const operations: {
   readonly LINE_ITEMS_REPLACE: 'line_items.replace'
   readonly MESSAGING_INGEST: 'messaging.ingest'
   readonly MESSAGING_REPLY: 'messaging.reply'
+  readonly MESSAGING_SEND_TO: 'messaging.send_to'
   readonly NOTES_CREATE: 'notes.create'
   readonly NOTES_DELETE: 'notes.delete'
   readonly NOTES_GET: 'notes.get'

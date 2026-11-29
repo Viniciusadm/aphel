@@ -11,7 +11,7 @@ use aphel_kernel::modules::intern::intern;
 
 use super::{
     ChannelContext, ChannelDefinition, ChannelError, FetchedMedia, MessagingChannel,
-    OutgoingMessage, SentMessage, ValidatedConfig,
+    OutgoingMessage, ReplyWindow, SentMessage, ValidatedConfig,
 };
 use crate::party::ContactPointKind;
 
@@ -153,6 +153,15 @@ impl MessagingChannel for RuntimeChannel {
 
     fn family(&self) -> Option<String> {
         self.definition.family.clone()
+    }
+
+    fn reply_window(&self) -> Option<ReplyWindow> {
+        let window = self.rules().and_then(|rules| rules.reply_window)?;
+        match self.definition.reply_window_seconds {
+            Some(seconds) if seconds <= 0 => None,
+            Some(seconds) => Some(ReplyWindow { seconds, ..window }),
+            None => Some(window),
+        }
     }
 
     fn secret_names(&self) -> Vec<&'static str> {

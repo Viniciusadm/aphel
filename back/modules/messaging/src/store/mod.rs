@@ -400,6 +400,35 @@ pub(crate) async fn latest_linked_conversation(
     Ok(id.and_then(|id| Uuid::parse_str(&id).ok()))
 }
 
+pub(crate) async fn delivered_to(
+    pool: &MySqlPool,
+    record: &RecordRef,
+    contact_id: Uuid,
+    since: chrono::DateTime<chrono::Utc>,
+) -> Result<Vec<(String, chrono::DateTime<chrono::Utc>)>, AppError> {
+    let rows = sqlx::query(
+        "SELECT m.body, m.created_at FROM messaging_messages m \
+         JOIN messaging_conversations c ON c.id = m.conversation_id \
+         JOIN messaging_conversation_links l ON l.conversation_id = m.conversation_id \
+         WHERE l.record_type = ? AND l.record_id = ? AND c.contact_id = ? AND m.direction = 'out' \
+         AND m.status IN ('sent', 'delivered', 'read') AND m.message_type NOT IN ('auto_reply', 'bounce') \
+         AND m.created_at >= ? ORDER BY m.created_at DESC LIMIT 20",
+    )
+    .bind(record.record_type.as_str())
+    .bind(record.record_id.to_string())
+    .bind(contact_id.to_string())
+    .bind(since.naive_utc())
+    .fetch_all(pool)
+    .await?;
+    rows.iter()
+        .rev()
+        .map(|row| {
+            let at: chrono::NaiveDateTime = row.try_get("created_at")?;
+            Ok((row.try_get("body")?, at.and_utc()))
+        })
+        .collect()
+}
+
 pub(crate) async fn forget_record_links(tx: &mut Tx, record: &RecordRef) -> Result<(), AppError> {
     sqlx::query("DELETE FROM messaging_conversation_links WHERE record_type = ? AND record_id = ?")
         .bind(record.record_type.as_str())

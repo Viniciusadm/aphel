@@ -1,4 +1,5 @@
 use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -7,13 +8,31 @@ use crate::store;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::messaging::{
-    CONVERSATION_RELEASED, ConversationHandling, ConversationInfo, TranscriptLine,
+    CONVERSATION_RELEASED, ConversationHandling, ConversationInfo, RecordReplies, SentReply,
+    TranscriptLine,
 };
-use aphel_sdk::platform::application::shared::FieldChange;
+use aphel_sdk::platform::application::shared::{FieldChange, RecordRef};
 
 const MAX_TRANSCRIPT: u32 = 100;
 
 pub(crate) struct Handling;
+
+#[async_trait]
+impl RecordReplies for Handling {
+    async fn delivered_to(
+        &self,
+        ctx: &Ctx<'_>,
+        record: &RecordRef,
+        contact_id: Uuid,
+        since: DateTime<Utc>,
+    ) -> Result<Vec<SentReply>, AppError> {
+        Ok(store::delivered_to(ctx.pool(), record, contact_id, since)
+            .await?
+            .into_iter()
+            .map(|(body, at)| SentReply { body, at })
+            .collect())
+    }
+}
 
 pub(crate) async fn release(
     ctx: &Ctx<'_>,

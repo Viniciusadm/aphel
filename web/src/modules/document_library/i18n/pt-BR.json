@@ -3,7 +3,8 @@
   "description": "Documentos por empresa ou pessoa, com tipos, validade, versões, reconhecimento automático e fila de pendências",
   "nav": {
     "inbox": "Documentos pendentes",
-    "matrix": "Situação dos documentos"
+    "matrix": "Situação dos documentos",
+    "downloads": "Downloads de documentos"
   },
   "settings": {
     "label": "Tipos de documento",
@@ -93,7 +94,9 @@
     "resolve": "Guardar",
     "discard": "Descartar {{name}}",
     "emptyTitle": "Nada pendente",
-    "emptyDescription": "Todos os arquivos recebidos foram reconhecidos e guardados."
+    "emptyDescription": "Todos os arquivos recebidos foram reconhecidos e guardados.",
+    "reprocess": "Ler de novo com as regras atuais",
+    "reprocessed": "Guardados: {{stored}}. Ainda pendentes: {{pending}}."
   },
   "resolve": {
     "title": "Guardar {{name}}",
@@ -189,7 +192,13 @@
     "expectedHelp": "Todo registro destes tipos deve ter este documento; o que falta aparece na situação dos documentos.",
     "warnDays": "Avisar com quantos dias de antecedência",
     "portalRoles": "Quem vê na área do cliente",
-    "portalRolesHelp": "Nenhum marcado: todos os usuários da empresa. O administrador sempre vê."
+    "portalRolesHelp": "Nenhum marcado: todos os usuários da empresa. O administrador sempre vê.",
+    "requests": "Pedidos da área do cliente",
+    "requestsHelp": "Quando o cliente pede este documento, o chamado é aberto com este responsável e este serviço (que define a equipe).",
+    "requestAssignee": "Responsável pelo chamado",
+    "requestOwner": "Responsável do registro",
+    "requestService": "Serviço do chamado",
+    "requestNoService": "Sem serviço"
   },
   "types": {
     "title": "Tipos de documento",
@@ -239,6 +248,25 @@
       "due_15": "Até 15 dias",
       "expiring": "Vencendo",
       "valid": "Em dia"
-    }
+    },
+    "filter": "Situação",
+    "all": "Todas",
+    "noRows": "Nenhum registro nesta situação."
+  },
+  "downloads": {
+    "title": "Downloads de documentos",
+    "description": "Quem baixou cada documento, quando e de qual endereço IP.",
+    "company": "Empresa",
+    "who": "Quem baixou",
+    "everyone": "Todos",
+    "customers": "Área do cliente",
+    "customer": "{{name}} (cliente)",
+    "unknownUser": "Usuário removido ou sistema",
+    "from": "De",
+    "to": "Até",
+    "when": "Quando",
+    "file": "Arquivo",
+    "ip": "IP",
+    "empty": "Nenhum download neste filtro"
   }
 }

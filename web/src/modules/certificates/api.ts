@@ -27,6 +27,12 @@ export interface Certificate {
   updated_at: string
 }
 
+export interface RecordWithoutCertificate {
+  record_id: string
+  name: string
+  document?: string | null
+}
+
 const BASE = '/v1/certificates'
 
 export const certificateKeys = {
@@ -39,6 +45,7 @@ export const certificatesApi = {
   ofRecord: (recordType: string, recordId: string) =>
     api.get<Certificate | null>(BASE, { query: { record_type: recordType, record_id: recordId } }),
   list: () => api.get<Certificate[]>(`${BASE}/all`),
+  missing: (recordType: string) => api.get<RecordWithoutCertificate[]>(`${BASE}/missing`, { query: { record_type: recordType } }),
   upload: (body: { record_type: string; record_id: string; file_base64: string; password: string }) =>
     api.post<Certificate>(BASE, body),
   remove: (recordType: string, recordId: string) =>
@@ -54,6 +61,10 @@ export function useRecordCertificate(recordType: string, recordId: string) {
 
 export function useCertificates() {
   return useQuery({ queryKey: certificateKeys.list(), queryFn: certificatesApi.list })
+}
+
+export function useWithoutCertificate(recordType: string) {
+  return useQuery({ queryKey: [...certificateKeys.all, 'missing', recordType], queryFn: () => certificatesApi.missing(recordType) })
 }
 
 export function useInvalidateCertificates() {

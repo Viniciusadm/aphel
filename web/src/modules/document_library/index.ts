@@ -1,6 +1,6 @@
-import { FileStack, FolderOpen, Grid3x3, Inbox } from 'lucide-react'
+import { FileStack, FolderOpen, Grid3x3, History, Inbox } from 'lucide-react'
 import { defineModule } from '@/kernel/modules/define'
-import { DOCUMENT_LIBRARY_KEY, INBOX_PATH, MANAGE_PERMISSION, MATRIX_PATH, READ_PERMISSION } from './api'
+import { DOCUMENT_LIBRARY_KEY, DOWNLOADS_PATH, INBOX_PATH, MANAGE_PERMISSION, MATRIX_PATH, READ_PERMISSION } from './api'
 import { DocumentsTab } from './DocumentsTab'
 import { useHasDocumentTypes } from './visibility'
 import { InboxNavBadge } from './InboxPage'
@@ -18,6 +18,10 @@ const documentLibraryModule = defineModule({
         path: MATRIX_PATH.slice(1),
         lazy: async () => ({ Component: (await import('./MatrixPage')).MatrixPage }),
       },
+      {
+        path: DOWNLOADS_PATH.slice(1),
+        lazy: async () => ({ Component: (await import('./DownloadsPage')).DownloadsPage }),
+      },
     ])
     app.nav({
       to: MATRIX_PATH,
@@ -33,6 +37,13 @@ const documentLibraryModule = defineModule({
       badge: InboxNavBadge,
       permission: MANAGE_PERMISSION,
       order: 195,
+    })
+    app.nav({
+      to: DOWNLOADS_PATH,
+      label: 'nav.downloads',
+      icon: History,
+      permission: MANAGE_PERMISSION,
+      order: 198,
     })
     app.settings('organization', {
       group: 'records',

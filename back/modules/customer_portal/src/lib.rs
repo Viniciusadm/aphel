@@ -2,6 +2,7 @@ mod http;
 mod roles;
 mod sections;
 mod service;
+mod sign_in;
 mod site;
 mod store;
 
@@ -121,6 +122,9 @@ impl Module for CustomerPortalModule {
         ));
         app.contribute::<dyn aphel_contract_site::SiteApiHandler>(std::sync::Arc::new(
             site::PortalApi,
+        ));
+        app.contribute::<dyn aphel_contract_site::SiteSignInIdentifiers>(std::sync::Arc::new(
+            sign_in::PortalSignIn,
         ));
         app.operation(
             OP_ACCESS,

@@ -1,6 +1,7 @@
 import { FlaskConical, Plus, X } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useId, useState } from 'react'
-import { fieldViolations, isApiError } from '@/api'
+import { api, fieldViolations, isApiError } from '@/api'
 import { notifyError, notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -12,7 +13,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleField } from '@/components/ui/toggle-field'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
-import { PRIMARY_TYPE_TRAIT, formatDate, useEntities, useRecordFormatting, useRecordTypeName } from '@/sdk'
+import { PRIMARY_TYPE_TRAIT, formatDate, useEntities, useFieldSchema, useRecordFormatting, useRecordTypeName } from '@/sdk'
 import {
   DOCUMENT_LIBRARY_KEY,
   libraryApi,
@@ -47,6 +48,8 @@ function emptyType(position: number): DocumentTypeRequest {
     is_expected: false,
     warn_days: 30,
     portal_roles: [],
+    request_assignee_field: null,
+    request_service: null,
   }
 }
 
@@ -117,6 +120,50 @@ function TestPanel({ draft }: { draft: DocumentTypeRequest }) {
         </details>
       )}
     </section>
+  )
+}
+
+function RequestRouting({ draft, errors, onChange }: { draft: DocumentTypeRequest; errors: Record<string, string>; onChange: (patch: Partial<DocumentTypeRequest>) => void }) {
+  const t = useModuleTranslation(DOCUMENT_LIBRARY_KEY)
+  const schema = useFieldSchema(draft.record_types[0] ?? '')
+  const services = useQuery({
+    queryKey: ['document-library', 'request-services'],
+    queryFn: () => api.get<{ data: { id: string; name: string }[] }>('/v1/entities/service_catalog.service/records', { query: { per_page: 100 } }),
+    retry: false,
+  })
+  const userFields = (schema.data?.fields ?? []).filter((field) => field.field_type === 'user' && field.key !== 'owner_id')
+  const assignee = draft.request_assignee_field ?? ''
+  const service = draft.request_service ?? ''
+  const names = (services.data?.data ?? []).map((item) => item.name)
+  return (
+    <fieldset className="grid gap-3">
+      <legend className="mb-1 text-sm font-medium">{t('editor.requests')}</legend>
+      <p className="text-sm text-muted-foreground">{t('editor.requestsHelp')}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={t('editor.requestAssignee')} error={errors.request_assignee_field}>
+          {(control) => (
+            <NativeSelect {...control} value={assignee} onValueChange={(value) => onChange({ request_assignee_field: value || null })}>
+              <option value="">{t('editor.requestOwner')}</option>
+              {userFields.map((field) => (
+                <option key={field.key} value={field.key}>{field.label}</option>
+              ))}
+              {assignee && !userFields.some((field) => field.key === assignee) && <option value={assignee}>{assignee}</option>}
+            </NativeSelect>
+          )}
+        </Field>
+        <Field label={t('editor.requestService')} error={errors.request_service}>
+          {(control) => (
+            <NativeSelect {...control} value={service} onValueChange={(value) => onChange({ request_service: value || null })}>
+              <option value="">{t('editor.requestNoService')}</option>
+              {names.map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+              {service && !names.includes(service) && <option value={service}>{service}</option>}
+            </NativeSelect>
+          )}
+        </Field>
+      </div>
+    </fieldset>
   )
 }
 
@@ -280,6 +327,7 @@ export function TypeEditor({ kind, position, onClose }: { kind: DocumentType | n
             </Field>
             <PortalRoles value={draft.portal_roles ?? []} onChange={(portal_roles) => set({ portal_roles })} />
           </div>
+          <RequestRouting draft={draft} errors={errors} onChange={set} />
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-medium">{t('editor.rules')}</legend>
             <p className="text-sm text-muted-foreground">{t('editor.rulesHelp')}</p>

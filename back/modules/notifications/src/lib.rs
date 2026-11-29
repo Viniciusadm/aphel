@@ -73,6 +73,9 @@ impl aphel_kernel::modules::Module for NotificationsModule {
         for kind in domain::builtin_notification_kinds() {
             app.contribute(Arc::new(*kind));
         }
+        app.contribute::<dyn aphel_sdk::notifications::UserPhones>(Arc::new(
+            infrastructure::phones::Phones,
+        ));
         app.contribute::<dyn aphel_sdk::platform::modules::unified_catalog::CatalogExtension>(
             Arc::new(NotificationCatalog),
         );

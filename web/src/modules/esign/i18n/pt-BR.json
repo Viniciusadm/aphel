@@ -31,8 +31,9 @@
     "signedFile": "PDF assinado",
     "cancel": "Cancelar",
     "cancelled": "Cancelamento solicitado",
-    "sent": "Documento na fila para assinatura",
-    "deliveryUnknown": "O envio aguarda confirmação. Se o processamento falhar, confira a solicitação no provedor antes de criar outra."
+    "deliveryUnknown": "O envio aguarda confirmação. Se o processamento falhar, confira a solicitação no provedor antes de criar outra.",
+    "sent_one": "Documento na fila para assinatura",
+    "sent_other": "{{count}} documentos na fila para assinatura"
   },
   "confirmCancel": {
     "title": "Cancelar solicitação de assinatura?",
@@ -42,8 +43,7 @@
   "dialog": {
     "title": "Enviar para assinatura",
     "description": "O PDF e os dados dos signatários (nome e e-mail) serão enviados ao provedor de assinatura.",
-    "file": "Documento (PDF anexado)",
-    "filePlaceholder": "Escolha o PDF",
+    "file": "Documentos (PDF anexados)",
     "noPdf": "Nenhum PDF anexado a este registro. Anexe um arquivo primeiro.",
     "signers": "Signatários",
     "noSigners": "Adicione pelo menos um signatário.",
@@ -64,7 +64,8 @@
     "providerPlaceholder": "Escolha o provedor",
     "ordered": "Assinar em ordem",
     "orderedHelp": "Cada signatário só recebe o convite depois que o anterior assinar, na ordem da lista.",
-    "selfSigning": "{{provider}} assina o PDF com os certificados digitais A1 cadastrados, na ordem configurada no plugin, sem enviar nada a outras pessoas."
+    "selfSigning": "{{provider}} assina o PDF com os certificados digitais A1 cadastrados, na ordem configurada no plugin, sem enviar nada a outras pessoas.",
+    "notReady": "O envio não vai funcionar: {{reason}}"
   },
   "status": {
     "sent": "Aguardando",
@@ -96,7 +97,8 @@
     "byProvider": "Cancelada no provedor",
     "queued": "Envio para assinatura na fila",
     "cancel_queued": "Cancelamento de assinatura na fila",
-    "failed": "Não foi possível confirmar o envio da assinatura"
+    "failed": "Não foi possível confirmar o envio da assinatura",
+    "signed_file_emailed": "PDF assinado enviado por e-mail"
   },
   "errors": {
     "esign_not_configured": "Nenhum provedor de assinatura instalado ou configurado",
@@ -132,6 +134,17 @@
       "pending": "Em andamento",
       "completed": "Assinados",
       "failed": "Com problema"
-    }
+    },
+    "search": "Buscar por arquivo ou signatário",
+    "clearSearch": "Limpar busca"
+  },
+  "email": {
+    "action": "Enviar por e-mail",
+    "title": "Enviar PDF assinado por e-mail",
+    "description": "O PDF assinado de \"{{name}}\" vai em anexo.",
+    "recipients": "Para",
+    "recipientsHelp": "Até 10 endereços, separados por vírgula.",
+    "confirm": "Enviar",
+    "sent": "E-mail enviado"
   }
 }

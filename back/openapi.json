@@ -12343,6 +12343,67 @@
         "x-aphel-module": "certificates"
       }
     },
+    "/api/v1/certificates/missing": {
+      "get": {
+        "tags": [
+          "certificates"
+        ],
+        "description": "The records of a kind the caller can read that have no certificate, by name, looking at up to 20,000 records. Needs `certificates.view` or `certificates.manage`.",
+        "operationId": "certificates_missing",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "organizations.organization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Records without a certificate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_RecordWithoutCertificate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "certificates"
+      }
+    },
     "/api/v1/changes": {
       "get": {
         "tags": [
@@ -12530,7 +12591,7 @@
         "tags": [
           "communication"
         ],
-        "description": "Addresses that asked not to be contacted (permission `privacy.manage`). Scope `all` blocks every message sent by the platform on behalf of plugins and modules that check consent; `marketing` blocks only marketing messages.",
+        "description": "Email addresses and international phone numbers that asked not to be contacted (permission `privacy.manage`). Scope `all` blocks every message sent by the platform on behalf of plugins and modules that check consent; `marketing` blocks only marketing messages.",
         "operationId": "communication_opt_outs_list",
         "parameters": [
           {
@@ -12611,7 +12672,7 @@
         "tags": [
           "communication"
         ],
-        "description": "Records that an address does not want to be contacted (permission `privacy.manage`). Publishes `communication.opted_out` with audit.",
+        "description": "Records that an email address or international phone number does not want to be contacted (permission `privacy.manage`). Publishes `communication.opted_out` with audit.",
         "operationId": "communication_opt_outs_create",
         "parameters": [
           {
@@ -20143,6 +20204,104 @@
         "x-aphel-module": "document_library"
       }
     },
+    "/api/v1/document-library/downloads": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_downloads",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customers_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Downloads of documents, newest first: the file, the owner, who downloaded it (a user or a person of the customer area) and from which IP. Filtered by owner record, user, customer area and day (`from`, `to`, in the company's time zone). Needs `document_library.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DocumentDownload"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
     "/api/v1/document-library/inbox": {
       "get": {
         "tags": [
@@ -20177,6 +20336,69 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Data_DocumentInboxCountResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
+    "/api/v1/document-library/inbox/reprocess": {
+      "post": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_reprocess",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every pending file is read again with the current types and rules: the ones that can now be placed are kept, the others stay pending with the new suggestion. Needs `document_library.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DocumentReprocessed"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -20367,6 +20589,57 @@
         "x-aphel-module": "document_library"
       }
     },
+    "/api/v1/document-library/inbox/{item_id}/text": {
+      "get": {
+        "tags": [
+          "document-library"
+        ],
+        "operationId": "document_library_inbox_text",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The beginning of the text read from the pending file, as the rules see it; null when there is none (an image, for example). Needs `document_library.manage`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_DocumentInboxText"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pending file not found (`document_inbox_item_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already handled (`document_inbox_item_closed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "document_library"
+      }
+    },
     "/api/v1/document-library/matrix": {
       "get": {
         "tags": [
@@ -20388,6 +20661,19 @@
             "required": false,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "situation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "expired",
+                "expiring"
+              ]
             }
           },
           {
@@ -20416,7 +20702,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed",
+            "description": "Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed. `situation` (`missing`, `expired` or `expiring`) keeps the records with at least one expected type in it, looking at up to 20,000 records",
             "content": {
               "application/json": {
                 "schema": {
@@ -24868,12 +25154,121 @@
         "x-aphel-module": "kernel"
       }
     },
+    "/api/v1/esign/check": {
+      "get": {
+        "tags": [
+          "esign"
+        ],
+        "description": "Asks a provider that signs by itself who would sign a document of the record, so what is missing (for example a digital certificate that is absent or expired) is known before sending; for other providers the list is empty. Requires `esign.send` and read access to the record.",
+        "operationId": "esign_check",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Who would sign",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_EsignCheck"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found (`esign_record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The provider cannot sign for this record (`esign_provider_rejected`) or none was chosen (`esign_provider_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider not configured or unavailable (`esign_not_configured`, `esign_provider_unavailable`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "esign"
+      }
+    },
     "/api/v1/esign/queue": {
       "get": {
         "tags": [
           "esign"
         ],
-        "description": "Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`).",
+        "description": "Signature requests of every record, newest first, by `group`: `pending` (default), `completed` or `failed` (not delivered, refused or expired). `search` matches the file name and the signers' names and e-mails. Requests of records the caller cannot read are left out of the page. Requires `esign.view` (or `esign.send`).",
         "operationId": "esign_queue",
         "parameters": [
           {
@@ -24887,6 +25282,17 @@
               ]
             },
             "example": "pending"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           },
           {
             "name": "page",
@@ -25335,6 +25741,127 @@
           },
           "503": {
             "description": "Provider not configured or unavailable (`esign_not_configured`, `esign_provider_unauthorized`, `esign_provider_unavailable`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "esign"
+      }
+    },
+    "/api/v1/esign/requests/{request_id}/email": {
+      "post": {
+        "tags": [
+          "esign"
+        ],
+        "description": "Sends the signed PDF of a request by e-mail, from the company's SMTP, to up to 10 addresses, one message each, and publishes `esign.signed_file_emailed`. Requires `esign.send` and read access to the record and the file.",
+        "operationId": "esign_requests_email",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "description": "Signature request id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EsignEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "E-mail sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_EsignRequest"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request not found (`esign_request_not_found`) or record not visible (`esign_record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid addresses or message (`esign_invalid_request`) or e-mail not configured (`mail_not_configured`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No signed file yet (`esign_signed_document_unavailable`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -83284,6 +83811,13 @@
               "type": "string"
             }
           },
+          "reply_window_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
           "secrets": {
             "type": "array",
             "items": {
@@ -92485,6 +93019,52 @@
           }
         }
       },
+      "Data_DocumentInboxText": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Data_DocumentReprocessed": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "stored",
+              "pending"
+            ],
+            "properties": {
+              "pending": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "stored": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
       "Data_DocumentTestResponse": {
         "type": "object",
         "required": [
@@ -92627,6 +93207,18 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "request_assignee_field": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "request_service": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "rules": {
                 "type": "array",
@@ -93271,6 +93863,28 @@
               "source": {
                 "type": "string",
                 "example": "ViaCEP"
+              }
+            }
+          }
+        }
+      },
+      "Data_EsignCheck": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "signers"
+            ],
+            "properties": {
+              "signers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -103841,6 +104455,13 @@
                     "type": "string"
                   }
                 },
+                "reply_window_seconds": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
                 "secrets": {
                   "type": "array",
                   "items": {
@@ -104684,6 +105305,18 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "request_assignee_field": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "request_service": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "rules": {
                   "type": "array",
@@ -107494,6 +108127,38 @@
                 "record_type": {
                   "type": "string",
                   "example": "tickets.ticket"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_RecordWithoutCertificate": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "record_id",
+                "name"
+              ],
+              "properties": {
+                "document": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "record_id": {
+                  "type": "string"
                 }
               }
             }
@@ -110313,6 +110978,61 @@
         },
         "additionalProperties": false
       },
+      "DocumentDownload": {
+        "type": "object",
+        "required": [
+          "id",
+          "document_id",
+          "record_type",
+          "record_id",
+          "file_name",
+          "downloaded_at"
+        ],
+        "properties": {
+          "customer_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "downloaded_at": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "DocumentExtraction": {
         "type": "object",
         "properties": {
@@ -110427,6 +111147,17 @@
             "example": "connector"
           },
           "source_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DocumentInboxText": {
+        "type": "object",
+        "properties": {
+          "text": {
             "type": [
               "string",
               "null"
@@ -110584,6 +111315,25 @@
           }
         },
         "additionalProperties": false
+      },
+      "DocumentReprocessed": {
+        "type": "object",
+        "required": [
+          "stored",
+          "pending"
+        ],
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "stored": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
       },
       "DocumentResolveRequest": {
         "type": "object",
@@ -110767,6 +111517,19 @@
               "organizations.organization"
             ]
           },
+          "request_assignee_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "account_manager"
+          },
+          "request_service": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "rules": {
             "type": "array",
             "items": {
@@ -110860,6 +111623,18 @@
             "items": {
               "type": "string"
             }
+          },
+          "request_assignee_field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_service": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "rules": {
             "type": "array",
@@ -112151,6 +112926,40 @@
         "properties": {
           "error": {
             "$ref": "#/components/schemas/ErrorBody"
+          }
+        }
+      },
+      "EsignCheck": {
+        "type": "object",
+        "required": [
+          "signers"
+        ],
+        "properties": {
+          "signers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "EsignEmailRequest": {
+        "type": "object",
+        "required": [
+          "recipients"
+        ],
+        "properties": {
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -124560,6 +125369,76 @@
           }
         }
       },
+      "Page_DocumentDownload": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "document_id",
+                "record_type",
+                "record_id",
+                "file_name",
+                "downloaded_at"
+              ],
+              "properties": {
+                "customer_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "document_id": {
+                  "type": "string"
+                },
+                "downloaded_at": {
+                  "type": "string"
+                },
+                "file_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "ip": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "record_id": {
+                  "type": "string"
+                },
+                "record_title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "record_type": {
+                  "type": "string"
+                },
+                "user_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        }
+      },
       "Page_DocumentMatrixRow": {
         "type": "object",
         "required": [
@@ -134479,6 +135358,27 @@
           "record_type": {
             "type": "string",
             "example": "tickets.ticket"
+          }
+        }
+      },
+      "RecordWithoutCertificate": {
+        "type": "object",
+        "required": [
+          "record_id",
+          "name"
+        ],
+        "properties": {
+          "document": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "record_id": {
+            "type": "string"
           }
         }
       },

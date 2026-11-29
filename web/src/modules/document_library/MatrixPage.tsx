@@ -23,9 +23,10 @@ export function MatrixPage() {
   const recordTypes = [...new Set(expected.flatMap((kind) => kind.record_types))]
   const [chosen, setChosen] = useState('')
   const [search, setSearch] = useState('')
+  const [situation, setSituation] = useState('')
   const [page, setPage] = useState(1)
   const recordType = chosen || recordTypes[0] || ''
-  const matrix = useMatrix(recordType, search, page)
+  const matrix = useMatrix(recordType, search, situation, page)
   const columns = expected.filter((kind) => kind.record_types.includes(recordType))
   const meta = matrix.data?.meta
   const pages = meta ? Math.max(1, Math.ceil(meta.total / meta.per_page)) : 1
@@ -52,11 +53,21 @@ export function MatrixPage() {
             <Field label={t('matrix.search')}>
               <Input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} />
             </Field>
+            <Field label={t('matrix.filter')}>
+              <NativeSelect value={situation} onChange={(event) => { setSituation(event.target.value); setPage(1) }}>
+                <option value="">{t('matrix.all')}</option>
+                {(['missing', 'expired', 'expiring'] as const).map((value) => (
+                  <option key={value} value={value}>{t(`matrix.situation.${value}`)}</option>
+                ))}
+              </NativeSelect>
+            </Field>
           </div>
           {matrix.isError ? (
             <ErrorState onRetry={() => void matrix.refetch()} />
           ) : !matrix.data ? (
             <Skeleton className="h-40" />
+          ) : matrix.data.data.length === 0 ? (
+            <EmptyState title={t('matrix.noRows')} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">

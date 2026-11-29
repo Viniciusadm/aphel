@@ -57,6 +57,7 @@ pub mod operations {
     pub const LINE_ITEMS_REPLACE: &str = "line_items.replace";
     pub const MESSAGING_INGEST: &str = "messaging.ingest";
     pub const MESSAGING_REPLY: &str = "messaging.reply";
+    pub const MESSAGING_SEND_TO: &str = "messaging.send_to";
     pub const NOTES_CREATE: &str = "notes.create";
     pub const NOTES_DELETE: &str = "notes.delete";
     pub const NOTES_GET: &str = "notes.get";

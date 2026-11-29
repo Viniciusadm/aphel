@@ -122,7 +122,7 @@ async fn record_change(
     tag = TAG,
     operation_id = "communication_opt_outs_list",
     security(("session_cookie" = [])),
-    description = "Addresses that asked not to be contacted (permission `privacy.manage`). Scope `all` blocks every message sent by the platform on behalf of plugins and modules that check consent; `marketing` blocks only marketing messages.",
+    description = "Email addresses and international phone numbers that asked not to be contacted (permission `privacy.manage`). Scope `all` blocks every message sent by the platform on behalf of plugins and modules that check consent; `marketing` blocks only marketing messages.",
     params(OptOutParams, PaginationQuery),
     responses(
         (status = 200, description = "Opt-outs, newest first", body = Page<OptOutResponse>),
@@ -160,7 +160,7 @@ async fn list_opt_outs(
     operation_id = "communication_opt_outs_create",
     security(("session_cookie" = [])),
     request_body = OptOutRequest,
-    description = "Records that an address does not want to be contacted (permission `privacy.manage`). Publishes `communication.opted_out` with audit.",
+    description = "Records that an email address or international phone number does not want to be contacted (permission `privacy.manage`). Publishes `communication.opted_out` with audit.",
     responses(
         (status = 201, description = "Opt-out recorded", body = Data<OptOutResponse>),
         (status = 403, description = "Missing `privacy.manage` (`permission_denied`)", body = ErrorEnvelope),

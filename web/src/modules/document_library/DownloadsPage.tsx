@@ -1,0 +1,109 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { RecordFieldInput } from '@/components/fields/RecordFieldInput'
+import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
+import { ErrorState } from '@/components/ui/error-state'
+import { Field } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Page } from '@/components/ui/page'
+import { PageHeader } from '@/components/ui/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useModuleTranslation } from '@/kernel/modules/i18n'
+import { formatDateTime, getRecordResource, useOrganizationUsers, useRecordFormatting } from '@/sdk'
+import { DOCUMENT_LIBRARY_KEY, documentFileUrl, useDownloads } from './api'
+
+const CUSTOMERS = 'customers'
+
+export function DownloadsPage() {
+  const t = useModuleTranslation(DOCUMENT_LIBRARY_KEY)
+  const formatting = useRecordFormatting()
+  const users = useOrganizationUsers()
+  const [recordId, setRecordId] = useState<string | null>(null)
+  const [who, setWho] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [page, setPage] = useState(1)
+  const downloads = useDownloads({ recordId, who: who === CUSTOMERS ? '' : who, customersOnly: who === CUSTOMERS, from, to, page })
+  const meta = downloads.data?.meta
+  const pages = meta ? Math.max(1, Math.ceil(meta.total / meta.per_page)) : 1
+  const userName = (id: string) => users.data?.find((user) => user.id === id)?.display_name ?? t('downloads.unknownUser')
+  const change = <T,>(set: (value: T) => void) => (value: T) => {
+    set(value)
+    setPage(1)
+  }
+
+  return (
+    <Page>
+      <PageHeader title={t('downloads.title')} description={t('downloads.description')} />
+      <div className="grid gap-3 sm:grid-cols-4">
+        <Field label={t('downloads.company')}>
+          {(control) => <RecordFieldInput id={control.id} targetRecordType="organizations.organization" value={recordId} onChange={change(setRecordId)} />}
+        </Field>
+        <Field label={t('downloads.who')}>
+          {(control) => (
+            <NativeSelect {...control} value={who} onValueChange={change(setWho)}>
+              <option value="">{t('downloads.everyone')}</option>
+              <option value={CUSTOMERS}>{t('downloads.customers')}</option>
+              {(users.data ?? []).map((user) => (
+                <option key={user.id} value={user.id}>{user.display_name}</option>
+              ))}
+            </NativeSelect>
+          )}
+        </Field>
+        <Field label={t('downloads.from')}>
+          {(control) => <Input {...control} type="date" value={from} onChange={(event) => change(setFrom)(event.target.value)} />}
+        </Field>
+        <Field label={t('downloads.to')}>
+          {(control) => <Input {...control} type="date" value={to} onChange={(event) => change(setTo)(event.target.value)} />}
+        </Field>
+      </div>
+      {downloads.isError ? (
+        <ErrorState onRetry={() => void downloads.refetch()} />
+      ) : !downloads.data ? (
+        <Skeleton className="h-40" />
+      ) : downloads.data.data.length === 0 ? (
+        <EmptyState title={t('downloads.empty')} />
+      ) : (
+        <Table>
+          <caption className="sr-only">{t('downloads.title')}</caption>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{t('downloads.when')}</TableHead>
+              <TableHead scope="col">{t('downloads.file')}</TableHead>
+              <TableHead scope="col">{t('downloads.company')}</TableHead>
+              <TableHead scope="col">{t('downloads.who')}</TableHead>
+              <TableHead scope="col">{t('downloads.ip')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {downloads.data.data.map((item) => {
+              const href = getRecordResource(item.record_type)?.detailPath?.(item.record_id)
+              const title = item.record_title ?? ''
+              return (
+                <TableRow key={item.id}>
+                  <TableCell>{formatDateTime(item.downloaded_at, formatting)}</TableCell>
+                  <TableCell>
+                    <a className="underline" href={documentFileUrl(item.document_id)} target="_blank" rel="noreferrer">{item.file_name}</a>
+                  </TableCell>
+                  <TableCell>{href ? <Link className="underline-offset-2 hover:underline" to={href}>{title}</Link> : title}</TableCell>
+                  <TableCell>{item.customer_name ? t('downloads.customer', { name: item.customer_name }) : item.user_id ? userName(item.user_id) : t('downloads.unknownUser')}</TableCell>
+                  <TableCell>{item.ip}</TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
+      )}
+      {pages > 1 && (
+        <div className="flex items-center gap-3">
+          <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('matrix.previous')}</Button>
+          <span className="text-sm text-muted-foreground">{t('matrix.page', { page, pages })}</span>
+          <Button variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t('matrix.next')}</Button>
+        </div>
+      )}
+    </Page>
+  )
+}

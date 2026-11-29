@@ -126,6 +126,7 @@ Under the workflow options you decide what happens to runs sitting at a wait ste
 | Create note | Adds a note to the record. |
 | Send notification | Shows an in-app notification to the record owner, specific users or users from a field. |
 | Send email | Sends an email to the recipients, respecting their notification preferences. |
+| Send a message to a phone | Writes on WhatsApp to a phone, a user or a phone from the record, opening the conversation when there is none. See [Integrations](/_aphel/docs/admin/integrations/#writing-to-a-number-without-a-conversation). |
 | Call webhook | Sends an HTTP request to an external URL. Needs `settings.manage` to publish. |
 | Create related record | Creates a record of another type and can link it to the current one. |
 | Assign by rule | Assigns the owner using a lead distribution rule. |

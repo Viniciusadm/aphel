@@ -1,3 +1,6 @@
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
 use axum::Json;
 use axum::extract::multipart::MultipartRejection;
 use axum::extract::{DefaultBodyLimit, Multipart, Path, Query, State};
@@ -8,9 +11,10 @@ use utoipa_axum::routes;
 use uuid::Uuid;
 
 use crate::dto::{
-    DocumentResponse, InboxCountResponse, InboxItemResponse, MatrixCellResponse, MatrixRowResponse,
-    MetadataRequest, OwnerResponse, OwnerRuleItem, OwnerRulesRequest, RecordDocumentsResponse,
-    ResolveRequest, TestResponse, TypeRequest, TypeResponse, UploadResponse,
+    DocumentResponse, DownloadResponse, InboxCountResponse, InboxItemResponse, InboxTextResponse,
+    MatrixCellResponse, MatrixRowResponse, MetadataRequest, OwnerResponse, OwnerRuleItem,
+    OwnerRulesRequest, RecordDocumentsResponse, ReprocessedResponse, ResolveRequest, TestResponse,
+    TypeRequest, TypeResponse, UploadResponse,
 };
 use crate::model::{InboxItem, SOURCE_UPLOAD};
 use crate::recognize::Detected;
@@ -45,10 +49,13 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(resolve_inbox))
         .routes(routes!(discard_inbox))
         .routes(routes!(inbox_file))
+        .routes(routes!(inbox_text))
+        .routes(routes!(reprocess_inbox))
         .routes(routes!(record_documents))
         .routes(routes!(upload_document).layer(DefaultBodyLimit::disable()))
         .routes(routes!(document_file))
         .routes(routes!(matrix))
+        .routes(routes!(downloads))
 }
 
 fn parse_id(value: &str, code: &'static str, message: &'static str) -> Result<Uuid, AppError> {
@@ -590,12 +597,14 @@ fn file_response(file: service::FileContent) -> Response {
 struct MatrixQuery {
     record_type: String,
     search: Option<String>,
+    #[param(inline)]
+    situation: Option<service::SituationFilter>,
 }
 
 #[utoipa::path(get, path = "/document-library/matrix", tag = TAG, operation_id = "document_library_matrix",
     params(MatrixQuery, PaginationQuery),
     responses(
-        (status = 200, description = "Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed", body = Page<MatrixRowResponse>),
+        (status = 200, description = "Records of a kind with the situation of each expected document type: `missing`, `expired`, `due_5`, `due_15`, `expiring` (inside the warning window of the type) or `valid`. Only records the caller can read are listed. `situation` (`missing`, `expired` or `expiring`) keeps the records with at least one expected type in it, looking at up to 20,000 records", body = Page<MatrixRowResponse>),
         (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
     ))]
 async fn matrix(
@@ -609,6 +618,7 @@ async fn matrix(
         &ctx,
         &query.record_type,
         query.search.filter(|search| !search.trim().is_empty()),
+        query.situation,
         u32::try_from(pagination.offset()).unwrap_or(u32::MAX),
         pagination.per_page,
     )
@@ -633,4 +643,108 @@ async fn matrix(
         })
         .collect();
     Ok(Json(Page::new(items, total, pagination)))
+}
+
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct DownloadsQuery {
+    record_id: Option<String>,
+    user_id: Option<String>,
+    customers_only: Option<bool>,
+    #[param(value_type = Option<String>, format = Date)]
+    from: Option<chrono::NaiveDate>,
+    #[param(value_type = Option<String>, format = Date)]
+    to: Option<chrono::NaiveDate>,
+}
+
+#[utoipa::path(get, path = "/document-library/downloads", tag = TAG, operation_id = "document_library_downloads",
+    params(DownloadsQuery, PaginationQuery),
+    responses(
+        (status = 200, description = "Downloads of documents, newest first: the file, the owner, who downloaded it (a user or a person of the customer area) and from which IP. Filtered by owner record, user, customer area and day (`from`, `to`, in the company's time zone). Needs `document_library.manage`", body = Page<DownloadResponse>),
+        (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
+    ))]
+async fn downloads(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    pagination: Pagination,
+    Query(query): Query<DownloadsQuery>,
+) -> Result<Json<Page<DownloadResponse>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let (items, total) = service::downloads(
+        &ctx,
+        service::DownloadSearch {
+            record_id: query.record_id,
+            user_id: query.user_id,
+            customers_only: query.customers_only.unwrap_or(false),
+            from: query.from,
+            to: query.to,
+        },
+        pagination.offset(),
+        pagination.per_page,
+    )
+    .await?;
+    let mut titles: HashMap<Uuid, Option<String>> = HashMap::new();
+    let mut rows = Vec::with_capacity(items.len());
+    for item in items {
+        if let Entry::Vacant(entry) = titles.entry(item.record_id) {
+            let title = match RecordRef::parse(&item.record_type, &item.record_id.to_string()) {
+                Ok(record) => owner_title(&ctx, &record).await,
+                Err(_) => None,
+            };
+            entry.insert(title);
+        }
+        rows.push(DownloadResponse {
+            id: item.id.to_string(),
+            document_id: item.document_id.to_string(),
+            record_title: titles.get(&item.record_id).cloned().flatten(),
+            record_type: item.record_type,
+            record_id: item.record_id.to_string(),
+            file_name: item.file_name,
+            user_id: item.user_id,
+            customer_name: item.customer_name,
+            ip: item.ip,
+            downloaded_at: item.downloaded_at.to_rfc3339(),
+        });
+    }
+    Ok(Json(Page::new(rows, total, pagination)))
+}
+
+#[utoipa::path(get, path = "/document-library/inbox/{item_id}/text", tag = TAG, operation_id = "document_library_inbox_text",
+    params(("item_id" = String, Path)),
+    responses(
+        (status = 200, description = "The beginning of the text read from the pending file, as the rules see it; null when there is none (an image, for example). Needs `document_library.manage`", body = Data<InboxTextResponse>),
+        (status = 404, description = "Pending file not found (`document_inbox_item_not_found`)", body = ErrorEnvelope),
+        (status = 409, description = "Already handled (`document_inbox_item_closed`)", body = ErrorEnvelope),
+    ))]
+async fn inbox_text(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path(item_id): Path<String>,
+) -> Result<Json<Data<InboxTextResponse>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let id = parse_id(
+        &item_id,
+        service::INBOX_NOT_FOUND,
+        "this pending document no longer exists",
+    )?;
+    Ok(Json(Data::new(InboxTextResponse {
+        text: service::inbox_text(&ctx, id).await?,
+    })))
+}
+
+#[utoipa::path(post, path = "/document-library/inbox/reprocess", tag = TAG, operation_id = "document_library_reprocess",
+    responses(
+        (status = 200, description = "Every pending file is read again with the current types and rules: the ones that can now be placed are kept, the others stay pending with the new suggestion. Needs `document_library.manage`", body = Data<ReprocessedResponse>),
+        (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
+    ))]
+async fn reprocess_inbox(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+) -> Result<Json<Data<ReprocessedResponse>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let done = service::reprocess(&ctx).await?;
+    Ok(Json(Data::new(ReprocessedResponse {
+        stored: done.stored,
+        pending: done.pending,
+    })))
 }

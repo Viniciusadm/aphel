@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{collections::BTreeMap, fmt};
 use utoipa::ToSchema;
-pub const CONTRACT: Contract = contract!("messaging", "1.0.0");
+pub const CONTRACT: Contract = contract!("messaging", "1.1.0");
 pub const CHANNEL: ExtensionPoint<ChannelDefinition> = extension_point!("messaging.channel");
 pub const DESCRIPTOR: ContractDescriptor = ContractDescriptor {
     contract: CONTRACT,
@@ -333,6 +333,8 @@ pub struct ChannelDefinition {
     pub family: Option<String>,
     #[serde(default)]
     pub contact_kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_window_seconds: Option<i64>,
     pub label: BTreeMap<String, String>,
     pub fields: Vec<ChannelField>,
     pub secrets: Vec<ChannelField>,

@@ -10,6 +10,8 @@ pub(crate) const INVALID_QUERY: &str = "messaging_invalid_query";
 pub(crate) const INVALID_REPLY: &str = "messaging_invalid_reply";
 pub(crate) const INVALID_ASSIGNEE: &str = "messaging_invalid_assignee";
 pub(crate) const RECORD_NOT_ACCESSIBLE: &str = "messaging_record_not_accessible";
+pub(crate) const NO_PHONE_CHANNEL: &str = "messaging_no_phone_channel";
+pub(crate) const RECIPIENT_WITHOUT_PHONE: &str = "messaging_recipient_without_phone";
 pub(crate) const ACTING_USER_UNAVAILABLE: &str = "messaging_acting_user_unavailable";
 
 pub(crate) fn channel_not_found() -> AppError {

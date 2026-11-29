@@ -16,6 +16,8 @@ CREATE TABLE document_types (
   is_expected TINYINT(1) NOT NULL DEFAULT 0,
   warn_days INT UNSIGNED NOT NULL DEFAULT 30,
   portal_roles JSON NOT NULL,
+  request_assignee_field VARCHAR(64) NULL,
+  request_service VARCHAR(150) NULL,
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   PRIMARY KEY (id),
@@ -99,4 +101,21 @@ CREATE TABLE library_gaps (
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   PRIMARY KEY (record_type, record_id, document_type_id),
   CONSTRAINT library_gaps_type_fk FOREIGN KEY (document_type_id) REFERENCES document_types (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE library_downloads (
+  id CHAR(36) NOT NULL,
+  document_id CHAR(36) NOT NULL,
+  record_type VARCHAR(64) NOT NULL,
+  record_id CHAR(36) NOT NULL,
+  file_name VARCHAR(255) NOT NULL,
+  user_id CHAR(36) NULL,
+  customer_name VARCHAR(255) NULL,
+  ip VARCHAR(64) NULL,
+  downloaded_at DATETIME(6) NOT NULL,
+  PRIMARY KEY (id),
+  KEY library_downloads_time_index (downloaded_at),
+  KEY library_downloads_owner_index (record_id, downloaded_at),
+  KEY library_downloads_user_index (user_id, downloaded_at),
+  CONSTRAINT library_downloads_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

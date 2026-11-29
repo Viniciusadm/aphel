@@ -110,7 +110,22 @@ async fn download(ctx: &Ctx<'_>, call: &PortalCall, id: &str) -> Result<PortalRe
         return Err(not_found());
     }
     let content = service::file_content(ctx, document.file_id, document.name.clone()).await?;
+    let person = ctx
+        .load_record(aphel_sdk::people::RECORD_TYPE, call.person_id)
+        .await
+        .ok()
+        .flatten()
+        .and_then(|person| person.get("name")?.as_str().map(str::to_owned))
+        .unwrap_or_else(|| call.customer_id.clone());
     let mut tx = ctx.begin().await?;
+    service::record_download(
+        ctx,
+        &mut tx,
+        &document,
+        Some(person.chars().take(255).collect()),
+        call.ip.clone(),
+    )
+    .await?;
     service::announce_from(
         ctx,
         &mut tx,
@@ -173,6 +188,32 @@ async fn open_request(
     Ok(listing.items.into_iter().next())
 }
 
+fn assignee(record: &Value, field: Option<&str>) -> Option<Value> {
+    let set = |value: &&Value| value.as_str().is_some_and(|value| !value.is_empty());
+    field
+        .and_then(|field| {
+            record
+                .get(field)
+                .filter(set)
+                .or_else(|| record.get("custom")?.get(field).filter(set))
+        })
+        .or_else(|| record.get("owner_id").filter(set))
+        .cloned()
+}
+
+async fn service_id(ctx: &Ctx<'_>, name: Option<&str>) -> Result<Option<Uuid>, AppError> {
+    let Some((name, catalog)) = name.zip(aphel_sdk::service_catalog::catalog(ctx)) else {
+        return Ok(None);
+    };
+    let wanted = name.trim().to_lowercase();
+    Ok(catalog
+        .active(ctx.pool())
+        .await?
+        .into_iter()
+        .find(|service| !service.archived && service.name.trim().to_lowercase() == wanted)
+        .map(|service| service.id))
+}
+
 async fn request(ctx: &Ctx<'_>, call: &PortalCall) -> Result<Value, AppError> {
     if !tickets_available(ctx) {
         return Err(AppError::unavailable_code(
@@ -223,8 +264,7 @@ async fn request(ctx: &Ctx<'_>, call: &PortalCall) -> Result<Value, AppError> {
     let assignee = ctx
         .load_record(owner.record_type.as_str(), owner.record_id)
         .await?
-        .and_then(|record| record.get("owner_id").cloned())
-        .filter(|value| !value.is_null());
+        .and_then(|record| assignee(&record, kind.request_assignee_field.as_deref()));
     let mut values = json!({
         "subject": subject,
         "description": note,
@@ -234,6 +274,9 @@ async fn request(ctx: &Ctx<'_>, call: &PortalCall) -> Result<Value, AppError> {
     });
     if let Some(assignee) = assignee {
         values["owner_id"] = assignee;
+    }
+    if let Some(service) = service_id(ctx, kind.request_service.as_deref()).await? {
+        values["service_id"] = json!(service.to_string());
     }
     let created = ctx
         .create_record(aphel_sdk::tickets::TICKET, values)

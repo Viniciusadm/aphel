@@ -712,6 +712,8 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `messaging_conversation_not_found` | 404 | Conversation not found. |
 | `messaging_ingest_too_large` | 422 | Send at most 100 messages and statuses per `messaging.ingest` call. |
 | `messaging_invalid_assignee` | 422 | The user must be an active member with access to the inbox. |
+| `messaging_no_phone_channel` | 409 | No active messaging channel sends to phone numbers. |
+| `messaging_recipient_without_phone` | 422 | The recipient has no phone in international format. |
 | `messaging_invalid_payload` | 422 | The webhook body is not valid JSON. |
 | `messaging_invalid_query` | 422 | A query parameter of the inbox is invalid. |
 | `messaging_invalid_reply` | 422 | Write a message. |

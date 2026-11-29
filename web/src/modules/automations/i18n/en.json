@@ -465,6 +465,10 @@
     "enroll_in_sequence": {
       "label": "Enroll in sequence",
       "description": "Enrolls the contact in a sequence; e-mails go out from the mailbox of the owner or of whoever published the automation."
+    },
+    "messaging_send_to_phone": {
+      "label": "Send a message to a phone",
+      "description": "Sends a message (WhatsApp) to a phone, opening the conversation when there is none. Opt-outs are respected; on the official Meta API only the approved template goes outside the 24-hour window."
     }
   },
   "properties": {
@@ -504,7 +508,12 @@
     "sequence_id": "Sequence",
     "sender": "Send from the mailbox of",
     "attachments": "Attachments (file ids or templates)",
-    "attachment": "Attachment (file id or template)"
+    "attachment": "Attachment (file id or template)",
+    "to": "Recipient",
+    "template_name": "Approved template (name)",
+    "template_language": "Template language",
+    "template_parameters": "Template parameters",
+    "purpose": "Purpose"
   },
   "hints": {
     "due_in": "Due time counted from the run.",
@@ -532,6 +541,10 @@
     "sender": {
       "record_owner": "Contact owner",
       "automation_author": "Who published the automation"
+    },
+    "purpose": {
+      "transactional": "Service",
+      "marketing": "Marketing"
     }
   },
   "issues": {
@@ -631,5 +644,15 @@
     "amount": "0",
     "number": "0",
     "text": "Type the text"
+  },
+  "recipient": {
+    "type": "To whom",
+    "field": "Person or phone from a field",
+    "record": "Phone of this record",
+    "user": "A specific user",
+    "phone": "Phone number",
+    "phonePlaceholder": "+1 555 000 0000",
+    "related": "Field of the related record",
+    "ownPhone": "Phone of the record itself"
   }
 }

@@ -3,7 +3,8 @@
   "description": "Documents per company or person, with types, validity, versions, automatic recognition and a pending queue",
   "nav": {
     "inbox": "Pending documents",
-    "matrix": "Document situation"
+    "matrix": "Document situation",
+    "downloads": "Document downloads"
   },
   "settings": {
     "label": "Document types",
@@ -93,7 +94,9 @@
     "resolve": "Keep",
     "discard": "Discard {{name}}",
     "emptyTitle": "Nothing pending",
-    "emptyDescription": "Every file received was recognized and kept."
+    "emptyDescription": "Every file received was recognized and kept.",
+    "reprocess": "Read again with the current rules",
+    "reprocessed": "Kept: {{stored}}. Still pending: {{pending}}."
   },
   "resolve": {
     "title": "Keep {{name}}",
@@ -189,7 +192,13 @@
     "expectedHelp": "Every record of these kinds should have this document; gaps show in the document situation.",
     "warnDays": "Warn how many days before",
     "portalRoles": "Who sees it in the customer area",
-    "portalRolesHelp": "None ticked: every user of the company. The administrator always sees it."
+    "portalRolesHelp": "None ticked: every user of the company. The administrator always sees it.",
+    "requests": "Requests from the customer area",
+    "requestsHelp": "When a customer asks for this document, the ticket is opened with this assignee and this service (which sets the team).",
+    "requestAssignee": "Ticket assignee",
+    "requestOwner": "Owner of the record",
+    "requestService": "Ticket service",
+    "requestNoService": "No service"
   },
   "types": {
     "title": "Document types",
@@ -239,6 +248,25 @@
       "due_15": "15 days or less",
       "expiring": "Expiring",
       "valid": "Up to date"
-    }
+    },
+    "filter": "Situation",
+    "all": "All",
+    "noRows": "No record in this situation."
+  },
+  "downloads": {
+    "title": "Document downloads",
+    "description": "Who downloaded each document, when and from which IP address.",
+    "company": "Company",
+    "who": "Downloaded by",
+    "everyone": "Everyone",
+    "customers": "Customer area",
+    "customer": "{{name}} (customer)",
+    "unknownUser": "Removed user or system",
+    "from": "From",
+    "to": "To",
+    "when": "When",
+    "file": "File",
+    "ip": "IP",
+    "empty": "No download for this filter"
   }
 }

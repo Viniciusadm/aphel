@@ -19,6 +19,7 @@ pub(crate) const SESSION_DAYS: i64 = 30;
 const TOUCH_MINUTES: i64 = 5;
 pub(crate) const MIN_PASSWORD_CHARS: usize = 8;
 const MAX_PASSWORD_CHARS: usize = 200;
+const IDENTIFIER_VERIFICATIONS: usize = 10;
 const MAX_NAME_CHARS: usize = 200;
 const CUSTOMER_CREATED: &str = "site.customer.created";
 const CUSTOMER_UPDATED: &str = "site.customer.updated";
@@ -223,6 +224,34 @@ pub(crate) async fn authenticate(
         return Ok(None);
     }
     Ok(Some(customer))
+}
+
+pub(crate) async fn authenticate_any(
+    pool: &Db,
+    person_ids: &[String],
+    password: &str,
+) -> Result<Option<SiteCustomer>, AppError> {
+    let candidates =
+        store::credentials_of_persons(pool, person_ids, IDENTIFIER_VERIFICATIONS as u32).await?;
+    let password = password.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let mut found = None;
+        for slot in 0..IDENTIFIER_VERIFICATIONS {
+            match candidates.get(slot) {
+                Some((customer, hash)) => {
+                    if Argon2PasswordHasher.verify_password(&password, hash)? && found.is_none() {
+                        found = Some(customer.clone());
+                    }
+                }
+                None => {
+                    Argon2PasswordHasher.hash_password(&password)?;
+                }
+            }
+        }
+        Ok(found)
+    })
+    .await
+    .map_err(|error| AppError::Internal(error.to_string()))?
 }
 
 pub(crate) async fn start_session(

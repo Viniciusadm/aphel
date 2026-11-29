@@ -4,13 +4,14 @@ pub use appearance::*;
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 pub const DESCRIPTOR: aphel_contract::ContractDescriptor = aphel_contract::ContractDescriptor {
-    contract: aphel_contract::contract!("site", "1.1.0"),
+    contract: aphel_contract::contract!("site", "1.2.0"),
     entries: &[],
 };
 
@@ -334,6 +335,23 @@ impl SiteExposure {
 pub struct SiteTemplate {
     pub name: String,
     pub source: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SignInIdentity {
+    pub key: String,
+    pub person_ids: Vec<String>,
+}
+
+#[async_trait]
+pub trait SiteSignInIdentifiers: Send + Sync {
+    fn labels(&self) -> Vec<BTreeMap<String, String>>;
+
+    async fn identify(
+        &self,
+        ctx: &Ctx<'_>,
+        input: &str,
+    ) -> Result<Option<SignInIdentity>, AppError>;
 }
 
 #[async_trait]

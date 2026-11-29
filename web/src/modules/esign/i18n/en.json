@@ -31,8 +31,9 @@
     "signedFile": "Signed PDF",
     "cancel": "Cancel",
     "cancelled": "Cancellation requested",
-    "sent": "Document queued for signature",
-    "deliveryUnknown": "Delivery awaits confirmation. If processing fails, check the request at the provider before creating another one."
+    "deliveryUnknown": "Delivery awaits confirmation. If processing fails, check the request at the provider before creating another one.",
+    "sent_one": "Document queued for signature",
+    "sent_other": "{{count}} documents queued for signature"
   },
   "confirmCancel": {
     "title": "Cancel signature request?",
@@ -42,8 +43,7 @@
   "dialog": {
     "title": "Send for signature",
     "description": "The PDF and the signers' data (name and email) will be sent to the signature provider.",
-    "file": "Document (attached PDF)",
-    "filePlaceholder": "Choose the PDF",
+    "file": "Documents (attached PDFs)",
     "noPdf": "No PDF attached to this record. Attach a file first.",
     "signers": "Signers",
     "noSigners": "Add at least one signer.",
@@ -64,7 +64,8 @@
     "providerPlaceholder": "Choose the provider",
     "ordered": "Sign in order",
     "orderedHelp": "Each signer gets the invitation only after the previous one signs, in the order of the list.",
-    "selfSigning": "{{provider}} signs the PDF with the stored A1 digital certificates, in the order set in the plugin, without sending anything to other people."
+    "selfSigning": "{{provider}} signs the PDF with the stored A1 digital certificates, in the order set in the plugin, without sending anything to other people.",
+    "notReady": "Sending will not work: {{reason}}"
   },
   "status": {
     "sent": "Waiting",
@@ -96,7 +97,8 @@
     "byProvider": "Cancelled at the provider",
     "queued": "Signature delivery queued",
     "cancel_queued": "Signature cancellation queued",
-    "failed": "Signature delivery could not be confirmed"
+    "failed": "Signature delivery could not be confirmed",
+    "signed_file_emailed": "Signed PDF sent by e-mail"
   },
   "errors": {
     "esign_not_configured": "No signature provider installed or configured",
@@ -132,6 +134,17 @@
       "pending": "In progress",
       "completed": "Signed",
       "failed": "With problems"
-    }
+    },
+    "search": "Search by file or signer",
+    "clearSearch": "Clear search"
+  },
+  "email": {
+    "action": "Send by e-mail",
+    "title": "Send the signed PDF by e-mail",
+    "description": "The signed PDF of \"{{name}}\" goes attached.",
+    "recipients": "To",
+    "recipientsHelp": "Up to 10 addresses, separated by commas.",
+    "confirm": "Send",
+    "sent": "E-mail sent"
   }
 }

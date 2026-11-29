@@ -3,7 +3,7 @@
   "format_version": 1,
   "min_aphel_version": "0.1.0",
   "name": "Accounting firm: payroll department",
-  "description": "Admission fields the AI fills from the documents and notices to the person responsible at the firm for customer requests. Needs the payroll department plugin installed; the notices are created as drafts.",
+  "description": "Admission fields the AI fills from the documents. Needs the payroll department plugin installed.",
   "author": "Aphel",
   "locale": "en",
   "sections": {
@@ -196,116 +196,43 @@
         "kind": "extract",
         "threshold": 70,
         "enabled": true
-      }
-    ],
-    "automations": [
-      {
-        "key": "payroll_accident_reported",
-        "name": "Notify work accident report",
-        "record_type": "organizations.organization",
-        "trigger": {
-          "type": "plugin.br_payroll.accident_reported"
-        },
-        "definition": {
-          "start": "notify",
-          "steps": [
-            {
-              "id": "notify",
-              "type": "action",
-              "action": "send_notification",
-              "config": {
-                "recipients": [
-                  {
-                    "type": "field",
-                    "field": "responsavel_escritorio"
-                  }
-                ],
-                "title": "Work accident reported: {{record.name}}"
-              }
-            }
-          ]
-        }
       },
       {
-        "key": "payroll_vacation_requested",
-        "name": "Notify vacation request",
-        "record_type": "organizations.organization",
-        "trigger": {
-          "type": "plugin.br_payroll.vacation_requested"
-        },
-        "definition": {
-          "start": "notify",
-          "steps": [
-            {
-              "id": "notify",
-              "type": "action",
-              "action": "send_notification",
-              "config": {
-                "recipients": [
-                  {
-                    "type": "field",
-                    "field": "responsavel_escritorio"
-                  }
-                ],
-                "title": "Vacation request: {{record.name}}"
-              }
-            }
-          ]
-        }
+        "record_type": "br_payroll.admission",
+        "field": "name",
+        "kind": "extract",
+        "instructions": "Full name of the person being hired, never of parents or dependents.",
+        "threshold": 70,
+        "enabled": true
       },
       {
-        "key": "payroll_admission_sent",
-        "name": "Notify admission sent",
-        "record_type": "organizations.organization",
-        "trigger": {
-          "type": "plugin.br_payroll.admission_sent"
-        },
-        "definition": {
-          "start": "notify",
-          "steps": [
-            {
-              "id": "notify",
-              "type": "action",
-              "action": "send_notification",
-              "config": {
-                "recipients": [
-                  {
-                    "type": "field",
-                    "field": "responsavel_escritorio"
-                  }
-                ],
-                "title": "Admission sent: {{record.name}}"
-              }
-            }
-          ]
-        }
+        "record_type": "br_payroll.admission",
+        "field": "sex",
+        "kind": "classify",
+        "threshold": 70,
+        "enabled": true
       },
       {
-        "key": "payroll_entries_sent",
-        "name": "Notify payroll entries sent",
-        "record_type": "organizations.organization",
-        "trigger": {
-          "type": "plugin.br_payroll.entries_sent"
-        },
-        "definition": {
-          "start": "notify",
-          "steps": [
-            {
-              "id": "notify",
-              "type": "action",
-              "action": "send_notification",
-              "config": {
-                "recipients": [
-                  {
-                    "type": "field",
-                    "field": "responsavel_escritorio"
-                  }
-                ],
-                "title": "Monthly entries sent: {{record.name}}"
-              }
-            }
-          ]
-        }
+        "record_type": "br_payroll.admission",
+        "field": "phone",
+        "kind": "extract",
+        "threshold": 70,
+        "enabled": true
+      },
+      {
+        "record_type": "br_payroll.admission",
+        "field": "email",
+        "kind": "extract",
+        "threshold": 70,
+        "enabled": true
+      },
+      {
+        "record_type": "br_payroll.admission",
+        "field": "dependents",
+        "kind": "extract",
+        "instructions": "One dependent per line: name, birth date (dd/mm/yyyy), relation.",
+        "threshold": 70,
+        "enabled": true
       }
     ]
   }
