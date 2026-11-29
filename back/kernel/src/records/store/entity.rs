@@ -1,12 +1,13 @@
-use chrono::NaiveDateTime;
+use chrono::{DateTime, NaiveDateTime};
 use serde_json::{Map, Value};
 use sqlx::{MySql, QueryBuilder};
 use uuid::Uuid;
 
-use crate::application::fields::{EntityDefinition, EntityStorage, WriteMode};
+use crate::application::fields::{EntityDefinition, EntityStorage, SystemField, WriteMode};
 use crate::database::Db;
 use crate::database::transaction::Tx;
 use crate::domain::access::{AccessScope, RecordScopeFilter};
+use crate::domain::fields::FieldType;
 use crate::errors::AppError;
 use crate::infrastructure::query::compiler::push_record_scope;
 
@@ -77,7 +78,7 @@ pub(crate) async fn write_row(
         query.push(") VALUES (").push_bind(id.to_string());
         for field in &fields {
             query.push(", ");
-            push_value(&mut query, &values[field.key.as_str()]);
+            push_field(&mut query, field, &values[field.key.as_str()]);
         }
         if definition.storage == EntityStorage::Managed {
             query.push(", ").push_bind(creator);
@@ -89,7 +90,7 @@ pub(crate) async fn write_row(
                 query.push(", ");
             }
             query.push(format!("`{}` = ", field.column));
-            push_value(&mut query, &values[field.key.as_str()]);
+            push_field(&mut query, field, &values[field.key.as_str()]);
         }
         if definition.storage == EntityStorage::Managed
             || definition.system_field_by_key("updated_at").is_some()
@@ -118,6 +119,19 @@ pub(crate) async fn write_row(
         }
     })?;
     Ok(())
+}
+
+fn push_field(query: &mut QueryBuilder<MySql>, field: &SystemField, value: &Value) {
+    let instant = value
+        .as_str()
+        .filter(|_| field.field_type == FieldType::DateTime)
+        .and_then(|text| DateTime::parse_from_rfc3339(text).ok());
+    match instant {
+        Some(instant) => {
+            query.push_bind(instant.naive_utc());
+        }
+        None => push_value(query, value),
+    }
 }
 
 fn push_value(query: &mut QueryBuilder<MySql>, value: &Value) {
