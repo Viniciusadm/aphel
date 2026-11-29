@@ -125,6 +125,8 @@
       "saas": "Software as a service",
       "sales": "B2B sales",
       "retail": "Retail",
+      "service_desk": "Service desk",
+      "accounting_firm": "Accounting firm",
       "other": "Other"
     },
     "serverIpFallback": "the server public IP (ask the installation administrator)",

@@ -80,6 +80,14 @@
         "label": "Varejo e ponto de venda",
         "description": "Lojas, lanchonetes e espaços que vendem no caixa: catálogo, preços e vendas."
       },
+      "service_desk": {
+        "label": "Central de serviços",
+        "description": "Pedidos de clientes e entre equipes, com chamados, prazos e base de conhecimento."
+      },
+      "accounting_firm": {
+        "label": "Escritório de contabilidade",
+        "description": "Documentos dos clientes, certidões, departamento pessoal, auditoria fiscal e área do cliente."
+      },
       "other": {
         "label": "Outro",
         "description": "Nenhuma das opções acima descreve bem o seu negócio."

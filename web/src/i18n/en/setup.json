@@ -80,6 +80,14 @@
         "label": "Retail and point of sale",
         "description": "Shops, snack bars and venues that sell at a register: catalog, prices and sales."
       },
+      "service_desk": {
+        "label": "Service desk",
+        "description": "Requests from customers and between teams, with tickets, deadlines and a knowledge base."
+      },
+      "accounting_firm": {
+        "label": "Accounting firm",
+        "description": "Client documents, certificates, payroll requests, tax audit and a client area."
+      },
       "other": {
         "label": "Other",
         "description": "None of the options above describes your business well."

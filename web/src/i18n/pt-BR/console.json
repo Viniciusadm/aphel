@@ -125,6 +125,8 @@
       "saas": "Software como serviço",
       "sales": "Vendas B2B",
       "retail": "Varejo",
+      "service_desk": "Central de serviços",
+      "accounting_firm": "Escritório de contabilidade",
       "other": "Outro"
     },
     "serverIpFallback": "o IP público do servidor (consulte o responsável pela instalação)",
