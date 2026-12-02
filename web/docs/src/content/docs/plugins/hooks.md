@@ -22,7 +22,7 @@ priority = 40
 | `record_types` | Record types the subscription applies to. `"*"` matches all. At least one is required. |
 | `priority` | Integer, default `50`. Lower runs first. |
 
-The list of hooks this Aphel offers is available at `GET /api/v1/wasm-runtime/host-catalog` (permission `system.manage`). Each entry has the key, the owning module, the record type, the kind and whether the module is enabled. A hook of a disabled module never fires.
+The list of hooks this Aphel offers is available at `GET /api/v1/wasm-runtime/host-catalog` (permission `system.manage`). Each entry has the key, the owning module, the record type, the kind and whether the module is enabled. A hook of a disabled module never fires. Hooks declared by enabled plugins are listed with the plugin key as owner, and the same response lists the contribution points (`points`) and screen slots (`slots`) plugins offer.
 
 ## Record hooks
 

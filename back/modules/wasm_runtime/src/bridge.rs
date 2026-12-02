@@ -231,9 +231,32 @@ pub struct HostOperationResponse {
 }
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]
+pub struct PointCatalogEntry {
+    pub key: String,
+    pub plugin: String,
+    pub description: String,
+    pub backend: bool,
+    #[schema(value_type = Option<Object>)]
+    pub data_schema: Option<Value>,
+    #[schema(value_type = Option<Object>)]
+    pub input_schema: Option<Value>,
+    #[schema(value_type = Option<Object>)]
+    pub output_schema: Option<Value>,
+}
+
+#[derive(Debug, Serialize, utoipa::ToSchema)]
+pub struct SlotCatalogEntry {
+    pub key: String,
+    pub plugin: String,
+    pub description: String,
+}
+
+#[derive(Debug, Serialize, utoipa::ToSchema)]
 pub struct HostCatalogResponse {
     pub hooks: Vec<HookCatalogEntry>,
     pub operations: Vec<HostOperationResponse>,
+    pub points: Vec<PointCatalogEntry>,
+    pub slots: Vec<SlotCatalogEntry>,
 }
 
 pub fn host_catalog_response() -> HostCatalogResponse {
@@ -252,6 +275,7 @@ pub fn host_catalog_response() -> HostCatalogResponse {
     hooks.extend(
         app.all_contributions::<PluginHook>()
             .into_iter()
+            .filter(|(module, _)| *module != crate::KEY)
             .map(|(module, hook)| HookCatalogEntry {
                 key: hook.key,
                 module,
@@ -261,6 +285,52 @@ pub fn host_catalog_response() -> HostCatalogResponse {
                 enabled: app.is_enabled(module),
             }),
     );
+    let snapshot = registry::cached();
+    hooks.extend(snapshot.plugins.iter().flat_map(|plugin| {
+        plugin
+            .manifest
+            .hooks
+            .declare
+            .iter()
+            .map(|hook| HookCatalogEntry {
+                key: intern(&hook.key),
+                module: intern(&plugin.key),
+                record_type: intern(&hook.record_type),
+                kind: intern(&hook.kind),
+                description: intern(&hook.description),
+                enabled: true,
+            })
+    }));
+    let points = snapshot
+        .plugins
+        .iter()
+        .flat_map(|plugin| {
+            plugin
+                .manifest
+                .points
+                .iter()
+                .map(|point| PointCatalogEntry {
+                    key: point.key.clone(),
+                    plugin: plugin.key.clone(),
+                    description: point.description.clone(),
+                    backend: point.backend,
+                    data_schema: point.data_schema.clone(),
+                    input_schema: point.input_schema.clone(),
+                    output_schema: point.output_schema.clone(),
+                })
+        })
+        .collect();
+    let slots = snapshot
+        .plugins
+        .iter()
+        .flat_map(|plugin| {
+            plugin.manifest.slots.iter().map(|slot| SlotCatalogEntry {
+                key: slot.key.clone(),
+                plugin: plugin.key.clone(),
+                description: slot.description.clone(),
+            })
+        })
+        .collect();
     let mut operations: Vec<HostOperationResponse> = app
         .all_contributions::<PluginOperation>()
         .into_iter()
@@ -275,7 +345,12 @@ pub fn host_catalog_response() -> HostCatalogResponse {
         })
         .collect();
     operations.sort_by(|left, right| left.key.cmp(right.key));
-    HostCatalogResponse { hooks, operations }
+    HostCatalogResponse {
+        hooks,
+        operations,
+        points,
+        slots,
+    }
 }
 
 fn record_hook_kind(key: &str) -> &'static str {
