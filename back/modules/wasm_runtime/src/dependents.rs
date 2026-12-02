@@ -66,6 +66,14 @@ pub async fn ensure_none_broken(
                 && !others().any(|other| other.manifest.declared_point(point).is_some())
         })
         .collect();
+    let kept_extensible: Vec<String> = replacement
+        .map(|manifest| manifest.extensible_record_types().collect())
+        .unwrap_or_default();
+    let lost_entities: Vec<String> = current
+        .manifest
+        .extensible_record_types()
+        .filter(|record_type| !kept_extensible.contains(record_type))
+        .collect();
     let dependents: Vec<&str> = others()
         .filter(|other| {
             (other.manifest.uses.unmet(&before).is_empty()
@@ -86,6 +94,11 @@ pub async fn ensure_none_broken(
                     .contribute
                     .iter()
                     .any(|contribution| lost_points.contains(&contribution.point.as_str()))
+                || other
+                    .manifest
+                    .fields
+                    .iter()
+                    .any(|field| lost_entities.contains(&field.record_type))
         })
         .map(|other| other.key.as_str())
         .collect();

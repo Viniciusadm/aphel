@@ -11,6 +11,7 @@ A plugin can be extended by other plugins the same way built-in modules extend A
 | --- | --- | --- |
 | Hook | `[[hooks.declare]]`, fires it with `run-hook` | `[[hooks.subscribe]]`, answers in `on-hook` |
 | Contribution point | `[[points]]`, reads them with `contributions` and calls them with `call-contribution` | `[[contribute]]`, answers in `on-contribution` |
+| Extensible entity | `extensible = true` on `[[entities]]` | `[[fields]]` with the entity's record type |
 
 ## Hooks
 
@@ -72,6 +73,29 @@ data = { label = "Voucher" }
 ```
 
 `data` is checked against `data_schema` when the contributing plugin is installed. Use `backend = false` on points that only need `data`.
+
+## Extensible entities
+
+An entity marked `extensible = true` accepts fields from other plugins:
+
+```toml
+[[entities]]
+key = "sale"
+label = "Sale"
+label_plural = "Sales"
+storage = "managed"
+extensible = true
+```
+
+```toml
+[[fields]]
+record_type = "pos.sale"
+key = "loyalty_card"
+label = "Loyalty card"
+type = "text"
+```
+
+The added fields are stored as custom fields of the record, so the extended plugin never needs a schema change. Both plugins read them in `custom_fields`, and the record screens show them with the other fields.
 
 ## Keeping extensions working
 

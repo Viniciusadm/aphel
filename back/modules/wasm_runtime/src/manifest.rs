@@ -351,6 +351,7 @@ pub struct HostCatalog<'a> {
     pub hooks: &'a [&'a str],
     pub operations: &'a [&'a str],
     pub points: &'a [CatalogPoint<'a>],
+    pub extensible: &'a [String],
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -811,6 +812,13 @@ impl PluginManifest {
             })
     }
 
+    pub fn extensible_record_types(&self) -> impl Iterator<Item = String> + '_ {
+        self.entities
+            .iter()
+            .filter(|entity| entity.extensible)
+            .map(|entity| self.entity_record_type(&entity.key))
+    }
+
     pub fn declared_point(&self, key: &str) -> Option<&PointSpec> {
         self.points.iter().find(|point| point.key == key)
     }
@@ -1102,10 +1110,11 @@ impl PluginManifest {
             let path = format!("fields[{index}]");
             if is_custom_record_type(&extension.record_type)
                 && !self.entity_record_types().contains(&extension.record_type)
+                && !catalog.extensible.contains(&extension.record_type)
             {
                 violations.push(FieldViolation::new(
                     format!("{path}.record_type"),
-                    "cannot extend custom objects of other plugins",
+                    "cannot extend custom objects or entities of other plugins unless they declare `extensible = true`",
                 ));
             }
             self.validate_field(&path, &extension.field, &mut violations);

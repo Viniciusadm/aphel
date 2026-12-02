@@ -60,6 +60,7 @@ Declares a record type owned by the plugin. The record type is `<plugin key>.<en
 | `owner_enabled` | boolean | no | `true` | Whether records have an owner. |
 | `permission_scope` | `"own"`, `"team"` or `"organization"` | no | none | Scope of the default grants to the `manager` and `member` roles. Error: `must be own, team or organization`. Without it, `manager` gets `team` and `member` gets `own`. |
 | `internal` | boolean | no | `false` | Hides the record type from people-facing lists. |
+| `extensible` | boolean | no | `false` | Lets other plugins add fields to the entity with `[[fields]]`. Their fields are stored as custom fields, never as columns of a managed table. |
 | `title_field` | string | no | `name`, else the first `text` or `email` field | Field shown as the record's title in lists, links and pickers. Error: `unknown title field`. |
 | `indexes` | array of tables | no | `[]` | Managed storage only. Each has `key` (string), `fields` (array of field keys) and `unique` (boolean, default `false`). A unique index only counts records that are not deleted, so a value is free again once its record goes to the trash; a write that breaks it fails with 409 `entity_unique_conflict`, and so does restoring a record whose value was taken meanwhile. With dynamic storage: `entity indexes require managed storage`. |
 | `references` | array of tables | no | `[]` | Soft references between records. Each has `field` (a `record` field key of the entity), `target` and `on_delete`. `target` is `{ kind = "entity", entity = "<record type>" }` or `{ kind = "trait", trait_key = "<trait>", type_field = "<field key>" }`. `on_delete` is `"restrict"` (default), `"clear"` or `"cascade"`. A required field cannot use `clear`. A reference to a record type of another owner needs that type's read permission in the plugin's capabilities (`plugin_reference_permission_required`). |
@@ -73,7 +74,7 @@ Both tables use the same keys. In `[[fields]]` (top-level) there is one more key
 
 | Key | Type | Required | Default | Rules |
 | --- | --- | --- | --- | --- |
-| `record_type` | string | only in `[[fields]]` | | The record type that receives the field. Extending a custom object of another owner is refused (`cannot extend custom objects of other plugins`). |
+| `record_type` | string | only in `[[fields]]` | | The record type that receives the field. An entity of another plugin must declare `extensible = true`; other custom objects are refused (`cannot extend custom objects or entities of other plugins unless they declare extensible = true`). |
 | `key` | string | yes | | Lowercase key, at most 64 characters. |
 | `label` | string | yes | | |
 | `type` | string | yes | | One of `text`, `long_text`, `number`, `currency`, `date`, `datetime`, `select`, `multi_select`, `checkbox`, `url`, `email`, `phone`, `user`, `record`, `references`, `file`, `image`, `document`, or a field type registered by a module. Error: `is not a known field type`. `file` and `image` hold the id of a file attached to the same record (`image` also needs an image type); `document` holds JSON such as content blocks, up to 1 000 000 characters. These three only exist on managed entities. |

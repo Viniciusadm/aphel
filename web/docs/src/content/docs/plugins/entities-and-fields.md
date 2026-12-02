@@ -191,7 +191,7 @@ options = [
 
 - The field is created as a custom field owned by the plugin. Users see it in forms, lists, filters and the record API under `custom_fields`.
 - In hooks it appears in `custom_fields` and in `changes` as `custom_fields.loyalty_tier`.
-- Extending a custom object that belongs to another plugin is refused (`cannot extend custom objects of other plugins`). You can extend your own entities with `[[fields]]` as well.
+- Extending an entity of another plugin needs `extensible = true` on that entity; custom objects created by administrators and entities that are not extensible are refused (`cannot extend custom objects or entities of other plugins unless they declare extensible = true`). Fields added to another plugin's entity are stored as custom fields, even when the entity uses managed storage, and arrive in `custom_fields`. While your plugin is enabled, the other plugin cannot drop the entity or turn `extensible` off, and cannot be disabled or uninstalled (`409 plugin_has_dependents`). You can extend your own entities with `[[fields]]` as well.
 - If a field with the same key already exists on that record type and is not owned by your plugin, the install fails with `409 plugin_field_conflict`.
 - Fields added by a plugin cannot be edited or deleted by administrators while the plugin owns them (`409 field_managed_by_module`).
 - A field whose record type does not exist fails with `invalid plugin field`.

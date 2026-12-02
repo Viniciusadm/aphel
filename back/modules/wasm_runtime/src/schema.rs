@@ -668,17 +668,19 @@ fn definition(
     if let Some(violation) = config.validate(field_type).into_iter().next() {
         return Err(invalid(violation.message));
     }
+    let column = record_type
+        .strip_prefix(plugin)
+        .is_some_and(|rest| rest.starts_with('.'))
+        && registry.require(record_type)?.storage
+            == aphel_sdk::platform::application::fields::EntityStorage::Managed;
     Ok(FieldDefinition {
         id: Uuid::now_v7(),
         record_type: record_type.to_owned(),
         key: FieldKey::new(&field.key).map_err(|_| invalid("invalid key".to_owned()))?,
         label: field.label.clone(),
         field_type,
-        is_system: registry.require(record_type)?.storage
-            == aphel_sdk::platform::application::fields::EntityStorage::Managed,
-        column_name: (registry.require(record_type)?.storage
-            == aphel_sdk::platform::application::fields::EntityStorage::Managed)
-            .then(|| field.key.clone()),
+        is_system: column,
+        column_name: column.then(|| field.key.clone()),
         is_required: field.required,
         is_unique: field.unique,
         is_searchable: field.searchable,

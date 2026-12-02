@@ -734,6 +734,16 @@ pub(crate) async fn prepare_install(
     let mut points = catalog.points();
     points.retain(|point| !pack.iter().any(|member| member.key == point.owner));
     points.extend(pack.iter().flat_map(|member| member.catalog_points()));
+    let extensible: Vec<String> = catalog
+        .snapshot
+        .plugins
+        .iter()
+        .filter(|plugin| !pack.iter().any(|member| member.key == plugin.key))
+        .map(|plugin| &plugin.manifest)
+        .chain(pack.iter())
+        .filter(|manifest| manifest.key != package.manifest.key)
+        .flat_map(|manifest| manifest.extensible_record_types())
+        .collect();
     package.manifest.validate(
         &compiled,
         APHEL_VERSION,
@@ -741,6 +751,7 @@ pub(crate) async fn prepare_install(
             hooks: &hooks,
             operations: &operations,
             points: &points,
+            extensible: &extensible,
         },
     )?;
     if (package.manifest.needs_backend() || package.manifest.contributes_to_backend_point(&points))

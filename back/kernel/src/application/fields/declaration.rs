@@ -27,6 +27,8 @@ pub struct EntityDeclaration {
     #[serde(default)]
     pub internal: bool,
     #[serde(default)]
+    pub extensible: bool,
+    #[serde(default)]
     pub title_field: Option<String>,
     #[serde(default)]
     pub fields: Vec<FieldDef>,

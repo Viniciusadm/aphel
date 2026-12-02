@@ -218,6 +218,7 @@ pub fn probe(failures: &mut Vec<String>) {
                 hooks: &[],
                 operations: &[],
                 points: &[],
+                extensible: &[],
             },
         )?;
         Ok(manifest)
