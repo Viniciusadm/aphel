@@ -265,6 +265,15 @@ These three tables reject unknown keys.
 
 When `point` is a point another plugin declares in `[[points]]`, `data` must match its `data_schema`, and a point with `backend = true` needs a `backend.wasm` (`plugin_backend_missing`). A point whose first segment is the key of an installed plugin that does not declare it is refused (`<plugin> does not offer the point <point>`). Points of built-in modules are not checked.
 
+## `[[slots]]`
+
+Slots of the plugin's web screens that other plugins can fill. See [Slots your plugin offers](/_aphel/docs/plugins/web-screens/#slots-your-plugin-offers).
+
+| Key | Type | Required | Default | Rules |
+| --- | --- | --- | --- | --- |
+| `key` | string | yes | | Dotted key starting with `<plugin key>.` or `<contract>.` for a contract in `provides.contracts`, at most 96 characters, unique. At most 32 slots. |
+| `description` | string | yes | | 1 to 240 characters. |
+
 ## `[[points]]`
 
 Extension points the plugin offers to other plugins. The plugin reads them with `contributions` and calls them with `call-contribution`. See [Extending other plugins](/_aphel/docs/plugins/extending-plugins/#contribution-points).

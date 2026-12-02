@@ -104,6 +104,8 @@ pub struct PluginManifest {
     #[serde(default)]
     pub points: Vec<PointSpec>,
     #[serde(default)]
+    pub slots: Vec<SlotSpec>,
+    #[serde(default)]
     pub events: Vec<String>,
     #[serde(default)]
     pub routes: Vec<RouteSpec>,
@@ -531,6 +533,36 @@ impl PluginManifest {
                 }
             }
         }
+        if self.slots.len() > MAX_POINTS {
+            violations.push(FieldViolation::new(
+                "slots",
+                format!("can list at most {MAX_POINTS} slots"),
+            ));
+        }
+        for (index, slot) in self.slots.iter().enumerate() {
+            let path = format!("slots[{index}]");
+            if !self.owns_key(&slot.key)
+                || slot.key.len() > 96
+                || !slot
+                    .key
+                    .split('.')
+                    .all(|segment| is_key(segment, MAX_KEY_LENGTH))
+                || self.slots[..index]
+                    .iter()
+                    .any(|previous| previous.key == slot.key)
+            {
+                violations.push(FieldViolation::new(
+                    format!("{path}.key"),
+                    "must be a unique dotted key starting with `<plugin key>.` or `<provided contract>.`",
+                ));
+            }
+            if slot.description.trim().is_empty() || slot.description.len() > 240 {
+                violations.push(FieldViolation::new(
+                    format!("{path}.description"),
+                    "must have between 1 and 240 characters",
+                ));
+            }
+        }
         let own: Vec<CatalogPoint<'_>> = self.catalog_points().collect();
         for (index, contribution) in self.contribute.iter().enumerate() {
             let path = format!("contribute[{index}]");
@@ -594,6 +626,13 @@ pub struct PointSpec {
     pub output_schema: Option<Value>,
     #[serde(default = "default_true")]
     pub backend: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SlotSpec {
+    pub key: String,
+    pub description: String,
 }
 
 fn default_true() -> bool {

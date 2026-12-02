@@ -14,6 +14,7 @@ interface WebPluginEntry {
   version: string
   entry: string | null
   style: string | null
+  slots?: string[]
 }
 
 const PLUGINS_URL = '/api/v1/public/wasm-runtime'
@@ -25,6 +26,8 @@ let failedNames: string[] = []
 let menus: ReadonlyMap<string, PluginMenu> = new Map()
 let roleHomes: ReadonlyMap<string, string> = new Map()
 let names: ReadonlyMap<string, string> = new Map()
+let slots: ReadonlyMap<string, ReadonlySet<string>> = new Map()
+const warnedSlots = new Set<string>()
 let managementAllowed = true
 
 async function loadPlatformCapabilities(): Promise<void> {
@@ -67,11 +70,13 @@ export async function loadWebPlugins(): Promise<void> {
     const loadedMenus = new Map<string, PluginMenu>()
     const loadedHomes = new Map<string, string>()
     const loadedNames = new Map<string, string>()
+    const loadedSlots = new Map<string, ReadonlySet<string>>()
     const failures: string[] = []
     loaded = results.flatMap((result, index) => {
       if (result.status === 'fulfilled') {
         loadedMenus.set(body.data[index].key, body.data[index].menu)
         loadedNames.set(body.data[index].key, body.data[index].name)
+        loadedSlots.set(body.data[index].key, new Set(body.data[index].slots ?? []))
         for (const [role, path] of Object.entries(body.data[index].role_homes ?? {})) loadedHomes.set(role, path)
         return result.value ? [result.value] : []
       }
@@ -84,6 +89,7 @@ export async function loadWebPlugins(): Promise<void> {
     menus = loadedMenus
     roleHomes = loadedHomes
     names = loadedNames
+    slots = loadedSlots
   } catch (error) {
     console.error(error)
   }
@@ -130,6 +136,14 @@ export function failedWebPlugins(): string[] {
 
 export function pluginRoleHome(roleKey: string): string | undefined {
   return roleHomes.get(roleKey)
+}
+
+export function warnUndeclaredPluginSlot(name: string, contributor: string) {
+  const owner = name.slice(0, name.indexOf('.'))
+  const declared = slots.get(owner)
+  if (!declared || declared.has(name) || owner === contributor || warnedSlots.has(name)) return
+  warnedSlots.add(name)
+  console.warn(`plugin ${contributor} contributes to slot ${name}, which plugin ${owner} does not declare in [[slots]]`)
 }
 
 export function pluginDisplayName(key: string): string {

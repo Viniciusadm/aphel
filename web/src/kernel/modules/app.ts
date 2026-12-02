@@ -13,6 +13,7 @@ import type { FieldTypeRenderers } from './field-types'
 import { registerRuleError } from '@/components/feedback/rule-errors'
 import { contractBucket } from './contract-components'
 import { contribute } from './registry'
+import { warnUndeclaredPluginSlot } from './wasm_runtime'
 import type { SettingsEntry, SettingsGroupEntry } from './settings'
 
 export const DEFAULT_FILTER_PRIORITY = 10
@@ -46,7 +47,10 @@ export function createModuleApp(key: string): ModuleApp {
     recordTab: (recordType, tab) =>
       contribute<RecordTabEntry>('recordTabs', key, { recordTypes: recordType, tab }, tab.order),
     recordList: (extension) => contribute('recordList', key, extension),
-    slot: (name, contribution) => contribute(`slot:${name}`, key, contribution, contribution.order),
+    slot: (name, contribution) => {
+      warnUndeclaredPluginSlot(name, key)
+      contribute(`slot:${name}`, key, contribution, contribution.order)
+    },
     filter: (name, fn, priority = DEFAULT_FILTER_PRIORITY) => contribute(`filter:${name}`, key, { fn }, priority),
     provideComponent: (contractKey, component) => contribute(contractBucket(contractKey), key, component),
     override: (id, component) => contribute(`override:${id}`, key, component),

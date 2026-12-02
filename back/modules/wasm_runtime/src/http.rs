@@ -2047,6 +2047,8 @@ pub(crate) struct WebPluginResponse {
     ui: bool,
     entry: Option<String>,
     style: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    slots: Vec<String>,
 }
 
 #[derive(Debug, Deserialize, IntoParams)]
@@ -2125,6 +2127,12 @@ async fn web_plugins(
                 style: web
                     .and_then(|web| web.style.as_deref())
                     .map(|style| asset(plugin, style)),
+                slots: plugin
+                    .manifest
+                    .slots
+                    .iter()
+                    .map(|slot| slot.key.clone())
+                    .collect(),
             })
         })
         .collect();

@@ -12,6 +12,7 @@ A plugin can be extended by other plugins the same way built-in modules extend A
 | Hook | `[[hooks.declare]]`, fires it with `run-hook` | `[[hooks.subscribe]]`, answers in `on-hook` |
 | Contribution point | `[[points]]`, reads them with `contributions` and calls them with `call-contribution` | `[[contribute]]`, answers in `on-contribution` |
 | Extensible entity | `extensible = true` on `[[entities]]` | `[[fields]]` with the entity's record type |
+| Screen slot | `[[slots]]`, renders `<Slot name=…>` | `app.slot(name, …)` in its web bundle |
 
 ## Hooks
 
@@ -96,6 +97,10 @@ type = "text"
 ```
 
 The added fields are stored as custom fields of the record, so the extended plugin never needs a schema change. Both plugins read them in `custom_fields`, and the record screens show them with the other fields.
+
+## Screen slots
+
+The extended plugin declares `[[slots]]` and renders `<Slot>` where other plugins may add components; the extending plugin registers with `app.slot`. Typing and the warning for undeclared slots are in [Slots your plugin offers](/_aphel/docs/plugins/web-screens/#slots-your-plugin-offers).
 
 ## Keeping extensions working
 

@@ -240,6 +240,30 @@ Built-in modules define further slots with a `<module>.` prefix (for example `de
 
 You can also host slots in your own screens with `<Slot name="record.list.toolbar" props={...} />`, which renders the components that other modules contributed.
 
+### Slots your plugin offers
+
+A plugin can offer its own slots to other plugins. Declare them in the manifest with your plugin key (or a provided contract) as prefix, type their props with declaration merging, and render them in your screens:
+
+```toml
+[[slots]]
+key = "pos.sale.actions"
+description = "Buttons next to the checkout actions of a sale"
+```
+
+```ts
+declare module '@/kernel/modules/slots' {
+  interface SlotPropsMap {
+    'pos.sale.actions': { saleId: string; total: string }
+  }
+}
+```
+
+```tsx
+<Slot name="pos.sale.actions" props={{ saleId: sale.id, total: sale.total }} />
+```
+
+Publish the `declare module` block (for example as `slots.d.ts` in your repository) so plugins that contribute can copy it and call `app.slot('pos.sale.actions', …)` with checked props. When a plugin contributes to a slot whose prefix is an enabled plugin that does not declare it in `[[slots]]`, the console warns once; the contribution still registers.
+
 ### Filters
 
 ```ts
