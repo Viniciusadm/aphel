@@ -125,6 +125,7 @@ Response helpers: `ok(body)` (200), `created(body)` (201) and `respond(status, b
 | `ctx.notify({ kind, recipientUserId, title, body, record, link, data, dedupeKey })` | `notify` (`record` is `{ type, id }`) |
 | `ctx.emit(name, record, payload)` | `emit` (`record` is `{ type, id }` or null) |
 | `ctx.invoke(operation, input)` | `invoke` |
+| `ctx.runHook(key, record, values)` | `run-hook` (`record` is `{ type, id }` or null) |
 | `ctx.deferEffect(key, command)` | `defer-effect` |
 | `ctx.settings()`, `ctx.setting(key)` | `settings-json` |
 | `ctx.secret(key)` | `secret`, returns `null` when unset |

@@ -1008,7 +1008,9 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_field_unique_conflict` | 409 | Existing records share values of fields the plugin declares unique. |
 | `plugin_file_too_large` | 413 | The file is larger than plugins are allowed to read. |
 | `plugin_has_dependents` | 409 | The change would break other enabled plugins that depend on it. |
+| `plugin_hook_not_declared` | 404 | The plugin did not declare the hook in `[[hooks.declare]]`. |
 | `plugin_hook_patch_invalid` | 422 | Hook patches must be JSON objects. |
+| `plugin_hook_timeout` | 503 | The subscribers of a plugin hook did not finish within the plugin call time. |
 | `plugin_host_not_allowed` | 403/422 | The URL host is not allowed by the plugin's `allowed_hosts` or `setting_hosts` or by the network policy. |
 | `plugin_http_effect_failed` | 503 | The remote service answered with an error; the request is retried with the same Idempotency-Key. |
 | `plugin_http_failed` | 503 | The outbound HTTP call of the plugin failed. |

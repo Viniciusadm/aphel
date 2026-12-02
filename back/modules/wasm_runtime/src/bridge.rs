@@ -339,7 +339,7 @@ impl PluginHookDispatcher for Dispatcher {
         call: PluginHookCall<'_>,
     ) -> Result<Vec<Value>, AppError> {
         let snapshot = registry::current(ctx.pool).await?;
-        let mut call = wit::HookCall {
+        let call = wit::HookCall {
             hook: call.hook.to_owned(),
             record_type: call.record_type.to_owned(),
             record_id: call.record_id,
@@ -349,19 +349,29 @@ impl PluginHookDispatcher for Dispatcher {
             values_json: call.values.to_string(),
             custom_fields_json: "{}".to_owned(),
         };
-        let mut outcomes = Vec::new();
-        for plugin in snapshot.hook_subscribers(&call.hook, &call.record_type) {
-            let outcome = on_hook(&plugin, ctx, &call).await?;
-            if let Ok(value @ Value::Object(_)) =
-                serde_json::from_str::<Value>(&outcome.values_json)
-                && value.as_object().is_some_and(|object| !object.is_empty())
-            {
-                call.values_json = merged(&call.values_json, &value);
-                outcomes.push(value);
-            }
-        }
-        Ok(outcomes)
+        let subscribers = snapshot.hook_subscribers(&call.hook, &call.record_type);
+        run_subscribers(&subscribers, ctx, call)
+            .await
+            .map(|(_, outcomes)| outcomes)
     }
+}
+
+pub(crate) async fn run_subscribers(
+    subscribers: &[Arc<LoadedPlugin>],
+    ctx: &mut HookCtx<'_>,
+    mut call: wit::HookCall,
+) -> Result<(String, Vec<Value>), AppError> {
+    let mut outcomes = Vec::new();
+    for plugin in subscribers {
+        let outcome = on_hook(plugin, ctx, &call).await?;
+        if let Ok(value @ Value::Object(_)) = serde_json::from_str::<Value>(&outcome.values_json)
+            && value.as_object().is_some_and(|object| !object.is_empty())
+        {
+            call.values_json = merged(&call.values_json, &value);
+            outcomes.push(value);
+        }
+    }
+    Ok((call.values_json, outcomes))
 }
 
 fn merged(current: &str, patch: &Value) -> String {

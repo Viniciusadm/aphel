@@ -403,6 +403,18 @@ impl Ctx {
             .map_err(|error| PluginError::new("invalid_response", error.to_string()))
     }
 
+    pub fn run_hook<T: DeserializeOwned>(
+        &self,
+        key: &str,
+        record: Option<(&str, &str)>,
+        values: impl Serialize,
+    ) -> Result<T> {
+        let values = serde_json::to_value(values)
+            .map_err(|error| PluginError::new("invalid_input", error.to_string()))?;
+        serde_json::from_value(adapter::run_hook(key, record, &values)?)
+            .map_err(|error| PluginError::new("invalid_response", error.to_string()))
+    }
+
     pub fn sign_bytes(&self, identity: &str, algorithm: &str, data: &[u8]) -> Result<Signature> {
         adapter::sign_bytes(identity, algorithm, data)
     }

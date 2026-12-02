@@ -365,6 +365,21 @@ pub(crate) fn invoke(operation: &str, input: &Value) -> Result<Value, PluginErro
     Ok(value(&host::invoke(operation, &input.to_string())?))
 }
 
+pub(crate) fn run_hook(
+    key: &str,
+    record: Option<(&str, &str)>,
+    values: &Value,
+) -> Result<Value, PluginError> {
+    Ok(value(&host::run_hook(
+        key,
+        record.map(|(record_type, _)| record_type),
+        record
+            .map(|(_, record_id)| record_id)
+            .filter(|record_id| !record_id.is_empty()),
+        &values.to_string(),
+    )?))
+}
+
 pub(crate) fn secret(key: &str) -> Result<Option<String>, PluginError> {
     Ok(host::secret(key)?)
 }

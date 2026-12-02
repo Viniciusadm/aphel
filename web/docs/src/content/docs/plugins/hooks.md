@@ -152,6 +152,36 @@ In the call object of a domain hook, `values` carries the payload above, `custom
 
 The generated catalog lists these hooks with the exact record types. The reference [Hooks catalog](/_aphel/docs/reference/hooks-catalog/) lists the hooks of native modules.
 
+## Hooks your plugin offers
+
+A plugin can offer its own hooks so other plugins extend it. Declare each one in the manifest and fire it from the backend with `run-hook`:
+
+```toml
+[[hooks.declare]]
+key = "pos.sale.closing"
+description = "Runs before a sale is closed; throw to block it"
+kind = "veto"
+record_type = "pos.sale"
+input_schema = { type = "object", properties = { total = { type = "string" } } }
+```
+
+| Key | Meaning |
+| --- | --- |
+| `key` | Dotted key starting with `<plugin key>.` or with a contract the plugin lists in `provides.contracts`. |
+| `kind` | `veto` (a subscriber throws to block), `filter` (subscribers return patches merged into the values) or `action`. Default `action`. |
+| `record_type` | An entity of the plugin, or `*` (default) for hooks fired with any record type or with none. |
+| `input_schema`, `output_schema` | Optional JSON Schemas (`type = "object"`, at most 16 KB) documenting the values and the patches. |
+
+```js
+const values = ctx.runHook('pos.sale.closing', { type: 'pos.sale', id: sale.id }, { total: sale.total })
+```
+
+Subscribers are the plugins whose `[[hooks.subscribe]]` lists the key, in priority order. Each receives the usual call object (`values` is what you sent, `mode` is empty, `changes` is empty) and runs with the same rules as any hook: two seconds, no direct writes, effects through `defer-effect`. Their deferred effects are committed when every subscriber has answered. The first error stops the chain and comes back to your plugin as the error of `run-hook`. For a `filter` hook the call returns the values with every patch merged; for the other kinds it returns the values you sent.
+
+`run-hook` cannot be called from inside a hook (`409 plugin_write_in_hook`), so subscribers cannot fire further hooks. A hook without subscribers returns at once without opening a transaction. Calling an undeclared key fails with `404 plugin_hook_not_declared`; a record type other than the declared one fails with `422`. When every subscriber has not finished within the time left in your call, the call fails with `503 plugin_hook_timeout`.
+
+Other plugins can subscribe while yours is installed. While an enabled plugin subscribes to one of your hooks, a new version that drops it, disabling or uninstalling fails with `409 plugin_has_dependents`. See [Extending other plugins](/_aphel/docs/plugins/extending-plugins/).
+
 ## Side effects inside hooks
 
 Hooks run inside the database transaction of the write, with a two second limit. Two rules follow from that.

@@ -106,12 +106,13 @@ A property that the field type does not support is rejected with `is not support
 | `hooks.subscribe[].hook` | string | yes | | A hook offered by this Aphel (`GET /api/v1/wasm-runtime/host-catalog`) or declared by an installed plugin. Error: `must be a hook offered by this Aphel`. |
 | `hooks.subscribe[].record_types` | array of strings | yes | | At least one (`must list at least one record type`). `"*"` matches every record type. |
 | `hooks.subscribe[].priority` | integer | no | `50` | Lower runs first. |
-| `hooks.declare[].key` | string | yes | | Dotted key that starts with `<plugin key>.`, each segment a lowercase key, unique within the manifest. |
+| `hooks.declare[].key` | string | yes | | Dotted key that starts with `<plugin key>.` or with `<contract>.` for a contract listed in `provides.contracts`, each segment a lowercase key, unique within the manifest. |
 | `hooks.declare[].description` | string | yes | | 1 to 240 characters. |
 | `hooks.declare[].kind` | `"veto"`, `"filter"` or `"action"` | no | `"action"` | |
-| `hooks.declare[].record_type` | string | no | `"*"` | |
+| `hooks.declare[].record_type` | string | no | `"*"` | `*` or an entity of this plugin (`must be * or an entity of this plugin`). |
+| `hooks.declare[].input_schema`, `hooks.declare[].output_schema` | JSON Schema | no | none | Object schema (`type = "object"`), at most 16 KB. |
 
-Declared hooks are added to the host catalog so other plugins can subscribe to them. The plugin interface has no function that fires a declared hook. See [Hooks](/_aphel/docs/plugins/hooks/).
+Declared hooks are added to the host catalog so other plugins can subscribe to them, and the plugin fires them with `run-hook`. A plugin installed in the same pack can subscribe to a hook another member declares. See [Hooks your plugin offers](/_aphel/docs/plugins/hooks/#hooks-your-plugin-offers).
 
 ## `[[routes]]`
 
@@ -293,5 +294,5 @@ An operation provided by a plugin needs a backend with `on-operation`. See [Auto
 | Managed entity field keys | `id`, `created_at`, `updated_at`, `created_by`, `owner_id`, `deleted_at`, `archived_at` | System columns. |
 | Dynamic entity field keys | `name`, `title`, `owner_id`, `created_by`, `created_at`, `updated_at` | System fields and the generated title field. Conflict: `plugin_field_conflict`. |
 | `routes[].path` | Anything containing `..` or not starting with `/` | |
-| `hooks.declare[].key` | Keys outside the `<plugin key>.` namespace | |
+| `hooks.declare[].key` | Keys outside the `<plugin key>.` namespace or a provided contract | |
 | `provides.operations[].key` | A key owned by a built-in module or another plugin | |

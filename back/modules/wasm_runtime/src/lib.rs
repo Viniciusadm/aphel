@@ -8,6 +8,7 @@ pub mod data_subject;
 mod dependents;
 pub mod effects;
 pub mod events;
+pub mod extension;
 pub mod files;
 pub mod grants;
 pub mod hooks;

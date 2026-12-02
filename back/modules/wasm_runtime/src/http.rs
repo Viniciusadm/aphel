@@ -724,11 +724,17 @@ pub(crate) async fn prepare_install(
     let catalog = crate::bridge::host_catalog();
     let mut operations: Vec<&str> = catalog.operations.clone();
     operations.extend(extra_operations.iter().map(String::as_str));
+    let mut hooks: Vec<&str> = catalog.hooks.clone();
+    hooks.extend(
+        pack.iter()
+            .flat_map(|member| member.hooks.declare.iter())
+            .map(|declared| declared.key.as_str()),
+    );
     package.manifest.validate(
         &compiled,
         APHEL_VERSION,
         HostCatalog {
-            hooks: &catalog.hooks,
+            hooks: &hooks,
             operations: &operations,
         },
     )?;

@@ -304,6 +304,9 @@ export const ctx = Object.freeze({
   invoke(operation, input) {
     return JSON.parse(call(() => host.invoke(operation, JSON.stringify(input ?? {}))))
   },
+  runHook(key, record, values) {
+    return JSON.parse(call(() => host.runHook(key, record?.type, record?.id || undefined, JSON.stringify(values ?? {}))))
+  },
   now() {
     return host.now()
   },

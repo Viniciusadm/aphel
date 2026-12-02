@@ -213,6 +213,12 @@ Calls an operation offered by a built-in module or another plugin. List the oper
 | `503 plugin_operation_timeout` | The operation did not finish within the time left in the call. |
 | `403 plugin_query_authority_changed`, `409 plugin_query_outcome_unknown` | Replay protection of external queries, below. |
 
+## Plugin hooks
+
+`run-hook(key, record-type?, record-id?, values-json) -> string` (JavaScript `ctx.runHook(key, { type, id } | null, values)`, Rust `ctx.run_hook(key, Some((type, id)), values)`)
+
+Fires a hook the plugin declares in `[[hooks.declare]]` and calls the plugins subscribed to it. Returns the values, with patches merged for `filter` hooks. Errors: `404 plugin_hook_not_declared`, `409 plugin_write_in_hook` inside a hook, `503 plugin_hook_timeout`, and the first error of a subscriber. See [Hooks your plugin offers](/_aphel/docs/plugins/hooks/#hooks-your-plugin-offers).
+
 Operations marked *external query* (`ai.*`, `enrichment.lookup`) reach outside services. Their result is saved with the execution (keyed by operation, input and authority), so a retry of the same execution reuses the answer instead of calling the service again. If an earlier attempt started but did not store a result, the retry fails with `409 plugin_query_outcome_unknown` and the call is not repeated.
 
 The live list, including whether each module is enabled, is `GET /api/v1/wasm-runtime/host-catalog`. The SDKs ship constants for them (`operations` in both). Operations marked **durable** can be deferred with `kind: "invoke"`: they write everything in one transaction without external calls, so a retry never repeats them. Each operation needs the permissions of the module's API, so declare them in `requires`.
@@ -401,6 +407,7 @@ The directory functions (`list-users`, `list-roles`, `list-teams`) and `organiza
 | `plugin_event_not_declared` | 404 / 403 | `emit` of an event not in `[[emits]]` (host call / deferred). |
 | `plugin_notification_not_declared`, `plugin_notification_invalid`, `plugin_notification_recipient_invalid`, `plugin_notification_record_not_readable` | 404 / 422 / 422 / 403 | `notify` problems. |
 | `plugin_operation_not_declared`, `plugin_operation_unknown`, `plugin_operation_timeout` | 403 / 404 / 503 | `invoke` problems. |
+| `plugin_hook_not_declared`, `plugin_hook_timeout` | 404 / 503 | `run-hook` problems. |
 | `plugin_secret_not_declared` | 404 | `secret` of an undeclared key. |
 | `plugin_file_too_large` | 413 | `read-file` above 25 MiB. |
 | `plugin_raw_body_outside_route`, `plugin_raw_body_invalid`, `plugin_raw_body_too_large` | 409 / 422 / 413 | `respond-bytes` problems. |

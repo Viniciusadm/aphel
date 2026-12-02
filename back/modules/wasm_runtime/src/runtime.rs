@@ -394,6 +394,21 @@ pub async fn on_hook(
             &custom,
         );
     }
+    if call.record_type.is_empty() {
+        store.data_mut().hook_state = Some(state);
+        let outcome = execution
+            .scope(async {
+                bindings
+                    .call_on_hook(&mut store, call)
+                    .await
+                    .map_err(|error| failure(plugin, error))?
+                    .map_err(plugin_error)
+            })
+            .await?;
+        let pending = std::mem::take(&mut store.data_mut().effects);
+        crate::effects::persist(ctx.tx, ctx.pool, pending).await?;
+        return Ok(outcome);
+    }
     let runtime = aphel_sdk::runtime()?;
     let record_type =
         aphel_sdk::platform::application::shared::RecordType::parse(&call.record_type)?;

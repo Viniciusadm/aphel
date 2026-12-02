@@ -45,6 +45,17 @@ pub async fn ensure_none_broken(
     if let Some(manifest) = replacement {
         after.extend(manifest.provides.contracts.clone());
     }
+    let lost_hooks: Vec<&str> = current
+        .manifest
+        .hooks
+        .declare
+        .iter()
+        .map(|declared| declared.key.as_str())
+        .filter(|hook| {
+            !replacement.is_some_and(|manifest| manifest.declared_hook(hook).is_some())
+                && !others().any(|other| other.manifest.declared_hook(hook).is_some())
+        })
+        .collect();
     let dependents: Vec<&str> = others()
         .filter(|other| {
             (other.manifest.uses.unmet(&before).is_empty()
@@ -54,6 +65,12 @@ pub async fn ensure_none_broken(
                     .operations
                     .iter()
                     .any(|operation| lost_operations.contains(&operation.as_str()))
+                || other
+                    .manifest
+                    .hooks
+                    .subscribe
+                    .iter()
+                    .any(|subscription| lost_hooks.contains(&subscription.hook.as_str()))
         })
         .map(|other| other.key.as_str())
         .collect();

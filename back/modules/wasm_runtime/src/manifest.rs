@@ -470,6 +470,15 @@ pub struct HookDeclarationSpec {
     pub kind: String,
     #[serde(default = "default_hook_record_type")]
     pub record_type: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_schema: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output_schema: Option<Value>,
+}
+
+pub fn valid_object_schema(schema: &Value) -> bool {
+    schema.get("type").and_then(Value::as_str) == Some("object")
+        && schema.to_string().len() <= aphel_kernel::modules::MAX_OPERATION_SCHEMA_BYTES
 }
 
 fn default_hook_kind() -> String {
@@ -672,6 +681,23 @@ impl PluginManifest {
 
     pub fn object_key(&self, entity: &str) -> String {
         format!("{}_{entity}", self.key)
+    }
+
+    pub fn owns_key(&self, key: &str) -> bool {
+        key.strip_prefix(&self.key)
+            .is_some_and(|rest| rest.starts_with('.'))
+            || self.provides.contracts.iter().any(|contract| {
+                let name = contract.split('@').next().unwrap_or(contract);
+                key.strip_prefix(name)
+                    .is_some_and(|rest| rest.starts_with('.'))
+            })
+    }
+
+    pub fn declared_hook(&self, key: &str) -> Option<&HookDeclarationSpec> {
+        self.hooks
+            .declare
+            .iter()
+            .find(|declared| declared.key == key)
     }
 
     pub fn entity_record_types(&self) -> Vec<String> {
@@ -947,7 +973,7 @@ impl PluginManifest {
         }
         for (index, declaration) in self.hooks.declare.iter().enumerate() {
             let path = format!("hooks.declare[{index}]");
-            if !declaration.key.starts_with(&format!("{}.", self.key))
+            if !self.owns_key(&declaration.key)
                 || !declaration
                     .key
                     .split('.')
@@ -958,8 +984,35 @@ impl PluginManifest {
             {
                 violations.push(FieldViolation::new(
                     format!("{path}.key"),
-                    "must be a unique dotted key starting with `<plugin key>.`",
+                    "must be a unique dotted key starting with `<plugin key>.` or `<provided contract>.`",
                 ));
+            }
+            if declaration.record_type != "*"
+                && !self
+                    .entities
+                    .iter()
+                    .any(|entity| self.entity_record_type(&entity.key) == declaration.record_type)
+            {
+                violations.push(FieldViolation::new(
+                    format!("{path}.record_type"),
+                    "must be `*` or an entity of this plugin",
+                ));
+            }
+            for (field, schema) in [
+                ("input_schema", &declaration.input_schema),
+                ("output_schema", &declaration.output_schema),
+            ] {
+                if let Some(schema) = schema
+                    && !valid_object_schema(schema)
+                {
+                    violations.push(FieldViolation::new(
+                        format!("{path}.{field}"),
+                        format!(
+                            "must be a JSON Schema whose type is `object`, at most {} bytes",
+                            aphel_kernel::modules::MAX_OPERATION_SCHEMA_BYTES
+                        ),
+                    ));
+                }
             }
             if !["veto", "filter", "action"].contains(&declaration.kind.as_str()) {
                 violations.push(FieldViolation::new(

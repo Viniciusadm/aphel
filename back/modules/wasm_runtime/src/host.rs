@@ -1130,6 +1130,35 @@ impl Host for CallState {
         )
     }
 
+    async fn run_hook(
+        &mut self,
+        key: String,
+        record_type: Option<String>,
+        record_id: Option<String>,
+        values_json: String,
+    ) -> HostResult<String> {
+        if self.in_transaction || self.read_only {
+            return answer(Err(AppError::conflict_code(
+                WRITE_IN_HOOK,
+                "plugins cannot run their hooks from inside another hook",
+            )));
+        }
+        let plugin = self.plugin.clone();
+        let scope = self.scope.clone();
+        answer(
+            crate::extension::run_hook(
+                &plugin,
+                &scope,
+                self.deadline,
+                &key,
+                record_type,
+                record_id,
+                &values_json,
+            )
+            .await,
+        )
+    }
+
     async fn secret(&mut self, key: String) -> HostResult<Option<String>> {
         let plugin = self.plugin.clone();
         answer(

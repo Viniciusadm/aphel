@@ -42,8 +42,8 @@ pub use plugin_bridge::{
     PluginHookKind, PluginOperation, forward_plugin_hook, operation_input, operation_output,
 };
 pub use plugin_manifest::{
-    ContributionSpec, INVALID_PLUGIN_MANIFEST, Layer, PluginManifest, ProvidedEffect,
-    ProvidedOperation, Provides, Runtime, Uses,
+    ContributionSpec, INVALID_PLUGIN_MANIFEST, Layer, MAX_OPERATION_SCHEMA_BYTES, PluginManifest,
+    ProvidedEffect, ProvidedOperation, Provides, Runtime, Uses,
 };
 pub use points::{
     FileReferenceSource, HealthSource, HttpRequestPolicy, ModuleSettingsTester, ReferenceKeySource,

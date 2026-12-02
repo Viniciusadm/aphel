@@ -148,6 +148,7 @@ Constants: `hooks::{SAVING, VALIDATING, SAVED, DELETING, ARCHIVING, COMMITTED, D
 | `ctx.notify(Notification)` | `notify` |
 | `ctx.emit(name, Option<(type, id)>, payload)` | `emit` |
 | `ctx.invoke::<T>(operation, input)` | `invoke` |
+| `ctx.run_hook::<T>(key, record, values)` | `run-hook` (`record` is `Option<(&str, &str)>`) |
 | `ctx.defer_effect(key, command)` -> effect id | `defer-effect` |
 | `ctx.settings()`, `ctx.setting::<T>(key)` | `settings-json` |
 | `ctx.secret(key)` -> `Option<String>` | `secret` |

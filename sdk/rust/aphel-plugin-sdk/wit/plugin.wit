@@ -198,6 +198,7 @@ interface host {
   emit: func(name: string, record-type: option<string>, record-id: option<string>, payload-json: string) -> result<_, plugin-error>;
 
   invoke: func(operation: string, input-json: string) -> result<string, plugin-error>;
+  run-hook: func(key: string, record-type: option<string>, record-id: option<string>, values-json: string) -> result<string, plugin-error>;
 
   defer-effect: func(key: string, command-json: string) -> result<string, plugin-error>;
   hook-state-json: func() -> string;
