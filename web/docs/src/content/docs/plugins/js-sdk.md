@@ -126,6 +126,7 @@ Response helpers: `ok(body)` (200), `created(body)` (201) and `respond(status, b
 | `ctx.emit(name, record, payload)` | `emit` (`record` is `{ type, id }` or null) |
 | `ctx.invoke(operation, input)` | `invoke` |
 | `ctx.runHook(key, record, values)` | `run-hook` (`record` is `{ type, id }` or null) |
+| `ctx.contributions(point)`, `ctx.callContribution(point, contribution, input)` | `contributions` (returns `[{ plugin, name, title, data }]`), `call-contribution` |
 | `ctx.deferEffect(key, command)` | `defer-effect` |
 | `ctx.settings()`, `ctx.setting(key)` | `settings-json` |
 | `ctx.secret(key)` | `secret`, returns `null` when unset |

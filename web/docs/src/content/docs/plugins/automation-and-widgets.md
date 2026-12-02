@@ -206,6 +206,8 @@ data = { size = "small" }
 
 `point` is the dotted name of an extension point, `name` is unique within that point, `title` is optional and `data` is static data given to the point. The module that owns the point calls your backend through `on-contribution(point, name, input-json)`, which returns JSON. A call for a contribution that the manifest does not declare answers `404 plugin_contribution_unknown`. Which points exist and what they pass and expect is defined by the module that owns them.
 
+Plugins can offer points too, declared in `[[points]]` and listed in the host catalog. Contributing to them works the same way; see [Extending other plugins](/_aphel/docs/plugins/extending-plugins/#contribution-points).
+
 ### Messaging channels (`messaging.channel`)
 
 With the `messaging` module on, a contribution to `messaging.channel` adds a channel kind to the shared inbox, next to WhatsApp and email. `name` becomes the channel kind and `data` describes it:

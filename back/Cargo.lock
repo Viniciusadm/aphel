@@ -2298,6 +2298,7 @@ dependencies = [
  "flate2",
  "form_urlencoded",
  "futures",
+ "jsonschema",
  "libc",
  "openssl",
  "regex",

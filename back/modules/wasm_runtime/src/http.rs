@@ -721,7 +721,8 @@ pub(crate) async fn prepare_install(
         .iter()
         .map(|module| module.manifest.key.to_owned())
         .collect();
-    let catalog = crate::bridge::host_catalog();
+    let mut catalog = crate::bridge::host_catalog();
+    catalog.snapshot = crate::registry::current(&state.db()?).await?;
     let mut operations: Vec<&str> = catalog.operations.clone();
     operations.extend(extra_operations.iter().map(String::as_str));
     let mut hooks: Vec<&str> = catalog.hooks.clone();
@@ -730,15 +731,21 @@ pub(crate) async fn prepare_install(
             .flat_map(|member| member.hooks.declare.iter())
             .map(|declared| declared.key.as_str()),
     );
+    let mut points = catalog.points();
+    points.retain(|point| !pack.iter().any(|member| member.key == point.owner));
+    points.extend(pack.iter().flat_map(|member| member.catalog_points()));
     package.manifest.validate(
         &compiled,
         APHEL_VERSION,
         HostCatalog {
             hooks: &hooks,
             operations: &operations,
+            points: &points,
         },
     )?;
-    if package.manifest.needs_backend() && package.backend().is_none() {
+    if (package.manifest.needs_backend() || package.manifest.contributes_to_backend_point(&points))
+        && package.backend().is_none()
+    {
         return Err(AppError::validation_code(
             "plugin_backend_missing",
             "the plugin declares runtime callbacks but has no backend.wasm",

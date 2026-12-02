@@ -176,6 +176,17 @@ pub async fn call_contribution(
 pub struct HostCatalogData {
     pub hooks: Vec<&'static str>,
     pub operations: Vec<&'static str>,
+    pub snapshot: Arc<registry::Snapshot>,
+}
+
+impl HostCatalogData {
+    pub fn points(&self) -> Vec<crate::manifest::CatalogPoint<'_>> {
+        self.snapshot
+            .plugins
+            .iter()
+            .flat_map(|plugin| plugin.manifest.catalog_points())
+            .collect()
+    }
 }
 
 pub fn host_catalog() -> HostCatalogData {
@@ -191,7 +202,11 @@ pub fn host_catalog() -> HostCatalogData {
         .into_iter()
         .map(|(_, operation)| operation.key)
         .collect();
-    HostCatalogData { hooks, operations }
+    HostCatalogData {
+        hooks,
+        operations,
+        snapshot: registry::cached(),
+    }
 }
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]

@@ -1159,6 +1159,40 @@ impl Host for CallState {
         )
     }
 
+    async fn contributions(&mut self, point: String) -> HostResult<Vec<wit::Contribution>> {
+        let plugin = self.plugin.clone();
+        answer(crate::extension::contributions(&plugin, &point).await)
+    }
+
+    async fn call_contribution(
+        &mut self,
+        point: String,
+        plugin: String,
+        name: String,
+        input_json: String,
+    ) -> HostResult<String> {
+        if self.in_transaction || self.read_only {
+            return answer(Err(AppError::conflict_code(
+                WRITE_IN_HOOK,
+                "plugins cannot call contributions from inside a hook",
+            )));
+        }
+        let owner = self.plugin.clone();
+        let scope = self.scope.clone();
+        answer(
+            crate::extension::call_contribution(
+                &owner,
+                &scope,
+                self.deadline,
+                &point,
+                &plugin,
+                &name,
+                &input_json,
+            )
+            .await,
+        )
+    }
+
     async fn secret(&mut self, key: String) -> HostResult<Option<String>> {
         let plugin = self.plugin.clone();
         answer(

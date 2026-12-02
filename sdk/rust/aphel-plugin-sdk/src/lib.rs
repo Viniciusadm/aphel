@@ -415,6 +415,27 @@ impl Ctx {
             .map_err(|error| PluginError::new("invalid_response", error.to_string()))
     }
 
+    pub fn contributions(&self, point: &str) -> Result<Vec<Contribution>> {
+        adapter::contributions(point)
+    }
+
+    pub fn call_contribution<T: DeserializeOwned>(
+        &self,
+        point: &str,
+        contribution: &Contribution,
+        input: impl Serialize,
+    ) -> Result<T> {
+        let input = serde_json::to_value(input)
+            .map_err(|error| PluginError::new("invalid_input", error.to_string()))?;
+        serde_json::from_value(adapter::call_contribution(
+            point,
+            &contribution.plugin,
+            &contribution.name,
+            &input,
+        )?)
+        .map_err(|error| PluginError::new("invalid_response", error.to_string()))
+    }
+
     pub fn sign_bytes(&self, identity: &str, algorithm: &str, data: &[u8]) -> Result<Signature> {
         adapter::sign_bytes(identity, algorithm, data)
     }
@@ -662,6 +683,14 @@ impl Kv<'_> {
             &serde_json::to_value(value).unwrap_or(Value::Null),
         )
     }
+}
+
+#[derive(Debug, Clone)]
+pub struct Contribution {
+    pub plugin: String,
+    pub name: String,
+    pub title: Option<String>,
+    pub data: Value,
 }
 
 #[derive(Debug, Clone)]

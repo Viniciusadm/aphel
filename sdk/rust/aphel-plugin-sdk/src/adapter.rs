@@ -380,6 +380,32 @@ pub(crate) fn run_hook(
     )?))
 }
 
+pub(crate) fn contributions(point: &str) -> Result<Vec<crate::Contribution>, PluginError> {
+    Ok(host::contributions(point)?
+        .into_iter()
+        .map(|contribution| crate::Contribution {
+            plugin: contribution.plugin,
+            name: contribution.name,
+            title: contribution.title,
+            data: value(&contribution.data_json),
+        })
+        .collect())
+}
+
+pub(crate) fn call_contribution(
+    point: &str,
+    plugin: &str,
+    name: &str,
+    input: &Value,
+) -> Result<Value, PluginError> {
+    Ok(value(&host::call_contribution(
+        point,
+        plugin,
+        name,
+        &input.to_string(),
+    )?))
+}
+
 pub(crate) fn secret(key: &str) -> Result<Option<String>, PluginError> {
     Ok(host::secret(key)?)
 }

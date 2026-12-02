@@ -10,6 +10,7 @@ A plugin can be extended by other plugins the same way built-in modules extend A
 | Extension point | The extended plugin | The extending plugin |
 | --- | --- | --- |
 | Hook | `[[hooks.declare]]`, fires it with `run-hook` | `[[hooks.subscribe]]`, answers in `on-hook` |
+| Contribution point | `[[points]]`, reads them with `contributions` and calls them with `call-contribution` | `[[contribute]]`, answers in `on-contribution` |
 
 ## Hooks
 
@@ -42,6 +43,35 @@ record_types = ["pos.sale"]
 ```
 
 Details, limits and errors are in [Hooks your plugin offers](/_aphel/docs/plugins/hooks/#hooks-your-plugin-offers).
+
+## Contribution points
+
+A point lets several plugins add items the extended plugin lists and calls, such as payment methods in a point of sale:
+
+```toml
+[[points]]
+key = "pos.payment_method"
+description = "Payment methods offered at checkout"
+data_schema = { type = "object", required = ["label"], properties = { label = { type = "string" } } }
+input_schema = { type = "object", properties = { sale_id = { type = "string" }, amount = { type = "string" } } }
+```
+
+```js
+for (const method of ctx.contributions('pos.payment_method')) {
+  if (method.name === chosen) return ctx.callContribution('pos.payment_method', method, { sale_id, amount })
+}
+```
+
+The extending plugin contributes:
+
+```toml
+[[contribute]]
+point = "pos.payment_method"
+name = "voucher"
+data = { label = "Voucher" }
+```
+
+`data` is checked against `data_schema` when the contributing plugin is installed. Use `backend = false` on points that only need `data`.
 
 ## Keeping extensions working
 

@@ -56,6 +56,16 @@ pub async fn ensure_none_broken(
                 && !others().any(|other| other.manifest.declared_hook(hook).is_some())
         })
         .collect();
+    let lost_points: Vec<&str> = current
+        .manifest
+        .points
+        .iter()
+        .map(|point| point.key.as_str())
+        .filter(|point| {
+            !replacement.is_some_and(|manifest| manifest.declared_point(point).is_some())
+                && !others().any(|other| other.manifest.declared_point(point).is_some())
+        })
+        .collect();
     let dependents: Vec<&str> = others()
         .filter(|other| {
             (other.manifest.uses.unmet(&before).is_empty()
@@ -71,6 +81,11 @@ pub async fn ensure_none_broken(
                     .subscribe
                     .iter()
                     .any(|subscription| lost_hooks.contains(&subscription.hook.as_str()))
+                || other
+                    .manifest
+                    .contribute
+                    .iter()
+                    .any(|contribution| lost_points.contains(&contribution.point.as_str()))
         })
         .map(|other| other.key.as_str())
         .collect();

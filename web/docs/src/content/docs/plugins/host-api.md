@@ -213,6 +213,16 @@ Calls an operation offered by a built-in module or another plugin. List the oper
 | `503 plugin_operation_timeout` | The operation did not finish within the time left in the call. |
 | `403 plugin_query_authority_changed`, `409 plugin_query_outcome_unknown` | Replay protection of external queries, below. |
 
+## Plugin contribution points
+
+`contributions(point) -> list<contribution>` (JavaScript `ctx.contributions(point)`, Rust `ctx.contributions(point)`)
+
+Lists the contributions of enabled plugins to a point the plugin declares in `[[points]]`, sorted by plugin and name. Each item has `plugin`, `name`, `title` and `data-json`. Other points fail with `403 plugin_point_not_owned`.
+
+`call-contribution(point, plugin, name, input-json) -> string` (JavaScript `ctx.callContribution(point, contribution, input)`, Rust `ctx.call_contribution(point, &contribution, input)`)
+
+Calls the `on-contribution` handler of one contribution with the caller's actor, restricted to the capabilities of the contributing plugin. Refused inside a hook (`409 plugin_write_in_hook`) and for points with `backend = false` (`422`). Errors: `403 plugin_point_not_owned`, `404 plugin_contribution_unknown`, `503 plugin_contribution_timeout`, `409 plugin_execution_cycle` when the contributor calls back into the caller, and the error of the contributor. A retried handler calls the contribution again, so contributions that write should be idempotent.
+
 ## Plugin hooks
 
 `run-hook(key, record-type?, record-id?, values-json) -> string` (JavaScript `ctx.runHook(key, { type, id } | null, values)`, Rust `ctx.run_hook(key, Some((type, id)), values)`)
@@ -408,6 +418,7 @@ The directory functions (`list-users`, `list-roles`, `list-teams`) and `organiza
 | `plugin_notification_not_declared`, `plugin_notification_invalid`, `plugin_notification_recipient_invalid`, `plugin_notification_record_not_readable` | 404 / 422 / 422 / 403 | `notify` problems. |
 | `plugin_operation_not_declared`, `plugin_operation_unknown`, `plugin_operation_timeout` | 403 / 404 / 503 | `invoke` problems. |
 | `plugin_hook_not_declared`, `plugin_hook_timeout` | 404 / 503 | `run-hook` problems. |
+| `plugin_point_not_owned`, `plugin_contribution_unknown`, `plugin_contribution_timeout` | 403 / 404 / 503 | `contributions` and `call-contribution` problems. |
 | `plugin_secret_not_declared` | 404 | `secret` of an undeclared key. |
 | `plugin_file_too_large` | 413 | `read-file` above 25 MiB. |
 | `plugin_raw_body_outside_route`, `plugin_raw_body_invalid`, `plugin_raw_body_too_large` | 409 / 422 / 413 | `respond-bytes` problems. |

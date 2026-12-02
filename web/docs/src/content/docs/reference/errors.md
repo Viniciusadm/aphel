@@ -990,6 +990,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_certificate_send_invalid` | 403/422 | The certificate send names no record certificate, has a body, client identity or content type, uses invalid form field names, or the plugin does not declare `certificates.use`. |
 | `plugin_conflicts_unacknowledged` | 409 | The plugin overlaps with another installed plugin; send `acknowledge_conflicts=true` to proceed. |
 | `plugin_contract_unavailable` | 422 | No enabled provider exists for a contract the plugin requires. |
+| `plugin_contribution_timeout` | 503 | A contribution called by a plugin did not finish within the plugin call time. |
 | `plugin_contribution_unknown` | 404 | The plugin does not contribute the requested item to the extension point. |
 | `plugin_dependency_unavailable` | 422 | A declared permission depends on a module that is not enabled, or the plugin declares entities while the module that administers objects is disabled. |
 | `plugin_directory_unavailable` | 403 | The directory needs a signed-in actor or the plugin installer. |
@@ -1041,6 +1042,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_pack_provisioner_unknown` | 422 | No enabled module creates resources of that `kind`. |
 | `plugin_pack_setting_invalid` | 422 | A setting of the pack is unknown, a secret or has an invalid value. |
 | `plugin_package_invalid` | 422 | The `.aphelplugin` package is invalid. |
+| `plugin_point_not_owned` | 403 | The plugin did not declare the point in `[[points]]`. |
 | `plugin_query_authority_changed` | 403 | The authority of the cached external query has changed. |
 | `plugin_query_outcome_unknown` | 409 | The external query already started and has no completed result; it will not be called again automatically. |
 | `plugin_raw_body_invalid` | 422 | The content type of the raw route body is not allowed. |

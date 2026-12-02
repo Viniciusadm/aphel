@@ -304,6 +304,17 @@ export const ctx = Object.freeze({
   invoke(operation, input) {
     return JSON.parse(call(() => host.invoke(operation, JSON.stringify(input ?? {}))))
   },
+  contributions(point) {
+    return call(() => host.contributions(point)).map((item) => ({
+      plugin: item.plugin,
+      name: item.name,
+      title: item.title ?? null,
+      data: parse(item.dataJson),
+    }))
+  },
+  callContribution(point, contribution, input) {
+    return JSON.parse(call(() => host.callContribution(point, contribution.plugin, contribution.name, JSON.stringify(input ?? {}))))
+  },
   runHook(key, record, values) {
     return JSON.parse(call(() => host.runHook(key, record?.type, record?.id || undefined, JSON.stringify(values ?? {}))))
   },

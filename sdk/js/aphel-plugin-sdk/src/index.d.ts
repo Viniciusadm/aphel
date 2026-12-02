@@ -250,6 +250,13 @@ export type EffectCommand =
   | { kind: 'email'; to: string; to_name?: string | null; subject: string; text: string; html?: string | null; purpose?: 'transactional' | 'marketing' }
   | { kind: 'http'; authentication?: string; on_response?: string; context?: Json; client_identity?: string; method: string; url: string; headers?: [string, string][]; body?: string | null }
 
+export interface Contribution {
+  plugin: string
+  name: string
+  title: string | null
+  data: Json
+}
+
 export interface Ctx {
   readonly records: Records
   readonly http: Http
@@ -262,6 +269,8 @@ export interface Ctx {
   notify(notification: Notification): void
   emit(name: string, record: RecordRef | null | undefined, payload?: JsonObject): void
   invoke<T extends Json = Json>(operation: string, input?: JsonObject): T
+  contributions(point: string): Contribution[]
+  callContribution<T extends Json = Json>(point: string, contribution: Pick<Contribution, 'plugin' | 'name'>, input?: JsonObject): T
   runHook<T extends JsonObject = JsonObject>(key: string, record: RecordRef | null | undefined, values?: JsonObject): T
   signBytes(identity: string, algorithm: 'rsa_pkcs1_sha256' | 'rsa_pkcs1_sha512' | 'rsa_pkcs1_sha1' | 'ed25519', data: Uint8Array | string): { value: Uint8Array; certificates: Uint8Array[] }
   effectResult(id: string): Json | null

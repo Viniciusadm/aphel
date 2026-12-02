@@ -262,6 +262,20 @@ These three tables reject unknown keys.
 | `contribute[].data` | any | null | Data passed with the contribution. |
 | `contribute[].timeout_seconds` | integer | 30 | How long one call of the contribution may run, 1 to 180. For contributions that wait on slow services, such as an AI provider. |
 
+When `point` is a point another plugin declares in `[[points]]`, `data` must match its `data_schema`, and a point with `backend = true` needs a `backend.wasm` (`plugin_backend_missing`). A point whose first segment is the key of an installed plugin that does not declare it is refused (`<plugin> does not offer the point <point>`). Points of built-in modules are not checked.
+
+## `[[points]]`
+
+Extension points the plugin offers to other plugins. The plugin reads them with `contributions` and calls them with `call-contribution`. See [Extending other plugins](/_aphel/docs/plugins/extending-plugins/#contribution-points).
+
+| Key | Type | Required | Default | Rules |
+| --- | --- | --- | --- | --- |
+| `key` | string | yes | | Dotted key starting with `<plugin key>.` or `<contract>.` for a contract in `provides.contracts`, at most 96 characters, unique. At most 32 points. |
+| `description` | string | yes | | 1 to 240 characters. |
+| `data_schema` | JSON Schema | no | none | Object schema the `data` of each contribution must match, checked when the contributing plugin is installed. |
+| `input_schema`, `output_schema` | JSON Schema | no | none | Object schemas documenting what the plugin sends and expects back. |
+| `backend` | boolean | no | `true` | `false` for points that only carry `data`; `call-contribution` is then refused. |
+
 An operation provided by a plugin needs a backend with `on-operation`. See [Automation and widgets](/_aphel/docs/plugins/automation-and-widgets/) and [Lifecycle](/_aphel/docs/plugins/lifecycle/).
 
 ## Limits at a glance

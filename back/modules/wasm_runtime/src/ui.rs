@@ -217,6 +217,7 @@ pub fn probe(failures: &mut Vec<String>) {
             crate::manifest::HostCatalog {
                 hooks: &[],
                 operations: &[],
+                points: &[],
             },
         )?;
         Ok(manifest)

@@ -156,10 +156,17 @@ interface types {
     headers: list<tuple<string, string>>,
     body: list<u8>,
   }
+
+  record contribution {
+    plugin: string,
+    name: string,
+    title: option<string>,
+    data-json: string,
+  }
 }
 
 interface host {
-  use types.{plugin-error, list-query, page, record-mutation, http-request, http-response, notification, signature};
+  use types.{plugin-error, list-query, page, record-mutation, http-request, http-response, notification, signature, contribution};
 
   get-record: func(record-type: string, id: string) -> result<option<string>, plugin-error>;
   list-records: func(record-type: string, query: list-query) -> result<page, plugin-error>;
@@ -199,6 +206,8 @@ interface host {
 
   invoke: func(operation: string, input-json: string) -> result<string, plugin-error>;
   run-hook: func(key: string, record-type: option<string>, record-id: option<string>, values-json: string) -> result<string, plugin-error>;
+  contributions: func(point: string) -> result<list<contribution>, plugin-error>;
+  call-contribution: func(point: string, plugin: string, name: string, input-json: string) -> result<string, plugin-error>;
 
   defer-effect: func(key: string, command-json: string) -> result<string, plugin-error>;
   hook-state-json: func() -> string;

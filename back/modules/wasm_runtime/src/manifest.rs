@@ -102,6 +102,8 @@ pub struct PluginManifest {
     #[serde(default)]
     pub hooks: HooksSpec,
     #[serde(default)]
+    pub points: Vec<PointSpec>,
+    #[serde(default)]
     pub events: Vec<String>,
     #[serde(default)]
     pub routes: Vec<RouteSpec>,
@@ -348,6 +350,7 @@ pub struct PlannedGrant {
 pub struct HostCatalog<'a> {
     pub hooks: &'a [&'a str],
     pub operations: &'a [&'a str],
+    pub points: &'a [CatalogPoint<'a>],
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -476,6 +479,94 @@ pub struct HookDeclarationSpec {
     pub output_schema: Option<Value>,
 }
 
+const MAX_POINTS: usize = 32;
+
+impl PluginManifest {
+    fn validate_points(&self, catalog: &[CatalogPoint<'_>], violations: &mut Vec<FieldViolation>) {
+        if self.points.len() > MAX_POINTS {
+            violations.push(FieldViolation::new(
+                "points",
+                format!("can list at most {MAX_POINTS} points"),
+            ));
+        }
+        for (index, point) in self.points.iter().enumerate() {
+            let path = format!("points[{index}]");
+            if !self.owns_key(&point.key)
+                || point.key.len() > 96
+                || !point
+                    .key
+                    .split('.')
+                    .all(|segment| is_key(segment, MAX_KEY_LENGTH))
+                || self.points[..index]
+                    .iter()
+                    .any(|previous| previous.key == point.key)
+            {
+                violations.push(FieldViolation::new(
+                    format!("{path}.key"),
+                    "must be a unique dotted key starting with `<plugin key>.` or `<provided contract>.`",
+                ));
+            }
+            if point.description.trim().is_empty() || point.description.len() > 240 {
+                violations.push(FieldViolation::new(
+                    format!("{path}.description"),
+                    "must have between 1 and 240 characters",
+                ));
+            }
+            for (field, schema) in [
+                ("data_schema", &point.data_schema),
+                ("input_schema", &point.input_schema),
+                ("output_schema", &point.output_schema),
+            ] {
+                if let Some(schema) = schema
+                    && (!valid_object_schema(schema) || jsonschema::validator_for(schema).is_err())
+                {
+                    violations.push(FieldViolation::new(
+                        format!("{path}.{field}"),
+                        format!(
+                            "must be a valid JSON Schema whose type is `object`, at most {} bytes",
+                            aphel_kernel::modules::MAX_OPERATION_SCHEMA_BYTES
+                        ),
+                    ));
+                }
+            }
+        }
+        let own: Vec<CatalogPoint<'_>> = self.catalog_points().collect();
+        for (index, contribution) in self.contribute.iter().enumerate() {
+            let path = format!("contribute[{index}]");
+            let found = own
+                .iter()
+                .chain(catalog.iter().filter(|point| point.owner != self.key))
+                .find(|point| point.key == contribution.point);
+            match found {
+                Some(point) => {
+                    if let Some(schema) = point.data_schema
+                        && let Ok(validator) = jsonschema::validator_for(schema)
+                        && let Some(error) = validator.iter_errors(&contribution.data).next()
+                    {
+                        violations.push(FieldViolation::new(
+                            format!("{path}.data"),
+                            format!("does not match the data schema of {}: {error}", point.key),
+                        ));
+                    }
+                }
+                None => {
+                    let prefix = contribution.point.split('.').next().unwrap_or_default();
+                    if catalog
+                        .iter()
+                        .any(|point| point.owner == prefix && point.owner != self.key)
+                        || prefix == self.key
+                    {
+                        violations.push(FieldViolation::new(
+                            format!("{path}.point"),
+                            format!("{prefix} does not offer the point {}", contribution.point),
+                        ));
+                    }
+                }
+            }
+        }
+    }
+}
+
 pub fn valid_object_schema(schema: &Value) -> bool {
     schema.get("type").and_then(Value::as_str) == Some("object")
         && schema.to_string().len() <= aphel_kernel::modules::MAX_OPERATION_SCHEMA_BYTES
@@ -487,6 +578,33 @@ fn default_hook_kind() -> String {
 
 fn default_hook_record_type() -> String {
     "*".to_owned()
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PointSpec {
+    pub key: String,
+    pub description: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub data_schema: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_schema: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output_schema: Option<Value>,
+    #[serde(default = "default_true")]
+    pub backend: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct CatalogPoint<'a> {
+    pub owner: &'a str,
+    pub key: &'a str,
+    pub data_schema: Option<&'a Value>,
+    pub backend: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -691,6 +809,27 @@ impl PluginManifest {
                 key.strip_prefix(name)
                     .is_some_and(|rest| rest.starts_with('.'))
             })
+    }
+
+    pub fn declared_point(&self, key: &str) -> Option<&PointSpec> {
+        self.points.iter().find(|point| point.key == key)
+    }
+
+    pub fn catalog_points(&self) -> impl Iterator<Item = CatalogPoint<'_>> {
+        self.points.iter().map(|point| CatalogPoint {
+            owner: &self.key,
+            key: &point.key,
+            data_schema: point.data_schema.as_ref(),
+            backend: point.backend,
+        })
+    }
+
+    pub fn contributes_to_backend_point(&self, points: &[CatalogPoint<'_>]) -> bool {
+        self.contribute.iter().any(|contribution| {
+            points
+                .iter()
+                .any(|point| point.key == contribution.point && point.backend)
+        })
     }
 
     pub fn declared_hook(&self, key: &str) -> Option<&HookDeclarationSpec> {
@@ -1027,6 +1166,7 @@ impl PluginManifest {
                 ));
             }
         }
+        self.validate_points(catalog.points, &mut violations);
         for (index, hook) in self.hooks.subscribe.iter().enumerate() {
             if !catalog.hooks.contains(&hook.hook.as_str())
                 && !self
