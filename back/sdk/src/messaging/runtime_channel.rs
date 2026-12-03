@@ -10,8 +10,8 @@ use aphel_kernel::modules::RuntimeContribution;
 use aphel_kernel::modules::intern::intern;
 
 use super::{
-    ChannelContext, ChannelDefinition, ChannelError, FetchedMedia, MessagingChannel,
-    OutgoingMessage, ReplyWindow, SentMessage, ValidatedConfig,
+    ChannelContext, ChannelDefinition, ChannelError, ChannelRules, FamilyRules, FetchedMedia,
+    MessagingChannel, OutgoingMessage, ReplyWindow, SentMessage, ValidatedConfig, family_rules,
 };
 use crate::party::ContactPointKind;
 
@@ -153,6 +153,13 @@ impl MessagingChannel for RuntimeChannel {
 
     fn family(&self) -> Option<String> {
         self.definition.family.clone()
+    }
+
+    fn rules(&self) -> Option<FamilyRules> {
+        self.definition
+            .rules
+            .map(ChannelRules::into_family_rules)
+            .or_else(|| self.family().as_deref().and_then(family_rules))
     }
 
     fn reply_window(&self) -> Option<ReplyWindow> {

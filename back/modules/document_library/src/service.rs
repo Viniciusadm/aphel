@@ -1451,6 +1451,12 @@ pub(crate) async fn test(
     })
 }
 
+async fn type_name(ctx: &Ctx<'_>, id: Uuid) -> Result<Option<String>, AppError> {
+    Ok(store::find_type(ctx.pool(), id)
+        .await?
+        .map(|kind| kind.name))
+}
+
 pub(crate) async fn expire_due(ctx: &Ctx<'_>) -> Result<u64, AppError> {
     let today = today(ctx).await?;
     let mut expired = 0;
@@ -1464,6 +1470,7 @@ pub(crate) async fn expire_due(ctx: &Ctx<'_>) -> Result<u64, AppError> {
                 "document.expired",
                 json!({
                     "document_id": document.id.to_string(),
+                    "document_type_name": type_name(ctx, document.document_type_id).await?,
                     "record_type": document.record_type,
                     "record_id": document.record_id.to_string(),
                     "expires_on": document.expires_on,
@@ -1690,6 +1697,7 @@ pub(crate) async fn warn_expiring(ctx: &Ctx<'_>) -> Result<u64, AppError> {
                 "document.expiring",
                 json!({
                     "document_id": document.id.to_string(),
+                    "document_type_name": type_name(ctx, document.document_type_id).await?,
                     "record_type": document.record_type,
                     "record_id": document.record_id.to_string(),
                     "expires_on": document.expires_on,
@@ -1743,6 +1751,7 @@ pub(crate) async fn notice_missing(ctx: &Ctx<'_>) -> Result<u64, AppError> {
                                 "document.missing",
                                 json!({
                                     "document_type": kind.key,
+                                    "document_type_name": kind.name,
                                     "record_type": record_type,
                                     "record_id": record_id.to_string(),
                                 }),

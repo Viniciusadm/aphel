@@ -11,7 +11,7 @@ use aphel_contract_automation::application::actions::{
 use aphel_contract_automation::application::gateway::{Reference, USER};
 use aphel_contract_automation::application::triggers::is_automatable;
 use aphel_kernel::errors::{AppError, FieldViolation};
-use aphel_sdk::messaging::OutgoingContent;
+use aphel_sdk::messaging::{OutgoingContent, TemplateHeader};
 use aphel_sdk::platform::application::fields::FieldSet;
 use aphel_sdk::platform::application::shared::RecordRef;
 use aphel_sdk::platform::domain::access::Permission;
@@ -183,6 +183,11 @@ async fn recipient(context: &ActionContext<'_>, to: &Value) -> Result<Recipient,
 }
 
 fn template(config: &Value) -> Option<OutgoingContent> {
+    let header = text(config, "attachment").map(|id| TemplateHeader {
+        kind: "document".to_owned(),
+        file_id: id.to_owned(),
+        filename: None,
+    });
     Some(OutgoingContent::Template {
         name: text(config, "template_name")?.to_owned(),
         language: text(config, "template_language")?.to_owned(),
@@ -194,6 +199,7 @@ fn template(config: &Value) -> Option<OutgoingContent> {
             .filter_map(Value::as_str)
             .map(|value| value.chars().take(1024).collect())
             .collect(),
+        header,
     })
 }
 

@@ -10,7 +10,8 @@ use aphel_contract_crm::CrmRecordTypes;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::messaging::{
-    FAMILY_WHATSAPP, MESSAGE_RECEIVED, MESSAGE_SENT, channel_provider, conversation_links,
+    FAMILY_TELEGRAM, FAMILY_WHATSAPP, MESSAGE_RECEIVED, MESSAGE_SENT, channel_provider,
+    conversation_links,
 };
 use aphel_sdk::module::module_settings;
 use aphel_sdk::party::ContactPointKind;
@@ -76,6 +77,7 @@ fn ticket_number(subject: &str) -> Option<u64> {
 pub(crate) fn channel_of(kind: &str) -> &'static str {
     match channel_provider(kind) {
         Ok(provider) if provider.family().as_deref() == Some(FAMILY_WHATSAPP) => "whatsapp",
+        Ok(provider) if provider.family().as_deref() == Some(FAMILY_TELEGRAM) => "telegram",
         Ok(provider) if provider.contact_kind() == ContactPointKind::Email => "email",
         Ok(provider) if provider.contact_kind() == ContactPointKind::Web => "web",
         _ => "other",

@@ -79,11 +79,7 @@ async fn check_content(
                     "tipo de mídia não aceito pelo canal",
                 ));
             }
-            let exists = match Uuid::parse_str(file_id) {
-                Ok(id) => aphel_sdk::files::find(ctx.pool(), id).await?.is_some(),
-                Err(_) => false,
-            };
-            if !exists {
+            if !file_exists(ctx, file_id).await? {
                 return Err(invalid("content.file_id", "arquivo não encontrado"));
             }
         }
@@ -115,16 +111,39 @@ async fn check_content(
             }
             check_options(&options, 24)?;
         }
-        OutgoingContent::Template { name, language, .. } => {
+        OutgoingContent::Template {
+            name,
+            language,
+            header,
+            ..
+        } => {
             if !rules.templates {
                 return Err(invalid("content", "este canal não usa modelos"));
             }
             if name.trim().is_empty() || language.trim().is_empty() {
                 return Err(invalid("content.name", "informe o modelo e o idioma"));
             }
+            if let Some(header) = header {
+                if !rules.media || !["image", "video", "document"].contains(&header.kind.as_str()) {
+                    return Err(invalid(
+                        "content.header.kind",
+                        "tipo de cabeçalho não aceito pelo canal",
+                    ));
+                }
+                if !file_exists(ctx, &header.file_id).await? {
+                    return Err(invalid("content.header.file_id", "arquivo não encontrado"));
+                }
+            }
         }
     }
     Ok(())
+}
+
+async fn file_exists(ctx: &Ctx<'_>, file_id: &str) -> Result<bool, AppError> {
+    Ok(match Uuid::parse_str(file_id) {
+        Ok(id) => aphel_sdk::files::find(ctx.pool(), id).await?.is_some(),
+        Err(_) => false,
+    })
 }
 
 fn check_options(options: &[ChoiceOption], max_title: usize) -> Result<(), AppError> {
@@ -362,19 +381,29 @@ async fn outgoing(
             .unwrap_or_default(),
         media: None,
     };
-    if let OutgoingContent::Media {
-        kind,
-        file_id,
-        filename,
-    } = &outgoing.content
-        && let Ok(id) = Uuid::parse_str(file_id)
+    let attached = match &outgoing.content {
+        OutgoingContent::Media {
+            kind,
+            file_id,
+            filename,
+        } => Some((kind.clone(), file_id.clone(), filename.clone())),
+        OutgoingContent::Template {
+            header: Some(header),
+            ..
+        } => Some((
+            header.kind.clone(),
+            header.file_id.clone(),
+            header.filename.clone(),
+        )),
+        _ => None,
+    };
+    if let Some((kind, file_id, filename)) = attached
+        && let Ok(id) = Uuid::parse_str(&file_id)
         && let Some(file) = aphel_sdk::files::find(ctx.pool(), id).await?
     {
         outgoing.media = Some(OutgoingMedia {
-            kind: kind.clone(),
-            filename: filename
-                .clone()
-                .unwrap_or_else(|| file.original_name.clone()),
+            kind,
+            filename: filename.unwrap_or_else(|| file.original_name.clone()),
             mime_type: file.mime_type.clone(),
             bytes: aphel_sdk::files::read_all(&ctx.storage()?, &file.storage_key).await?,
             url: aphel_sdk::runtime()

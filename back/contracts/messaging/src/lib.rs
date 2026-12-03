@@ -168,7 +168,17 @@ pub enum OutgoingContent {
         language: String,
         #[serde(default)]
         parameters: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        header: Option<TemplateHeader>,
     },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct TemplateHeader {
+    pub kind: String,
+    pub file_id: String,
+    #[serde(default)]
+    pub filename: Option<String>,
 }
 
 impl OutgoingContent {
@@ -222,6 +232,7 @@ mod base64_bytes {
 }
 
 pub const FAMILY_WHATSAPP: &str = "whatsapp";
+pub const FAMILY_TELEGRAM: &str = "telegram";
 pub const WHATSAPP_WINDOW_CLOSED: &str = "whatsapp_window_closed";
 
 #[derive(Debug, Clone, Copy)]
@@ -341,4 +352,33 @@ pub struct ChannelDefinition {
     pub defaults: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rules: Option<ChannelRules>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct ChannelRules {
+    pub max_body_chars: usize,
+    #[serde(default)]
+    pub media: bool,
+    #[serde(default)]
+    pub max_buttons: usize,
+    #[serde(default)]
+    pub max_button_title: usize,
+    #[serde(default)]
+    pub max_list_options: usize,
+}
+
+impl ChannelRules {
+    pub fn into_family_rules(self) -> FamilyRules {
+        FamilyRules {
+            reply_window: None,
+            max_body_chars: self.max_body_chars,
+            max_buttons: self.max_buttons,
+            max_button_title: self.max_button_title,
+            max_list_options: self.max_list_options,
+            templates: false,
+            media: self.media,
+        }
+    }
 }

@@ -91,6 +91,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
     let mut channel = field("channel", labels("Channel"), FieldType::Select)?;
     for (value, label) in [
         ("whatsapp", "WhatsApp"),
+        ("telegram", "Telegram"),
         ("email", "Email"),
         ("phone", "Phone"),
         ("web", "Web"),

@@ -64,6 +64,7 @@ impl NotificationMessenger for StaffNotices {
                     body.unwrap_or("-").chars().take(900).collect(),
                     link.unwrap_or("-").to_owned(),
                 ],
+                header: None,
             },
             _ => OutgoingContent::Text,
         };

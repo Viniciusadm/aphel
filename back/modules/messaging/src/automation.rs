@@ -116,6 +116,7 @@ impl AutomationAction for SendMessage {
                 name: name.to_owned(),
                 language: language.to_owned(),
                 parameters: parameters(config),
+                header: None,
             }),
             _ => None,
         };
