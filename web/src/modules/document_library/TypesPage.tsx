@@ -13,7 +13,7 @@ import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { ItemList, ItemRow } from '@/components/ui/item-list'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ListSkeleton } from '@/features/settings/components/ListSkeleton'
+import { ListSkeleton } from '@/sdk/settings'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { PRIMARY_TYPE_TRAIT, useEntities, useRecordTypeName } from '@/sdk'
 import {
