@@ -7518,6 +7518,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/messaging/channels/{channel_id}/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Confirm a channel webhook
+         * @description Called by the channel's provider when the webhook address is registered there. The channel checks the query (for WhatsApp, `hub.mode`, `hub.verify_token` and `hub.challenge`) and the answer is the challenge as plain text. Only active channels contributed by native modules answer.
+         */
+        get: operations["messaging_webhook_verify"];
+        put?: never;
+        /**
+         * Receive a channel webhook
+         * @description Called by the channel's provider with received messages and delivery statuses. The channel checks the signature (for WhatsApp, `X-Hub-Signature-256` with the app secret) and reads the body; new messages are queued for the inbox and statuses update the sent messages. Only active channels contributed by native modules answer.
+         */
+        post: operations["messaging_webhook_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/microsoft/callback": {
         parameters: {
             query?: never;
@@ -27994,6 +28018,10 @@ export interface components {
         WebhookEndpointWithSecretResponse: components["schemas"]["WebhookEndpointResponse"] & {
             /** @example whsec_9c1e0d7a4b2f6e8d0a1b3c5d7e9f1a2b4c6d8e0f1a3b5c7d9e1f2a4b6c8d0e2f4a */
             signing_secret: string;
+        };
+        WebhookResult: {
+            queued: number;
+            statuses: number;
         };
         WeeklyHoursEntry: {
             /** @example 18:00 */
@@ -65674,6 +65702,123 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    messaging_webhook_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Channel id */
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Challenge echoed back */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description The provider's verification was refused (`messaging_webhook_rejected`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown, inactive or plugin channel (`messaging_webhook_unknown`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    messaging_webhook_receive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Channel id */
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The provider's payload, as sent */
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description Messages queued and statuses applied */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookResult"];
+                };
+            };
+            /** @description Invalid signature (`messaging_webhook_rejected`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown, inactive or plugin channel (`messaging_webhook_unknown`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too many calls for the channel */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
             };
         };
     };

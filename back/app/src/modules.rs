@@ -69,6 +69,8 @@ pub fn compiled() -> Vec<Box<dyn Module>> {
         #[cfg(feature = "plugins")]
         Box::new(module_telephony::TelephonyModule),
         #[cfg(feature = "plugins")]
+        Box::new(module_whatsapp::WhatsappModule),
+        #[cfg(feature = "plugins")]
         Box::new(module_email::EmailModule),
         #[cfg(feature = "plugins")]
         Box::new(module_sequences::SequencesModule),

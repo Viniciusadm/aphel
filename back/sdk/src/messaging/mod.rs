@@ -13,6 +13,26 @@ pub struct ValidatedConfig {
     pub violations: Vec<FieldViolation>,
 }
 
+pub const WEBHOOK_UNSUPPORTED: &str = "messaging_webhook_unsupported";
+
+pub struct WebhookRequest<'a> {
+    pub headers: &'a std::collections::BTreeMap<String, String>,
+    pub body: &'a [u8],
+}
+
+#[derive(Debug, Default)]
+pub struct WebhookBatch {
+    pub messages: Vec<InboundMessage>,
+    pub statuses: Vec<StatusUpdate>,
+}
+
+pub fn channel_webhook_url(public_base_url: &str, channel_id: uuid::Uuid) -> String {
+    format!(
+        "{}/api/v1/public/messaging/channels/{channel_id}/webhook",
+        public_base_url.trim_end_matches('/')
+    )
+}
+
 #[async_trait]
 pub trait MessagingChannel: Send + Sync {
     fn definition(&self) -> ChannelDefinition;
@@ -75,6 +95,26 @@ pub trait MessagingChannel: Send + Sync {
     }
     fn source(&self) -> Option<String> {
         None
+    }
+    fn verify_webhook(
+        &self,
+        _context: &ChannelContext<'_>,
+        _query: &std::collections::BTreeMap<String, String>,
+    ) -> Result<String, ChannelError> {
+        Err(ChannelError::permanent(
+            WEBHOOK_UNSUPPORTED,
+            "this channel does not receive webhooks",
+        ))
+    }
+    fn read_webhook(
+        &self,
+        _context: &ChannelContext<'_>,
+        _request: &WebhookRequest<'_>,
+    ) -> Result<WebhookBatch, ChannelError> {
+        Err(ChannelError::permanent(
+            WEBHOOK_UNSUPPORTED,
+            "this channel does not receive webhooks",
+        ))
     }
 }
 

@@ -50,6 +50,7 @@ recommended = [
   "config_packages",
   "tagging",
   "reports",
+  "whatsapp",
 ]
 
 [configuration]

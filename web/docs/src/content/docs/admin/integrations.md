@@ -114,13 +114,19 @@ The sources come from plugins. Each one contributes to the `enrichment.source` p
 
 ## Messaging channels
 
-The `messaging` module is a shared inbox with conversations on the contact timeline. It holds the rules shared by every channel (conversations, assignment, the WhatsApp 24-hour window, templates, buttons and lists); the channels themselves come from the `email` module (IMAP and SMTP) and from plugins. Channels are managed with the `messaging.manage_channels` permission.
+The `messaging` module is a shared inbox with conversations on the contact timeline. It holds the rules shared by every channel (conversations, assignment, the WhatsApp 24-hour window, templates, buttons and lists); the channels themselves come from the `email` module (IMAP and SMTP), the `whatsapp` module (Meta's official Cloud API) and plugins. Channels are managed with the `messaging.manage_channels` permission.
 
 WhatsApp accepts free-form replies only within 24 hours of the customer's last message, then only approved templates. The module settings include whether to create a contact for an unknown sender and which user acts for inbound messages.
 
 Any runtime plugin can add a channel kind: it declares a `messaging.channel` contribution and then appears in the channel list like the native kinds. It sends messages and downloads media through its `on-contribution` export and delivers received messages and delivery statuses with the `messaging.ingest` operation (see [Host API](/_aphel/docs/plugins/host-api/)). The channel's own settings, such as credentials and the webhook address to register at the provider, come from the plugin. Install channel plugins from Settings, Plugins or through a [plugin pack](/_aphel/docs/plugins/packs/).
 
 A phone channel can also send the staff's notifications: turn on **Usar para avisos da equipe** in the channel. Each person then sets their phone in the notification preferences and picks which notifications arrive by message. Outside the 24-hour window WhatsApp only delivers approved templates, so for WhatsApp set the name and language of an approved template with three variables (title, text and link); without one, the notification goes as plain text, which only arrives while the window is open. These messages go straight to the person and do not open conversations in the inbox.
+
+### WhatsApp
+
+The `whatsapp` module connects numbers through Meta's official Cloud API. A channel needs the phone number ID, the access token of a system user, the app secret and a verify token you make up. **Test connection** checks the number at Meta. The channel then shows its webhook address, `/api/v1/public/messaging/channels/{channel_id}/webhook` under the saved public address: register it in the Meta app (WhatsApp, Configuration) with the same verify token and subscribe to the **messages** field. Every call is checked against the app secret (`X-Hub-Signature-256`).
+
+Most of the setup happens at Meta: verify the business, create an app with the WhatsApp product, register the number (it cannot stay active in the regular WhatsApp app) and create the approved templates used outside the 24-hour window. The new channel dialog lists these steps with direct links.
 
 ### Writing to a number without a conversation
 

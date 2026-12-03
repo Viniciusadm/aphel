@@ -604,6 +604,11 @@
     "booking": {
       "name": "Booking",
       "description": "Booking links: availability, meeting types, team links and the public booking page"
+    },
+    "whatsapp": {
+      "appears": "as a channel in the inbox",
+      "name": "WhatsApp",
+      "description": "WhatsApp channel for the inbox through Meta's official Cloud API: messages, files, buttons, lists, approved templates and delivery status."
     }
   }
 }

@@ -12,6 +12,7 @@ pub(crate) mod errors;
 pub(crate) mod exposed_operations;
 pub(crate) mod inbound;
 pub(crate) mod inbox_routes;
+pub(crate) mod intake;
 pub(crate) mod jobs;
 pub(crate) mod links;
 pub(crate) mod media;
@@ -25,6 +26,7 @@ pub(crate) mod store;
 use store::reference_cleanup;
 pub(crate) mod text;
 pub(crate) mod triggers;
+pub(crate) mod webhook_http;
 
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -212,6 +214,7 @@ impl Module for MessagingModule {
             "Shared inbox for the channels contributed by modules and plugins",
         )
         .routes(|_| channel_routes::router().merge(inbox_routes::router()))
+        .public_routes(|_| webhook_http::router())
         .triggers(triggers::messaging_triggers())
         .action(std::sync::Arc::new(automation::SendMessage))
         .action(std::sync::Arc::new(outbound_action::SendToPhone))

@@ -32,6 +32,7 @@ assignment = { path = "modules/assignment" }
 tagging = { path = "modules/tagging" }
 segments = { path = "modules/segments" }
 telephony = { path = "modules/telephony" }
+whatsapp = { path = "modules/whatsapp" }
 email = { path = "modules/email" }
 sequences = { path = "modules/sequences" }
 booking = { path = "modules/booking" }

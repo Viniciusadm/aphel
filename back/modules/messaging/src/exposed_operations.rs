@@ -11,8 +11,8 @@ use crate::model::ReplyRequest;
 use crate::opt_outs::Purpose;
 use crate::outbound::{self, Outbound, Recipient};
 use crate::sending;
+use crate::store;
 use crate::{REPLY, VIEW};
-use crate::{jobs, store};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::modules::{OperationFuture, operation_input, operation_output};
@@ -147,9 +147,6 @@ struct IngestInput {
     statuses: Vec<aphel_sdk::messaging::StatusUpdate>,
 }
 
-const MAX_INGEST_ITEMS: usize = 100;
-const STATUSES: [&str; 4] = ["sent", "delivered", "read", "failed"];
-
 fn ingest<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
     Box::pin(async move {
         let input: IngestInput = operation_input(input)?;
@@ -169,56 +166,21 @@ fn ingest<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
         if !owned {
             return Err(not_found());
         }
-        if input.messages.len() + input.statuses.len() > MAX_INGEST_ITEMS {
+        if input.messages.len() + input.statuses.len() > crate::intake::MAX_ITEMS {
             return Err(AppError::validation_code(
                 INGEST_TOO_LARGE,
-                format!("send at most {MAX_INGEST_ITEMS} messages and statuses per call"),
+                format!(
+                    "send at most {} messages and statuses per call",
+                    crate::intake::MAX_ITEMS
+                ),
             ));
         }
         if !channel.is_active {
             return operation_output(json!({ "queued": 0, "statuses": 0, "ignored": true }));
         }
-        let mut queued = 0;
-        for mut message in input.messages {
-            message.from = match crate::text::normalize_phone(&message.from) {
-                Some(phone)
-                    if aphel_sdk::messaging::channel_provider(channel.kind.as_str())?
-                        .contact_kind()
-                        == aphel_sdk::party::ContactPointKind::Phone =>
-                {
-                    phone
-                }
-                _ => message.from.trim().to_owned(),
-            };
-            if message.external_id.trim().is_empty() || message.from.is_empty() {
-                continue;
-            }
-            if !store::message_exists(ctx.pool(), channel.id, &message.external_id).await? {
-                jobs::enqueue_inbound(ctx, &channel, &message).await?;
-                queued += 1;
-            }
-        }
-        let mut statuses = 0;
-        for status in input
-            .statuses
-            .iter()
-            .filter(|status| STATUSES.contains(&status.status.as_str()))
-        {
-            store::apply_delivery_status(
-                ctx.pool(),
-                &channel,
-                &status.external_id,
-                &status.status,
-                status
-                    .at
-                    .and_then(|seconds| chrono::DateTime::from_timestamp(seconds, 0))
-                    .map(|at| at.naive_utc()),
-                status.error.as_deref(),
-            )
-            .await?;
-            statuses += 1;
-        }
-        operation_output(json!({ "queued": queued, "statuses": statuses }))
+        let accepted =
+            crate::intake::accept(ctx, &channel, input.messages, &input.statuses).await?;
+        operation_output(json!({ "queued": accepted.queued, "statuses": accepted.statuses }))
     })
 }
 

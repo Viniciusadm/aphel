@@ -726,8 +726,12 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `messaging_provider_timeout` | 503 | The messaging provider took too long to answer; the message is retried. |
 | `messaging_provider_unreachable` | 503 | The messaging provider could not be reached; the message is retried. |
 | `messaging_record_not_accessible` | 422 | The record does not exist or the user cannot read it. |
+| `messaging_webhook_failed` | 503 | The channel could not read the webhook call; the provider retries it. |
+| `messaging_webhook_rejected` | 401 | The provider's webhook call was refused: wrong signature or verify token. Check the app secret and verify token of the channel. |
+| `messaging_webhook_unknown` | 404 | The webhook address does not match an active channel of a native module. |
 | `whatsapp_auth_failed` | 422 | WhatsApp rejected the access token; generate a new one and save the channel again. |
 | `whatsapp_provider_error` | 503 | WhatsApp answered with an error; the message shows the reason. |
+| `whatsapp_unreachable` | 503 | Meta could not be reached; the message is retried. |
 | `whatsapp_window_closed` | 422 | The 24-hour window to reply on WhatsApp is closed; send an approved template. |
 
 ### Money (`money`)

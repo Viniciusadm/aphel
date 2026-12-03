@@ -1,0 +1,5 @@
+key = "whatsapp"
+name = "WhatsApp"
+version = "0.1.0"
+layer = "capability"
+runtime = "native"

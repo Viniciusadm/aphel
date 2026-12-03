@@ -604,6 +604,11 @@
     "booking": {
       "name": "Agendamento",
       "description": "Links de agendamento: disponibilidade, tipos de reunião, links por equipe e a página pública de agendamento."
+    },
+    "whatsapp": {
+      "appears": "como canal na caixa de entrada",
+      "name": "WhatsApp",
+      "description": "Canal de WhatsApp da caixa de entrada pela API oficial da Meta: mensagens, arquivos, botões, listas, modelos aprovados e status de entrega."
     }
   }
 }

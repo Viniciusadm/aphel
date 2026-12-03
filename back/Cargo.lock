@@ -250,6 +250,7 @@ dependencies = [
  "aphel-mod-validation-rules",
  "aphel-mod-wasm-runtime",
  "aphel-mod-webhooks",
+ "aphel-mod-whatsapp",
  "aphel-mod-workflow",
  "aphel-plugin",
  "axum",
@@ -2342,6 +2343,21 @@ dependencies = [
  "tracing",
  "utoipa",
  "utoipa-axum",
+ "uuid",
+]
+
+[[package]]
+name = "aphel-mod-whatsapp"
+version = "0.1.1"
+dependencies = [
+ "aphel-kernel",
+ "aphel-sdk",
+ "async-trait",
+ "base64 0.22.1",
+ "hmac",
+ "reqwest",
+ "serde_json",
+ "sha2 0.11.1",
  "uuid",
 ]
 

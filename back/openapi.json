@@ -53334,6 +53334,163 @@
         "x-aphel-module": "google"
       }
     },
+    "/api/v1/public/messaging/channels/{channel_id}/webhook": {
+      "get": {
+        "tags": [
+          "messaging"
+        ],
+        "summary": "Confirm a channel webhook",
+        "description": "Called by the channel's provider when the webhook address is registered there. The channel checks the query (for WhatsApp, `hub.mode`, `hub.verify_token` and `hub.challenge`) and the answer is the challenge as plain text. Only active channels contributed by native modules answer.",
+        "operationId": "messaging_webhook_verify",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "description": "Channel id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Challenge echoed back",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The provider's verification was refused (`messaging_webhook_rejected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown, inactive or plugin channel (`messaging_webhook_unknown`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "messaging"
+      },
+      "post": {
+        "tags": [
+          "messaging"
+        ],
+        "summary": "Receive a channel webhook",
+        "description": "Called by the channel's provider with received messages and delivery statuses. The channel checks the signature (for WhatsApp, `X-Hub-Signature-256` with the app secret) and reads the body; new messages are queued for the inbox and statuses update the sent messages. Only active channels contributed by native modules answer.",
+        "operationId": "messaging_webhook_receive",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "description": "Channel id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The provider's payload, as sent",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Messages queued and statuses applied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid signature (`messaging_webhook_rejected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown, inactive or plugin channel (`messaging_webhook_unknown`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls for the channel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "messaging"
+      }
+    },
     "/api/v1/public/microsoft/callback": {
       "get": {
         "tags": [
@@ -144148,6 +144305,23 @@
             }
           }
         ]
+      },
+      "WebhookResult": {
+        "type": "object",
+        "required": [
+          "queued",
+          "statuses"
+        ],
+        "properties": {
+          "queued": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "statuses": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
       },
       "WeeklyHoursEntry": {
         "type": "object",

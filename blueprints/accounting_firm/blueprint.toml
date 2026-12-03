@@ -17,6 +17,7 @@ required = [
   "automations",
   "email",
   "esign",
+  "whatsapp",
 ]
 recommended = [
   "enrichment",
