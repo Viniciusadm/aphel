@@ -5,7 +5,7 @@ NPM := npm --prefix web
 
 .DEFAULT_GOAL := help
 
-.PHONY: help up down modules dev-back dev-web lint fmt api-types build
+.PHONY: help up down modules dev-back dev-web lint fmt api-types build deploy-image
 .PHONY: sdk catalog-docs probe blocks-wasm build-windows connector connector-windows
 
 help:
@@ -21,6 +21,7 @@ help:
 	@echo "  catalog-docs  regenerate docs/modules/hooks.md, docs/plugins/host-catalog.md and the SDK catalog files"
 	@echo "  api-types  generate web/src/api/schema.d.ts from the OpenAPI document"
 	@echo "  build      release build (web + binary)"
+	@echo "  deploy-image  quick Docker image from a local deploy-profile build (DEPLOY_TAG=aphel:<tag>)"
 	@echo "  build-windows  release build for Windows (x86_64-pc-windows-gnu, needs mingw-w64)"
 	@echo "  connector  release build of the local connector agent (connector/)"
 	@echo "  connector-windows  the local connector agent for Windows (needs mingw-w64)"
@@ -78,6 +79,15 @@ api-types: | web/node_modules
 
 build: modules
 	./build.sh
+
+DEPLOY_TAG ?= aphel:$(shell git rev-parse --short=8 HEAD)
+
+deploy-image: modules | web/node_modules
+	$(NPM) run build
+	cd back && SQLX_OFFLINE=true cargo build --profile deploy -p aphel --bin aphel
+	mkdir -p back/target/deploy-image
+	cp back/target/deploy/aphel back/target/deploy-image/aphel
+	docker build -f docker/Dockerfile.deploy -t $(DEPLOY_TAG) back/target/deploy-image
 
 build-windows: modules
 	APHEL_TARGET=x86_64-pc-windows-gnu ./build.sh

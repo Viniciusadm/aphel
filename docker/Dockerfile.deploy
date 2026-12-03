@@ -1,0 +1,18 @@
+FROM ubuntu:24.04
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates tzdata libssl3t64 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 aphel \
+    && useradd --system --uid 10001 --gid aphel --home-dir /app --shell /usr/sbin/nologin aphel \
+    && mkdir -p /app/storage \
+    && chown -R aphel:aphel /app
+WORKDIR /app
+COPY aphel /usr/local/bin/aphel
+ENV HTTP_HOST=0.0.0.0 \
+    HTTP_PORT=3001 \
+    RUST_LOG=info
+USER 10001:10001
+EXPOSE 3001
+VOLUME ["/app/storage"]
+ENTRYPOINT ["/usr/local/bin/aphel"]
+CMD ["serve"]
