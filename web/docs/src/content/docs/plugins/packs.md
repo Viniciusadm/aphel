@@ -1,6 +1,6 @@
 ---
 title: Plugin packs
-description: Ship a whole system as one .aphelpack file: plugins in dependency order, the native modules they need, configuration packages, settings and suggested roles, under one consent.
+description: "Ship a whole system as one .aphelpack file: plugins in dependency order, the native modules they need, configuration packages, settings and suggested roles, under one consent."
 sidebar:
   order: 56
 ---
