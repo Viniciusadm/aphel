@@ -26,7 +26,7 @@ Recording and cancelling need `finance.manage` (administrators); seeing needs `f
 
 ## Recurring billing
 
-Settings, **Cobranças recorrentes** creates monthly receivables for every company that has an amount in a field: by default **Honorários mensais** (`honorarios`) with the due day of **Dia de vencimento dos honorários** (`dia_vencimento`), the fields of the accounting firm package. Each one is created a few days before its due date (10 by default), once per company and month, with the plan's category and account. Changing the company's fee changes the next months.
+Settings, **Cobranças recorrentes** creates monthly receivables for every company that has an amount in a field: by default **Honorários mensais** (`monthly_fee`) with the due day of **Dia de vencimento dos honorários** (`fee_due_day`), the fields of the accounting firm package. Each one is created a few days before its due date (10 by default), once per company and month, with the plan's category and account. Changing the company's fee changes the next months.
 
 **Contas financeiras** and **Categorias financeiras** are in Settings too.
 
@@ -40,4 +40,4 @@ Finance issues no invoices itself. An invoicing plugin can turn the fee of a rec
 
 ## Customer area
 
-The **Financeiro** section of the [customer area](/_aphel/docs/admin/customer-area/) (role `financeiro`, or `admin`) lists the company's receivables of the last twelve months and those still open, with the payment link and the copy-and-paste code when there is a charge.
+The **Financeiro** section of the [customer area](/_aphel/docs/admin/customer-area/) (role `billing`, or `admin`) lists the company's receivables of the last twelve months and those still open, with the payment link and the copy-and-paste code when there is a charge.

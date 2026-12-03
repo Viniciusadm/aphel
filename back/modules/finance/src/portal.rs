@@ -25,7 +25,7 @@ impl PortalSection for ReceivablesSection {
                 ("en".to_owned(), "Billing".to_owned()),
             ]),
             roles: vec![PortalRoleDeclaration {
-                key: "financeiro".to_owned(),
+                key: "billing".to_owned(),
                 label: BTreeMap::from([
                     ("pt-BR".to_owned(), "Financeiro".to_owned()),
                     ("en".to_owned(), "Billing".to_owned()),

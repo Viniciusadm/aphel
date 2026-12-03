@@ -17,7 +17,7 @@ Access is given person by person, to a company the person is linked to (the main
 
 The company's page lists who reaches it, where the role can be changed, the invitation sent again and the access removed. Removing an access keeps the customer account; it just no longer sees that company. Giving access needs the permission `customer_portal.manage` (administrators and managers by default) and sending the invitation needs outgoing email (SMTP).
 
-**Roles.** `admin` sees every section. The other roles come from the installed sections: each section says which roles see it, and a section that names none is seen by everyone with access to the company. A plugin of payroll may declare a `dp` role, for example, so the person who only handles payroll sees just that section.
+**Roles.** `admin` sees every section. The other roles come from the installed sections: each section says which roles see it, and a section that names none is seen by everyone with access to the company. A plugin of payroll may declare a `payroll` role, for example, so the person who only handles payroll sees just that section.
 
 ## Sign in with a company identifier
 

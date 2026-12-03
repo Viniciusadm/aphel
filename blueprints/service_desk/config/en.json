@@ -712,19 +712,19 @@
           "type": "conversation.linked"
         },
         "definition": {
-          "start": "condicao",
+          "start": "condition",
           "steps": [
             {
-              "id": "condicao",
+              "id": "condition",
               "type": "condition",
               "filter": {
                 "field": "first_response_at",
                 "operator": "is_empty"
               },
-              "next": "aviso"
+              "next": "notify"
             },
             {
-              "id": "aviso",
+              "id": "notify",
               "type": "action",
               "action": "messaging.send_message",
               "config": {
@@ -743,10 +743,10 @@
           "type": "ticket.resolved"
         },
         "definition": {
-          "start": "aviso",
+          "start": "notify",
           "steps": [
             {
-              "id": "aviso",
+              "id": "notify",
               "type": "action",
               "action": "messaging.send_message",
               "config": {
@@ -759,7 +759,7 @@
     ],
     "approval_policies": [
       {
-        "key": "acoes_agentes_ia",
+        "key": "ai_agent_actions",
         "name": "AI agent actions on tickets",
         "description": "Before an AI agent changes data or calls another system on a ticket, an administrator approves.",
         "record_type": "tickets.ticket",

@@ -108,7 +108,7 @@ pub(crate) struct GrantAccessRequest {
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub(crate) struct ChangeAccessRequest {
-    #[schema(example = "dp")]
+    #[schema(example = "payroll")]
     pub(crate) role: String,
 }
 

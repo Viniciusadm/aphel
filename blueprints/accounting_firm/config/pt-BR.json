@@ -10,7 +10,7 @@
     "fields": [
       {
         "record_type": "organizations.organization",
-        "key": "honorarios",
+        "key": "monthly_fee",
         "label": "Honorários mensais",
         "type": "currency",
         "config": {
@@ -19,7 +19,7 @@
       },
       {
         "record_type": "organizations.organization",
-        "key": "dia_vencimento",
+        "key": "fee_due_day",
         "label": "Dia de vencimento dos honorários",
         "type": "number",
         "config": {
@@ -30,7 +30,7 @@
       },
       {
         "record_type": "organizations.organization",
-        "key": "regime_tributario",
+        "key": "tax_regime",
         "label": "Regime tributário",
         "type": "select",
         "options": [
@@ -45,12 +45,12 @@
             "color": "#1f6feb"
           },
           {
-            "value": "presumido",
+            "value": "presumed_profit",
             "label": "Lucro Presumido",
             "color": "#8250df"
           },
           {
-            "value": "real",
+            "value": "actual_profit",
             "label": "Lucro Real",
             "color": "#d1631a"
           }
@@ -58,19 +58,19 @@
       },
       {
         "record_type": "organizations.organization",
-        "key": "inscricao_estadual",
+        "key": "state_registration",
         "label": "Inscrição estadual",
         "type": "text"
       },
       {
         "record_type": "organizations.organization",
-        "key": "inscricao_municipal",
+        "key": "municipal_registration",
         "label": "Inscrição municipal",
         "type": "text"
       },
       {
         "record_type": "organizations.organization",
-        "key": "responsavel_escritorio",
+        "key": "office_owner_id",
         "label": "Responsável no escritório",
         "type": "user"
       },
@@ -107,7 +107,7 @@
             ]
           },
           "position": 0,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
@@ -124,7 +124,7 @@
           "extraction": {},
           "position": 1,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
@@ -155,7 +155,7 @@
             ]
           },
           "position": 2,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
@@ -186,11 +186,11 @@
             ]
           },
           "position": 3,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "gdf_da",
+          "key": "gdf_debt",
           "name": "CDA-GDF (Dívida Ativa Negativa)",
           "group_name": "Certidões",
           "record_types": [
@@ -217,11 +217,11 @@
           },
           "position": 4,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "tjdft_especial",
+          "key": "tjdft_special",
           "name": "Certidão Especial (TJDFT)",
           "group_name": "Certidões",
           "record_types": [
@@ -243,11 +243,11 @@
           ],
           "is_expected": true,
           "position": 5,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "falencia",
+          "key": "bankruptcy",
           "name": "Certidão de Falência (TJDFT)",
           "group_name": "Certidões",
           "record_types": [
@@ -265,11 +265,11 @@
           ],
           "position": 6,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "protesto",
+          "key": "protest",
           "name": "Certidão de Protesto",
           "group_name": "Certidões",
           "record_types": [
@@ -280,11 +280,11 @@
           "validity_days": 30,
           "versioning": "replace",
           "position": 7,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "trab_nac",
+          "key": "labor_national",
           "is_expected": true,
           "name": "Certidão Trabalhista Nacional (TST)",
           "group_name": "Certidões",
@@ -307,11 +307,11 @@
             ]
           },
           "position": 8,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "trab_df",
+          "key": "labor_df",
           "name": "Certidão Trabalhista DF (TRT-10)",
           "group_name": "Certidões",
           "record_types": [
@@ -330,11 +330,11 @@
           ],
           "position": 9,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "jf",
+          "key": "federal_court",
           "name": "Certidão Justiça Federal (TRF1)",
           "group_name": "Certidões",
           "record_types": [
@@ -356,7 +356,7 @@
           ],
           "position": 10,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
@@ -378,11 +378,11 @@
           ],
           "position": 11,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "simplificada",
+          "key": "simplified_certificate",
           "name": "Certidão Simplificada (Junta Comercial)",
           "group_name": "Certidões",
           "record_types": [
@@ -406,7 +406,7 @@
           },
           "position": 12,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
@@ -438,7 +438,7 @@
           },
           "is_expected": true,
           "position": 13,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
@@ -460,7 +460,7 @@
           ],
           "is_expected": true,
           "position": 14,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
@@ -497,11 +497,11 @@
           },
           "is_expected": true,
           "position": 15,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "cont_social",
+          "key": "articles_of_association",
           "name": "Contrato Social",
           "group_name": "Documentos da Empresa",
           "record_types": [
@@ -511,11 +511,11 @@
           "validity": "none",
           "versioning": "replace",
           "position": 16,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "alter",
+          "key": "contract_amendment",
           "name": "Alteração Contratual",
           "group_name": "Documentos da Empresa",
           "record_types": [
@@ -536,7 +536,7 @@
             ]
           },
           "position": 17,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Alteração contratual"
         },
         {
@@ -556,7 +556,7 @@
             }
           ],
           "position": 18,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
@@ -570,11 +570,11 @@
           "validity": "none",
           "versioning": "replace",
           "position": 19,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "licenciamento",
+          "key": "licensing",
           "name": "Licenciamento",
           "group_name": "Documentos da Empresa",
           "record_types": [
@@ -584,11 +584,11 @@
           "validity": "none",
           "versioning": "replace",
           "position": 20,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "dre_balanco",
+          "key": "financial_statements",
           "name": "DRE / Balanço (anual)",
           "group_name": "Documentos da Empresa",
           "record_types": [
@@ -606,13 +606,13 @@
             ]
           },
           "position": 21,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "folha",
+          "key": "payroll",
           "portal_roles": [
-            "dp"
+            "payroll"
           ],
           "name": "Folha de Pagamento",
           "group_name": "DP / RH",
@@ -629,12 +629,12 @@
             ]
           },
           "position": 22,
-          "request_assignee_field": "responsavel_escritorio"
+          "request_assignee_field": "office_owner_id"
         },
         {
-          "key": "guia_inss",
+          "key": "inss_slip",
           "portal_roles": [
-            "dp"
+            "payroll"
           ],
           "name": "Guia INSS",
           "group_name": "DP / RH",
@@ -651,13 +651,13 @@
             ]
           },
           "position": 23,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "guia_fgts",
+          "key": "fgts_slip",
           "portal_roles": [
-            "dp"
+            "payroll"
           ],
           "name": "Guia FGTS (DP)",
           "group_name": "DP / RH",
@@ -674,11 +674,11 @@
             ]
           },
           "position": 24,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "guia_pis",
+          "key": "pis_slip",
           "name": "Guia PIS",
           "group_name": "Fiscal",
           "record_types": [
@@ -694,11 +694,11 @@
             ]
           },
           "position": 25,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "guia_cofins",
+          "key": "cofins_slip",
           "name": "Guia COFINS",
           "group_name": "Fiscal",
           "record_types": [
@@ -714,11 +714,11 @@
             ]
           },
           "position": 26,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "guia_irpj",
+          "key": "irpj_slip",
           "name": "Guia IRPJ",
           "group_name": "Fiscal",
           "record_types": [
@@ -734,11 +734,11 @@
             ]
           },
           "position": 27,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "guia_csll",
+          "key": "csll_slip",
           "name": "Guia CSLL",
           "group_name": "Fiscal",
           "record_types": [
@@ -754,11 +754,11 @@
             ]
           },
           "position": 28,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "guia_simples",
+          "key": "simples_slip",
           "name": "Guia Simples Nacional",
           "group_name": "Fiscal",
           "record_types": [
@@ -774,11 +774,11 @@
             ]
           },
           "position": 29,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "guia_parc",
+          "key": "installment_slip",
           "name": "Guia Parcelamento",
           "group_name": "Fiscal",
           "record_types": [
@@ -788,11 +788,11 @@
           "validity": "none",
           "versioning": "sequence",
           "position": 30,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "guia_iss",
+          "key": "iss_slip",
           "name": "Guia ISS",
           "group_name": "Fiscal",
           "record_types": [
@@ -808,11 +808,11 @@
             ]
           },
           "position": 31,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "guia_icms",
+          "key": "icms_slip",
           "name": "Guia ICMS",
           "group_name": "Fiscal",
           "record_types": [
@@ -828,11 +828,11 @@
             ]
           },
           "position": 32,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Segunda via de guia de imposto"
         },
         {
-          "key": "nota_fiscal",
+          "key": "invoice",
           "name": "Nota fiscal emitida",
           "group_name": "Fiscal",
           "record_types": [
@@ -844,11 +844,11 @@
           "rules": [],
           "extraction": {},
           "position": 33,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         },
         {
-          "key": "demonstrativo_faturamento",
+          "key": "revenue_statement",
           "name": "Demonstrativo de faturamento",
           "group_name": "Fiscal",
           "record_types": [
@@ -860,35 +860,35 @@
           "rules": [],
           "extraction": {},
           "position": 34,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
         }
       ]
     },
     "teams": [
       {
-        "key": "contabil",
+        "key": "accounting",
         "name": "Contábil"
       },
       {
-        "key": "fiscal",
+        "key": "tax",
         "name": "Fiscal"
       },
       {
-        "key": "departamento_pessoal",
+        "key": "payroll_team",
         "name": "Departamento pessoal"
       },
       {
-        "key": "societario",
+        "key": "corporate",
         "name": "Societário"
       }
     ],
     "services": [
       {
-        "key": "segunda_via_guia",
+        "key": "tax_slip_copy",
         "name": "Segunda via de guia de imposto",
         "description": "DAS, DARF, GPS ou outra guia que a empresa precisa pagar.",
-        "team": "fiscal",
+        "team": "tax",
         "default_priority": "high",
         "execution_mode": "manual",
         "required_info": [
@@ -899,10 +899,10 @@
         "customer_requestable": true
       },
       {
-        "key": "certidao",
+        "key": "certificate",
         "name": "Certidão ou declaração",
         "description": "Certidão negativa, declaração de faturamento ou outro documento oficial.",
-        "team": "fiscal",
+        "team": "tax",
         "default_priority": "normal",
         "execution_mode": "manual",
         "required_info": [
@@ -913,10 +913,10 @@
         "customer_requestable": true
       },
       {
-        "key": "admissao",
+        "key": "admission",
         "name": "Admissão de funcionário",
         "description": "Contratação de um novo funcionário.",
-        "team": "departamento_pessoal",
+        "team": "payroll_team",
         "default_priority": "high",
         "execution_mode": "manual",
         "required_info": [
@@ -928,10 +928,10 @@
         "customer_requestable": true
       },
       {
-        "key": "rescisao",
+        "key": "termination",
         "name": "Rescisão de contrato",
         "description": "Desligamento de um funcionário.",
-        "team": "departamento_pessoal",
+        "team": "payroll_team",
         "default_priority": "high",
         "execution_mode": "manual",
         "required_info": [
@@ -943,10 +943,10 @@
         "customer_requestable": true
       },
       {
-        "key": "ferias",
+        "key": "vacation",
         "name": "Férias de funcionário",
         "description": "Programação e cálculo de férias.",
-        "team": "departamento_pessoal",
+        "team": "payroll_team",
         "default_priority": "normal",
         "execution_mode": "manual",
         "required_info": [
@@ -957,10 +957,10 @@
         "customer_requestable": true
       },
       {
-        "key": "alteracao_contratual",
+        "key": "contract_amendment_request",
         "name": "Alteração contratual",
         "description": "Mudança de endereço, sócios, capital, atividade ou nome da empresa.",
-        "team": "societario",
+        "team": "corporate",
         "default_priority": "normal",
         "execution_mode": "manual",
         "required_info": [
@@ -970,10 +970,10 @@
         "customer_requestable": true
       },
       {
-        "key": "duvida_contabil",
+        "key": "accounting_question",
         "name": "Dúvida para o escritório",
         "description": "Qualquer dúvida sobre impostos, folha, contabilidade ou prazos.",
-        "team": "contabil",
+        "team": "accounting",
         "default_priority": "normal",
         "execution_mode": "manual",
         "required_info": [
@@ -986,15 +986,15 @@
     "finance_plans": [
       {
         "name": "Honorários mensais",
-        "amount_field": "honorarios",
-        "day_field": "dia_vencimento",
+        "amount_field": "monthly_fee",
+        "day_field": "fee_due_day",
         "default_day": 10,
         "days_ahead": 10
       }
     ],
     "automations": [
       {
-        "key": "enviar_pdf_assinado",
+        "key": "send_signed_pdf_email",
         "name": "Enviar PDF assinado ao cliente",
         "description": "Quando o PDF assinado é anexado à empresa, envia por e-mail ao endereço cadastrado nela, pela caixa de e-mail do responsável pelo registro",
         "record_type": "organizations.organization",
@@ -1026,9 +1026,9 @@
         }
       },
       {
-        "key": "avisar_responsavel_pedido",
+        "key": "notify_portal_request",
         "name": "Avisar o responsável sobre pedido do portal",
-        "description": "Quando o cliente abre um pedido na área do cliente, envia uma mensagem ao responsável no escritório, no telefone de notificações dele. Na API oficial da Meta, informe um modelo aprovado na ação",
+        "description": "Quando o cliente abre um pedido na área do cliente, envia uma mensagem ao responsável no escritório, no telefone de notificações dele. Fora da janela de 24 horas da API oficial, vai o modelo aprovado aphel_portal_request",
         "record_type": "tickets.ticket",
         "trigger": {
           "type": "record.created"
@@ -1057,36 +1057,42 @@
                   }
                 ]
               },
-              "next": "avisar"
+              "next": "notify"
             },
             {
-              "id": "avisar",
+              "id": "notify",
               "type": "action",
               "action": "messaging.send_to_phone",
               "config": {
                 "to": {
                   "type": "field",
-                  "field": "organization_id.responsavel_escritorio"
+                  "field": "organization_id.office_owner_id"
                 },
-                "body": "Novo pedido no portal (#{{record.number}}): {{record.subject}}"
+                "body": "Novo pedido no portal (#{{record.number}}): {{record.subject}}",
+                "template_name": "aphel_portal_request",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{record.number}}",
+                  "{{record.subject}}"
+                ]
               }
             }
           ]
         }
       },
       {
-        "key": "enviar_pdf_assinado_whatsapp",
+        "key": "send_signed_pdf_whatsapp",
         "name": "Enviar PDF assinado por WhatsApp",
-        "description": "Quando o PDF assinado é anexado à empresa, envia o arquivo ao WhatsApp cadastrado nela. Na API oficial da Meta, fora da janela de 24 horas vai só o modelo aprovado, sem o arquivo",
+        "description": "Quando o PDF assinado é anexado à empresa, envia o arquivo ao WhatsApp cadastrado nela. Fora da janela de 24 horas da API oficial, vai o modelo aprovado aphel_signed_document com o arquivo no cabeçalho",
         "record_type": "organizations.organization",
         "trigger": {
           "type": "esign.signed_file_attached"
         },
         "definition": {
-          "start": "enviar",
+          "start": "send",
           "steps": [
             {
-              "id": "enviar",
+              "id": "send",
               "type": "action",
               "action": "messaging.send_to_phone",
               "config": {
@@ -1095,7 +1101,110 @@
                   "field": "whatsapp"
                 },
                 "body": "Olá! Segue o documento assinado {{trigger.payload.signed_file_name}}.",
-                "attachment": "{{trigger.payload.signed_file_id}}"
+                "attachment": "{{trigger.payload.signed_file_id}}",
+                "template_name": "aphel_signed_document",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{record.title}}",
+                  "{{trigger.payload.signed_file_name}}"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "notify_admission_submitted",
+        "name": "Avisar o responsável sobre admissão enviada",
+        "description": "Quando o cliente envia uma admissão pela área do cliente, avisa o responsável no escritório pelo WhatsApp. Fora da janela de 24 horas, vai o modelo aphel_admission_submitted",
+        "record_type": "organizations.organization",
+        "trigger": {
+          "type": "plugin.br_payroll.admission_sent"
+        },
+        "definition": {
+          "start": "notify",
+          "steps": [
+            {
+              "id": "notify",
+              "type": "action",
+              "action": "messaging.send_to_phone",
+              "config": {
+                "to": {
+                  "type": "field",
+                  "field": "office_owner_id"
+                },
+                "body": "Nova admissão enviada por {{record.title}}: {{trigger.payload.name}}.",
+                "template_name": "aphel_admission_submitted",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{record.title}}",
+                  "{{trigger.payload.name}}"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "notify_work_accident",
+        "name": "Avisar o responsável sobre acidente de trabalho",
+        "description": "Quando o cliente informa um acidente de trabalho, avisa com urgência o responsável no escritório pelo WhatsApp, por causa do prazo da CAT. Fora da janela de 24 horas, vai o modelo aphel_work_accident",
+        "record_type": "organizations.organization",
+        "trigger": {
+          "type": "plugin.br_payroll.accident_reported"
+        },
+        "definition": {
+          "start": "notify",
+          "steps": [
+            {
+              "id": "notify",
+              "type": "action",
+              "action": "messaging.send_to_phone",
+              "config": {
+                "to": {
+                  "type": "field",
+                  "field": "office_owner_id"
+                },
+                "body": "Urgente: acidente de trabalho de {{trigger.payload.employee}} informado por {{record.title}}. A CAT deve ser emitida até o primeiro dia útil seguinte.",
+                "template_name": "aphel_work_accident",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{trigger.payload.employee}}",
+                  "{{record.title}}"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "notify_certificate_expiring",
+        "name": "Avisar o responsável sobre certidão vencendo",
+        "description": "Quando uma certidão da empresa entra no prazo de aviso do seu tipo, avisa o responsável no escritório pelo WhatsApp. Fora da janela de 24 horas, vai o modelo aphel_certificate_expiring",
+        "record_type": "organizations.organization",
+        "trigger": {
+          "type": "document.expiring"
+        },
+        "definition": {
+          "start": "notify",
+          "steps": [
+            {
+              "id": "notify",
+              "type": "action",
+              "action": "messaging.send_to_phone",
+              "config": {
+                "to": {
+                  "type": "field",
+                  "field": "office_owner_id"
+                },
+                "body": "A certidão {{trigger.payload.document_type_name}} de {{record.title}} vence em {{trigger.payload.expires_on}}.",
+                "template_name": "aphel_certificate_expiring",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{trigger.payload.document_type_name}}",
+                  "{{record.title}}",
+                  "{{trigger.payload.expires_on}}"
+                ]
               }
             }
           ]

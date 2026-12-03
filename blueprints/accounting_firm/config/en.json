@@ -10,7 +10,7 @@
     "fields": [
       {
         "record_type": "organizations.organization",
-        "key": "honorarios",
+        "key": "monthly_fee",
         "label": "Monthly fee",
         "type": "currency",
         "config": {
@@ -19,7 +19,7 @@
       },
       {
         "record_type": "organizations.organization",
-        "key": "dia_vencimento",
+        "key": "fee_due_day",
         "label": "Fee due day",
         "type": "number",
         "config": {
@@ -30,7 +30,7 @@
       },
       {
         "record_type": "organizations.organization",
-        "key": "regime_tributario",
+        "key": "tax_regime",
         "label": "Tax regime",
         "type": "select",
         "options": [
@@ -45,12 +45,12 @@
             "color": "#1f6feb"
           },
           {
-            "value": "presumido",
+            "value": "presumed_profit",
             "label": "Presumed profit",
             "color": "#8250df"
           },
           {
-            "value": "real",
+            "value": "actual_profit",
             "label": "Actual profit",
             "color": "#d1631a"
           }
@@ -58,19 +58,19 @@
       },
       {
         "record_type": "organizations.organization",
-        "key": "inscricao_estadual",
+        "key": "state_registration",
         "label": "State registration",
         "type": "text"
       },
       {
         "record_type": "organizations.organization",
-        "key": "inscricao_municipal",
+        "key": "municipal_registration",
         "label": "Municipal registration",
         "type": "text"
       },
       {
         "record_type": "organizations.organization",
-        "key": "responsavel_escritorio",
+        "key": "office_owner_id",
         "label": "Responsible at the firm",
         "type": "user"
       },
@@ -107,7 +107,7 @@
             ]
           },
           "position": 0,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
@@ -124,7 +124,7 @@
           "extraction": {},
           "position": 1,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
@@ -155,7 +155,7 @@
             ]
           },
           "position": 2,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
@@ -186,11 +186,11 @@
             ]
           },
           "position": 3,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "gdf_da",
+          "key": "gdf_debt",
           "name": "Federal District overdue debt clearance",
           "group_name": "Certificates",
           "record_types": [
@@ -217,11 +217,11 @@
           },
           "position": 4,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "tjdft_especial",
+          "key": "tjdft_special",
           "name": "Special certificate (TJDFT)",
           "group_name": "Certificates",
           "record_types": [
@@ -243,11 +243,11 @@
           ],
           "is_expected": true,
           "position": 5,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "falencia",
+          "key": "bankruptcy",
           "name": "Bankruptcy certificate (TJDFT)",
           "group_name": "Certificates",
           "record_types": [
@@ -265,11 +265,11 @@
           ],
           "position": 6,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "protesto",
+          "key": "protest",
           "name": "Protest certificate",
           "group_name": "Certificates",
           "record_types": [
@@ -280,11 +280,11 @@
           "validity_days": 30,
           "versioning": "replace",
           "position": 7,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "trab_nac",
+          "key": "labor_national",
           "is_expected": true,
           "name": "National labor certificate (TST)",
           "group_name": "Certificates",
@@ -307,11 +307,11 @@
             ]
           },
           "position": 8,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "trab_df",
+          "key": "labor_df",
           "name": "Labor certificate DF (TRT-10)",
           "group_name": "Certificates",
           "record_types": [
@@ -330,11 +330,11 @@
           ],
           "position": 9,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "jf",
+          "key": "federal_court",
           "name": "Federal court certificate (TRF1)",
           "group_name": "Certificates",
           "record_types": [
@@ -356,7 +356,7 @@
           ],
           "position": 10,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
@@ -378,11 +378,11 @@
           ],
           "position": 11,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "simplificada",
+          "key": "simplified_certificate",
           "name": "Simplified certificate (Board of Trade)",
           "group_name": "Certificates",
           "record_types": [
@@ -406,7 +406,7 @@
           },
           "position": 12,
           "is_expected": true,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
@@ -438,7 +438,7 @@
           },
           "is_expected": true,
           "position": 13,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
@@ -460,7 +460,7 @@
           ],
           "is_expected": true,
           "position": 14,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
@@ -497,11 +497,11 @@
           },
           "is_expected": true,
           "position": 15,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "cont_social",
+          "key": "articles_of_association",
           "name": "Articles of association",
           "group_name": "Company documents",
           "record_types": [
@@ -511,11 +511,11 @@
           "validity": "none",
           "versioning": "replace",
           "position": 16,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "alter",
+          "key": "contract_amendment",
           "name": "Contract amendment",
           "group_name": "Company documents",
           "record_types": [
@@ -536,7 +536,7 @@
             ]
           },
           "position": 17,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Change to the articles"
         },
         {
@@ -556,7 +556,7 @@
             }
           ],
           "position": 18,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
@@ -570,11 +570,11 @@
           "validity": "none",
           "versioning": "replace",
           "position": 19,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "licenciamento",
+          "key": "licensing",
           "name": "Operating license",
           "group_name": "Company documents",
           "record_types": [
@@ -584,11 +584,11 @@
           "validity": "none",
           "versioning": "replace",
           "position": 20,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "dre_balanco",
+          "key": "financial_statements",
           "name": "Income statement / balance sheet (yearly)",
           "group_name": "Company documents",
           "record_types": [
@@ -606,13 +606,13 @@
             ]
           },
           "position": 21,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "folha",
+          "key": "payroll",
           "portal_roles": [
-            "dp"
+            "payroll"
           ],
           "name": "Payroll",
           "group_name": "Payroll / HR",
@@ -629,12 +629,12 @@
             ]
           },
           "position": 22,
-          "request_assignee_field": "responsavel_escritorio"
+          "request_assignee_field": "office_owner_id"
         },
         {
-          "key": "guia_inss",
+          "key": "inss_slip",
           "portal_roles": [
-            "dp"
+            "payroll"
           ],
           "name": "INSS slip",
           "group_name": "Payroll / HR",
@@ -651,13 +651,13 @@
             ]
           },
           "position": 23,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "guia_fgts",
+          "key": "fgts_slip",
           "portal_roles": [
-            "dp"
+            "payroll"
           ],
           "name": "FGTS slip (payroll)",
           "group_name": "Payroll / HR",
@@ -674,11 +674,11 @@
             ]
           },
           "position": 24,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "guia_pis",
+          "key": "pis_slip",
           "name": "PIS slip",
           "group_name": "Tax",
           "record_types": [
@@ -694,11 +694,11 @@
             ]
           },
           "position": 25,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "guia_cofins",
+          "key": "cofins_slip",
           "name": "COFINS slip",
           "group_name": "Tax",
           "record_types": [
@@ -714,11 +714,11 @@
             ]
           },
           "position": 26,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "guia_irpj",
+          "key": "irpj_slip",
           "name": "IRPJ slip",
           "group_name": "Tax",
           "record_types": [
@@ -734,11 +734,11 @@
             ]
           },
           "position": 27,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "guia_csll",
+          "key": "csll_slip",
           "name": "CSLL slip",
           "group_name": "Tax",
           "record_types": [
@@ -754,11 +754,11 @@
             ]
           },
           "position": 28,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "guia_simples",
+          "key": "simples_slip",
           "name": "Simples Nacional slip",
           "group_name": "Tax",
           "record_types": [
@@ -774,11 +774,11 @@
             ]
           },
           "position": 29,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "guia_parc",
+          "key": "installment_slip",
           "name": "Installment plan slip",
           "group_name": "Tax",
           "record_types": [
@@ -788,11 +788,11 @@
           "validity": "none",
           "versioning": "sequence",
           "position": 30,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "guia_iss",
+          "key": "iss_slip",
           "name": "ISS slip",
           "group_name": "Tax",
           "record_types": [
@@ -808,11 +808,11 @@
             ]
           },
           "position": 31,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "guia_icms",
+          "key": "icms_slip",
           "name": "ICMS slip",
           "group_name": "Tax",
           "record_types": [
@@ -828,11 +828,11 @@
             ]
           },
           "position": 32,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Copy of a tax slip"
         },
         {
-          "key": "nota_fiscal",
+          "key": "invoice",
           "name": "Issued invoice",
           "group_name": "Tax",
           "record_types": [
@@ -844,11 +844,11 @@
           "rules": [],
           "extraction": {},
           "position": 33,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         },
         {
-          "key": "demonstrativo_faturamento",
+          "key": "revenue_statement",
           "name": "Revenue statement",
           "group_name": "Tax",
           "record_types": [
@@ -860,35 +860,35 @@
           "rules": [],
           "extraction": {},
           "position": 34,
-          "request_assignee_field": "responsavel_escritorio",
+          "request_assignee_field": "office_owner_id",
           "request_service": "Certificate or statement"
         }
       ]
     },
     "teams": [
       {
-        "key": "contabil",
+        "key": "accounting",
         "name": "Accounting"
       },
       {
-        "key": "fiscal",
+        "key": "tax",
         "name": "Tax"
       },
       {
-        "key": "departamento_pessoal",
+        "key": "payroll_team",
         "name": "Payroll"
       },
       {
-        "key": "societario",
+        "key": "corporate",
         "name": "Corporate"
       }
     ],
     "services": [
       {
-        "key": "segunda_via_guia",
+        "key": "tax_slip_copy",
         "name": "Copy of a tax slip",
         "description": "DAS, DARF, GPS or another slip the company has to pay.",
-        "team": "fiscal",
+        "team": "tax",
         "default_priority": "high",
         "execution_mode": "manual",
         "required_info": [
@@ -899,10 +899,10 @@
         "customer_requestable": true
       },
       {
-        "key": "certidao",
+        "key": "certificate",
         "name": "Certificate or statement",
         "description": "Clearance certificate, revenue statement or another official document.",
-        "team": "fiscal",
+        "team": "tax",
         "default_priority": "normal",
         "execution_mode": "manual",
         "required_info": [
@@ -913,10 +913,10 @@
         "customer_requestable": true
       },
       {
-        "key": "admissao",
+        "key": "admission",
         "name": "Employee hiring",
         "description": "Hiring a new employee.",
-        "team": "departamento_pessoal",
+        "team": "payroll_team",
         "default_priority": "high",
         "execution_mode": "manual",
         "required_info": [
@@ -928,10 +928,10 @@
         "customer_requestable": true
       },
       {
-        "key": "rescisao",
+        "key": "termination",
         "name": "Employment termination",
         "description": "An employee leaving.",
-        "team": "departamento_pessoal",
+        "team": "payroll_team",
         "default_priority": "high",
         "execution_mode": "manual",
         "required_info": [
@@ -943,10 +943,10 @@
         "customer_requestable": true
       },
       {
-        "key": "ferias",
+        "key": "vacation",
         "name": "Employee vacation",
         "description": "Scheduling and calculating vacations.",
-        "team": "departamento_pessoal",
+        "team": "payroll_team",
         "default_priority": "normal",
         "execution_mode": "manual",
         "required_info": [
@@ -957,10 +957,10 @@
         "customer_requestable": true
       },
       {
-        "key": "alteracao_contratual",
+        "key": "contract_amendment_request",
         "name": "Change to the articles",
         "description": "Change of address, partners, capital, activity or name of the company.",
-        "team": "societario",
+        "team": "corporate",
         "default_priority": "normal",
         "execution_mode": "manual",
         "required_info": [
@@ -970,10 +970,10 @@
         "customer_requestable": true
       },
       {
-        "key": "duvida_contabil",
+        "key": "accounting_question",
         "name": "Question for the firm",
         "description": "Any question about taxes, payroll, accounting or deadlines.",
-        "team": "contabil",
+        "team": "accounting",
         "default_priority": "normal",
         "execution_mode": "manual",
         "required_info": [
@@ -986,15 +986,15 @@
     "finance_plans": [
       {
         "name": "Monthly fees",
-        "amount_field": "honorarios",
-        "day_field": "dia_vencimento",
+        "amount_field": "monthly_fee",
+        "day_field": "fee_due_day",
         "default_day": 10,
         "days_ahead": 10
       }
     ],
     "automations": [
       {
-        "key": "enviar_pdf_assinado",
+        "key": "send_signed_pdf_email",
         "name": "Send the signed PDF to the client",
         "description": "When the signed PDF is attached to a company, e-mails it to the company's address from the mailbox of the record owner",
         "record_type": "organizations.organization",
@@ -1026,9 +1026,9 @@
         }
       },
       {
-        "key": "avisar_responsavel_pedido",
+        "key": "notify_portal_request",
         "name": "Tell the person in charge about a portal request",
-        "description": "When the client opens a request in the customer area, sends a message to the person in charge at the office, on their notification phone. On the official Meta API, set an approved template on the action",
+        "description": "When the customer opens a request in the customer area, sends a message to the person in charge at the office, on their notification phone. Outside the 24-hour window of the official API, the approved template aphel_portal_request goes",
         "record_type": "tickets.ticket",
         "trigger": {
           "type": "record.created"
@@ -1057,36 +1057,42 @@
                   }
                 ]
               },
-              "next": "avisar"
+              "next": "notify"
             },
             {
-              "id": "avisar",
+              "id": "notify",
               "type": "action",
               "action": "messaging.send_to_phone",
               "config": {
                 "to": {
                   "type": "field",
-                  "field": "organization_id.responsavel_escritorio"
+                  "field": "organization_id.office_owner_id"
                 },
-                "body": "New portal request (#{{record.number}}): {{record.subject}}"
+                "body": "New portal request (#{{record.number}}): {{record.subject}}",
+                "template_name": "aphel_portal_request",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{record.number}}",
+                  "{{record.subject}}"
+                ]
               }
             }
           ]
         }
       },
       {
-        "key": "enviar_pdf_assinado_whatsapp",
+        "key": "send_signed_pdf_whatsapp",
         "name": "Send the signed PDF by WhatsApp",
-        "description": "When the signed PDF is attached to the company, sends the file to its WhatsApp number. On the official Meta API, outside the 24-hour window only the approved template goes, without the file",
+        "description": "When the signed PDF is attached to the company, sends the file to its WhatsApp. Outside the 24-hour window of the official API, the approved template aphel_signed_document goes with the file as its header",
         "record_type": "organizations.organization",
         "trigger": {
           "type": "esign.signed_file_attached"
         },
         "definition": {
-          "start": "enviar",
+          "start": "send",
           "steps": [
             {
-              "id": "enviar",
+              "id": "send",
               "type": "action",
               "action": "messaging.send_to_phone",
               "config": {
@@ -1095,7 +1101,110 @@
                   "field": "whatsapp"
                 },
                 "body": "Hello! Here is the signed document {{trigger.payload.signed_file_name}}.",
-                "attachment": "{{trigger.payload.signed_file_id}}"
+                "attachment": "{{trigger.payload.signed_file_id}}",
+                "template_name": "aphel_signed_document",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{record.title}}",
+                  "{{trigger.payload.signed_file_name}}"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "notify_admission_submitted",
+        "name": "Notify the person in charge about a submitted admission",
+        "description": "When the customer submits an admission in the customer area, notifies the person in charge at the office on WhatsApp. Outside the 24-hour window, the template aphel_admission_submitted goes",
+        "record_type": "organizations.organization",
+        "trigger": {
+          "type": "plugin.br_payroll.admission_sent"
+        },
+        "definition": {
+          "start": "notify",
+          "steps": [
+            {
+              "id": "notify",
+              "type": "action",
+              "action": "messaging.send_to_phone",
+              "config": {
+                "to": {
+                  "type": "field",
+                  "field": "office_owner_id"
+                },
+                "body": "New admission submitted by {{record.title}}: {{trigger.payload.name}}.",
+                "template_name": "aphel_admission_submitted",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{record.title}}",
+                  "{{trigger.payload.name}}"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "notify_work_accident",
+        "name": "Notify the person in charge about a work accident",
+        "description": "When the customer reports a work accident, urgently notifies the person in charge at the office on WhatsApp because of the CAT deadline. Outside the 24-hour window, the template aphel_work_accident goes",
+        "record_type": "organizations.organization",
+        "trigger": {
+          "type": "plugin.br_payroll.accident_reported"
+        },
+        "definition": {
+          "start": "notify",
+          "steps": [
+            {
+              "id": "notify",
+              "type": "action",
+              "action": "messaging.send_to_phone",
+              "config": {
+                "to": {
+                  "type": "field",
+                  "field": "office_owner_id"
+                },
+                "body": "Urgent: work accident of {{trigger.payload.employee}} reported by {{record.title}}. The CAT must be filed by the next business day.",
+                "template_name": "aphel_work_accident",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{trigger.payload.employee}}",
+                  "{{record.title}}"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "notify_certificate_expiring",
+        "name": "Notify the person in charge about an expiring certificate",
+        "description": "When a company certificate enters the warning period of its type, notifies the person in charge at the office on WhatsApp. Outside the 24-hour window, the template aphel_certificate_expiring goes",
+        "record_type": "organizations.organization",
+        "trigger": {
+          "type": "document.expiring"
+        },
+        "definition": {
+          "start": "notify",
+          "steps": [
+            {
+              "id": "notify",
+              "type": "action",
+              "action": "messaging.send_to_phone",
+              "config": {
+                "to": {
+                  "type": "field",
+                  "field": "office_owner_id"
+                },
+                "body": "The certificate {{trigger.payload.document_type_name}} of {{record.title}} expires on {{trigger.payload.expires_on}}.",
+                "template_name": "aphel_certificate_expiring",
+                "template_language": "pt_BR",
+                "template_parameters": [
+                  "{{trigger.payload.document_type_name}}",
+                  "{{record.title}}",
+                  "{{trigger.payload.expires_on}}"
+                ]
               }
             }
           ]

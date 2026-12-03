@@ -25,19 +25,19 @@
     ],
     "teams": [
       {
-        "key": "atendimento",
+        "key": "front_desk",
         "name": "Atendimento"
       },
       {
-        "key": "suporte_tecnico",
+        "key": "technical_support",
         "name": "Suporte técnico"
       },
       {
-        "key": "financeiro",
+        "key": "billing",
         "name": "Financeiro"
       },
       {
-        "key": "comercial",
+        "key": "sales",
         "name": "Comercial"
       }
     ],
@@ -113,7 +113,7 @@
     ],
     "business_calendars": [
       {
-        "key": "horario_comercial",
+        "key": "business_hours",
         "name": "Horário comercial",
         "timezone": "America/Sao_Paulo",
         "weekly_hours": [
@@ -195,43 +195,43 @@
     ],
     "workflow": [
       {
-        "key": "funil_padrao",
+        "key": "default_pipeline",
         "name": "Funil padrão",
         "record_type": "tickets.ticket",
         "default": true,
         "stages": [
           {
-            "key": "novo",
+            "key": "new",
             "kind": "open",
             "name": "Novo",
             "probability": 0
           },
           {
-            "key": "em_atendimento",
+            "key": "in_progress",
             "kind": "open",
             "name": "Em atendimento",
             "probability": 0
           },
           {
-            "key": "aguardando_solicitante",
+            "key": "waiting_for_requester",
             "kind": "open",
             "name": "Aguardando solicitante",
             "probability": 0
           },
           {
-            "key": "aguardando_outro_setor",
+            "key": "waiting_for_another_team",
             "kind": "open",
             "name": "Aguardando outro setor",
             "probability": 0
           },
           {
-            "key": "resolvido",
+            "key": "resolved",
             "kind": "done",
             "name": "Resolvido",
             "probability": 0
           },
           {
-            "key": "cancelado",
+            "key": "canceled",
             "kind": "canceled",
             "name": "Cancelado",
             "probability": 0
@@ -241,10 +241,10 @@
     ],
     "services": [
       {
-        "key": "duvida_geral",
+        "key": "general_question",
         "name": "Dúvida geral",
         "description": "Perguntas sobre produtos, prazos, horários e como fazer algo.",
-        "team": "atendimento",
+        "team": "front_desk",
         "default_priority": "normal",
         "execution_mode": "assisted",
         "required_info": [
@@ -253,10 +253,10 @@
         "ai_instructions": "Use quando a pessoa só quer uma informação e nada está quebrado nem cobrado errado."
       },
       {
-        "key": "reclamacao",
+        "key": "complaint",
         "name": "Reclamação",
         "description": "Insatisfação com atendimento, entrega ou produto.",
-        "team": "atendimento",
+        "team": "front_desk",
         "default_priority": "high",
         "execution_mode": "assisted",
         "required_info": [
@@ -267,10 +267,10 @@
         "ai_instructions": "Use quando a pessoa reclama ou demonstra irritação, mesmo que também peça outra coisa."
       },
       {
-        "key": "segunda_via_boleto",
+        "key": "invoice_copy",
         "name": "Segunda via de boleto",
         "description": "Envio de boleto novo ou atualizado.",
-        "team": "financeiro",
+        "team": "billing",
         "default_priority": "normal",
         "execution_mode": "assisted",
         "required_info": [
@@ -280,10 +280,10 @@
         "ai_instructions": "Use quando a pessoa pede boleto, segunda via, código de barras ou linha digitável."
       },
       {
-        "key": "cobranca",
+        "key": "billing_issue",
         "name": "Cobrança e pagamento",
         "description": "Cobrança indevida, pagamento não reconhecido, reembolso e negociação.",
-        "team": "financeiro",
+        "team": "billing",
         "default_priority": "high",
         "execution_mode": "assisted",
         "required_info": [
@@ -294,10 +294,10 @@
         "ai_instructions": "Use para cobrança errada, pagamento feito e não baixado, reembolso ou acordo."
       },
       {
-        "key": "problema_tecnico",
+        "key": "technical_issue",
         "name": "Problema técnico",
         "description": "Algo parou de funcionar ou funciona com erro.",
-        "team": "suporte_tecnico",
+        "team": "technical_support",
         "default_priority": "high",
         "execution_mode": "assisted",
         "required_info": [
@@ -308,10 +308,10 @@
         "ai_instructions": "Use quando algo não funciona. Se a pessoa disser que está tudo parado, a prioridade é urgente."
       },
       {
-        "key": "acesso_senha",
+        "key": "access_password",
         "name": "Acesso e senha",
         "description": "Troca de senha, usuário bloqueado e liberação de acesso.",
-        "team": "suporte_tecnico",
+        "team": "technical_support",
         "default_priority": "normal",
         "execution_mode": "assisted",
         "required_info": [
@@ -320,10 +320,10 @@
         "ai_instructions": "Use para senha, login, usuário bloqueado ou pedido de acesso novo."
       },
       {
-        "key": "contratacao",
+        "key": "new_order",
         "name": "Contratação e mudança de plano",
         "description": "Novos pedidos, orçamentos e mudança de plano.",
-        "team": "comercial",
+        "team": "sales",
         "default_priority": "normal",
         "execution_mode": "assisted",
         "required_info": [
@@ -332,10 +332,10 @@
         "ai_instructions": "Use quando a pessoa quer comprar, contratar, mudar de plano ou pedir orçamento."
       },
       {
-        "key": "cancelamento",
+        "key": "cancellation",
         "name": "Cancelamento",
         "description": "Pedido de cancelamento de contrato ou serviço.",
-        "team": "comercial",
+        "team": "sales",
         "default_priority": "high",
         "execution_mode": "assisted",
         "required_info": [
@@ -347,7 +347,7 @@
     ],
     "sla_policies": [
       {
-        "key": "urgente",
+        "key": "urgent",
         "name": "Urgente",
         "record_type": "tickets.ticket",
         "match_rules": {
@@ -355,9 +355,9 @@
             "urgent"
           ]
         },
-        "calendar": "horario_comercial",
+        "calendar": "business_hours",
         "paused_stages": [
-          "funil_padrao/aguardando_solicitante"
+          "default_pipeline/waiting_for_requester"
         ],
         "targets": [
           {
@@ -377,7 +377,7 @@
         "active": true
       },
       {
-        "key": "alta",
+        "key": "high",
         "name": "Prioridade alta",
         "record_type": "tickets.ticket",
         "match_rules": {
@@ -385,9 +385,9 @@
             "high"
           ]
         },
-        "calendar": "horario_comercial",
+        "calendar": "business_hours",
         "paused_stages": [
-          "funil_padrao/aguardando_solicitante"
+          "default_pipeline/waiting_for_requester"
         ],
         "targets": [
           {
@@ -407,13 +407,13 @@
         "active": true
       },
       {
-        "key": "padrao",
+        "key": "standard",
         "name": "Padrão",
         "record_type": "tickets.ticket",
         "match_rules": {},
-        "calendar": "horario_comercial",
+        "calendar": "business_hours",
         "paused_stages": [
-          "funil_padrao/aguardando_solicitante"
+          "default_pipeline/waiting_for_requester"
         ],
         "targets": [
           {
@@ -557,7 +557,7 @@
     },
     "ai_agents": [
       {
-        "key": "copiloto_chamados",
+        "key": "ticket_copilot",
         "name": "Copiloto de chamados",
         "record_type": "tickets.ticket",
         "instructions": "Ajude a equipe a resolver o chamado. Responda em português, com frases curtas e cordiais. Use a base de conhecimento antes de sugerir uma resposta e nunca prometa prazo que não esteja no chamado.",
@@ -571,7 +571,7 @@
         "enabled": true
       },
       {
-        "key": "atendente_virtual",
+        "key": "virtual_assistant",
         "name": "Atendente virtual",
         "record_type": "people.person",
         "instructions": "Você atende clientes pelo WhatsApp em nome da empresa. Seja cordial e direto. Consulte os chamados do cliente antes de responder sobre andamento. Se não souber, diga que vai passar para alguém da equipe.",
@@ -606,7 +606,7 @@
           ],
           "profiles": [
             {
-              "key": "todos",
+              "key": "everyone",
               "name": "Todos",
               "condition": null,
               "menu": "main"
@@ -619,27 +619,27 @@
               "button": "Ver opções",
               "options": [
                 {
-                  "key": "chamados",
+                  "key": "tickets",
                   "label": "Meus chamados",
                   "description": "Ver andamento ou abrir um pedido",
                   "action": {
                     "type": "agent",
-                    "agent": "atendente_virtual",
+                    "agent": "virtual_assistant",
                     "goal": "Informar a situação dos chamados do cliente e, se ele pedir, abrir um chamado novo."
                   }
                 },
                 {
-                  "key": "boleto",
+                  "key": "invoice",
                   "label": "Segunda via de boleto",
                   "description": null,
                   "action": {
                     "type": "agent",
-                    "agent": "atendente_virtual",
+                    "agent": "virtual_assistant",
                     "goal": "Abrir um chamado de segunda via de boleto com o CPF ou CNPJ e o mês do boleto."
                   }
                 },
                 {
-                  "key": "horario",
+                  "key": "hours",
                   "label": "Horário de atendimento",
                   "description": null,
                   "action": {
@@ -649,7 +649,7 @@
                   }
                 },
                 {
-                  "key": "pessoa",
+                  "key": "person",
                   "label": "Falar com alguém",
                   "description": null,
                   "action": {
@@ -665,41 +665,41 @@
     ],
     "knowledge_articles": [
       {
-        "key": "horario_atendimento",
+        "key": "business_hours",
         "title": "Horário de atendimento",
         "summary": "Quando a equipe atende e o que acontece fora do horário.",
-        "team": "atendimento",
+        "team": "front_desk",
         "body": "Atendemos de segunda a sexta, das 8h às 18h, exceto feriados nacionais.\n\nMensagens recebidas fora do horário ficam registradas e são respondidas no próximo dia útil, por ordem de chegada. Pedidos urgentes recebem prioridade na abertura do expediente.",
         "published": true
       },
       {
-        "key": "segunda_via_boleto",
+        "key": "invoice_copy",
         "title": "Como enviar a segunda via do boleto",
         "summary": "Passo a passo para gerar e enviar um boleto atualizado.",
-        "team": "financeiro",
+        "team": "billing",
         "body": "1. Confirme o CPF ou CNPJ do titular e o mês do boleto.\n2. Gere a segunda via no sistema financeiro com a data de vencimento atualizada.\n3. Envie o PDF ou a linha digitável na mesma conversa do cliente.\n4. Resolva o chamado depois de enviar.\n\nSe o boleto já estiver pago, peça o comprovante e abra um chamado de cobrança.",
         "published": true
       },
       {
-        "key": "troca_senha",
+        "key": "password_reset",
         "title": "Como liberar acesso ou trocar a senha",
         "summary": "O que conferir antes de liberar o acesso de um cliente.",
-        "team": "suporte_tecnico",
+        "team": "technical_support",
         "body": "1. Confirme o usuário ou e-mail de acesso.\n2. Confira se o pedido vem do titular ou de alguém autorizado por ele.\n3. Envie o link de redefinição de senha para o e-mail cadastrado. Nunca envie senha pela conversa.\n4. Se o usuário estiver bloqueado por tentativas, desbloqueie e oriente a pessoa a usar o link.",
         "published": true
       },
       {
-        "key": "cancelamento",
+        "key": "cancellation_policy",
         "title": "Política de cancelamento",
         "summary": "Como tratar um pedido de cancelamento.",
-        "team": "comercial",
+        "team": "sales",
         "body": "1. Registre o motivo com as palavras do cliente.\n2. Confira multas ou prazos do contrato antes de responder.\n3. Ofereça uma alternativa só se ela resolver o motivo informado.\n4. Se o cliente mantiver o pedido, confirme a data de encerramento por escrito na conversa.",
         "published": true
       }
     ],
     "dashboard_boards": [
       {
-        "key": "tv_central",
+        "key": "service_tv",
         "name": "TV da central",
         "period": "today",
         "rotation_seconds": 20,
@@ -739,7 +739,7 @@
     ],
     "automations": [
       {
-        "key": "aviso_chamado_aberto",
+        "key": "ticket_opened_notice",
         "name": "Avisar abertura do chamado",
         "description": "Quando uma conversa do cliente abre ou entra num chamado ainda sem resposta, confirma o número do chamado na mesma conversa",
         "record_type": "tickets.ticket",
@@ -747,19 +747,19 @@
           "type": "conversation.linked"
         },
         "definition": {
-          "start": "condicao",
+          "start": "condition",
           "steps": [
             {
-              "id": "condicao",
+              "id": "condition",
               "type": "condition",
               "filter": {
                 "field": "first_response_at",
                 "operator": "is_empty"
               },
-              "next": "aviso"
+              "next": "notify"
             },
             {
-              "id": "aviso",
+              "id": "notify",
               "type": "action",
               "action": "messaging.send_message",
               "config": {
@@ -770,7 +770,7 @@
         }
       },
       {
-        "key": "aviso_chamado_resolvido",
+        "key": "ticket_resolved_notice",
         "name": "Avisar resolução do chamado",
         "description": "Quando o chamado é resolvido, avisa o cliente na conversa vinculada. Fora da janela de 24 horas do WhatsApp oficial, configure um modelo aprovado na ação",
         "record_type": "tickets.ticket",
@@ -778,10 +778,10 @@
           "type": "ticket.resolved"
         },
         "definition": {
-          "start": "aviso",
+          "start": "notify",
           "steps": [
             {
-              "id": "aviso",
+              "id": "notify",
               "type": "action",
               "action": "messaging.send_message",
               "config": {
@@ -794,7 +794,7 @@
     ],
     "approval_policies": [
       {
-        "key": "acoes_agentes_ia",
+        "key": "ai_agent_actions",
         "name": "Ações de agentes de IA em chamados",
         "description": "Antes de um agente de IA alterar dados ou acionar outro sistema num chamado, um administrador aprova.",
         "record_type": "tickets.ticket",
