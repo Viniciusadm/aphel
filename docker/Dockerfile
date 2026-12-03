@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 
 FROM rust:1.99.0-bookworm AS modules
+ARG CARGO_BUILD_JOBS
 WORKDIR /src
 COPY rust-toolchain.toml ./
 COPY Makefile ./
@@ -11,7 +12,7 @@ COPY blueprints/ blueprints/
 COPY web/ web/
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/back/target \
-    make modules
+    nice -n 19 make modules
 
 FROM node:24-bookworm-slim AS web
 WORKDIR /src/web
@@ -24,6 +25,7 @@ RUN npm run build
 
 FROM rust:1.99.0-bookworm AS back
 RUN apt-get update && apt-get install -y --no-install-recommends libssl-dev pkg-config && rm -rf /var/lib/apt/lists/*
+ARG CARGO_BUILD_JOBS
 WORKDIR /src/back
 COPY rust-toolchain.toml /src/rust-toolchain.toml
 ENV SQLX_OFFLINE=true
@@ -36,7 +38,7 @@ COPY --from=modules /src/back/app/src/modules.rs ./app/src/modules.rs
 COPY --from=web /src/web/dist /src/web/dist
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/back/target \
-    cargo build --release -p aphel --bin aphel \
+    nice -n 19 cargo build --release -p aphel --bin aphel \
     && cp target/release/aphel /usr/local/bin/aphel
 
 FROM scratch AS binary

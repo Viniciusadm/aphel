@@ -5,6 +5,8 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      args:
+        CARGO_BUILD_JOBS: ${CARGO_BUILD_JOBS:-6}
     image: ${APHEL_IMAGE:-ghcr.io/viniciusadm/aphel:latest}
     restart: unless-stopped
     env_file: .env
