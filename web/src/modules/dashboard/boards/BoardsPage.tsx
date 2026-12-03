@@ -1,5 +1,5 @@
 import { LayoutDashboard, MonitorPlay, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useSession } from '@/app/session/session-context'
@@ -9,17 +9,26 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
-import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyStateSkeleton, Skeleton, SkeletonLine } from '@/components/ui/skeleton'
+import { readStorage, writeStorage } from '@/lib/storage'
 import { MANAGE_BOARDS_PERMISSION, boardsApi, useBoards, useInvalidateBoards, type Board } from './api'
 import { BoardEditorDialog } from './BoardEditorDialog'
 
 export const BOARDS_PATH = '/boards'
+
+const ROWS_KEY = 'aphel.boards.rows'
 
 export function BoardsPage() {
   const { t } = useTranslation('dashboard')
   const { hasPermission } = useSession()
   const canManage = hasPermission(MANAGE_BOARDS_PERMISSION)
   const boards = useBoards()
+  const loadedRows = boards.data?.length
+  useEffect(() => {
+    if (loadedRows !== undefined) writeStorage(ROWS_KEY, String(loadedRows))
+  }, [loadedRows])
+  const storedRows = Number(readStorage(ROWS_KEY) ?? 2)
+  const skeletonRows = Math.min(Number.isFinite(storedRows) ? storedRows : 2, 20)
   const invalidate = useInvalidateBoards()
   const [editing, setEditing] = useState<Board | null | undefined>(undefined)
   const [deleting, setDeleting] = useState<Board | null>(null)
@@ -39,10 +48,28 @@ export function BoardsPage() {
         }
       />
       {boards.isPending ? (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
+        skeletonRows === 0 ? (
+          <EmptyStateSkeleton />
+        ) : (
+          <ul className="grid gap-2" aria-busy="true">
+            {Array.from({ length: skeletonRows }, (_, index) => (
+              <li key={index} className="flex items-center gap-3 rounded-md border px-3 py-2">
+                <Skeleton className="size-5 shrink-0 rounded-sm" />
+                <div className="grid min-w-0 flex-1 gap-0.5">
+                  <SkeletonLine line="h-6" className="h-4 w-40" />
+                  <SkeletonLine line="h-4" className="h-3 w-56" />
+                </div>
+                <Skeleton className="h-(--control-height-sm) w-20" />
+                {canManage && (
+                  <>
+                    <Skeleton className="size-(--control-height-md)" />
+                    <Skeleton className="size-(--control-height-md)" />
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )
       ) : boards.isError ? (
         <ErrorState onRetry={() => void boards.refetch()} />
       ) : boards.data.length === 0 ? (

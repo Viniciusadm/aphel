@@ -11,7 +11,9 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
+import { ItemList, ItemRow } from '@/components/ui/item-list'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ListSkeleton } from '@/features/settings/components/ListSkeleton'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { PRIMARY_TYPE_TRAIT, useEntities, useRecordTypeName } from '@/sdk'
 import {
@@ -142,7 +144,7 @@ export function TypesPage() {
         }
       />
       {types.isPending ? (
-        <Skeleton className="h-32 w-full" />
+        <ListSkeleton />
       ) : types.isError ? (
         <ErrorState onRetry={() => void types.refetch()} />
       ) : types.data.length === 0 ? (
@@ -151,9 +153,9 @@ export function TypesPage() {
         groupTypes(types.data).map(([group, kinds]) => (
           <section key={group} className="grid gap-2">
             <h2 className="text-sm font-semibold">{group}</h2>
-            <ul className="grid gap-1.5">
+            <ItemList>
               {kinds.map((kind) => (
-                <li key={kind.id} className="flex flex-wrap items-center gap-3 rounded-md border px-3 py-2">
+                <ItemRow key={kind.id} className="gap-3">
                   <div className="grid min-w-0 flex-1 gap-0.5">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{kind.name}</span>
@@ -176,13 +178,13 @@ export function TypesPage() {
                   <Button size="icon" variant="ghost" aria-label={t('types.remove', { name: kind.name })} onClick={() => setRemoving(kind)}>
                     <Trash2 />
                   </Button>
-                </li>
+                </ItemRow>
               ))}
-            </ul>
+            </ItemList>
           </section>
         ))
       )}
-      <OwnerRules />
+      {!types.isPending && <OwnerRules />}
       {editing && (
         <TypeEditor
           kind={editing === 'new' ? null : editing}

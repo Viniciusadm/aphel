@@ -33,6 +33,7 @@ export interface WidgetCardProps {
   subject: DashboardSubject | null
   compare: boolean
   editing: boolean
+  loading?: boolean
   onRemove: () => void
   onResize: (size: WidgetSize) => void
   onSettingsChange: (settings: WidgetSettings) => void
@@ -79,7 +80,7 @@ function WidgetBody({
     widget.settings ?? {},
   )
   if (!renderer) return <EmptyState title={t('states.unsupported')} className="p-4" />
-  if (query.isPending) return <WidgetSkeleton />
+  if (query.isPending) return renderer.skeleton?.(widget.settings ?? {}) ?? <WidgetSkeleton />
   if (query.isError) {
     return <ErrorState className="p-4" description={t('states.widgetError')} onRetry={() => void query.refetch()} />
   }
@@ -104,6 +105,7 @@ export function WidgetCard({
   subject,
   compare,
   editing,
+  loading = false,
   onRemove,
   onResize,
   onSettingsChange,
@@ -192,7 +194,11 @@ export function WidgetCard({
         )}
       </CardHeader>
       <CardContent className="min-w-0 px-4">
-        <WidgetBody widget={widget} period={period} usesPeriod={usesPeriod} subject={subject} compare={compare} />
+        {loading ? (
+          (widgetRenderer(widget.key)?.skeleton?.(widget.settings ?? {}) ?? <WidgetSkeleton />)
+        ) : (
+          <WidgetBody widget={widget} period={period} usesPeriod={usesPeriod} subject={subject} compare={compare} />
+        )}
       </CardContent>
     </Card>
   )

@@ -20,6 +20,7 @@ import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
+import { PageShapeSkeleton } from '@/components/feedback'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime, useRecordFormatting } from '@/features/records/formatting'
 import { groupScopes, useApiTokenScopes } from '@/features/settings/api-tokens/api'
@@ -73,10 +74,12 @@ export function DevicesPage() {
         }
       />
       {devices.isPending ? (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
+        <PageShapeSkeleton>
+          <div className="grid gap-2" aria-busy="true">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        </PageShapeSkeleton>
       ) : devices.isError ? (
         <ErrorState onRetry={() => void devices.refetch()} />
       ) : devices.data.length === 0 ? (

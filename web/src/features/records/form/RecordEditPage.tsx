@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { PageLoader } from '@/components/ui/page-loader'
 import { ErrorState } from '@/components/ui/error-state'
 import { EmptyState } from '@/components/ui/empty-state'
-import { UnsavedChangesGuard } from '@/components/feedback'
+import { RecordedShapeSkeleton, readRecordedShape, UnsavedChangesGuard } from '@/components/feedback'
 import { RequirePermission } from '@/features/settings/components/RequirePermission'
 import { useCustomObjects } from '@/features/custom-records/api'
 import { useOfflineRecord } from '@/pwa/offline/records'
@@ -37,7 +37,15 @@ function RecordEditor({ resource, recordId }: { resource: RecordResource; record
   if (resource.editDialog && resource.detailPath) {
     return <Navigate replace to={{ pathname: resource.detailPath(recordId), search: '?edit=1' }} state={{ returnTo: state?.listReturnTo }} />
   }
-  if (record.isPending) return <PageLoader />
+  if (record.isPending) {
+    const shape = readRecordedShape(`${resource.recordType}.edit`)
+    return <Page aria-busy="true">
+      <PageHeader title={<span className="inline-block h-5 w-64 max-w-full animate-pulse rounded-md bg-muted align-middle" />} description={t('dialog.editDescription')} back={{ to: target }} />
+      <div className="rounded-xl border bg-card p-4 sm:p-6">
+        {shape ? <RecordedShapeSkeleton shape={shape} /> : <PageLoader />}
+      </div>
+    </Page>
+  }
   if (record.isError || !record.data) return <ErrorState onRetry={() => void record.refetch()} />
   return <Page>
     <PageHeader title={recordTitle(resource, record.data)} description={t('dialog.editDescription')} back={{ to: target }} />

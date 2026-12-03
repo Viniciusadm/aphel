@@ -18,6 +18,7 @@ export interface RecordResource {
   defaultColumns?: string[]
   detailPath?: (id: string) => string
   listItem?: ComponentType<{ record: RecordItem }>
+  listItemSkeleton?: ComponentType
   listGroups?: (records: RecordItem[], context: { timezone: string; sort: SortSpec[] }) => RecordListGroup[]
   listSorts?: () => RecordListSort[]
   editDialog?: ComponentType<RecordEditDialogProps>

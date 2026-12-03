@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast-store'
 import { cn } from '@/lib/utils'
 import {
@@ -96,9 +96,11 @@ export function AttachmentsPanel({ recordType, recordId, readOnly = false, class
           <h2 id={titleId} className="text-base font-semibold">
             {t('panel.title')}
           </h2>
-          {attachments.isSuccess && (
+          {attachments.isSuccess ? (
             <span className="text-sm text-muted-foreground">{t('panel.count', { count: total })}</span>
-          )}
+          ) : attachments.isPending ? (
+            <SkeletonLine line="h-5" className="h-3 w-16" />
+          ) : null}
         </div>
         {!readOnly && (
           <>
@@ -207,12 +209,28 @@ interface AttachmentListProps {
 
 function AttachmentList({ attachments, loading, failed, onRetry, onRemove }: AttachmentListProps) {
   const { t, i18n } = useTranslation('files')
+  const removable = Boolean(onRemove)
   if (loading) {
     return (
-      <div className="grid gap-2" aria-busy="true">
-        <Skeleton className="h-14" />
-        <Skeleton className="h-14" />
-      </div>
+      <ul aria-busy="true" className="divide-y rounded-md border">
+        {[0, 1].map((index) => (
+          <li key={index} className="flex items-center gap-3 p-3">
+            <Skeleton className="size-5 shrink-0 rounded-sm" />
+            <div className="grid min-w-0 flex-1 gap-0.5">
+              <SkeletonLine line="h-5" className="h-4 w-48 max-w-full" />
+              <SkeletonLine line="h-4" className="h-3 w-64 max-w-full" />
+            </div>
+            <div className="flex size-8 items-center justify-center">
+              <Skeleton className="size-4" />
+            </div>
+            {removable && (
+              <div className="flex size-8 items-center justify-center">
+                <Skeleton className="size-4" />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
     )
   }
   if (failed) return <ErrorState onRetry={onRetry} />

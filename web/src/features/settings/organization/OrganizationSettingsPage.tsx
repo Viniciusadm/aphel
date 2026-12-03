@@ -9,7 +9,7 @@ import { z } from 'zod'
 import { isApiError } from '@/api'
 import { useSession } from '@/app/session/session-context'
 import { SESSION_QUERY_KEY } from '@/app/session/session-query'
-import { notifyError, notifySuccess, PageLoader, UnsavedChangesGuard } from '@/components/feedback'
+import { notifyError, notifySuccess, ShapeScope, ShapeSkeleton, UnsavedChangesGuard } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
@@ -75,18 +75,26 @@ function toFormValues(organization: OrganizationSettings): FormValues {
   }
 }
 
+const ORGANIZATION_SHAPE = 'settings.organization'
+
 export function OrganizationSettingsPage() {
   const { t } = useTranslation('organization-settings')
   const query = useOrganizationSettings()
 
-  if (query.isSuccess) return <OrganizationForm organization={query.data} />
+  if (query.isSuccess) {
+    return (
+      <ShapeScope shape={ORGANIZATION_SHAPE}>
+        <OrganizationForm organization={query.data} />
+      </ShapeScope>
+    )
+  }
 
   return (
     <Page>
       <PageHeader title={t('title')} description={t('description')} />
       <MailNotConfiguredNotice />
       {query.isPending ? (
-        <PageLoader />
+        <ShapeSkeleton shape={ORGANIZATION_SHAPE} />
       ) : (
         <ErrorState title={t('loadError')} onRetry={() => void query.refetch()} />
       )}

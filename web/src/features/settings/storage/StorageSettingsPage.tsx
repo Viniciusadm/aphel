@@ -85,6 +85,7 @@ export function StorageSettingsPage() {
   const { t } = useTranslation('settings')
   return (
     <ConfigurationGate
+      shape="settings.storage"
       fallback={(content) => (
         <Page>
           <PageHeader title={t('configuration.storage.title')} description={t('configuration.storage.description')} />

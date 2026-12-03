@@ -9,6 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
+import { PageShapeSkeleton } from '@/components/feedback'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast-store'
 import { RequirePermission, SETTINGS_MANAGE, SortableList } from '@/sdk'
@@ -84,10 +85,12 @@ function OutcomesSection() {
         }
       />
       {outcomes.isPending ? (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-        </div>
+        <PageShapeSkeleton>
+          <div className="grid gap-2" aria-busy="true">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        </PageShapeSkeleton>
       ) : outcomes.isError ? (
         <ErrorState onRetry={() => void outcomes.refetch()} />
       ) : items.length === 0 ? (

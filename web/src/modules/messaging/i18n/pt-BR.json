@@ -160,6 +160,8 @@
     "messaging_provider_unreachable": "Não foi possível conectar ao provedor.",
     "messaging_tls_error": "Falha na conexão segura (TLS) com o servidor.",
     "whatsapp_auth_failed": "A Meta recusou o token de acesso.",
+    "telegram_auth_failed": "O Telegram recusou o token do bot. Gere um novo no @BotFather e salve o canal de novo.",
+    "telegram_blocked": "A pessoa bloqueou o bot no Telegram; a mensagem não pode ser entregue.",
     "whatsapp_provider_error": "A Meta recusou a solicitação.",
     "imap_auth_failed": "O servidor IMAP recusou usuário ou senha.",
     "imap_error": "O servidor IMAP retornou um erro.",

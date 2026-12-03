@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, KeyRound } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Badge, type BadgeProps } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -8,7 +8,8 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { SearchInput } from '@/components/ui/search-input'
-import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyStateSkeleton, SkeletonLine } from '@/components/ui/skeleton'
+import { readStorage, writeStorage } from '@/lib/storage'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDate, getRecordResource, useRecordFormatting } from '@/sdk'
@@ -59,6 +60,44 @@ function matches(term: string, ...values: (string | null | undefined)[]): boolea
   })
 }
 
+const CERTIFICATES_ROWS_KEY = 'aphel.certificates.rows'
+const MISSING_ROWS_KEY = 'aphel.certificates.missing-rows'
+const MAX_SKELETON_ROWS = 25
+
+function TableSkeleton({ storageKey, headers, chip = false }: { storageKey: string; headers: string[]; chip?: boolean }) {
+  const stored = Number(readStorage(storageKey) ?? 5)
+  const rows = Math.min(Number.isFinite(stored) ? stored : 5, MAX_SKELETON_ROWS)
+  if (rows === 0) return <EmptyStateSkeleton />
+  return (
+    <Table aria-busy="true">
+      <TableHeader>
+        <TableRow>
+          {headers.map((header) => (
+            <TableHead key={header} scope="col">
+              {header}
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {Array.from({ length: rows }, (_, index) => (
+          <TableRow key={index}>
+            {headers.map((header, cell) => (
+              <TableCell key={header}>
+                {chip && cell === headers.length - 1 ? (
+                  <SkeletonLine line="h-5.5" className="h-5.5 w-16" />
+                ) : (
+                  <SkeletonLine line="h-5" className={cell === 0 ? 'h-3.5 w-48' : 'h-3.5 w-28'} />
+                )}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}
+
 export function CertificatesPage() {
   const t = useModuleTranslation(CERTIFICATES_KEY)
   const formatting = useRecordFormatting()
@@ -70,6 +109,13 @@ export function CertificatesPage() {
   const term = search.trim().toLowerCase()
 
   const all = certificates.data ?? []
+  const certificatesCount = certificates.data?.length
+  const missingCount = missing.data?.length
+  useEffect(() => {
+    if (certificatesCount !== undefined) writeStorage(CERTIFICATES_ROWS_KEY, String(certificatesCount))
+    if (missingCount !== undefined) writeStorage(MISSING_ROWS_KEY, String(missingCount))
+  }, [certificatesCount, missingCount])
+  const pendingCount = (value: View) => (value === 'missing' ? missing.isPending : certificates.isPending)
   const count = (value: View) => {
     if (value === 'missing') return missing.data?.length ?? 0
     return value === 'all' ? all.length : all.filter((certificate) => bandOf(daysLeft(certificate)) === value).length
@@ -95,14 +141,21 @@ export function CertificatesPage() {
       <div className="flex flex-wrap gap-2">
         {(['all', ...BANDS, 'missing'] as const).map((value) => (
           <Button key={value} size="sm" variant={view === value ? 'default' : 'outline'} aria-pressed={view === value} onClick={() => setView(value)}>
-            {t(`page.views.${value}`)} ({count(value)})
+            <span>
+              {t(`page.views.${value}`)}{' '}
+              {pendingCount(value) ? (
+                <span aria-hidden className="inline-block h-3 w-4 animate-pulse rounded-sm bg-current align-middle opacity-20" />
+              ) : (
+                `(${count(value)})`
+              )}
+            </span>
           </Button>
         ))}
       </div>
       <SearchInput value={search} onValueChange={setSearch} aria-label={t('page.search')} placeholder={t('page.search')} clearLabel={t('page.clearSearch')} wrapperClassName="max-w-sm" />
       {view === 'missing' ? (
         missing.isPending ? (
-          <Skeleton className="h-32 w-full" />
+          <TableSkeleton storageKey={MISSING_ROWS_KEY} headers={[t('page.record'), t('page.document')]} />
         ) : missing.isError ? (
           <ErrorState onRetry={() => void missing.refetch()} />
         ) : without.length === 0 ? (
@@ -127,7 +180,11 @@ export function CertificatesPage() {
           </Table>
         )
       ) : certificates.isPending ? (
-        <Skeleton className="h-32 w-full" />
+        <TableSkeleton
+          storageKey={CERTIFICATES_ROWS_KEY}
+          headers={[t('page.record'), t('page.document'), t('fields.responsible'), t('page.expires'), t('page.daysLeft')]}
+          chip
+        />
       ) : certificates.isError ? (
         <ErrorState onRetry={() => void certificates.refetch()} />
       ) : rows.length === 0 ? (

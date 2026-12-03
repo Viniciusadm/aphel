@@ -1,5 +1,6 @@
 import { Pencil, Share2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Slot } from '@/kernel/modules/Slot'
@@ -15,6 +16,7 @@ import { RecordPageShell } from './RecordPageShell'
 import { RecordOverview } from './RecordOverview'
 import { RecordTabs } from './RecordTabs'
 import type { RecordTab } from './types'
+import { useRecordShapeRecorder } from './record-shape'
 import type { RecordPresentationProps } from '@/kernel/modules/record-presentation'
 
 const MOBILE_QUERY = '(max-width: 767px)'
@@ -57,6 +59,10 @@ export function DefaultRecordPresentation({ model, defaultTab, className }: Defa
     : [{ key: 'overview', label: t('fields.title'), content: detailPanel }, ...resolvedTabs]
 
   const isMobile = useMediaQuery(MOBILE_QUERY)
+  const shapeRoot = useRef<HTMLDivElement>(null)
+  const [params] = useSearchParams()
+  const activeTab = params.get('tab')
+  useRecordShapeRecorder(recordType, shapeRoot, !isMobile && (activeTab === null || activeTab === (defaultTab ?? 'overview')))
   const subtitleNode =
     subtitle && hasValue(subtitle.value) ? (
       subtitle.field ? (
@@ -124,7 +130,7 @@ export function DefaultRecordPresentation({ model, defaultTab, className }: Defa
   }
 
   return (
-    <>
+    <div ref={shapeRoot} className="contents">
     <RecordPageShell
       className={className}
       header={
@@ -161,6 +167,6 @@ export function DefaultRecordPresentation({ model, defaultTab, className }: Defa
       <RecordTabs tabs={workspaceSections} defaultTab={defaultTab ?? 'overview'} />
     </RecordPageShell>
     {shareDialog}
-    </>
+    </div>
   )
 }

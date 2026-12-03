@@ -7,7 +7,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DialogForm } from '@/components/ui/dialog-form'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
+import { DecisionLineSkeleton } from './Skeletons'
 import { notifyError, notifySuccess } from '@/components/feedback'
 import type { RecordTabRenderProps } from '@/kernel/modules/define'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
@@ -104,7 +105,22 @@ export function DecisionsSection({ recordType, recordId, readOnly }: RecordTabRe
   const readable = (attachments.data?.data ?? []).filter((attachment) =>
     AI_FILE_TYPES.includes(attachment.file.mime_type.split(';')[0].trim().toLowerCase()),
   )
-  if (decisions.isPending) return <Skeleton className="h-20 w-full" />
+  if (decisions.isPending) {
+    return (
+      <section className="grid gap-3" aria-busy="true">
+        <div className="flex items-center justify-between gap-2">
+          <SkeletonLine line="h-5" className="h-3.5 w-28" />
+          {!readOnly && <Skeleton className="h-(--control-height-sm) w-28" />}
+        </div>
+        <ul className="grid gap-2">
+          <li className="rounded-md border bg-card px-3 py-2">
+            <DecisionLineSkeleton actions={false} />
+          </li>
+        </ul>
+        <SkeletonLine line="h-4" className="h-3 w-64 max-w-full" />
+      </section>
+    )
+  }
   if (decisions.isError) return <ErrorState onRetry={() => void decisions.refetch()} />
   return (
     <section className="grid gap-3" aria-label={t('section.title')}>

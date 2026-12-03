@@ -8,6 +8,10 @@ import { ticketsRoutes } from './routes'
 import { createElement } from 'react'
 import {
   AttentionWidget,
+  AttentionWidgetSkeleton,
+  BriefWidgetSkeleton,
+  ByTeamWidgetSkeleton,
+  QueueWidgetSkeleton,
   BriefWidget,
   ByTeamWidget,
   QueueWidget,
@@ -24,17 +28,25 @@ const ticketsModule = defineModule({
     app.ruleError('ticket_parent_closed', () => i18n.t('errors.parentClosed', { ns: 'tickets' }))
     app.ruleError('ticket_parent_locked', () => i18n.t('errors.parentLocked', { ns: 'tickets' }))
     app.routes(ticketsRoutes)
-    app.widget('tickets_queue', { render: (data) => createElement(QueueWidget, { data: data as QueueData }) })
+    app.widget('tickets_queue', {
+      render: (data) => createElement(QueueWidget, { data: data as QueueData }),
+      skeleton: () => createElement(QueueWidgetSkeleton),
+    })
     app.widget('tickets_by_team', {
       render: (data) => createElement(ByTeamWidget, { data: data as ByTeamData }),
+      skeleton: () => createElement(ByTeamWidgetSkeleton),
       isEmpty: (data) => (data as ByTeamData).teams.length === 0,
     })
     app.widget('tickets_attention', {
       render: (data) => createElement(AttentionWidget, { data: data as AttentionData }),
+      skeleton: (settings) => createElement(AttentionWidgetSkeleton, { limit: typeof settings.limit === 'number' ? settings.limit : 8 }),
       isEmpty: (data) => (data as AttentionData).items.length === 0,
       settings: [{ kind: 'integer', key: 'limit', label: 'widgets.attention.limit', min: 3, max: 30 }],
     })
-    app.widget('tickets_operations_brief', { render: (data) => createElement(BriefWidget, { data: data as BriefData }) })
+    app.widget('tickets_operations_brief', {
+      render: (data) => createElement(BriefWidget, { data: data as BriefData }),
+      skeleton: () => createElement(BriefWidgetSkeleton),
+    })
     app.nav({ section: 'records', to: TICKETS_PATH, label: 'nav', icon: LifeBuoy, permission: [TICKETS_READ], order: 5 })
     app.keybinding({ id: 'tickets.go', label: 'nav', to: TICKETS_PATH, keys: ['g k'], permission: [TICKETS_READ] })
     app.createAction({

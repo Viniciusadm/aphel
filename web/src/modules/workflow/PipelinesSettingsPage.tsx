@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
+import { PageShapeSkeleton } from '@/components/feedback'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   WORKFLOW_RECORDS_QUERY_KEY,
@@ -486,7 +487,9 @@ export function PipelinesSettingsPage() {
       {!stagedTypes.isPending && !current ? (
         <EmptyState icon={Workflow} title={t('settings.title')} description={t('settings.noStagedTypes')} />
       ) : stagedTypes.isPending || workflow.isPending ? (
-        <Skeleton className="h-64 w-full" />
+        <PageShapeSkeleton>
+          <Skeleton aria-busy="true" className="h-64 w-full" />
+        </PageShapeSkeleton>
       ) : workflow.isError ? (
         <ErrorState onRetry={() => void workflow.refetch()} />
       ) : (
@@ -499,8 +502,8 @@ export function PipelinesSettingsPage() {
           />
           {pipeline && current && (
             <>
-              <StagesSection key={pipeline.id} pipeline={pipeline} staged={current.trait} />
-              <Fragment key={pipeline.id}>
+              <StagesSection key={`stages:${pipeline.id}`} pipeline={pipeline} staged={current.trait} />
+              <Fragment key={`sections:${pipeline.id}`}>
                 <Slot name="workflow.settings.sections" props={{ pipeline, workflow: workflow.data }} />
               </Fragment>
             </>

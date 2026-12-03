@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { Clock, Pause, Play, Plus, Workflow } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useSession } from '@/app/session/session-context'
@@ -8,10 +8,12 @@ import { notifyError, notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
+import { ItemList, ItemRow } from '@/components/ui/item-list'
+import { Pagination } from '@/components/ui/pagination'
+import { PaginationSummary } from '@/components/ui/pagination-summary'
+import { ListSkeleton } from '@/features/settings/components/ListSkeleton'
 import { formatDateTime, NativeSelect, useCustomObjects, useRecordFormatting } from '@/sdk'
 import { AUTOMATIONS_PER_PAGE, automationPath, automationsApi, useAutomationCache, useAutomationCatalog, useAutomations } from './api'
-import { Pager } from './components/Pager'
 import { AutomationStatusBadge } from './components/StatusBadges'
 import { CreateAutomationDialog } from './CreateAutomationDialog'
 import { CORE_RECORD_TYPES, automatableRecordTypes, useAutomationLabels } from './lib/labels'
@@ -44,7 +46,6 @@ function useDebounced<T>(value: T, delay = 300): T {
 
 function AutomationsList() {
   const { t } = useTranslation('automations')
-  const searchId = useId()
   const catalog = useAutomationCatalog()
   const objects = useCustomObjects()
   const labels = useAutomationLabels(catalog.data)
@@ -68,13 +69,7 @@ function AutomationsList() {
 
   let body
   if (automations.isPending) {
-    body = (
-      <div className="grid gap-2" aria-busy="true">
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-20 w-full" />
-      </div>
-    )
+    body = <ListSkeleton />
   } else if (automations.isError) {
     body = <ErrorState onRetry={() => void automations.refetch()} />
   } else if (automations.data.data.length === 0) {
@@ -97,39 +92,44 @@ function AutomationsList() {
   } else {
     body = (
       <>
-        <ul className="grid gap-2" aria-label={t('page.listLabel')}>
+        <PaginationSummary page={page} perPage={AUTOMATIONS_PER_PAGE} total={automations.data.meta.total} />
+        <ItemList aria-label={t('page.listLabel')}>
           {automations.data.data.map((automation) => (
             <AutomationRow key={automation.id} automation={automation} labels={labels} />
           ))}
-        </ul>
-        <Pager page={page} perPage={AUTOMATIONS_PER_PAGE} total={automations.data.meta.total} onPageChange={setPage} />
+        </ItemList>
+        <Pagination page={page} perPage={AUTOMATIONS_PER_PAGE} total={automations.data.meta.total} onPageChange={setPage} />
       </>
     )
   }
 
   return (
     <Page>
-<PageHeader title={t('page.title')} description={t('page.description')} actions={<>
-        <Button onClick={() => setCreating(true)} disabled={!catalog.data}>
-          <Plus aria-hidden="true" />
-          {t('page.new')}
-        </Button>
-      
-      </>} />
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
-        <Field id={searchId} label={t('page.search')} hideLabel>
-          <SearchInput
-              id={searchId}
+      <PageHeader
+        title={t('page.title')}
+        description={t('page.description')}
+        actions={
+          <Button onClick={() => setCreating(true)} disabled={!catalog.data}>
+            <Plus aria-hidden="true" />
+            {t('page.new')}
+          </Button>
+        }
+      />
+      <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
+        <Field label={t('page.search')}>
+          {(fieldControl) => (
+            <SearchInput
+              {...fieldControl}
               value={search}
               placeholder={t('page.search')}
               onValueChange={(value) => {
                 setSearch(value)
                 setPage(1)
               }}
-              
             />
+          )}
         </Field>
-        <Field label={t('page.status')} hideLabel>
+        <Field label={t('page.status')}>
           {(fieldControl) => <NativeSelect
             {...fieldControl}
             value={status}
@@ -147,7 +147,7 @@ function AutomationsList() {
             ))}
           </NativeSelect>}
         </Field>
-        <Field label={t('page.recordType')} hideLabel>
+        <Field label={t('page.recordType')}>
           {(fieldControl) => <NativeSelect
             {...fieldControl}
             value={recordType}
@@ -191,7 +191,7 @@ function AutomationRow({ automation, labels }: { automation: Automation; labels:
   })
 
   return (
-    <li className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+    <ItemRow className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="grid min-w-0 gap-1">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Link to={automationPath(automation.id)} className="truncate font-medium underline-offset-4 hover:underline">
@@ -240,6 +240,6 @@ function AutomationRow({ automation, labels }: { automation: Automation; labels:
           <Link to={automationPath(automation.id)}>{t('page.open')}</Link>
         </Button>
       </div>
-    </li>
+    </ItemRow>
   )
 }

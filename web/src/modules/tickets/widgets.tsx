@@ -2,7 +2,10 @@ import { AlertTriangle, CheckCircle2, Clock, Globe, Link2, Mail, MessageCircle, 
 import type { LucideIcon } from 'lucide-react'
 import { formatNumber, useRecordFormatting } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
+import { useEffect } from 'react'
 import { cn } from '@/lib/utils'
+import { readStorage, writeStorage } from '@/lib/storage'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 
 type Level = 'normal' | 'warning' | 'critical' | 'breached'
 type Translate = ReturnType<typeof useModuleTranslation>
@@ -177,9 +180,21 @@ function TeamStat({ label, value, className }: { label: string; value: string; c
   )
 }
 
+const TEAMS_KEY = 'aphel.tickets.by-team-cards'
+const BRIEF_KEY = 'aphel.tickets.brief-shape'
+
+function storedCount(key: string, fallback: number): number {
+  const stored = Number(readStorage(key) ?? fallback)
+  return Number.isFinite(stored) ? stored : fallback
+}
+
 export function ByTeamWidget({ data }: { data: ByTeamData }) {
   const t = useModuleTranslation('tickets')
   const count = useCount()
+  const teams = data.teams.length
+  useEffect(() => {
+    writeStorage(TEAMS_KEY, String(teams))
+  }, [teams])
   return (
     <ul className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-4">
       {data.teams.map((team) => {
@@ -206,8 +221,14 @@ export function ByTeamWidget({ data }: { data: ByTeamData }) {
   )
 }
 
+const ATTENTION_ROWS_KEY = 'aphel.tickets.attention-rows'
+
 export function AttentionWidget({ data }: { data: AttentionData }) {
   const t = useModuleTranslation('tickets')
+  const rows = data.items.length
+  useEffect(() => {
+    writeStorage(ATTENTION_ROWS_KEY, String(rows))
+  }, [rows])
   return (
     <ol className="flex min-h-0 flex-1 flex-col flex-wrap content-start gap-2 overflow-hidden">
       {data.items.map((item) => {
@@ -270,6 +291,10 @@ export function AttentionWidget({ data }: { data: AttentionData }) {
 
 export function BriefWidget({ data }: { data: BriefData }) {
   const t = useModuleTranslation('tickets')
+  const shape = `${data.summary ? 1 : 0}:${data.alerts.length}`
+  useEffect(() => {
+    writeStorage(BRIEF_KEY, shape)
+  }, [shape])
   return (
     <div className="grid content-start gap-4">
       {data.summary && (
@@ -308,6 +333,117 @@ export function BriefWidget({ data }: { data: BriefData }) {
             </div>
           </div>
         )
+      )}
+    </div>
+  )
+}
+
+export function QueueWidgetSkeleton() {
+  return (
+    <div className="grid gap-4" aria-busy="true">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div key={index} className="grid content-between gap-1 rounded-xl border border-border/60 bg-muted/40 px-4 py-3">
+            <SkeletonLine line="h-7" className="h-4.5 w-24" />
+            <SkeletonLine line="h-12" className="h-10 w-14" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-3">
+        <Skeleton className="h-3 rounded-full" />
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {Array.from({ length: 4 }, (_, index) => (
+            <SkeletonLine key={index} line="h-7" className="h-4.5 w-36" />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function ByTeamWidgetSkeleton() {
+  return (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-4" aria-busy="true">
+      {Array.from({ length: Math.max(storedCount(TEAMS_KEY, 3), 1) }, (_, index) => (
+        <div key={index} className="grid content-start gap-3 rounded-xl border border-border/60 bg-muted/30 p-4 pl-6">
+          <SkeletonLine line="h-8" className="h-6 w-40" />
+          <SkeletonLine line="h-15" className="h-12 w-24" />
+          <div className="grid gap-1.5">
+            {Array.from({ length: 4 }, (_, stat) => (
+              <div key={stat} className="flex items-baseline justify-between gap-2 border-b border-border/40 pb-1 text-lg">
+                <span className="relative w-28">
+                  <span className="invisible">0</span>
+                  <Skeleton className="absolute inset-x-0 top-1/2 h-4.5 -translate-y-1/2" />
+                </span>
+                <span className="relative text-2xl font-bold">
+                  <span className="invisible">00</span>
+                  <Skeleton className="absolute inset-x-0 top-1/2 h-6 -translate-y-1/2" />
+                </span>
+              </div>
+            ))}
+          </div>
+          <SkeletonLine line="h-6" className="h-4 w-48" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function AttentionWidgetSkeleton({ limit }: { limit: number }) {
+  const rows = Math.min(storedCount(ATTENTION_ROWS_KEY, limit), limit)
+  return (
+    <div className="flex min-h-0 flex-1 flex-col flex-wrap content-start gap-2 overflow-hidden" aria-busy="true">
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} className="relative flex w-full min-w-0 items-center gap-5 overflow-hidden rounded-xl bg-muted/40 py-2.5 pr-5 pl-7">
+          <span className="absolute inset-y-0 left-0 w-2 bg-muted-foreground/30" aria-hidden="true" />
+          <SkeletonLine line="h-7" className="h-5 w-10 shrink-0" />
+          <span className="ml-6 grid min-w-0 flex-1 gap-1">
+            <SkeletonLine line="h-7" className="h-5 w-96 max-w-full" />
+            <SkeletonLine line="h-6" className="h-4 w-120 max-w-full" />
+          </span>
+          <span className="grid shrink-0 justify-items-end gap-1">
+            <SkeletonLine line="h-7" className="h-5 w-36" />
+            <SkeletonLine line="h-5" className="h-3.5 w-20" />
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function BriefWidgetSkeleton() {
+  const [summary, alerts] = (readStorage(BRIEF_KEY) ?? '1:2').split(':').map(Number)
+  if (!summary && !alerts) {
+    return (
+      <div className="flex items-center gap-4 rounded-xl bg-muted/40 px-5 py-6" aria-busy="true">
+        <Skeleton className="size-10 shrink-0 rounded-full" />
+        <div className="grid gap-1">
+          <SkeletonLine line="h-8" className="h-6 w-56" />
+          <SkeletonLine line="h-7" className="h-4.5 w-80" />
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="grid content-start gap-4" aria-busy="true">
+      {summary > 0 && (
+        <div className="flex gap-3">
+          <Skeleton className="mt-1 size-6 shrink-0 rounded-full" />
+          <div className="grid flex-1">
+            <SkeletonLine line="h-8" className="h-5 w-full" />
+            <SkeletonLine line="h-8" className="h-5 w-2/3" />
+          </div>
+        </div>
+      )}
+      {alerts > 0 && (
+        <div className="grid gap-3">
+          {Array.from({ length: alerts }, (_, index) => (
+            <div key={index} className="flex items-start gap-3 rounded-xl bg-muted/40 px-4 py-3">
+              <Skeleton className="mt-0.5 size-6 shrink-0" />
+              <SkeletonLine line="h-7" className="h-5 w-80 max-w-full" />
+            </div>
+          ))}
+        </div>
       )}
     </div>
   )

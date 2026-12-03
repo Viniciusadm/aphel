@@ -2,7 +2,7 @@ import { CalendarClock, MoreHorizontal, Pencil, Plus, Star, Trash2 } from 'lucid
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { ConfirmDialog, PageLoader } from '@/components/feedback'
+import { ConfirmDialog, PageLoader, PageShapeSkeleton } from '@/components/feedback'
 import { notifyError, notifySuccess } from '@/components/feedback/notify'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -65,7 +65,9 @@ function CalendarsList() {
     <Page>
       <PageHeader title={t('list.title')} description={t('list.description')} actions={create} />
       {calendars.isPending ? (
-        <PageLoader />
+        <PageShapeSkeleton>
+          <PageLoader />
+        </PageShapeSkeleton>
       ) : calendars.isError ? (
         <ErrorState onRetry={() => void calendars.refetch()} />
       ) : calendars.data.length === 0 ? (

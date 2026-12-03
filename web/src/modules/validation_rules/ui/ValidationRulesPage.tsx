@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, ListChecks, MoreHorizontal, Pencil, Plus, Power, Tr
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ConfirmDialog, PageLoader } from '@/components/feedback'
+import { ConfirmDialog, PageLoader, PageShapeSkeleton } from '@/components/feedback'
 import { notifyError, notifySuccess } from '@/components/feedback/notify'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -96,7 +96,9 @@ function ValidationRulesSettings() {
         }
       />
       {rules.isPending ? (
-        <PageLoader />
+        <PageShapeSkeleton>
+          <PageLoader />
+        </PageShapeSkeleton>
       ) : rules.isError ? (
         <ErrorState onRetry={() => void rules.refetch()} />
       ) : rules.data.length === 0 ? (

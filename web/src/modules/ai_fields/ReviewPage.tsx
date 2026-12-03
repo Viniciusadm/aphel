@@ -11,9 +11,10 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Field } from '@/components/ui/field'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
+import { ItemList, ItemRow } from '@/components/ui/item-list'
 import { Pagination } from '@/components/ui/pagination'
+import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { notifyError, notifySuccess } from '@/components/feedback'
@@ -30,6 +31,7 @@ import {
   type AiExample,
   type ExampleStatus,
 } from './api'
+import { ExamplesSkeleton, SuggestionsSkeleton } from './Skeletons'
 import { DecisionLine, SuggestionActions, useDecisionActions } from './DecisionsSection'
 
 function SuggestionItem({ decision }: { decision: AiDecision }) {
@@ -38,10 +40,10 @@ function SuggestionItem({ decision }: { decision: AiDecision }) {
   const { accept, dismiss } = useDecisionActions(decision.record_type, decision.record_id)
   const href = recordDetailHref(decision.record_type, decision.record_id)
   return (
-    <li className="grid gap-2 rounded-md border bg-card px-3 py-2">
+    <ItemRow className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex min-w-0 flex-wrap items-center gap-2">
-          <Badge variant="outline">{typeLabel}</Badge>
+          <Badge tone="neutral">{typeLabel}</Badge>
           <span className="truncate text-sm font-medium">{decision.record_label ?? '—'}</span>
         </span>
         {href && (
@@ -54,24 +56,24 @@ function SuggestionItem({ decision }: { decision: AiDecision }) {
         )}
       </div>
       <DecisionLine decision={decision} actions={<SuggestionActions decision={decision} accept={accept} dismiss={dismiss} />} />
-    </li>
+    </ItemRow>
   )
 }
 
 function Suggestions() {
   const t = useModuleTranslation(AI_FIELDS_KEY)
   const suggestions = useSuggestions()
-  if (suggestions.isPending) return <Skeleton className="h-32 w-full" />
+  if (suggestions.isPending) return <SuggestionsSkeleton />
   if (suggestions.isError) return <ErrorState onRetry={() => void suggestions.refetch()} />
   if (suggestions.data.length === 0) {
     return <EmptyState icon={ClipboardCheck} title={t('review.emptySuggestionsTitle')} description={t('review.emptySuggestionsDescription')} />
   }
   return (
-    <ul className="grid gap-2">
+    <ItemList aria-label={t('review.suggestions')}>
       {suggestions.data.map((decision) => (
         <SuggestionItem key={decision.id} decision={decision} />
       ))}
-    </ul>
+    </ItemList>
   )
 }
 
@@ -113,9 +115,9 @@ function ExampleItem({ example }: { example: AiExample }) {
   })
   const busy = saveNote.isPending || review.isPending
   return (
-    <li className="grid gap-3 rounded-md border bg-card px-3 py-3">
+    <ItemRow className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="outline">{example.record_label}</Badge>
+        <Badge tone="neutral">{example.record_label}</Badge>
         <span className="text-sm font-medium">{example.field_label}</span>
         <span className="text-xs text-muted-foreground">{t('review.version', { version: example.version })}</span>
       </div>
@@ -155,7 +157,7 @@ function ExampleItem({ example }: { example: AiExample }) {
       ) : (
         example.note && <p className="text-sm">“{example.note}”</p>
       )}
-    </li>
+    </ItemRow>
   )
 }
 
@@ -165,8 +167,11 @@ function Examples() {
   const [page, setPage] = useState(1)
   const examples = useQuery({ queryKey: aiFieldsKeys.examples(status, page), queryFn: () => aiFieldsApi.examples(status, page) })
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-4">
       <SegmentedControl
+        aria-label={t('review.examples')}
+        size="sm"
+        className="self-start"
         value={status}
         onValueChange={(next) => {
           setStatus(next)
@@ -175,18 +180,19 @@ function Examples() {
         options={EXAMPLE_STATUSES.map((item) => ({ value: item, label: t(`review.${item}`) }))}
       />
       {examples.isPending ? (
-        <Skeleton className="h-32 w-full" />
+        <ExamplesSkeleton pending={status === 'pending'} />
       ) : examples.isError ? (
         <ErrorState onRetry={() => void examples.refetch()} />
       ) : examples.data.data.length === 0 ? (
         <EmptyState icon={Sparkles} title={t('review.emptyExamplesTitle')} description={t('review.emptyExamplesDescription')} />
       ) : (
         <>
-          <ul className="grid gap-2">
+          <PaginationSummary page={page} perPage={examples.data.meta.per_page} total={examples.data.meta.total} />
+          <ItemList aria-label={t('review.examples')}>
             {examples.data.data.map((example) => (
               <ExampleItem key={`${example.id}:${example.version}`} example={example} />
             ))}
-          </ul>
+          </ItemList>
           <Pagination page={page} perPage={examples.data.meta.per_page} total={examples.data.meta.total} onPageChange={setPage} />
         </>
       )}
@@ -201,20 +207,22 @@ export function ReviewPage() {
   return (
     <Page>
       <PageHeader title={t('review.title')} description={t('review.description')} />
-      <Tabs defaultValue="suggestions">
-        <TabsList>
-          <TabsTrigger value="suggestions">{t('review.suggestions')}</TabsTrigger>
-          {canReview && <TabsTrigger value="examples">{t('review.examples')}</TabsTrigger>}
-        </TabsList>
-        <TabsContent value="suggestions">
-          <Suggestions />
-        </TabsContent>
-        {canReview && (
+      {canReview ? (
+        <Tabs defaultValue="suggestions" className="flex flex-col gap-6">
+          <TabsList aria-label={t('review.title')}>
+            <TabsTrigger value="suggestions">{t('review.suggestions')}</TabsTrigger>
+            <TabsTrigger value="examples">{t('review.examples')}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="suggestions">
+            <Suggestions />
+          </TabsContent>
           <TabsContent value="examples">
             <Examples />
           </TabsContent>
-        )}
-      </Tabs>
+        </Tabs>
+      ) : (
+        <Suggestions />
+      )}
     </Page>
   )
 }

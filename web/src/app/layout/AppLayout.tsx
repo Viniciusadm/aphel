@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation } from 'react-router'
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
+import { PageShapeRecorder } from '@/components/feedback/page-shape'
 import { PageLoader } from '@/components/feedback/PageLoader'
 import { CommandPaletteProvider, useCommandPalette } from '@/features/command-palette'
 import { MobileShell } from '@/features/mobile/MobileShell'
@@ -53,6 +54,7 @@ function AppFrameContent() {
         <Slot name="app.shell" props={{}} />
         <TwoFactorGate />
         <LanguageSync />
+        <PageShapeRecorder />
         <ExtensionLoadNotice />
         <HomeRedirect />
         <ErrorBoundary resetKeys={[Frame, surface.plugin]} fallback={() => (

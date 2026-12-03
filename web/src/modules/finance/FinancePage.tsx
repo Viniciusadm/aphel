@@ -1,12 +1,13 @@
 import { Plus } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useSession } from '@/app/session/session-context'
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
-import { Skeleton } from '@/components/ui/skeleton'
+import { SkeletonLine } from '@/components/ui/skeleton'
+import { readStorage, writeStorage } from '@/lib/storage'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { type FilterNode, type RecordListPreset, RecordFormDialog, RecordListView, formatCurrency, useRecordFormatting } from '@/sdk'
@@ -27,6 +28,9 @@ function year(offset = 0) {
   return new Date().getFullYear() + offset
 }
 
+const MONTHS_KEY = 'aphel.finance.summary-months'
+const DEFAULT_MONTHS = 4
+
 export function FinancePage() {
   const t = useModuleTranslation(FINANCE_KEY)
   const navigate = useNavigate()
@@ -34,6 +38,11 @@ export function FinancePage() {
   const formatting = useRecordFormatting()
   const [creating, setCreating] = useState(false)
   const summary = useSummary(`${year()}-01`, `${year()}-12`)
+  const loadedMonths = summary.data?.length
+  useEffect(() => {
+    if (loadedMonths !== undefined) writeStorage(MONTHS_KEY, String(loadedMonths))
+  }, [loadedMonths])
+  const skeletonMonths = Number(readStorage(MONTHS_KEY) ?? DEFAULT_MONTHS) || 0
   const presets: RecordListPreset[] = Object.entries(PRESETS).map(([key, filter]) => ({
     key,
     label: t(`presets.${key}`),
@@ -68,9 +77,7 @@ export function FinancePage() {
       <PageHeader title={t('page.title')} description={t('page.description')} actions={newButton} />
       <section aria-label={t('summary.title')} className="grid gap-2">
         <h2 className="text-base font-semibold">{t('summary.title', { year: year() })}</h2>
-        {summary.isPending ? (
-          <Skeleton className="h-28 w-full" />
-        ) : summary.isError ? (
+        {summary.isError ? (
           <ErrorState onRetry={() => void summary.refetch()} />
         ) : (
           <div className="overflow-x-auto">
@@ -87,6 +94,19 @@ export function FinancePage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
+                {summary.isPending &&
+                  Array.from({ length: skeletonMonths }, (_, index) => (
+                    <TableRow key={index} aria-hidden>
+                      <TableCell>
+                        <SkeletonLine line="h-5" className="h-3.5 w-14" />
+                      </TableCell>
+                      {Array.from({ length: 6 }, (_, cell) => (
+                        <TableCell key={cell}>
+                          <SkeletonLine line="h-5 justify-end" className="h-3.5 w-20" />
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
                 {(summary.data ?? []).map((month) => (
                   <TableRow key={month.month}>
                     <TableCell>{month.month}</TableCell>
@@ -100,12 +120,22 @@ export function FinancePage() {
                 ))}
                 <TableRow>
                   <TableHead scope="row">{t('summary.total')}</TableHead>
-                  <TableCell className="text-right font-semibold">{money(totals.receivable)}</TableCell>
-                  <TableCell className="text-right font-semibold">{money(totals.received)}</TableCell>
-                  <TableCell className="text-right font-semibold">{money(totals.overdue)}</TableCell>
-                  <TableCell className="text-right font-semibold">{money(totals.payable)}</TableCell>
-                  <TableCell className="text-right font-semibold">{money(totals.paid)}</TableCell>
-                  <TableCell className="text-right font-semibold">{money(totals.received - totals.paid)}</TableCell>
+                  {summary.isPending ? (
+                    Array.from({ length: 6 }, (_, cell) => (
+                      <TableCell key={cell}>
+                        <SkeletonLine line="h-5 justify-end" className="h-3.5 w-24" />
+                      </TableCell>
+                    ))
+                  ) : (
+                    <>
+                      <TableCell className="text-right font-semibold">{money(totals.receivable)}</TableCell>
+                      <TableCell className="text-right font-semibold">{money(totals.received)}</TableCell>
+                      <TableCell className="text-right font-semibold">{money(totals.overdue)}</TableCell>
+                      <TableCell className="text-right font-semibold">{money(totals.payable)}</TableCell>
+                      <TableCell className="text-right font-semibold">{money(totals.paid)}</TableCell>
+                      <TableCell className="text-right font-semibold">{money(totals.received - totals.paid)}</TableCell>
+                    </>
+                  )}
                 </TableRow>
               </TableBody>
             </Table>

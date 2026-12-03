@@ -39,6 +39,14 @@ export function OptionChip({ option }: { option: FieldOption }) {
 export function UserValue({ userId }: { userId: string }) {
   const { t } = useTranslation('records')
   const users = useOrganizationUsers()
+  if (users.isPending) {
+    return (
+      <span className="inline-flex min-w-0 items-center gap-2 align-top" aria-busy="true">
+        <span className="size-6 shrink-0 animate-pulse rounded-full bg-muted" />
+        <span className="h-3 w-16 animate-pulse rounded-md bg-muted" />
+      </span>
+    )
+  }
   const name = users.data?.find((user) => user.id === userId)?.display_name ?? t('values.unknownUser')
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
@@ -51,6 +59,14 @@ export function UserValue({ userId }: { userId: string }) {
 export function TeamValue({ teamId }: { teamId: string }) {
   const { t } = useTranslation('records')
   const teams = useOrganizationTeams()
+  if (teams.isPending) {
+    return (
+      <span className="inline-flex min-w-0 items-center gap-2 align-top" aria-busy="true">
+        <span className="size-4 shrink-0 animate-pulse rounded-sm bg-muted" />
+        <span className="h-3 w-16 animate-pulse rounded-md bg-muted" />
+      </span>
+    )
+  }
   const name = teams.data?.find((team) => team.id === teamId)?.name ?? t('values.unknownTeam')
   return <TeamLabel name={name} />
 }

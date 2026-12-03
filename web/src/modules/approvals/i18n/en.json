@@ -152,12 +152,6 @@
     "status": "Status",
     "actions": "Actions"
   },
-  "pager": {
-    "label": "Pagination",
-    "summary": "Page {{page}} of {{pages}} · {{total}} total",
-    "previous": "Previous",
-    "next": "Next"
-  },
   "detail": {
     "back": "My approvals",
     "notFoundTitle": "Request not found",

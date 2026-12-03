@@ -127,9 +127,7 @@
     "updated": "Updated",
     "original": "Original",
     "signed": "Signed",
-    "previous": "Previous",
-    "next": "Next",
-    "page": "Page {{page}} of {{pages}}",
+    "actions": "Actions",
     "group": {
       "pending": "In progress",
       "completed": "Signed",

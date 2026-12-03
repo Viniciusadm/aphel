@@ -9,12 +9,13 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { entityLabel, PRIMARY_TYPE_TRAIT, useEntities } from '@/sdk/entities'
 import { NativeSelect, useOrganizationUsers, useRecordFormatting } from '@/sdk'
 import { useActivity } from './api'
 import { ActivityEventRow } from './widgets/RecentActivityWidget'
 
+const SKELETON_ROWS = 12
 const PERIODS = ['1', '7', '30', '90'] as const
 type Period = (typeof PERIODS)[number]
 
@@ -69,10 +70,20 @@ export function ActivityPage() {
   let body
   if (activity.isPending) {
     body = (
-      <div className="grid gap-3" aria-busy="true">
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-40 w-full" />
-      </div>
+      <section className="grid gap-2" aria-busy="true">
+        <SkeletonLine line="h-5" className="h-3.5 w-16" />
+        <ol className="grid gap-4 rounded-lg border bg-card p-4">
+          {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+            <li key={index} className="flex min-w-0 gap-3">
+              <Skeleton className="size-8 shrink-0 rounded-full" />
+              <div className="grid min-w-0 flex-1 content-start gap-0.5">
+                <SkeletonLine line="h-5" className="h-4 w-80 max-w-full" />
+                <SkeletonLine line="h-4" className="h-3 w-10" />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
     )
   } else if (activity.isError) {
     body = <ErrorState onRetry={() => void activity.refetch()} />

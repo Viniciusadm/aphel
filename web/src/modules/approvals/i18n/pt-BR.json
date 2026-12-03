@@ -152,12 +152,6 @@
     "status": "Situação",
     "actions": "Ações"
   },
-  "pager": {
-    "label": "Paginação",
-    "summary": "Página {{page}} de {{pages}} · {{total}} no total",
-    "previous": "Anterior",
-    "next": "Próxima"
-  },
   "detail": {
     "back": "Minhas aprovações",
     "notFoundTitle": "Pedido não encontrado",

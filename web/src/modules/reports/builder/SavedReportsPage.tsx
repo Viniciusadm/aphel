@@ -1,15 +1,20 @@
 import { PageHeader } from '@/components/ui/page-header'
 import { BarChart3, Building2, Plus, Users } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyStateSkeleton, SkeletonLine } from '@/components/ui/skeleton'
+import { readStorage, writeStorage } from '@/lib/storage'
 import { formatDateTime, NativeSelect, useRecordFormatting } from '@/sdk'
 import { useReports, useReportEntities } from './api'
+
+const CARDS_KEY = 'aphel.reports.saved-cards'
+const DEFAULT_CARDS = 3
+const MAX_CARDS = 12
 
 export function SavedReportsPage() {
   const { t } = useTranslation('reports', { keyPrefix: 'builder' })
@@ -18,12 +23,23 @@ export function SavedReportsPage() {
   const reports = useReports()
   const [recordType, setRecordType] = useState('')
   const allowedTypes = entities.data ?? []
+  const loadedCards = reports.data?.length
+  useEffect(() => {
+    if (loadedCards !== undefined) writeStorage(CARDS_KEY, String(loadedCards))
+  }, [loadedCards])
+  const storedCards = Number(readStorage(CARDS_KEY) ?? DEFAULT_CARDS)
+  const skeletonCards = Math.min(Number.isFinite(storedCards) ? storedCards : DEFAULT_CARDS, MAX_CARDS)
   const visible = (reports.data ?? []).filter((report) => !recordType || report.record_type === recordType)
 
   return (
     <>
       <PageHeader title={t('list.title')} description={t('list.description')} back={{ to: '/reports', label: t('list.back') }} actions={
-        allowedTypes.length > 0 ? (
+        entities.isPending ? (
+          <Button size="sm" disabled>
+            <Plus aria-hidden="true" />
+            {t('list.create')}
+          </Button>
+        ) : allowedTypes.length > 0 ? (
           <Button asChild size="sm">
             <Link to="/reports/saved/new">
               <Plus aria-hidden="true" />
@@ -33,7 +49,7 @@ export function SavedReportsPage() {
         ) : undefined
       } />
       <div className="max-w-xs">
-        <NativeSelect aria-label={t('list.filter')} value={recordType} onChange={(event) => setRecordType(event.target.value)}>
+        <NativeSelect className="w-full" aria-label={t('list.filter')} value={recordType} onChange={(event) => setRecordType(event.target.value)}>
           <option value="">{t('list.allModules')}</option>
           {allowedTypes.map((type) => (
             <option key={type.recordType} value={type.recordType}>
@@ -42,13 +58,22 @@ export function SavedReportsPage() {
           ))}
         </NativeSelect>
       </div>
-      {reports.isPending && (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
-        </div>
-      )}
+      {reports.isPending &&
+        (skeletonCards === 0 ? (
+          <EmptyStateSkeleton action={entities.isPending || allowedTypes.length > 0} descriptionLines={2} />
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+            {Array.from({ length: skeletonCards }, (_, index) => (
+              <li key={index}>
+                <Card className="grid h-full gap-2 p-4">
+                  <SkeletonLine line="h-6" className="h-4 w-48 max-w-full" />
+                  <SkeletonLine line="h-5" className="h-3.5 w-3/4" />
+                  <SkeletonLine line="mt-auto h-4" className="h-3 w-56 max-w-full" />
+                </Card>
+              </li>
+            ))}
+          </ul>
+        ))}
       {reports.isError && <ErrorState onRetry={() => reports.refetch()} />}
       {reports.isSuccess && visible.length === 0 && (
         <EmptyState

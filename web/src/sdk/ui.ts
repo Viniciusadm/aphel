@@ -70,7 +70,7 @@ export {
 } from '@/components/ui/select'
 export { SearchInput, type SearchInputProps } from '@/components/ui/search-input'
 export { Separator } from '@/components/ui/separator'
-export { Skeleton } from '@/components/ui/skeleton'
+export { EmptyStateSkeleton, Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 export { Spinner } from '@/components/ui/spinner'
 export { Switch } from '@/components/ui/switch'
 export {

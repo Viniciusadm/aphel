@@ -13,7 +13,7 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { LayoutDashboard, Plus, RotateCcw, SlidersHorizontal } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
@@ -27,7 +27,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
 import {useDashboardLayout, useWidgetCatalog} from '@/sdk'
 import { PeriodSelector } from './PeriodSelector'
 import { CompareToggle, SubjectSelector } from './SubjectSelector'
@@ -37,20 +36,36 @@ import { WidgetCard } from './WidgetCard'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { WorkspaceOptions } from '@/components/ui/workspace-options'
+import { readStorage, writeStorage } from '@/lib/storage'
 
 function newWidgetId(): string {
   const random = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
   return `w-${random}`
 }
 
-function DashboardSkeleton() {
-  return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-busy="true">
-      <Skeleton className="h-40 md:col-span-2 xl:col-span-4" />
-      <Skeleton className="h-64 md:col-span-2" />
-      <Skeleton className="h-64 md:col-span-2" />
-    </div>
-  )
+const SHAPE_KEY = 'aphel.dashboard.layout'
+const DEFAULT_SHAPE: LayoutWidget[] = [
+  { id: 'default-pending-center', key: 'pending_center', size: 'medium' },
+  { id: 'default-recent-activity', key: 'recent_activity', size: 'medium' },
+  { id: 'default-report-totals', key: 'report_totals', size: 'large' },
+]
+
+interface LayoutShape {
+  widgets: LayoutWidget[]
+  period: LayoutPeriod
+  periodic: string[]
+}
+
+const FALLBACK_SHAPE: LayoutShape = { widgets: DEFAULT_SHAPE, period: { preset: 'month' }, periodic: ['report_totals'] }
+
+function readShape(): LayoutShape {
+  try {
+    const stored = JSON.parse(readStorage(SHAPE_KEY) ?? 'null') as LayoutShape | null
+    if (stored && Array.isArray(stored.widgets) && stored.period && Array.isArray(stored.periodic)) return stored
+  } catch {
+    return FALLBACK_SHAPE
+  }
+  return FALLBACK_SHAPE
 }
 
 export function DashboardPage() {
@@ -74,8 +89,16 @@ export function DashboardPage() {
   )
 
   const current: DashboardLayout | undefined = layout.data
-  const widgets = current?.widgets ?? []
-  const period = current?.period ?? { preset: 'month' as const }
+  const [shape] = useState(readShape)
+  const loading = layout.isPending
+  const widgets = current?.widgets ?? (loading ? shape.widgets : [])
+  const period = current?.period ?? (loading ? shape.period : { preset: 'month' as const })
+
+  useEffect(() => {
+    if (!current || !catalog.data) return
+    const periodic = catalog.data.filter((descriptor) => descriptor.uses_period).map((descriptor) => descriptor.key)
+    writeStorage(SHAPE_KEY, JSON.stringify({ widgets: current.widgets, period: current.period, periodic } satisfies LayoutShape))
+  }, [current, catalog.data])
   const subject = current?.subject ?? null
   const compare = current?.compare_to_previous ?? false
 
@@ -127,9 +150,9 @@ export function DashboardPage() {
   return (
     <Page>
 <PageHeader title={t('title')} description={t('description')} actions={<>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          {current && <PeriodSelector value={period} onChange={(next) => save({ period: next })} />}
-          {current && <WorkspaceOptions label={t('subject.button')} count={Number(Boolean(subject)) + Number(compare)}><SubjectSelector value={subject} onChange={(next) => save({ subject: next })} />
+        <fieldset disabled={!current} className="flex min-w-0 flex-wrap items-center gap-2">
+          {(current || loading) && <PeriodSelector value={period} onChange={(next) => save({ period: next })} />}
+          {(current || loading) && <WorkspaceOptions label={t('subject.button')} count={Number(Boolean(subject)) + Number(compare)}><SubjectSelector value={subject} onChange={(next) => save({ subject: next })} />
           <CompareToggle checked={compare} onChange={(next) => save({ compare: next })} /></WorkspaceOptions>}
           <Button
             variant={editing ? 'default' : 'outline'}
@@ -140,7 +163,7 @@ export function DashboardPage() {
             <SlidersHorizontal className="size-4" aria-hidden />
             {editing ? t('actions.done') : t('actions.customize')}
           </Button>
-        </div>
+        </fieldset>
       
       </>} />
       <Slot name="dashboard.top" props={{}} />
@@ -184,8 +207,25 @@ export function DashboardPage() {
         </div>
       )}
 
-      {layout.isPending ? (
-        <DashboardSkeleton />
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-busy="true">
+          {widgets.map((widget) => (
+            <WidgetCard
+              key={widget.id}
+              widget={widget}
+              title={titleOf(widget.key)}
+              usesPeriod={shape.periodic.includes(widget.key)}
+              period={period}
+              subject={null}
+              compare={false}
+              editing={false}
+              loading
+              onRemove={() => undefined}
+              onResize={() => undefined}
+              onSettingsChange={() => undefined}
+            />
+          ))}
+        </div>
       ) : layout.isError ? (
         <ErrorState onRetry={() => void layout.refetch()} />
       ) : widgets.length === 0 ? (

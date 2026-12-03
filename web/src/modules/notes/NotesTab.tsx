@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { useSession } from '@/app/session/session-context'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
+import { SkeletonLine } from '@/components/ui/skeleton'
+import { NoteCardSkeleton } from './components/NoteCardSkeleton'
 import { toast } from '@/components/ui/toast-store'
 import { cn } from '@/lib/utils'
 import {
@@ -112,9 +113,11 @@ export function NotesTab({ recordType, recordId, readOnly = false, className }: 
         <h2 id={titleId} className="text-base font-semibold">
           {t('tab.title')}
         </h2>
-        {notes.isSuccess && (
+        {notes.isSuccess ? (
           <span className="text-sm text-muted-foreground">{t('tab.count', { count: notes.data.meta.total })}</span>
-        )}
+        ) : notes.isPending ? (
+          <SkeletonLine line="h-5" className="h-3 w-14" />
+        ) : null}
       </header>
       {canCreate && (
         <div className="rounded-md border p-3">
@@ -127,10 +130,10 @@ export function NotesTab({ recordType, recordId, readOnly = false, className }: 
         </div>
       )}
       {notes.isPending ? (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
+        <ul className="grid gap-3" aria-busy="true">
+          <NoteCardSkeleton reply={canCreate} />
+          <NoteCardSkeleton reply={canCreate} />
+        </ul>
       ) : notes.isError ? (
         <ErrorState onRetry={() => void notes.refetch()} />
       ) : items.length === 0 ? (

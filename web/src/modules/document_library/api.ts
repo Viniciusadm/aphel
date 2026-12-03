@@ -21,7 +21,7 @@ export const READ_PERMISSION = 'document_library.read'
 export const UPLOAD_PERMISSION = 'document_library.upload'
 export const MANAGE_PERMISSION = 'document_library.manage'
 export const INBOX_PATH = '/documents/inbox'
-export const MATRIX_PATH = '/documents/matrix'
+export const MATRIX_PATH = '/documents/clearances'
 export const DOWNLOADS_PATH = '/documents/downloads'
 
 const BASE = '/v1/document-library'
@@ -107,6 +107,17 @@ export function useMatrix(recordType: string, search: string, situation: string,
     queryKey: [...libraryKeys.all, 'matrix', recordType, search, situation, page],
     queryFn: () => api.get<MatrixPage>(`${BASE}/matrix?${params.toString()}`),
     enabled: recordType !== '',
+  })
+}
+
+export function useMatrixCount(recordType: string, search: string, situation: string) {
+  const params = new URLSearchParams({ record_type: recordType, search, page: '1', per_page: '1' })
+  if (situation) params.set('situation', situation)
+  return useQuery({
+    queryKey: [...libraryKeys.all, 'matrix-count', recordType, search, situation],
+    queryFn: () => api.get<MatrixPage>(`${BASE}/matrix?${params.toString()}`),
+    enabled: recordType !== '',
+    select: (page) => page.meta.total,
   })
 }
 

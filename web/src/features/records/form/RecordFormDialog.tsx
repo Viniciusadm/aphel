@@ -20,7 +20,7 @@ import type { RecordPayload, RecordValues } from '../fields'
 import { getRecordResource, recordPath } from '../resources'
 import type { RecordItem } from '../types'
 import { RecordForm } from './RecordForm'
-import { UnsavedChangesDialog } from '@/components/feedback'
+import { RecordedShapeSkeleton, readRecordedShape, UnsavedChangesDialog, useShapeRecorder } from '@/components/feedback'
 import { quickCreateFields, type RecordFormLayout } from './lib/values'
 import { savedLayout, useFormLayout } from './layout-api'
 import { emitModuleEvent } from '@/kernel/modules/events'
@@ -74,6 +74,9 @@ export function RecordFormDialogBody({
   const formLayout = useFormLayout(recordType, editing ? 'edit' : 'create', { enabled: Boolean(resource) })
   const queryClient = useQueryClient()
   const idempotencyKey = useIdempotencyKey()
+  const shapeRoot = useRef<HTMLDivElement>(null)
+  const shapeKey = `${recordType}.${editing ? 'edit' : full ? 'full' : 'quick'}`
+  useShapeRecorder(schema.data && !formLayout.isLoading ? shapeKey : null, shapeRoot)
   const create = useMutation({
     mutationFn: ({ payload, idempotencyKey }: { payload: RecordPayload; idempotencyKey: string }) =>
       recordsApi.createRecord(recordPath(resource!), payload, idempotencyKey),
@@ -87,6 +90,8 @@ export function RecordFormDialogBody({
 
   if (!resource) return <SharedFieldError>{t('dialog.unavailable')}</SharedFieldError>
   if (schema.isPending || formLayout.isLoading) {
+    const shape = readRecordedShape(shapeKey)
+    if (shape) return <RecordedShapeSkeleton shape={shape} />
     return (
       <div className="grid gap-4" aria-busy="true">
         <Skeleton className="h-9 w-full" />
@@ -109,7 +114,8 @@ export function RecordFormDialogBody({
 
   if (editing) {
     return (
-      <RecordForm
+      <div ref={shapeRoot}>
+        <RecordForm
         schema={schema.data}
         formLayout={custom}
         record={editing}
@@ -128,10 +134,12 @@ export function RecordFormDialogBody({
           onDone()
         }}
       />
+      </div>
     )
   }
 
   return (
+    <div ref={shapeRoot}>
     <RecordForm
       schema={schema.data}
       fields={custom || full ? undefined : quickCreateFields(schema.data, layout)}
@@ -155,6 +163,7 @@ export function RecordFormDialogBody({
         onDone()
       }}
     />
+    </div>
   )
 }
 

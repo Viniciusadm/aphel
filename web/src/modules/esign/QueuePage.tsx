@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Download, FileSignature } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '@/api'
@@ -11,11 +12,16 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { SearchInput } from '@/components/ui/search-input'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Pagination } from '@/components/ui/pagination'
+import { PaginationSummary } from '@/components/ui/pagination-summary'
+import { SegmentedControl } from '@/components/ui/segmented-control'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ListSkeleton } from '@/features/settings/components/ListSkeleton'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { components } from '@/modules/esign/api-types'
-import { ESIGN_KEY, SEND_PERMISSION, esignApi, esignKeys, fileDownloadUrl, formatDateTime, getRecordResource, useInvalidateEsign, useRecordFormatting, useRecordTypeName, type EsignRequest } from '@/sdk'
+import { ESIGN_KEY, SEND_PERMISSION, esignApi, esignKeys, fileDownloadUrl, formatDateTime, getRecordResource, useInvalidateEsign, useRecordFormatting, useRecordTypeName, type EsignRequest, type EsignRequestStatus } from '@/sdk'
 import { EmailSignedDialog } from './EmailSignedDialog'
+import { REQUEST_TONES } from './status'
 
 type QueuePageData = components['schemas']['Page_EsignQueueItem']
 
@@ -39,59 +45,70 @@ export function QueuePage() {
     queryFn: () => api.get<QueuePageData>('/v1/esign/queue', { query: { group, search: term || undefined, page } }),
   })
   const meta = queue.data?.meta
-  const pages = meta ? Math.max(1, Math.ceil(meta.total / meta.per_page)) : 1
 
   return (
     <Page>
       <PageHeader title={t('queue.title')} description={t('queue.description')} />
-      <div className="flex flex-wrap gap-2">
-        {GROUPS.map((key) => (
-          <Button key={key} variant={key === group ? 'default' : 'outline'} aria-pressed={key === group} onClick={() => { setGroup(key); setPage(1) }}>
-            {t(`queue.group.${key}`)}
-          </Button>
-        ))}
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <SegmentedControl
+          aria-label={t('queue.status')}
+          size="sm"
+          value={group}
+          onValueChange={(key) => { setGroup(key); setPage(1) }}
+          options={GROUPS.map((key) => ({ value: key, label: t(`queue.group.${key}`) }))}
+        />
+        <SearchInput
+          value={search}
+          onValueChange={(value) => { setSearch(value); setPage(1) }}
+          aria-label={t('queue.search')}
+          placeholder={t('queue.search')}
+          clearLabel={t('queue.clearSearch')}
+          wrapperClassName="w-full md:max-w-sm"
+        />
       </div>
-      <SearchInput
-        value={search}
-        onValueChange={(value) => { setSearch(value); setPage(1) }}
-        aria-label={t('queue.search')}
-        placeholder={t('queue.search')}
-        clearLabel={t('queue.clearSearch')}
-        wrapperClassName="max-w-sm"
-      />
       {queue.isError ? (
         <ErrorState onRetry={() => void queue.refetch()} />
-      ) : !queue.data ? (
-        <Skeleton className="h-40" />
+      ) : !queue.data || !meta ? (
+        <ListSkeleton />
       ) : queue.data.data.length === 0 ? (
-        <EmptyState title={t('queue.empty')} />
+        <EmptyState icon={FileSignature} title={t('queue.empty')} />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-left">
-                <th className="p-2">{t('queue.record')}</th>
-                <th className="p-2">{t('queue.file')}</th>
-                <th className="p-2">{t('queue.status')}</th>
-                <th className="p-2">{t('queue.updated')}</th>
-                <th className="p-2" />
-              </tr>
-            </thead>
-            <tbody>
+        <>
+          <PaginationSummary page={page} perPage={meta.per_page} total={meta.total} />
+          <Table>
+            <caption className="sr-only">{t('queue.title')}</caption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t('queue.record')}</TableHead>
+                <TableHead scope="col" className="hidden md:table-cell">{t('queue.file')}</TableHead>
+                <TableHead scope="col">{t('queue.status')}</TableHead>
+                <TableHead scope="col" className="hidden lg:table-cell">{t('queue.updated')}</TableHead>
+                <TableHead scope="col"><span className="sr-only">{t('queue.actions')}</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {queue.data.data.map(({ record_title, request }) => {
                 const href = getRecordResource(request.record_type)?.detailPath?.(request.record_id)
                 const title = record_title || typeName(request.record_type)
                 return (
-                  <tr key={request.id} className="border-b">
-                    <td className="p-2">{href ? <Link className="underline" to={href}>{title}</Link> : title}</td>
-                    <td className="p-2">{request.file_name}</td>
-                    <td className="p-2"><Badge variant="outline">{t(`status.${request.status}`, { defaultValue: request.status })}</Badge></td>
-                    <td className="p-2">{formatDateTime(request.updated_at, formatting)}</td>
-                    <td className="p-2">
+                  <TableRow key={request.id}>
+                    <TableCell>
+                      <div className="grid gap-0.5">
+                        {href ? <Link className="font-medium underline-offset-2 hover:underline" to={href}>{title}</Link> : <span className="font-medium">{title}</span>}
+                        <span className="text-xs break-all text-muted-foreground md:hidden">{request.file_name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden break-all md:table-cell">{request.file_name}</TableCell>
+                    <TableCell><Badge tone={REQUEST_TONES[request.status as EsignRequestStatus] ?? 'neutral'}>{t(`status.${request.status}`, { defaultValue: request.status })}</Badge></TableCell>
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">{formatDateTime(request.updated_at, formatting)}</TableCell>
+                    <TableCell>
                       <div className="flex flex-wrap items-center justify-end gap-2">
-                        <a className="underline" href={fileDownloadUrl(request.signed_file_id ?? request.file_id)}>
-                          {t(request.signed_file_id ? 'queue.signed' : 'queue.original')}
-                        </a>
+                        <Button asChild size="sm" variant="ghost">
+                          <a href={fileDownloadUrl(request.signed_file_id ?? request.file_id)}>
+                            <Download aria-hidden />
+                            {t(request.signed_file_id ? 'queue.signed' : 'queue.original')}
+                          </a>
+                        </Button>
                         {canSend && request.signed_file_id && (
                           <Button size="sm" variant="outline" onClick={() => setEmailing(request as EsignRequest)}>{t('email.action')}</Button>
                         )}
@@ -99,20 +116,14 @@ export function QueuePage() {
                           <Button size="sm" variant="outline" onClick={() => setCancelling(request as EsignRequest)}>{t('deal.cancel')}</Button>
                         )}
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )
               })}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {pages > 1 && (
-        <div className="flex items-center gap-3">
-          <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('queue.previous')}</Button>
-          <span className="text-sm text-muted-foreground">{t('queue.page', { page, pages })}</span>
-          <Button variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t('queue.next')}</Button>
-        </div>
+            </TableBody>
+          </Table>
+          <Pagination page={page} perPage={meta.per_page} total={meta.total} onPageChange={setPage} />
+        </>
       )}
       {emailing && <EmailSignedDialog request={emailing} onClose={() => setEmailing(null)} />}
       <ConfirmDialog

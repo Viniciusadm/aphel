@@ -629,12 +629,6 @@
     "restoreTitle": "Restore version {{version}} to the draft?",
     "restoreDescription": "The current draft will be replaced in the editor. Nothing changes in what is running until you save and publish."
   },
-  "pager": {
-    "label": "Pagination",
-    "summary": "Page {{page}} of {{pages}} · {{total}} items",
-    "previous": "Previous",
-    "next": "Next"
-  },
   "nav": {
     "automations": "Automations"
   },

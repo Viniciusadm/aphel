@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { isApiError } from '@/api'
 import { useOfflineFieldSchema, useOfflineRecord } from '@/pwa/offline/records'
 import type { FieldSchema, RecordItem } from '../types'
+import { writeCachedSchema } from '../schema-cache'
 import { useRecordAccess } from './api'
 
 export type RecordDetailData =
@@ -13,6 +15,9 @@ export type RecordDetailData =
 export function useRecordDetailData(recordType: string, recordId: string): RecordDetailData {
   const schema = useOfflineFieldSchema(recordType)
   const record = useOfflineRecord(recordType, recordId)
+  useEffect(() => {
+    if (schema.data) writeCachedSchema(schema.data)
+  }, [schema.data])
 
   const missing = record.isError && isApiError(record.error) && record.error.status === 404
   const access = useRecordAccess(recordType, recordId, missing)

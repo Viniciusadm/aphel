@@ -3,7 +3,7 @@
   "description": "Documents per company or person, with types, validity, versions, automatic recognition and a pending queue",
   "nav": {
     "inbox": "Pending documents",
-    "matrix": "Document situation",
+    "matrix": "Certificates",
     "downloads": "Document downloads"
   },
   "settings": {
@@ -232,15 +232,11 @@
     "saved": "Rules saved"
   },
   "matrix": {
-    "title": "Document situation",
-    "description": "What each record has, what is about to expire and what is missing, among the expected types.",
-    "search": "Search",
-    "record": "Record",
+    "title": "Certificates",
+    "description": "Which certificates each record has, which are about to expire and which are missing.",
+    "search": "Search company or person",
     "kind": "Kind of record",
     "empty": "No document type is expected. Mark a type as expected in the settings.",
-    "previous": "Previous",
-    "next": "Next",
-    "page": "Page {{page}} of {{pages}}",
     "situation": {
       "missing": "Missing",
       "expired": "Expired",
@@ -249,9 +245,57 @@
       "expiring": "Expiring",
       "valid": "Up to date"
     },
-    "filter": "Situation",
-    "all": "All",
-    "noRows": "No record in this situation."
+    "filter": "Filter by situation",
+    "noRows": "No record in this situation.",
+    "cards": {
+      "all": "All records",
+      "expired": "With an expired certificate",
+      "expiring": "With a certificate about to expire",
+      "missing": "With a missing certificate"
+    },
+    "cell": {
+      "missing": "Missing",
+      "expired": "Expired",
+      "today": "Expires today",
+      "dueIn_one": "Expires in {{count}} day",
+      "dueIn_other": "Expires in {{count}} days",
+      "valid": "Valid"
+    },
+    "menu": {
+      "open": "Open",
+      "download": "Download",
+      "validUntil": "Valid until {{date}}",
+      "expiredOn": "Expired on {{date}}"
+    },
+    "progress": "{{valid}} of {{total}} valid",
+    "none": {
+      "expired": "No expired certificate.",
+      "expiring": "No certificate about to expire.",
+      "missing": "No missing certificate."
+    },
+    "count": {
+      "expired_one": "{{count}} expired",
+      "expired_other": "{{count}} expired",
+      "expiring_one": "{{count}} expiring",
+      "expiring_other": "{{count}} expiring",
+      "valid_one": "{{count}} valid",
+      "valid_other": "{{count}} valid",
+      "missing_one": "{{count}} missing",
+      "missing_other": "{{count}} missing"
+    },
+    "groups": {
+      "attention": "Need attention",
+      "valid": "Valid",
+      "missing": "Missing"
+    },
+    "actions": {
+      "open": "Open {{name}} for {{record}}",
+      "download": "Download {{name}} for {{record}}"
+    },
+    "openRecord": "Open record",
+    "back": "Back to the list",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
   },
   "downloads": {
     "title": "Document downloads",
@@ -267,6 +311,7 @@
     "when": "When",
     "file": "File",
     "ip": "IP",
-    "empty": "No download for this filter"
+    "empty": "No download for this filter",
+    "none": "No document has been downloaded yet"
   }
 }

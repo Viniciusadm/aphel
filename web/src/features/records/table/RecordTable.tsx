@@ -11,13 +11,14 @@ import {
   type Updater,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-import { useMemo, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useMediaQuery } from '../calendar/useMediaQuery'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import { readCachedColumnWidths, writeCachedColumnWidths } from '../schema-cache'
 import { FieldValueDisplay } from '../display/FieldValueDisplay'
 import { DisplayRecordProvider } from '../display/display-record'
 import { getFieldValue } from '../fields'
@@ -71,6 +72,8 @@ const cellPadding: Record<TableDensity, string> = {
   comfortable: 'px-4 py-3',
 }
 
+const ROW_HEIGHT_KEY = '__row'
+
 export function RecordTable({
   schema,
   records,
@@ -106,6 +109,8 @@ export function RecordTable({
   const rowActions = useSlotEntries('record.list.rowActions', recordType)
   const hasRowActions = rowActions.length > 0
   const titleKey = resource?.titleField ?? fields[0]?.key
+  const bodyRef = useRef<HTMLTableSectionElement>(null)
+  const cachedWidths = useMemo(() => (isLoading ? readCachedColumnWidths(recordType) : {}), [isLoading, recordType])
 
   const columnDefs = useMemo<RecordColumn[]>(() => {
     const dataColumns: RecordColumn[] = fields.map((field) => ({
@@ -168,6 +173,17 @@ export function RecordTable({
   const padding = cellPadding[density]
   const headerGroups = table.getHeaderGroups()
   const rows = table.getRowModel().rows
+  useEffect(() => {
+    const first = bodyRef.current?.rows[0]
+    if (isLoading || mobile || !first || rows.length === 0) return
+    const widths: Record<string, number> = { [ROW_HEIGHT_KEY]: (bodyRef.current?.getBoundingClientRect().height ?? 0) / Math.max(bodyRef.current?.rows.length ?? 1, 1) }
+    columnDefs.forEach((column, index) => {
+      const cell = first.cells[index]
+      if (!cell || !column.id || column.id === SELECT_COLUMN_ID) return
+      widths[column.id] = Math.round(cell.getBoundingClientRect().width)
+    })
+    writeCachedColumnWidths(recordType, widths)
+  }, [isLoading, mobile, rows, columnDefs, recordType])
 
   if (mobile) return <div className={cn('grid min-w-0 gap-3', className)} aria-busy={isLoading || isFetching}>
     {mobileSorting && onSortChange && <details className="rounded-lg border p-3">
@@ -222,15 +238,32 @@ export function RecordTable({
             </tr>
           ))}
         </thead>
-        <tbody className={cn(isFetching && !isLoading && 'opacity-60 transition-opacity')}>
+        <tbody ref={bodyRef} className={cn(isFetching && !isLoading && 'opacity-60 transition-opacity')}>
           {isLoading
             ? Array.from({ length: loadingRows }, (_, index) => (
-                <tr key={`loading-${index}`} className="border-t" data-testid="record-table-skeleton">
-                  {columnDefs.map((column) => (
-                    <td key={column.id} className={padding}>
-                      <Skeleton className={cn('h-4', column.id === SELECT_COLUMN_ID ? 'w-4' : 'w-24')} />
-                    </td>
-                  ))}
+                <tr
+                  key={`loading-${index}`}
+                  className="border-t"
+                  data-testid="record-table-skeleton"
+                  style={cachedWidths[ROW_HEIGHT_KEY] ? { height: cachedWidths[ROW_HEIGHT_KEY] } : undefined}
+                >
+                  {columnDefs.map((column) =>
+                    column.id === SELECT_COLUMN_ID ? (
+                      <td key={column.id} className={cn('w-10', padding)}>
+                        <Skeleton className="size-4 rounded-sm" />
+                      </td>
+                    ) : (
+                      <td
+                        key={column.id}
+                        className={cn('max-w-80 align-middle', padding)}
+                        style={column.id && cachedWidths[column.id] ? { width: cachedWidths[column.id], maxWidth: cachedWidths[column.id] } : undefined}
+                      >
+                        <div className="overflow-hidden">
+                          <CellSkeleton field={fields.find((field) => field.key === column.id)} isTitle={column.id === titleKey} />
+                        </div>
+                      </td>
+                    ),
+                  )}
                 </tr>
               ))
             : rows.map((row) => (
@@ -276,6 +309,34 @@ export function RecordTable({
       {isLoading && <span className="sr-only">{t('table.loading')}</span>}
     </div>
   )
+}
+
+const CHIP_FIELD_TYPES = new Set(['select', 'multiselect'])
+const WIDE_FIELD_TYPES = new Set(['date', 'datetime', 'email', 'url'])
+const NARROW_FIELD_TYPES = new Set(['number', 'currency', 'percent', 'checkbox', 'boolean'])
+
+function CellSkeleton({ field, isTitle }: { field: FieldDefinition | undefined; isTitle: boolean }) {
+  const type = field?.field_type ?? 'text'
+  if (CHIP_FIELD_TYPES.has(type)) return <SkeletonLine line="h-5.5" className="h-5.5 w-16" />
+  if (type === 'user') {
+    return (
+      <span className="flex items-center gap-2">
+        <Skeleton className="size-6 shrink-0 rounded-full" />
+        <SkeletonLine line="h-5" className="h-4 w-12" />
+      </span>
+    )
+  }
+  if (type === 'team') {
+    return (
+      <span className="flex items-center gap-2">
+        <Skeleton className="size-4 shrink-0 rounded-sm" />
+        <SkeletonLine line="h-5" className="h-4 w-24" />
+      </span>
+    )
+  }
+  if (type === 'record') return <SkeletonLine line="h-5" className="h-4 w-28" />
+  const width = isTitle ? 'w-60' : WIDE_FIELD_TYPES.has(type) ? 'w-28' : NARROW_FIELD_TYPES.has(type) ? 'w-12' : 'w-20'
+  return <SkeletonLine line="h-5" className={cn('h-4', width)} />
 }
 
 interface SortableHeaderProps {

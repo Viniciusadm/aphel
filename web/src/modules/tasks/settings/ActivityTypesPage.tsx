@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
+import { PageShapeSkeleton } from '@/components/feedback'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast-store'
 import { NativeSelect, RequirePermission, SETTINGS_MANAGE, SortableList } from '@/sdk'
@@ -106,11 +107,13 @@ function ActivityTypesSection() {
         }
       />
       {types.isPending ? (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-        </div>
+        <PageShapeSkeleton>
+          <div className="grid gap-2" aria-busy="true">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        </PageShapeSkeleton>
       ) : types.isError ? (
         <ErrorState onRetry={() => void types.refetch()} />
       ) : (

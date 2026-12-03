@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyStateSkeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { useRecordListExtensions } from '@/kernel/modules/record-list'
 import { Slot } from '@/kernel/modules/Slot'
 import { useSlot } from '@/kernel/modules/slots'
@@ -46,8 +46,10 @@ import { sortToParam } from './query'
 import { RecordTable } from './RecordTable'
 import { SearchBox } from './SearchBox'
 import { useRecordList } from './useRecordList'
+import { readCachedRowCount, readCachedSchema, writeCachedRowCount, writeCachedSchema } from '../schema-cache'
 import { ARCHIVED_PARAM, parseArchivedParam } from './archived'
 
+const DEFAULT_LOADING_ROWS = 8
 const EMPTY_RECORDS: RecordItem[] = []
 const EMPTY_SELECTION: string[] = []
 
@@ -103,26 +105,20 @@ export interface RecordListViewProps {
 
 export function RecordListView(props: RecordListViewProps) {
   const schema = useFieldSchema(props.recordType)
-  if (schema.isPending) return <RecordListSkeleton />
-  if (schema.isError) return <ErrorState onRetry={() => void schema.refetch()} />
-  return <RecordListContent {...props} schema={schema.data} />
-}
-
-function RecordListSkeleton() {
-  return (
-    <div className="grid gap-3" aria-busy="true">
-      <div className="flex flex-wrap gap-2">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-8 w-24" />
-      </div>
-      <Skeleton className="h-64 w-full" />
-    </div>
+  const fallback = useMemo<FieldSchema>(
+    () => readCachedSchema(props.recordType) ?? { record_type: props.recordType, fields: [], operators: [] },
+    [props.recordType],
   )
+  useEffect(() => {
+    if (schema.data) writeCachedSchema(schema.data)
+  }, [schema.data])
+  if (schema.isError) return <ErrorState onRetry={() => void schema.refetch()} />
+  return <RecordListContent {...props} schema={schema.data ?? fallback} schemaPending={!schema.data} />
 }
 
 interface RecordListContentProps extends RecordListViewProps {
   schema: FieldSchema
+  schemaPending: boolean
 }
 
 function RecordListContent({
@@ -130,6 +126,7 @@ function RecordListContent({
   presets,
   defaultPreset,
   schema,
+  schemaPending,
   emptyAction,
   emptyTitle,
   emptyDescription,
@@ -274,9 +271,15 @@ function RecordListContent({
     setUrlState((current) => ({ view: view.id, search: current.search, page: 1, perPage: current.perPage }))
 
   const hasQuery = Boolean(config.filter) || urlState.search.trim() !== ''
-  const isLoading = !ready || list.isPending
+  const isLoading = !ready || schemaPending || list.isPending
   const items = list.data?.data ?? EMPTY_RECORDS
   const total = list.data?.meta.total ?? 0
+  const loadedRows = list.data ? items.length : null
+  useEffect(() => {
+    if (loadedRows !== null && !hasQuery) writeCachedRowCount(recordType, loadedRows)
+  }, [recordType, loadedRows, hasQuery])
+  const cachedRows = readCachedRowCount(recordType)
+  const loadingRows = Math.min(urlState.perPage, cachedRows || DEFAULT_LOADING_ROWS)
   const bulkContext: BulkActionContext = {
     recordType,
     selectedIds,
@@ -291,7 +294,7 @@ function RecordListContent({
 
   let body: ReactNode
   if (showCalendar && calendarField) {
-    body = ready ? (
+    body = (
       <RecordCalendar
         recordType={recordType}
         resource={resource}
@@ -302,9 +305,8 @@ function RecordListContent({
         search={urlState.search}
         archived={archivedMode === 'exclude' ? archived : archivedMode}
         onRecordClick={onRowClick}
+        enabled={ready && !schemaPending}
       />
-    ) : (
-      <RecordListSkeleton />
     )
   } else if (list.isError && !list.data) {
     body = (
@@ -327,6 +329,8 @@ function RecordListContent({
         }
       />
     )
+  } else if (isLoading && cachedRows === 0 && !hasQuery && urlState.page <= 1) {
+    body = <EmptyStateSkeleton action={Boolean(emptyAction)} />
   } else if (!isLoading && items.length === 0 && urlState.page <= 1) {
     body = (
       <EmptyState
@@ -338,9 +342,9 @@ function RecordListContent({
   } else {
     body = (
       <>
-        {!isLoading && <PaginationSummary page={urlState.page} perPage={urlState.perPage} total={total} />}
+        {isLoading ? <SkeletonLine line="h-4" className="h-3 w-16" /> : <PaginationSummary page={urlState.page} perPage={urlState.perPage} total={total} />}
         {showList ? (
-          <RecordCardList resource={resource} records={items} isLoading={isLoading} sort={sort} />
+          <RecordCardList resource={resource} records={items} isLoading={isLoading} sort={sort} loadingRows={loadingRows} />
         ) : (
         <RecordTable
           schema={schema}
@@ -352,6 +356,7 @@ function RecordListContent({
           mobileSorting={false}
           density={config.density}
           isLoading={isLoading}
+          loadingRows={loadingRows}
           isFetching={list.isFetching}
           selectedIds={selectable ? selectedIds : undefined}
           onSelectionChange={selectable ? setSelectedIds : undefined}
@@ -414,6 +419,7 @@ function RecordListContent({
 
   return (
     <div className={cn('grid min-w-0 gap-3', className)}>
+      <fieldset disabled={schemaPending} className="contents">
       {mobile ? <MobileRecordToolbar
         recordType={recordType}
         schema={extensions.filterSchema}
@@ -506,6 +512,7 @@ function RecordListContent({
         </div>
       </div>
       )}
+      </fieldset>
       {viewMissing && (
         <p role="status" className="text-sm text-muted-foreground">
           {t('views.notFound')}

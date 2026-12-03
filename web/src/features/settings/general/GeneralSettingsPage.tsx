@@ -58,6 +58,7 @@ export function GeneralSettingsPage() {
   const { t } = useTranslation('settings')
   return (
     <ConfigurationGate
+      shape="settings.general"
       fallback={(content) => (
         <Page>
           <PageHeader title={t('configuration.general.title')} description={t('configuration.general.description')} />

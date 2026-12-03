@@ -8,6 +8,7 @@ export interface WidgetRenderer {
   render: (data: unknown) => ReactNode
   isEmpty?: (data: unknown) => boolean
   settings?: SettingsField[]
+  skeleton?: (settings: Record<string, unknown>) => ReactNode
 }
 
 export interface WidgetRecordRef {

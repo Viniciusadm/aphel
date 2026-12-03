@@ -15,6 +15,8 @@ import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
+import { Pagination } from '@/components/ui/pagination'
+import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
@@ -31,7 +33,8 @@ export function SessionsPage() {
   const formatting = useRecordFormatting()
   const [starting, setStarting] = useState(false)
   const canStart = hasPermission('tasks.create')
-  const sessions = useQuery({ queryKey: callsKeys.sessions(), queryFn: () => callsApi.sessions() })
+  const [page, setPage] = useState(1)
+  const sessions = useQuery({ queryKey: [...callsKeys.sessions(), 'page', page], queryFn: () => callsApi.sessions(page) })
 
   const startButton = canStart && (
     <Button onClick={() => setStarting(true)}>
@@ -55,6 +58,8 @@ export function SessionsPage() {
           action={startButton}
         />
       ) : (
+        <>
+        <PaginationSummary page={page} perPage={sessions.data.meta.per_page} total={sessions.data.meta.total} />
         <Table>
           <caption className="sr-only">{t('sessions.title')}</caption>
           <TableHeader>
@@ -76,10 +81,10 @@ export function SessionsPage() {
                     {session.name}
                   </Link>
                 </TableCell>
-                <TableCell className="hidden tabular-nums sm:table-cell">{formatDateTime(session.created_at, formatting)}</TableCell>
+                <TableCell className="hidden whitespace-nowrap text-muted-foreground tabular-nums sm:table-cell">{formatDateTime(session.created_at, formatting)}</TableCell>
                 <TableCell className="hidden tabular-nums md:table-cell">{session.total}</TableCell>
                 <TableCell>
-                  <Badge variant={session.status === 'completed' ? 'secondary' : 'success'}>
+                  <Badge tone={session.status === 'completed' ? 'neutral' : 'primary'}>
                     {t(`sessions.status.${session.status}`)}
                   </Badge>
                 </TableCell>
@@ -94,6 +99,8 @@ export function SessionsPage() {
             ))}
           </TableBody>
         </Table>
+        <Pagination page={page} perPage={sessions.data.meta.per_page} total={sessions.data.meta.total} onPageChange={setPage} />
+        </>
       )}
       <Dialog open={starting} onOpenChange={setStarting}>
         <DialogContent>{starting && <StartSessionForm onClose={() => setStarting(false)} />}</DialogContent>

@@ -145,13 +145,7 @@ function OutgoingEmailForm({ configuration }: { configuration: OrganizationConfi
           </Button>
         }
       />
-      <Notice>
-        {t('configuration.mail.scope')}{' '}
-        <Link to="/account/mailboxes" className="font-medium underline underline-offset-4">
-          {t('configuration.mail.scopeLink')}
-        </Link>
-        .
-      </Notice>
+      <ScopeNotice />
       <MailNotConfiguredNotice showLink={false} />
       <form id="outgoing-email-form" onSubmit={(event) => void state.submit(event)} className="grid gap-6">
         <MailFields configuration={configuration} state={state} />
@@ -160,13 +154,34 @@ function OutgoingEmailForm({ configuration }: { configuration: OrganizationConfi
   )
 }
 
+function ScopeNotice() {
+  const { t } = useTranslation('settings')
+  return (
+    <div data-shape-static className="contents">
+      <Notice>
+        {t('configuration.mail.scope')}{' '}
+        <Link to="/account/mailboxes" className="font-medium underline underline-offset-4">
+          {t('configuration.mail.scopeLink')}
+        </Link>
+        .
+      </Notice>
+    </div>
+  )
+}
+
 export function OutgoingEmailPage() {
   const { t } = useTranslation('settings')
   return (
     <ConfigurationGate
+      shape="settings.outgoing-email"
       fallback={(content) => (
         <Page>
-          <PageHeader title={t('configuration.mail.title')} description={t('configuration.mail.description')} />
+          <PageHeader
+            title={t('configuration.mail.title')}
+            description={t('configuration.mail.description')}
+            actions={<Button disabled>{t('configuration.save')}</Button>}
+          />
+          <ScopeNotice />
           <MailNotConfiguredNotice showLink={false} />
           {content}
         </Page>

@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
-import { notifyError, notifySuccess } from '@/components/feedback'
+import { notifyError, notifySuccess, PageShapeSkeleton } from '@/components/feedback'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { useStagedRecordTypes } from '@/sdk'
 import { slaApi, slaKeys, useSlaPolicies, type SlaPolicy } from './api'
@@ -51,7 +51,9 @@ export function PoliciesPage() {
     <div className="grid gap-4">
       <PageHeader title={t('policies.title')} description={t('policies.description')} actions={newButton} />
       {policies.isPending ? (
-        <Skeleton className="h-32 w-full" />
+        <PageShapeSkeleton>
+          <Skeleton aria-busy="true" className="h-32 w-full" />
+        </PageShapeSkeleton>
       ) : policies.isError ? (
         <ErrorState onRetry={() => void policies.refetch()} />
       ) : policies.data.length === 0 ? (

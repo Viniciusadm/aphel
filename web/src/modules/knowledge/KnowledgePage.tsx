@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { SearchInput } from '@/components/ui/search-input'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { DOCUMENT_STATE_TONES, documentState, formatDateTime, useDebounced, useRecordFormatting } from '@/sdk'
@@ -58,10 +58,26 @@ function CreateArticleDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
+const SKELETON_ROWS = 6
+
 function SearchResults({ query }: { query: string }) {
   const t = useModuleTranslation(KNOWLEDGE_KEY)
   const results = useQuery({ queryKey: knowledgeKeys.search(query), queryFn: () => knowledgeApi.search(query) })
-  if (results.isPending) return <Skeleton className="h-32 w-full" />
+  if (results.isPending) {
+    return (
+      <div className="grid gap-2" aria-busy="true">
+        <Skeleton className="h-5.5 w-28" />
+        <ul className="grid gap-2">
+          {[0, 1, 2].map((index) => (
+            <li key={index} className="grid gap-1 rounded-md border bg-card px-3 py-2">
+              <SkeletonLine line="h-5" className="h-3.5 w-56 max-w-full" />
+              <SkeletonLine line="h-4" className="h-3 w-2/3" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
   if (results.isError) return <ErrorState onRetry={() => void results.refetch()} />
   if (results.data.items.length === 0) {
     return <EmptyState icon={BookOpen} title={t('list.noResultsTitle')} description={t('list.noResultsDescription')} />
@@ -89,7 +105,22 @@ function ArticleList() {
   const t = useModuleTranslation(KNOWLEDGE_KEY)
   const formatting = useRecordFormatting()
   const articles = useQuery({ queryKey: knowledgeKeys.list(''), queryFn: () => knowledgeApi.list('') })
-  if (articles.isPending) return <Skeleton className="h-32 w-full" />
+  if (articles.isPending) {
+    return (
+      <ul className="grid gap-2" aria-busy="true">
+        {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+          <li key={index} className="flex items-center gap-3 rounded-md border bg-card px-3 py-2">
+            <span className="grid min-w-0 flex-1 gap-0.5">
+              <SkeletonLine line="h-5" className="h-3.5 w-56 max-w-full" />
+              <SkeletonLine line="h-4" className="h-3 w-80 max-w-full" />
+            </span>
+            <Skeleton className="h-5.5 w-18" />
+            <SkeletonLine line="h-4" className="h-3 w-24" />
+          </li>
+        ))}
+      </ul>
+    )
+  }
   if (articles.isError) return <ErrorState onRetry={() => void articles.refetch()} />
   if (articles.data.length === 0) return <EmptyState icon={BookOpen} title={t('list.emptyTitle')} description={t('list.emptyDescription')} />
   return (

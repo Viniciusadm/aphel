@@ -6,7 +6,8 @@ import { useIsModuleActive } from '@/kernel/modules/registry'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
+import { SkeletonLine } from '@/components/ui/skeleton'
+import { ActivityRowSkeleton } from './components/ActivityRowSkeleton'
 import { toast } from '@/components/ui/toast-store'
 import { cn } from '@/lib/utils'
 import {useRecordActivities, useToggleActivity, type Activity, type RecordTarget} from '@/sdk'
@@ -65,9 +66,11 @@ export function ActivitiesTab({ recordType, recordId, readOnly = false, summary 
           <h2 id={titleId} className="text-base font-semibold">
             {t('tab.title')}
           </h2>
-          {tasks.isSuccess && (
+          {tasks.isSuccess ? (
             <span className="text-sm text-muted-foreground">{t('tab.openCount', { count: open.length })}</span>
-          )}
+          ) : tasks.isPending ? (
+            <SkeletonLine line="h-5" className="h-3 w-20" />
+          ) : null}
         </div>
         {canCreate && (
           <div className="flex flex-wrap gap-2">
@@ -84,10 +87,10 @@ export function ActivitiesTab({ recordType, recordId, readOnly = false, summary 
       </header>
 
       {tasks.isPending ? (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-        </div>
+        <ul className="grid gap-2" aria-busy="true">
+          <ActivityRowSkeleton />
+          <ActivityRowSkeleton />
+        </ul>
       ) : tasks.isError ? (
         <ErrorState onRetry={() => void tasks.refetch()} />
       ) : items.length === 0 ? (

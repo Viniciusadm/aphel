@@ -10,7 +10,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { type FieldSchema, formatDateTime, NativeSelect, useRecordFormatting } from '@/sdk'
 import { RUNS_PER_PAGE, useAutomationRun, useAutomationRuns, useAutomationVersions } from '../api'
-import { Pager } from '../components/Pager'
+import { Pagination } from '@/components/ui/pagination'
 import { RecordName } from '../components/RecordName'
 import { RunStatusBadge } from '../components/StatusBadges'
 import { StepTimeline } from '../components/StepTimeline'
@@ -84,7 +84,7 @@ export function RunsPanel({ automation, catalog, schema, draftSteps }: RunsPanel
             </li>
           ))}
         </ul>
-        <Pager page={page} perPage={RUNS_PER_PAGE} total={runs.data.meta.total} onPageChange={setPage} />
+        <Pagination page={page} perPage={RUNS_PER_PAGE} total={runs.data.meta.total} onPageChange={setPage} />
       </>
     )
   }

@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { useRecordFormatting } from '../formatting'
 import type { RecordResource } from '../resources'
 import type { RecordItem, SortSpec } from '../types'
@@ -8,19 +8,27 @@ interface RecordCardListProps {
   records: RecordItem[]
   isLoading: boolean
   sort: SortSpec[]
+  loadingRows?: number
 }
 
-export function RecordCardList({ resource, records, isLoading, sort }: RecordCardListProps) {
+
+export function RecordCardList({ resource, records, isLoading, sort, loadingRows = 8 }: RecordCardListProps) {
   const formatting = useRecordFormatting()
   const Item = resource.listItem
   if (!Item) return null
 
   if (isLoading && records.length === 0) {
+    const ItemSkeleton = resource.listItemSkeleton
     return (
-      <div className="grid gap-2" aria-busy="true">
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="h-14 w-full" />
+      <div className="grid gap-6" aria-busy="true">
+        <section className="grid gap-2">
+          {resource.listGroups && <SkeletonLine line="h-5" className="h-4 w-28" />}
+          <ul className="grid gap-2">
+            {Array.from({ length: loadingRows }, (_, index) =>
+              ItemSkeleton ? <ItemSkeleton key={index} /> : <Skeleton key={index} className="h-14 w-full" />,
+            )}
+          </ul>
+        </section>
       </div>
     )
   }

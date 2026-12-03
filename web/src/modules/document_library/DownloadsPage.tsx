@@ -1,7 +1,7 @@
+import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { RecordFieldInput } from '@/components/fields/RecordFieldInput'
-import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Field } from '@/components/ui/field'
@@ -9,8 +9,10 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Pagination } from '@/components/ui/pagination'
+import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ListSkeleton } from '@/features/settings/components/ListSkeleton'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, getRecordResource, useOrganizationUsers, useRecordFormatting } from '@/sdk'
 import { DOCUMENT_LIBRARY_KEY, documentFileUrl, useDownloads } from './api'
@@ -28,7 +30,7 @@ export function DownloadsPage() {
   const [page, setPage] = useState(1)
   const downloads = useDownloads({ recordId, who: who === CUSTOMERS ? '' : who, customersOnly: who === CUSTOMERS, from, to, page })
   const meta = downloads.data?.meta
-  const pages = meta ? Math.max(1, Math.ceil(meta.total / meta.per_page)) : 1
+  const filtered = Boolean(recordId || who || from || to)
   const userName = (id: string) => users.data?.find((user) => user.id === id)?.display_name ?? t('downloads.unknownUser')
   const change = <T,>(set: (value: T) => void) => (value: T) => {
     set(value)
@@ -38,7 +40,7 @@ export function DownloadsPage() {
   return (
     <Page>
       <PageHeader title={t('downloads.title')} description={t('downloads.description')} />
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t('downloads.company')}>
           {(control) => <RecordFieldInput id={control.id} targetRecordType="organizations.organization" value={recordId} onChange={change(setRecordId)} />}
         </Field>
@@ -62,11 +64,13 @@ export function DownloadsPage() {
       </div>
       {downloads.isError ? (
         <ErrorState onRetry={() => void downloads.refetch()} />
-      ) : !downloads.data ? (
-        <Skeleton className="h-40" />
+      ) : !downloads.data || !meta ? (
+        <ListSkeleton />
       ) : downloads.data.data.length === 0 ? (
-        <EmptyState title={t('downloads.empty')} />
+        <EmptyState icon={Download} title={filtered ? t('downloads.empty') : t('downloads.none')} />
       ) : (
+        <>
+        <PaginationSummary page={page} perPage={meta.per_page} total={meta.total} />
         <Table>
           <caption className="sr-only">{t('downloads.title')}</caption>
           <TableHeader>
@@ -84,25 +88,20 @@ export function DownloadsPage() {
               const title = item.record_title ?? ''
               return (
                 <TableRow key={item.id}>
-                  <TableCell>{formatDateTime(item.downloaded_at, formatting)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(item.downloaded_at, formatting)}</TableCell>
                   <TableCell>
-                    <a className="underline" href={documentFileUrl(item.document_id)} target="_blank" rel="noreferrer">{item.file_name}</a>
+                    <a className="font-medium underline-offset-2 hover:underline" href={documentFileUrl(item.document_id)} target="_blank" rel="noreferrer">{item.file_name}</a>
                   </TableCell>
                   <TableCell>{href ? <Link className="underline-offset-2 hover:underline" to={href}>{title}</Link> : title}</TableCell>
                   <TableCell>{item.customer_name ? t('downloads.customer', { name: item.customer_name }) : item.user_id ? userName(item.user_id) : t('downloads.unknownUser')}</TableCell>
-                  <TableCell>{item.ip}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{item.ip}</TableCell>
                 </TableRow>
               )
             })}
           </TableBody>
         </Table>
-      )}
-      {pages > 1 && (
-        <div className="flex items-center gap-3">
-          <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('matrix.previous')}</Button>
-          <span className="text-sm text-muted-foreground">{t('matrix.page', { page, pages })}</span>
-          <Button variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t('matrix.next')}</Button>
-        </div>
+        <Pagination page={page} perPage={meta.per_page} total={meta.total} onPageChange={setPage} />
+        </>
       )}
     </Page>
   )

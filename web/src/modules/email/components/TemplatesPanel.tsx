@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
+import { PageShapeSkeleton } from '@/components/feedback'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime, useRecordFormatting } from '@/sdk'
 import {useEmailTemplates, useRemoveTemplate} from '@/sdk'
@@ -38,10 +39,12 @@ export function TemplatesPanel({ scope }: { scope: TemplateScope }) {
         </Button>
       </div>
       {templates.isPending && (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
+        <PageShapeSkeleton>
+          <div className="grid gap-2" aria-busy="true">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        </PageShapeSkeleton>
       )}
       {templates.isError && <ErrorState onRetry={() => void templates.refetch()} />}
       {templates.isSuccess && templates.data.length === 0 && (

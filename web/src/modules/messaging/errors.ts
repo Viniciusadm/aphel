@@ -11,6 +11,8 @@ export const KNOWN_ERRORS = [
   'messaging_channel_limit_reached',
   'messaging_acting_user_unavailable',
   'whatsapp_auth_failed',
+  'telegram_auth_failed',
+  'telegram_blocked',
   'imap_auth_failed',
   'smtp_auth_failed',
   'smtp_rejected',

@@ -8,7 +8,7 @@ import type { components } from '@/modules/esign/api-types'
 import { useSession } from '@/app/session/session-context'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Badge, type BadgeProps } from '@/components/ui/badge'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,15 +17,16 @@ import {
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { fileDownloadUrl, formatDateTime, useAttachments, useRecordFormatting } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { RecordTabRenderProps } from '@/kernel/modules/define'
-import {ESIGN_KEY, SEND_PERMISSION, esignApi, esignKeys, useEsignRequests, useEsignStatus, useInvalidateEsign, type EsignRequest, type EsignRequestStatus, type EsignSignerInput, type EsignSignerStatus, type EsignProvider} from '@/sdk'
+import {ESIGN_KEY, SEND_PERMISSION, esignApi, esignKeys, useEsignRequests, useEsignStatus, useInvalidateEsign, type EsignRequest, type EsignSignerInput, type EsignProvider} from '@/sdk'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
 import { EmailSignedDialog } from './EmailSignedDialog'
+import { REQUEST_TONES, SIGNER_TONES } from './status'
 
 type Deal = components['schemas']['DealResponse']
 type Contact = components['schemas']['ContactResponse']
@@ -44,26 +45,6 @@ const KNOWN_ERRORS = [
   'esign_order_unsupported',
   'permission_denied',
 ]
-
-const REQUEST_VARIANTS: Record<EsignRequestStatus, BadgeProps['variant']> = {
-  queued: 'outline',
-  sending: 'secondary',
-  cancel_pending: 'warning',
-  cancelling: 'warning',
-  failed: 'destructive',
-  delivery_unknown: 'warning',
-  sent: 'secondary',
-  completed: 'success',
-  refused: 'destructive',
-  cancelled: 'outline',
-  expired: 'warning',
-}
-
-const SIGNER_VARIANTS: Record<EsignSignerStatus, BadgeProps['variant']> = {
-  pending: 'outline',
-  signed: 'success',
-  refused: 'destructive',
-}
 
 function notifyKnown(error: unknown, translate: (key: string) => string) {
   if (isApiError(error) && KNOWN_ERRORS.includes(error.code)) {
@@ -105,10 +86,10 @@ export function RecordSignaturesTab({ recordType, recordId, readOnly }: RecordTa
         <p className="rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-sm">{t('deal.notConfigured')}</p>
       )}
       {requests.isPending ? (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
+        <ul className="grid gap-2" aria-busy="true">
+          <RequestRowSkeleton />
+          <RequestRowSkeleton />
+        </ul>
       ) : requests.isError ? (
         <ErrorState onRetry={() => void requests.refetch()} />
       ) : requests.data.length === 0 ? (
@@ -138,6 +119,27 @@ export function RecordSignaturesTab({ recordType, recordId, readOnly }: RecordTa
   )
 }
 
+function RequestRowSkeleton() {
+  return (
+    <li aria-hidden className="grid gap-2 rounded-md border bg-card px-3 py-2">
+      <div className="flex items-center gap-2">
+        <Skeleton className="size-5 shrink-0 rounded-sm" />
+        <SkeletonLine line="h-5 flex-1" className="h-4 w-48 max-w-full" />
+        <Skeleton className="h-5.5 w-20" />
+      </div>
+      <SkeletonLine line="h-4" className="h-3 w-56 max-w-full" />
+      <div className="flex items-center gap-2">
+        <SkeletonLine line="h-5" className="h-4 w-32" />
+        <SkeletonLine line="h-5" className="h-3 w-40" />
+        <Skeleton className="ml-auto h-5.5 w-20" />
+      </div>
+      <div className="flex justify-end">
+        <Skeleton className="h-(--control-height-sm) w-24" />
+      </div>
+    </li>
+  )
+}
+
 function RequestRow({ request, canCancel }: { request: EsignRequest; canCancel: boolean }) {
   const t = useModuleTranslation(ESIGN_KEY)
   const formatting = useRecordFormatting()
@@ -161,7 +163,7 @@ function RequestRow({ request, canCancel }: { request: EsignRequest; canCancel: 
       <div className="flex flex-wrap items-center gap-2">
         <FileSignature className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <p className="min-w-0 flex-1 truncate text-sm font-medium">{request.file_name}</p>
-        <Badge variant={REQUEST_VARIANTS[request.status]}>{t(`status.${request.status}`)}</Badge>
+        <Badge tone={REQUEST_TONES[request.status]}>{t(`status.${request.status}`)}</Badge>
       </div>
       {request.status === 'delivery_unknown' && <p className="text-xs text-muted-foreground">{t('deal.deliveryUnknown')}</p>}
       <p className="text-xs text-muted-foreground">
@@ -173,7 +175,7 @@ function RequestRow({ request, canCancel }: { request: EsignRequest; canCancel: 
           <li key={signer.id} className="flex flex-wrap items-center gap-2 text-sm">
             <span className="min-w-0 truncate">{signer.name}</span>
             <span className="min-w-0 truncate text-xs text-muted-foreground">{signer.email}</span>
-            <Badge variant={SIGNER_VARIANTS[signer.status]} className="ml-auto">
+            <Badge tone={SIGNER_TONES[signer.status]} className="ml-auto">
               {t(`signerStatus.${signer.status}`)}
             </Badge>
           </li>

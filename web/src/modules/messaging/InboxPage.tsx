@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { useRecordFormatting } from '@/sdk'
 import { cn } from '@/lib/utils'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
@@ -36,6 +36,8 @@ import { Page } from '@/components/ui/page'
 
 const ALL = '__all__'
 const ASSIGNEE_FILTERS: AssigneeFilter[] = ['any', 'me', 'none']
+
+const SKELETON_ROWS = 8
 
 export function InboxPage() {
   const t = useModuleTranslation(MESSAGING_KEY)
@@ -143,11 +145,24 @@ export function InboxPage() {
           />
           <div className="min-h-0 flex-1 overflow-y-auto">
             {conversations.isPending ? (
-              <div className="grid gap-2 p-1" aria-busy="true">
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-              </div>
+              <ul className="grid gap-1" aria-busy="true">
+                {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+                  <li key={index} className="flex items-start gap-3 border-l-2 border-transparent px-2.5 py-2.5">
+                    <Skeleton className="size-10 shrink-0 rounded-full" />
+                    <span className="grid min-w-0 flex-1 gap-0.5">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <SkeletonLine line="h-5 flex-1" className="h-3.5 w-32 max-w-full" />
+                        <SkeletonLine line="h-4" className="h-3 w-8" />
+                      </span>
+                      <span className={cn('flex min-w-0 items-center gap-2', !filters.status && 'h-5.5')}>
+                        <Skeleton className="size-3 shrink-0 rounded-sm" />
+                        <SkeletonLine line="h-4 flex-1" className="h-3 w-40 max-w-full" />
+                        {!filters.status && <Skeleton className="h-5.5 w-14" />}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             ) : conversations.isError ? (
               <ErrorState onRetry={() => void conversations.refetch()} />
             ) : conversations.data.data.length === 0 ? (

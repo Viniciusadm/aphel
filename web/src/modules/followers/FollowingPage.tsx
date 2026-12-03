@@ -7,13 +7,31 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { formatDateTime, NativeSelect, recordTypeIcon, useRecordFormatting } from '@/sdk'
 import { FOLLOWED_PER_PAGE, useFollowedRecords, useFollowToggle } from './api'
 import { followedRecordHref, useRecordTypeLabel } from './labels'
 import type { FollowedRecord } from './types'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+
+const SKELETON_CARDS = 9
+
+function FollowedCardSkeleton() {
+  return (
+    <li aria-hidden className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <Skeleton className="size-10 shrink-0 rounded-lg" />
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <SkeletonLine line="h-6" className="h-4 w-48 max-w-full" />
+          <SkeletonLine line="h-5" className="h-3 w-20" />
+        </div>
+        <Skeleton className="h-5.5 w-20 shrink-0" />
+      </div>
+      <SkeletonLine line="mt-auto h-4" className="h-3 w-32" />
+    </li>
+  )
+}
 
 export function FollowingPage() {
   const { t } = useTranslation('followers')
@@ -26,11 +44,11 @@ export function FollowingPage() {
   let body
   if (followed.isPending) {
     body = (
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
-        <Skeleton className="h-32 w-full" />
-        <Skeleton className="h-32 w-full" />
-        <Skeleton className="h-32 w-full" />
-      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+        {Array.from({ length: SKELETON_CARDS }, (_, index) => (
+          <FollowedCardSkeleton key={index} />
+        ))}
+      </ul>
     )
   } else if (followed.isError) {
     body = <ErrorState onRetry={() => void followed.refetch()} />
@@ -88,7 +106,11 @@ export function FollowingPage() {
             </option>
           ))}
         </NativeSelect>
-        {total !== undefined && <span className="text-sm text-muted-foreground tabular-nums">{t('page.total', { count: total })}</span>}
+        {total !== undefined ? (
+          <span className="text-sm text-muted-foreground tabular-nums">{t('page.total', { count: total })}</span>
+        ) : followed.isPending ? (
+          <SkeletonLine line="h-5" className="h-3 w-20" />
+        ) : null}
       </div>
       {body}
     </Page>

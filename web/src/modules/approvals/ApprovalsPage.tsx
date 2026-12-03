@@ -1,5 +1,5 @@
 import { Plus, ShieldCheck } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { momentKey } from '@/sdk'
 import { Link, useSearchParams } from 'react-router'
@@ -7,7 +7,9 @@ import { useSession } from '@/app/session/session-context'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Pagination } from '@/components/ui/pagination'
+import { PaginationSummary } from '@/components/ui/pagination-summary'
+import { ListSkeleton } from '@/features/settings/components/ListSkeleton'
 import { formatDateTime, NativeSelect, useRecordFormatting } from '@/sdk'
 import { cn } from '@/lib/utils'
 import {useApprovalInbox} from '@/sdk'
@@ -38,9 +40,19 @@ export function ApprovalsPage() {
     else query.set('tab', next)
     setParams(query)
   }
+  const [requesting, setRequesting] = useState(false)
   return (
     <Page>
-      <PageHeader title={t('inbox.title')} description={t('inbox.description')} />
+      <PageHeader
+        title={t('inbox.title')}
+        description={t('inbox.description')}
+        actions={tab === 'requests' && (
+          <Button onClick={() => setRequesting(true)}>
+            <Plus aria-hidden="true" />
+            {t('newRequest.action')}
+          </Button>
+        )}
+      />
       {canManage ? (
         <Tabs value={tab} onValueChange={selectTab} className="flex flex-col gap-6">
           <TabsList variant="line" aria-label={t('inbox.title')}>
@@ -57,14 +69,13 @@ export function ApprovalsPage() {
       ) : (
         <ApprovalRequests canManage={false} />
       )}
+      <NewRequestDialog open={requesting} onOpenChange={setRequesting} />
     </Page>
   )
 }
 
 function ApprovalRequests({ canManage }: { canManage: boolean }) {
   const { t } = useTranslation('approvals')
-  const statusId = useId()
-  const [requesting, setRequesting] = useState(false)
   const boxes = APPROVAL_BOXES.filter((box) => box !== 'all' || canManage)
   const [box, setBox] = useState<ApprovalBox>('pending_for_me')
   const [status, setStatus] = useState<ApprovalStatus | ''>('pending')
@@ -73,51 +84,24 @@ function ApprovalRequests({ canManage }: { canManage: boolean }) {
 
   let body
   if (inbox.isPending) {
-    body = (
-      <div className="grid gap-2" aria-busy="true">
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="h-14 w-full" />
-      </div>
-    )
+    body = <ListSkeleton />
   } else if (inbox.isError) {
     body = <ErrorState onRetry={() => void inbox.refetch()} />
   } else if (inbox.data.data.length === 0) {
     body = <EmptyState icon={ShieldCheck} title={t('inbox.emptyTitle')} description={t(`inbox.empty.${box}`)} />
   } else {
-    const pages = Math.max(1, Math.ceil(inbox.data.meta.total / APPROVALS_PER_PAGE))
     body = (
       <>
+        <PaginationSummary page={page} perPage={APPROVALS_PER_PAGE} total={inbox.data.meta.total} />
         <RequestsTable requests={inbox.data.data} />
-        {pages > 1 && (
-          <nav
-            aria-label={t('pager.label')}
-            className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground"
-          >
-            <span>
-              {t('pager.summary', {
-                page,
-                pages,
-                total: inbox.data.meta.total,
-              })}
-            </span>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page <= 1}>
-                {t('pager.previous')}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page >= pages}>
-                {t('pager.next')}
-              </Button>
-            </div>
-          </nav>
-        )}
+        <Pagination page={page} perPage={APPROVALS_PER_PAGE} total={inbox.data.meta.total} onPageChange={setPage} />
       </>
     )
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <SegmentedControl
           aria-label={t('inbox.boxLabel')}
           size="sm"
@@ -128,11 +112,11 @@ function ApprovalRequests({ canManage }: { canManage: boolean }) {
           }}
           options={boxes.map((item) => ({ value: item, label: t(`inbox.boxes.${item}`) }))}
         />
-        <div className="flex flex-wrap items-center gap-3">
-          <Field id={statusId} label={t('inbox.status')} inline>
+        <Field label={t('inbox.status')} inline>
+          {(control) => (
             <NativeSelect
-              id={statusId}
-              className="w-44"
+              {...control}
+              className="w-full md:w-44"
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value as ApprovalStatus | '')
@@ -146,15 +130,10 @@ function ApprovalRequests({ canManage }: { canManage: boolean }) {
                 </option>
               ))}
             </NativeSelect>
-          </Field>
-          <Button onClick={() => setRequesting(true)}>
-            <Plus aria-hidden="true" />
-            {t('newRequest.action')}
-          </Button>
-        </div>
+          )}
+        </Field>
       </div>
       {body}
-      <NewRequestDialog open={requesting} onOpenChange={setRequesting} />
     </div>
   )
 }
@@ -219,7 +198,7 @@ function RequestsTable({ requests }: { requests: ApprovalRequest[] }) {
                   {formatDateTime(request.requested_at, formatting)}
                 </div>
               </TableCell>
-              <TableCell className={cn('hidden px-4 py-3 sm:table-cell', overdue && 'font-medium text-destructive')}>
+              <TableCell className={cn('hidden sm:table-cell', overdue && 'font-medium text-destructive')}>
                 {request.due_at ? formatDateTime(request.due_at, formatting) : '—'}
                 {overdue && <div className="text-xs">{t('request.overdue')}</div>}
               </TableCell>

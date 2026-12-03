@@ -2,11 +2,11 @@ import { Lock, SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { PageLoader } from '@/components/feedback/PageLoader'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import type { RecordItem } from '../types'
+import { RecordDetailSkeleton } from './RecordDetailSkeleton'
 import { RecordPageLayout, type RecordPageLayoutProps } from './RecordPageLayout'
 import { useRecordDetailData } from './use-record-detail-data'
 
@@ -49,7 +49,18 @@ export function RecordDetailPage({ recordType, recordId, actions, primaryAction,
     )
   }
 
-  if (data.status === 'loading') return <PageLoader label={t('states.loading')} />
+  if (data.status === 'loading') {
+    return (
+      <RecordDetailSkeleton
+        recordType={recordType}
+        recordId={recordId}
+        back={back}
+        fieldKeys={layout.fieldKeys}
+        readOnlyFieldKeys={layout.readOnlyFieldKeys}
+        buttons={(primaryAction ? 1 : 0) + (layout.readOnly ? 0 : 1) + 1}
+      />
+    )
+  }
 
   return (
     <RecordPageLayout

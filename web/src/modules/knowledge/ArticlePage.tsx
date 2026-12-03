@@ -13,8 +13,7 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
-import { PageLoader } from '@/components/ui/page-loader'
-import { Skeleton } from '@/components/ui/skeleton'
+import { ArticleEditorSkeleton, ArticleReaderSkeleton, RichTextSkeleton } from './ArticleSkeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { Textarea } from '@/components/ui/textarea'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
@@ -184,7 +183,7 @@ function Editor({ article }: { article: Article }) {
       </Field>
       <Field label={t('editor.body')}>
         {(control) => (
-          <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+          <Suspense fallback={<RichTextSkeleton />}>
             <RichTextEditor
               id={control.id}
               label={t('editor.body')}
@@ -213,7 +212,18 @@ export function ArticlePage() {
   const { id = '' } = useParams()
   const { hasPermission } = useSession()
   const article = useArticle(id)
-  if (article.isPending) return <PageLoader />
+  if (article.isPending) {
+    const editing = hasPermission(UPDATE_PERMISSION)
+    return (
+      <Page width="form">
+        <PageHeader
+          title={<span className="inline-block h-5 w-72 max-w-full animate-pulse rounded-md bg-muted align-middle" />}
+          back={{ to: KNOWLEDGE_PATH, label: t('editor.back') }}
+        />
+        {editing ? <ArticleEditorSkeleton canPublish={hasPermission(PUBLISH_PERMISSION)} /> : <ArticleReaderSkeleton />}
+      </Page>
+    )
+  }
   if (article.isError) return <ErrorState onRetry={() => void article.refetch()} />
   const canEdit = hasPermission(UPDATE_PERMISSION)
   const title = (canEdit ? article.data.draft_title : article.data.title) || t('list.untitled')

@@ -3,7 +3,7 @@
   "description": "Documentos por empresa ou pessoa, com tipos, validade, versões, reconhecimento automático e fila de pendências",
   "nav": {
     "inbox": "Documentos pendentes",
-    "matrix": "Situação dos documentos",
+    "matrix": "Certidões",
     "downloads": "Downloads de documentos"
   },
   "settings": {
@@ -232,15 +232,11 @@
     "saved": "Regras salvas"
   },
   "matrix": {
-    "title": "Situação dos documentos",
-    "description": "O que cada registro tem, o que está vencendo e o que falta, entre os tipos esperados.",
-    "search": "Buscar",
-    "record": "Registro",
+    "title": "Certidões",
+    "description": "Quais certidões cada registro tem, quais estão vencendo e quais faltam.",
+    "search": "Buscar empresa ou pessoa",
     "kind": "Tipo de registro",
     "empty": "Nenhum tipo de documento é esperado. Marque um tipo como esperado nas configurações.",
-    "previous": "Anterior",
-    "next": "Próxima",
-    "page": "Página {{page}} de {{pages}}",
     "situation": {
       "missing": "Falta",
       "expired": "Vencido",
@@ -249,9 +245,57 @@
       "expiring": "Vencendo",
       "valid": "Em dia"
     },
-    "filter": "Situação",
-    "all": "Todas",
-    "noRows": "Nenhum registro nesta situação."
+    "filter": "Filtrar por situação",
+    "noRows": "Nenhum registro nesta situação.",
+    "cards": {
+      "all": "Todos os registros",
+      "expired": "Com certidão vencida",
+      "expiring": "Com certidão vencendo",
+      "missing": "Com certidão faltando"
+    },
+    "cell": {
+      "missing": "Falta",
+      "expired": "Vencida",
+      "today": "Vence hoje",
+      "dueIn_one": "Vence em {{count}} dia",
+      "dueIn_other": "Vence em {{count}} dias",
+      "valid": "Em dia"
+    },
+    "menu": {
+      "open": "Abrir",
+      "download": "Baixar",
+      "validUntil": "Válida até {{date}}",
+      "expiredOn": "Venceu em {{date}}"
+    },
+    "progress": "{{valid}} de {{total}} em dia",
+    "none": {
+      "expired": "Nenhuma certidão vencida.",
+      "expiring": "Nenhuma certidão vencendo.",
+      "missing": "Nenhuma certidão faltando."
+    },
+    "count": {
+      "expired_one": "{{count}} vencida",
+      "expired_other": "{{count}} vencidas",
+      "expiring_one": "{{count}} vencendo",
+      "expiring_other": "{{count}} vencendo",
+      "valid_one": "{{count}} em dia",
+      "valid_other": "{{count}} em dia",
+      "missing_one": "{{count}} falta",
+      "missing_other": "{{count}} faltam"
+    },
+    "groups": {
+      "attention": "Precisam de atenção",
+      "valid": "Em dia",
+      "missing": "Faltando"
+    },
+    "actions": {
+      "open": "Abrir {{name}} de {{record}}",
+      "download": "Baixar {{name}} de {{record}}"
+    },
+    "openRecord": "Abrir ficha",
+    "back": "Voltar para a lista",
+    "previousPage": "Página anterior",
+    "nextPage": "Próxima página"
   },
   "downloads": {
     "title": "Downloads de documentos",
@@ -267,6 +311,7 @@
     "when": "Quando",
     "file": "Arquivo",
     "ip": "IP",
-    "empty": "Nenhum download neste filtro"
+    "empty": "Nenhum download neste filtro",
+    "none": "Nenhum documento foi baixado ainda"
   }
 }

@@ -20,6 +20,7 @@ import { CustomRecordCreateDialog } from './CustomRecordCreateDialog'
 import { objectColor } from './icons'
 import { ObjectIcon } from './ObjectIcon'
 import { KanbanBoard } from './KanbanBoard'
+import { readCachedSchema } from '@/features/records/schema-cache'
 import { CUSTOM_RECORD_READ_ONLY_KEYS, customRecordPath, objectPermission, type CustomObject } from './resources'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
@@ -56,12 +57,13 @@ function CustomRecordsContent({ object }: { object: CustomObject }) {
     [relationships.data, recordType],
   )
   const layout = useMemo(() => createLayout(schema.data), [schema.data])
+  const knownSchema = useMemo(() => schema.data ?? readCachedSchema(recordType), [schema.data, recordType])
   const selectFields = useMemo(
     () =>
-      schema.data
-        ? activeFields(schema.data).filter((field) => field.field_type === 'select' && field.options.length > 0)
+      knownSchema
+        ? activeFields(knownSchema).filter((field) => field.field_type === 'select' && field.options.length > 0)
         : [],
-    [schema.data],
+    [knownSchema],
   )
   const canCreate = hasPermission(objectPermission(object, 'create'))
   const canEdit = hasPermission(objectPermission(object, 'update'))

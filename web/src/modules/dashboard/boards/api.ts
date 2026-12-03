@@ -41,9 +41,11 @@ export function useBoards({ enabled = true, refreshMs }: { enabled?: boolean; re
 }
 
 export function useBoard(id: string, refreshMs?: number) {
+  const queryClient = useQueryClient()
   return useQuery({
     queryKey: boardsKeys.detail(id),
     queryFn: () => boardsApi.get(id),
+    placeholderData: () => queryClient.getQueryData<Board[]>(boardsKeys.list())?.find((board) => board.id === id),
     refetchInterval: refreshMs,
     retry: false,
   })

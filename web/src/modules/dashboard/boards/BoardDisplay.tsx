@@ -100,10 +100,12 @@ function BoardWidget({ board, widget, title, span }: { board: Board; widget: Boa
     >
       <h2 className="shrink-0 truncate text-sm leading-normal font-semibold tracking-wider text-muted-foreground uppercase">{title}</h2>
       {data.isPending ? (
-        <div className="grid gap-3" aria-busy="true">
-          <Skeleton className="h-12 w-1/2" />
-          <Skeleton className="h-32 w-full" />
-        </div>
+        (renderer?.skeleton?.(widget.settings ?? {}) ?? (
+          <div className="grid gap-3" aria-busy="true">
+            <Skeleton className="h-12 w-1/2" />
+            <Skeleton className="h-32 w-full" />
+          </div>
+        ))
       ) : data.isError ? (
         <ErrorState onRetry={() => void data.refetch()} />
       ) : !renderer ? (

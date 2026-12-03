@@ -1,6 +1,8 @@
 import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { ArchiveRestore, MoreHorizontal, Settings2, Trash2 } from 'lucide-react'
-import { createElement, useState } from 'react'
+import { createElement, useEffect, useState } from 'react'
+import { EmptyStateSkeleton, Skeleton, SkeletonLine } from '@/components/ui/skeleton'
+import { readStorage, writeStorage } from '@/lib/storage'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
@@ -17,7 +19,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Pagination } from '@/components/ui/pagination'
 import { SearchInput } from '@/components/ui/search-input'
 import { useSession } from '@/app/session/session-context'
-import { formatDateTime, ListSkeleton, NativeSelect, recordTypeIcon, SETTINGS_MANAGE, useRecordFormatting } from '@/sdk'
+import { formatDateTime, NativeSelect, recordTypeIcon, SETTINGS_MANAGE, useRecordFormatting } from '@/sdk'
 import {
   MAX_RETENTION_DAYS,
   MIN_RETENTION_DAYS,
@@ -39,6 +41,10 @@ function daysLeft(expiresAt: string | null | undefined): number | null {
   if (!expiresAt) return null
   return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / DAY_MS))
 }
+
+const ROWS_KEY = 'aphel.trash.rows'
+const DEFAULT_ROWS = 4
+const DEFAULT_RETENTION_DAYS = 30
 
 export function TrashPage() {
   return <TrashSection />
@@ -62,6 +68,13 @@ function TrashSection() {
   }
   const page = Math.max(1, Number(searchParams.get('page')) || 1)
   const trash = useTrash(filters, page)
+  const unfiltered = !filters.recordType && !filters.search && page === 1
+  const loadedRows = trash.data?.data.length
+  useEffect(() => {
+    if (unfiltered && loadedRows !== undefined) writeStorage(ROWS_KEY, String(loadedRows))
+  }, [unfiltered, loadedRows])
+  const storedRows = Number(readStorage(ROWS_KEY) ?? DEFAULT_ROWS)
+  const skeletonRows = Math.min(Number.isFinite(storedRows) ? storedRows : DEFAULT_ROWS, TRASH_PER_PAGE)
   const [purging, setPurging] = useState<TrashItem | null>(null)
   const [configuring, setConfiguring] = useState(false)
   const { restore, purge } = useTrashMutations()
@@ -97,7 +110,16 @@ function TrashSection() {
           canManage && (
             <Button variant="outline" onClick={() => setConfiguring(true)} disabled={!settings.data}>
               <Settings2 aria-hidden="true" />
-              {settings.data ? t('retention.button', { count: settings.data.retention_days }) : t('retention.title')}
+              {settings.data ? (
+                t('retention.button', { count: settings.data.retention_days })
+              ) : settings.isPending ? (
+                <span className="relative">
+                  <span className="invisible">{t('retention.button', { count: DEFAULT_RETENTION_DAYS })}</span>
+                  <span aria-hidden className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2 animate-pulse rounded-md bg-muted" />
+                </span>
+              ) : (
+                t('retention.title')
+              )}
             </Button>
           )
         }
@@ -123,14 +145,35 @@ function TrashSection() {
             </option>
           ))}
         </NativeSelect>
-        {trash.data && trash.data.data.length > 0 && (
+        {trash.data && trash.data.data.length > 0 ? (
           <div className="ml-auto">
             <PaginationSummary page={page} perPage={TRASH_PER_PAGE} total={trash.data.meta.total} />
           </div>
-        )}
+        ) : trash.isPending && skeletonRows > 0 ? (
+          <SkeletonLine line="ml-auto h-4" className="h-3 w-14" />
+        ) : null}
       </div>
       {trash.isPending ? (
-        <ListSkeleton />
+        skeletonRows === 0 ? (
+          <EmptyStateSkeleton />
+        ) : (
+          <ul className="divide-y rounded-lg border bg-card" aria-busy="true">
+            {Array.from({ length: skeletonRows }, (_, index) => (
+              <li key={index} className="flex items-center gap-3 p-4">
+                <Skeleton className="size-10 shrink-0 rounded-lg" />
+                <div className="grid min-w-0 flex-1 gap-0.5">
+                  <SkeletonLine line="h-6" className="h-4 w-72 max-w-full" />
+                  <SkeletonLine line="h-5" className="h-3.5 w-40" />
+                  <SkeletonLine line="h-4" className="h-3 w-64" />
+                </div>
+                <div className="flex items-center gap-1">
+                  <Skeleton className="h-(--control-height-sm) w-26" />
+                  {canManage && <Skeleton className="size-8" />}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
       ) : trash.isError ? (
         <ErrorState onRetry={() => void trash.refetch()} />
       ) : trash.data.data.length === 0 ? (

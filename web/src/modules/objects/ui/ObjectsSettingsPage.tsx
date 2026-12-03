@@ -3,7 +3,7 @@ import { Boxes, Pencil, Plus, Settings2, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { notifySuccess } from '@/components/feedback'
+import { notifySuccess, PageShapeSkeleton } from '@/components/feedback'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -70,10 +70,12 @@ function ObjectsSection() {
         }
       />
       {objects.isPending ? (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-        </div>
+        <PageShapeSkeleton>
+          <div className="grid gap-2" aria-busy="true">
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-14 w-full" />
+          </div>
+        </PageShapeSkeleton>
       ) : objects.isError ? (
         <ErrorState title={t('settings.loadError')} onRetry={() => void objects.refetch()} />
       ) : objects.data.length === 0 ? (

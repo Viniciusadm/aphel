@@ -629,12 +629,6 @@
     "restoreTitle": "Restaurar a versão {{version}} no rascunho?",
     "restoreDescription": "O rascunho atual será substituído no editor. Nada muda no que está rodando até você salvar e publicar."
   },
-  "pager": {
-    "label": "Paginação",
-    "summary": "Página {{page}} de {{pages}} · {{total}} itens",
-    "previous": "Anterior",
-    "next": "Próxima"
-  },
   "nav": {
     "automations": "Automações"
   },

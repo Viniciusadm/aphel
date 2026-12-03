@@ -13,7 +13,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
-import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyStateSkeleton } from '@/components/ui/skeleton'
 import type { RecordTabRenderProps } from '@/kernel/modules/define'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, useRecordFormatting } from '@/sdk'
@@ -82,7 +82,7 @@ export function CertificateSection({ recordType, recordId, readOnly }: RecordTab
         {certificate.data && uploadButton}
       </div>
       {certificate.isPending ? (
-        <Skeleton className="h-24 w-full" />
+        <EmptyStateSkeleton action={Boolean(uploadButton)} />
       ) : certificate.isError ? (
         <ErrorState onRetry={() => void certificate.refetch()} />
       ) : !certificate.data ? (

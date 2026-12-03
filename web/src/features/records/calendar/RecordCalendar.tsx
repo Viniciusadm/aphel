@@ -2,7 +2,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { createContext, useContext, useState, type DragEvent } from 'react'
+import { createContext, useContext, useState, type ComponentType, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { api } from '@/api'
@@ -57,6 +57,7 @@ export interface RecordCalendarProps {
   search: string
   archived?: ArchivedMode
   onRecordClick?: (record: RecordItem) => void
+  enabled?: boolean
 }
 
 interface CalendarRecords {
@@ -123,6 +124,7 @@ export function RecordCalendar({
   search,
   archived,
   onRecordClick,
+  enabled = true,
 }: RecordCalendarProps) {
   const { t } = useTranslation('records-calendar')
   const formatting = useRecordFormatting()
@@ -165,6 +167,7 @@ export function RecordCalendar({
       return { items, total }
     },
     placeholderData: keepPreviousData,
+    enabled,
   })
 
   const dayOf = (record: RecordItem): string | null => {
@@ -245,6 +248,51 @@ export function RecordCalendar({
   const shift = (direction: 1 | -1) =>
     setAnchor(mode === 'month' ? addMonths(anchor, direction) : addDays(anchor, DAYS_PER_WEEK * direction))
 
+  const loadingItems = new Map(
+    daysBetween(from, to)
+      .filter((_, index) => index % 3 === 1)
+      .map((key) => [key, [key]]),
+  )
+
+  const layoutFor = <T,>(
+    items: Map<string, T[]>,
+    getKey: (item: T) => string,
+    render: (item: T) => ReactNode,
+    Cell?: ComponentType<DayCellProps>,
+  ) =>
+    small ? (
+      <AgendaList
+        days={daysBetween(from, to).filter((key) => mode === 'week' || sameMonth(key, monthKey))}
+        todayKey={today}
+        locale={formatting.locale}
+        itemsByDay={items}
+        getKey={getKey}
+        renderItem={render}
+        emptyLabel={t('records.empty')}
+      />
+    ) : mode === 'week' ? (
+      <WeekColumns
+        days={daysBetween(from, to)}
+        todayKey={today}
+        locale={formatting.locale}
+        itemsByDay={items}
+        getKey={getKey}
+        renderItem={render}
+        Cell={Cell}
+      />
+    ) : (
+      <MonthGrid
+        monthKey={monthKey}
+        todayKey={today}
+        locale={formatting.locale}
+        itemsByDay={items}
+        getKey={getKey}
+        renderItem={render}
+        Cell={Cell}
+        weekStartsOn={weekStartsOn}
+      />
+    )
+
   const total = records.data?.total ?? 0
   const shown = records.data?.items.length ?? 0
 
@@ -300,41 +348,12 @@ export function RecordCalendar({
       {records.isError && !records.data ? (
         <ErrorState onRetry={() => void records.refetch()} />
       ) : records.isPending ? (
-        <Skeleton className="h-96 w-full" />
-      ) : small ? (
-        <AgendaList
-          days={daysBetween(from, to).filter((key) => mode === 'week' || sameMonth(key, monthKey))}
-          todayKey={today}
-          locale={formatting.locale}
-          itemsByDay={itemsByDay}
-          getKey={(record) => record.id}
-          renderItem={renderItem}
-          emptyLabel={t('records.empty')}
-        />
+        <div aria-busy="true" className="pointer-events-none">
+          {layoutFor(loadingItems, (key) => key, () => <Skeleton className="h-5 w-full rounded" />)}
+        </div>
       ) : (
         <DropContext.Provider value={dropState}>
-          {mode === 'week' ? (
-            <WeekColumns
-              days={daysBetween(from, to)}
-              todayKey={today}
-              locale={formatting.locale}
-              itemsByDay={itemsByDay}
-              getKey={(record) => record.id}
-              renderItem={renderItem}
-              Cell={DropCell}
-            />
-          ) : (
-            <MonthGrid
-              monthKey={monthKey}
-              todayKey={today}
-              locale={formatting.locale}
-              itemsByDay={itemsByDay}
-              getKey={(record) => record.id}
-              renderItem={renderItem}
-              Cell={DropCell}
-              weekStartsOn={weekStartsOn}
-            />
-          )}
+          {layoutFor(itemsByDay, (record) => record.id, renderItem, DropCell)}
         </DropContext.Provider>
       )}
     </div>

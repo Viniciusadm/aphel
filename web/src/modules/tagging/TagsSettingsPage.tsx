@@ -18,6 +18,7 @@ import {
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
+import { PageShapeSkeleton } from '@/components/feedback'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RequirePermission, SETTINGS_MANAGE } from '@/sdk'
 import {
@@ -132,10 +133,12 @@ function TagsSection() {
         />
       )}
       {tags.isPending ? (
-        <div className="grid gap-2" aria-busy="true">
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-        </div>
+        <PageShapeSkeleton>
+          <div className="grid gap-2" aria-busy="true">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        </PageShapeSkeleton>
       ) : tags.isError ? (
         <ErrorState onRetry={() => void tags.refetch()} />
       ) : tags.data.length === 0 ? (

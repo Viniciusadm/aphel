@@ -9,7 +9,6 @@ import { UserFieldInput } from '@/components/fields'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { formatDateTime, useOrganizationUsers, useRecordFormatting } from '@/sdk'
 import { cn } from '@/lib/utils'
@@ -33,6 +32,7 @@ import {
 import { KNOWN_ERRORS, errorText } from './errors'
 import { LinkDialog } from './LinkDialog'
 import { MessageAttachments } from './Attachments'
+import { ConversationPanelSkeleton } from './ConversationPanelSkeleton'
 import { ChannelIcon, LinkedRecords, StatusBadge } from './shared'
 import { Field } from '@/components/ui/field'
 
@@ -40,6 +40,7 @@ export function ConversationPanel({ conversationId, onBack }: { conversationId: 
   const t = useModuleTranslation(MESSAGING_KEY)
   const queryClient = useQueryClient()
   const detail = useConversation(conversationId)
+  const { hasPermission } = useSession()
   const markedRead = useRef(false)
   const unread = detail.data?.conversation.unread_count ?? 0
 
@@ -54,11 +55,7 @@ export function ConversationPanel({ conversationId, onBack }: { conversationId: 
 
   if (detail.isPending) {
     return (
-      <div className="grid w-full gap-3 p-4" aria-busy="true">
-        <Skeleton className="h-10 w-1/2" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
-      </div>
+      <ConversationPanelSkeleton canReply={hasPermission(REPLY_PERMISSION)} />
     )
   }
   if (detail.isError) {

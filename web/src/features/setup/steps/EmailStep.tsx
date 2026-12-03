@@ -17,7 +17,7 @@ export function EmailStep({ onDone }: { onDone: () => void }) {
       primary={configured ? { label: t('email.continue'), onClick: onDone } : undefined}
       secondary={configured ? undefined : { label: t('actions.later'), onClick: onDone }}
     >
-      <ConfigurationGate>{(settings) => <MailSettingsForm configuration={settings} />}</ConfigurationGate>
+      <ConfigurationGate shape="setup.email">{(settings) => <MailSettingsForm configuration={settings} />}</ConfigurationGate>
       {!configured && <p className="text-sm text-muted-foreground">{t('email.later')}</p>}
     </SetupStepFrame>
   )
