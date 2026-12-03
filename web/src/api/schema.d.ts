@@ -12432,7 +12432,7 @@ export interface components {
             updated_at: string;
         };
         ChangeAccessRequest: {
-            /** @example dp */
+            /** @example payroll */
             role: string;
         };
         ChangeMemberRoleRequest: {
@@ -12471,6 +12471,7 @@ export interface components {
             };
             /** Format: int64 */
             reply_window_seconds?: number | null;
+            rules?: null | components["schemas"]["ChannelRules"];
             secrets: components["schemas"]["ChannelField"][];
             webhook_path?: string | null;
         };
@@ -12534,6 +12535,13 @@ export interface components {
             status: string;
             updated_at: string;
             webhook_url?: string | null;
+        };
+        ChannelRules: {
+            max_body_chars: number;
+            max_button_title?: number;
+            max_buttons?: number;
+            max_list_options?: number;
+            media?: boolean;
         };
         ChannelTestResult: {
             detail?: string | null;
@@ -15316,6 +15324,8 @@ export interface components {
             data: {
                 hooks: components["schemas"]["HookCatalogEntry"][];
                 operations: components["schemas"]["HostOperationResponse"][];
+                points: components["schemas"]["PointCatalogEntry"][];
+                slots: components["schemas"]["SlotCatalogEntry"][];
             };
         };
         Data_ImportJobResponse: {
@@ -17755,6 +17765,7 @@ export interface components {
                 };
                 /** Format: int64 */
                 reply_window_seconds?: number | null;
+                rules?: null | components["schemas"]["ChannelRules"];
                 secrets: components["schemas"]["ChannelField"][];
                 webhook_path?: string | null;
             }[];
@@ -19070,6 +19081,7 @@ export interface components {
                 role_homes: {
                     [key: string]: string;
                 };
+                slots?: string[];
                 style?: string | null;
                 ui: boolean;
                 version: string;
@@ -20731,6 +20743,8 @@ export interface components {
         HostCatalogResponse: {
             hooks: components["schemas"]["HookCatalogEntry"][];
             operations: components["schemas"]["HostOperationResponse"][];
+            points: components["schemas"]["PointCatalogEntry"][];
+            slots: components["schemas"]["SlotCatalogEntry"][];
         };
         HostOperationResponse: {
             description: string;
@@ -24713,6 +24727,15 @@ export interface components {
             type: string;
             value: Record<string, never>;
         };
+        PointCatalogEntry: {
+            backend: boolean;
+            data_schema?: Record<string, never> | null;
+            description: string;
+            input_schema?: Record<string, never> | null;
+            key: string;
+            output_schema?: Record<string, never> | null;
+            plugin: string;
+        };
         PolicyResponse: {
             calendar_id?: string | null;
             created_at: string;
@@ -26868,6 +26891,11 @@ export interface components {
             key: string;
             name: string;
         };
+        SlotCatalogEntry: {
+            description: string;
+            key: string;
+            plugin: string;
+        };
         /** @enum {string} */
         SortDirection: "asc" | "desc";
         SortSpec: {
@@ -27881,6 +27909,7 @@ export interface components {
             role_homes: {
                 [key: string]: string;
             };
+            slots?: string[];
             style?: string | null;
             ui: boolean;
             version: string;

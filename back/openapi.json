@@ -83667,7 +83667,7 @@
         "properties": {
           "role": {
             "type": "string",
-            "example": "dp"
+            "example": "payroll"
           }
         }
       },
@@ -83817,6 +83817,16 @@
               "null"
             ],
             "format": "int64"
+          },
+          "rules": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChannelRules"
+              }
+            ]
           },
           "secrets": {
             "type": "array",
@@ -84083,6 +84093,33 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "ChannelRules": {
+        "type": "object",
+        "required": [
+          "max_body_chars"
+        ],
+        "properties": {
+          "max_body_chars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_button_title": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_buttons": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_list_options": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "media": {
+            "type": "boolean"
           }
         }
       },
@@ -95061,7 +95098,9 @@
             "type": "object",
             "required": [
               "hooks",
-              "operations"
+              "operations",
+              "points",
+              "slots"
             ],
             "properties": {
               "hooks": {
@@ -95074,6 +95113,18 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/HostOperationResponse"
+                }
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PointCatalogEntry"
+                }
+              },
+              "slots": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SlotCatalogEntry"
                 }
               }
             }
@@ -104520,6 +104571,16 @@
                   ],
                   "format": "int64"
                 },
+                "rules": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ChannelRules"
+                    }
+                  ]
+                },
                 "secrets": {
                   "type": "array",
                   "items": {
@@ -109508,6 +109569,12 @@
                     "type": "string"
                   },
                   "propertyNames": {
+                    "type": "string"
+                  }
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
                     "type": "string"
                   }
                 },
@@ -115740,7 +115807,9 @@
         "type": "object",
         "required": [
           "hooks",
-          "operations"
+          "operations",
+          "points",
+          "slots"
         ],
         "properties": {
           "hooks": {
@@ -115753,6 +115822,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/HostOperationResponse"
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PointCatalogEntry"
+            }
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotCatalogEntry"
             }
           }
         }
@@ -131450,6 +131531,47 @@
           }
         }
       },
+      "PointCatalogEntry": {
+        "type": "object",
+        "required": [
+          "key",
+          "plugin",
+          "description",
+          "backend"
+        ],
+        "properties": {
+          "backend": {
+            "type": "boolean"
+          },
+          "data_schema": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "input_schema": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "output_schema": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "plugin": {
+            "type": "string"
+          }
+        }
+      },
       "PolicyResponse": {
         "type": "object",
         "required": [
@@ -139643,6 +139765,25 @@
           }
         }
       },
+      "SlotCatalogEntry": {
+        "type": "object",
+        "required": [
+          "key",
+          "plugin",
+          "description"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          }
+        }
+      },
       "SortDirection": {
         "type": "string",
         "enum": [
@@ -143739,6 +143880,12 @@
               "type": "string"
             },
             "propertyNames": {
+              "type": "string"
+            }
+          },
+          "slots": {
+            "type": "array",
+            "items": {
               "type": "string"
             }
           },
