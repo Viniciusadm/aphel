@@ -3,8 +3,14 @@ mod config;
 mod firebird;
 mod folders;
 mod index;
+mod logging;
+#[cfg(windows)]
+mod service;
+mod setup;
 
-use std::path::PathBuf;
+use std::future::Future;
+use std::io::IsTerminal;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -43,35 +49,114 @@ enum Command {
         about = "Check the configuration, the connection to Aphel, the folders and the local sources, without sending anything"
     )]
     Check,
+    #[command(
+        about = "Ask for Aphel's address and the connector token and write the configuration file"
+    )]
+    Setup,
+    #[command(
+        about = "Install the connector as a Windows service that starts with the computer, and start it (as administrator)"
+    )]
+    Install,
+    #[command(about = "Stop and remove the Windows service (as administrator)")]
+    Uninstall,
+    #[command(hide = true)]
+    Service,
 }
 
 fn main() {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
-        )
-        .with_ansi(false)
-        .init();
     let cli = Cli::parse();
-    let path = cli.config.unwrap_or_else(config::default_path);
-    let runtime = match tokio::runtime::Runtime::new() {
-        Ok(runtime) => runtime,
-        Err(error) => {
-            eprintln!("cannot start: {error}");
-            std::process::exit(1);
-        }
+    let path = cli.config.clone().unwrap_or_else(config::default_path);
+    logging::init(&path.with_file_name("connector.log"));
+    let interactive = cli.command.is_none() && std::io::stdin().is_terminal();
+    let outcome = match cli.command {
+        Some(Command::Service) => service(path),
+        Some(Command::Install) => install(&path),
+        Some(Command::Uninstall) => uninstall(),
+        Some(Command::Setup) => setup::write(&path),
+        command => match tokio::runtime::Runtime::new() {
+            Ok(runtime) => runtime.block_on(async {
+                if interactive {
+                    return wizard(&path).await;
+                }
+                let config = Config::load(&path)?;
+                match command {
+                    Some(Command::Check) => check(config).await,
+                    _ => run(config, shutdown()).await,
+                }
+            }),
+            Err(error) => Err(error.into()),
+        },
     };
-    let outcome = runtime.block_on(async {
-        let config = Config::load(&path)?;
-        match cli.command.unwrap_or(Command::Run) {
-            Command::Run => run(config).await,
-            Command::Check => check(config).await,
-        }
-    });
-    if let Err(error) = outcome {
+    if let Err(error) = &outcome {
         eprintln!("error: {error:#}");
+    }
+    if interactive {
+        setup::pause();
+    }
+    if outcome.is_err() {
         std::process::exit(1);
     }
+}
+
+async fn shutdown() {
+    let _ = tokio::signal::ctrl_c().await;
+}
+
+async fn wizard(path: &Path) -> Result<()> {
+    println!("Aphel connector {}\n", env!("CARGO_PKG_VERSION"));
+    if !path.exists() {
+        setup::write(path)?;
+    }
+    check(Config::load(path)?).await?;
+    println!();
+    if cfg!(windows) {
+        if setup::confirm("Install it as a Windows service that starts with the computer? [y/N] ")?
+        {
+            install(path)?;
+        } else {
+            println!(
+                "Not installed. Run `aphel-connector.exe install` as administrator to install it later."
+            );
+        }
+    } else {
+        println!("Run `aphel-connector run` to start it.");
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn service(path: PathBuf) -> Result<()> {
+    service::start(path)
+}
+
+#[cfg(not(windows))]
+fn service(_path: PathBuf) -> Result<()> {
+    Err(anyhow!(
+        "the service command only exists on Windows; use run"
+    ))
+}
+
+#[cfg(windows)]
+fn install(path: &Path) -> Result<()> {
+    Config::load(path)?;
+    service::install(path)
+}
+
+#[cfg(not(windows))]
+fn install(_path: &Path) -> Result<()> {
+    Err(anyhow!(
+        "install only exists on Windows; run the connector with your system's service manager"
+    ))
+}
+
+#[cfg(windows)]
+fn uninstall() -> Result<()> {
+    service::uninstall()
+}
+
+#[cfg(not(windows))]
+fn uninstall() -> Result<()> {
+    Err(anyhow!("uninstall only exists on Windows"))
 }
 
 fn host_name() -> String {
@@ -84,7 +169,7 @@ fn host_name() -> String {
         .unwrap_or_else(|| "unknown".to_owned())
 }
 
-async fn run(config: Config) -> Result<()> {
+pub(crate) async fn run(config: Config, stop_signal: impl Future<Output = ()>) -> Result<()> {
     let api = Api::new(&config.url, &config.token)?;
     let index = Arc::new(Index::open(config.state_dir())?);
     let config = Arc::new(config);
@@ -117,7 +202,7 @@ async fn run(config: Config) -> Result<()> {
         stopped,
     ));
 
-    tokio::signal::ctrl_c().await?;
+    stop_signal.await;
     tracing::info!("stopping");
     let _ = stop.send(true);
     let _ = tokio::time::timeout(Duration::from_secs(20), async {

@@ -38,41 +38,41 @@ The program only reads the folders: it never moves, renames or deletes a file. I
 The program is `aphel-connector.exe`, one file with no other dependency. It needs to reach Aphel over HTTP or HTTPS; it does not accept connections.
 
 1. Copy `aphel-connector.exe` to a folder such as `C:\Aphel\connector`.
-2. Next to it, create `aphel-connector.toml`:
+2. Right click it and choose **Run as administrator**. With no configuration yet, it asks for Aphel's address and the connector token and writes `aphel-connector.toml` next to the program. It then connects to Aphel, lists each watched folder with how many files it would send and tests each local source, without sending anything.
+3. Answer `y` to install it as the Windows service **Aphel connector** (`AphelConnector`), which starts with the computer, restarts after a failure and runs as the local system account. That account must be able to read the watched folders; a network share needs the service to run as a user that can reach it (Services › Aphel connector › Log on).
 
-   ```toml
-   url = "http://doc01:3000"
-   token = "apc_…"
+The program keeps a log in `connector.log` next to it (the previous one in `connector.log.1` after 10 MB). When it is run with no command and something fails, the window stays open with the error until Enter is pressed.
 
-   [upload]
-   files_per_minute = 120
-   scan_minutes = 10
+The configuration file looks like this:
 
-   [sources.erp]
-   kind = "firebird"
-   host = "127.0.0.1"
-   port = 3050
-   database = "D:/Dados/ERP.fdb"
-   user = "APHEL_LEITURA"
-   password = "…"
-   charset = "WIN1252"
-   ```
+```toml
+url = "https://aphel.example.com"
+token = "apc_…"
 
-   `url` is Aphel's address and `token` the connector token. `files_per_minute` limits how fast a large folder is sent the first time; `scan_minutes` is how often the folders are checked. Each `[sources.<key>]` connects one local system that a module or plugin declares; the key must match the one shown under **Sistemas locais**. Firebird 2.5 and later are supported, without installing a Firebird client. Restrict the file to administrators, since it holds the token and the database password.
-3. Run `aphel-connector.exe check`. It connects to Aphel, lists each watched folder with how many files it would send and how long that takes, and tests each local source, without sending anything.
-4. Install it as a service with [NSSM](https://nssm.cc), as Aphel itself:
+[upload]
+files_per_minute = 120
+scan_minutes = 10
 
-   ```powershell
-   nssm install AphelConnector C:\Aphel\connector\aphel-connector.exe run
-   nssm set AphelConnector AppDirectory C:\Aphel\connector
-   nssm set AphelConnector AppStdout C:\Aphel\connector\connector.log
-   nssm set AphelConnector AppStderr C:\Aphel\connector\connector.log
-   nssm set AphelConnector AppRotateFiles 1
-   nssm set AphelConnector AppRotateBytes 10485760
-   nssm start AphelConnector
-   ```
+[sources.erp]
+kind = "firebird"
+host = "127.0.0.1"
+port = 3050
+database = "D:/Dados/ERP.fdb"
+user = "APHEL_LEITURA"
+password = "…"
+charset = "WIN1252"
+```
 
-   The service account must be able to read the watched folders. The log lists each file sent with the destination's answer and each query answered.
+`url` is Aphel's address and `token` the connector token. `files_per_minute` limits how fast a large folder is sent the first time; `scan_minutes` is how often the folders are checked. Each `[sources.<key>]` connects one local system that a module or plugin declares; the key must match the one shown under **Sistemas locais**. Firebird 2.5 and later are supported, without installing a Firebird client. Restrict the file to administrators, since it holds the token and the database password. After changing it, restart the service.
+
+| Command | What it does |
+| --- | --- |
+| (none) | The wizard above: writes the configuration when missing, checks it and offers to install the service. |
+| `setup` | Asks for the address and the token and writes the configuration file. |
+| `check` | Checks the connection, the folders and the local sources without sending anything. |
+| `install` | Installs or updates the Windows service and starts it (as administrator). |
+| `uninstall` | Stops and removes the Windows service (as administrator). |
+| `run` | Runs in the foreground until Ctrl+C. |
 
 Build it from the source with `make connector-windows` (output in `connector/target/x86_64-pc-windows-gnu/release/`).
 
