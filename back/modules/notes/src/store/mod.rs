@@ -88,7 +88,7 @@ impl NoteStore {
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(id.to_string())
-        .bind(scope.user_id().as_str())
+        .bind((!scope.is_system()).then(|| scope.user_id().as_str()))
         .bind(record.record_type.as_str())
         .bind(record.record_id.to_string())
         .bind(parent_id.map(|parent| parent.to_string()))

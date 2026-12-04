@@ -287,7 +287,7 @@ impl<'a> ActivityStore<'a> {
         )
         .bind(id.to_string())
         .bind(data.owner_id.as_ref().map(UserId::as_str))
-        .bind(scope.user_id().as_str())
+        .bind((!scope.is_system()).then(|| scope.user_id().as_str()))
         .bind(data.activity_type_id.to_string())
         .bind(&data.title)
         .bind(&data.description)
