@@ -591,7 +591,7 @@
         "key": "whatsapp",
         "name": "Atendimento WhatsApp",
         "position": 0,
-        "enabled": true,
+        "enabled": false,
         "definition": {
           "greeting": "Olá! Sou o assistente virtual. Vou te ajudar por aqui.",
           "fallback": "Não entendi. Escolha uma das opções abaixo.",

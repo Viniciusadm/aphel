@@ -556,7 +556,7 @@
         "key": "whatsapp",
         "name": "WhatsApp service",
         "position": 0,
-        "enabled": true,
+        "enabled": false,
         "definition": {
           "greeting": "Hi! I am the virtual assistant. I will help you here.",
           "fallback": "I did not understand. Choose one of the options below.",

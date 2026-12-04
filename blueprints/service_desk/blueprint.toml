@@ -1,7 +1,8 @@
 key = "service_desk"
-name = "Service desk"
+name = { en = "Service desk", pt-BR = "Central de serviços" }
 version = "1.0.0"
-description = "Requests from customers and between teams: tickets with services, responsible teams, sub-tickets that block the parent, SLA deadlines in working hours, internal notes and the customer conversation."
+description = { en = "Requests from customers and between teams, with tickets, deadlines and a knowledge base.", pt-BR = "Pedidos de clientes e entre equipes, com chamados, prazos e base de conhecimento." }
+position = 80
 
 [plugins]
 required = [

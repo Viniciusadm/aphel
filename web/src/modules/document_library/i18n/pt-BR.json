@@ -221,7 +221,7 @@
   },
   "ownerRules": {
     "title": "Empresa pela pasta",
-    "description": "Para arquivos que chegam pelo conector local: a parte do caminho da pasta que identifica a empresa e o campo do cadastro que guarda esse valor (por exemplo o código do Dexion). Testadas em ordem, antes do CNPJ do texto.",
+    "description": "Para arquivos que chegam pelo conector local: a parte do caminho da pasta que identifica a empresa e o campo do cadastro que guarda esse valor (por exemplo o código do cliente no sistema de gestão). Testadas em ordem, antes do CNPJ do texto.",
     "pattern": "Padrão do caminho",
     "patternHelp": "Expressão regular com o grupo (?<value>...). Ex.: (?:^|/)(?<value>\\d{6})/ para a pasta 000822/.",
     "recordType": "Tipo de registro",

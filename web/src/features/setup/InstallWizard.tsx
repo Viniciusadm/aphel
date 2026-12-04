@@ -24,7 +24,7 @@ import { SetupShell } from './components/SetupShell'
 import { EMPTY_BUSINESS, type BusinessAnswers } from './lib/business'
 import { clearDraft, readDraft, writeDraft } from './lib/draft'
 import { ORGANIZATION_FIELDS, SERVER_FIELDS, SERVER_MESSAGES, setupSchema, type SetupValues } from './lib/form'
-import { EMPTY_CHOICE, dependencyClosure, preselect, withIncluded, withoutSecrets, type InstallerCatalog, type ModuleChoice } from './lib/modules'
+import { EMPTY_CHOICE, dependencyClosure, preselect, profileText, withIncluded, withoutSecrets, type InstallerCatalog, type ModuleChoice } from './lib/modules'
 import { DRAFT_STEPS, isDraftStep } from './lib/steps'
 import { organizationSummary } from './lib/summary'
 import { AccountStep } from './steps/AccountStep'
@@ -109,7 +109,8 @@ export function InstallWizard() {
   }
   const advance = () => goTo(keys[index + 1] ?? 'ready')
 
-  const businessLabel = business.business_type ? t(`business.types.${business.business_type}.label`) : ''
+  const chosenProfile = catalog?.profiles.find((profile) => profile.key === business.business_type)
+  const businessLabel = chosenProfile ? profileText(chosenProfile.name, i18n.language) : ''
 
   const nextFromOrganization = async () => {
     if (await form.trigger([...ORGANIZATION_FIELDS])) goTo(hasProfiles ? 'business' : hasModules ? 'features' : 'account')
@@ -250,7 +251,7 @@ export function InstallWizard() {
     if (step === 'organization') {
       return <OrganizationStep form={form} error={error} onNext={() => void nextFromOrganization()} onRestore={() => setRestoring(true)} />
     }
-    if (step === 'business') return <BusinessStep value={business} onChange={setBusiness} error={error} onNext={nextFromBusiness} onBlank={startBlank} />
+    if (step === 'business') return <BusinessStep profiles={catalog?.profiles ?? []} value={business} onChange={setBusiness} error={error} onNext={nextFromBusiness} onBlank={startBlank} />
     if (step === 'features') {
       if (!catalog) return catalogGate(t('features.title'))
       return (

@@ -1,6 +1,8 @@
 key = "other"
-name = "Other business"
+name = { en = "Other", pt-BR = "Outro" }
 version = "1.0.0"
+description = { en = "None of the options above describes your business well.", pt-BR = "Nenhuma das opções acima descreve bem o seu negócio." }
+position = 100
 extends = "crm"
 
 [plugins]

@@ -1,7 +1,8 @@
 key = "freelancer"
-name = "Freelancer"
+name = { en = "Freelancer", pt-BR = "Freelancer" }
 version = "1.0.0"
-description = "A lean pipeline for solo professionals: from first contact to approved quote, with hourly rate, estimated hours, delivery deadline and payment terms."
+description = { en = "Independent work, with clients and quotes.", pt-BR = "Trabalho independente, com clientes e orçamentos." }
+position = 10
 extends = "crm"
 
 [plugins]

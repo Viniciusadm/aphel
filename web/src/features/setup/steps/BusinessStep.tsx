@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { OptionCard } from '@/components/ui/option-card'
 import { SetupStepFrame } from '@/kernel/setup'
-import { BUSINESS_TYPES, OFFERINGS, TEAM_SIZES, type BusinessAnswers } from '../lib/business'
+import { OFFERINGS, TEAM_SIZES, type BusinessAnswers } from '../lib/business'
+import { profileText, type InstallerProfile } from '../lib/modules'
 
 interface BusinessStepProps {
+  profiles: InstallerProfile[]
   value: BusinessAnswers
   onChange: (value: BusinessAnswers) => void
   error: string | null
@@ -11,8 +13,8 @@ interface BusinessStepProps {
   onBlank: () => void
 }
 
-export function BusinessStep({ value, onChange, error, onNext, onBlank }: BusinessStepProps) {
-  const { t } = useTranslation('setup')
+export function BusinessStep({ profiles, value, onChange, error, onNext, onBlank }: BusinessStepProps) {
+  const { t, i18n } = useTranslation('setup')
   const legend = 'text-sm font-semibold'
 
   return (
@@ -26,18 +28,20 @@ export function BusinessStep({ value, onChange, error, onNext, onBlank }: Busine
       <fieldset className="grid gap-3">
         <legend className={`${legend} mb-3`}>{t('business.typeLegend')}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          {BUSINESS_TYPES.map((type) => (
-            <OptionCard
-              key={type}
-              type="radio"
-              name="setup-business-type"
-              value={type}
-              checked={value.business_type === type}
-              onChange={() => onChange({ ...value, business_type: type })}
-              title={t(`business.types.${type}.label`)}
-              description={t(`business.types.${type}.description`)}
-            />
-          ))}
+          {profiles
+            .filter((profile) => profile.listed)
+            .map((profile) => (
+              <OptionCard
+                key={profile.key}
+                type="radio"
+                name="setup-business-type"
+                value={profile.key}
+                checked={value.business_type === profile.key}
+                onChange={() => onChange({ ...value, business_type: profile.key })}
+                title={profileText(profile.name, i18n.language)}
+                description={profile.description ? profileText(profile.description, i18n.language) : undefined}
+              />
+            ))}
         </div>
       </fieldset>
       <fieldset className="grid gap-3">

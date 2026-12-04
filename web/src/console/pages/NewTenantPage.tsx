@@ -15,6 +15,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { PasswordInput } from '@/components/ui/password-input'
 import { ErrorState } from '@/components/ui/error-state'
 import { currencyLabel, currencyOptions, timezoneOptions } from '@/features/settings/organization/lib/preferences'
+import { profileText } from '@/features/setup/lib/modules'
 import { TenantModulePicker } from '../components/TenantModulePicker'
 import { consoleApi, consoleKeys } from '../api'
 import { FormError } from '../components/FormError'
@@ -190,7 +191,7 @@ export function NewTenantPage() {
                     <option value="">{t('create.blueprintNone')}</option>
                     {catalog.data?.blueprints.map((blueprint) => (
                       <option key={blueprint.key} value={blueprint.key}>
-                        {t(`create.profiles.${blueprint.key}` as 'create.blueprintNone', { defaultValue: t('create.blueprintNone') })}
+                        {profileText(blueprint.name, i18n.language) || blueprint.key}
                       </option>
                     ))}
                   </NativeSelect>

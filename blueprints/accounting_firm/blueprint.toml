@@ -1,7 +1,8 @@
 key = "accounting_firm"
-name = "Accounting firm"
+name = { en = "Accounting firm", pt-BR = "Escritório de contabilidade" }
 version = "1.0.0"
-description = "For accounting firms: the service desk for clients' requests, plus local connectors that read the office's folders and on-premises systems, and the clients' document library."
+description = { en = "Client documents, certificates, payroll requests, tax audit and a client area.", pt-BR = "Documentos dos clientes, certidões, departamento pessoal, auditoria fiscal e área do cliente." }
+position = 90
 extends = "service_desk"
 
 [plugins]

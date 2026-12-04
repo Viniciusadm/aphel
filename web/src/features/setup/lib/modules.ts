@@ -1,7 +1,9 @@
 import type { components } from '@/api'
+import { blueprintLabel, type BlueprintLabel } from '@/kernel/modules/blueprint'
 
 export type InstallerModule = components['schemas']['InstallerModuleResponse']
 export type InstallerCatalog = components['schemas']['InstallerStatusResponse']
+export type InstallerProfile = components['schemas']['InstallerProfile']
 export type ModuleSettings = Record<string, Record<string, unknown>>
 
 export interface ModuleChoice {
@@ -68,4 +70,10 @@ export function withoutSecrets(catalog: InstallerCatalog | undefined, choice: Mo
     }),
   )
   return { ...choice, module_settings: settings }
+}
+
+export function profileText(label: unknown, language: string): string {
+  if (typeof label === 'string') return label
+  if (label && typeof label === 'object') return blueprintLabel(label as BlueprintLabel, language)
+  return ''
 }

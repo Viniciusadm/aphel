@@ -1,7 +1,8 @@
 key = "crm"
-name = "CRM"
+name = { en = "CRM", pt-BR = "CRM" }
 version = "1.0.0"
-description = "Sales and customer relationship management: contacts, companies, deals, tasks and history."
+description = { en = "Sales and customer relationship management: contacts, companies, deals, tasks and history.", pt-BR = "Vendas e relacionamento com clientes: contatos, empresas, negócios, tarefas e histórico." }
+listed = false
 
 [plugins]
 required = [

@@ -1,7 +1,8 @@
 key = "retail"
-name = "Retail and point of sale"
+name = { en = "Retail and point of sale", pt-BR = "Varejo e ponto de venda" }
 version = "1.0.0"
-description = "Shops, snack bars and venues that sell at a register: catalog, prices, sales and the plugins that complete each sale."
+description = { en = "Shops, snack bars and venues that sell at a register: catalog, prices and sales.", pt-BR = "Lojas, lanchonetes e espaços que vendem no caixa: catálogo, preços e vendas." }
+position = 70
 
 [plugins]
 required = [

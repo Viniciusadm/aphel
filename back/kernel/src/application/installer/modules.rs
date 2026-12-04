@@ -12,6 +12,11 @@ use crate::modules::App;
 #[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 pub struct InstallerProfile {
     pub key: String,
+    #[schema(value_type = Object)]
+    pub name: Value,
+    #[schema(value_type = Option<Object>)]
+    pub description: Option<Value>,
+    pub listed: bool,
     pub required: Vec<String>,
     pub modules: Vec<String>,
 }

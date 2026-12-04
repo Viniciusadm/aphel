@@ -51,48 +51,6 @@
     "teamLegend": "How many people will use Aphel?",
     "optional": "Optional",
     "required": "Choose the kind of business to continue.",
-    "types": {
-      "freelancer": {
-        "label": "Freelancer",
-        "description": "Independent work, with clients and quotes."
-      },
-      "agency": {
-        "label": "Agency",
-        "description": "Marketing, design, development or communication for clients."
-      },
-      "real_estate": {
-        "label": "Real estate",
-        "description": "Property sales and rentals, brokers and listings."
-      },
-      "consultancy": {
-        "label": "Consultancy",
-        "description": "Projects, advisory and specialized services."
-      },
-      "saas": {
-        "label": "Software / SaaS",
-        "description": "Digital product sold by subscription or license."
-      },
-      "sales": {
-        "label": "B2B sales",
-        "description": "A sales team selling products or services to other organizations."
-      },
-      "retail": {
-        "label": "Retail and point of sale",
-        "description": "Shops, snack bars and venues that sell at a register: catalog, prices and sales."
-      },
-      "service_desk": {
-        "label": "Service desk",
-        "description": "Requests from customers and between teams, with tickets, deadlines and a knowledge base."
-      },
-      "accounting_firm": {
-        "label": "Accounting firm",
-        "description": "Client documents, certificates, payroll requests, tax audit and a client area."
-      },
-      "other": {
-        "label": "Other",
-        "description": "None of the options above describes your business well."
-      }
-    },
     "offerings": {
       "product": {
         "label": "Products",

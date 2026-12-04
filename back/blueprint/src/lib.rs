@@ -22,6 +22,19 @@ pub enum Label {
     Localized(BTreeMap<String, String>),
 }
 
+impl Label {
+    pub fn text(&self, locale: &str) -> &str {
+        match self {
+            Self::Text(text) => text,
+            Self::Localized(texts) => texts
+                .get(locale)
+                .or_else(|| texts.get("en"))
+                .or_else(|| texts.values().next())
+                .map_or("", String::as_str),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct NavigationSection {
     pub key: String,
@@ -52,13 +65,21 @@ pub struct Configuration {
     pub packages: Vec<String>,
 }
 
+fn listed_default() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Blueprint {
     pub key: String,
-    pub name: String,
+    pub name: Label,
     pub version: String,
     #[serde(default)]
-    pub description: Option<String>,
+    pub description: Option<Label>,
+    #[serde(default)]
+    pub position: Option<i32>,
+    #[serde(default = "listed_default")]
+    pub listed: bool,
     #[serde(default)]
     pub extends: Option<String>,
     #[serde(default)]
@@ -74,9 +95,11 @@ pub struct Blueprint {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ResolvedBlueprint {
     pub key: String,
-    pub name: String,
+    pub name: Label,
     pub version: String,
-    pub description: Option<String>,
+    pub description: Option<Label>,
+    pub position: Option<i32>,
+    pub listed: bool,
     pub lineage: Vec<String>,
     pub required: Vec<String>,
     pub recommended: Vec<String>,
@@ -263,6 +286,8 @@ impl Catalog {
             name: leaf.name.clone(),
             version: leaf.version.clone(),
             description: leaf.description.clone(),
+            position: leaf.position,
+            listed: leaf.listed,
             lineage: chain
                 .iter()
                 .map(|blueprint| blueprint.key.clone())

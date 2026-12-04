@@ -856,8 +856,11 @@ export interface components {
             host: string;
         };
         InstallerProfile: {
+            description?: Record<string, never> | null;
             key: string;
+            listed: boolean;
             modules: string[];
+            name: Record<string, never>;
             required: string[];
         };
         InvitationDetailsResponse: {

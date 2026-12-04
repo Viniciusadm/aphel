@@ -1,7 +1,8 @@
 key = "saas"
-name = "SaaS"
+name = { en = "Software / SaaS", pt-BR = "Software / SaaS" }
 version = "1.0.0"
-description = "For subscription software organizations: from trial to closed subscription, with plan, MRR, number of seats, trial end and renewal date."
+description = { en = "Digital product sold by subscription or license.", pt-BR = "Produto digital vendido por assinatura ou licença." }
+position = 50
 extends = "crm"
 
 [plugins]

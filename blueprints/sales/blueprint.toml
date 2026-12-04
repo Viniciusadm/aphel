@@ -1,7 +1,8 @@
 key = "sales"
-name = "B2B Sales"
+name = { en = "B2B sales", pt-BR = "Vendas B2B" }
 version = "1.0.0"
-description = "Consultative pipeline for selling to other businesses: qualification, demo, proposal and negotiation, with account industry, size and revenue, plus conversion metrics."
+description = { en = "A sales team selling products or services to other organizations.", pt-BR = "Equipe comercial vendendo produtos ou serviços para empresas." }
+position = 60
 extends = "crm"
 
 [plugins]

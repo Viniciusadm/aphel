@@ -1,7 +1,8 @@
 key = "real_estate"
-name = "Real Estate"
+name = { en = "Real estate", pt-BR = "Imobiliária" }
 version = "1.0.0"
-description = "For real estate agencies and agents: sales and rental workflow, property details, rental fields that only appear when the deal is a rental, showings, inspections and client profile tags."
+description = { en = "Property sales and rentals, brokers and listings.", pt-BR = "Venda e locação de imóveis, corretores e captações." }
+position = 30
 extends = "crm"
 
 [plugins]

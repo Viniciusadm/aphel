@@ -3760,18 +3760,32 @@
         "type": "object",
         "required": [
           "key",
+          "name",
+          "listed",
           "required",
           "modules"
         ],
         "properties": {
+          "description": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "key": {
             "type": "string"
+          },
+          "listed": {
+            "type": "boolean"
           },
           "modules": {
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "name": {
+            "type": "object"
           },
           "required": {
             "type": "array",

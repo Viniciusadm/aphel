@@ -1,7 +1,8 @@
 key = "agency"
-name = "Agency"
+name = { en = "Agency", pt-BR = "Agência" }
 version = "1.0.0"
-description = "For marketing, design and development agencies: new projects and contract renewals in separate workflow, with scope, contracted services, monthly retainer, and briefing and presentation tasks."
+description = { en = "Marketing, design, development or communication for clients.", pt-BR = "Marketing, design, desenvolvimento ou comunicação para clientes." }
+position = 20
 extends = "crm"
 
 [plugins]

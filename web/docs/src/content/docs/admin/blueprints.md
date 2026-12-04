@@ -48,9 +48,10 @@ A blueprint is a TOML file in `blueprints/<key>/blueprint.toml`. This is the ful
 
 ```toml
 key = "crm"
-name = "CRM"
+name = { en = "CRM", pt-BR = "CRM" }
 version = "1.0.0"
-description = "Sales and customer relationship management."
+description = { en = "Sales and customer relationship management.", pt-BR = "Vendas e relacionamento com clientes." }
+listed = false
 
 [plugins]
 required = ["people", "organizations", "deals"]
@@ -67,8 +68,9 @@ A child blueprint extends it:
 
 ```toml
 key = "freelancer"
-name = "Freelancer"
+name = { en = "Freelancer", pt-BR = "Freelancer" }
 version = "1.0.0"
+position = 10
 extends = "crm"
 
 [plugins]
@@ -82,7 +84,10 @@ packages = ["freelancer"]
 | Field | Meaning |
 | --- | --- |
 | `key` | Unique identifier. Lowercase letters, digits, `_` and `-`. |
-| `name`, `version`, `description` | Shown in the installer. The description is optional. |
+| `name`, `description` | Shown in the installer and in the operator console, either as plain text or as a table of texts per language (`en`, `pt-BR`); English is the fallback. The description is optional. Neither is inherited. |
+| `version` | Version of the blueprint. |
+| `position` | Order in the installer's list of business types; blueprints without one come last, by key. Not inherited. |
+| `listed` | `false` hides the blueprint from the installer's list of business types (it is still offered in the operator console). Defaults to `true`; not inherited. |
 | `extends` | Key of a parent blueprint. Chains are resolved from the root down. An unknown parent or a cycle is an error. |
 | `[plugins] required` | Modules that are always installed. |
 | `[plugins] recommended` | Modules pre-selected in the installer. A module that is required is never also listed as recommended. |

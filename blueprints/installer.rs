@@ -89,7 +89,7 @@ pub fn installer_profiles() -> Vec<aphel_kernel::application::installer::modules
 {
     let app = aphel_kernel::modules::app();
     let compiled = |key: &String| app.module(key).is_some();
-    catalog()
+    let mut blueprints: Vec<_> = catalog()
         .resolve_all()
         .expect("valid embedded blueprints")
         .into_iter()
@@ -99,9 +99,19 @@ pub fn installer_profiles() -> Vec<aphel_kernel::application::installer::modules
                 .map(str::to_owned)
                 .all(|key| compiled(&key))
         })
+        .collect();
+    blueprints.sort_by_key(|blueprint| blueprint.position.unwrap_or(i32::MAX));
+    blueprints
+        .into_iter()
         .map(
             |blueprint| aphel_kernel::application::installer::modules::InstallerProfile {
                 key: blueprint.key.clone(),
+                name: serde_json::to_value(&blueprint.name).unwrap_or_default(),
+                description: blueprint
+                    .description
+                    .as_ref()
+                    .and_then(|description| serde_json::to_value(description).ok()),
+                listed: blueprint.listed,
                 required: blueprint.required.clone(),
                 modules: blueprint.plugins().map(str::to_owned).collect(),
             },
@@ -134,7 +144,7 @@ impl aphel_kernel::application::installer::InstallerBlueprintSource for Blueprin
         Some(
             aphel_kernel::application::installer::modules::InstallerIdentity {
                 key: blueprint.key,
-                name: blueprint.name,
+                name: blueprint.name.text("en").to_owned(),
                 home: blueprint.navigation.home,
                 sections: blueprint
                     .navigation
