@@ -192,6 +192,8 @@ export interface components {
             runs_in_assisted_mode: boolean;
         };
         AgentResponse: {
+            /** @example external */
+            approval_scope: string;
             conditions?: null | components["schemas"]["FilterNode"];
             enabled: boolean;
             id: string;
@@ -303,6 +305,8 @@ export interface components {
         };
         Data_AgentResponse: {
             data: {
+                /** @example external */
+                approval_scope: string;
                 conditions?: null | components["schemas"]["FilterNode"];
                 enabled: boolean;
                 id: string;
@@ -335,6 +339,8 @@ export interface components {
             };
         };
         AgentInput: {
+            /** @example external */
+            approval_scope?: string;
             conditions?: null | components["schemas"]["FilterNode"];
             enabled: boolean;
             instructions?: string | null;
@@ -368,6 +374,8 @@ export interface components {
         };
         Data_Vec_AgentResponse: {
             data: {
+                /** @example external */
+                approval_scope: string;
                 conditions?: null | components["schemas"]["FilterNode"];
                 enabled: boolean;
                 id: string;

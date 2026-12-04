@@ -400,6 +400,56 @@ pub(crate) async fn latest_linked_conversation(
     Ok(id.and_then(|id| Uuid::parse_str(&id).ok()))
 }
 
+pub(crate) struct ThreadMessage {
+    pub(crate) direction: String,
+    pub(crate) sender: String,
+    pub(crate) sender_name: Option<String>,
+    pub(crate) subject: Option<String>,
+    pub(crate) body: String,
+    pub(crate) at: chrono::DateTime<chrono::Utc>,
+    pub(crate) attachments: Vec<String>,
+}
+
+pub(crate) async fn recent_thread(
+    pool: &MySqlPool,
+    conversation_id: Uuid,
+    limit: u32,
+) -> Result<Vec<ThreadMessage>, AppError> {
+    let rows = sqlx::query(
+        "SELECT m.id, m.direction, m.sender, m.sender_name, m.subject, m.body, m.created_at, \
+         (SELECT GROUP_CONCAT(COALESCE(a.filename, a.kind) ORDER BY a.created_at SEPARATOR '\\n') \
+          FROM messaging_attachments a WHERE a.message_id = m.id) AS attachments \
+         FROM messaging_messages m WHERE m.conversation_id = ? \
+         AND m.message_type NOT IN ('auto_reply', 'bounce') \
+         ORDER BY m.created_at DESC, m.id DESC LIMIT ?",
+    )
+    .bind(conversation_id.to_string())
+    .bind(limit)
+    .fetch_all(pool)
+    .await?;
+    rows.iter()
+        .rev()
+        .map(|row| {
+            let at: NaiveDateTime = row.try_get("created_at")?;
+            let attachments: Option<String> = row.try_get("attachments")?;
+            Ok(ThreadMessage {
+                direction: row.try_get("direction")?,
+                sender: row.try_get("sender")?,
+                sender_name: row.try_get("sender_name")?,
+                subject: row.try_get("subject")?,
+                body: row.try_get("body")?,
+                at: at.and_utc(),
+                attachments: attachments
+                    .unwrap_or_default()
+                    .lines()
+                    .filter(|line| !line.trim().is_empty())
+                    .map(str::to_owned)
+                    .collect(),
+            })
+        })
+        .collect()
+}
+
 pub(crate) async fn delivered_to(
     pool: &MySqlPool,
     record: &RecordRef,

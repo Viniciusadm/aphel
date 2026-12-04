@@ -36,5 +36,8 @@
   "Canceled": { "pt-BR": "Cancelado", "en": "Canceled" },
   "Customer tickets": { "pt-BR": "Chamados do cliente", "en": "Customer tickets" },
   "Ticket status": { "pt-BR": "Situação do chamado", "en": "Ticket status" },
-  "Open ticket": { "pt-BR": "Abrir chamado", "en": "Open ticket" }
+  "Open ticket": { "pt-BR": "Abrir chamado", "en": "Open ticket" },
+  "Ticket tasks": { "pt-BR": "Tarefas do chamado", "en": "Ticket tasks" },
+  "Complete a ticket task": { "pt-BR": "Concluir tarefa do chamado", "en": "Complete a ticket task" },
+  "Change the ticket": { "pt-BR": "Alterar o chamado", "en": "Change the ticket" }
 }

@@ -55,6 +55,7 @@ pub(crate) async fn response(ctx: &Ctx<'_>, agent: Agent, locale: &str) -> Agent
         tools: agent.tools,
         success_conditions: agent.success_conditions,
         requires_approval: agent.requires_approval,
+        approval_scope: agent.approval_scope,
         max_steps: agent.max_steps,
         tier: agent.tier,
         position: agent.position,
@@ -150,6 +151,12 @@ pub(crate) fn check(
             ));
         }
     }
+    if !crate::model::APPROVAL_SCOPES.contains(&input.approval_scope.as_str()) {
+        violations.push(FieldViolation::new(
+            "approval_scope",
+            "use writes or external",
+        ));
+    }
     if !(1..=MAX_STEPS).contains(&input.max_steps) {
         violations.push(FieldViolation::new(
             "max_steps",
@@ -170,6 +177,7 @@ pub(crate) fn snapshot(agent: Option<&Agent>) -> Value {
                 "tools": agent.tools,
                 "success_conditions": agent.success_conditions,
                 "requires_approval": agent.requires_approval,
+                "approval_scope": agent.approval_scope,
                 "max_steps": agent.max_steps,
                 "tier": agent.tier,
                 "position": agent.position,
@@ -220,6 +228,7 @@ pub(crate) fn build(id: Uuid, input: AgentInput, version: u32) -> Agent {
         tools,
         success_conditions: input.success_conditions.filter(|value| !value.is_null()),
         requires_approval: input.requires_approval,
+        approval_scope: input.approval_scope,
         max_steps: input.max_steps,
         tier: input.tier,
         position: input.position,

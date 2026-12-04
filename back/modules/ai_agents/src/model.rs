@@ -20,6 +20,9 @@ pub(crate) const OUTCOME_RESOLVED: &str = "resolved";
 pub(crate) const OUTCOME_HANDOFF: &str = "handoff";
 pub(crate) const DEFAULT_MAX_STEPS: u32 = 6;
 pub(crate) const MAX_STEPS: u32 = 20;
+pub(crate) const APPROVE_WRITES: &str = "writes";
+pub(crate) const APPROVE_EXTERNAL: &str = "external";
+pub(crate) const APPROVAL_SCOPES: [&str; 2] = [APPROVE_WRITES, APPROVE_EXTERNAL];
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Agent {
@@ -31,6 +34,7 @@ pub(crate) struct Agent {
     pub(crate) tools: Vec<String>,
     pub(crate) success_conditions: Option<Value>,
     pub(crate) requires_approval: bool,
+    pub(crate) approval_scope: String,
     pub(crate) max_steps: u32,
     pub(crate) tier: String,
     pub(crate) position: i32,
@@ -88,6 +92,8 @@ pub(crate) struct AgentResponse {
     #[schema(value_type = Option<FilterNodeSchema>)]
     pub(crate) success_conditions: Option<Value>,
     pub(crate) requires_approval: bool,
+    #[schema(example = "external")]
+    pub(crate) approval_scope: String,
     #[schema(example = 6)]
     pub(crate) max_steps: u32,
     #[schema(example = "strong")]
@@ -116,6 +122,9 @@ pub(crate) struct AgentInput {
     pub(crate) success_conditions: Option<Value>,
     #[serde(default = "yes")]
     pub(crate) requires_approval: bool,
+    #[serde(default = "default_approval_scope")]
+    #[schema(example = "external")]
+    pub(crate) approval_scope: String,
     #[serde(default = "default_max_steps")]
     #[schema(example = 6)]
     pub(crate) max_steps: u32,
@@ -130,6 +139,10 @@ pub(crate) struct AgentInput {
 
 pub(crate) fn yes() -> bool {
     true
+}
+
+pub(crate) fn default_approval_scope() -> String {
+    APPROVE_WRITES.to_owned()
 }
 
 pub(crate) fn default_max_steps() -> u32 {

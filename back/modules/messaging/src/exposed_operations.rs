@@ -48,6 +48,72 @@ fn reply<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RecordReplyInput {
+    record_type: String,
+    record_id: String,
+    body: String,
+}
+
+fn reply_on_record<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
+    Box::pin(async move {
+        ctx.scope.require(&VIEW)?;
+        ctx.scope.require(&REPLY)?;
+        let input: RecordReplyInput = operation_input(input)?;
+        if let Some(subject) = aphel_sdk::ai_agents::current_subject()
+            && (subject.record_type.as_str() != input.record_type.trim()
+                || subject.record_id.to_string() != input.record_id.trim())
+        {
+            return Err(AppError::forbidden_code(
+                REPLY_OTHER_RECORD,
+                "an agent can only reply on the record it is handling",
+            ));
+        }
+        let record = accessible_record(
+            ctx,
+            &input.record_type,
+            &input.record_id,
+            RecordAccess::Read,
+        )
+        .await?;
+        let conversation_id = store::latest_linked_conversation(ctx.pool(), &record)
+            .await?
+            .ok_or_else(|| {
+                AppError::validation_code(
+                    crate::automation::NO_CONVERSATION,
+                    "the record has no linked conversation to reply on",
+                )
+            })?;
+        let (_, conversation, message) = sending::queue_reply(
+            ctx,
+            ctx.scope,
+            conversation_id,
+            &input.body,
+            OutgoingContent::default(),
+        )
+        .await?;
+        operation_output(json!({
+            "conversation_id": conversation.id,
+            "message_id": message.id,
+            "status": message.status,
+        }))
+    })
+}
+
+pub(crate) fn reply_on_record_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "record_type": { "type": "string", "description": "Type of the record whose conversation gets the reply, e.g. tickets.ticket" },
+            "record_id": { "type": "string", "format": "uuid" },
+            "body": { "type": "string", "minLength": 1, "maxLength": 4000, "description": "The message to the customer, in their language, ready to send" }
+        },
+        "required": ["record_type", "record_id", "body"],
+        "additionalProperties": false
+    })
+}
+
+#[derive(Deserialize)]
 struct RecordInput {
     record_type: String,
     record_id: String,
@@ -187,11 +253,28 @@ fn ingest<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
 const OP_MESSAGING_REPLY: OperationKey<Value, Value> = operation!("messaging.reply");
 const OP_MESSAGING_SEND_TO: OperationKey<Value, Value> = operation!("messaging.send_to");
 const OP_MESSAGING_INGEST: OperationKey<Value, Value> = operation!("messaging.ingest");
+const OP_MESSAGING_REPLY_ON_RECORD: OperationKey<Value, Value> =
+    operation!("messaging.reply_on_record");
 pub(crate) const INGEST_CHANNEL_NOT_FOUND: &str = "messaging_channel_not_found";
 const INGEST_TOO_LARGE: &str = "messaging_ingest_too_large";
+const REPLY_OTHER_RECORD: &str = "messaging_reply_other_record";
 
 pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
     app.operation(OP_MESSAGING_INGEST, OperationSpec::write("Deliver messages received and delivery statuses of a channel provided by the calling plugin (only the plugin that contributes the channel kind may call it): { channel_id, messages: [{ external_id, from, from_name?, subject?, body, message_type, sent_at?, attachments?: [{ kind, mime_type?, filename?, file_id?, media_ref? }], option_id? }], statuses: [{ external_id, status: sent|delivered|read|failed, at?, error? }] } -> { queued, statuses }"), ingest);
     app.operation(OP_MESSAGING_REPLY, OperationSpec::write("Queue a reply in a shared inbox conversation (needs messaging view and reply permissions): { conversation_id, body }").durable(), reply);
+    app.operation(
+        OP_MESSAGING_REPLY_ON_RECORD,
+        OperationSpec::external(
+            "Reply to the customer in the latest shared inbox conversation linked to a record, through the same channel (e-mail or WhatsApp): { record_type, record_id, body } -> { conversation_id, message_id, status }",
+        )
+        .durable()
+        .labelled(aphel_sdk::platform::application::fields::LocalizedLabels::of(&[
+            ("pt-BR", "Responder o cliente na conversa do registro"),
+            ("en", "Reply to the customer on the record's conversation"),
+        ]))
+        .ai_tool()
+        .with_schemas(reply_on_record_schema(), json!({ "type": "object" })),
+        reply_on_record,
+    );
     app.operation(OP_MESSAGING_SEND_TO, OperationSpec::write("Queue a message to a phone, a user or a record with a phone, opening the conversation when there is none (needs messaging view and reply permissions; opt-outs and the reply window of the channel apply): { channel_id?, phone? | user_id? | record?: { record_type, record_id }, about?: { record_type, record_id }, body?, content?, closed_window_content?, purpose?: transactional|marketing } -> { conversation_id, message_id, status }").durable(), send_to);
 }

@@ -17,7 +17,7 @@ fn utc(value: NaiveDateTime) -> DateTime<Utc> {
 
 macro_rules! agents {
     () => {
-        "SELECT id, name, record_type, instructions, conditions, tools, success_conditions, requires_approval, max_steps, \
+        "SELECT id, name, record_type, instructions, conditions, tools, success_conditions, requires_approval, approval_scope, max_steps, \
          tier, position, enabled, version \
          FROM ai_agents "
     };
@@ -37,6 +37,7 @@ fn agent(row: &MySqlRow) -> Result<Agent, AppError> {
         tools,
         success_conditions: success_conditions.map(|Json(value)| value),
         requires_approval: row.try_get("requires_approval")?,
+        approval_scope: row.try_get("approval_scope")?,
         max_steps: u32::from(row.try_get::<u16, _>("max_steps")?),
         tier: row.try_get("tier")?,
         position: row.try_get("position")?,
@@ -94,7 +95,7 @@ pub(crate) async fn name_taken(
 pub(crate) async fn insert_agent(tx: &mut Tx, agent: &Agent) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO ai_agents (id, name, record_type, instructions, conditions, tools, success_conditions, requires_approval, \
-         max_steps, tier, position, enabled, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+         approval_scope, max_steps, tier, position, enabled, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
     )
     .bind(agent.id.to_string())
     .bind(&agent.name)
@@ -104,6 +105,7 @@ pub(crate) async fn insert_agent(tx: &mut Tx, agent: &Agent) -> Result<(), AppEr
     .bind(Json(&agent.tools))
     .bind(agent.success_conditions.as_ref().map(Json))
     .bind(agent.requires_approval)
+    .bind(&agent.approval_scope)
     .bind(agent.max_steps)
     .bind(&agent.tier)
     .bind(agent.position)
@@ -116,7 +118,7 @@ pub(crate) async fn insert_agent(tx: &mut Tx, agent: &Agent) -> Result<(), AppEr
 pub(crate) async fn update_agent(tx: &mut Tx, agent: &Agent) -> Result<bool, AppError> {
     Ok(sqlx::query(
         "UPDATE ai_agents SET name = ?, record_type = ?, instructions = ?, conditions = ?, tools = ?, success_conditions = ?, \
-         requires_approval = ?, max_steps = ?, tier = ?, position = ?, enabled = ?, version = version + 1 \
+         requires_approval = ?, approval_scope = ?, max_steps = ?, tier = ?, position = ?, enabled = ?, version = version + 1 \
          WHERE id = ? AND version = ?",
     )
     .bind(&agent.name)
@@ -126,6 +128,7 @@ pub(crate) async fn update_agent(tx: &mut Tx, agent: &Agent) -> Result<bool, App
     .bind(Json(&agent.tools))
     .bind(agent.success_conditions.as_ref().map(Json))
     .bind(agent.requires_approval)
+    .bind(&agent.approval_scope)
     .bind(agent.max_steps)
     .bind(&agent.tier)
     .bind(agent.position)

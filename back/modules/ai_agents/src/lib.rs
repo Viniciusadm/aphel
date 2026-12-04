@@ -46,6 +46,11 @@ impl Module for AiAgentsModule {
                 2,
                 "add the autonomous mode to AI agents",
                 include_str!("../migrations/0002_add_autonomous_mode.sql"),
+            ))
+            .migration(Migration::new(
+                3,
+                "choose which agent actions need approval",
+                include_str!("../migrations/0003_approval_scope.sql"),
             ));
         manifest.base = manifest
             .base

@@ -11000,6 +11000,8 @@ export interface components {
             path: string;
         };
         AgentInput: {
+            /** @example external */
+            approval_scope?: string;
             conditions?: null | components["schemas"]["FilterNode"];
             enabled: boolean;
             instructions?: string | null;
@@ -11037,6 +11039,8 @@ export interface components {
             statement: string;
         };
         AgentResponse: {
+            /** @example external */
+            approval_scope: string;
             conditions?: null | components["schemas"]["FilterNode"];
             enabled: boolean;
             id: string;
@@ -13799,6 +13803,8 @@ export interface components {
         };
         Data_AgentResponse: {
             data: {
+                /** @example external */
+                approval_scope: string;
                 conditions?: null | components["schemas"]["FilterNode"];
                 enabled: boolean;
                 id: string;
@@ -17511,6 +17517,8 @@ export interface components {
         };
         Data_Vec_AgentResponse: {
             data: {
+                /** @example external */
+                approval_scope: string;
                 conditions?: null | components["schemas"]["FilterNode"];
                 enabled: boolean;
                 id: string;
@@ -21115,8 +21123,11 @@ export interface components {
             modules?: string[];
         };
         InstallerProfile: {
+            description?: Record<string, never> | null;
             key: string;
+            listed: boolean;
             modules: string[];
+            name: Record<string, never>;
             required: string[];
         };
         InstallerRestoreForm: {

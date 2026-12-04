@@ -29,6 +29,16 @@ Email auto-replies and bounces never open or reopen tickets. The **Open tickets 
 
 The **Conversations** section of the ticket lists its conversations, and the agent replies from the inbox. The first reply a person sends in a linked conversation fills **First response** and stops the first-response SLA clock; notices sent by automations don't count.
 
+## Service tasks
+
+Each service in **Serviços** can list **Tarefas do serviço**, one per line. When a ticket gets the service, on creation or when the AI classifies it, those tasks are created linked to the ticket, without an owner (they stay with the team) or with the ticket owner when it has one. Later, when the ticket gets an owner, the tasks without an owner follow it.
+
+- `(2 dias)` at the end of the line sets the due date relative to the moment the task is created (`dia`, `dias`, `d`, `day`, `days`).
+- `[IA]` at the start of the line marks a task the AI agent may complete itself, such as checking the information received.
+- If the service of the ticket changes, the open tasks of the previous service are canceled and those of the new one are created. A task is never created twice for the same ticket and service.
+
+Example: `[IA] Conferir empresa, guia e competência`, `Emitir a guia (1 dia)`, `Enviar a guia ao cliente (1 dia)`.
+
 ## Tickets from phone calls
 
 **New, Incoming call** opens the ticket form with the channel already set to phone and only the fields needed while talking: requester, company, subject, description, service and priority. After saving, the ticket opens: use **Log activity** on it to record the call, so the conversation shows on the ticket timeline.

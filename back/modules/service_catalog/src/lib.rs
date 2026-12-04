@@ -43,7 +43,7 @@ fn definition() -> Result<EntityDefinition, AppError> {
                 .primary_type()
                 .localized_labels(labels("Services"))
                 .singular_labels(labels("Service"))
-                .free_text_fields(&["description", "ai_instructions"]),
+                .free_text_fields(&["description", "ai_instructions", "task_templates"]),
         )
         .generic_mutations(manage.clone(), manage.clone())
         .update_permission(manage)
@@ -88,6 +88,11 @@ fn definition() -> Result<EntityDefinition, AppError> {
             FieldType::LongText,
         )?)
         .system_field(field(
+            "task_templates",
+            labels("Service tasks"),
+            FieldType::LongText,
+        )?)
+        .system_field(field(
             "ai_instructions",
             labels("Instructions for the AI"),
             FieldType::LongText,
@@ -127,6 +132,11 @@ impl Module for ServiceCatalogModule {
                 1,
                 "create service catalog",
                 include_str!("../migrations/0001_create_service_catalog.sql"),
+            ))
+            .migration(Migration::new(
+                2,
+                "add service tasks",
+                include_str!("../migrations/0002_service_tasks.sql"),
             ))
     }
 

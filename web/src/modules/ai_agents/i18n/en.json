@@ -94,8 +94,13 @@
     "autonomous": {
       "title": "Autonomous mode",
       "help": "Applies when the record's service is in autonomous mode: the agent works alone right after the record is created or classified and, when it finishes, leaves a summary and a note for the team.",
-      "requiresApproval": "Ask for approval before each action that changes data",
-      "requiresApprovalHelp": "Write actions wait for a person to approve them in Approvals. Needs a policy for the \"AI agent action\" moment.",
+      "approval": "Ask for approval",
+      "approvals": {
+        "external": "Only before messaging the customer",
+        "writes": "Before each action that changes data",
+        "none": "Never"
+      },
+      "requiresApprovalHelp": "Actions waiting for approval stay in Approvals until a person decides. Needs a policy for the \"AI agent action\" moment.",
       "maxSteps": "Maximum rounds",
       "maxStepsHelp": "From 1 to 20. At the limit the agent stops and hands the record back to the team.",
       "success": "Done when",

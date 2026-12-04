@@ -12,15 +12,25 @@ use aphel_sdk::service_catalog::CatalogService;
 
 macro_rules! select {
     () => {
-        "SELECT id, name, description, team_id, default_priority, execution_mode, required_info, \
+        "SELECT id, name, description, team_id, default_priority, execution_mode, required_info, task_templates, \
          ai_instructions, customer_requestable, archived_at IS NOT NULL AS archived FROM service_catalog_services "
     };
+}
+
+fn lines(text: Option<String>) -> Vec<String> {
+    text.unwrap_or_default()
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .map(str::to_owned)
+        .collect()
 }
 
 fn service(row: &MySqlRow) -> Result<CatalogService, AppError> {
     let id: String = row.try_get("id")?;
     let team_id: Option<String> = row.try_get("team_id")?;
     let required_info: Option<String> = row.try_get("required_info")?;
+    let task_templates: Option<String> = row.try_get("task_templates")?;
     Ok(CatalogService {
         id: parse_uuid(&id, "service_catalog_services.id")?,
         name: row.try_get("name")?,
@@ -30,13 +40,8 @@ fn service(row: &MySqlRow) -> Result<CatalogService, AppError> {
             .transpose()?,
         default_priority: row.try_get("default_priority")?,
         execution_mode: row.try_get("execution_mode")?,
-        required_info: required_info
-            .unwrap_or_default()
-            .lines()
-            .map(str::trim)
-            .filter(|line| !line.is_empty())
-            .map(str::to_owned)
-            .collect(),
+        required_info: lines(required_info),
+        tasks: lines(task_templates),
         ai_instructions: row.try_get("ai_instructions")?,
         customer_requestable: row.try_get("customer_requestable")?,
         archived: row.try_get("archived")?,
@@ -78,6 +83,10 @@ fn required_info(service: &CatalogService) -> Option<String> {
     (!service.required_info.is_empty()).then(|| service.required_info.join("\n"))
 }
 
+fn task_templates(service: &CatalogService) -> Option<String> {
+    (!service.tasks.is_empty()).then(|| service.tasks.join("\n"))
+}
+
 pub(crate) async fn insert(
     tx: &mut Tx,
     service: &CatalogService,
@@ -85,8 +94,8 @@ pub(crate) async fn insert(
 ) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO service_catalog_services (id, name, description, team_id, default_priority, \
-         execution_mode, required_info, ai_instructions, customer_requestable, created_at, updated_at) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+         execution_mode, required_info, task_templates, ai_instructions, customer_requestable, created_at, updated_at) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(service.id.to_string())
     .bind(&service.name)
@@ -95,6 +104,7 @@ pub(crate) async fn insert(
     .bind(&service.default_priority)
     .bind(&service.execution_mode)
     .bind(required_info(service))
+    .bind(task_templates(service))
     .bind(&service.ai_instructions)
     .bind(service.customer_requestable)
     .bind(naive(at))
@@ -111,7 +121,7 @@ pub(crate) async fn update(
 ) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE service_catalog_services SET name = ?, description = ?, team_id = ?, \
-         default_priority = ?, execution_mode = ?, required_info = ?, ai_instructions = ?, \
+         default_priority = ?, execution_mode = ?, required_info = ?, task_templates = ?, ai_instructions = ?, \
          customer_requestable = ?, archived_at = NULL, updated_at = ? WHERE id = ?",
     )
     .bind(&service.name)
@@ -120,6 +130,7 @@ pub(crate) async fn update(
     .bind(&service.default_priority)
     .bind(&service.execution_mode)
     .bind(required_info(service))
+    .bind(task_templates(service))
     .bind(&service.ai_instructions)
     .bind(service.customer_requestable)
     .bind(naive(at))

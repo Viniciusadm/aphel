@@ -720,6 +720,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `messaging_media_too_large` | 422 | The media is above the channel limit (100 MB for WhatsApp). |
 | `messaging_media_unsupported` | 422 | The channel cannot download media. |
 | `messaging_no_conversation` | 422 | The record has no linked conversation to send the message to. |
+| `messaging_reply_other_record` | 403 | An AI agent tried to reply on a record other than the one it is handling. |
 | `messaging_no_notice_channel` | 503 | No active phone channel is marked to send staff notifications. |
 | `messaging_payload_too_large` | 422 | Payload above 1 MB. |
 | `messaging_plugin_failed` | 503 | The plugin that provides the channel failed or answered something unexpected. |
@@ -965,7 +966,9 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `ticket_parent_closed` | 422 | Sub-tickets can only be opened from an open ticket; reopen the parent first. |
 | `ticket_parent_locked` | 422 | The parent of a ticket cannot change. |
 | `ticket_portal_invalid_request` | 422 | The request from the customer area needs a short subject and, when given, one of the services customers can request. |
-| `ticket_tool_invalid_input` | 422 | A customer ticket tool received invalid input; `details.fields` lists what to fix. |
+| `ticket_task_not_completable` | 403 | The AI agent tried to complete a service task that is not marked `[IA]`; a person completes it. |
+| `ticket_tool_invalid_input` | 422 | A ticket tool received invalid input; `details.fields` lists what to fix. |
+| `ticket_tool_other_record` | 403 | An AI agent ticket tool was used on a ticket other than the one the agent is handling. |
 | `ticket_tool_without_customer` | 403 | A customer ticket tool was used outside a conversation with an identified person or company. |
 
 ### Trash (`trash`)

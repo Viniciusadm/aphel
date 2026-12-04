@@ -42,6 +42,8 @@ pub(crate) struct PackageAgent {
     success_conditions: Option<Value>,
     #[serde(default = "yes")]
     requires_approval: bool,
+    #[serde(default = "crate::model::default_approval_scope")]
+    approval_scope: String,
     #[serde(default = "crate::model::default_max_steps")]
     max_steps: u32,
     tier: String,
@@ -65,6 +67,7 @@ impl PackageAgent {
             tools: self.tools.clone(),
             success_conditions: self.success_conditions.clone(),
             requires_approval: self.requires_approval,
+            approval_scope: self.approval_scope.clone(),
             max_steps: self.max_steps,
             tier: self.tier.clone(),
             position: self.position,
@@ -211,6 +214,7 @@ impl ConfigSection<Tx> for AgentsSection {
                 tools: agent.tools,
                 success_conditions: agent.success_conditions,
                 requires_approval: agent.requires_approval,
+                approval_scope: agent.approval_scope,
                 max_steps: agent.max_steps,
                 tier: agent.tier,
                 position: agent.position,

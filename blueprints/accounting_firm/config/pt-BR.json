@@ -890,10 +890,15 @@
         "description": "DAS, DARF, GPS ou outra guia que a empresa precisa pagar.",
         "team": "tax",
         "default_priority": "high",
-        "execution_mode": "manual",
+        "execution_mode": "autonomous",
         "required_info": [
           "Qual guia",
           "Competência"
+        ],
+        "tasks": [
+          "[IA] Conferir empresa, guia e competência",
+          "Emitir a guia (1 dia)",
+          "Enviar a guia ao cliente (1 dia)"
         ],
         "ai_instructions": "Use quando o cliente pede uma guia de imposto para pagar ou uma segunda via.",
         "customer_requestable": true
@@ -904,10 +909,15 @@
         "description": "Certidão negativa, declaração de faturamento ou outro documento oficial.",
         "team": "tax",
         "default_priority": "normal",
-        "execution_mode": "manual",
+        "execution_mode": "autonomous",
         "required_info": [
           "Qual documento",
           "Para que vai usar"
+        ],
+        "tasks": [
+          "[IA] Conferir qual documento e para que será usado",
+          "Emitir ou consultar o documento (2 dias)",
+          "Enviar o documento ao cliente (2 dias)"
         ],
         "ai_instructions": "Use para pedidos de certidões e declarações que o escritório emite ou consulta.",
         "customer_requestable": true
@@ -918,11 +928,17 @@
         "description": "Contratação de um novo funcionário.",
         "team": "payroll_team",
         "default_priority": "high",
-        "execution_mode": "manual",
+        "execution_mode": "assisted",
         "required_info": [
           "Nome do funcionário",
           "Cargo e salário",
           "Data de início"
+        ],
+        "tasks": [
+          "[IA] Conferir dados do funcionário, cargo, salário e data de início",
+          "Pedir os documentos do funcionário (1 dia)",
+          "Registrar a admissão no eSocial (3 dias)",
+          "Enviar contrato e ficha de registro ao cliente (5 dias)"
         ],
         "ai_instructions": "Use quando o cliente vai contratar alguém.",
         "customer_requestable": true
@@ -933,11 +949,16 @@
         "description": "Desligamento de um funcionário.",
         "team": "payroll_team",
         "default_priority": "high",
-        "execution_mode": "manual",
+        "execution_mode": "assisted",
         "required_info": [
           "Nome do funcionário",
           "Tipo de desligamento",
           "Último dia trabalhado"
+        ],
+        "tasks": [
+          "[IA] Conferir funcionário, tipo de desligamento e último dia",
+          "Calcular a rescisão (2 dias)",
+          "Enviar o termo de rescisão e as guias ao cliente (5 dias)"
         ],
         "ai_instructions": "Use para demissões, pedidos de demissão e fim de contrato.",
         "customer_requestable": true
@@ -948,10 +969,15 @@
         "description": "Programação e cálculo de férias.",
         "team": "payroll_team",
         "default_priority": "normal",
-        "execution_mode": "manual",
+        "execution_mode": "assisted",
         "required_info": [
           "Nome do funcionário",
           "Período desejado"
+        ],
+        "tasks": [
+          "[IA] Conferir funcionário e período desejado",
+          "Calcular as férias e emitir o aviso (3 dias)",
+          "Enviar aviso e recibo ao cliente (5 dias)"
         ],
         "ai_instructions": "Use para pedidos de férias de funcionários do cliente.",
         "customer_requestable": true
@@ -962,9 +988,15 @@
         "description": "Mudança de endereço, sócios, capital, atividade ou nome da empresa.",
         "team": "corporate",
         "default_priority": "normal",
-        "execution_mode": "manual",
+        "execution_mode": "assisted",
         "required_info": [
           "O que muda"
+        ],
+        "tasks": [
+          "[IA] Conferir o que muda no contrato",
+          "Preparar a alteração contratual (5 dias)",
+          "Registrar na junta e nos órgãos (15 dias)",
+          "Enviar os documentos atualizados ao cliente (20 dias)"
         ],
         "ai_instructions": "Use para mudanças no contrato social ou no cadastro da empresa nos órgãos.",
         "customer_requestable": true
@@ -975,9 +1007,13 @@
         "description": "Qualquer dúvida sobre impostos, folha, contabilidade ou prazos.",
         "team": "accounting",
         "default_priority": "normal",
-        "execution_mode": "manual",
+        "execution_mode": "autonomous",
         "required_info": [
           "A dúvida"
+        ],
+        "tasks": [
+          "[IA] Entender a dúvida e reunir o contexto",
+          "Responder ao cliente (1 dia)"
         ],
         "ai_instructions": "Use quando o cliente só quer uma orientação.",
         "customer_requestable": true
@@ -1145,6 +1181,30 @@
             }
           ]
         }
+      }
+    ],
+    "ai_agents": [
+      {
+        "key": "office_attendant",
+        "name": "Atendente do escritório",
+        "record_type": "tickets.ticket",
+        "instructions": "Você cuida dos chamados que os clientes do escritório abrem por e-mail ou WhatsApp, em nome do escritório.\n1. Leia a conversa com o cliente e o serviço do chamado. Consulte as tarefas e etapas com tickets.tasks.\n2. Compare o pedido com as informações necessárias do serviço.\n3. Se faltar alguma informação, responda ao cliente pedindo só o que falta (messaging.reply_on_record) e mova o chamado para a etapa de aguardar o cliente, se houver uma.\n4. Se estiver completo, registre uma nota no chamado com o resumo do pedido e os dados extraídos, e conclua as tarefas marcadas como ai_can_complete.\n5. Só defina o responsável quando houver um sinal claro (por exemplo, o responsável do escritório pela empresa do cliente); fora disso, deixe com a equipe.\n6. Escreva ao cliente em português, com frases curtas e cordiais. Nunca prometa prazo nem valor.\n7. Na dúvida, não aja: deixe uma nota para a equipe explicando o que falta.",
+        "tools": [
+          "knowledge.search",
+          "notes.list",
+          "notes.create",
+          "timeline.page",
+          "tickets.tasks",
+          "tickets.complete_task",
+          "tickets.change",
+          "messaging.reply_on_record"
+        ],
+        "requires_approval": true,
+        "approval_scope": "external",
+        "max_steps": 10,
+        "tier": "strong",
+        "position": -1,
+        "enabled": true
       }
     ]
   }

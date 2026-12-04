@@ -39,6 +39,7 @@ const OP_TASKS_TYPES: OperationKey<Value, Value> = operation!("tasks.types");
 #[derive(Deserialize)]
 struct CreateInput {
     title: String,
+    #[serde(default)]
     activity_type_id: String,
     due_at: Option<String>,
     owner_id: Option<String>,
@@ -110,13 +111,44 @@ pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
     app.operation(
         OP_TASKS_CREATE,
         OperationSpec::write(
-            "Create a task: { title, activity_type_id, due_at?, owner_id?, record_type?, record_id?, description?, duration_minutes? } -> { id }",
+            "Create a task: { title, activity_type_id?, due_at?, owner_id?, record_type?, record_id?, description?, duration_minutes? } -> { id }; without a type it is a plain task",
+        )
+        .labelled(aphel_sdk::fields::LocalizedLabels::of(&[
+            ("pt-BR", "Criar tarefa"),
+            ("en", "Create a task"),
+        ]))
+        .ai_tool()
+        .with_schemas(
+            serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+                    "activity_type_id": { "type": "string", "format": "uuid", "description": "From tasks.types; leave out for a plain task" },
+                    "due_at": { "type": "string", "format": "date-time" },
+                    "owner_id": { "type": "string", "format": "uuid" },
+                    "record_type": { "type": "string" },
+                    "record_id": { "type": "string", "format": "uuid" },
+                    "description": { "type": "string" }
+                },
+                "required": ["title"],
+                "additionalProperties": false
+            }),
+            serde_json::json!({ "type": "object" }),
         ),
         create,
     );
     app.operation(
         OP_TASKS_TYPES,
-        OperationSpec::read("Active task types: {} -> { items: [{ id, key, name }] }"),
+        OperationSpec::read("Active task types: {} -> { items: [{ id, key, name }] }")
+            .labelled(aphel_sdk::fields::LocalizedLabels::of(&[
+                ("pt-BR", "Tipos de tarefa"),
+                ("en", "Task types"),
+            ]))
+            .ai_tool()
+            .with_schemas(
+                serde_json::json!({ "type": "object", "properties": {}, "additionalProperties": false }),
+                serde_json::json!({ "type": "object" }),
+            ),
         types,
     );
 }

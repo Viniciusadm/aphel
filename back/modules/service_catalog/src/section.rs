@@ -57,6 +57,8 @@ pub(crate) struct PackageService {
     execution_mode: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     required_info: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    tasks: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     ai_instructions: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -104,6 +106,7 @@ fn snapshot(service: &CatalogService, team: Option<&str>) -> Vec<(String, Value)
         ),
         ("execution_mode".to_owned(), json!(service.execution_mode)),
         ("required_info".to_owned(), json!(service.required_info)),
+        ("tasks".to_owned(), json!(service.tasks)),
         ("ai_instructions".to_owned(), json!(service.ai_instructions)),
         (
             "customer_requestable".to_owned(),
@@ -167,6 +170,7 @@ impl ServicesSection {
                 default_priority: entry.default_priority.trim().to_owned(),
                 execution_mode: entry.execution_mode.trim().to_owned(),
                 required_info: lines(&entry.required_info),
+                tasks: lines(&entry.tasks),
                 ai_instructions: text(entry.ai_instructions.as_deref()),
                 customer_requestable: entry.customer_requestable,
                 archived: false,
@@ -230,6 +234,7 @@ impl ConfigSection<Tx> for ServicesSection {
                 default_priority: service.default_priority,
                 execution_mode: service.execution_mode,
                 required_info: service.required_info,
+                tasks: service.tasks,
                 ai_instructions: service.ai_instructions,
                 customer_requestable: service.customer_requestable,
             })
@@ -312,6 +317,20 @@ impl ConfigSection<Tx> for ServicesSection {
                     path("execution_mode"),
                     "invalid_execution_mode",
                     format!("must be one of {}", EXECUTION_MODES.join(", ")),
+                ));
+            }
+            let tasks = lines(&entry.tasks);
+            if tasks.len() > MAX_REQUIRED_INFO
+                || tasks
+                    .iter()
+                    .any(|line| line.chars().count() > MAX_REQUIRED_INFO_CHARS)
+            {
+                issues.push(PackageIssue::new(
+                    path("tasks"),
+                    "invalid_tasks",
+                    format!(
+                        "at most {MAX_REQUIRED_INFO} tasks of up to {MAX_REQUIRED_INFO_CHARS} characters"
+                    ),
                 ));
             }
             let required = lines(&entry.required_info);

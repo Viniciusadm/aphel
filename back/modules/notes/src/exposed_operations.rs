@@ -125,7 +125,31 @@ pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
         list,
     );
     app.operation(OP_NOTES_GET, OperationSpec::read("One note: { id }"), get);
-    app.operation(OP_NOTES_CREATE, OperationSpec::write("Create a note on a record: { record_type, record_id, body, visibility?: team|private, pinned? }").durable(), create);
+    app.operation(
+        OP_NOTES_CREATE,
+        OperationSpec::write("Create a note on a record: { record_type, record_id, body, visibility?: team|private, pinned? }")
+            .durable()
+            .labelled(aphel_sdk::fields::LocalizedLabels::of(&[
+                ("pt-BR", "Criar nota no registro"),
+                ("en", "Add a note to a record"),
+            ]))
+            .ai_tool()
+            .with_schemas(
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "record_type": { "type": "string" },
+                        "record_id": { "type": "string", "format": "uuid" },
+                        "body": { "type": "string", "minLength": 1, "description": "The note, in the organization's language" },
+                        "pinned": { "type": "boolean" }
+                    },
+                    "required": ["record_type", "record_id", "body"],
+                    "additionalProperties": false
+                }),
+                json!({ "type": "object" }),
+            ),
+        create,
+    );
     app.operation(
         OP_NOTES_UPDATE,
         OperationSpec::write("Edit a note: { id, body?, visibility?, pinned? }").durable(),

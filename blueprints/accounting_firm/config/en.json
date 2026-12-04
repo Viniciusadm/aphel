@@ -890,10 +890,15 @@
         "description": "DAS, DARF, GPS or another slip the company has to pay.",
         "team": "tax",
         "default_priority": "high",
-        "execution_mode": "manual",
+        "execution_mode": "autonomous",
         "required_info": [
           "Which slip",
           "Period"
+        ],
+        "tasks": [
+          "[AI] Check company, slip and period",
+          "Issue the tax slip (1 day)",
+          "Send the slip to the client (1 day)"
         ],
         "ai_instructions": "Use when the client asks for a tax slip to pay or a copy of one.",
         "customer_requestable": true
@@ -904,10 +909,15 @@
         "description": "Clearance certificate, revenue statement or another official document.",
         "team": "tax",
         "default_priority": "normal",
-        "execution_mode": "manual",
+        "execution_mode": "autonomous",
         "required_info": [
           "Which document",
           "What it is for"
+        ],
+        "tasks": [
+          "[AI] Check which document and what it is for",
+          "Issue or look up the document (2 days)",
+          "Send the document to the client (2 days)"
         ],
         "ai_instructions": "Use for requests of certificates and statements the firm issues or looks up.",
         "customer_requestable": true
@@ -918,11 +928,17 @@
         "description": "Hiring a new employee.",
         "team": "payroll_team",
         "default_priority": "high",
-        "execution_mode": "manual",
+        "execution_mode": "assisted",
         "required_info": [
           "Employee name",
           "Role and salary",
           "Start date"
+        ],
+        "tasks": [
+          "[AI] Check employee details, role, salary and start date",
+          "Ask for the employee's documents (1 day)",
+          "Register the hiring with the authorities (3 days)",
+          "Send the contract and registration form to the client (5 days)"
         ],
         "ai_instructions": "Use when the client is hiring someone.",
         "customer_requestable": true
@@ -933,11 +949,16 @@
         "description": "An employee leaving.",
         "team": "payroll_team",
         "default_priority": "high",
-        "execution_mode": "manual",
+        "execution_mode": "assisted",
         "required_info": [
           "Employee name",
           "Kind of termination",
           "Last day worked"
+        ],
+        "tasks": [
+          "[AI] Check employee, kind of termination and last day",
+          "Calculate the termination (2 days)",
+          "Send the termination statement and slips to the client (5 days)"
         ],
         "ai_instructions": "Use for dismissals, resignations and end of contracts.",
         "customer_requestable": true
@@ -948,10 +969,15 @@
         "description": "Scheduling and calculating vacations.",
         "team": "payroll_team",
         "default_priority": "normal",
-        "execution_mode": "manual",
+        "execution_mode": "assisted",
         "required_info": [
           "Employee name",
           "Desired period"
+        ],
+        "tasks": [
+          "[AI] Check employee and requested period",
+          "Calculate the vacation and issue the notice (3 days)",
+          "Send notice and receipt to the client (5 days)"
         ],
         "ai_instructions": "Use for vacation requests of the client's employees.",
         "customer_requestable": true
@@ -962,9 +988,15 @@
         "description": "Change of address, partners, capital, activity or name of the company.",
         "team": "corporate",
         "default_priority": "normal",
-        "execution_mode": "manual",
+        "execution_mode": "assisted",
         "required_info": [
           "What changes"
+        ],
+        "tasks": [
+          "[AI] Check what changes in the articles",
+          "Prepare the amendment (5 days)",
+          "File it with the registry and authorities (15 days)",
+          "Send the updated documents to the client (20 days)"
         ],
         "ai_instructions": "Use for changes to the articles or to the company's registration at the agencies.",
         "customer_requestable": true
@@ -975,9 +1007,13 @@
         "description": "Any question about taxes, payroll, accounting or deadlines.",
         "team": "accounting",
         "default_priority": "normal",
-        "execution_mode": "manual",
+        "execution_mode": "autonomous",
         "required_info": [
           "The question"
+        ],
+        "tasks": [
+          "[AI] Understand the question and gather context",
+          "Answer the client (1 day)"
         ],
         "ai_instructions": "Use when the client only wants guidance.",
         "customer_requestable": true
@@ -1145,6 +1181,30 @@
             }
           ]
         }
+      }
+    ],
+    "ai_agents": [
+      {
+        "key": "office_attendant",
+        "name": "Office attendant",
+        "record_type": "tickets.ticket",
+        "instructions": "You handle the tickets the firm's clients open by e-mail or WhatsApp, on behalf of the firm.\n1. Read the conversation with the client and the ticket's service. Look up its tasks and stages with tickets.tasks.\n2. Compare the request with the information the service needs.\n3. If something is missing, reply to the client asking only for what is missing (messaging.reply_on_record) and move the ticket to the waiting-for-client stage, when there is one.\n4. When it is complete, add a note to the ticket with a summary of the request and the details you extracted, and complete the tasks marked ai_can_complete.\n5. Only set the owner when there is a clear signal (for example the firm's person in charge of the client's company); otherwise leave it with the team.\n6. Write to the client in their language, in short and polite sentences. Never promise deadlines or prices.\n7. When in doubt, do not act: leave a note for the team explaining what is missing.",
+        "tools": [
+          "knowledge.search",
+          "notes.list",
+          "notes.create",
+          "timeline.page",
+          "tickets.tasks",
+          "tickets.complete_task",
+          "tickets.change",
+          "messaging.reply_on_record"
+        ],
+        "requires_approval": true,
+        "approval_scope": "external",
+        "max_steps": 10,
+        "tier": "strong",
+        "position": -1,
+        "enabled": true
       }
     ]
   }

@@ -1,3 +1,4 @@
+mod agent_tools;
 mod ai_context;
 mod call_intake;
 mod hooks;
@@ -5,6 +6,7 @@ mod intake;
 mod notifications;
 mod party_tools;
 mod portal;
+mod service_tasks;
 mod store;
 mod triggers;
 mod widgets;
@@ -260,11 +262,16 @@ impl Module for TicketsModule {
                 .help("Ligações recebidas pela telefonia integrada abrem um chamado para quem ligou; quando a gravação é transcrita, o texto entra no chamado e a IA preenche os campos")
                 .default_value(serde_json::json!(true)),
             )
-            .owned_tables(&[TABLE, "ticket_sequence"])
+            .owned_tables(&[TABLE, "ticket_sequence", "ticket_service_tasks"])
             .migration(Migration::new(
                 1,
                 "create tickets",
                 include_str!("../migrations/0001_create_tickets.sql"),
+            ))
+            .migration(Migration::new(
+                2,
+                "link service tasks to tickets",
+                include_str!("../migrations/0002_ticket_service_tasks.sql"),
             ))
     }
 
@@ -289,6 +296,7 @@ impl Module for TicketsModule {
             ai_context::ServiceMode,
         ));
         party_tools::register(app);
+        agent_tools::register(app);
         app.contribute::<dyn aphel_sdk::customer_portal::PortalSection>(std::sync::Arc::new(
             portal::RequestsSection,
         ));
@@ -312,6 +320,9 @@ impl Module for TicketsModule {
         })
         .consumer(|env| intake::Intake::shared(env.pool.clone(), env.record_types.clone()))
         .consumer(|env| call_intake::CallIntake::shared(env.pool.clone(), env.record_types.clone()))
+        .consumer(|env| {
+            service_tasks::ServiceTasks::shared(env.pool.clone(), env.record_types.clone())
+        })
         .triggers(triggers::ticket_triggers());
         app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(Arc::new(
             notifications::TicketNotifications,

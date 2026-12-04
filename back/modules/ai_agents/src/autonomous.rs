@@ -212,7 +212,22 @@ async fn drive(
     rounds: usize,
     decision: Option<Decision>,
 ) -> Result<(), AppError> {
-    match work(ctx, run, agent, recorder, findings, rounds, decision).await {
+    let subject = aphel_sdk::platform::application::shared::RecordType::parse(&run.record_type)
+        .ok()
+        .map(|record_type| {
+            aphel_sdk::platform::application::shared::RecordRef::new(record_type, run.record_id)
+        });
+    let worked = match subject {
+        Some(subject) => {
+            aphel_sdk::ai_agents::working_on(
+                subject,
+                work(ctx, run, agent, recorder, findings, rounds, decision),
+            )
+            .await
+        }
+        None => work(ctx, run, agent, recorder, findings, rounds, decision).await,
+    };
+    match worked {
         Ok(None) => Ok(()),
         Ok(Some(output)) => runner::finish(ctx, run, recorder.position, Ok(output)).await,
         Err(error) => runner::finish(ctx, run, recorder.position, Err(error)).await,
@@ -298,8 +313,13 @@ When there is nothing more you can do, answer only with the word done.",
             .about(&record_type, record_id.to_string())
             .correlated(run_id.to_string())
     };
-    let hold =
-        |entry: &OperationEntry| agent.requires_approval && entry.spec.effect != Effect::Read;
+    let hold = |entry: &OperationEntry| {
+        agent.requires_approval
+            && match agent.approval_scope.as_str() {
+                crate::model::APPROVE_EXTERNAL => entry.spec.effect == Effect::External,
+                _ => entry.spec.effect != Effect::Read,
+            }
+    };
     while rounds > 0 {
         let gathered = engine::gather_until(
             ctx,

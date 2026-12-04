@@ -11,8 +11,11 @@ impl TaskWriter for Writer {
     async fn create(
         &self,
         ctx: &Ctx<'_>,
-        command: CreateActivityCommand,
+        mut command: CreateActivityCommand,
     ) -> Result<Uuid, AppError> {
+        if command.activity_type_id.trim().is_empty() {
+            command.activity_type_id = crate::operations::default_task_type(ctx).await?;
+        }
         Ok(crate::service::create(ctx, command).await?.activity.id)
     }
 }

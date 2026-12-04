@@ -5,6 +5,7 @@ mod opt_outs;
 use aphel_contract_automation::AutomationBuilder;
 use aphel_sdk::platform::database::Db;
 pub(crate) mod actor;
+pub(crate) mod ai_context;
 pub(crate) mod automation;
 pub(crate) mod channel_routes;
 pub(crate) mod channels;
@@ -183,6 +184,9 @@ impl Module for MessagingModule {
         ));
         app.provide::<dyn aphel_sdk::messaging::RecordReplies>(std::sync::Arc::new(
             handling::Handling,
+        ));
+        app.contribute::<dyn aphel_sdk::ai::AiContextSource>(std::sync::Arc::new(
+            ai_context::LinkedConversation,
         ));
         app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(std::sync::Arc::new(
             notifications::ConversationNotifications,

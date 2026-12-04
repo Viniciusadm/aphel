@@ -213,3 +213,82 @@ pub(crate) async fn open_children(
         .filter_map(|(id, count)| Some((Uuid::parse_str(&id).ok()?, u64::try_from(count).ok()?)))
         .collect())
 }
+
+pub(crate) struct ServiceTaskLink {
+    pub(crate) service_id: Uuid,
+    pub(crate) task_id: Option<Uuid>,
+    pub(crate) ai_can_complete: bool,
+}
+
+pub(crate) async fn service_task_links(
+    pool: &aphel_sdk::platform::database::Db,
+    ticket_id: Uuid,
+) -> Result<Vec<ServiceTaskLink>, AppError> {
+    use sqlx::Row;
+    let rows = sqlx::query(
+        "SELECT service_id, task_id, ai_can_complete FROM ticket_service_tasks \
+         WHERE ticket_id = ? ORDER BY created_at, template_key",
+    )
+    .bind(ticket_id.to_string())
+    .fetch_all(pool)
+    .await?;
+    rows.iter()
+        .map(|row| {
+            let service: String = row.try_get("service_id")?;
+            let task: Option<String> = row.try_get("task_id")?;
+            Ok(ServiceTaskLink {
+                service_id: Uuid::parse_str(&service)
+                    .map_err(|error| AppError::Internal(error.to_string()))?,
+                task_id: task.and_then(|id| Uuid::parse_str(&id).ok()),
+                ai_can_complete: row.try_get("ai_can_complete")?,
+            })
+        })
+        .collect()
+}
+
+pub(crate) async fn reserve_service_task(
+    pool: &aphel_sdk::platform::database::Db,
+    ticket_id: Uuid,
+    service_id: Uuid,
+    template_key: &str,
+    ai_can_complete: bool,
+) -> Result<bool, AppError> {
+    Ok(sqlx::query(
+        "INSERT IGNORE INTO ticket_service_tasks (ticket_id, service_id, template_key, ai_can_complete) \
+         VALUES (?, ?, ?, ?)",
+    )
+    .bind(ticket_id.to_string())
+    .bind(service_id.to_string())
+    .bind(template_key)
+    .bind(ai_can_complete)
+    .execute(pool)
+    .await?
+    .rows_affected()
+        > 0)
+}
+
+pub(crate) async fn attach_service_task(
+    pool: &aphel_sdk::platform::database::Db,
+    ticket_id: Uuid,
+    service_id: Uuid,
+    template_key: &str,
+    task_id: Option<Uuid>,
+) -> Result<(), AppError> {
+    let query = match task_id {
+        Some(task_id) => sqlx::query(
+            "UPDATE ticket_service_tasks SET task_id = ? \
+             WHERE ticket_id = ? AND service_id = ? AND template_key = ?",
+        )
+        .bind(task_id.to_string()),
+        None => sqlx::query(
+            "DELETE FROM ticket_service_tasks WHERE ticket_id = ? AND service_id = ? AND template_key = ?",
+        ),
+    };
+    query
+        .bind(ticket_id.to_string())
+        .bind(service_id.to_string())
+        .bind(template_key)
+        .execute(pool)
+        .await?;
+    Ok(())
+}

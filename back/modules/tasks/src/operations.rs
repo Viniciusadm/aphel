@@ -79,7 +79,7 @@ impl TaskOperations for AutomationTasks {
     }
 }
 
-async fn default_task_type(ctx: &Ctx<'_>) -> Result<String, AppError> {
+pub(crate) async fn default_task_type(ctx: &Ctx<'_>) -> Result<String, AppError> {
     let types = types::list(
         ctx,
         false,

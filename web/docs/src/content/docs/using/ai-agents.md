@@ -83,6 +83,16 @@ Tools are operations the modules make available to the AI, such as **Busca na ba
 - Tools marked **altera dados (modo autônomo)** change data or call other systems; only the autonomous mode uses them.
 - Plugins can offer their own operations as tools (for example the customer's ERP); they appear here once the plugin is installed. See `provides.operations[].ai` in the [plugin manifest](/_aphel/docs/plugins/manifest/).
 
+On tickets, the autonomous agent also has:
+
+- **Tarefas do chamado**: the tasks the service created on the ticket, with the ones the AI may complete, and the stages the ticket can move to.
+- **Concluir tarefa do chamado**: completes a task of the ticket; the agent may only complete tasks marked `[IA]` in the service.
+- **Alterar o chamado**: stage (by name), priority, owner and team.
+- **Responder o cliente na conversa do registro**: replies in the latest conversation linked to the ticket, through the same channel (email or WhatsApp).
+- **Criar nota no registro** and **Criar tarefa**.
+
+These tools only act on the ticket the agent is handling. The agent also reads the last ten messages of the conversation linked to the ticket (when the AI may receive personal data), not only the excerpt saved in the description.
+
 Every tool call is recorded with the agent as the author, the model used and the link to the analysis, and shows in the audit log.
 
 ## Execution mode per service
@@ -100,7 +110,7 @@ On tickets, the service decides whether the AI helps:
 When a ticket is created, or later classified into a service in **IA autônoma**, the first agent that applies to it starts working about 30 seconds later, once per ticket:
 
 1. It reads the ticket and uses its tools: first looks things up, then acts (sends the second copy, opens a request in the ERP).
-2. Before each tool that changes data or calls another system, if **Pedir aprovação antes de cada ação que muda dados** is on, it stops and opens an approval request with the action and its input. The run shows **aguardando aprovação**. Approvers decide in **Aprovações**; this needs a policy for the moment **Ação de agente de IA** on the record type (Settings › Approvals). Without such a policy, or with the approvals module off, the agent does not act and the run fails with `ai_agents_approval_unavailable`.
+2. **Pedir aprovação** decides which actions wait for a person: **Só antes de mandar mensagem ao cliente** holds only tools that leave the system (such as **Responder o cliente na conversa do registro**), **Antes de cada ação que muda dados** holds every tool that changes data or calls another system, and **Nunca** lets the agent act alone. A held action opens an approval request with the action and its input. The run shows **aguardando aprovação**. Approvers decide in **Aprovações**; this needs a policy for the moment **Ação de agente de IA** on the record type (Settings › Approvals). Without such a policy, or with the approvals module off, the agent does not act and the run fails with `ai_agents_approval_unavailable`.
 3. When the request is approved the action runs and the agent continues; when it is rejected or cancelled the agent is told so and does not try another way.
 4. It stops when it has nothing more to do or reaches **Máximo de rodadas**, and writes a summary and a note for the team.
 

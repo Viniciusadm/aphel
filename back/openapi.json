@@ -78100,6 +78100,10 @@
           "enabled"
         ],
         "properties": {
+          "approval_scope": {
+            "type": "string",
+            "example": "external"
+          },
           "conditions": {
             "oneOf": [
               {
@@ -78231,6 +78235,7 @@
           "record_label",
           "tools",
           "requires_approval",
+          "approval_scope",
           "max_steps",
           "tier",
           "position",
@@ -78238,6 +78243,10 @@
           "version"
         ],
         "properties": {
+          "approval_scope": {
+            "type": "string",
+            "example": "external"
+          },
           "conditions": {
             "oneOf": [
               {
@@ -88986,6 +88995,7 @@
               "record_label",
               "tools",
               "requires_approval",
+              "approval_scope",
               "max_steps",
               "tier",
               "position",
@@ -88993,6 +89003,10 @@
               "version"
             ],
             "properties": {
+              "approval_scope": {
+                "type": "string",
+                "example": "external"
+              },
               "conditions": {
                 "oneOf": [
                   {
@@ -103679,6 +103693,7 @@
                 "record_label",
                 "tools",
                 "requires_approval",
+                "approval_scope",
                 "max_steps",
                 "tier",
                 "position",
@@ -103686,6 +103701,10 @@
                 "version"
               ],
               "properties": {
+                "approval_scope": {
+                  "type": "string",
+                  "example": "external"
+                },
                 "conditions": {
                   "oneOf": [
                     {
@@ -117278,18 +117297,32 @@
         "type": "object",
         "required": [
           "key",
+          "name",
+          "listed",
           "required",
           "modules"
         ],
         "properties": {
+          "description": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "key": {
             "type": "string"
+          },
+          "listed": {
+            "type": "boolean"
           },
           "modules": {
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "name": {
+            "type": "object"
           },
           "required": {
             "type": "array",

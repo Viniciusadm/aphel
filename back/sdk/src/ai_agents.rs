@@ -69,6 +69,18 @@ pub fn current_behalf() -> Option<Behalf> {
     BEHALF.try_with(Clone::clone).ok()
 }
 
+tokio::task_local! {
+    static SUBJECT: RecordRef;
+}
+
+pub async fn working_on<F: Future>(record: RecordRef, future: F) -> F::Output {
+    SUBJECT.scope(record, future).await
+}
+
+pub fn current_subject() -> Option<RecordRef> {
+    SUBJECT.try_with(Clone::clone).ok()
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ConverseOutcome {

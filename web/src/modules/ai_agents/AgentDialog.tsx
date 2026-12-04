@@ -17,6 +17,15 @@ import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { FilterBuilder, entityLabel, serializeFilter, toDraft, useEntities, useFieldSchema, type DraftGroup, type FilterNode } from '@/sdk'
 import { AI_AGENTS_KEY, TIERS, agentsApi, agentsKeys, useAgentTools, type Agent } from './api'
 
+type Approval = 'none' | 'external' | 'writes'
+
+const APPROVALS: Approval[] = ['external', 'writes', 'none']
+
+function approvalOf(agent: Agent | null): Approval {
+  if (agent && !agent.requires_approval) return 'none'
+  return agent?.approval_scope === 'external' ? 'external' : 'writes'
+}
+
 interface Draft {
   name: string
   recordType: string
@@ -25,7 +34,7 @@ interface Draft {
   position: string
   enabled: boolean
   tools: string[]
-  requiresApproval: boolean
+  approval: Approval
   maxSteps: string
 }
 
@@ -47,7 +56,7 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
     position: String(agent?.position ?? 0),
     enabled: agent?.enabled ?? true,
     tools: agent?.tools ?? [],
-    requiresApproval: agent?.requires_approval ?? true,
+    approval: approvalOf(agent),
     maxSteps: String(agent?.max_steps ?? 6),
   }))
   const recordType = draft.recordType || recordTypes[0]?.recordType || ''
@@ -66,7 +75,8 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
         conditions: schema.data ? serializeFilter(conditions, schema.data) : null,
         tools: draft.tools,
         success_conditions: schema.data ? serializeFilter(success, schema.data) : null,
-        requires_approval: draft.requiresApproval,
+        requires_approval: draft.approval !== 'none',
+        approval_scope: draft.approval === 'external' ? 'external' : 'writes',
         max_steps: Number.parseInt(draft.maxSteps, 10) || 6,
         tier: draft.tier,
         position: Number.parseInt(draft.position, 10) || 0,
@@ -183,13 +193,17 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
           <fieldset className="grid gap-3 rounded-md border p-3">
             <legend className="px-1 text-sm font-medium">{t('agents.autonomous.title')}</legend>
             <p className="text-xs text-muted-foreground">{t('agents.autonomous.help')}</p>
-            <ToggleField
-              type="switch"
-              label={t('agents.autonomous.requiresApproval')}
-              description={t('agents.autonomous.requiresApprovalHelp')}
-              checked={draft.requiresApproval}
-              onCheckedChange={(checked) => set('requiresApproval', checked)}
-            />
+            <Field label={t('agents.autonomous.approval')} description={t('agents.autonomous.requiresApprovalHelp')}>
+              {(control) => (
+                <NativeSelect {...control} value={draft.approval} onValueChange={(value) => set('approval', value as Approval)}>
+                  {APPROVALS.map((approval) => (
+                    <option key={approval} value={approval}>
+                      {t(`agents.autonomous.approvals.${approval}`)}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </Field>
             <Field label={t('agents.autonomous.maxSteps')} description={t('agents.autonomous.maxStepsHelp')} className="sm:max-w-xs">
               {(control) => (
                 <Input {...control} inputMode="numeric" min={1} max={20} value={draft.maxSteps} onChange={(event) => set('maxSteps', event.target.value.replace(/\D/g, ''))} />

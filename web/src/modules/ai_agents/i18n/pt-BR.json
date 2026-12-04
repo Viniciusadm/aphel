@@ -94,8 +94,13 @@
     "autonomous": {
       "title": "Modo autônomo",
       "help": "Vale quando o serviço do registro está no modo autônomo: o agente trabalha sozinho logo depois que o registro é criado ou classificado e, quando termina, deixa um resumo e uma nota para a equipe.",
-      "requiresApproval": "Pedir aprovação antes de cada ação que muda dados",
-      "requiresApprovalHelp": "Ações de escrita esperam uma pessoa aprovar em Aprovações. Precisa de uma política para o momento \"Ação de agente de IA\".",
+      "approval": "Pedir aprovação",
+      "approvals": {
+        "external": "Só antes de mandar mensagem ao cliente",
+        "writes": "Antes de cada ação que muda dados",
+        "none": "Nunca"
+      },
+      "requiresApprovalHelp": "Ações que esperam aprovação ficam em Aprovações até uma pessoa decidir. Precisa de uma política para o momento \"Ação de agente de IA\".",
       "maxSteps": "Máximo de rodadas",
       "maxStepsHelp": "De 1 a 20. Ao chegar no limite, o agente para e devolve para a equipe.",
       "success": "Concluído quando",
