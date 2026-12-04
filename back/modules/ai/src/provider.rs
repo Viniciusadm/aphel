@@ -391,15 +391,18 @@ async fn anthropic_complete(
     } else {
         format!("{base}/v1/messages")
     };
+    let mut system = request.system.clone();
+    if request.output.is_some() {
+        system.push_str(&format!(
+            "\n\nGive the final answer only by calling the {STRUCTURED_TOOL} tool."
+        ));
+    }
     let mut body = json!({
         "model": endpoint.model,
         "max_tokens": request.max_tokens,
-        "system": request.system,
+        "system": system,
         "messages": anthropic_messages(&request.messages),
     });
-    if let Some(temperature) = request.temperature {
-        body["temperature"] = json!(temperature);
-    }
     let mut tools: Vec<Value> = request
         .tools
         .iter()
@@ -417,7 +420,6 @@ async fn anthropic_complete(
             "description": format!("Give the final answer ({})", output.name),
             "input_schema": output.schema,
         }));
-        body["tool_choice"] = json!({ "type": "tool", "name": STRUCTURED_TOOL });
     }
     if !tools.is_empty() {
         body["tools"] = Value::Array(tools);
@@ -469,6 +471,9 @@ async fn anthropic_complete(
             }
             _ => {}
         }
+    }
+    if request.output.is_some() && output.is_none() {
+        output = crate::service::json_object(&text);
     }
     let usage = answer.get("usage").cloned().unwrap_or(Value::Null);
     Ok(AiResponse {
