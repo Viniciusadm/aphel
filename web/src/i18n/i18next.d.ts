@@ -1,7 +1,5 @@
 import 'i18next'
 import type aiNamespace from '../modules/ai/i18n/pt-BR.json'
-import type aiAgentsNamespace from '../modules/ai_agents/i18n/pt-BR.json'
-import type aiFieldsNamespace from '../modules/ai_fields/i18n/pt-BR.json'
 import type apiTokensNamespace from './pt-BR/api-tokens.json'
 import type appearanceNamespace from './pt-BR/appearance.json'
 import type approvalsNamespace from '../modules/approvals/i18n/pt-BR.json'
@@ -117,8 +115,6 @@ declare module 'i18next' {
     defaultNS: 'common'
     resources: {
       ai: typeof aiNamespace
-      ai_agents: typeof aiAgentsNamespace
-      ai_fields: typeof aiFieldsNamespace
       'api-tokens': typeof apiTokensNamespace
       appearance: typeof appearanceNamespace
       approvals: typeof approvalsNamespace

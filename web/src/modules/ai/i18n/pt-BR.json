@@ -1,7 +1,7 @@
 {
   "name": "Assistente de IA",
   "description": "Provedores e modelos de IA com preços, roteamento por tarefa com reserva, limites, custo, e os assistentes de resumo, próximas ações, redação e consulta",
-  "nav": "Assistente de IA",
+  "nav": "Inteligência artificial",
   "settings": {
     "daily_limit": {
       "label": "Limite diário de chamadas",
@@ -264,14 +264,14 @@
     "applied": "Filtro aplicado"
   },
   "page": {
-    "title": "Assistente de IA",
-    "description": "Provedores, modelos, roteamento, uso e custo, e o que cada recurso envia.",
+    "title": "Inteligência artificial",
+    "description": "Conexão com o provedor, o que a IA preenche sozinha, os agentes e o uso e custo.",
     "noAccessTitle": "Sem acesso",
     "noAccessDescription": "Você precisa da permissão de usar a IA, de ver o uso da IA ou de gerenciar configurações.",
     "status": "Situação",
     "configured": "Configurada",
     "notConfigured": "Não configurada",
-    "notConfiguredHelp": "Cadastre um provedor na aba Provedores e escolha os modelos na aba Roteamento.",
+    "notConfiguredHelp": "Cadastre um provedor e escolha os modelos na aba Conexão.",
     "usedToday": "Chamadas hoje",
     "usage": "{{used}} de {{limit}}",
     "userLimit_one": "Limite por pessoa: {{count}} chamada por hora.",
@@ -339,8 +339,9 @@
   },
   "tabs": {
     "overview": "Visão geral",
-    "providers": "Provedores",
-    "routing": "Roteamento",
+    "connection": "Conexão",
+    "triage": "Triagem",
+    "agents": "Agentes",
     "usage": "Uso e custo"
   },
   "protocols": {
@@ -380,7 +381,7 @@
   },
   "routing": {
     "emptyTitle": "Nenhum modelo cadastrado",
-    "emptyDescription": "Cadastre um provedor com modelos na aba Provedores.",
+    "emptyDescription": "Cadastre um provedor com modelos na aba Conexão.",
     "tiersTitle": "Níveis",
     "tiersDescription": "Cada tarefa usa os modelos do seu nível. O primeiro da lista responde; os seguintes entram se ele falhar.",
     "tasksTitle": "Tarefas",
@@ -400,5 +401,10 @@
     "discard": "Descartar",
     "saving": "Salvando…",
     "save": "Salvar roteamento"
-  }
+  },
+  "reviewNav": "Revisão da IA",
+  "decisionsSection": "Preenchido pela IA",
+  "whoApproves": "Quem aprova as ações dos agentes",
+  "whoApprovesHelp": "As mensagens que os agentes querem mandar ao cliente esperam aprovação conforme a política \"Ação de agente de IA\".",
+  "openApprovals": "Abrir políticas de aprovação"
 }

@@ -32,7 +32,7 @@ impl Module for BotsModule {
                 "Chat bots on the messaging channels: a menu chosen by the contact's profile, answers, a conversation with an AI agent and passing to a person with the ticket already open",
             )
             .depends_on("messaging", "*")
-            .optional("ai_agents")
+            .optional("ai")
             .optional("tickets")
             .owned_tables(&["bot_flows", "bot_sessions", "bot_session_steps"])
             .migration(Migration::new(

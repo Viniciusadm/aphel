@@ -24,7 +24,7 @@ Type the question in **Buscar na base** the way you would ask a colleague, for e
 
 The search first looks **by meaning**: it finds articles that talk about the same thing even with other words (*"boleto atrasado"* finds an article titled *"Segunda via de cobrança"*). When search by meaning is not available or finds nothing, it falls back to **search by words**. The label above the results says which one was used: **Busca por significado** or **Busca por palavras**.
 
-Search by meaning needs a model on the **Embeddings** line of **Integrações › Assistente de IA › Roteamento**. Only published articles are found by meaning, and only published articles reach the AI.
+Search by meaning needs a model on the **Embeddings** line of **Integrações › Inteligência artificial › Conexão**. Only published articles are found by meaning, and only published articles reach the AI.
 
 ## Write an article
 

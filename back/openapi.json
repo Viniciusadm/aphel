@@ -1049,7 +1049,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_agents"
+        "x-aphel-module": "ai"
       },
       "post": {
         "tags": [
@@ -1138,7 +1138,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_agents"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-agents/agents/{id}": {
@@ -1237,7 +1237,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_agents"
+        "x-aphel-module": "ai"
       },
       "delete": {
         "tags": [
@@ -1297,7 +1297,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_agents"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-agents/copilot": {
@@ -1374,7 +1374,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_agents"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-agents/runs": {
@@ -1485,7 +1485,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_agents"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-agents/runs/{id}": {
@@ -1544,7 +1544,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_agents"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-agents/tools": {
@@ -1593,7 +1593,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_agents"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/decisions/{id}/accept": {
@@ -1682,7 +1682,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/decisions/{id}/dismiss": {
@@ -1771,7 +1771,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/examples": {
@@ -1867,7 +1867,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/examples/{id}": {
@@ -1966,7 +1966,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/examples/{id}/approve": {
@@ -2075,7 +2075,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/examples/{id}/reject": {
@@ -2184,7 +2184,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/fill": {
@@ -2285,7 +2285,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/records/{record_type}/{record_id}/decisions": {
@@ -2352,7 +2352,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/rules": {
@@ -2401,7 +2401,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       },
       "put": {
         "tags": [
@@ -2468,7 +2468,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       },
       "delete": {
         "tags": [
@@ -2536,7 +2536,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/rules/choices": {
@@ -2585,7 +2585,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai-fields/suggestions": {
@@ -2651,7 +2651,7 @@
             "api_token": []
           }
         ],
-        "x-aphel-module": "ai_fields"
+        "x-aphel-module": "ai"
       }
     },
     "/api/v1/ai/calls": {
@@ -144674,14 +144674,14 @@
       "x-aphel-module": "ai"
     },
     {
-      "name": "ai_agents",
-      "description": "AI agents: the copilot on records, its runs step by step and the agents the organization sets up",
-      "x-aphel-module": "ai_agents"
-    },
-    {
       "name": "ai_fields",
       "description": "AI fields: rules, the review queue of uncertain values and the correction examples the AI learns from",
-      "x-aphel-module": "ai_fields"
+      "x-aphel-module": "ai"
+    },
+    {
+      "name": "ai_agents",
+      "description": "AI agents: the copilot on records, its runs step by step and the agents the organization sets up",
+      "x-aphel-module": "ai"
     },
     {
       "name": "approvals",

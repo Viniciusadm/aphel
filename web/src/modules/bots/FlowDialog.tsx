@@ -207,7 +207,7 @@ function OptionEditor({ option, menus, agents, untitled, onChange, onRemove }: {
 export function FlowDialog({ flow, onClose }: { flow: BotFlow | null; onClose: () => void }) {
   const t = useModuleTranslation(BOTS_KEY)
   const queryClient = useQueryClient()
-  const agentsActive = useIsModuleActive('ai_agents')
+  const agentsActive = useIsModuleActive('ai')
   const channels = useQuery({ queryKey: botsKeys.channels(), queryFn: botsApi.channels })
   const agents = useQuery({ queryKey: botsKeys.agents(), queryFn: botsApi.agents, enabled: agentsActive })
   const activeAgents = (agents.data ?? []).filter((agent) => agent.enabled)

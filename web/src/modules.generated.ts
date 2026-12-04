@@ -71,8 +71,6 @@ import dependenciesModule from '@modules/dependencies'
 import ticketsModule from '@modules/tickets'
 import slaModule from '@modules/sla'
 import knowledgeModule from '@modules/knowledge'
-import aiFieldsModule from '@modules/ai_fields'
-import aiAgentsModule from '@modules/ai_agents'
 import botsModule from '@modules/bots'
 import siteModule from '@modules/site'
 import mediaModule from '@modules/media'
@@ -150,8 +148,6 @@ export const MODULES: WebModule[] = [
   ticketsModule,
   slaModule,
   knowledgeModule,
-  aiFieldsModule,
-  aiAgentsModule,
   botsModule,
   siteModule,
   mediaModule,

@@ -5,7 +5,7 @@ sidebar:
   order: 9.1
 ---
 
-With the `ai_fields` module, the AI fills some fields of a record from what people wrote: the subject and description, or the message that opened the record. On a ticket it picks the service, the priority and the team, and finds the requester and the company by a document number, email or phone written in the text. Each value comes with a confidence. Above the field's minimum confidence the value is saved; below it, the value waits in **Revisão da IA** for a person.
+With the `ai` module, the AI fills some fields of a record from what people wrote: the subject and description, or the message that opened the record. On a ticket it picks the service, the priority and the team, and finds the requester and the company by a document number, email or phone written in the text. Each value comes with a confidence. Above the field's minimum confidence the value is saved; below it, the value waits in **Revisão da IA** for a person.
 
 The AI does not learn by itself. When someone corrects a value the AI filled, the correction becomes an example. Once a reviewer approves it, the AI sees it in the next classifications.
 
@@ -13,15 +13,15 @@ The AI does not learn by itself. When someone corrects a value the AI filled, th
 
 | Area | Module | Permission |
 | --- | --- | --- |
-| **Preenchido pela IA** section on records, accept and dismiss | `ai_fields` | edit access to the record |
-| **Revisão da IA** queue and correction examples | `ai_fields` | `ai_fields.review` for examples |
-| **Integrações › Campos com IA** | `ai_fields` | `ai_fields.manage` |
+| **Preenchido pela IA** section on records, accept and dismiss | `ai` | edit access to the record |
+| **Revisão da IA** queue and correction examples | `ai` | `ai_fields.review` for examples |
+| **Integrações › Inteligência artificial › Triagem** | `ai` | `ai_fields.manage` |
 
-The AI needs a model for its tasks in **Integrações › Assistente de IA › Roteamento**. Without one, records are created normally and nothing is filled.
+The AI needs a model for its tasks in **Integrações › Inteligência artificial › Conexão**. Without one, records are created normally and nothing is filled.
 
 ## What the AI fills on tickets
 
-The `tickets` module suggests five fields. They show in **Integrações › Campos com IA** as **Sugerido pelo módulo**.
+The `tickets` module suggests five fields. They show in **Integrações › Inteligência artificial › Triagem** as **Sugerido pelo módulo**.
 
 | Field | How to fill | Minimum confidence | What the AI looks at |
 | --- | --- | --- | --- |
@@ -81,7 +81,7 @@ Only corrections of values the AI chose become examples. Filling an empty field 
 
 ## Settings: Campos com IA
 
-**Integrações › Campos com IA** lists every field the AI fills, marked **Sugerido pelo módulo**, **Ajustado** or **Desligado**, with its minimum confidence.
+**Integrações › Inteligência artificial › Triagem** lists every field the AI fills, marked **Sugerido pelo módulo**, **Ajustado** or **Desligado**, with its minimum confidence.
 
 To change a field or add a new one (**Novo campo**):
 

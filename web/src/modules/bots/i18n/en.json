@@ -39,7 +39,7 @@
     "position": "Order",
     "positionHelp": "With more than one bot on the same channel, the lowest number wins.",
     "channels": "Channels",
-    "channelsHelp": "With none ticked, it applies to every channel.",
+    "channelsHelp": "With none ticked, it applies to every chat channel. Bots never answer e-mail.",
     "greeting": "Greeting",
     "greetingHelp": "Sent before the first menu. Optional.",
     "fallback": "When it does not understand",

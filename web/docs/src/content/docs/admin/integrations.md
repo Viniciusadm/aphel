@@ -18,7 +18,7 @@ All of this needs the `settings.manage` permission, except mailboxes, which each
 | Single sign-on | `sso` | Settings, Modules | An OpenID Connect provider |
 | Telephony | `telephony` plus a provider module | Settings, Modules | A telephony provider module |
 | Electronic signature | `esign` | Settings, Modules and Plugins | A signature provider plugin |
-| AI assistant | `ai` | Settings, Modules | An Anthropic or OpenAI-compatible endpoint |
+| Artificial intelligence | `ai` | Integrations, Inteligência artificial | An Anthropic or OpenAI-compatible endpoint |
 | Data enrichment | `enrichment` | Settings, Modules | A data source plugin |
 | Messaging channels | `messaging` | Messaging, Channels | Channels from plugins or an IMAP and SMTP mailbox |
 | Outgoing and incoming webhooks | `webhooks` | Settings, Outgoing webhooks and Incoming webhooks | A URL to call or to be called |
@@ -91,11 +91,11 @@ The providers are plugins that contribute to `documents.signature_provider`. The
 
 Each provider plugin documents its own settings, such as the account credentials and the webhook address to register at the provider. A provider that signs on the spot, for example with the A1 certificate of the record from [Digital certificates](/_aphel/docs/admin/certificates/), answers `completed: true` on `send`; the person who sends then needs `certificates.use`, and every use of a certificate is recorded as `certificate.used`.
 
-## AI assistant
+## Artificial intelligence
 
-The `ai` module adds summaries, next-step suggestions, a writing assistant and natural-language queries, and serves the AI tasks of other modules. It keeps the routing, limits, costs and the call log; the services it talks to are the providers in AI, Providers.
+The `ai` module adds summaries, next-step suggestions, a writing assistant and natural-language queries, and serves the AI tasks of other modules. It also holds the [fields filled by AI](/_aphel/docs/using/ai-fields/) and the [AI agents](/_aphel/docs/using/ai-agents/). Everything is set up in **Integrações › Inteligência artificial**: Visão geral, Conexão (providers and routing), Triagem (fields filled by AI), Agentes (with a link to the approval policies that decide who approves agent actions) and Uso e custo. It keeps the routing, limits, costs and the call log; the services it talks to are the providers in Inteligência artificial, Conexão.
 
-A provider speaks one of two APIs built into the module, the Anthropic API or the OpenAI-compatible Chat Completions API (OpenAI, DeepSeek, Ollama, LM Studio and similar, at any address, including the local network), or is a plugin that calls its own API (`plugin:<key>`). Plugins contribute to the `ai.provider` point: with `protocol = "anthropic"` or `"openai_compatible"` the contribution is a ready-made provider (address, where to get a key, suggested models) that appears as a button in AI, Providers; with `protocol = "plugin"` the module also calls the contribution for `complete`, `embed` and `transcribe`, passing `base_url`, `api_key`, `model` and the request, and expects the response, the vectors or the text back, or `{ error: { code, message } }` with `auth_failed`, `rate_limited`, `timeout`, `refused`, `unsupported` or another code. Such a contribution should set `timeout_seconds` (up to 180).
+A provider speaks one of two APIs built into the module, the Anthropic API or the OpenAI-compatible Chat Completions API (OpenAI, DeepSeek, Ollama, LM Studio and similar, at any address, including the local network), or is a plugin that calls its own API (`plugin:<key>`). Plugins contribute to the `ai.provider` point: with `protocol = "anthropic"` or `"openai_compatible"` the contribution is a ready-made provider (address, where to get a key, suggested models) that appears as a button in Inteligência artificial, Conexão; with `protocol = "plugin"` the module also calls the contribution for `complete`, `embed` and `transcribe`, passing `base_url`, `api_key`, `model` and the request, and expects the response, the vectors or the text back, or `{ error: { code, message } }` with `auth_failed`, `rate_limited`, `timeout`, `refused`, `unsupported` or another code. Such a contribution should set `timeout_seconds` (up to 180).
 
 | Setting | Meaning |
 | --- | --- |
@@ -114,7 +114,7 @@ The sources come from plugins. Each one contributes to the `enrichment.source` p
 
 ## Messaging channels
 
-The `messaging` module is a shared inbox with conversations on the contact timeline. It holds the rules shared by every channel (conversations, assignment, the WhatsApp 24-hour window, templates, buttons and lists); the channels themselves come from the `email` module (IMAP and SMTP), the `whatsapp` module (Meta's official Cloud API) and plugins. Channels are managed with the `messaging.manage_channels` permission.
+The `messaging` module is a shared inbox with conversations on the contact timeline. It holds the rules shared by every channel (conversations, assignment, the WhatsApp 24-hour window, templates, buttons and lists); the channels themselves come from the `email` module (IMAP and SMTP), the `whatsapp` module (Meta's official Cloud API) and plugins. Channels are managed with the `messaging.manage_channels` permission. The [bots](/_aphel/docs/using/bots/) of the `bots` module are set up on the same screen, **Integrações › Canais de mensagem**, below the channels; they only serve chat channels and never answer e-mail.
 
 WhatsApp accepts free-form replies only within 24 hours of the customer's last message, then only approved templates. The module settings include whether to create a contact for an unknown sender and which user acts for inbound messages.
 

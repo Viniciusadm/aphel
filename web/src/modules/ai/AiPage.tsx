@@ -26,10 +26,16 @@ import {
 import { DataDisclosure } from './DataDisclosure'
 import { ProvidersPanel } from './ProvidersPanel'
 import { RoutingPanel } from './RoutingPanel'
+import { AgentsPanel } from './agents/AgentsPanel'
+import { MANAGE_PERMISSION as AGENTS_MANAGE_PERMISSION } from './agents/api'
+import { RulesPanel } from './fields/RulesPanel'
+import { MANAGE_PERMISSION as FIELDS_MANAGE_PERMISSION } from './fields/api'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { UrlTabs, type UrlTab } from '@/components/ui/url-tabs'
-import { SETTINGS_MANAGE } from '@/sdk'
+import { APPROVALS_SETTINGS_PATH, SETTINGS_MANAGE } from '@/sdk'
+import { useIsModuleActive } from '@/kernel/modules/registry'
+import { Link } from 'react-router'
 
 
 
@@ -42,6 +48,7 @@ export function AiPage() {
   const canViewUsage = hasPermission(VIEW_USAGE_PERMISSION)
   const canManage = hasPermission(SETTINGS_MANAGE)
   const status = useAiStatus(canUse || canViewUsage || canManage)
+  const approvalsActive = useIsModuleActive('approvals')
 
   if (!canUse && !canViewUsage && !canManage) {
     return <EmptyState icon={Lock} title={t('page.noAccessTitle')} description={t('page.noAccessDescription')} />
@@ -60,8 +67,29 @@ export function AiPage() {
   )
   const tabs: UrlTab[] = [{ key: 'overview', label: t('tabs.overview'), content: overview }]
   if (canManage) {
-    tabs.push({ key: 'providers', label: t('tabs.providers'), content: <ProvidersPanel /> })
-    tabs.push({ key: 'routing', label: t('tabs.routing'), content: <RoutingPanel /> })
+    tabs.push({
+      key: 'connection',
+      label: t('tabs.connection'),
+      content: (
+        <div className="grid gap-8">
+          <ProvidersPanel />
+          <RoutingPanel />
+        </div>
+      ),
+    })
+  }
+  if (hasPermission(FIELDS_MANAGE_PERMISSION)) tabs.push({ key: 'triage', label: t('tabs.triage'), content: <RulesPanel /> })
+  if (hasPermission(AGENTS_MANAGE_PERMISSION)) {
+    tabs.push({
+      key: 'agents',
+      label: t('tabs.agents'),
+      content: (
+        <div className="grid gap-6">
+          <AgentsPanel />
+          {approvalsActive && <WhoApproves />}
+        </div>
+      ),
+    })
   }
   if (canViewUsage) tabs.push({ key: 'usage', label: t('tabs.usage'), content: <CallLog tasks={status.data?.tasks ?? []} /> })
 
@@ -70,6 +98,21 @@ export function AiPage() {
       <PageHeader title={t('page.title')} description={t('page.description')} />
       <UrlTabs tabs={tabs} />
     </Page>
+  )
+}
+
+function WhoApproves() {
+  const t = useModuleTranslation(AI_KEY)
+  return (
+    <section className="grid gap-2 rounded-md border bg-card p-4">
+      <h2 className="text-sm font-semibold">{t('whoApproves')}</h2>
+      <p className="text-sm text-muted-foreground">{t('whoApprovesHelp')}</p>
+      <div>
+        <Button asChild size="sm" variant="outline">
+          <Link to={APPROVALS_SETTINGS_PATH}>{t('openApprovals')}</Link>
+        </Button>
+      </div>
+    </section>
   )
 }
 

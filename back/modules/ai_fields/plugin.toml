@@ -1,5 +1,0 @@
-key = "ai_fields"
-name = "AI fields"
-version = "0.1.0"
-layer = "capability"
-runtime = "native"

@@ -57,6 +57,7 @@ pub mod operations {
     pub const LINE_ITEMS_REPLACE: &str = "line_items.replace";
     pub const MESSAGING_INGEST: &str = "messaging.ingest";
     pub const MESSAGING_REPLY: &str = "messaging.reply";
+    pub const MESSAGING_REPLY_ON_RECORD: &str = "messaging.reply_on_record";
     pub const MESSAGING_SEND_TO: &str = "messaging.send_to";
     pub const NOTES_CREATE: &str = "notes.create";
     pub const NOTES_DELETE: &str = "notes.delete";
@@ -107,9 +108,12 @@ pub mod operations {
     pub const TASKS_TYPES: &str = "tasks.types";
     pub const TELEPHONY_EVENT: &str = "telephony.event";
     pub const TELEPHONY_LOG: &str = "telephony.log";
+    pub const TICKETS_CHANGE: &str = "tickets.change";
+    pub const TICKETS_COMPLETE_TASK: &str = "tickets.complete_task";
     pub const TICKETS_MINE: &str = "tickets.mine";
     pub const TICKETS_OPEN: &str = "tickets.open";
     pub const TICKETS_STATUS: &str = "tickets.status";
+    pub const TICKETS_TASKS: &str = "tickets.tasks";
     pub const TIMELINE_KINDS: &str = "timeline.kinds";
     pub const TIMELINE_PAGE: &str = "timeline.page";
     pub const WORKFLOW_LIST: &str = "workflow.list";

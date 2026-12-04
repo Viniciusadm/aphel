@@ -91,7 +91,7 @@ When the `service_desk` blueprint is installed, its configuration package (see [
 
 After installing, before opening the service desk to customers:
 
-1. In **Integrações › Assistente de IA**, add the API key of each provider you use, switch the profiles on and check the routing. Until then, nothing is filled or suggested by the AI.
+1. In **Integrações › Inteligência artificial**, add the API key of each provider you use, switch the profiles on and check the routing. Until then, nothing is filled or suggested by the AI.
 2. Connect the WhatsApp channel of the shared inbox. The bot serves every channel until you choose its channels.
 3. Review the teams and their members, the services, the business hours (holidays included) and the SLA targets, and adjust them to how your company works.
 4. Read the starter articles and the instructions of the AI agents and the bot, and rewrite them in your own terms.

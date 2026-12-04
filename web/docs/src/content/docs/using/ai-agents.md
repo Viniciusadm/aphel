@@ -5,7 +5,7 @@ sidebar:
   order: 9.3
 ---
 
-The `ai_agents` module puts a **Copiloto** on records, for example on tickets. It reads the record and what the other modules show about it (notes, tasks, conversations, SLA, dependencies), searches the [knowledge base](/_aphel/docs/using/knowledge-base/) and suggests what to do. It only suggests: nothing is saved or sent without you.
+The `ai` module puts a **Copiloto** on records, for example on tickets. It reads the record and what the other modules show about it (notes, tasks, conversations, SLA, dependencies), searches the [knowledge base](/_aphel/docs/using/knowledge-base/) and suggests what to do. It only suggests: nothing is saved or sent without you.
 
 Behind the copilot is an **agent**: a set of instructions, a model and the tools it may use, configured by an administrator for a record type.
 
@@ -14,9 +14,9 @@ Behind the copilot is an **agent**: a set of instructions, a model and the tools
 | Action | Permission |
 | --- | --- |
 | Use the copilot on records and **Resposta do copiloto** in conversations | `ai_agents.use` |
-| **Integrações › Agentes de IA** | `ai_agents.manage` |
+| **Integrações › Inteligência artificial › Agentes** | `ai_agents.manage` |
 
-The copilot needs a model for the task **Copiloto nos registros** in **Integrações › Assistente de IA › Roteamento**; bot agents use the task **Conversa com clientes**.
+The copilot needs a model for the task **Copiloto nos registros** in **Integrações › Inteligência artificial › Conexão**; bot agents use the task **Conversa com clientes**.
 
 ## The copilot on a record
 
@@ -44,7 +44,7 @@ When no active agent applies to the record (its type or its conditions), the AI 
 | Message | What to do |
 | --- | --- |
 | **Atendimento sem IA** | The ticket's service is in **Manual** mode. An administrator changes the service's **Modo de execução** to **Assistido pela IA** in the service catalog. |
-| **Copiloto sem modelo de IA** | An administrator picks a model for **Copiloto nos registros** in **Integrações › Assistente de IA › Roteamento**. |
+| **Copiloto sem modelo de IA** | An administrator picks a model for **Copiloto nos registros** in **Integrações › Inteligência artificial › Conexão**. |
 
 ## "Resposta do copiloto" in the conversation
 
@@ -56,14 +56,14 @@ The button uses the latest analysis. If the conversation moved on since then, ru
 
 ## Set up agents
 
-Open **Integrações › Agentes de IA**. Each agent helps with one record type. Select **Novo agente** and fill in:
+Open **Integrações › Inteligência artificial › Agentes**. Each agent helps with one record type. Select **Novo agente** and fill in:
 
 | Field | What it does |
 | --- | --- |
 | Nome | Shown to people in the copilot and in the bot settings. Must be unique. |
 | Ajuda em | The record type, for example Chamados. |
 | Instruções | How the agent behaves: tone, what never to promise, where to look. The **Instruções para a IA** of each service are added on top for tickets of that service. |
-| Modelo | **Rápido**, **Forte** or **Contexto longo**. The actual model for each level is chosen in **Integrações › Assistente de IA › Roteamento**. |
+| Modelo | **Rápido**, **Forte** or **Contexto longo**. The actual model for each level is chosen in **Integrações › Inteligência artificial › Conexão**. |
 | Ordem | When more than one agent applies, the lowest goes first. |
 | Ligado | Off agents are not offered anywhere. |
 | Ferramentas que pode usar | The tools the agent may call. See below. |
@@ -116,4 +116,4 @@ When a ticket is created, or later classified into a service in **IA autônoma**
 
 The result is **resolvido** when the ticket meets **Concluído quando** (or, without conditions, when the agent says the request was fully handled); otherwise it is **com a equipe**: the ticket stays with its team, and the note says what is left. The **IA** tab of the ticket shows the result and every step, including the approvals. Each finished run publishes `ai_agents.run_finished` with `mode` and `outcome` (`resolved` or `handoff`), which automations can use, for example to notify the team on a handoff.
 
-The agent acts as itself (author **agente de IA** in the history and audit log), with the tools ticked on it. Assign the task **Agentes no modo autônomo** to a model in **Integrações › Assistente de IA › Roteamento** (it uses the **Forte** level by default).
+The agent acts as itself (author **agente de IA** in the history and audit log), with the tools ticked on it. Assign the task **Agentes no modo autônomo** to a model in **Integrações › Inteligência artificial › Conexão** (it uses the **Forte** level by default).

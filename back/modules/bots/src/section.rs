@@ -284,7 +284,7 @@ impl ConfigSection<Tx> for FlowsSection {
         }
         let mut known: BTreeSet<String> = package_reference_keys(package, AGENT_KIND);
         known.extend(self.agent_keys().await?.into_values());
-        let agents_on = aphel_sdk::platform::modules::app().is_enabled("ai_agents");
+        let agents_on = aphel_sdk::platform::modules::app().is_enabled("ai");
         let mut keys = BTreeSet::new();
         let mut names = BTreeSet::new();
         for (index, entry) in flows.iter().enumerate() {

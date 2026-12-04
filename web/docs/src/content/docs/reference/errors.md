@@ -236,7 +236,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `tenant_slug_taken` | 409 | Another tenant already uses this slug. |
 | `tenant_status_conflict` | 409 | The tenant is not in the state the action needs (for example resuming a tenant that is not suspended). |
 
-### AI agents (`ai_agents`)
+### AI agents (`ai`)
 
 | Code | Status | Meaning |
 | --- | --- | --- |
@@ -282,7 +282,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `organization_not_found` | 404 | Organization not found. |
 | `too_many_ai_profiles` | 422 | The organization reached the limit of 20 AI providers. |
 
-### AI fields (`ai_fields`)
+### AI fields (`ai`)
 
 | Code | Status | Meaning |
 | --- | --- | --- |

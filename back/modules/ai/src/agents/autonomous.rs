@@ -1,0 +1,604 @@
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use chrono::{Duration, Utc};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+use crate::agents::AUTONOMOUS_TASK;
+use crate::agents::engine::{self, HeldCall, Limits, Recorder, StepRecord};
+use crate::agents::model::{
+    Agent, AutonomousOutput, OUTCOME_HANDOFF, OUTCOME_RESOLVED, RUN_RUNNING, RUN_WAITING, Run,
+    STEP_REFUSED, STEP_TOOL, STEP_WAITING,
+};
+use crate::agents::runner::{self, DATA_RULE};
+use crate::agents::service::tier_of;
+use crate::agents::store;
+use crate::agents::tools::{self, Toolbox};
+use aphel_kernel::Ctx;
+use aphel_kernel::errors::AppError;
+use aphel_kernel::modules::{Effect, HookCtx, OperationEntry};
+use aphel_kernel::records::ChangedRecord;
+use aphel_sdk::ai::{AiCallOptions, AiMessage, truncate};
+use aphel_sdk::ai_agents::{ACTOR_KIND, AgentMode};
+use aphel_sdk::approvals::{
+    APPROVAL_APPROVED, APPROVAL_CANCELLED, APPROVAL_REJECTED, ApprovalCheckpoint, ApprovalMoment,
+    ApprovalMomentDefinition, ApprovalMomentSource, ApprovalStatus, ApprovalSubmission,
+    MomentTarget, SubmissionOutcome, approval_gate,
+};
+use aphel_sdk::platform::application::fields::WriteMode;
+use aphel_sdk::platform::application::shared::{
+    DomainEvent, EventConsumer, Job, JobContext, JobHandler, JobQueue, RecordRef, RecordType,
+};
+use aphel_sdk::platform::domain::access::AccessScope;
+use aphel_sdk::platform::infrastructure::audit::MySqlAuditLog;
+use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
+use aphel_sdk::platform::infrastructure::jobs::MySqlJobQueue;
+
+pub(crate) const START_JOB: &str = "ai_agents.autonomous_start";
+pub(crate) const ACTION_MOMENT: &str = "ai_agent_action";
+const APPROVALS_CONSUMER: &str = "ai_agents.approvals";
+const START_DELAY_SECONDS: i64 = 30;
+const MAX_COMMENT_CHARS: usize = 400;
+const AGENT_GONE: &str = "ai_agents_agent_not_found";
+const APPROVAL_UNAVAILABLE: &str = "ai_agents_approval_unavailable";
+
+pub(crate) struct Moments;
+
+impl ApprovalMomentSource for Moments {
+    fn moments(&self) -> Vec<ApprovalMomentDefinition> {
+        vec![ApprovalMomentDefinition {
+            moment: ApprovalMoment::from_static(ACTION_MOMENT),
+            label: "AI agent action".to_owned(),
+            target: MomentTarget::Subject,
+            record_types: None,
+        }]
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct StartPayload {
+    record_type: String,
+    record_id: Uuid,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct Pending {
+    tool: String,
+    input: Value,
+    findings: Vec<Value>,
+    rounds: usize,
+}
+
+enum Decision {
+    Approved(Pending),
+    Refused(Pending),
+}
+
+fn mode() -> &'static str {
+    AgentMode::Autonomous.as_str()
+}
+
+fn agent_scope(agent: &Agent) -> AccessScope {
+    AccessScope::system().acting_as(ACTOR_KIND, agent.id.to_string())
+}
+
+pub(crate) async fn after_save(
+    ctx: &mut HookCtx<'_>,
+    args: &ChangedRecord,
+) -> Result<(), AppError> {
+    if !matches!(args.mode, WriteMode::Create | WriteMode::Update)
+        || ctx
+            .scope
+            .service()
+            .is_some_and(|(kind, _)| kind == ACTOR_KIND)
+    {
+        return Ok(());
+    }
+    let record_type = args.record_type.as_str();
+    let record_id = args.record.record_id;
+    if store::agents_for(ctx.pool, record_type).await?.is_empty()
+        || store::has_run_in_mode(ctx.pool, record_type, record_id, mode()).await?
+    {
+        return Ok(());
+    }
+    let record_ctx = Ctx::from_parts(
+        ctx.scope,
+        ctx.pool.clone(),
+        args.registry.clone(),
+        Arc::new(MySqlEventPublisher::new()),
+        Arc::new(MySqlAuditLog::new()),
+    );
+    if runner::mode(&record_ctx, record_type, &args.values).await? != AgentMode::Autonomous {
+        return Ok(());
+    }
+    MySqlJobQueue::new(ctx.pool.clone())
+        .enqueue(
+            ctx.tx,
+            Job::new(
+                START_JOB,
+                json!(StartPayload {
+                    record_type: record_type.to_owned(),
+                    record_id,
+                }),
+            )
+            .run_at(Utc::now() + Duration::seconds(START_DELAY_SECONDS))
+            .with_unique_key(format!("{START_JOB}:{record_type}:{record_id}")),
+        )
+        .await
+        .map(|_| ())
+}
+
+pub(crate) struct Start;
+
+#[async_trait]
+impl JobHandler for Start {
+    fn kind(&self) -> &str {
+        START_JOB
+    }
+
+    async fn handle(&self, _context: &JobContext, payload: Value) -> Result<(), AppError> {
+        let payload: StartPayload = serde_json::from_value(payload).map_err(|error| {
+            AppError::Validation(format!("invalid autonomous agent job: {error}"))
+        })?;
+        let state = aphel_sdk::runtime()?;
+        let scope = AccessScope::system();
+        let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
+        start(&ctx, &payload.record_type, payload.record_id).await
+    }
+}
+
+async fn start(ctx: &Ctx<'_>, record_type: &str, record_id: Uuid) -> Result<(), AppError> {
+    if store::has_run_in_mode(ctx.pool(), record_type, record_id, mode()).await? {
+        return Ok(());
+    }
+    let Some(values) = ctx.load_record(record_type, record_id).await? else {
+        return Ok(());
+    };
+    if runner::mode(ctx, record_type, &values).await? != AgentMode::Autonomous
+        || !runner::routed(ctx, AUTONOMOUS_TASK).await
+    {
+        return Ok(());
+    }
+    let Some(agent) = runner::matching(ctx, record_type, &values)
+        .await?
+        .into_iter()
+        .next()
+    else {
+        return Ok(());
+    };
+    let mut run = Run {
+        id: Uuid::now_v7(),
+        agent_id: agent.id,
+        agent_name: agent.name.clone(),
+        record_type: record_type.to_owned(),
+        record_id,
+        mode: mode().to_owned(),
+        status: RUN_RUNNING.to_owned(),
+        requested_by: None,
+        output: None,
+        error: None,
+        started_at: Utc::now(),
+        finished_at: None,
+    };
+    store::insert_run(ctx.pool(), &run).await?;
+    let scope = agent_scope(&agent);
+    let agent_ctx = ctx.with_scope(&scope);
+    let mut recorder = Recorder {
+        ctx: &agent_ctx,
+        run_id: run.id,
+        position: 0,
+    };
+    let rounds = agent.max_steps as usize;
+    drive(
+        &agent_ctx,
+        &mut run,
+        &agent,
+        &mut recorder,
+        Vec::new(),
+        rounds,
+        None,
+    )
+    .await
+}
+
+async fn drive(
+    ctx: &Ctx<'_>,
+    run: &mut Run,
+    agent: &Agent,
+    recorder: &mut Recorder<'_>,
+    findings: Vec<Value>,
+    rounds: usize,
+    decision: Option<Decision>,
+) -> Result<(), AppError> {
+    let subject = aphel_sdk::platform::application::shared::RecordType::parse(&run.record_type)
+        .ok()
+        .map(|record_type| {
+            aphel_sdk::platform::application::shared::RecordRef::new(record_type, run.record_id)
+        });
+    let worked = match subject {
+        Some(subject) => {
+            aphel_sdk::ai_agents::working_on(
+                subject,
+                work(ctx, run, agent, recorder, findings, rounds, decision),
+            )
+            .await
+        }
+        None => work(ctx, run, agent, recorder, findings, rounds, decision).await,
+    };
+    match worked {
+        Ok(None) => Ok(()),
+        Ok(Some(output)) => runner::finish(ctx, run, recorder.position, Ok(output)).await,
+        Err(error) => runner::finish(ctx, run, recorder.position, Err(error)).await,
+    }
+}
+
+fn system_prompt(agent: &Agent, briefing: &runner::Briefing) -> String {
+    let mut system = format!(
+        "You are \"{name}\", an agent inside Aphel, a business system, working alone on one record of the kind \"{entity}\" on behalf of the organization. \
+Resolve it with the tools you are allowed to use: look up what you need, then act. Act only when the record and the tool results support it; \
+never guess identifiers, amounts or deadlines. Some actions wait for a person to approve them; when a person refuses an action, do not try to get the same result another way. \
+Today is {today}. Write everything in {language}. {DATA_RULE}",
+        name = agent.name,
+        entity = briefing.entity_label,
+        today = briefing.today,
+        language = briefing.language,
+    );
+    if let Some(conditions) = &agent.success_conditions {
+        system.push_str(&format!(
+            "\n\nThe organization considers the work done when the record matches these conditions: {conditions}"
+        ));
+    }
+    runner::with_instructions(system, agent)
+}
+
+fn output_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "outcome": { "type": "string", "enum": [OUTCOME_RESOLVED, OUTCOME_HANDOFF] },
+            "summary": { "type": "string" },
+            "note": { "type": "string" }
+        },
+        "required": ["outcome", "summary", "note"],
+        "additionalProperties": false
+    })
+}
+
+async fn work(
+    ctx: &Ctx<'_>,
+    run: &mut Run,
+    agent: &Agent,
+    recorder: &mut Recorder<'_>,
+    mut findings: Vec<Value>,
+    mut rounds: usize,
+    decision: Option<Decision>,
+) -> Result<Option<Value>, AppError> {
+    let briefing = runner::briefing(ctx, &run.record_type, run.record_id).await?;
+    let system = system_prompt(agent, &briefing);
+    let prompt = format!(
+        "<record_data>\n{}\n</record_data>\n\
+Work on this record now: look up what you need and carry out what it asks for with your tools. \
+When there is nothing more you can do, answer only with the word done.",
+        briefing.text
+    );
+    let toolbox = Toolbox::autonomous(ctx, agent);
+    if let Some(decision) = decision {
+        let (pending, approved) = match decision {
+            Decision::Approved(pending) => (pending, true),
+            Decision::Refused(pending) => (pending, false),
+        };
+        findings = pending.findings;
+        rounds = pending.rounds;
+        let entry = toolbox.find_key(&pending.tool).filter(|_| approved);
+        match entry {
+            Some(entry) => {
+                findings.extend(carry_out(ctx, recorder, entry, pending.input).await?);
+            }
+            None => {
+                refuse(recorder, &pending.tool, &pending.input).await?;
+                findings.push(json!({
+                    "tool": pending.tool,
+                    "input": pending.input,
+                    "refused": "a person refused this action or it is no longer allowed",
+                }));
+            }
+        }
+    }
+    let (record_type, record_id, run_id) = (run.record_type.clone(), run.record_id, run.id);
+    let options = || {
+        AiCallOptions::task(AUTONOMOUS_TASK)
+            .at_tier(tier_of(agent))
+            .about(&record_type, record_id.to_string())
+            .correlated(run_id.to_string())
+    };
+    let hold = |entry: &OperationEntry| {
+        agent.requires_approval
+            && match agent.approval_scope.as_str() {
+                crate::agents::model::APPROVE_EXTERNAL => entry.spec.effect == Effect::External,
+                _ => entry.spec.effect != Effect::Read,
+            }
+    };
+    while rounds > 0 {
+        let gathered = engine::gather_until(
+            ctx,
+            recorder,
+            &toolbox,
+            &options,
+            &system,
+            vec![AiMessage::user(engine::with_findings(&prompt, &findings))],
+            None,
+            Limits {
+                rounds,
+                hold: &hold,
+            },
+        )
+        .await?;
+        findings.extend(gathered.findings);
+        rounds = rounds.saturating_sub(gathered.rounds);
+        let Some(held) = gathered.held else {
+            break;
+        };
+        if !ask_approval(ctx, run, recorder, &held, &findings, rounds).await? {
+            return Ok(None);
+        }
+        findings.extend(carry_out(ctx, recorder, &held.entry, held.input).await?);
+    }
+    let mut output: AutonomousOutput = engine::conclude(
+        ctx,
+        recorder,
+        &options,
+        &system,
+        vec![AiMessage::user(engine::with_findings(
+            &format!(
+                "{prompt}\n\nReport what happened: \
+outcome: resolved when the record's request was fully handled, handoff when a person must continue; \
+summary: what you did, in up to 80 words; note: for the team, what is left to do and why, or an empty string."
+            ),
+            &findings,
+        ))],
+        "outcome",
+        output_schema(),
+    )
+    .await?;
+    output.outcome = verdict(ctx, agent, run, &output.outcome).await?.to_owned();
+    Ok(Some(json!(output)))
+}
+
+async fn verdict(
+    ctx: &Ctx<'_>,
+    agent: &Agent,
+    run: &Run,
+    claimed: &str,
+) -> Result<&'static str, AppError> {
+    let Some(filter) = agent
+        .success_conditions
+        .clone()
+        .and_then(|value| serde_json::from_value(value).ok())
+    else {
+        return Ok(if claimed == OUTCOME_RESOLVED {
+            OUTCOME_RESOLVED
+        } else {
+            OUTCOME_HANDOFF
+        });
+    };
+    let Some(values) = ctx.load_record(&run.record_type, run.record_id).await? else {
+        return Ok(OUTCOME_HANDOFF);
+    };
+    let matched = runner::filtered(
+        ctx,
+        &run.record_type,
+        &values,
+        vec![filter],
+        |filter: &aphel_sdk::platform::application::query::Filter| Some(filter.clone()),
+    )
+    .await?;
+    Ok(if matched.is_empty() {
+        OUTCOME_HANDOFF
+    } else {
+        OUTCOME_RESOLVED
+    })
+}
+
+async fn carry_out(
+    ctx: &Ctx<'_>,
+    recorder: &mut Recorder<'_>,
+    entry: &OperationEntry,
+    input: Value,
+) -> Result<Option<Value>, AppError> {
+    let used = engine::use_tool(ctx, recorder, entry, input.clone(), None).await?;
+    Ok(Some(used.finding.unwrap_or_else(
+        || json!({ "tool": entry.key, "input": input, "error": truncate(&used.content, 1_000) }),
+    )))
+}
+
+async fn refuse(recorder: &mut Recorder<'_>, tool: &str, input: &Value) -> Result<(), AppError> {
+    recorder
+        .step(
+            StepRecord {
+                kind: STEP_TOOL,
+                tool: Some(tool),
+                input: Some(input.clone()),
+                output: None,
+                status: STEP_REFUSED,
+                error: Some("refused by the approver".to_owned()),
+                model: None,
+                call_id: None,
+            },
+            engine::started(),
+        )
+        .await
+}
+
+async fn ask_approval(
+    ctx: &Ctx<'_>,
+    run: &mut Run,
+    recorder: &mut Recorder<'_>,
+    held: &HeldCall,
+    findings: &[Value],
+    rounds: usize,
+) -> Result<bool, AppError> {
+    let gate = approval_gate(ctx).ok_or_else(|| {
+        AppError::conflict_code(
+            APPROVAL_UNAVAILABLE,
+            "this agent needs approval before acting, but approvals are turned off; enable the approvals module or turn off approval for the agent",
+        )
+    })?;
+    let action_id = Uuid::now_v7();
+    let locale = ctx.organization_locale().await?;
+    let comment = truncate(
+        &format!(
+            "{}: {} {}",
+            run.agent_name,
+            tools::label(ctx, held.entry.key, &locale),
+            held.input
+        ),
+        MAX_COMMENT_CHARS,
+    );
+    let mut tx = ctx.begin().await?;
+    let outcome = gate
+        .submit(
+            ctx,
+            &mut tx,
+            &ApprovalSubmission {
+                checkpoint: ApprovalCheckpoint::new(
+                    RecordRef::new(RecordType::parse(&run.record_type)?, run.record_id),
+                    ApprovalMoment::from_static(ACTION_MOMENT),
+                    Some(action_id),
+                ),
+                comment: Some(comment),
+                ip: None,
+            },
+        )
+        .await?;
+    match outcome {
+        SubmissionOutcome::NotRequired => Err(AppError::conflict_code(
+            APPROVAL_UNAVAILABLE,
+            "this agent needs approval before acting, but no approval policy covers AI agent actions on this kind of record; create one in Settings › Approvals or turn off approval for the agent",
+        )),
+        SubmissionOutcome::Approved(_) => {
+            tx.commit().await?;
+            Ok(true)
+        }
+        SubmissionOutcome::Pending(_) => {
+            let pending = Pending {
+                tool: held.entry.key.to_owned(),
+                input: held.input.clone(),
+                findings: findings.to_vec(),
+                rounds,
+            };
+            store::hold_run(&mut tx, run.id, RUN_WAITING, action_id, &json!(pending)).await?;
+            tx.commit().await?;
+            run.status = RUN_WAITING.to_owned();
+            recorder
+                .step(
+                    StepRecord {
+                        kind: STEP_TOOL,
+                        tool: Some(held.entry.key),
+                        input: Some(held.input.clone()),
+                        output: None,
+                        status: STEP_WAITING,
+                        error: None,
+                        model: None,
+                        call_id: None,
+                    },
+                    engine::started(),
+                )
+                .await?;
+            Ok(false)
+        }
+    }
+}
+
+pub(crate) struct Approvals;
+
+#[async_trait]
+impl EventConsumer for Approvals {
+    fn name(&self) -> &str {
+        APPROVALS_CONSUMER
+    }
+
+    fn accepts(&self, event_type: &str) -> bool {
+        [APPROVAL_APPROVED, APPROVAL_REJECTED, APPROVAL_CANCELLED].contains(&event_type)
+    }
+
+    async fn consume(&self, event: &DomainEvent) -> Result<(), AppError> {
+        if event.payload.get("moment").and_then(Value::as_str) != Some(ACTION_MOMENT) {
+            return Ok(());
+        }
+        let (Some(record), Some(action_id)) = (
+            event.record.as_ref(),
+            event
+                .payload
+                .get("target_id")
+                .and_then(Value::as_str)
+                .and_then(|id| Uuid::parse_str(id).ok()),
+        ) else {
+            return Ok(());
+        };
+        let state = aphel_sdk::runtime()?;
+        let scope = AccessScope::system();
+        let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
+        let approved = event.event_type == APPROVAL_APPROVED;
+        if approved
+            && let Some(gate) = approval_gate(&ctx)
+            && gate
+                .requests_for(&ctx, record)
+                .await?
+                .iter()
+                .any(|request| {
+                    request.target_id == Some(action_id)
+                        && request.status == ApprovalStatus::Pending
+                })
+        {
+            return Ok(());
+        }
+        let mut tx = ctx.begin().await?;
+        let claimed = store::claim_held_run(&mut tx, action_id, RUN_WAITING, RUN_RUNNING).await?;
+        tx.commit().await?;
+        let Some((mut run, action)) = claimed else {
+            return Ok(());
+        };
+        let pending: Pending = serde_json::from_value(action)
+            .map_err(|error| AppError::Validation(format!("invalid held AI action: {error}")))?;
+        let Some(agent) = store::find_agent(ctx.pool(), run.agent_id).await? else {
+            return runner::finish(
+                &ctx,
+                &mut run,
+                0,
+                Err(AppError::not_found_code(
+                    AGENT_GONE,
+                    "the AI agent was deleted while its action waited for approval",
+                )),
+            )
+            .await;
+        };
+        let agent_scope = agent_scope(&agent);
+        let agent_ctx = ctx.with_scope(&agent_scope);
+        let mut recorder = Recorder {
+            ctx: &agent_ctx,
+            run_id: run.id,
+            position: store::last_position(ctx.pool(), run.id).await?,
+        };
+        let decision = if approved {
+            Decision::Approved(pending)
+        } else {
+            Decision::Refused(pending)
+        };
+        drive(
+            &agent_ctx,
+            &mut run,
+            &agent,
+            &mut recorder,
+            Vec::new(),
+            0,
+            Some(decision),
+        )
+        .await
+    }
+}
+
+pub(crate) fn consumer() -> Arc<dyn EventConsumer> {
+    Arc::new(Approvals)
+}

@@ -1,7 +1,9 @@
+mod agents;
 mod config;
 mod context;
 mod exposed_operations;
 mod features;
+mod fields;
 mod gateway;
 mod http;
 mod http_config;
@@ -115,7 +117,7 @@ impl Module for AiModule {
     fn manifest(&self) -> Manifest {
         let mut manifest = Manifest::new(KEY, "AI", VERSION)
             .description(
-                "AI for the whole platform: providers and models with prices, routing by task with fallback, limits, a cost log, transcription, embeddings, and the record summary, next actions, writing and query assistants",
+                "AI for the whole platform: providers and models with prices, routing by task with fallback, limits, a cost log, transcription, embeddings, the record summary, next actions, writing and query assistants, fields filled by AI with a review queue, and AI agents that help on records or work on them alone",
             )
             .requires_aphel("0.1.0");
         manifest.base = manifest
@@ -125,7 +127,7 @@ impl Module for AiModule {
                 VIEW_USAGE_PERMISSION,
                 "Ver o uso e o registro de chamadas da IA",
             );
-        manifest
+        let manifest = manifest
             .setting(
                 SettingField::new(
                     SETTING_DAILY_LIMIT,
@@ -187,7 +189,8 @@ impl Module for AiModule {
                 3,
                 "embeddings searched by meaning",
                 include_str!("../migrations/0003_embeddings.sql"),
-            ))
+            ));
+        agents::manifest(fields::manifest(manifest))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -218,6 +221,8 @@ impl Module for AiModule {
         app.permission(PermissionDefinition::administrative(USE));
         app.permission(PermissionDefinition::administrative(VIEW_USAGE));
         exposed_operations::register(app);
+        fields::register(app);
+        agents::register(app);
         Ok(())
     }
 

@@ -252,7 +252,7 @@ These three tables reject unknown keys.
 | `provides.operations[].effect` | `"read"`, `"write"` or `"external"` | `"read"` | |
 | `provides.operations[].permission` | string | none | A valid permission the caller must hold. |
 | `provides.operations[].idempotent` | boolean | `false` | A `write` or `external` operation marked idempotent is also durable: the plugin that provides it may list it in its own `operations` and defer it with an `invoke` effect, for example from a schedule, so the work runs outside the retried handler, where direct HTTP calls are allowed. It must give the same result when called again with the same input. |
-| `provides.operations[].ai` | boolean | `false` | Offers the operation to AI agents as a tool (`ai_agents`). Needs `input_schema`. Read operations can run in assisted mode; write and external ones only in autonomous mode. |
+| `provides.operations[].ai` | boolean | `false` | Offers the operation to AI agents as a tool (`ai`). Needs `input_schema`. Read operations can run in assisted mode; write and external ones only in autonomous mode. |
 | `provides.operations[].input_schema` | JSON Schema | none | Object schema of the input (`type = "object"`), at most 16 KB. Required with `ai`; the agent fills the input from it. |
 | `provides.operations[].output_schema` | JSON Schema | none | Object schema of the result, at most 16 KB. |
 | `uses.required` | array of strings | `[]` | Contracts that must be provided by an enabled module or plugin, otherwise `plugin_contract_unavailable`. |

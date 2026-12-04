@@ -1,7 +1,7 @@
 {
   "name": "AI assistant",
   "description": "AI providers and models with prices, routing by task with fallback, limits, cost, and the summary, next actions, writing and query assistants",
-  "nav": "AI assistant",
+  "nav": "Artificial intelligence",
   "settings": {
     "daily_limit": {
       "label": "Daily call limit",
@@ -264,14 +264,14 @@
     "applied": "Filter applied"
   },
   "page": {
-    "title": "AI assistant",
-    "description": "Providers, models, routing, usage and cost, and what each feature sends.",
+    "title": "Artificial intelligence",
+    "description": "Provider connection, what the AI fills on its own, the agents, and usage and cost.",
     "noAccessTitle": "No access",
     "noAccessDescription": "You need permission to use AI, view AI usage or manage settings.",
     "status": "Status",
     "configured": "Configured",
     "notConfigured": "Not configured",
-    "notConfiguredHelp": "Add a provider in the Providers tab and pick models in the Routing tab.",
+    "notConfiguredHelp": "Add a provider and pick the models in the Connection tab.",
     "usedToday": "Calls today",
     "usage": "{{used}} of {{limit}}",
     "userLimit_one": "Per-person limit: {{count}} call per hour.",
@@ -339,8 +339,9 @@
   },
   "tabs": {
     "overview": "Overview",
-    "providers": "Providers",
-    "routing": "Routing",
+    "connection": "Connection",
+    "triage": "Triage",
+    "agents": "Agents",
     "usage": "Usage and cost"
   },
   "protocols": {
@@ -380,7 +381,7 @@
   },
   "routing": {
     "emptyTitle": "No models yet",
-    "emptyDescription": "Add a provider with models in the Providers tab.",
+    "emptyDescription": "Add a provider with models in the Connection tab.",
     "tiersTitle": "Tiers",
     "tiersDescription": "Each task uses the models of its tier. The first in the list answers; the next ones step in if it fails.",
     "tasksTitle": "Tasks",
@@ -400,5 +401,10 @@
     "discard": "Discard",
     "saving": "Saving…",
     "save": "Save routing"
-  }
+  },
+  "reviewNav": "AI review",
+  "decisionsSection": "Filled by AI",
+  "whoApproves": "Who approves agent actions",
+  "whoApprovesHelp": "Messages the agents want to send to the customer wait for approval under the \"AI agent action\" policy.",
+  "openApprovals": "Open approval policies"
 }

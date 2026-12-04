@@ -34,6 +34,7 @@ import { errorText } from './errors'
 import { ChannelIcon } from './shared'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
+import { useSlot } from '@/kernel/modules/slots'
 
 type Editing = { kind: ChannelKind; channel: Channel | null }
 
@@ -44,6 +45,7 @@ export function ChannelsPage() {
   const channels = useChannels(canManage)
   const providers = useChannelProviders(canManage)
   const invalidate = useInvalidateMessaging()
+  const sections = useSlot('messaging.channels.sections', {})
   const runTest = useChannelTest()
   const [editing, setEditing] = useState<Editing | null>(null)
   const [deleting, setDeleting] = useState<Channel | null>(null)
@@ -129,6 +131,12 @@ export function ChannelsPage() {
           </TableBody>
         </Table>
       )}
+
+      {sections.map(({ key, Component }) => (
+        <div key={key} className="mt-8">
+          <Component />
+        </div>
+      ))}
 
       <WebhookDialog channel={webhookOf} onClose={() => setWebhookOf(null)} />
       <ChannelEditorDialog

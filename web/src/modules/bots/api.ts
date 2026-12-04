@@ -19,7 +19,10 @@ export const MANAGE_PERMISSION = 'bots.manage'
 export interface ChannelChoice {
   id: string
   name: string
+  kind: string
 }
+
+const EMAIL_CHANNEL = 'email'
 
 export interface AgentChoice {
   id: string
@@ -43,7 +46,10 @@ export const botsApi = {
   update: (id: string, body: BotFlowInput) => api.put<BotFlow>(flow(id), body),
   remove: (id: string) => api.delete<void>(flow(id)),
   sessions: () => api.get<BotSession[]>('/v1/bots/sessions'),
-  channels: () => api.get<{ data: ChannelChoice[] }>('/v1/messaging/channels').then((page) => page.data),
+  channels: () =>
+    api
+      .get<{ data: ChannelChoice[] }>('/v1/messaging/channels')
+      .then((page) => page.data.filter((channel) => channel.kind !== EMAIL_CHANNEL)),
   agents: () => api.get<AgentChoice[]>('/v1/ai-agents/agents'),
 }
 

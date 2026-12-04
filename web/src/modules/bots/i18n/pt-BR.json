@@ -39,7 +39,7 @@
     "position": "Ordem",
     "positionHelp": "Com mais de um bot no mesmo canal, vale o de menor número.",
     "channels": "Canais",
-    "channelsHelp": "Sem nenhum marcado, vale para todos os canais.",
+    "channelsHelp": "Sem nenhum marcado, vale para todos os canais de conversa. Bots nunca respondem e-mail.",
     "greeting": "Saudação",
     "greetingHelp": "Enviada antes do primeiro menu. Opcional.",
     "fallback": "Quando não entende",

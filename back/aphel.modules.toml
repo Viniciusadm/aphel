@@ -74,8 +74,6 @@ dependencies = { path = "modules/dependencies" }
 tickets = { path = "modules/tickets" }
 sla = { path = "modules/sla" }
 knowledge = { path = "modules/knowledge" }
-ai_fields = { path = "modules/ai_fields" }
-ai_agents = { path = "modules/ai_agents" }
 bots = { path = "modules/bots" }
 
 documents = { path = "modules/documents" }

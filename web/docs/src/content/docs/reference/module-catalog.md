@@ -34,16 +34,16 @@ The kernel is part of every build and cannot be disabled. It owns the host (HTTP
 
 ## Capability modules
 
-### AI assistant (`ai`)
+### Artificial intelligence (`ai`)
 
-Summaries, next-step suggestions, a writing assistant and natural language queries with a configurable AI provider.
+Summaries, next-step suggestions, a writing assistant and natural language queries with a configurable AI provider, fields filled by AI with a review queue, and AI agents that help on records or work on them alone. One settings screen, **Integrações › Inteligência artificial**, with the tabs Visão geral, Conexão, Triagem, Agentes and Uso e custo.
 
 | | |
 | --- | --- |
 | Layer | capability |
 | Depends on | none |
 | Optional dependencies | `deals`, `tasks` |
-| Permissions | `ai.use`, `ai.view_usage` |
+| Permissions | `ai.use`, `ai.view_usage`, `ai_fields.manage`, `ai_fields.review`, `ai_agents.use`, `ai_agents.manage` |
 | Web package | yes |
 | Blueprints | Recommended by `agency`, `consultancy`, `freelancer`, `real_estate`, `saas`, `sales`. |
 

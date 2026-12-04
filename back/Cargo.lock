@@ -174,8 +174,6 @@ dependencies = [
  "aphel-blueprint",
  "aphel-kernel",
  "aphel-mod-ai",
- "aphel-mod-ai-agents",
- "aphel-mod-ai-fields",
  "aphel-mod-approvals",
  "aphel-mod-assignment",
  "aphel-mod-automations",
@@ -723,47 +721,10 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "chrono-tz",
+ "futures",
  "jsonschema",
  "reqwest",
  "rust_decimal",
- "serde",
- "serde_json",
- "sqlx",
- "tracing",
- "utoipa",
- "utoipa-axum",
- "uuid",
-]
-
-[[package]]
-name = "aphel-mod-ai-agents"
-version = "0.1.1"
-dependencies = [
- "aphel-kernel",
- "aphel-sdk",
- "async-trait",
- "axum",
- "chrono",
- "chrono-tz",
- "serde",
- "serde_json",
- "sqlx",
- "tracing",
- "utoipa",
- "utoipa-axum",
- "uuid",
-]
-
-[[package]]
-name = "aphel-mod-ai-fields"
-version = "0.1.1"
-dependencies = [
- "aphel-kernel",
- "aphel-sdk",
- "async-trait",
- "axum",
- "chrono",
- "futures",
  "serde",
  "serde_json",
  "sqlx",

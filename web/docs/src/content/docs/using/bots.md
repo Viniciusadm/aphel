@@ -11,7 +11,7 @@ A **bot** (`bots` module) greets customers who write on WhatsApp or another chan
 
 | Action | Permission |
 | --- | --- |
-| See **Integrações › Bots** and **Últimos atendimentos** | `bots.read` |
+| See the **Bots** part of **Integrações › Canais de mensagem** and **Últimos atendimentos** | `bots.read` |
 | Create, change and delete bots | `bots.manage` |
 | **Assumir** a conversation | `messaging.reply` |
 
@@ -58,11 +58,11 @@ The ticket is only opened when the conversation is linked to a contact or a comp
 
 ## Latest conversations
 
-**Integrações › Bots › Últimos atendimentos** lists the conversations the bots handled, with the customer, the bot, the result and the steps: **Início**, **Escolheu uma opção**, **Não entendeu**, **Conversa com o agente**, **Pediu atendente**, **Passou para a equipe** and so on. Each step shows what the customer wrote and what the bot answered, the ticket number when one was opened and the agent's summary. Use it to find menus that confuse customers (many **Não entendeu**) and options that always end with a person.
+**Últimos atendimentos**, in the **Bots** part of **Integrações › Canais de mensagem**, lists the conversations the bots handled, with the customer, the bot, the result and the steps: **Início**, **Escolheu uma opção**, **Não entendeu**, **Conversa com o agente**, **Pediu atendente**, **Passou para a equipe** and so on. Each step shows what the customer wrote and what the bot answered, the ticket number when one was opened and the agent's summary. Use it to find menus that confuse customers (many **Não entendeu**) and options that always end with a person.
 
 ## Set up a bot
 
-Open **Integrações › Bots** and select **Novo bot**. The editor has three tabs.
+Open **Integrações › Canais de mensagem**, go down to **Bots** and select **Novo bot**. The editor has three tabs.
 
 ### Geral
 
@@ -70,7 +70,7 @@ Open **Integrações › Bots** and select **Novo bot**. The editor has three ta
 | --- | --- |
 | Nome, Ligado | The bot's name; off bots answer nothing. |
 | Ordem | With more than one bot on the same channel, the lowest number wins. |
-| Canais | The channels it serves. None ticked means every channel. |
+| Canais | The channels it serves. None ticked means every chat channel. Bots never answer e-mail, and e-mail channels are not listed. |
 | Saudação | Sent before the first menu. Optional. |
 | Quando não entende | Sent when the answer does not match any option, followed by the menu again. |
 | Antes de passar para uma pessoa | Sent when the conversation passes to the team. |

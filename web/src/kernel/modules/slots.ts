@@ -32,6 +32,7 @@ export interface SlotPropsMap {
   }
   'record.list.actions': { recordType: string }
   'integrations.cards': Record<string, never>
+  'messaging.channels.sections': Record<string, never>
   'record.list.empty': { recordType: string }
   'record.list.viewActions': { recordType: string; viewId: string }
   'record.list.rowActions': { recordType: string; record: RecordItem }
