@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, Bot, Check, CheckCheck, Clock, Loader2, PanelRi
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSession } from '@/app/session/session-context'
 import { notifyError } from '@/components/feedback'
+import { isApiError } from '@/api'
 import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -65,6 +66,11 @@ export function ConversationPanel({ conversationId, onBack }: { conversationId: 
   const [docked, setDocked] = useState(() => readStorage(DETAILS_STORAGE_KEY) !== '0')
   const [overlay, setOverlay] = useState(false)
   const detailsVisible = wide ? docked : overlay
+
+  const gone = detail.isError && isApiError(detail.error) && detail.error.status === 404
+  useEffect(() => {
+    if (gone) onBack()
+  }, [gone, onBack])
 
   useEffect(() => {
     if (unread === 0 || markedRead.current) return
