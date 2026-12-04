@@ -2,8 +2,11 @@ mod api;
 mod config;
 mod firebird;
 mod folders;
+mod history;
 mod index;
 mod logging;
+#[cfg(windows)]
+mod panel;
 #[cfg(windows)]
 mod service;
 mod setup;
@@ -21,6 +24,7 @@ use tokio::sync::{Notify, RwLock, Semaphore, watch};
 
 use crate::api::{AgentConfig, Api};
 use crate::config::{Config, SourceConfig};
+use crate::history::History;
 use crate::index::Index;
 
 const CONFIG_REFRESH: Duration = Duration::from_secs(60);
@@ -34,31 +38,63 @@ struct Cli {
     #[arg(
         long,
         global = true,
-        help = "Configuration file (default: aphel-connector.toml next to the program)"
+        help = "Configuration file (default: config.toml in ProgramData\\Aphel\\Connector, or aphel-connector.toml next to the program when it exists)"
     )]
     config: Option<PathBuf>,
+    #[arg(long, global = true, hide = true)]
+    wait: bool,
     #[command(subcommand)]
     command: Option<Command>,
 }
 
 #[derive(Subcommand)]
 enum Command {
-    #[command(about = "Run the connector (the default; use this as the Windows service command)")]
+    #[command(about = "Run the connector in this window until Ctrl+C")]
     Run,
     #[command(
         about = "Check the configuration, the connection to Aphel, the folders and the local sources, without sending anything"
     )]
     Check,
     #[command(
-        about = "Ask for Aphel's address and the connector token and write the configuration file"
+        about = "Write Aphel's address and the connector token in the configuration file, asking for them when not given"
     )]
-    Setup,
+    Setup {
+        #[arg(long)]
+        url: Option<String>,
+        #[arg(long)]
+        token: Option<String>,
+        #[arg(
+            long,
+            help = "Restart the Windows service afterwards when it is installed"
+        )]
+        restart: bool,
+    },
     #[command(
-        about = "Install the connector as a Windows service that starts with the computer, and start it (as administrator)"
+        about = "Install or update the Windows service in Program Files and start it (as administrator)"
     )]
     Install,
     #[command(about = "Stop and remove the Windows service (as administrator)")]
     Uninstall,
+    #[command(about = "Start the Windows service (as administrator)")]
+    Start,
+    #[command(about = "Stop the Windows service (as administrator)")]
+    Stop,
+    #[command(about = "Restart the Windows service (as administrator)")]
+    Restart,
+    #[command(about = "Show the configuration and the service state")]
+    Status {
+        #[arg(long)]
+        json: bool,
+    },
+    #[command(about = "Show the last files sent and what Aphel did with each one")]
+    History {
+        #[arg(long)]
+        json: bool,
+        #[arg(long, default_value_t = 100)]
+        limit: usize,
+    },
+    #[command(about = "Open the connector window", alias = "config")]
+    Panel,
     #[command(hide = true)]
     Service,
 }
@@ -69,10 +105,20 @@ fn main() {
     logging::init(&path.with_file_name("connector.log"));
     let interactive = cli.command.is_none() && std::io::stdin().is_terminal();
     let outcome = match cli.command {
-        Some(Command::Service) => service(path),
+        Some(Command::Service) => dispatch(path.clone()),
         Some(Command::Install) => install(&path),
-        Some(Command::Uninstall) => uninstall(),
-        Some(Command::Setup) => setup::write(&path),
+        Some(Command::Uninstall) => windows_only(platform::uninstall),
+        Some(Command::Start) => windows_only(platform::start),
+        Some(Command::Stop) => windows_only(platform::stop),
+        Some(Command::Restart) => windows_only(platform::restart),
+        Some(Command::Panel) => open_panel(&path),
+        Some(Command::Status { json }) => status(&path, json),
+        Some(Command::History { json, limit }) => show_history(&path, json, limit),
+        Some(Command::Setup {
+            url,
+            token,
+            restart,
+        }) => setup_command(&path, url, token, restart),
         command => match tokio::runtime::Runtime::new() {
             Ok(runtime) => runtime.block_on(async {
                 if interactive {
@@ -83,14 +129,15 @@ fn main() {
                     Some(Command::Check) => check(config).await,
                     _ => run(config, shutdown()).await,
                 }
+                .map(Done::from)
             }),
             Err(error) => Err(error.into()),
         },
     };
     if let Err(error) = &outcome {
-        eprintln!("error: {error:#}");
+        eprintln!("\nerror: {error:#}");
     }
-    if interactive {
+    if (interactive || cli.wait) && !matches!(outcome, Ok(Done::Detached)) {
         setup::pause();
     }
     if outcome.is_err() {
@@ -98,65 +145,310 @@ fn main() {
     }
 }
 
+enum Done {
+    Finished,
+    Detached,
+}
+
+impl From<()> for Done {
+    fn from((): ()) -> Self {
+        Done::Finished
+    }
+}
+
+fn windows_only(action: fn() -> Result<()>) -> Result<Done> {
+    action().map(Done::from)
+}
+
 async fn shutdown() {
     let _ = tokio::signal::ctrl_c().await;
 }
 
-async fn wizard(path: &Path) -> Result<()> {
+fn setup_command(
+    path: &Path,
+    url: Option<String>,
+    token: Option<String>,
+    restart: bool,
+) -> Result<Done> {
+    match (url, token) {
+        (Some(url), Some(token)) => {
+            setup::save(path, &url, &token)?;
+            println!("Saved {}.", path.display());
+        }
+        (None, None) => setup::write(path)?,
+        _ => {
+            return Err(anyhow!(
+                "give both --url and --token, or neither to be asked"
+            ));
+        }
+    }
+    if restart && platform::state().is_some() {
+        platform::restart()?;
+    }
+    Ok(Done::Finished)
+}
+
+fn status(path: &Path, json: bool) -> Result<Done> {
+    let config = Config::load(path);
+    let state = platform::state();
+    let token_hint = config
+        .as_ref()
+        .ok()
+        .map(|config| format!("{}…", config.token.chars().take(10).collect::<String>()));
+    if json {
+        println!(
+            "{}",
+            serde_json::json!({
+                "version": env!("CARGO_PKG_VERSION"),
+                "config_path": path.display().to_string(),
+                "configured": config.is_ok(),
+                "config_error": config.as_ref().err().map(|error| format!("{error:#}")),
+                "url": config.as_ref().ok().map(|config| config.url.clone()),
+                "token": config.as_ref().ok().map(|config| config.token.clone()),
+                "token_hint": token_hint,
+                "sources": config.as_ref().ok().map(|config| config.sources.keys().cloned().collect::<Vec<_>>()),
+                "service": state,
+                "elevated": platform::elevated(),
+                "log_path": path.with_file_name("connector.log").display().to_string(),
+                "state_dir": config::state_dir_for(path).display().to_string(),
+            })
+        );
+        return Ok(Done::Finished);
+    }
+    println!("Aphel connector {}", env!("CARGO_PKG_VERSION"));
+    println!("  configuration  {}", path.display());
+    match &config {
+        Ok(config) => {
+            println!("  Aphel          {}", config.url);
+            println!("  token          {}", token_hint.unwrap_or_default());
+        }
+        Err(error) => println!("  NOT CONFIGURED {error:#}"),
+    }
+    println!(
+        "  service        {}",
+        state.unwrap_or(if cfg!(windows) { "not installed" } else { "-" })
+    );
+    println!(
+        "  log            {}",
+        path.with_file_name("connector.log").display()
+    );
+    Ok(Done::Finished)
+}
+
+fn show_history(path: &Path, json: bool, limit: usize) -> Result<Done> {
+    let events = history::recent(&config::state_dir_for(path), limit)?;
+    if json {
+        println!("{}", serde_json::to_string(&events)?);
+        return Ok(Done::Finished);
+    }
+    if events.is_empty() {
+        println!("No file sent yet.");
+    }
+    for event in events {
+        println!(
+            "{}  {:<9}  {}{}",
+            event.at,
+            event.status,
+            event.path,
+            event
+                .detail
+                .map(|detail| format!("  ({detail})"))
+                .unwrap_or_default()
+        );
+    }
+    Ok(Done::Finished)
+}
+
+async fn wizard(path: &Path) -> Result<Done> {
     println!("Aphel connector {}\n", env!("CARGO_PKG_VERSION"));
-    if !path.exists() {
+    if cfg!(windows) && platform::state().is_some() {
+        return open_panel(path);
+    }
+    if Config::load(path).is_err() {
         setup::write(path)?;
     }
     check(Config::load(path)?).await?;
     println!();
-    if cfg!(windows) {
-        if setup::confirm("Install it as a Windows service that starts with the computer? [y/N] ")?
-        {
-            install(path)?;
-        } else {
-            println!(
-                "Not installed. Run `aphel-connector.exe install` as administrator to install it later."
-            );
-        }
-    } else {
+    if !cfg!(windows) {
         println!("Run `aphel-connector run` to start it.");
+        return Ok(Done::Finished);
     }
-    Ok(())
+    if !setup::confirm("Install it as a Windows service that starts with the computer? [y/N] ")? {
+        println!("Not installed. Open the program again when you want to install it.");
+        return Ok(Done::Finished);
+    }
+    install(path)?;
+    open_panel(&config::standard_path())
+}
+
+fn install(path: &Path) -> Result<Done> {
+    if !cfg!(windows) {
+        return Err(anyhow!(
+            "install only exists on Windows; run the connector with your system's service manager"
+        ));
+    }
+    if !platform::elevated() {
+        println!("Asking Windows for administrator rights to install the service...");
+        return platform::elevate(&["--config", &path.display().to_string(), "--wait", "install"])
+            .map(Done::from);
+    }
+    platform::install(path).map(Done::from)
+}
+
+fn open_panel(path: &Path) -> Result<Done> {
+    if !cfg!(windows) {
+        return status(path, false);
+    }
+    platform::panel(path)?;
+    Ok(Done::Detached)
+}
+
+fn dispatch(path: PathBuf) -> Result<Done> {
+    platform::dispatch(path).map(Done::from)
 }
 
 #[cfg(windows)]
-fn service(path: PathBuf) -> Result<()> {
-    service::start(path)
+mod platform {
+    use std::path::{Path, PathBuf};
+
+    use anyhow::{Context, Result, anyhow};
+
+    use crate::config::{self, Config};
+    use crate::{panel, service};
+
+    pub use service::{dispatch, elevated, restart, start, state, stop, uninstall};
+
+    pub fn panel(path: &Path) -> Result<()> {
+        panel::open(path)
+    }
+
+    pub fn elevate(arguments: &[&str]) -> Result<()> {
+        let quoted = |value: &str| format!("'{}'", value.replace('\'', "''"));
+        let exe = std::env::current_exe()?;
+        let list = arguments
+            .iter()
+            .map(|argument| quoted(&format!("\"{argument}\"")))
+            .collect::<Vec<_>>()
+            .join(",");
+        let status = std::process::Command::new("powershell.exe")
+            .args([
+                "-NoProfile",
+                "-Command",
+                &format!(
+                    "try {{ $p = Start-Process -FilePath {} -ArgumentList {list} -Verb RunAs -Wait -PassThru; exit $p.ExitCode }} catch {{ exit 1223 }}",
+                    quoted(&exe.display().to_string())
+                ),
+            ])
+            .status()?;
+        match status.code() {
+            Some(0) => Ok(()),
+            Some(1223) => Err(anyhow!("Windows did not give administrator rights")),
+            _ => Err(anyhow!(
+                "the installation did not finish; see the other window or connector.log"
+            )),
+        }
+    }
+
+    fn copy_dir(from: &Path, to: &Path) -> Result<()> {
+        std::fs::create_dir_all(to)?;
+        for entry in std::fs::read_dir(from)? {
+            let entry = entry?;
+            let target = to.join(entry.file_name());
+            if entry.file_type()?.is_dir() {
+                copy_dir(&entry.path(), &target)?;
+            } else {
+                std::fs::copy(entry.path(), target)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub fn install(path: &Path) -> Result<()> {
+        let target_config = config::standard_path();
+        let program_files =
+            std::env::var_os("ProgramFiles").ok_or_else(|| anyhow!("ProgramFiles is not set"))?;
+        let install_dir = PathBuf::from(program_files).join("Aphel").join("Connector");
+        if let Some(parent) = target_config.parent() {
+            std::fs::create_dir_all(parent)
+                .with_context(|| format!("cannot create {}", parent.display()))?;
+        }
+        std::fs::create_dir_all(&install_dir)
+            .with_context(|| format!("cannot create {}", install_dir.display()))?;
+        if !target_config.exists() {
+            if path.exists() && path != target_config {
+                std::fs::copy(path, &target_config)?;
+                let legacy_state = config::state_dir_for(path);
+                let state = config::state_dir_for(&target_config);
+                if legacy_state.is_dir() && !state.exists() {
+                    copy_dir(&legacy_state, &state)?;
+                }
+                println!("Moved the configuration to {}.", target_config.display());
+            } else {
+                crate::setup::write(&target_config)?;
+            }
+        }
+        Config::load(&target_config)?;
+        if state().is_some_and(|state| state != "stopped") {
+            stop()?;
+        }
+        let source = std::env::current_exe()?;
+        let target = install_dir.join("aphel-connector.exe");
+        if !same_file(&source, &target) {
+            std::fs::copy(&source, &target)
+                .with_context(|| format!("cannot copy the program to {}", target.display()))?;
+            println!("Copied the program to {}.", target.display());
+        }
+        service::install(&target, &target_config)
+    }
+
+    fn same_file(left: &Path, right: &Path) -> bool {
+        match (std::fs::canonicalize(left), std::fs::canonicalize(right)) {
+            (Ok(left), Ok(right)) => left == right,
+            _ => false,
+        }
+    }
 }
 
 #[cfg(not(windows))]
-fn service(_path: PathBuf) -> Result<()> {
-    Err(anyhow!(
-        "the service command only exists on Windows; use run"
-    ))
-}
+mod platform {
+    use std::path::{Path, PathBuf};
 
-#[cfg(windows)]
-fn install(path: &Path) -> Result<()> {
-    Config::load(path)?;
-    service::install(path)
-}
+    use anyhow::{Result, anyhow};
 
-#[cfg(not(windows))]
-fn install(_path: &Path) -> Result<()> {
-    Err(anyhow!(
-        "install only exists on Windows; run the connector with your system's service manager"
-    ))
-}
+    fn unavailable() -> Result<()> {
+        Err(anyhow!("this command only exists on Windows"))
+    }
 
-#[cfg(windows)]
-fn uninstall() -> Result<()> {
-    service::uninstall()
-}
-
-#[cfg(not(windows))]
-fn uninstall() -> Result<()> {
-    Err(anyhow!("uninstall only exists on Windows"))
+    pub fn dispatch(_path: PathBuf) -> Result<()> {
+        unavailable()
+    }
+    pub fn uninstall() -> Result<()> {
+        unavailable()
+    }
+    pub fn start() -> Result<()> {
+        unavailable()
+    }
+    pub fn stop() -> Result<()> {
+        unavailable()
+    }
+    pub fn restart() -> Result<()> {
+        unavailable()
+    }
+    pub fn install(_path: &Path) -> Result<()> {
+        unavailable()
+    }
+    pub fn panel(_path: &Path) -> Result<()> {
+        unavailable()
+    }
+    pub fn elevate(_arguments: &[&str]) -> Result<()> {
+        unavailable()
+    }
+    pub fn state() -> Option<&'static str> {
+        None
+    }
+    pub fn elevated() -> bool {
+        false
+    }
 }
 
 fn host_name() -> String {
@@ -351,6 +643,7 @@ async fn scan_loop(
     folders_changed: Arc<Notify>,
     mut stopped: watch::Receiver<bool>,
 ) {
+    let history = History::open(config.state_dir());
     let interval = Duration::from_secs(u64::from(config.upload.scan_minutes) * 60);
     loop {
         let folders = remote
@@ -366,6 +659,7 @@ async fn scan_loop(
             let report = folders::scan_folder(
                 &api,
                 Arc::clone(&index),
+                &history,
                 folder,
                 &config.upload,
                 stopped.clone(),
@@ -402,12 +696,23 @@ async fn check(config: Config) -> Result<()> {
         "  connected as \"{}\" ({})",
         remote.name, remote.connector_id
     );
-    let index = Index::open(config.state_dir())?;
-    println!(
-        "  local index: {} files already sent ({})",
-        index.count()?,
-        config.state_dir().display()
-    );
+    let scratch =
+        std::env::temp_dir().join(format!("aphel-connector-check-{}", std::process::id()));
+    let (index, in_use) = match Index::open(config.state_dir()) {
+        Ok(index) => (index, false),
+        Err(_) => (Index::open(&scratch)?, true),
+    };
+    if in_use {
+        println!(
+            "  local index: in use by the running service; the counts below include files already sent"
+        );
+    } else {
+        println!(
+            "  local index: {} files already sent ({})",
+            index.count()?,
+            config.state_dir().display()
+        );
+    }
     println!("Folders ({}):", remote.folders.len());
     for folder in &remote.folders {
         let path = std::path::Path::new(&folder.path);
@@ -461,6 +766,10 @@ async fn check(config: Config) -> Result<()> {
         if !remote.sources.iter().any(|source| &source.key == key) {
             println!("  {key}: configured here but no module or plugin in Aphel declares it");
         }
+    }
+    drop(index);
+    if in_use {
+        let _ = std::fs::remove_dir_all(&scratch);
     }
     Ok(())
 }

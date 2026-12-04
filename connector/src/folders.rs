@@ -9,6 +9,7 @@ use walkdir::WalkDir;
 
 use crate::api::{Api, Folder, UploadError};
 use crate::config::UploadConfig;
+use crate::history::History;
 use crate::index::{Entry, Index};
 
 const LOCAL_MAX_BYTES: u64 = 2 * 1024 * 1024 * 1024;
@@ -150,6 +151,7 @@ fn checksum(bytes: &[u8]) -> String {
 pub async fn scan_folder(
     api: &Api,
     index: Arc<Index>,
+    history: &History,
     folder: &Folder,
     upload: &UploadConfig,
     mut shutdown: watch::Receiver<bool>,
@@ -176,7 +178,7 @@ pub async fn scan_folder(
         if *shutdown.borrow() {
             break;
         }
-        match send_one(api, &index, folder, &candidate).await {
+        match send_one(api, &index, history, folder, &candidate).await {
             Ok(Outcome::Sent) => report.sent += 1,
             Ok(Outcome::Same) => report.unchanged += 1,
             Ok(Outcome::TooLarge) => report.too_large += 1,
@@ -217,6 +219,7 @@ enum Outcome {
 async fn send_one(
     api: &Api,
     index: &Index,
+    history: &History,
     folder: &Folder,
     candidate: &Candidate,
 ) -> Result<Outcome, UploadError> {
@@ -236,6 +239,11 @@ async fn send_one(
     };
     if candidate.size > LOCAL_MAX_BYTES {
         record(String::new(), "too_large")?;
+        history.record(
+            &candidate.path,
+            "too_large",
+            Some("larger than the connector sends"),
+        );
         return Ok(Outcome::TooLarge);
     }
     let bytes = tokio::fs::read(&candidate.path).await.map_err(|error| {
@@ -278,13 +286,28 @@ async fn send_one(
                 "file sent"
             );
             record(digest, &received.status)?;
+            history.record(
+                &candidate.path,
+                &received.status,
+                received.message.as_deref(),
+            );
             Ok(Outcome::Sent)
         }
         Err(UploadError::TooLarge) => {
             tracing::warn!(file = %candidate.relative_path, "file is larger than Aphel accepts; skipped");
             record(digest, "too_large")?;
+            history.record(
+                &candidate.path,
+                "too_large",
+                Some("larger than Aphel accepts"),
+            );
             Ok(Outcome::TooLarge)
         }
-        Err(error) => Err(error),
+        Err(error) => {
+            if let UploadError::Other(cause) = &error {
+                history.record(&candidate.path, "failed", Some(&format!("{cause:#}")));
+            }
+            Err(error)
+        }
     }
 }

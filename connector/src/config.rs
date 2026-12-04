@@ -108,7 +108,7 @@ impl Config {
             bail!("upload.files_per_minute and upload.scan_minutes must be greater than zero");
         }
         if config.state_dir.is_none() {
-            config.state_dir = Some(path.parent().unwrap_or(Path::new(".")).join("state"));
+            config.state_dir = Some(state_dir_for(path));
         }
         Ok(config)
     }
@@ -118,9 +118,44 @@ impl Config {
     }
 }
 
-pub fn default_path() -> PathBuf {
+pub const LEGACY_FILE: &str = "aphel-connector.toml";
+
+pub fn legacy_path() -> Option<PathBuf> {
     std::env::current_exe()
         .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join("aphel-connector.toml")))
-        .unwrap_or_else(|| PathBuf::from("aphel-connector.toml"))
+        .and_then(|exe| exe.parent().map(|dir| dir.join(LEGACY_FILE)))
+}
+
+pub fn standard_path() -> PathBuf {
+    #[cfg(windows)]
+    if let Some(root) = std::env::var_os("PROGRAMDATA") {
+        return PathBuf::from(root)
+            .join("Aphel")
+            .join("Connector")
+            .join("config.toml");
+    }
+    #[cfg(not(windows))]
+    if let Some(root) = std::env::var_os("XDG_CONFIG_HOME") {
+        return PathBuf::from(root)
+            .join("aphel-connector")
+            .join("config.toml");
+    }
+    #[cfg(not(windows))]
+    if let Some(root) = std::env::var_os("HOME") {
+        return PathBuf::from(root)
+            .join(".config")
+            .join("aphel-connector")
+            .join("config.toml");
+    }
+    PathBuf::from(LEGACY_FILE)
+}
+
+pub fn default_path() -> PathBuf {
+    legacy_path()
+        .filter(|path| path.exists())
+        .unwrap_or_else(standard_path)
+}
+
+pub fn state_dir_for(path: &Path) -> PathBuf {
+    path.parent().unwrap_or(Path::new(".")).join("state")
 }

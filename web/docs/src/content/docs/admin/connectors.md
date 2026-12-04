@@ -31,17 +31,23 @@ Select the folders button of a connector to choose which folders it watches. Eac
 | Incluir subpastas | Also watch the folders inside it. |
 | Ativa | Turn a folder off without removing it. |
 
-The program only reads the folders: it never moves, renames or deletes a file. It keeps a list of what it already sent (`state\sent-files.redb` next to the program), so it sends only new or changed files, and Aphel answers content it already received with the first result instead of processing it again. A file is sent once it has not changed for a minute, so files still being copied are not sent half-written. Office lock files (`~$…`), `Thumbs.db`, `desktop.ini`, temporary files and the recycle bin are skipped. **Arquivos recebidos** lists the last 100 files and what the destination did with each one: **Aceito**, **Pendente** (waiting for someone to review it), **Recusado** (with the reason) or **Erro**. The log is kept for 180 days.
+The program only reads the folders: it never moves, renames or deletes a file. It keeps a list of what it already sent (`state\sent-files.redb` next to its configuration), so it sends only new or changed files, and Aphel answers content it already received with the first result instead of processing it again. A file is sent once it has not changed for a minute, so files still being copied are not sent half-written. Office lock files (`~$…`), `Thumbs.db`, `desktop.ini`, temporary files and the recycle bin are skipped. **Arquivos recebidos** lists the last 100 files and what the destination did with each one: **Aceito**, **Pendente** (waiting for someone to review it), **Recusado** (with the reason) or **Erro**. The log is kept for 180 days.
 
 ## Install the program
 
 The program is `aphel-connector.exe`, one file with no other dependency. It needs to reach Aphel over HTTP or HTTPS; it does not accept connections.
 
-1. Copy `aphel-connector.exe` to a folder such as `C:\Aphel\connector`.
-2. Right click it and choose **Run as administrator**. With no configuration yet, it asks for Aphel's address and the connector token and writes `aphel-connector.toml` next to the program. It then connects to Aphel, lists each watched folder with how many files it would send and tests each local source, without sending anything.
-3. Answer `y` to install it as the Windows service **Aphel connector** (`AphelConnector`), which starts with the computer, restarts after a failure and runs as the local system account. That account must be able to read the watched folders; a network share needs the service to run as a user that can reach it (Services › Aphel connector › Log on).
+1. Open `aphel-connector.exe` from anywhere, such as the Downloads folder. With no configuration yet, it asks for Aphel's address and the connector token, then connects to Aphel, lists each watched folder with how many files it would send and tests each local source, without sending anything.
+2. Answer `y` to install it. Windows asks for administrator rights; the program copies itself to `C:\Program Files\Aphel\Connector`, keeps its configuration, log and state in `C:\ProgramData\Aphel\Connector` and installs the Windows service **Aphel connector** (`AphelConnector`), which starts with the computer, restarts after a failure and runs as the local system account. That account must be able to read the watched folders; a network share needs the service to run as a user that can reach it (Services › Aphel connector › Log on).
+3. The **Aphel Connector** window opens. Opening the program again, once the service is installed, opens this window.
 
-The program keeps a log in `connector.log` next to it (the previous one in `connector.log.1` after 10 MB). When it is run with no command and something fails, the window stays open with the error until Enter is pressed.
+| Tab | What it has |
+| --- | --- |
+| Conexão | Aphel's address and the token (**Salvar e reiniciar** keeps the rest of the configuration, such as the local sources, and restarts the service), the service state with **Iniciar**, **Parar** and **Reiniciar**, and links to the configuration folder and the log. Changes ask Windows for administrator rights. |
+| Envios recentes | The last 500 files sent and what Aphel did with each one (**Aceito**, **Pendente**, **Recusado**, **Erro**), refreshed every few seconds. |
+| Diagnóstico | Runs the check of step 1 again and shows its result. |
+
+The log is `connector.log` in the configuration folder (the previous one in `connector.log.1` after 10 MB). A connector installed before, with `aphel-connector.toml` next to the program, keeps using that file until it is installed again, which moves the configuration and the list of files already sent to ProgramData.
 
 The configuration file looks like this:
 
@@ -67,12 +73,17 @@ charset = "WIN1252"
 
 | Command | What it does |
 | --- | --- |
-| (none) | The wizard above: writes the configuration when missing, checks it and offers to install the service. |
-| `setup` | Asks for the address and the token and writes the configuration file. |
+| (none) | The steps above, or the window once the service is installed. |
+| `panel` | Opens the window. |
+| `setup [--url … --token …] [--restart]` | Writes the address and the token, asking for them when not given, and keeps the rest of the file. |
 | `check` | Checks the connection, the folders and the local sources without sending anything. |
-| `install` | Installs or updates the Windows service and starts it (as administrator). |
+| `status [--json]` | Shows the configuration and the service state. |
+| `history [--json] [--limit n]` | Shows the last files sent. |
+| `install` | Installs or updates the program and the Windows service and starts it (as administrator). |
+| `start`, `stop`, `restart` | Control the Windows service (as administrator). |
 | `uninstall` | Stops and removes the Windows service (as administrator). |
 | `run` | Runs in the foreground until Ctrl+C. |
+| `--config <file>` | Uses another configuration file with any command. |
 
 Build it from the source with `make connector-windows` (output in `connector/target/x86_64-pc-windows-gnu/release/`).
 

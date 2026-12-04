@@ -22,7 +22,7 @@ static CONFIG_PATH: OnceLock<PathBuf> = OnceLock::new();
 
 define_windows_service!(ffi_service_main, service_main);
 
-pub fn start(config: PathBuf) -> Result<()> {
+pub fn dispatch(config: PathBuf) -> Result<()> {
     let _ = CONFIG_PATH.set(config);
     service_dispatcher::start(NAME, ffi_service_main)
         .context("this command is run by the Windows service manager; use install instead")
@@ -85,7 +85,7 @@ fn serve() -> Result<()> {
     outcome
 }
 
-pub fn install(config: &Path) -> Result<()> {
+pub fn install(executable: &Path, config: &Path) -> Result<()> {
     let manager = ServiceManager::local_computer(
         None::<&str>,
         ServiceManagerAccess::CONNECT | ServiceManagerAccess::CREATE_SERVICE,
@@ -97,7 +97,7 @@ pub fn install(config: &Path) -> Result<()> {
         service_type: ServiceType::OWN_PROCESS,
         start_type: ServiceStartType::AutoStart,
         error_control: ServiceErrorControl::Normal,
-        executable_path: std::env::current_exe()?,
+        executable_path: executable.to_path_buf(),
         launch_arguments: vec![
             OsString::from("--config"),
             std::path::absolute(config)?.into_os_string(),
@@ -176,4 +176,60 @@ pub fn uninstall() -> Result<()> {
     service.delete()?;
     println!("Removed the Windows service {NAME}.");
     Ok(())
+}
+
+fn open(access: ServiceAccess) -> Result<windows_service::service::Service> {
+    ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT)
+        .with_context(|| format!("cannot open the Windows service manager; {ADMIN}"))?
+        .open_service(NAME, access)
+        .with_context(|| format!("the service is not installed, or {ADMIN}"))
+}
+
+pub fn elevated() -> bool {
+    ServiceManager::local_computer(
+        None::<&str>,
+        ServiceManagerAccess::CONNECT | ServiceManagerAccess::CREATE_SERVICE,
+    )
+    .is_ok()
+}
+
+pub fn state() -> Option<&'static str> {
+    let service = ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT)
+        .ok()?
+        .open_service(NAME, ServiceAccess::QUERY_STATUS)
+        .ok()?;
+    Some(match service.query_status().ok()?.current_state {
+        ServiceState::Running => "running",
+        ServiceState::Stopped => "stopped",
+        ServiceState::StartPending | ServiceState::ContinuePending => "starting",
+        ServiceState::StopPending | ServiceState::PausePending => "stopping",
+        ServiceState::Paused => "paused",
+    })
+}
+
+pub fn stop() -> Result<()> {
+    let service = open(ServiceAccess::QUERY_STATUS | ServiceAccess::STOP)?;
+    if service.query_status()?.current_state != ServiceState::Stopped {
+        service.stop()?;
+        wait_for(&service, ServiceState::Stopped)?;
+    }
+    println!("The Aphel connector service is stopped.");
+    Ok(())
+}
+
+pub fn start() -> Result<()> {
+    let service = open(ServiceAccess::QUERY_STATUS | ServiceAccess::START)?;
+    if service.query_status()?.current_state != ServiceState::Running {
+        service.start(&[] as &[&OsStr])?;
+        wait_for(&service, ServiceState::Running)?;
+    }
+    println!("The Aphel connector service is running.");
+    Ok(())
+}
+
+pub fn restart() -> Result<()> {
+    if state().is_some_and(|state| state != "stopped") {
+        stop()?;
+    }
+    start()
 }
