@@ -277,11 +277,15 @@ async fn work(
 ) -> Result<Option<Value>, AppError> {
     let briefing = runner::briefing(ctx, &run.record_type, run.record_id).await?;
     let system = system_prompt(agent, &briefing);
-    let prompt = format!(
+    let record = format!(
         "<record_data>\n{}\n</record_data>\n\
+This record is a {} with record_type {} and id {}; use exactly this id in your tools.",
+        briefing.text, briefing.entity_label, run.record_type, run.record_id
+    );
+    let prompt = format!(
+        "{record}\n\
 Work on this record now: look up what you need and carry out what it asks for with your tools. \
-When there is nothing more you can do, answer only with the word done.",
-        briefing.text
+When there is nothing more you can do, answer only with the word done."
     );
     let toolbox = Toolbox::autonomous(ctx, agent);
     if let Some(decision) = decision {
@@ -352,7 +356,7 @@ When there is nothing more you can do, answer only with the word done.",
         &system,
         vec![AiMessage::user(engine::with_findings(
             &format!(
-                "{prompt}\n\nReport what happened: \
+                "{record}\n\nYour work on this record is over. Report what happened: \
 outcome: resolved when the record's request was fully handled, handoff when a person must continue; \
 summary: what you did, in up to 80 words; note: for the team, what is left to do and why, or an empty string."
             ),

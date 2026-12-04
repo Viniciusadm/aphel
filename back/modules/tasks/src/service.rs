@@ -332,7 +332,7 @@ pub async fn prepare_create(
     };
     let owner_id = match command.owner_id.as_deref() {
         Some(owner) => resolve_owner(ctx, owner, &mut violations).await?,
-        None => Some(ctx.scope.user_id().clone()),
+        None => (!ctx.scope.is_system()).then(|| ctx.scope.user_id().clone()),
     };
     let record = resolve_record(
         ctx,
