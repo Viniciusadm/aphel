@@ -117,10 +117,11 @@
     "sendFailed": "Not sent: {{reason}}",
     "olderHidden": "{{count}} older messages not shown",
     "messages": "Messages",
-    "automatic": "Automatic"
+    "automatic": "Automatic",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "links": {
-    "none": "no links",
     "edit": "Link",
     "title": "Link conversation",
     "description": "Link this conversation to contacts, companies, deals, tickets or other records. New messages show up on the timeline of every linked record.",
@@ -131,8 +132,7 @@
     "current": "Linked records",
     "remove": "Remove link",
     "type": "Type",
-    "record": "Record",
-    "label": "Linked to"
+    "record": "Record"
   },
   "composer": {
     "readOnly": "You can read this conversation but cannot reply.",
@@ -337,6 +337,23 @@
   "handler": {
     "active": "The bot is handling this conversation. If you reply, it stops.",
     "takeOver": "Take over",
-    "takenOver": "You took over the conversation"
+    "takenOver": "You took over the conversation",
+    "chip": "Bot handling"
+  },
+  "details": {
+    "title": "Conversation details",
+    "close": "Close details",
+    "show": "Show details",
+    "hide": "Hide details",
+    "contact": "Contact",
+    "channel": "Channel",
+    "subject": "Subject",
+    "createdAt": "Started at",
+    "replyWindow": "Reply window until",
+    "automation": "Automation",
+    "handling": "Handling",
+    "links": "Links",
+    "nobody": "Nobody",
+    "unknownUser": "Removed user"
   }
 }

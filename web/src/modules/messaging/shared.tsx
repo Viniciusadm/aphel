@@ -37,15 +37,3 @@ export function LinkedRecordLabel({ record }: { record: LinkedRecord }) {
     <span className="truncate">{label}</span>
   )
 }
-
-export function LinkedRecords({ links }: { links: LinkedRecord[] }) {
-  const t = useModuleTranslation(MESSAGING_KEY)
-  if (links.length === 0) return <span className="text-muted-foreground">{t('links.none')}</span>
-  return (
-    <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-      {links.map((link) => (
-        <LinkedRecordLabel key={`${link.record_type}:${link.id}`} record={link} />
-      ))}
-    </span>
-  )
-}

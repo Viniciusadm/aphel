@@ -117,10 +117,11 @@
     "sendFailed": "Não enviada: {{reason}}",
     "olderHidden": "{{count}} mensagens mais antigas não exibidas",
     "messages": "Mensagens",
-    "automatic": "Automático"
+    "automatic": "Automático",
+    "today": "Hoje",
+    "yesterday": "Ontem"
   },
   "links": {
-    "none": "nenhum vínculo",
     "edit": "Vincular",
     "title": "Vincular conversa",
     "description": "Ligue esta conversa a contatos, empresas, oportunidades, chamados ou outros registros. As mensagens novas aparecem na timeline de cada registro vinculado.",
@@ -131,8 +132,7 @@
     "current": "Registros vinculados",
     "remove": "Remover vínculo",
     "type": "Tipo",
-    "record": "Registro",
-    "label": "Vinculada a"
+    "record": "Registro"
   },
   "composer": {
     "readOnly": "Você pode ler esta conversa, mas não tem permissão para responder.",
@@ -337,6 +337,23 @@
   "handler": {
     "active": "O bot está atendendo esta conversa. Se você responder, ele para.",
     "takeOver": "Assumir",
-    "takenOver": "Você assumiu a conversa"
+    "takenOver": "Você assumiu a conversa",
+    "chip": "Bot atendendo"
+  },
+  "details": {
+    "title": "Detalhes da conversa",
+    "close": "Fechar detalhes",
+    "show": "Mostrar detalhes",
+    "hide": "Ocultar detalhes",
+    "contact": "Contato",
+    "channel": "Canal",
+    "subject": "Assunto",
+    "createdAt": "Iniciada em",
+    "replyWindow": "Janela de resposta até",
+    "automation": "Automação",
+    "handling": "Atendimento",
+    "links": "Vínculos",
+    "nobody": "Ninguém",
+    "unknownUser": "Usuário removido"
   }
 }

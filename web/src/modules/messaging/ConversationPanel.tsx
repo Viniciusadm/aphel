@@ -1,22 +1,22 @@
-import { NativeSelect } from '@/components/ui/native-select'
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, ArrowLeft, Check, CheckCheck, Clock, Link2, Loader2, Send, Bot } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { AlertCircle, ArrowLeft, Bot, Check, CheckCheck, Clock, Loader2, PanelRightClose, PanelRightOpen, Send } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSession } from '@/app/session/session-context'
-import { notifyError, notifySuccess } from '@/components/feedback'
-import { UserFieldInput } from '@/components/fields'
+import { notifyError } from '@/components/feedback'
 import { Avatar } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
 import { Textarea } from '@/components/ui/textarea'
-import { formatDateTime, useOrganizationUsers, useRecordFormatting } from '@/sdk'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { dayKey, formatDateTime, useOrganizationUsers, useRecordFormatting } from '@/sdk'
 import { cn } from '@/lib/utils'
+import { readStorage, writeStorage } from '@/lib/storage'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { Slot } from '@/kernel/modules/Slot'
 import { chordText, useActionKeys, useKeybindingProps } from '@/kernel/keybindings'
 import {
-  CONVERSATION_STATUSES,
   MESSAGING_KEY,
   REPLY_PERMISSION,
   messagingApi,
@@ -26,15 +26,33 @@ import {
   primaryContact,
   useConversation,
   type Conversation,
-  type ConversationStatus,
   type Message,
 } from './api'
 import { KNOWN_ERRORS, errorText } from './errors'
-import { LinkDialog } from './LinkDialog'
 import { MessageAttachments } from './Attachments'
+import { ConversationDetails } from './ConversationDetails'
 import { ConversationPanelSkeleton } from './ConversationPanelSkeleton'
-import { ChannelIcon, LinkedRecords, StatusBadge } from './shared'
+import { ChannelIcon, StatusBadge } from './shared'
 import { Field } from '@/components/ui/field'
+
+const DETAILS_STORAGE_KEY = 'messaging.details.open'
+const WIDE_QUERY = '(min-width: 80rem)'
+const GROUP_GAP_MS = 5 * 60 * 1000
+const COMPOSER_MAX_HEIGHT = 192
+
+function subscribeWide(onChange: () => void) {
+  const media = window.matchMedia(WIDE_QUERY)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+function useWide() {
+  return useSyncExternalStore(
+    subscribeWide,
+    () => window.matchMedia(WIDE_QUERY).matches,
+    () => false,
+  )
+}
 
 export function ConversationPanel({ conversationId, onBack }: { conversationId: string; onBack: () => void }) {
   const t = useModuleTranslation(MESSAGING_KEY)
@@ -43,6 +61,10 @@ export function ConversationPanel({ conversationId, onBack }: { conversationId: 
   const { hasPermission } = useSession()
   const markedRead = useRef(false)
   const unread = detail.data?.conversation.unread_count ?? 0
+  const wide = useWide()
+  const [docked, setDocked] = useState(() => readStorage(DETAILS_STORAGE_KEY) !== '0')
+  const [overlay, setOverlay] = useState(false)
+  const detailsVisible = wide ? docked : overlay
 
   useEffect(() => {
     if (unread === 0 || markedRead.current) return
@@ -53,10 +75,26 @@ export function ConversationPanel({ conversationId, onBack }: { conversationId: 
       .catch(() => undefined)
   }, [unread, conversationId, queryClient])
 
+  useEffect(() => {
+    if (wide || !overlay) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOverlay(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [wide, overlay])
+
+  const setDetails = (open: boolean) => {
+    if (wide) {
+      setDocked(open)
+      writeStorage(DETAILS_STORAGE_KEY, open ? '1' : '0')
+    } else {
+      setOverlay(open)
+    }
+  }
+
   if (detail.isPending) {
-    return (
-      <ConversationPanelSkeleton canReply={hasPermission(REPLY_PERMISSION)} />
-    )
+    return <ConversationPanelSkeleton canReply={hasPermission(REPLY_PERMISSION)} />
   }
   if (detail.isError) {
     return (
@@ -67,116 +105,81 @@ export function ConversationPanel({ conversationId, onBack }: { conversationId: 
   }
   const { conversation, messages, total_messages } = detail.data
   return (
-    <div className="flex min-h-0 w-full flex-col">
-      <ConversationHeader conversation={conversation} onBack={onBack} />
-      <MessageList messages={messages} hiddenCount={Math.max(0, total_messages - messages.length)} />
-      <Composer conversation={conversation} />
-      <span className="sr-only">{t('panel.title', { name: peerLabel(conversation) })}</span>
+    <div className="relative flex min-h-0 w-full">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <ConversationHeader
+          conversation={conversation}
+          onBack={onBack}
+          detailsOpen={detailsVisible}
+          onToggleDetails={() => setDetails(!detailsVisible)}
+          onShowDetails={() => setDetails(true)}
+        />
+        <MessageList messages={messages} hiddenCount={Math.max(0, total_messages - messages.length)} />
+        <Composer conversation={conversation} />
+        <span className="sr-only">{t('panel.title', { name: peerLabel(conversation) })}</span>
+      </div>
+      {detailsVisible && (
+        <aside
+          aria-label={t('details.title')}
+          className={cn(
+            'min-h-0 shrink-0 overflow-y-auto border-l bg-card',
+            wide ? 'w-80' : 'absolute inset-y-0 right-0 z-20 w-full shadow-lg sm:w-80',
+          )}
+        >
+          <ConversationDetails conversation={conversation} onClose={() => setDetails(false)} />
+        </aside>
+      )}
     </div>
   )
 }
 
-function ConversationHeader({ conversation, onBack }: { conversation: Conversation; onBack: () => void }) {
+function ConversationHeader({
+  conversation,
+  onBack,
+  detailsOpen,
+  onToggleDetails,
+  onShowDetails,
+}: {
+  conversation: Conversation
+  onBack: () => void
+  detailsOpen: boolean
+  onToggleDetails: () => void
+  onShowDetails: () => void
+}) {
   const t = useModuleTranslation(MESSAGING_KEY)
-  const queryClient = useQueryClient()
-  const { hasPermission } = useSession()
-  const canReply = hasPermission(REPLY_PERMISSION)
-  const [linking, setLinking] = useState(false)
-  const [busy, setBusy] = useState(false)
-
-  const run = async (action: () => Promise<unknown>, success: string) => {
-    setBusy(true)
-    try {
-      await action()
-      notifySuccess(success)
-      await queryClient.invalidateQueries({ queryKey: messagingKeys.conversations() })
-    } catch (error) {
-      const known = errorText(t, error)
-      if (known) notifyError(error, { title: known })
-      else notifyError(error)
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
-    <header className="grid gap-2 border-b bg-muted/30 p-3">
-      <div className="flex min-w-0 items-start gap-2">
-        <Button variant="ghost" size="icon" className="md:hidden" onClick={onBack} aria-label={t('panel.back')}>
-          <ArrowLeft />
-        </Button>
-        <Avatar name={peerLabel(conversation)} size="lg" className="size-10 text-sm" />
-        <div className="grid min-w-0 flex-1 gap-0.5">
-          <h2 className="truncate text-base font-semibold">{peerLabel(conversation)}</h2>
-          <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <ChannelIcon kind={conversation.channel.kind} className="size-3.5" />
-            <span className="truncate">
-              {conversation.peer} · {conversation.channel.name}
-            </span>
-          </p>
-          {conversation.subject && <p className="truncate text-sm">{conversation.subject}</p>}
-        </div>
-        <StatusBadge status={conversation.status} />
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span className="flex min-w-0 items-center gap-1">
-          <span className="text-muted-foreground">{t('links.label')}:</span>
-          <LinkedRecords links={conversation.links} />
-        </span>
-        {canReply && (
-          <Button size="sm" variant="ghost" onClick={() => setLinking(true)}>
-            <Link2 aria-hidden="true" />
-            {t('links.edit')}
-          </Button>
-        )}
-      </div>
-      {canReply && (
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Field label={t('panel.status')}>
-            {(fieldControl) => <NativeSelect value={conversation.status}
-              disabled={busy}
-              onValueChange={(value) =>
-                void run(
-                  () => messagingApi.setStatus(conversation.id, value as ConversationStatus),
-                  t('panel.statusChanged', { status: t(`status.${value}`) }),
-                )
-              } id={fieldControl.id}>
-                {CONVERSATION_STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {t(`status.${status}`)}
-                  </option>
-                ))}
-              </NativeSelect>}
-          </Field>
-          <Field label={t('panel.assignee')}>
-            {(fieldControl) => <UserFieldInput
-              id={fieldControl.id}
-              value={conversation.assignee_user_id ?? null}
-              disabled={busy}
-              onChange={(userId) =>
-                void run(
-                  () => messagingApi.assign(conversation.id, userId),
-                  userId ? t('panel.assigned') : t('panel.unassigned'),
-                )
-              }
-            />}
-          </Field>
-        </div>
-      )}
-      {conversation.handler && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed bg-background px-3 py-2 text-sm">
-          <span className="flex items-center gap-2">
-            <Bot className="size-4 text-muted-foreground" aria-hidden="true" />
-            {t('handler.active')}
+    <header className="flex min-w-0 items-center gap-2 border-b bg-muted/30 px-3 py-2">
+      <Button variant="ghost" size="icon" className="md:hidden" onClick={onBack} aria-label={t('panel.back')}>
+        <ArrowLeft />
+      </Button>
+      <Avatar name={peerLabel(conversation)} size="md" />
+      <div className="grid min-w-0 flex-1">
+        <h2 className="truncate text-sm font-semibold">{peerLabel(conversation)}</h2>
+        <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+          <ChannelIcon kind={conversation.channel.kind} className="size-3.5" />
+          <span className="truncate">
+            {[conversation.peer, conversation.channel.name, conversation.subject].filter(Boolean).join(' · ')}
           </span>
-          {canReply && (
-            <Button size="sm" disabled={busy} onClick={() => void run(() => messagingApi.takeOver(conversation.id), t('handler.takenOver'))}>
-              {t('handler.takeOver')}
-            </Button>
-          )}
-        </div>
+        </p>
+      </div>
+      {conversation.handler && (
+        <button type="button" className="rounded-(--badge-radius) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" onClick={onShowDetails}>
+          <Badge tone="primary" icon={<Bot aria-hidden="true" />}>
+            {t('handler.chip')}
+          </Badge>
+        </button>
       )}
-      {canReply && <LinkDialog conversation={conversation} open={linking} onOpenChange={setLinking} />}
+      <StatusBadge status={conversation.status} />
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onToggleDetails}
+        aria-expanded={detailsOpen}
+        aria-label={t(detailsOpen ? 'details.hide' : 'details.show')}
+        title={t(detailsOpen ? 'details.hide' : 'details.show')}
+      >
+        {detailsOpen ? <PanelRightClose /> : <PanelRightOpen />}
+      </Button>
     </header>
   )
 }
@@ -202,34 +205,121 @@ function StatusIcon({ message }: { message: Message }) {
   }
 }
 
-function MessageBubble({ message }: { message: Message }) {
+function authorKey(message: Message): string {
+  if (message.direction === 'in') return `in:${message.sender}`
+  return `out:${message.sent_by_user_id ?? (message.sent_by_service ? 'service' : 'team')}`
+}
+
+type MessageRow = { message: Message; day: string | null; startsDay: boolean; startsGroup: boolean }
+
+function buildRows(messages: Message[], timeZone: string): MessageRow[] {
+  let previous: Message | null = null
+  let previousDay: string | null = null
+  return messages.map((message) => {
+    const day = dayKey(message.created_at, timeZone)
+    const startsDay = previous === null || day !== previousDay
+    const startsGroup =
+      startsDay ||
+      previous === null ||
+      authorKey(previous) !== authorKey(message) ||
+      Date.parse(message.created_at) - Date.parse(previous.created_at) > GROUP_GAP_MS
+    previous = message
+    previousDay = day
+    return { message, day, startsDay, startsGroup }
+  })
+}
+
+function DaySeparator({ iso, day, now }: { iso: string; day: string | null; now: Date }) {
   const t = useModuleTranslation(MESSAGING_KEY)
   const formatting = useRecordFormatting()
+  let label: string
+  if (day && day === dayKey(now, formatting.timezone)) label = t('panel.today')
+  else if (day && day === dayKey(new Date(now.getTime() - 86_400_000), formatting.timezone)) label = t('panel.yesterday')
+  else {
+    const sameYear = new Date(iso).getFullYear() === now.getFullYear()
+    const text = new Intl.DateTimeFormat(formatting.locale, {
+      timeZone: formatting.timezone,
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      ...(sameYear ? {} : { year: 'numeric' }),
+    }).format(new Date(iso))
+    label = text.charAt(0).toLocaleUpperCase(formatting.locale) + text.slice(1)
+  }
+  return (
+    <li role="separator" className="mt-5 mb-1 flex items-center gap-3 text-xs font-medium text-muted-foreground first:mt-0">
+      <span className="h-px flex-1 bg-border" />
+      <span className="rounded-full border bg-card px-2.5 py-0.5">{label}</span>
+      <span className="h-px flex-1 bg-border" />
+    </li>
+  )
+}
+
+function MessageTime({ message }: { message: Message }) {
+  const t = useModuleTranslation(MESSAGING_KEY)
+  const formatting = useRecordFormatting()
+  const time = new Intl.DateTimeFormat(formatting.locale, { timeZone: formatting.timezone, timeStyle: 'short' }).format(
+    new Date(message.created_at),
+  )
+  const details = [
+    formatDateTime(message.created_at, formatting),
+    message.sent_at ? `${t('messageStatus.sent')}: ${formatDateTime(message.sent_at, formatting)}` : null,
+    message.delivered_at ? `${t('messageStatus.delivered')}: ${formatDateTime(message.delivered_at, formatting)}` : null,
+    message.read_at ? `${t('messageStatus.read')}: ${formatDateTime(message.read_at, formatting)}` : null,
+  ].filter((line): line is string => line !== null)
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <time dateTime={message.created_at} tabIndex={0} className="cursor-default rounded-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+          {time}
+        </time>
+      </TooltipTrigger>
+      <TooltipContent>
+        {details.map((line) => (
+          <div key={line}>{line}</div>
+        ))}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+function MessageBubble({ message, startsGroup }: { message: Message; startsGroup: boolean }) {
+  const t = useModuleTranslation(MESSAGING_KEY)
   const users = useOrganizationUsers()
   const outgoing = message.direction === 'out'
+  const automatic = outgoing && !message.sent_by_user_id && Boolean(message.sent_by_service)
   const author = outgoing
     ? (users.data?.find((user) => user.id === message.sent_by_user_id)?.display_name ?? (message.sent_by_service ? t('panel.automatic') : t('panel.team')))
     : message.sender_name || message.sender
   const placeholder =
     message.body.trim() === '' && message.attachments.length === 0 ? t(`messageTypes.${message.message_type}`, { defaultValue: t('messageTypes.other') }) : null
   return (
-    <li className={cn('flex', outgoing ? 'justify-end' : 'justify-start')}>
+    <li className={cn('flex flex-col', outgoing ? 'items-end' : 'items-start', startsGroup ? 'mt-3 first:mt-0' : 'mt-0.5')}>
+      {startsGroup && (
+        <span className={cn('mb-1 flex items-center gap-1 px-1 text-xs font-medium text-muted-foreground', automatic && 'text-primary')}>
+          {automatic && <Bot className="size-3.5" aria-hidden="true" />}
+          {author}
+        </span>
+      )}
       <div
         className={cn(
-          'grid max-w-[85%] gap-1 rounded-lg border px-3 py-2 text-sm sm:max-w-[75%]',
-          outgoing ? 'border-primary/20 bg-primary/10' : 'bg-card shadow-xs',
+          'grid max-w-[85%] gap-1 rounded-2xl border px-3 py-2 sm:max-w-[min(75%,70ch)]',
+          outgoing ? 'border-primary/20 bg-primary/10' : 'border-transparent bg-muted',
+          automatic && 'border-dashed border-primary/40 bg-primary/5',
+          startsGroup && (outgoing ? 'rounded-tr-md' : 'rounded-tl-md'),
         )}
       >
-        <span className="text-xs font-medium text-muted-foreground">{author}</span>
         {message.subject && <span className="text-xs font-semibold">{message.subject}</span>}
         <MessageAttachments attachments={message.attachments} />
         {placeholder ? (
-          <span className="text-muted-foreground italic">{placeholder}</span>
+          <span className="text-sm text-muted-foreground italic">{placeholder}</span>
         ) : (
-          messageShowsBody(message.body, message.attachments) && <p className="break-words whitespace-pre-wrap">{message.body}</p>
+          messageShowsBody(message.body, message.attachments) && (
+            <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">{message.body}</p>
+          )
         )}
         <span className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
-          {formatDateTime(message.created_at, formatting)}
+          <MessageTime message={message} />
           {outgoing && <StatusIcon message={message} />}
         </span>
         {message.status === 'failed' && (
@@ -246,24 +336,36 @@ function MessageBubble({ message }: { message: Message }) {
 
 function MessageList({ messages, hiddenCount }: { messages: Message[]; hiddenCount: number }) {
   const t = useModuleTranslation(MESSAGING_KEY)
+  const formatting = useRecordFormatting()
   const end = useRef<HTMLDivElement>(null)
   const last = messages.at(-1)?.id
+  const [now] = useState(() => new Date())
+  const rows = useMemo(() => buildRows(messages, formatting.timezone), [messages, formatting.timezone])
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' })
   }, [last])
 
   return (
-    <div className="min-h-[240px] flex-1 overflow-y-auto p-3" aria-live="polite">
-      {hiddenCount > 0 && (
-        <p className="mb-2 text-center text-xs text-muted-foreground">{t('panel.olderHidden', { count: hiddenCount })}</p>
-      )}
-      <ul className="grid gap-2" aria-label={t('panel.messages')}>
-        {messages.map((message) => (
-          <MessageBubble key={message.id} message={message} />
-        ))}
-      </ul>
-      <div ref={end} />
+    <div className="min-h-[240px] flex-1 overflow-y-auto px-3 py-4" aria-live="polite">
+      <div className="mx-auto max-w-3xl">
+        {hiddenCount > 0 && (
+          <p className="mb-4 flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            {t('panel.olderHidden', { count: hiddenCount })}
+            <span className="h-px flex-1 bg-border" />
+          </p>
+        )}
+        <ul className="flex flex-col" aria-label={t('panel.messages')}>
+          {rows.flatMap((row) => {
+            const items = []
+            if (row.startsDay) items.push(<DaySeparator key={`day:${row.message.id}`} iso={row.message.created_at} day={row.day} now={now} />)
+            items.push(<MessageBubble key={row.message.id} message={row.message} startsGroup={row.startsGroup} />)
+            return items
+          })}
+        </ul>
+        <div ref={end} />
+      </div>
     </div>
   )
 }
@@ -276,6 +378,13 @@ function Composer({ conversation }: { conversation: Conversation }) {
   const [value, setValue] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const textarea = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const element = textarea.current
+    if (!element) return
+    element.style.height = 'auto'
+    element.style.height = `${Math.min(element.scrollHeight + 2, COMPOSER_MAX_HEIGHT)}px`
+  }, [value])
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 10_000)
@@ -327,7 +436,9 @@ function Composer({ conversation }: { conversation: Conversation }) {
       <Textarea
         id={`reply-${conversation.id}`}
         value={value}
-        rows={3}
+        ref={textarea}
+        rows={1}
+        className="min-h-10 resize-none"
         maxLength={conversation.channel.max_body_chars}
         placeholder={
           sendChord

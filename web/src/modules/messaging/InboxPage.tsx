@@ -85,7 +85,7 @@ export function InboxPage() {
       
       </>} />
 
-      <div className="grid gap-3 md:h-[calc(100dvh-11rem)] md:min-h-[520px] md:grid-cols-[minmax(260px,360px)_minmax(0,1fr)]">
+      <div className="grid gap-3 md:h-[calc(100dvh-11rem)] md:min-h-[520px] md:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]">
         <aside
           className={cn('min-h-0 flex-col gap-2 rounded-md border bg-card p-2', selected ? 'hidden md:flex' : 'flex')}
           aria-label={t('inbox.listLabel')}
@@ -219,7 +219,7 @@ export function InboxPage() {
           )}
         </aside>
 
-        <div className={cn('min-h-0 min-w-0 rounded-md border bg-card', selected ? 'flex' : 'hidden md:flex')}>
+        <div className={cn('min-h-0 min-w-0 overflow-hidden rounded-md border bg-card', selected ? 'flex' : 'hidden md:flex')}>
           {selected ? (
             <ConversationPanel key={selected} conversationId={selected} onBack={() => select(null)} />
           ) : (
