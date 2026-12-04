@@ -26,6 +26,7 @@ jobs:
       packages: write
     env:
       TRIPLE: ${{ matrix.arch == 'arm64' && 'aarch64-unknown-linux-gnu' || 'x86_64-unknown-linux-gnu' }}
+      CARGO_PROFILE: deploy
     steps:
       - uses: actions/checkout@v4
 
@@ -42,12 +43,32 @@ jobs:
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
       - uses: docker/setup-buildx-action@v3
+        id: buildx
 
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Restore cargo caches
+        uses: actions/cache@v4
+        with:
+          path: cargo-cache
+          key: cargo-${{ matrix.arch }}-${{ env.CARGO_PROFILE }}-${{ hashFiles('back/Cargo.lock') }}-${{ github.run_id }}
+          restore-keys: |
+            cargo-${{ matrix.arch }}-${{ env.CARGO_PROFILE }}-${{ hashFiles('back/Cargo.lock') }}-
+            cargo-${{ matrix.arch }}-${{ env.CARGO_PROFILE }}-
+
+      - name: Inject cargo caches into BuildKit
+        uses: reproducible-containers/buildkit-cache-dance@v3
+        with:
+          builder: ${{ steps.buildx.outputs.name }}
+          cache-map: |
+            {
+              "cargo-cache/registry": "/usr/local/cargo/registry",
+              "cargo-cache/target": "/src/back/target"
+            }
 
       - name: Build and push image by digest
         id: image
@@ -57,6 +78,7 @@ jobs:
           file: docker/Dockerfile
           platforms: linux/${{ matrix.arch }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          build-args: CARGO_PROFILE=${{ env.CARGO_PROFILE }}
           cache-from: type=gha,scope=aphel-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=aphel-${{ matrix.arch }}
 
@@ -68,6 +90,7 @@ jobs:
           target: binary
           platforms: linux/${{ matrix.arch }}
           outputs: type=local,dest=out
+          build-args: CARGO_PROFILE=${{ env.CARGO_PROFILE }}
           cache-from: type=gha,scope=aphel-${{ matrix.arch }}
 
       - name: Package binary and digest

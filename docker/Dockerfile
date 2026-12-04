@@ -26,6 +26,7 @@ RUN npm run build
 FROM rust:1.99.0-bookworm AS back
 RUN apt-get update && apt-get install -y --no-install-recommends libssl-dev pkg-config && rm -rf /var/lib/apt/lists/*
 ARG CARGO_BUILD_JOBS
+ARG CARGO_PROFILE=release
 WORKDIR /src/back
 COPY rust-toolchain.toml /src/rust-toolchain.toml
 ENV SQLX_OFFLINE=true
@@ -38,8 +39,8 @@ COPY --from=modules /src/back/app/src/modules.rs ./app/src/modules.rs
 COPY --from=web /src/web/dist /src/web/dist
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/back/target \
-    nice -n 19 cargo build --release -p aphel --bin aphel \
-    && cp target/release/aphel /usr/local/bin/aphel
+    nice -n 19 cargo build --profile "$CARGO_PROFILE" -p aphel --bin aphel \
+    && cp "target/$CARGO_PROFILE/aphel" /usr/local/bin/aphel
 
 FROM scratch AS binary
 COPY --from=back /usr/local/bin/aphel /aphel
