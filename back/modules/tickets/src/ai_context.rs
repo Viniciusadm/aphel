@@ -49,11 +49,12 @@ async fn related(
     let Ok(Some(item)) = ctx.load_record(record_type, id).await else {
         return Value::Null;
     };
-    let cleaned = request
+    let mut cleaned = request
         .policy
         .clean(ctx, record_type, &project(&item, keys))
         .await;
-    if !cleaned.as_object().is_none_or(Map::is_empty) {
+    if let Some(fields) = cleaned.as_object_mut().filter(|fields| !fields.is_empty()) {
+        fields.insert("id".to_owned(), Value::String(id.to_string()));
         sources.extend(source_of(record_type, &item));
     }
     cleaned

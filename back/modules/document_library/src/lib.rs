@@ -1,5 +1,6 @@
 mod deliver;
 mod dto;
+mod find;
 mod http;
 mod identifiers;
 mod intake;
@@ -205,6 +206,17 @@ impl Module for DocumentLibraryModule {
                 "Deliver a document of a known type to a record, as a plugin that fetched it (a certificate, a tax slip): { record_type, record_id, document_type (key), file_name, content_base64 (up to 20 MB), issued_on?, expires_on?, identifier?, source_detail? } -> { outcome: stored|already_stored|pending, document_id?, pending_id?, reason? }. Dates the caller gives win over what is read from the text. Needs document_library.upload and read access to the record",
             ),
             deliver::deliver,
+        );
+        app.operation(
+            aphel_sdk::operation!("document_library.find"),
+            aphel_kernel::modules::OperationSpec::read(
+                "Latest document of each type kept for a record, or of one type, with its file and whether it is still valid today: { record_type, record_id, document_type? (key) } -> { today, items: [{ document_id, document_type, document_type_name, file_id, file_name, issued_on, expires_on, period, valid }] }",
+            )
+            .requiring(READ)
+            .labelled(labels("Find documents"))
+            .ai_tool()
+            .with_schemas(find::input_schema(), find::output_schema()),
+            find::find,
         );
         app.entity(type_definition()?);
         app.entity(document_definition()?);

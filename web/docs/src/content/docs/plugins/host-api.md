@@ -260,6 +260,7 @@ The live list, including whether each module is enabled, is `GET /api/v1/wasm-ru
 | `enrichment.apply` | write | yes | `{ lookup_id, items: [data_key], only_blank? }` returns `{ company_id, source, cnpj, fields }` |
 | `enrichment.lookup` | write | no | `{ company_id, cnpj? }` returns `{ id, company_id, cnpj, source, fetched_at, items }` |
 | `document_library.deliver` | write | | `{ record_type, record_id, document_type (key), file_name, content_base64, issued_on?, expires_on?, identifier?, source_detail? }` returns `{ outcome: stored, already_stored or pending, document_id?, pending_id?, reason? }`; needs `document_library.upload` and read access to the record |
+| `document_library.find` | read | `document_library.read` | `{ record_type, record_id, document_type? (key) }` returns `{ today, items: [{ document_id, document_type, document_type_name, file_id, file_name, issued_on, expires_on, period, valid }] }`, the latest document of each type (or of one type) kept for the record; offered to AI agents |
 | `enrichment.cnpj` | external | | `{ cnpj }` returns `{ cnpj, source, data }` with every item the source gave (`legal_name`, `activity`, `cnae_main` and `cnae_secondary` as 7-digit codes, the address…); nothing is stored; needs `enrichment.use` |
 | `enrichment.postal_code` | read | | `{ postal_code }` returns `{ postal_code, source, address }` |
 | `certificates.info` | read | | `{ record_type, record_id }` returns the certificate without the key: `{ kind, holder_name, holder_document, issuer, not_after, status, chain }` |

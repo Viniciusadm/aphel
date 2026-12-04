@@ -53,6 +53,10 @@ struct RecordReplyInput {
     record_type: String,
     record_id: String,
     body: String,
+    #[serde(default)]
+    file_id: Option<String>,
+    #[serde(default)]
+    file_name: Option<String>,
 }
 
 fn reply_on_record<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
@@ -89,7 +93,14 @@ fn reply_on_record<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
             ctx.scope,
             conversation_id,
             &input.body,
-            OutgoingContent::default(),
+            match input.file_id {
+                Some(file_id) => OutgoingContent::Media {
+                    kind: "document".to_owned(),
+                    file_id: file_id.trim().to_owned(),
+                    filename: input.file_name.filter(|name| !name.trim().is_empty()),
+                },
+                None => OutgoingContent::default(),
+            },
         )
         .await?;
         operation_output(json!({
@@ -106,7 +117,9 @@ pub(crate) fn reply_on_record_schema() -> Value {
         "properties": {
             "record_type": { "type": "string", "description": "Type of the record whose conversation gets the reply, e.g. tickets.ticket" },
             "record_id": { "type": "string", "format": "uuid" },
-            "body": { "type": "string", "minLength": 1, "maxLength": 4000, "description": "The message to the customer, in their language, ready to send" }
+            "body": { "type": "string", "minLength": 1, "maxLength": 4000, "description": "The message to the customer, in their language, ready to send" },
+            "file_id": { "type": "string", "format": "uuid", "description": "A stored file to attach, e.g. the file_id of a document found in the document library" },
+            "file_name": { "type": "string", "maxLength": 200, "description": "Name the customer sees for the attachment" }
         },
         "required": ["record_type", "record_id", "body"],
         "additionalProperties": false
@@ -265,7 +278,7 @@ pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
     app.operation(
         OP_MESSAGING_REPLY_ON_RECORD,
         OperationSpec::external(
-            "Reply to the customer in the latest shared inbox conversation linked to a record, through the same channel (e-mail or WhatsApp): { record_type, record_id, body } -> { conversation_id, message_id, status }",
+            "Reply to the customer in the latest shared inbox conversation linked to a record, through the same channel (e-mail or WhatsApp), optionally with a stored file attached: { record_type, record_id, body, file_id?, file_name? } -> { conversation_id, message_id, status }",
         )
         .durable()
         .labelled(aphel_sdk::platform::application::fields::LocalizedLabels::of(&[

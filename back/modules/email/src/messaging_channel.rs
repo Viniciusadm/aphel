@@ -13,8 +13,8 @@ use uuid::Uuid;
 use aphel_kernel::errors::FieldViolation;
 use aphel_sdk::messaging::text::{self, normalize_email, normalize_message_id};
 use aphel_sdk::messaging::{
-    ChannelContext, ChannelError, FetchBatch, FetchState, InboundMessage, MessagingChannel,
-    OutgoingMessage, SentMessage, ValidatedConfig,
+    ChannelContext, ChannelError, FamilyRules, FetchBatch, FetchState, InboundMessage,
+    MessagingChannel, OutgoingMessage, SentMessage, ValidatedConfig,
 };
 
 pub(crate) const IMAP_PASSWORD: &str = "imap_password";
@@ -326,6 +326,18 @@ impl MessagingChannel for EmailChannel {
         }
     }
 
+    fn rules(&self) -> Option<FamilyRules> {
+        Some(FamilyRules {
+            reply_window: None,
+            max_body_chars: MAX_BODY_CHARS,
+            max_buttons: 0,
+            max_button_title: 0,
+            max_list_options: 0,
+            templates: false,
+            media: true,
+        })
+    }
+
     fn max_body_chars(&self) -> usize {
         MAX_BODY_CHARS
     }
@@ -372,7 +384,17 @@ impl MessagingChannel for EmailChannel {
             html: None,
             in_reply_to: message.in_reply_to.clone(),
             references: message.references.clone(),
-            attachments: Vec::new(),
+            attachments: message
+                .media
+                .iter()
+                .map(|media| crate::EmailAttachmentContent {
+                    name: media.filename.clone(),
+                    mime_type: media.mime_type.clone(),
+                    content: media.bytes.clone(),
+                    content_id: None,
+                    inline: false,
+                })
+                .collect(),
             headers: Vec::new(),
         };
         provider()?
