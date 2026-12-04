@@ -607,7 +607,19 @@
           },
           "position": 21,
           "request_assignee_field": "office_owner_id",
-          "request_service": "Certidão ou declaração"
+          "request_service": "Certidão ou declaração",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "DEMONSTRACAO DO RESULTADO",
+              "required": false
+            },
+            {
+              "scope": "anywhere",
+              "text": "BALANCO PATRIMONIAL",
+              "required": false
+            }
+          ]
         },
         {
           "key": "payroll",
@@ -624,12 +636,23 @@
           "versioning": "period",
           "extraction": {
             "period": [
+              "compet[eê]ncia\\s*:?\\s*(\\d{2}/\\d{4})",
               "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
           "position": 22,
-          "request_assignee_field": "office_owner_id"
+          "request_assignee_field": "office_owner_id",
+          "rules": [
+            {
+              "scope": "header",
+              "text": "FOLHA DE PAGAMENTO"
+            },
+            {
+              "scope": "anywhere",
+              "text": "PROVENTOS"
+            }
+          ]
         },
         {
           "key": "inss_slip",
@@ -646,13 +669,40 @@
           "versioning": "period",
           "extraction": {
             "period": [
+              "PA:\\s*(\\d{2}/\\d{4})",
               "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
           "position": 23,
           "request_assignee_field": "office_owner_id",
-          "request_service": "Segunda via de guia de imposto"
+          "request_service": "Segunda via de guia de imposto",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "DOCUMENTO DE ARRECADACAO DE RECEITAS FEDERAIS"
+            },
+            {
+              "scope": "anywhere",
+              "text": "CONTR PREV",
+              "required": false
+            },
+            {
+              "scope": "anywhere",
+              "text": "CP SEGURADOS",
+              "required": false
+            },
+            {
+              "scope": "anywhere",
+              "text": "CP PATRONAL",
+              "required": false
+            },
+            {
+              "scope": "anywhere",
+              "text": "CP DESCONTADA",
+              "required": false
+            }
+          ]
         },
         {
           "key": "fgts_slip",
@@ -669,13 +719,20 @@
           "versioning": "period",
           "extraction": {
             "period": [
+              "tag\\s+\\d+\\s+(\\d{2}/\\d{4})",
               "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
           "position": 24,
           "request_assignee_field": "office_owner_id",
-          "request_service": "Segunda via de guia de imposto"
+          "request_service": "Segunda via de guia de imposto",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "GUIA DO FGTS DIGITAL"
+            }
+          ]
         },
         {
           "key": "pis_slip",
@@ -689,13 +746,24 @@
           "versioning": "period",
           "extraction": {
             "period": [
+              "PA:\\s*(\\d{2}/\\d{4})",
               "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
           "position": 25,
           "request_assignee_field": "office_owner_id",
-          "request_service": "Segunda via de guia de imposto"
+          "request_service": "Segunda via de guia de imposto",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "DOCUMENTO DE ARRECADACAO DE RECEITAS FEDERAIS"
+            },
+            {
+              "scope": "anywhere",
+              "text": "PIS FATURAMENTO"
+            }
+          ]
         },
         {
           "key": "cofins_slip",
@@ -709,13 +777,30 @@
           "versioning": "period",
           "extraction": {
             "period": [
+              "PA:\\s*(\\d{2}/\\d{4})",
               "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
           "position": 26,
           "request_assignee_field": "office_owner_id",
-          "request_service": "Segunda via de guia de imposto"
+          "request_service": "Segunda via de guia de imposto",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "DOCUMENTO DE ARRECADACAO DE RECEITAS FEDERAIS"
+            },
+            {
+              "scope": "anywhere",
+              "text": "COFINS FATURAMENTO",
+              "required": false
+            },
+            {
+              "scope": "anywhere",
+              "text": "COFINS CONTRIB",
+              "required": false
+            }
+          ]
         },
         {
           "key": "irpj_slip",
@@ -729,13 +814,24 @@
           "versioning": "period",
           "extraction": {
             "period": [
+              "PA:\\s*(\\d{2}/\\d{4})",
               "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
           "position": 27,
           "request_assignee_field": "office_owner_id",
-          "request_service": "Segunda via de guia de imposto"
+          "request_service": "Segunda via de guia de imposto",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "DOCUMENTO DE ARRECADACAO DE RECEITAS FEDERAIS"
+            },
+            {
+              "scope": "anywhere",
+              "text": "IRPJ"
+            }
+          ]
         },
         {
           "key": "csll_slip",
@@ -749,13 +845,24 @@
           "versioning": "period",
           "extraction": {
             "period": [
+              "PA:\\s*(\\d{2}/\\d{4})",
               "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
           "position": 28,
           "request_assignee_field": "office_owner_id",
-          "request_service": "Segunda via de guia de imposto"
+          "request_service": "Segunda via de guia de imposto",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "DOCUMENTO DE ARRECADACAO DE RECEITAS FEDERAIS"
+            },
+            {
+              "scope": "anywhere",
+              "text": "CSLL"
+            }
+          ]
         },
         {
           "key": "simples_slip",
@@ -769,13 +876,24 @@
           "versioning": "period",
           "extraction": {
             "period": [
+              "raz[aã]o\\s+social\\s+([a-zç]+/\\d{4})",
               "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
           "position": 29,
           "request_assignee_field": "office_owner_id",
-          "request_service": "Segunda via de guia de imposto"
+          "request_service": "Segunda via de guia de imposto",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "DOCUMENTO DE ARRECADACAO DO SIMPLES NACIONAL"
+            },
+            {
+              "scope": "anywhere",
+              "text": "PAGAR ESTE DOCUMENTO"
+            }
+          ]
         },
         {
           "key": "installment_slip",
@@ -823,13 +941,28 @@
           "versioning": "period",
           "extraction": {
             "period": [
+              "\\d{2}/\\d{2}/\\d{4}\\s+(\\d{2}/\\d{4})\\s+\\d{4}\\b",
               "compet[eê]ncia:?\\s*(\\d{2}/\\d{4})",
               "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*(\\d{2}/\\d{4})"
             ]
           },
           "position": 32,
           "request_assignee_field": "office_owner_id",
-          "request_service": "Segunda via de guia de imposto"
+          "request_service": "Segunda via de guia de imposto",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "ICMS"
+            },
+            {
+              "scope": "anywhere",
+              "text": "SECRETARIA DE ECONOMIA"
+            },
+            {
+              "scope": "anywhere",
+              "text": "DOCUMENTO DE ARRECADACAO"
+            }
+          ]
         },
         {
           "key": "invoice",
@@ -862,6 +995,252 @@
           "position": 34,
           "request_assignee_field": "office_owner_id",
           "request_service": "Certidão ou declaração"
+        },
+        {
+          "key": "withholding_slip",
+          "name": "Guia CSRF (retenções federais)",
+          "group_name": "Fiscal",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Guia_CSRF_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "DOCUMENTO DE ARRECADACAO DE RECEITAS FEDERAIS"
+            },
+            {
+              "scope": "anywhere",
+              "text": "RET DE CONTRIBUICOES"
+            }
+          ],
+          "extraction": {
+            "period": [
+              "PA:\\s*(\\d{2}/\\d{2}/\\d{4})",
+              "PA:\\s*(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 35,
+          "request_assignee_field": "office_owner_id",
+          "request_service": "Segunda via de guia de imposto"
+        },
+        {
+          "key": "pgdas_declaration",
+          "name": "Declaração PGDAS-D",
+          "group_name": "Fiscal",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Declaracao_PGDAS_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "PROGRAMA GERADOR DO DOCUMENTO DE ARRECADACAO DO SIMPLES NACIONAL"
+            },
+            {
+              "scope": "anywhere",
+              "text": "DECLARATORIO"
+            }
+          ],
+          "extraction": {
+            "period": [
+              "per[ií]odo\\s+de\\s+apura[cç][aã]o:?\\s*\\d{2}/(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 36,
+          "request_assignee_field": "office_owner_id"
+        },
+        {
+          "key": "pgdas_receipt",
+          "name": "Recibo PGDAS-D",
+          "group_name": "Fiscal",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Recibo_PGDAS_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "RECIBO DE ENTREGA DA APURACAO NO PGDAS"
+            }
+          ],
+          "extraction": {
+            "period": [
+              "exig[ií]vel\\s+(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 37,
+          "request_assignee_field": "office_owner_id"
+        },
+        {
+          "key": "iss_report",
+          "name": "Livro do ISS (serviços prestados)",
+          "group_name": "Fiscal",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Livro_ISS_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "REGISTRO ISSQN"
+            }
+          ],
+          "extraction": {
+            "period": [
+              "(\\d{2}/\\d{2}/\\d{4})\\s+\\d{2}/\\d{2}/\\d{4}\\s+\\d{10,}"
+            ]
+          },
+          "position": 38,
+          "request_assignee_field": "office_owner_id"
+        },
+        {
+          "key": "tax_summary",
+          "name": "Demonstrativo mensal dos impostos",
+          "group_name": "Fiscal",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Demonstrativo_Impostos_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "DEMONSTRATIVO MENSAL DOS IMPOSTOS"
+            }
+          ],
+          "extraction": {
+            "period": [
+              "(\\d{2}/\\d{4})\\s*m[eê]s"
+            ]
+          },
+          "position": 39,
+          "request_assignee_field": "office_owner_id"
+        },
+        {
+          "key": "payslip",
+          "name": "Contracheques",
+          "group_name": "DP / RH",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Contracheques_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "RECIBO DE PAGAMENTO"
+            }
+          ],
+          "extraction": {
+            "period": [
+              "recibo\\s+de\\s+pagamento.{0,400}?(\\d{2}/\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 40,
+          "request_assignee_field": "office_owner_id",
+          "portal_roles": [
+            "payroll"
+          ]
+        },
+        {
+          "key": "meal_voucher_receipt",
+          "name": "Recibos de vale-refeição",
+          "group_name": "DP / RH",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Recibos_VR_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "RECEBI DA EMPRESA"
+            },
+            {
+              "scope": "anywhere",
+              "text": "VALES REFEICAO"
+            }
+          ],
+          "extraction": {
+            "period": [
+              "per[ií]odo\\s+de\\s+\\d{2}/(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 41,
+          "request_assignee_field": "office_owner_id",
+          "portal_roles": [
+            "payroll"
+          ]
+        },
+        {
+          "key": "transport_voucher_receipt",
+          "name": "Recibos de vale-transporte",
+          "group_name": "DP / RH",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Recibos_VT_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "rules": [
+            {
+              "scope": "anywhere",
+              "text": "RECEBI DA EMPRESA"
+            },
+            {
+              "scope": "anywhere",
+              "text": "VALES TRANSPORTE"
+            }
+          ],
+          "extraction": {
+            "period": [
+              "per[ií]odo\\s+de\\s+\\d{2}/(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 42,
+          "request_assignee_field": "office_owner_id",
+          "portal_roles": [
+            "payroll"
+          ]
+        },
+        {
+          "key": "timesheet",
+          "name": "Folhas de ponto",
+          "group_name": "DP / RH",
+          "record_types": [
+            "organizations.organization"
+          ],
+          "name_pattern": "Folha_Ponto_{MMAAAA}.pdf",
+          "validity": "none",
+          "versioning": "period",
+          "rules": [
+            {
+              "scope": "header",
+              "text": "FOLHA DE PONTO"
+            }
+          ],
+          "extraction": {
+            "period": [
+              "per[ií]odo\\s*:\\s*\\d{2}/(\\d{2}/\\d{4})"
+            ]
+          },
+          "position": 43,
+          "request_assignee_field": "office_owner_id",
+          "portal_roles": [
+            "payroll"
+          ]
         }
       ]
     },

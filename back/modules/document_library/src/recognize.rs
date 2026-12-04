@@ -140,7 +140,15 @@ pub(crate) fn parse_date(vocabulary: &Vocabulary, value: &str) -> Option<NaiveDa
 
 pub(crate) fn parse_period(vocabulary: &Vocabulary, value: &str) -> Option<NaiveDate> {
     let digits: String = value.chars().filter(char::is_ascii_digit).collect();
+    let folded = aphel_sdk::text::fold(value).to_lowercase();
     let (month, year) = match digits.len() {
+        4 => {
+            let month = vocabulary
+                .months
+                .iter()
+                .position(|month| folded.contains(month.as_str()))?;
+            (u32::try_from(month).ok()? + 1, digits.parse().ok()?)
+        }
         6 => (digits[..2].parse().ok()?, digits[2..].parse().ok()?),
         8 => {
             return parse_date(vocabulary, value)
@@ -319,4 +327,45 @@ pub(crate) fn from_extra(
         apply_validity(kind, &mut detected);
     }
     detected
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn vocabulary() -> Vocabulary {
+        Vocabulary {
+            months: [
+                "janeiro",
+                "fevereiro",
+                "marco",
+                "abril",
+                "maio",
+                "junho",
+                "julho",
+                "agosto",
+                "setembro",
+                "outubro",
+                "novembro",
+                "dezembro",
+            ]
+            .map(str::to_owned)
+            .to_vec(),
+            ..Vocabulary::default()
+        }
+    }
+
+    #[test]
+    fn reads_periods() {
+        let vocabulary = vocabulary();
+        let july = NaiveDate::from_ymd_opt(2025, 7, 1);
+        assert_eq!(parse_period(&vocabulary, "07/2025"), july);
+        assert_eq!(parse_period(&vocabulary, "31/07/2025"), july);
+        assert_eq!(parse_period(&vocabulary, "Julho/2025"), july);
+        assert_eq!(
+            parse_period(&vocabulary, "MARÇO/2025"),
+            NaiveDate::from_ymd_opt(2025, 3, 1)
+        );
+        assert_eq!(parse_period(&vocabulary, "2025"), None);
+    }
 }
