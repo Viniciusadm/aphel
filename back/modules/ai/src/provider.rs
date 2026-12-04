@@ -216,20 +216,68 @@ fn provider_detail(body: &str) -> Option<String> {
     (!message.trim().is_empty()).then_some(message)
 }
 
-async fn send(request: reqwest::RequestBuilder) -> Result<Value, AppError> {
+enum SendFailure {
+    Status(reqwest::StatusCode, Option<String>),
+    Other(AppError),
+}
+
+impl From<SendFailure> for AppError {
+    fn from(failure: SendFailure) -> Self {
+        match failure {
+            SendFailure::Status(status, detail) => status_error(status, detail),
+            SendFailure::Other(error) => error,
+        }
+    }
+}
+
+async fn send_once(request: reqwest::RequestBuilder) -> Result<Value, SendFailure> {
     let response = request
         .send()
         .await
-        .map_err(|error| transport_error(&error))?;
+        .map_err(|error| SendFailure::Other(transport_error(&error)))?;
     let status = response.status();
     if !status.is_success() {
         let body = response.text().await.unwrap_or_default();
-        return Err(status_error(status, provider_detail(&body)));
+        return Err(SendFailure::Status(status, provider_detail(&body)));
     }
-    response
-        .json::<Value>()
-        .await
-        .map_err(|_| unavailable(PROVIDER_ERROR, "the AI provider sent an unreadable answer"))
+    response.json::<Value>().await.map_err(|_| {
+        SendFailure::Other(unavailable(
+            PROVIDER_ERROR,
+            "the AI provider sent an unreadable answer",
+        ))
+    })
+}
+
+async fn send(request: reqwest::RequestBuilder) -> Result<Value, AppError> {
+    Ok(send_once(request).await?)
+}
+
+fn rejects_temperature(failure: &SendFailure) -> bool {
+    matches!(
+        failure,
+        SendFailure::Status(status, Some(detail))
+            if *status == reqwest::StatusCode::BAD_REQUEST
+                && detail.to_ascii_lowercase().contains("temperature")
+    )
+}
+
+async fn send_body(
+    mut body: Value,
+    build: impl Fn(&Value) -> Result<reqwest::RequestBuilder, AppError>,
+) -> Result<Value, AppError> {
+    match send_once(build(&body)?).await {
+        Ok(answer) => Ok(answer),
+        Err(failure) if rejects_temperature(&failure) => {
+            match body
+                .as_object_mut()
+                .and_then(|body| body.remove("temperature"))
+            {
+                Some(_) => send(build(&body)?).await,
+                None => Err(failure.into()),
+            }
+        }
+        Err(failure) => Err(failure.into()),
+    }
 }
 
 fn token_count(value: &Value, key: &str) -> Option<u32> {
@@ -374,14 +422,14 @@ async fn anthropic_complete(
     if !tools.is_empty() {
         body["tools"] = Value::Array(tools);
     }
-    let answer = send(
-        client()?
-            .post(url)
+    let answer = send_body(body, |body| {
+        Ok(client()?
+            .post(&url)
             .header("x-api-key", endpoint.api_key.clone().unwrap_or_default())
             .header("anthropic-version", ANTHROPIC_VERSION)
             .header("content-type", "application/json")
-            .json(&body),
-    )
+            .json(body))
+    })
     .await?;
     let stop_reason = answer.get("stop_reason").and_then(Value::as_str);
     if stop_reason == Some("refusal") {
@@ -553,14 +601,18 @@ async fn openai_complete(endpoint: &Endpoint, request: &AiRequest) -> Result<AiR
         }
     }
     body["messages"] = Value::Array(openai_messages(&system, &request.messages));
-    let mut http = client()?
-        .post(format!("{}/chat/completions", trimmed_base(endpoint)))
-        .header("content-type", "application/json")
-        .json(&body);
-    if let Some(key) = endpoint.api_key.as_deref().filter(|key| !key.is_empty()) {
-        http = http.bearer_auth(key);
-    }
-    let answer = send(http).await?;
+    let url = format!("{}/chat/completions", trimmed_base(endpoint));
+    let answer = send_body(body, |body| {
+        let mut http = client()?
+            .post(&url)
+            .header("content-type", "application/json")
+            .json(body);
+        if let Some(key) = endpoint.api_key.as_deref().filter(|key| !key.is_empty()) {
+            http = http.bearer_auth(key);
+        }
+        Ok(http)
+    })
+    .await?;
     let choice = answer
         .get("choices")
         .and_then(Value::as_array)
