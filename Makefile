@@ -57,7 +57,7 @@ lint: | web/dist
 	$(CARGO) run -q -p xtask -- themes sync --check
 	$(CARGO) run -q -p xtask -- arch check
 	$(CARGO) fmt --all --check
-	$(CARGO) clippy --workspace -- -D warnings
+	$(CARGO) clippy --workspace --all-targets -- -D warnings
 	$(NPM) run lint
 	$(NPM) run typecheck
 
