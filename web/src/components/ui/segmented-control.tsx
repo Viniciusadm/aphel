@@ -38,7 +38,7 @@ export function SegmentedControl<T extends string>({
     <>
     {mobile === 'chips' ? (
       <ShortcutChips
-        className="md:hidden"
+        className="w-full md:hidden"
         label={props['aria-label'] ?? sectionLabel}
         items={options.filter((option) => !option.disabled).map((option) => ({
           key: option.value,

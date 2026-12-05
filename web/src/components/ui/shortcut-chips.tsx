@@ -27,7 +27,7 @@ export function ShortcutChips({ items, label, className }: ShortcutChipsProps) {
     <div
       role="group"
       aria-label={label ?? labels.shortcuts}
-      className={cn('flex min-w-0 snap-x gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
+      className={cn('flex min-w-0 snap-x gap-2 overflow-x-auto [contain:inline-size] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
     >
       {items.map((item) => (
         <button
