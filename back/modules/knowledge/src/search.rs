@@ -226,7 +226,7 @@ async fn by_text(ctx: &Ctx<'_>, query: &str, limit: usize) -> Result<Vec<SearchI
         let excerpt = if text.summary.trim().is_empty() {
             text.body.clone()
         } else {
-            text.summary.clone()
+            format!("{}\n\n{}", text.summary.trim(), text.body)
         };
         items.push(SearchItem {
             article_id: hit.record_id.to_string(),
