@@ -23,6 +23,3 @@ required = [
 recommended = [
   "enrichment",
 ]
-
-[configuration]
-packages = ["accounting_firm"]

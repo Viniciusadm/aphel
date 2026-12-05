@@ -26,7 +26,7 @@ A blueprint can extend another one, and then includes everything in its parent f
 | `sales` | B2B Sales | Recommended: `leads`, `assignment`, `scoring`, `goals`, `forecast`, `reports`, `telephony`, `email`, `sequences`, `segments`, `automations`, `approvals`, `google`, `microsoft`, `sso`, `ai`, `enrichment` | `crm`, then `sales` |
 | `other` | Other business | Recommended: `leads`, `catalog_items`, `quotes`, `email`, `automations`, `reports` | `crm` |
 | `service_desk` | Service desk | Required: `people`, `organizations`, `workflow`, `service_catalog`, `dependencies`, `tickets`, `sla`, `notes`, `messaging`, `ai`, `integrations`, `exports`, `org_export`. Recommended: `knowledge`, `approvals`, `bots`, `publication`, `business_calendar`, `assignment`, `automations`, `notifications`, `followers`, `timeline`, `dashboard`, `tasks`, `email`, `telephony`, `imports`, `bulk_actions`, `duplicates`, `trash`, `privacy`, `objects`, `search`, `saved_views`, `record_layouts`, `formulas`, `validation_rules`, `config_packages`, `tagging`, `reports` | `service_desk` |
-| `accounting_firm` | Accounting firm | On top of `service_desk`. Required: `connectors`, `document_library`, `site`, `customer_portal`, `certificates`, `finance`, `objects`, `config_packages`, `automations`, `email`, `esign`. Recommended: `enrichment` | `accounting_firm`, `accounting_firm_payroll` |
+| `accounting_firm` | Accounting firm | On top of `service_desk`. Required: `connectors`, `document_library`, `site`, `customer_portal`, `certificates`, `finance`, `objects`, `config_packages`, `automations`, `email`, `esign`. Recommended: `enrichment` | `service_desk` |
 | `retail` | Retail and point of sale | Required: `catalog_items`, `objects`. Recommended: `money`, `documents`, `notifications`, `search`, `exports`, `saved_views`, `privacy`, `trash`, `site`, `publication`, `media` | none |
 
 What the descriptions say about each variant:
@@ -37,7 +37,7 @@ What the descriptions say about each variant:
 - **SaaS:** from trial to closed subscription, with plan, MRR, seats, trial end and renewal date.
 - **B2B Sales:** a consultative pipeline with qualification, demo, proposal and negotiation, and account industry, size and revenue.
 - **Service desk:** requests from customers and between teams, with services, responsible teams, blocking sub-tickets, SLA deadlines in working hours and the customer conversation.
-- **Accounting firm:** the service desk plus local connectors for the office's folders and systems, and the clients' document library.
+- **Accounting firm:** the service desk plus local connectors for the office's folders and systems, and the clients' document library. It brings modules only: the accounting configuration (company fields, services, document types, automations) comes with the accounting firm plugin pack, and what belongs to one office comes in that office's own pack.
 - **Retail and point of sale:** catalog, prices, sales and the plugins that complete each sale.
 
 The installer always installs the blueprint's **required** modules, together with their dependencies. It pre-selects the **recommended** modules that need no settings. You can add or remove recommended modules on the Features step. Recommended modules that need credentials, such as `google` or `esign`, are left for you to enable later. See [Integrations](/_aphel/docs/admin/integrations/).

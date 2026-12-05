@@ -199,7 +199,7 @@ Cancel a request from the deal to cancel it at the provider. Signature events (s
 
 **Assinaturas** in the main menu lists the requests of every record, searchable by file or signer, where waiting ones can be cancelled. When a request has the signed PDF, **Enviar por e-mail** sends it, as an attachment, to up to 10 addresses through the company's outgoing email; it can be used again to resend. Several attached PDFs can be selected at once, one request each. With a provider that signs with the certificates in the vault, the dialog warns before sending when a certificate is missing or expired.
 
-The accounting firm blueprint also installs, as a draft, an automation that e-mails the signed PDF of a company to its email address from the mailbox of the record owner. It needs a connected mailbox for the owner. There is no WhatsApp version: **Send message** needs a conversation already linked to the record.
+The accounting firm plugin pack also installs, as a draft, an automation that e-mails the signed PDF of a company to its email address from the mailbox of the record owner. It needs a connected mailbox for the owner. There is no WhatsApp version: **Send message** needs a conversation already linked to the record.
 
 ## Gotchas
 
