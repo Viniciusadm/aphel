@@ -126,6 +126,14 @@ lto = false
 codegen-units = 16
 incremental = true
 
+[profile.ci]
+inherits = "deploy"
+opt-level = 1
+incremental = false
+
+[profile.ci.package."*"]
+opt-level = 3
+
 [profile.dev]
 debug = "line-tables-only"
 incremental = false

@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -24,8 +24,7 @@ jobs:
     container: rust:1.99.0-bookworm
     env:
       TRIPLE: ${{ matrix.arch == 'arm64' && 'aarch64-unknown-linux-gnu' || 'x86_64-unknown-linux-gnu' }}
-      CARGO_PROFILE: deploy
-      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE: ci
       SQLX_OFFLINE: "true"
     steps:
       - uses: actions/checkout@v4
