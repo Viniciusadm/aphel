@@ -22,7 +22,7 @@ use aphel_sdk::platform::application::fields::builtin::{
 use aphel_sdk::platform::application::fields::{EntityDefinition, EntityTraits};
 use aphel_sdk::platform::application::jobs::ScheduledJobDefinition;
 use aphel_sdk::platform::application::shared::{
-    DomainEvent, EventConsumer, JobContext, JobHandler, RecordRef, RecordType,
+    DomainEvent, EventConsumer, ExecutionContext, JobContext, JobHandler, RecordRef, RecordType,
 };
 use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::domain::access::{AccessScope, Permission};
@@ -95,6 +95,13 @@ fn select(
     Ok(select)
 }
 
+fn conversation_field() -> Result<aphel_sdk::platform::application::fields::SystemField, AppError> {
+    let mut conversation =
+        field("conversation_id", labels("Conversation"), FieldType::Text)?.owner_managed();
+    conversation.writers = vec![aphel_sdk::tickets::KEY.to_owned()];
+    Ok(conversation)
+}
+
 pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
     let record_type = RecordType::from_static(INBOUND);
     let permission = Permission::from_static(TRIAGE);
@@ -133,9 +140,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
                 ("other", "Other"),
             ],
         )?)
-        .system_field(
-            field("conversation_id", labels("Conversation"), FieldType::Text)?.owner_managed(),
-        )
+        .system_field(conversation_field()?)
         .system_field(record_field(
             "contact_id",
             labels("Contact"),
@@ -305,8 +310,9 @@ pub(crate) async fn receive(ctx: &Ctx<'_>, received: Received<'_>) -> Result<(),
     )
     .await?;
     let ai = decided.is_none() && ai_ready(ctx).await;
-    let created = ctx
-        .create_record(
+    let execution = ExecutionContext::module(aphel_sdk::tickets::KEY, "tickets.triage", None)?;
+    let created = execution
+        .scope(ctx.create_record(
             INBOUND,
             json!({
                 "subject": received.subject,
@@ -320,7 +326,7 @@ pub(crate) async fn receive(ctx: &Ctx<'_>, received: Received<'_>) -> Result<(),
                 "reason": decided.map(|(_, reason)| reason),
                 "status": STATUS_CLASSIFYING,
             }),
-        )
+        ))
         .await?;
     let Some(id) = created
         .get("id")
