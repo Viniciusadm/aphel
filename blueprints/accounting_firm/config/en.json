@@ -599,10 +599,12 @@
           "versioning": "sequence",
           "extraction": {
             "year": [
-              "DEMONSTRACAO\\s+DO\\s+RESULTADO[^0-9]{0,80}?(20\\d{2})"
+              "DEMONSTRACAO\\s+DO\\s+RESULTADO[^0-9]{0,80}?(?:\\d{2}/\\d{2}/)?(20\\d{2})",
+              "BALANCO\\s+PATRIMONIAL[^0-9]{0,80}?(?:\\d{2}/\\d{2}/)?(20\\d{2})"
             ],
             "identifier": [
-              "DEMONSTRACAO\\s+DO\\s+RESULTADO[^0-9]{0,80}?(20\\d{2})"
+              "DEMONSTRACAO\\s+DO\\s+RESULTADO[^0-9]{0,80}?(?:\\d{2}/\\d{2}/)?(20\\d{2})",
+              "BALANCO\\s+PATRIMONIAL[^0-9]{0,80}?(?:\\d{2}/\\d{2}/)?(20\\d{2})"
             ]
           },
           "position": 21,
