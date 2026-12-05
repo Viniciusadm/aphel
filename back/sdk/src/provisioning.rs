@@ -27,6 +27,7 @@ pub enum PathConflict {
     #[default]
     Fail,
     Suffix,
+    Adopt,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -55,6 +56,7 @@ pub enum ProvisionAction {
     Kept,
     UserChanged,
     Removed,
+    Adopted,
 }
 
 impl ProvisionAction {
@@ -65,6 +67,7 @@ impl ProvisionAction {
             Self::Kept => "kept",
             Self::UserChanged => "user_changed",
             Self::Removed => "removed_by_user",
+            Self::Adopted => "adopted",
         }
     }
 }

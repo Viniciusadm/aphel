@@ -227,7 +227,7 @@ export interface components {
             received_at: string;
             record_id?: string | null;
             record_type?: string | null;
-            /** @example 2026/certidao_fgts.pdf */
+            /** @example 2026/contrato.pdf */
             relative_path: string;
             /** Format: int64 */
             size: number;
@@ -267,7 +267,7 @@ export interface components {
             id: string;
             /** Format: date-time */
             last_seen_at?: string | null;
-            /** @example Servidor do escritório */
+            /** @example Servidor de arquivos */
             name: string;
             online: boolean;
             /**
@@ -306,7 +306,7 @@ export interface components {
                 received_at: string;
                 record_id?: string | null;
                 record_type?: string | null;
-                /** @example 2026/certidao_fgts.pdf */
+                /** @example 2026/contrato.pdf */
                 relative_path: string;
                 /** Format: int64 */
                 size: number;
@@ -324,7 +324,7 @@ export interface components {
                 id: string;
                 /** Format: date-time */
                 last_seen_at?: string | null;
-                /** @example Servidor do escritório */
+                /** @example Servidor de arquivos */
                 name: string;
                 online: boolean;
                 /**
@@ -410,7 +410,7 @@ export interface components {
                 received_at: string;
                 record_id?: string | null;
                 record_type?: string | null;
-                /** @example 2026/certidao_fgts.pdf */
+                /** @example 2026/contrato.pdf */
                 relative_path: string;
                 /** Format: int64 */
                 size: number;
@@ -466,7 +466,7 @@ export interface components {
             };
         };
         ConnectorRequest: {
-            /** @example Servidor do escritório */
+            /** @example Servidor de arquivos */
             name: string;
         };
         ErrorEnvelope: {
@@ -488,7 +488,7 @@ export interface components {
                 id: string;
                 /** Format: date-time */
                 last_seen_at?: string | null;
-                /** @example Servidor do escritório */
+                /** @example Servidor de arquivos */
                 name: string;
                 online: boolean;
                 /**

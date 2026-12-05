@@ -35,7 +35,7 @@ impl From<Folder> for FolderResponse {
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub(crate) struct ConnectorResponse {
     pub(crate) id: String,
-    #[schema(example = "Servidor do escritório")]
+    #[schema(example = "Servidor de arquivos")]
     pub(crate) name: String,
     #[schema(example = "apc_1a2b3c4d")]
     pub(crate) token_prefix: String,
@@ -78,7 +78,7 @@ pub(crate) struct ConnectorWithToken {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ConnectorRequest {
-    #[schema(example = "Servidor do escritório")]
+    #[schema(example = "Servidor de arquivos")]
     pub(crate) name: String,
 }
 
@@ -123,7 +123,7 @@ pub(crate) struct FoldersRequest {
 pub(crate) struct ReceivedFileResponse {
     pub(crate) id: String,
     pub(crate) folder_id: Option<String>,
-    #[schema(example = "2026/certidao_fgts.pdf")]
+    #[schema(example = "2026/contrato.pdf")]
     pub(crate) relative_path: String,
     pub(crate) checksum: String,
     pub(crate) size: u64,

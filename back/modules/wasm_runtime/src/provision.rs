@@ -11,6 +11,10 @@ use crate::store::{self, SavedResource};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, CodedKind};
 use aphel_sdk::platform::api::state::AppState;
+use aphel_sdk::platform::application::organization_admin::ListWindow;
+use aphel_sdk::platform::application::query::{
+    ArchivedFilter, Filter, FilterOperator, RecordQuery, RecordQueryEngine,
+};
 use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::platform::modules::builder::APHEL_VERSION;
@@ -21,6 +25,8 @@ use aphel_sdk::provisioning::{
 use aphel_sdk::records::RecordCtx;
 
 pub const RECORD_KIND: &str = "record";
+pub const PLUGIN_SETTINGS_KIND: &str = "plugin.settings";
+const SETTINGS_UNKNOWN: &str = "plugin_pack_setting_unknown";
 const CONFIG_MODULE: &str = "config_packages";
 pub const PACK_APHEL_INCOMPATIBLE: &str = "plugin_pack_aphel_incompatible";
 pub const PACK_MODULE_UNAVAILABLE: &str = "plugin_pack_module_unavailable";
@@ -506,6 +512,28 @@ impl RecordProvisioner {
         })
     }
 
+    async fn find_by(
+        ctx: &Ctx<'_>,
+        target: &str,
+        field: &str,
+        value: &str,
+    ) -> Result<Option<uuid::Uuid>, AppError> {
+        let query = RecordQuery {
+            filter: Some(Filter::condition(field, FilterOperator::Eq, json!(value))),
+            sort: Vec::new(),
+            search: None,
+            archived: ArchivedFilter::Include,
+            window: ListWindow {
+                offset: 0,
+                limit: 1,
+            },
+        };
+        let listing = RecordQueryEngine::new(&ctx.query())
+            .query(ctx.scope, target, query)
+            .await?;
+        Ok(listing.items.into_iter().next())
+    }
+
     fn with_id(values: &Value, id: &str) -> Value {
         let mut values = values.clone();
         if let Some(map) = values.as_object_mut() {
@@ -585,6 +613,40 @@ impl Provisioner for RecordProvisioner {
                     });
                 }
                 Err(error)
+                    if request.conflict == PathConflict::Adopt
+                        && error_code(&error)
+                            .is_some_and(|code| CONFLICT_CODES.contains(&code)) =>
+                {
+                    let (Some(field), Some(base)) = (request.unique.as_deref(), base.as_deref())
+                    else {
+                        return Err(error);
+                    };
+                    let Some(id) = Self::find_by(ctx, target, field, base).await? else {
+                        return Err(error);
+                    };
+                    let current = handler.load(&record_ctx, id).await?.unwrap_or(Value::Null);
+                    let id = id.to_string();
+                    let applied = request
+                        .data
+                        .as_object()
+                        .map(|data| {
+                            data.keys()
+                                .filter_map(|field| {
+                                    current
+                                        .get(field)
+                                        .map(|value| (field.clone(), value.clone()))
+                                })
+                                .collect::<Map<String, Value>>()
+                        })
+                        .map(Value::Object)
+                        .unwrap_or(Value::Null);
+                    return Ok(ProvisionOutcome {
+                        action: ProvisionAction::Adopted,
+                        applied: Self::with_id(&applied, &id),
+                        id,
+                    });
+                }
+                Err(error)
                     if request.conflict == PathConflict::Suffix
                         && attempt < MAX_SUFFIX_ATTEMPTS
                         && error_code(&error)
@@ -602,5 +664,79 @@ impl Provisioner for RecordProvisioner {
                 Err(error) => return Err(error),
             }
         }
+    }
+}
+
+pub struct PluginSettingsProvisioner;
+
+#[async_trait]
+impl Provisioner for PluginSettingsProvisioner {
+    fn kind(&self) -> &'static str {
+        PLUGIN_SETTINGS_KIND
+    }
+
+    async fn apply(
+        &self,
+        ctx: &Ctx<'_>,
+        request: &ProvisionRequest,
+    ) -> Result<ProvisionOutcome, AppError> {
+        let key = request.target.as_deref().ok_or_else(|| {
+            AppError::validation_code(
+                crate::pack::PACK_INVALID,
+                format!("{}: a plugin.settings resource needs target", request.key),
+            )
+        })?;
+        let wanted = request.data.as_object().cloned().unwrap_or_default();
+        let runtime = aphel_sdk::runtime()?;
+        let state: &AppState = runtime.as_ref();
+        let plugin = crate::http::installed(state, key).await?;
+        if let Some(unknown) = wanted.keys().find(|name| {
+            !plugin
+                .manifest
+                .settings
+                .iter()
+                .any(|setting| &setting.key == *name)
+        }) {
+            return Err(AppError::validation_code(
+                SETTINGS_UNKNOWN,
+                format!("{}: the plugin {key} has no setting {unknown}", request.key),
+            ));
+        }
+        let pending: Map<String, Value> = wanted
+            .iter()
+            .filter(|(name, _)| !plugin.settings.contains_key(*name))
+            .map(|(name, value)| (name.clone(), value.clone()))
+            .collect();
+        let action = if pending.is_empty() {
+            ProvisionAction::Kept
+        } else {
+            let mut settings = plugin.settings.clone();
+            settings.extend(pending);
+            let mut tx = aphel_sdk::platform::database::transaction::Tx::from(
+                state.db()?.begin().await.map_err(AppError::from)?,
+            );
+            store::set_settings(&mut tx, &plugin.key, &settings).await?;
+            crate::http::record_in(
+                &mut tx,
+                state,
+                ctx.scope,
+                "plugin.settings_updated",
+                &plugin.key,
+                vec![aphel_sdk::platform::application::shared::FieldChange::new(
+                    "settings",
+                    Value::Object(plugin.settings.clone()),
+                    Value::Object(settings),
+                )],
+                None,
+            )
+            .await?;
+            tx.commit().await.map_err(AppError::from)?;
+            ProvisionAction::Created
+        };
+        Ok(ProvisionOutcome {
+            action,
+            id: plugin.key,
+            applied: request.data.clone(),
+        })
     }
 }

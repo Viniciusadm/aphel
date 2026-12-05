@@ -3,14 +3,14 @@
   "description": "Programas instalados nos computadores da empresa que enviam arquivos de pastas e leem sistemas locais",
   "settings": {
     "label": "Conectores locais",
-    "description": "Programas instalados nos computadores do escritório que enviam arquivos de pastas e leem sistemas locais."
+    "description": "Programas instalados nos computadores da empresa que enviam arquivos de pastas e leem sistemas locais."
   },
   "page": {
     "title": "Conectores locais",
-    "description": "Um conector é um programa instalado num computador do escritório. Ele observa pastas e envia os arquivos para o Aphel, e lê sistemas locais (como o banco do ERP) quando um plugin pede.",
+    "description": "Um conector é um programa instalado num computador da empresa. Ele observa pastas e envia os arquivos para o Aphel, e lê sistemas locais (como o banco do ERP) quando um plugin pede.",
     "new": "Novo conector",
     "emptyTitle": "Nenhum conector",
-    "emptyDescription": "Crie um conector, copie o token e cole na configuração do programa no computador do escritório."
+    "emptyDescription": "Crie um conector, copie o token e cole na configuração do programa no computador da empresa."
   },
   "status": {
     "online": "Conectado",
@@ -31,7 +31,7 @@
   "form": {
     "description": "Dê um nome que diga onde o programa está instalado.",
     "name": "Nome",
-    "namePlaceholder": "Servidor do escritório",
+    "namePlaceholder": "Servidor de arquivos",
     "nameRequired": "Informe um nome.",
     "nameTaken": "Já existe um conector com esse nome.",
     "cancel": "Cancelar",

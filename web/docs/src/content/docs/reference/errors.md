@@ -1047,6 +1047,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `plugin_pack_module_unavailable` | 422 | The pack needs a module that is not part of this Aphel build (`requires_modules`). |
 | `plugin_pack_plugins_invalid` | 422 | One or more plugins of the pack are invalid; each plugin lists its own error. |
 | `plugin_pack_provision_reference` | 422 | A pack resource references a resource or field the pack does not create. |
+| `plugin_pack_setting_unknown` | 422 | A `plugin.settings` resource of a pack names a setting the plugin does not declare. |
 | `plugin_pack_provisioner_unknown` | 422 | No enabled module creates resources of that `kind`. |
 | `plugin_pack_setting_invalid` | 422 | A setting of the pack is unknown, a secret or has an invalid value. |
 | `plugin_package_invalid` | 422 | The `.aphelplugin` package is invalid. |

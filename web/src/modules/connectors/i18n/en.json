@@ -31,7 +31,7 @@
   "form": {
     "description": "Use a name that says where the program is installed.",
     "name": "Name",
-    "namePlaceholder": "Office server",
+    "namePlaceholder": "File server",
     "nameRequired": "Enter a name.",
     "nameTaken": "Another connector has this name.",
     "cancel": "Cancel",

@@ -3,7 +3,7 @@
   "description": "Documents per company or person, with types, validity, versions, automatic recognition and a pending queue",
   "nav": {
     "inbox": "Pending documents",
-    "matrix": "Certificates",
+    "matrix": "Required documents",
     "downloads": "Document downloads"
   },
   "settings": {
@@ -157,7 +157,7 @@
     "daysRequired": "Enter the days of validity.",
     "versioning": "Versions",
     "byRoot": "Find the company by the CNPJ root",
-    "byRootHelp": "For certificates that carry only the root: the document goes to the headquarters.",
+    "byRootHelp": "For documents that carry only the root: the document goes to the headquarters.",
     "active": "Active",
     "rules": "Recognition rules",
     "rulesHelp": "Every required rule must appear in the text; of the optional ones, at least one. Accents, case and hyphens do not matter.",
@@ -232,8 +232,8 @@
     "saved": "Rules saved"
   },
   "matrix": {
-    "title": "Certificates",
-    "description": "Which certificates each record has, which are about to expire and which are missing.",
+    "title": "Required documents",
+    "description": "Which required documents each record has, which are about to expire and which are missing.",
     "search": "Search company or person",
     "kind": "Kind of record",
     "empty": "No document type is expected. Mark a type as expected in the settings.",
@@ -249,9 +249,9 @@
     "noRows": "No record in this situation.",
     "cards": {
       "all": "All records",
-      "expired": "With an expired certificate",
-      "expiring": "With a certificate about to expire",
-      "missing": "With a missing certificate"
+      "expired": "With an expired document",
+      "expiring": "With a document about to expire",
+      "missing": "With a missing document"
     },
     "cell": {
       "missing": "Missing",
@@ -269,9 +269,9 @@
     },
     "progress": "{{valid}} of {{total}} valid",
     "none": {
-      "expired": "No expired certificate.",
-      "expiring": "No certificate about to expire.",
-      "missing": "No missing certificate."
+      "expired": "No expired document.",
+      "expiring": "No document about to expire.",
+      "missing": "No missing document."
     },
     "count": {
       "expired_one": "{{count}} expired",

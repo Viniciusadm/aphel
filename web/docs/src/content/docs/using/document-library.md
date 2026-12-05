@@ -75,7 +75,7 @@ Point a watched folder of a [local connector](/_aphel/docs/admin/connectors/) at
 
 ## Expected documents and situation
 
-Mark a document type as **expected** when every record of its kinds should have one, and set how many days before expiry it should warn (30 by default). **Situation of documents** lists the records you can read against the expected types: missing, expired, 5 days or less, 15 days or less, expiring or up to date. The list can be narrowed to the records with something missing, expired or expiring.
+Mark a document type as **expected** when every record of its kinds should have one, and set how many days before expiry it should warn (30 by default). **Documentos obrigatórios** lists the records you can read against the expected types: missing, expired, 5 days or less, 15 days or less, expiring or up to date. The list can be narrowed to the records with something missing, expired or expiring.
 
 The daily check publishes `document.expiring` once when a document enters the warning window, `document.expired` when its validity passes and `document.missing` once for each record that lacks an expected type. All three are automation triggers, and documents are records automations can act on.
 

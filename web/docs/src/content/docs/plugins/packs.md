@@ -129,13 +129,13 @@ data = { id = "blog", label = "Blog", target = { provision = "blog.blog_seed", f
 | Key | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `key` | string | yes | Unique key of the resource inside the pack. Aphel remembers what it created under this key. |
-| `kind` | string | yes | What to create. `record` (module `wasm_runtime`) creates a record of `target`; `site.link` (module `site`) adds an item at the end of the site menu, with `id`, `label` and either `target` (a target such as `record:<record type>:<id>`, see [Site pages](/_aphel/docs/plugins/site-pages/#navigation-and-home-page)) or `url`; `site.home` (module `site`) points the site home page at `target` only when the organization has not chosen one, and never changes it afterwards; `tagging.vocabulary` (module `tagging`) creates a vocabulary from `key`, `name`, `hierarchical` and `public`. |
-| `target` | string | for `record` | Entity key, such as `blog.blog`. |
+| `kind` | string | yes | What to create. `record` (module `wasm_runtime`) creates a record of `target`; `site.link` (module `site`) adds an item at the end of the site menu, with `id`, `label` and either `target` (a target such as `record:<record type>:<id>`, see [Site pages](/_aphel/docs/plugins/site-pages/#navigation-and-home-page)) or `url`; `site.home` (module `site`) points the site home page at `target` only when the organization has not chosen one, and never changes it afterwards; `tagging.vocabulary` (module `tagging`) creates a vocabulary from `key`, `name`, `hierarchical` and `public`; `plugin.settings` (module `wasm_runtime`) fills settings of the installed plugin `target`, which may belong to another pack, with the values in `data`, only where the plugin has no value yet. |
+| `target` | string | for `record` and `plugin.settings` | Entity key, such as `blog.blog`, or the plugin key. |
 | `mode` | `seed` or `managed` | no | `seed` (default) creates the resource once and never touches it again. `managed` updates it when a newer pack changes `data`, unless an administrator changed or removed it. |
 | `data` | table | yes | Field values. A value `{ provision = "<key>", field = "<field>", prefix = "..." }` takes a field of a resource created earlier in the pack, with an optional prefix. A value `{ installer = "id" }` or `{ installer = "name" }` takes the id or the name of the person who imports the pack; without a signed-in person (a system import) the resource fails with `plugin_pack_provision_reference`. |
 | `depends_on` | array of strings | no | Resources that must be created first. Referenced resources must be listed here. |
 | `unique` | string | no | Field that must be unique, such as an address. |
-| `path_conflict` | `fail` or `suffix` | no | With `suffix`, a taken `unique` value gets `-2`, `-3` and so on instead of failing. |
+| `path_conflict` | `fail`, `suffix` or `adopt` | no | With `suffix`, a taken `unique` value gets `-2`, `-3` and so on instead of failing. With `adopt`, a record that already has the `unique` value becomes the pack's resource as it is, such as records an organization created before the pack existed. |
 
 Resources are created after the plugins, in dependency order. The result of each one is reported with a status:
 
@@ -144,6 +144,7 @@ Resources are created after the plugins, in dependency order. The result of each
 | `created` | Created by this install. |
 | `updated` | A `managed` resource was updated to the new `data`. |
 | `kept` | Already created by an earlier install and left as it is. |
+| `adopted` | An existing record with the same `unique` value became the resource, unchanged (`path_conflict = "adopt"`). |
 | `user_changed` | An administrator changed it, so the pack left it alone. |
 | `removed` | An administrator deleted it, so the pack did not create it again. |
 | `failed` | It could not be created; `error` says why. The install answers 207. |

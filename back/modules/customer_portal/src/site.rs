@@ -106,7 +106,7 @@ fn person_of(customer: Option<&SiteCustomer>) -> Result<(String, Uuid), AppError
         .ok_or_else(|| {
             AppError::forbidden_code(
                 NO_ACCESS,
-                "sua conta ainda não tem acesso à área do cliente; fale com o escritório",
+                "sua conta ainda não tem acesso à área do cliente",
             )
         })?;
     Ok((customer.id.clone(), person))

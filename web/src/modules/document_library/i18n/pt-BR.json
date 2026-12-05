@@ -3,7 +3,7 @@
   "description": "Documentos por empresa ou pessoa, com tipos, validade, versões, reconhecimento automático e fila de pendências",
   "nav": {
     "inbox": "Documentos pendentes",
-    "matrix": "Certidões",
+    "matrix": "Documentos obrigatórios",
     "downloads": "Downloads de documentos"
   },
   "settings": {
@@ -157,7 +157,7 @@
     "daysRequired": "Informe os dias de validade.",
     "versioning": "Versões",
     "byRoot": "Achar a empresa pela raiz do CNPJ",
-    "byRootHelp": "Para certidões que trazem só a raiz: o documento vai para a matriz.",
+    "byRootHelp": "Para documentos que trazem só a raiz: o documento vai para a matriz.",
     "active": "Ativo",
     "rules": "Regras de reconhecimento",
     "rulesHelp": "Todas as obrigatórias precisam aparecer no texto; das opcionais, pelo menos uma. Acentos, maiúsculas e hífens não importam.",
@@ -232,8 +232,8 @@
     "saved": "Regras salvas"
   },
   "matrix": {
-    "title": "Certidões",
-    "description": "Quais certidões cada registro tem, quais estão vencendo e quais faltam.",
+    "title": "Documentos obrigatórios",
+    "description": "Quais documentos obrigatórios cada registro tem, quais estão vencendo e quais faltam.",
     "search": "Buscar empresa ou pessoa",
     "kind": "Tipo de registro",
     "empty": "Nenhum tipo de documento é esperado. Marque um tipo como esperado nas configurações.",
@@ -249,9 +249,9 @@
     "noRows": "Nenhum registro nesta situação.",
     "cards": {
       "all": "Todos os registros",
-      "expired": "Com certidão vencida",
-      "expiring": "Com certidão vencendo",
-      "missing": "Com certidão faltando"
+      "expired": "Com documento vencido",
+      "expiring": "Com documento vencendo",
+      "missing": "Com documento faltando"
     },
     "cell": {
       "missing": "Falta",
@@ -269,9 +269,9 @@
     },
     "progress": "{{valid}} de {{total}} em dia",
     "none": {
-      "expired": "Nenhuma certidão vencida.",
-      "expiring": "Nenhuma certidão vencendo.",
-      "missing": "Nenhuma certidão faltando."
+      "expired": "Nenhum documento vencido.",
+      "expiring": "Nenhum documento vencendo.",
+      "missing": "Nenhum documento faltando."
     },
     "count": {
       "expired_one": "{{count}} vencida",

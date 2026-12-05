@@ -11,7 +11,7 @@ The `connectors` module provides this. It needs the `settings.manage` permission
 
 ## Create a connector
 
-1. Open **Integrações › Conectores locais** and select **Novo conector**. Use a name that says where the program runs, such as "Servidor do escritório".
+1. Open **Integrações › Conectores locais** and select **Novo conector**. Use a name that says where the program runs, such as "Servidor de arquivos".
 2. Copy the token shown. It appears only once.
 3. In the connector program's settings, paste Aphel's address and the token.
 
