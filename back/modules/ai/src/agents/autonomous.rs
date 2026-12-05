@@ -43,6 +43,7 @@ const START_DELAY_SECONDS: i64 = 30;
 const MAX_COMMENT_CHARS: usize = 400;
 const AGENT_GONE: &str = "ai_agents_agent_not_found";
 const APPROVAL_UNAVAILABLE: &str = "ai_agents_approval_unavailable";
+const LONG_TEXT_CHARS: usize = 80;
 
 pub(crate) struct Moments;
 
@@ -435,6 +436,32 @@ async fn refuse(recorder: &mut Recorder<'_>, tool: &str, input: &Value) -> Resul
         .await
 }
 
+fn readable_input(input: &Value) -> String {
+    let Value::Object(fields) = input else {
+        return match input {
+            Value::Null => String::new(),
+            Value::String(text) => text.trim().to_owned(),
+            other => other.to_string(),
+        };
+    };
+    fields
+        .iter()
+        .filter(|(key, _)| key.as_str() != "id" && !key.ends_with("_id"))
+        .filter_map(|(key, value)| match value {
+            Value::Null => None,
+            Value::String(text) if text.trim().is_empty() => None,
+            Value::String(text)
+                if text.contains('\n') || text.chars().count() > LONG_TEXT_CHARS =>
+            {
+                Some(text.trim().to_owned())
+            }
+            Value::String(text) => Some(format!("{key}: {}", text.trim())),
+            other => Some(format!("{key}: {other}")),
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n")
+}
+
 async fn ask_approval(
     ctx: &Ctx<'_>,
     run: &mut Run,
@@ -452,12 +479,13 @@ async fn ask_approval(
     let action_id = Uuid::now_v7();
     let locale = ctx.organization_locale().await?;
     let comment = truncate(
-        &format!(
-            "{}: {} {}",
+        format!(
+            "{}: {}\n\n{}",
             run.agent_name,
             tools::label(ctx, held.entry.key, &locale),
-            held.input
-        ),
+            readable_input(&held.input)
+        )
+        .trim_end(),
         MAX_COMMENT_CHARS,
     );
     let mut tx = ctx.begin().await?;
