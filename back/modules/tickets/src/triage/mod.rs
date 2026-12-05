@@ -256,8 +256,14 @@ async fn prefilter(
 }
 
 async fn ai_ready(ctx: &Ctx<'_>) -> bool {
-    match aphel_sdk::ai::gateway(ctx) {
-        Ok(gateway) => gateway.is_routed(ctx, FILL_TASK).await.unwrap_or(false),
+    let Ok(runtime) = aphel_sdk::runtime() else {
+        return false;
+    };
+    let Ok(full) = runtime.ctx(ctx.scope).await else {
+        return false;
+    };
+    match aphel_sdk::ai::gateway(&full) {
+        Ok(gateway) => gateway.is_routed(&full, FILL_TASK).await.unwrap_or(false),
         Err(_) => false,
     }
 }
