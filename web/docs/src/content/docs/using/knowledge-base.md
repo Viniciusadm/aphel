@@ -22,7 +22,7 @@ Open **Base de conhecimento** in the main menu, or press `g` then `b`.
 
 Type the question in **Buscar na base** the way you would ask a colleague, for example *"como emitir a segunda via"*. The results show each article's title and the passage that answers best.
 
-The search first looks **by meaning**: it finds articles that talk about the same thing even with other words (*"boleto atrasado"* finds an article titled *"Segunda via de cobrança"*). When search by meaning is not available or finds nothing, it falls back to **search by words**. The label above the results says which one was used: **Busca por significado** or **Busca por palavras**.
+The search first looks **by meaning**: it finds articles that talk about the same thing even with other words (*"boleto atrasado"* finds an article titled *"Segunda via de cobrança"*). When search by meaning is not available or finds nothing, it falls back to **search by words**: articles that contain every word of the question, or, when none does, the articles that contain the most words of four letters or more. The label above the results says which one was used: **Busca por significado** or **Busca por palavras**.
 
 Search by meaning needs a model on the **Embeddings** line of **Integrações › Inteligência artificial › Conexão**. Only published articles are found by meaning, and only published articles reach the AI.
 

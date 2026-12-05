@@ -21,6 +21,8 @@ const MAX_LIMIT: u32 = 10;
 const MAX_EXCERPT_CHARS: usize = 1_500;
 const MEANING: &str = "meaning";
 const TEXT: &str = "text";
+const MIN_WORD_CHARS: usize = 4;
+const MAX_WORDS: usize = 8;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
@@ -149,23 +151,70 @@ async fn by_meaning(ctx: &Ctx<'_>, query: &str, limit: usize) -> Result<Vec<Sear
     Ok(items)
 }
 
+async fn find_text(
+    search: &dyn aphel_sdk::search::SearchQuery,
+    ctx: &Ctx<'_>,
+    query: &str,
+    limit: u32,
+) -> Result<Vec<aphel_sdk::search::SearchMatch>, AppError> {
+    match search.find(ctx, ARTICLE, query, limit).await {
+        Ok(found) => Ok(found),
+        Err(AppError::InvalidFields { .. } | AppError::Validation(_)) => Ok(Vec::new()),
+        Err(error) => Err(error),
+    }
+}
+
+async fn by_words(
+    search: &dyn aphel_sdk::search::SearchQuery,
+    ctx: &Ctx<'_>,
+    query: &str,
+    limit: u32,
+) -> Result<Vec<aphel_sdk::search::SearchMatch>, AppError> {
+    let mut words: Vec<String> = query
+        .split(|character: char| !character.is_alphanumeric())
+        .filter(|word| word.chars().count() >= MIN_WORD_CHARS)
+        .map(str::to_lowercase)
+        .collect();
+    words.dedup();
+    if words.len() < 2 {
+        return Ok(Vec::new());
+    }
+    let mut tally: Vec<(aphel_sdk::search::SearchMatch, usize)> = Vec::new();
+    for word in words.iter().take(MAX_WORDS) {
+        for hit in find_text(search, ctx, word, limit).await? {
+            match tally
+                .iter_mut()
+                .find(|(seen, _)| seen.record_id == hit.record_id)
+            {
+                Some((seen, count)) => {
+                    seen.score += hit.score;
+                    *count += 1;
+                }
+                None => tally.push((hit, 1)),
+            }
+        }
+    }
+    tally.sort_by(|(left, left_count), (right, right_count)| {
+        right_count
+            .cmp(left_count)
+            .then(right.score.total_cmp(&left.score))
+    });
+    Ok(tally
+        .into_iter()
+        .take(usize::try_from(limit).unwrap_or(usize::MAX))
+        .map(|(hit, _)| hit)
+        .collect())
+}
+
 async fn by_text(ctx: &Ctx<'_>, query: &str, limit: usize) -> Result<Vec<SearchItem>, AppError> {
     let Some(search) = aphel_sdk::search::query(ctx) else {
         return Ok(Vec::new());
     };
-    let found = match search
-        .find(
-            ctx,
-            ARTICLE,
-            query,
-            u32::try_from(limit * 2).unwrap_or(u32::MAX),
-        )
-        .await
-    {
-        Ok(found) => found,
-        Err(AppError::InvalidFields { .. } | AppError::Validation(_)) => return Ok(Vec::new()),
-        Err(error) => return Err(error),
-    };
+    let wanted = u32::try_from(limit * 2).unwrap_or(u32::MAX);
+    let mut found = find_text(search.as_ref(), ctx, query, wanted).await?;
+    if found.is_empty() {
+        found = by_words(search.as_ref(), ctx, query, wanted).await?;
+    }
     let mut items = Vec::new();
     for hit in found {
         if items.len() == limit {
