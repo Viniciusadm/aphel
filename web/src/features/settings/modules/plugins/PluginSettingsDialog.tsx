@@ -21,6 +21,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { numberMaxLength } from '../form'
 import { PLUGINS_PATH, type InstalledPlugin, type PluginSetting } from './types'
 import { Field } from '@/components/ui/field'
+import { HttpCredentialInput } from './HttpCredentialInput'
 
 interface EntityOptionsProps {
   id: string
@@ -214,6 +215,12 @@ export function PluginSettingsDialog({ plugin, onClose, onSaved, save }: PluginS
                       }
                       void file.text().then((pem) => setDraft((previous) => ({ ...previous, [setting.key]: pem }))).catch(notifyError)
                     }}
+                  />
+                ) : setting.type === 'http_credential' ? (
+                  <HttpCredentialInput
+                    id={inputId}
+                    disabled={willClear || saving}
+                    onChange={(next) => setDraft((previous) => ({ ...previous, [setting.key]: next }))}
                   />
                 ) : setting.options_from && setting.type === 'text' ? (
                   <EntityOptionsSelect

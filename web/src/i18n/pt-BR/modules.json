@@ -259,6 +259,23 @@
       "applied": "Aplicada",
       "failed": "Falhou",
       "skipped": "Não aplicada"
+    },
+    "credential": {
+      "scheme": "Tipo de autenticação",
+      "schemes": {
+        "basic": "Usuário e senha",
+        "bearer": "Token",
+        "header": "Cabeçalho com chave"
+      },
+      "first": {
+        "basic": "Usuário",
+        "bearer": "Token",
+        "header": "Nome do cabeçalho"
+      },
+      "second": {
+        "basic": "Senha",
+        "header": "Valor do cabeçalho"
+      }
     }
   },
   "placeholders": {

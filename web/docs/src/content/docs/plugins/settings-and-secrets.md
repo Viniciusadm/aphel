@@ -207,7 +207,7 @@ The job stores only the reference and checks the current declaration, destinatio
 
 ## HTTP authentication by reference
 
-Declare a setting with `type = "http_credential"` and `http_origins = ["https://api.example.com"]`. Configure its value using the settings API or password field as a JSON string with one of these shapes:
+Declare a setting with `type = "http_credential"` and `http_origins = ["https://api.example.com"]`. In the plugin settings screen the administrator picks the authentication type (**Usuário e senha**, **Token** or **Cabeçalho com chave**) and fills one field per part. Through the settings API the value is a JSON string with one of these shapes:
 
 ```json
 {"scheme":"basic","username":"sk_example","password":""}

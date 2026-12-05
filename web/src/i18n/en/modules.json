@@ -259,6 +259,23 @@
       "applied": "Applied",
       "failed": "Failed",
       "skipped": "Not applied"
+    },
+    "credential": {
+      "scheme": "Authentication type",
+      "schemes": {
+        "basic": "Username and password",
+        "bearer": "Token",
+        "header": "Header with key"
+      },
+      "first": {
+        "basic": "Username",
+        "bearer": "Token",
+        "header": "Header name"
+      },
+      "second": {
+        "basic": "Password",
+        "header": "Header value"
+      }
     }
   },
   "placeholders": {
