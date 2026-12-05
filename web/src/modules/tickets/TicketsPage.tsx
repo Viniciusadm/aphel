@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { RecordFormDialog, RecordListView } from '@/sdk'
 import { TICKET_CREATE_LAYOUT, TICKET_RECORD_TYPE, TICKETS_CREATE, ticketResource } from './resource'
+import { PageAction } from '@/components/ui/page-action'
 
 export function TicketsPage() {
   const t = useModuleTranslation('tickets')
@@ -21,10 +22,11 @@ export function TicketsPage() {
       {t('list.new')}
     </Button>
   ) : undefined
+  const newAction = canCreate ? <PageAction icon={<Plus aria-hidden="true" />} label={t('list.new')} onClick={() => setCreating(true)} /> : undefined
 
   return (
     <Page>
-      <PageHeader title={t('list.title')} description={t('list.description')} actions={newButton} />
+      <PageHeader title={t('list.title')} description={t('list.description')} actions={newAction} />
       <RecordListView
         recordType={TICKET_RECORD_TYPE}
         emptyAction={newButton}

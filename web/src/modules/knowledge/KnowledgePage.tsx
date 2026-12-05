@@ -6,7 +6,6 @@ import { useSession } from '@/app/session/session-context'
 import { notifyError } from '@/components/feedback'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DialogForm } from '@/components/ui/dialog-form'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -21,6 +20,7 @@ import { StatusBadge } from '@/components/ui/status-badge'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { DOCUMENT_STATE_TONES, documentState, formatDateTime, useDebounced, useRecordFormatting } from '@/sdk'
 import { CREATE_PERMISSION, KNOWLEDGE_KEY, KNOWLEDGE_PATH, MIN_SEARCH_CHARS, knowledgeApi, knowledgeKeys } from './api'
+import { PageAction } from '@/components/ui/page-action'
 
 function CreateArticleDialog({ onClose }: { onClose: () => void }) {
   const t = useModuleTranslation(KNOWLEDGE_KEY)
@@ -157,10 +157,7 @@ export function KnowledgePage() {
         description={t('list.description')}
         actions={
           hasPermission(CREATE_PERMISSION) && (
-            <Button size="sm" onClick={() => setCreating(true)}>
-              <Plus aria-hidden="true" />
-              {t('list.new')}
-            </Button>
+            <PageAction icon={<Plus aria-hidden="true" />} label={t('list.new')} onClick={() => setCreating(true)} />
           )
         }
       />

@@ -9,6 +9,7 @@ import { Slot } from '@/kernel/modules/Slot'
 import { PRODUCT_CREATE_LAYOUT, PRODUCT_RECORD_TYPE, productPath, productResource } from './resource'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { PageAction } from '@/components/ui/page-action'
 
 const FILTERS: Record<'active' | 'inactive' | 'all', FilterNode | null> = {
   active: { field: 'is_active', operator: 'eq', value: true },
@@ -47,12 +48,13 @@ export function ProductsPage() {
       {t('list.new')}
     </Button>
   ) : undefined
+  const newAction = canCreate ? <PageAction icon={<Plus aria-hidden="true" />} label={t('list.new')} onClick={() => setCreating(true)} /> : undefined
 
   return (
     <Page>
 <PageHeader title={t('list.title')} description={t('list.description')} actions={<>
         <Slot name="catalog_items.list.header" props={{}} />
-        {newButton}
+        {newAction}
       </>} />
       <RecordListView
         recordType={PRODUCT_RECORD_TYPE}

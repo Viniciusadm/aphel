@@ -1,6 +1,7 @@
-import { RecordListActions } from './RecordListActions'
+import { RecordListActionItems, RecordListActions, useHasRecordListActions } from './RecordListActions'
+import type { ShortcutChip } from '@/components/ui/shortcut-chips'
 import { MobileRecordToolbar, type MobileListOptions } from './MobileRecordToolbar'
-import { useMediaQuery } from '../calendar/useMediaQuery'
+import { useIsMobile } from '@/lib/use-media-query'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { CalendarDays, List, SearchX, SlidersHorizontal, Table2 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -144,7 +145,7 @@ function RecordListContent({
   calendar = true,
 }: RecordListContentProps) {
   const { t } = useTranslation('records-table')
-  const mobile = useMediaQuery('(max-width: 767px)')
+  const mobile = useIsMobile()
   const resource = requireRecordResource(recordType)
   const viewsQuery = useSavedViews(recordType)
   const [urlState, setUrlState] = useListUrlState()
@@ -152,6 +153,8 @@ function RecordListContent({
   const archivedMode: ArchivedMode =
     archived ?? (archivedFilter ? parseArchivedParam(searchParams.get(ARCHIVED_PARAM)) : 'exclude')
   const views = useMemo(() => viewsQuery.data ?? [], [viewsQuery.data])
+  const savedViewsActive = useIsModuleActive('saved_views')
+  const hasListActions = useHasRecordListActions(recordType)
   const defaultView = pickDefaultView(views)
   const needsDefault =
     viewsQuery.isSuccess && urlState.view === null && !hasExplicitQuery(urlState) && Boolean(defaultView)
@@ -408,6 +411,30 @@ function RecordListContent({
           }
         />
   )
+  const mobileShortcuts: ShortcutChip[] = [
+    ...(presets && presets.length > 1 && activePreset
+      ? presets.map((preset) => ({
+          key: `preset:${preset.key}`,
+          label: preset.label,
+          count: presetCounts?.[preset.key] ?? null,
+          active: preset.key === activePreset.key,
+          onSelect: () => setPreset(preset.key),
+        }))
+      : []),
+    ...(savedViewsActive && views.length > 0
+      ? [
+          { key: `view:${ALL_RECORDS_VIEW}`, label: t('views.allRecords'), active: !activeView, onSelect: () => selectView(ALL_RECORDS_VIEW) },
+          ...views.map((view) => ({ key: `view:${view.id}`, label: view.name, active: activeView?.id === view.id, onSelect: () => selectView(view.id) })),
+        ]
+      : []),
+  ]
+  const mobileMore = (savedViewsActive || toolbarActions || hasListActions) ? (
+    <>
+      {savedViewsActive && <div className="grid gap-1.5"><span className="text-sm font-medium">{t('views.label')}</span><div className="flex">{viewSwitcher}</div></div>}
+      {toolbarActions}
+      <RecordListActionItems recordType={recordType} />
+    </>
+  ) : null
   const applyMobileOptions = (options: MobileListOptions) => setSearchParams((current) => {
     const next = buildListSearch({ ...parseListSearch(current), filter: options.filter, sort: options.sort, columns: options.columns, density: options.density, layout: options.layout, calendarField: options.calendarField, perPage: options.perPage, page: 1 }, current)
     if (archived === undefined && archivedFilter) {
@@ -425,7 +452,8 @@ function RecordListContent({
         schema={extensions.filterSchema}
         titleField={resource.titleField}
         resetColumns={baseConfig.columns}
-        view={<>{presetSwitcher}{viewSwitcher}{toolbarActions}<RecordListActions recordType={recordType} /></>}
+        shortcuts={mobileShortcuts}
+        more={mobileMore}
         listLayout={hasListLayout}
         search={urlState.search}
         onSearch={setSearch}
@@ -521,13 +549,13 @@ function RecordListContent({
       {archived === undefined && archivedFilter && archivedMode !== 'exclude' && <Button variant="ghost" size="sm" className="w-fit" onClick={() => setArchivedMode('exclude')}>
         {t(archivedMode === 'only' ? 'archived.only' : 'archived.include')} · {t('states.clearFilters')}
       </Button>}
-      {mobile && <FilterChips schema={extensions.filterSchema} filter={config.filter} onChange={setFilter} />}
+      {mobile && <FilterChips schema={extensions.filterSchema} filter={config.filter} onChange={setFilter} className="flex-nowrap overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0" />}
       {!mobile && <FilterChips schema={extensions.filterSchema} filter={config.filter} onChange={setFilter} />}
       {selectable && !showCalendar && selectedIds.length > 0 && (
         <div
           role="region"
           aria-label={t('table.selected', { count: selectedIds.length })}
-          className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/50 px-3 py-2 text-sm"
+          className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/50 px-3 py-2 text-sm max-md:fixed max-md:inset-x-3 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-30 max-md:bg-background max-md:shadow-lg"
         >
           <span className="font-medium">
             {allMatching ? t('table.allMatchingSelected', { count: total }) : t('table.selected', { count: selectedIds.length })}

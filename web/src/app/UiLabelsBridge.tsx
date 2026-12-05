@@ -44,6 +44,9 @@ export function UiLabelsBridge({ children }: { children: ReactNode }) {
       back: common('actions.back'),
       showPassword: common('actions.showPassword'),
       hidePassword: common('actions.hidePassword'),
+      moreActions: common('actions.moreActions'),
+      filters: common('actions.filters'),
+      shortcuts: common('actions.shortcuts'),
     }),
     [common, detail],
   )

@@ -15,7 +15,7 @@ import type { QuoteStatus } from './types'
 import { PageHeader } from '@/components/ui/page-header'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Page } from '@/components/ui/page'
-import { SearchInput } from '@/components/ui/search-input'
+import { FilterBar } from '@/components/ui/filter-bar'
 
 const ALL = '__all__'
 const STATUSES: QuoteStatus[] = ['draft', 'pending_approval', 'approved', 'sent', 'accepted', 'rejected', 'expired']
@@ -32,30 +32,41 @@ export function QuotesPage() {
   return (
     <Page>
       <PageHeader title={t('title')} description={t('description')} />
-      <div className="flex flex-wrap gap-2">
-        <SearchInput wrapperClassName="w-full max-w-xs"
-            
-            placeholder={t('list.search')}
-            aria-label={t('list.search')}
-            value={search}
-            onValueChange={(value) => {
-              setSearch(value)
-              setPage(1)
-            }}
-          />
-        <NativeSelect value={status || ALL}
-          onValueChange={(value) => {
-            setStatus(value === ALL ? '' : value)
+      <FilterBar
+        search={{
+          value: search,
+          onValueChange: (value) => {
+            setSearch(value)
             setPage(1)
-          }} className="w-48" aria-label={t('list.columns.status')}>
-            <option value={ALL}>{t('list.allStatuses')}</option>
-            {STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {t(`status.${value}`)}
-              </option>
-            ))}
-          </NativeSelect>
-      </div>
+          },
+          placeholder: t('list.search'),
+        }}
+        filters={[
+          {
+            key: 'status',
+            label: t('list.columns.status'),
+            active: Boolean(status),
+            control: (
+              <NativeSelect
+                value={status || ALL}
+                onValueChange={(value) => {
+                  setStatus(value === ALL ? '' : value)
+                  setPage(1)
+                }}
+                className="w-48"
+                aria-label={t('list.columns.status')}
+              >
+                <option value={ALL}>{t('list.allStatuses')}</option>
+                {STATUSES.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`status.${value}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            ),
+          },
+        ]}
+      />
       {query.isPending ? (
         <div className="grid gap-2" aria-busy="true">
           <Skeleton className="h-12 w-full" />

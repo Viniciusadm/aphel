@@ -8,12 +8,12 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
-import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { entityLabel, PRIMARY_TYPE_TRAIT, useEntities } from '@/sdk/entities'
 import { NativeSelect, useOrganizationUsers, useRecordFormatting } from '@/sdk'
 import { useActivity } from './api'
 import { ActivityEventRow } from './widgets/RecentActivityWidget'
+import { FilterBar } from '@/components/ui/filter-bar'
 
 const SKELETON_ROWS = 12
 const PERIODS = ['1', '7', '30', '90'] as const
@@ -133,32 +133,44 @@ export function ActivityPage() {
   return (
     <Page>
       <PageHeader title={t('activity.title')} description={t('activity.description')} />
-      <div className="flex flex-wrap items-center gap-3">
-        <SegmentedControl
-          aria-label={t('activity.period')}
-          value={period}
-          onValueChange={(value) => update('period', value)}
-          options={PERIODS.map((value) => ({ value, label: t(`activity.periods.d${value}`) }))}
-        />
-        <NativeSelect aria-label={t('activity.recordType')} className="w-full sm:w-48" value={recordType} onChange={(event) => update('type', event.target.value)}>
-          <option value="">{t('activity.allTypes')}</option>
-          {(entities.data ?? [])
-            .filter((entity) => entity.access.read && PRIMARY_TYPE_TRAIT in entity.traits)
-            .map((entity) => (
-              <option key={entity.record_type} value={entity.record_type}>
-                {entityLabel(entity, i18n.language, entity.record_type)}
-              </option>
-            ))}
-        </NativeSelect>
-        <NativeSelect aria-label={t('activity.person')} className="w-full sm:w-56" value={actorId} onChange={(event) => update('person', event.target.value)}>
-          <option value="">{t('activity.everyone')}</option>
-          {(users.data ?? []).map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.display_name}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
+      <FilterBar
+        shortcutsLabel={t('activity.period')}
+        shortcuts={PERIODS.map((value) => ({ key: value, label: t(`activity.periods.d${value}`), active: value === period, onSelect: () => update('period', value) }))}
+        filters={[
+          {
+            key: 'type',
+            label: t('activity.recordType'),
+            active: Boolean(recordType),
+            control: (
+              <NativeSelect aria-label={t('activity.recordType')} className="w-full sm:w-48" value={recordType} onChange={(event) => update('type', event.target.value)}>
+                <option value="">{t('activity.allTypes')}</option>
+                {(entities.data ?? [])
+                  .filter((entity) => entity.access.read && PRIMARY_TYPE_TRAIT in entity.traits)
+                  .map((entity) => (
+                    <option key={entity.record_type} value={entity.record_type}>
+                      {entityLabel(entity, i18n.language, entity.record_type)}
+                    </option>
+                  ))}
+              </NativeSelect>
+            ),
+          },
+          {
+            key: 'person',
+            label: t('activity.person'),
+            active: Boolean(actorId),
+            control: (
+              <NativeSelect aria-label={t('activity.person')} className="w-full sm:w-56" value={actorId} onChange={(event) => update('person', event.target.value)}>
+                <option value="">{t('activity.everyone')}</option>
+                {(users.data ?? []).map((user) => (
+                  <option key={user.id} value={user.id}>
+                    {user.display_name}
+                  </option>
+                ))}
+              </NativeSelect>
+            ),
+          },
+        ]}
+      />
       {body}
     </Page>
   )

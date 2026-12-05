@@ -17,7 +17,6 @@ import { Input } from '@/components/ui/input'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { Pagination } from '@/components/ui/pagination'
-import { SearchInput } from '@/components/ui/search-input'
 import { useSession } from '@/app/session/session-context'
 import { formatDateTime, NativeSelect, recordTypeIcon, SETTINGS_MANAGE, useRecordFormatting } from '@/sdk'
 import {
@@ -34,6 +33,7 @@ import {
   type TrashSettings,
 } from './api'
 import { useTrashTypeLabel } from './labels'
+import { FilterBar } from '@/components/ui/filter-bar'
 
 const DAY_MS = 86_400_000
 
@@ -124,35 +124,44 @@ function TrashSection() {
           )
         }
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <SearchInput
-          wrapperClassName="w-full sm:w-72"
-          value={search}
-          placeholder={t('search')}
-          aria-label={t('search')}
-          onValueChange={(value) => apply({ ...filters, search: value.trim() || undefined })}
-        />
-        <NativeSelect
-          aria-label={t('typeLabel')}
-          className="w-full sm:w-56"
-          value={filters.recordType ?? ''}
-          onChange={(event) => apply({ ...filters, recordType: isTrashType(event.target.value) ? event.target.value : undefined })}
-        >
-          <option value="">{t('allTypes')}</option>
-          {typeKeys.map((type) => (
-            <option key={type} value={type}>
-              {typeLabel(type, true)}
-            </option>
-          ))}
-        </NativeSelect>
-        {trash.data && trash.data.data.length > 0 ? (
-          <div className="ml-auto">
-            <PaginationSummary page={page} perPage={TRASH_PER_PAGE} total={trash.data.meta.total} />
-          </div>
-        ) : trash.isPending && skeletonRows > 0 ? (
-          <SkeletonLine line="ml-auto h-4" className="h-3 w-14" />
-        ) : null}
-      </div>
+      <FilterBar
+        search={{
+          value: search,
+          onValueChange: (value) => apply({ ...filters, search: value.trim() || undefined }),
+          placeholder: t('search'),
+        }}
+        filters={[
+          {
+            key: 'type',
+            label: t('typeLabel'),
+            active: Boolean(filters.recordType),
+            control: (
+              <NativeSelect
+                aria-label={t('typeLabel')}
+                className="w-full sm:w-56"
+                value={filters.recordType ?? ''}
+                onChange={(event) => apply({ ...filters, recordType: isTrashType(event.target.value) ? event.target.value : undefined })}
+              >
+                <option value="">{t('allTypes')}</option>
+                {typeKeys.map((type) => (
+                  <option key={type} value={type}>
+                    {typeLabel(type, true)}
+                  </option>
+                ))}
+              </NativeSelect>
+            ),
+          },
+        ]}
+        actions={
+          trash.data && trash.data.data.length > 0 ? (
+            <div className="max-md:hidden">
+              <PaginationSummary page={page} perPage={TRASH_PER_PAGE} total={trash.data.meta.total} />
+            </div>
+          ) : trash.isPending && skeletonRows > 0 ? (
+            <SkeletonLine line="h-4 max-md:hidden" className="h-3 w-14" />
+          ) : null
+        }
+      />
       {trash.isPending ? (
         skeletonRows === 0 ? (
           <EmptyStateSkeleton />

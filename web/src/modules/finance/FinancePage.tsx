@@ -13,6 +13,7 @@ import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { type FilterNode, type RecordListPreset, RecordFormDialog, RecordListView, formatCurrency, useRecordFormatting } from '@/sdk'
 import { useSummary } from './api'
 import { ENTRY_LAYOUT, ENTRY_RECORD_TYPE, FINANCE_KEY, FINANCE_MANAGE, entryPath } from './resource'
+import { PageAction } from '@/components/ui/page-action'
 
 const OPEN: FilterNode = { field: 'status', operator: 'in', value: ['open', 'partial'] }
 
@@ -72,9 +73,10 @@ export function FinancePage() {
       {t('list.new')}
     </Button>
   ) : undefined
+  const newAction = canManage ? <PageAction icon={<Plus aria-hidden="true" />} label={t('list.new')} onClick={() => setCreating(true)} /> : undefined
   return (
     <Page>
-      <PageHeader title={t('page.title')} description={t('page.description')} actions={newButton} />
+      <PageHeader title={t('page.title')} description={t('page.description')} actions={newAction} />
       <section aria-label={t('summary.title')} className="grid gap-2">
         <h2 className="text-base font-semibold">{t('summary.title', { year: year() })}</h2>
         {summary.isError ? (

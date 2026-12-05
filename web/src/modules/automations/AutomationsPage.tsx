@@ -23,6 +23,8 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { Field } from '@/components/ui/field'
 import { SearchInput } from '@/components/ui/search-input'
+import { FilterBar } from '@/components/ui/filter-bar'
+import { useIsMobile } from '@/lib/use-media-query'
 
 export const AUTOMATIONS_PERMISSION = 'automations.manage'
 
@@ -45,6 +47,7 @@ function useDebounced<T>(value: T, delay = 300): T {
 }
 
 function AutomationsList() {
+  const mobile = useIsMobile()
   const { t } = useTranslation('automations')
   const catalog = useAutomationCatalog()
   const objects = useCustomObjects()
@@ -115,6 +118,52 @@ function AutomationsList() {
           </Button>
         }
       />
+      {mobile ? (
+        <FilterBar
+          search={{
+            value: search,
+            onValueChange: (value) => {
+              setSearch(value)
+              setPage(1)
+            },
+            placeholder: t('page.search'),
+          }}
+          filters={[
+            { key: 'status', label: t('page.status'), active: Boolean(status), control: <NativeSelect
+            aria-label={t('page.status')}
+            value={status}
+            onChange={(event) => {
+              setStatus(event.target.value as AutomationStatus | '')
+              setPage(1)
+            }}
+            className="w-full"
+          >
+            <option value="">{t('page.allStatuses')}</option>
+            {AUTOMATION_STATUSES.map((item) => (
+              <option key={item} value={item}>
+                {t(`status.${item}`)}
+              </option>
+            ))}
+          </NativeSelect> },
+            { key: 'type', label: t('page.recordType'), active: Boolean(recordType), control: <NativeSelect
+            aria-label={t('page.recordType')}
+            value={recordType}
+            onChange={(event) => {
+              setRecordType(event.target.value)
+              setPage(1)
+            }}
+            className="w-full"
+          >
+            <option value="">{t('page.allRecordTypes')}</option>
+            {recordTypes.map((item) => (
+              <option key={item} value={item}>
+                {labels.recordTypeLabel(item)}
+              </option>
+            ))}
+          </NativeSelect> },
+          ]}
+        />
+      ) : (
       <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
         <Field label={t('page.search')}>
           {(fieldControl) => (
@@ -166,6 +215,7 @@ function AutomationsList() {
           </NativeSelect>}
         </Field>
       </div>
+      )}
       {body}
       {catalog.data && (
         <CreateAutomationDialog open={creating} onOpenChange={setCreating} catalog={catalog.data} recordTypes={recordTypes} />

@@ -116,8 +116,8 @@ function DuplicatesQueue({ types }: { types: DuplicateTypeInfo[] }) {
           }
         />
         <ScanLine status={scanStatus.data ?? null} loading={scanStatus.isPending} />
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-sm">
+        <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+          <label className="grid min-w-0 gap-1 text-sm">
             <span className="text-muted-foreground">{t('queue.typeLabel')}</span>
             <NativeSelect
               value={recordType}
@@ -130,7 +130,7 @@ function DuplicatesQueue({ types }: { types: DuplicateTypeInfo[] }) {
               ))}
             </NativeSelect>
           </label>
-          <label className="grid gap-1 text-sm">
+          <label className="grid min-w-0 gap-1 text-sm">
             <span className="text-muted-foreground">{t('queue.statusLabel')}</span>
             <NativeSelect value={status} onChange={(event) => update({ status: event.target.value })}>
               {CANDIDATE_STATUSES.map((value) => (

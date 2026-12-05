@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { RecordFormDialog, RecordListView, useCreateReserved } from '@/sdk'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { PageAction } from '@/components/ui/page-action'
 
 export function ContactsPage() {
   const { t } = useTranslation('people')
@@ -22,10 +23,11 @@ export function ContactsPage() {
       {t('list.new')}
     </Button>
   ) : undefined
+  const newAction = canCreate ? <PageAction icon={<Plus aria-hidden="true" />} label={t('list.new')} onClick={() => setCreating(true)} /> : undefined
 
   return (
     <Page>
-      <PageHeader title={t('list.title')} description={t('list.description')} actions={newButton} />
+      <PageHeader title={t('list.title')} description={t('list.description')} actions={newAction} />
       <RecordListView
         recordType={CONTACT_RECORD_TYPE}
         emptyAction={newButton}

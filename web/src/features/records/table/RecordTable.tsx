@@ -14,7 +14,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { useEffect, useMemo, useRef, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { useMediaQuery } from '../calendar/useMediaQuery'
+import { useIsMobile } from '@/lib/use-media-query'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -97,7 +97,7 @@ export function RecordTable({
   const { t } = useTranslation('records-table')
   const navigate = useNavigate()
   const location = useLocation()
-  const mobile = useMediaQuery('(max-width: 767px)')
+  const mobile = useIsMobile()
   const selectable = Boolean(onSelectionChange)
   const recordType = schema.record_type
   const resolvedFields = useMemo(
@@ -196,7 +196,7 @@ export function RecordTable({
         }}>{field.label}{current && <span>{current.direction === 'asc' ? '↑' : '↓'} {sort.findIndex((item) => item.field === field.key) + 1}</span>}</button>
       })}</div>
     </details>}
-    {selectable && <label className="flex min-h-11 items-center gap-3 text-sm"><Checkbox checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? 'indeterminate' : false} disabled={isLoading || !rows.length} onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)} />{t('table.selectPage')}</label>}
+    {selectable && (table.getIsSomePageRowsSelected() || table.getIsAllPageRowsSelected()) && <label className="flex min-h-11 items-center gap-3 text-sm"><Checkbox checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? 'indeterminate' : false} disabled={isLoading || !rows.length} onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)} />{t('table.selectPage')}</label>}
     {isLoading ? Array.from({ length: 3 }, (_, index) => <Skeleton key={index} className="h-40 w-full" />) : rows.map((row) => <DisplayRecordProvider key={row.id} value={{ recordType, recordId: row.original.id, title: resource ? recordTitle(resource, row.original) : row.original.id }}><article className={cn('grid min-w-0 gap-2 border-b bg-card px-3 py-3', row.getIsSelected() && 'border-primary bg-accent/40', rowClassName?.(row.original))}>
       <div className="flex min-w-0 items-start gap-3">
         {selectable && <Checkbox aria-label={t('table.selectRow', { title: resource ? recordTitle(resource, row.original) : row.original.id })} checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(value === true)} />}

@@ -1,5 +1,5 @@
 import { DndContext, DragOverlay, closestCorners, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
-import { type PipelineStage, activePipelines, formatCurrency, recordsKeys, useBoardSensors, useMediaQuery, usePipelines, useRecordFormatting } from '@/sdk'
+import { type PipelineStage, activePipelines, formatCurrency, recordsKeys, useBoardSensors, useIsMobile, usePipelines, useRecordFormatting } from '@/sdk'
 import { Button } from '@/components/ui/button'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { KanbanSquare } from 'lucide-react'
@@ -41,7 +41,7 @@ function BoardSkeleton() {
 export function DealsBoard({ request, canMove }: DealsBoardProps) {
   const { t } = useTranslation('deals')
   const queryClient = useQueryClient()
-  const mobile = useMediaQuery('(max-width: 767px)')
+  const mobile = useIsMobile()
   const [mobileStage, setMobileStage] = useState('')
   const [mobileBoard, setMobileBoard] = useState(false)
   const formatting = useRecordFormatting()

@@ -85,7 +85,7 @@ export function AgentStatus({ recordType, record }: RecordSlotProps) {
           )}
         </span>
       </div>
-      {detail?.trim() && <p className="line-clamp-2 whitespace-pre-line text-sm">{detail}</p>}
+      {detail?.trim() && <p className="line-clamp-2 whitespace-pre-line text-sm max-md:line-clamp-1">{detail}</p>}
     </section>
   )
 }

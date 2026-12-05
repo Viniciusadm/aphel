@@ -20,7 +20,10 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | Export | Notes |
 | --- | --- |
 | `Page`, `PageSection` | Page container. `Page` takes `width`: `'full'` (default), `'form'` or `'narrow'`, plus section props. |
-| `PageHeader` | Props: `title`, `description?`, `actions?`, `back?: { to, label? }`, `badges?`, `icon?`, `level?: 'page' \| 'section'`, `className?`. |
+| `PageHeader` | Props: `title`, `description?`, `actions?`, `back?: { to, label? }`, `badges?`, `icon?`, `level?: 'page' \| 'section'`, `className?`. Below 768px the page description is hidden and `actions` share the title line; `overflow?: { key, icon, label, onClick?, to?, disabled? }[]` lists secondary actions, shown as outline buttons on wide screens and in a **Mais ações** menu on phones. |
+| `PageAction` | A header action: props `icon`, `label`, `onClick?` or `to?`, `variant?`, `disabled?`. A button with icon and text on wide screens, an icon button with the label for screen readers on phones. |
+| `FilterBar` | The filter row of a screen: props `search?: { value, onValueChange, placeholder?, label?, clearLabel? }`, `shortcuts?: { key, label, count?, active, onSelect }[]`, `filters?: { key, label, control, active?, showLabel? }[]`, `actions?`. On wide screens one row with the search, the shortcuts as a segmented control and the controls. On phones the search and a **Filtros** button (with the number of active filters) that opens the controls in a bottom sheet, plus one scrollable line of shortcut chips. |
+| `ShortcutChips` | One horizontally scrolling line of chips: props `items: { key, label, count?, active, onSelect }[]`, `label?`. |
 | `PageTitle`, `SectionTitle` | Heading elements with the standard styles. |
 | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` | Card parts. |
 | `Separator`, `Skeleton`, `Spinner` | |
@@ -30,7 +33,7 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `MasterDetail` | Props: `items: { id, label, actions? }[]`, `selected`, `onSelect`, `header?`, `detail`. |
 | `ItemList`, `ItemRow` | A simple bordered list. |
 | `CollectionView` | Searchable and filterable list. Props: `items`, `emptyTitle`, `searchLabel?`, `getSearchText?`, `filterLabel?`, `allLabel?`, `filters?`, `getFilterValue?`, `children(items)`. |
-| `AreaNavigation`, `SidebarLink`, `WorkspaceOptions` | Navigation helpers used by settings screens. |
+| `AreaNavigation`, `SidebarLink`, `WorkspaceOptions` | Navigation helpers used by settings screens. `WorkspaceOptions` (`label`, `count?`, `compact?`) opens its content in a bottom sheet on phones and a side panel on wide screens; `compact` makes the trigger an icon button on phones. |
 
 ### Forms and inputs
 
@@ -45,7 +48,7 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `SearchInput` | Props: `value`, `onValueChange`, `wrapperClassName?`, `clearLabel?`. |
 | `ToggleField` | Checkbox or switch with label. Props: `label`, `checked`, `onCheckedChange`, `type?: 'checkbox' \| 'switch'`, `description?`, `error?`, `disabled?`. |
 | `OptionGroup` | Single (`value`, `onValueChange`, `clearable?`) or multiple (`multiple`, `value: string[]`) choice. `options: { value, label, icon?, disabled? }[]`. |
-| `SegmentedControl` | Props: `value`, `onValueChange`, `options: { value, label, icon?, disabled?, ariaLabel? }[]`, `size?`. |
+| `SegmentedControl` | Props: `value`, `onValueChange`, `options: { value, label, icon?, disabled?, ariaLabel? }[]`, `size?`, `mobile?: 'select' \| 'chips'` (on phones, a full-width select by default or one line of chips). |
 | `OptionCard` | A selectable card. |
 | `MoneyInput` | Props: `value` (string), `onValueChange`, `separators: { decimal, group }`, `decimals?`, `allowNegative?`. Get separators with `moneySeparatorsFromSetting`. |
 | `NumberMaskInput` | Props: `kind`, `value`, `onValueChange`, `decimalSeparator?`. |
@@ -84,6 +87,10 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `cn(...)` | Class name merge (clsx and tailwind-merge). |
 | `UiLabelsProvider`, `useUiLabels`, `defaultUiLabels`, `UiLabels` | The strings used inside components (close, retry, confirm, pagination, loading and so on). Inside the application the host already provides them in the user's language. Outside of it, wrap your tree in `UiLabelsProvider labels={{ ... }}`. The defaults are in Portuguese. |
 | `parseDecimalSeparator`, `DECIMAL_SEPARATOR_CHARS`, `moneySeparatorsFromSetting` | Number parsing helpers. |
+
+### Screen tops on phones
+
+Below 768px the top of a screen has at most three lines before the content: the title with its actions as icons, the search with a **Filtros** button, and an optional line of shortcut chips. Everything else (secondary filters, sorting, display options, list actions) goes into a bottom sheet. Build screens with `PageHeader`, `PageAction` and `FilterBar` to get this layout.
 
 ## Tokens
 

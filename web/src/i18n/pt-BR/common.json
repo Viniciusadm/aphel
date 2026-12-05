@@ -9,7 +9,10 @@
     "selectView": "Selecionar visualização",
     "display": "Exibição",
     "showPassword": "Mostrar senha",
-    "hidePassword": "Ocultar senha"
+    "hidePassword": "Ocultar senha",
+    "moreActions": "Mais ações",
+    "filters": "Filtros",
+    "shortcuts": "Atalhos"
   },
   "states": {
     "loading": "Carregando…",

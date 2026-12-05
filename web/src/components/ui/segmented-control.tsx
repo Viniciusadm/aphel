@@ -5,6 +5,7 @@ import { defaultUiLabels } from './default-labels'
 import { useUiLabels } from './labels-context'
 import { cn } from '@/lib/utils'
 import { tabsListVariants, tabsTriggerVariants, type TabsSize } from './tabs-variants'
+import { ShortcutChips } from './shortcut-chips'
 
 export interface SegmentedControlOption<T extends string> {
   value: T
@@ -19,6 +20,7 @@ export interface SegmentedControlProps<T extends string> extends Omit<ComponentP
   onValueChange: (value: T) => void
   options: SegmentedControlOption<T>[]
   size?: TabsSize
+  mobile?: 'select' | 'chips'
 }
 
 export function SegmentedControl<T extends string>({
@@ -26,6 +28,7 @@ export function SegmentedControl<T extends string>({
   onValueChange,
   options,
   size = 'md',
+  mobile = 'select',
   className,
   ...props
 }: SegmentedControlProps<T>) {
@@ -33,9 +36,22 @@ export function SegmentedControl<T extends string>({
   const sectionLabel = labels.sectionNavigation ?? defaultUiLabels().sectionNavigation
   return (
     <>
-    <NativeSelect className="w-full md:hidden" aria-label={props['aria-label'] ?? sectionLabel} value={value} onValueChange={(next) => onValueChange(next as T)}>
-      {options.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.ariaLabel ?? (optionText(option.label) || option.value)}</option>)}
-    </NativeSelect>
+    {mobile === 'chips' ? (
+      <ShortcutChips
+        className="md:hidden"
+        label={props['aria-label'] ?? sectionLabel}
+        items={options.filter((option) => !option.disabled).map((option) => ({
+          key: option.value,
+          label: option.ariaLabel ?? (optionText(option.label) || option.value),
+          active: option.value === value,
+          onSelect: () => onValueChange(option.value),
+        }))}
+      />
+    ) : (
+      <NativeSelect className="w-full md:hidden" aria-label={props['aria-label'] ?? sectionLabel} value={value} onValueChange={(next) => onValueChange(next as T)}>
+        {options.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.ariaLabel ?? (optionText(option.label) || option.value)}</option>)}
+      </NativeSelect>
+    )}
     <div data-slot="segmented-control" role="group" className={cn(tabsListVariants({ size, variant: 'pill' }), className, 'hidden md:inline-flex')} {...props}>
       {options.map((option) => (
         <button

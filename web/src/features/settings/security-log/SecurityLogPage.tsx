@@ -29,6 +29,8 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components
 import { Page } from '@/components/ui/page'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Field } from '@/components/ui/field'
+import { WorkspaceOptions } from '@/components/ui/workspace-options'
+import { useIsMobile } from '@/lib/use-media-query'
 
 const EMPTY_FILTERS: SecurityEventFilters = { scope: 'mine', kind: '', from: '', to: '' }
 
@@ -65,6 +67,7 @@ export function SecurityLogPage() {
   const { t } = useTranslation('security')
   const { hasPermission } = useSession()
   const canSeeOrganization = hasPermission(USERS_MANAGE)
+  const mobile = useIsMobile()
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.toString()
   const filters = useMemo(
@@ -82,6 +85,7 @@ export function SecurityLogPage() {
       <PageHeader title={t('log.title')} description={t('log.description')} />
       {canSeeOrganization && (
         <SegmentedControl
+          mobile="chips"
           aria-label={t('log.scopeLabel')}
           size="sm"
           className="self-start"
@@ -90,7 +94,13 @@ export function SecurityLogPage() {
           options={(['mine', 'organization'] as const).map((scope) => ({ value: scope, label: t(`log.scope.${scope}`) }))}
         />
       )}
-      <FiltersForm key={toSearch(filters).toString()} filters={filters} onApply={(next) => apply(next)} />
+      {mobile ? (
+        <WorkspaceOptions label={t('log.filters.label')} count={[filters.kind, filters.from, filters.to].filter(Boolean).length}>
+          <FiltersForm key={toSearch(filters).toString()} filters={filters} onApply={(next) => apply(next)} />
+        </WorkspaceOptions>
+      ) : (
+        <FiltersForm key={toSearch(filters).toString()} filters={filters} onApply={(next) => apply(next)} />
+      )}
       {events.isPending ? (
         <ListSkeleton />
       ) : events.isError ? (

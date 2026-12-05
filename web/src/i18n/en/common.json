@@ -9,7 +9,10 @@
     "selectView": "Select view",
     "display": "Display",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "moreActions": "More actions",
+    "filters": "Filters",
+    "shortcuts": "Shortcuts"
   },
   "states": {
     "loading": "Loading…",

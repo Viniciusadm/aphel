@@ -28,6 +28,9 @@ export interface UiLabels {
   back: string
   showPassword?: string
   hidePassword?: string
+  moreActions?: string
+  filters?: string
+  shortcuts?: string
 }
 
 export const UiLabelsContext = createContext<UiLabels | null>(null)

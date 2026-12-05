@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Slot } from '@/kernel/modules/Slot'
-import { useMediaQuery } from '../calendar/useMediaQuery'
+import { MOBILE_QUERY, useMediaQuery } from '@/lib/use-media-query'
 import { FieldValueDisplay, UserValue } from '../display/FieldValueDisplay'
 import { ShareRecordDialog } from '../sharing/ShareRecordDialog'
 import { RecordActionItem } from './RecordActionItem'
@@ -19,7 +19,6 @@ import type { RecordTab } from './types'
 import { useRecordShapeRecorder } from './record-shape'
 import type { RecordPresentationProps } from '@/kernel/modules/record-presentation'
 
-const MOBILE_QUERY = '(max-width: 767px)'
 
 export interface DefaultRecordPresentationProps extends RecordPresentationProps {}
 

@@ -1,7 +1,7 @@
 import { ListFilter } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMediaQuery } from '../calendar/useMediaQuery'
+import { useIsMobile } from '@/lib/use-media-query'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -25,7 +25,7 @@ function initialDraft(filter: FilterNode | null): DraftGroup {
 export function FilterMenu({ schema: baseSchema, filter, onApply }: FilterMenuProps) {
   const { t } = useTranslation('records-table')
   const { t: common } = useTranslation()
-  const mobile = useMediaQuery('(max-width: 767px)')
+  const mobile = useIsMobile()
   const { schema, extensions } = useFilterSchema(baseSchema)
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<DraftGroup>(() => initialDraft(filter))

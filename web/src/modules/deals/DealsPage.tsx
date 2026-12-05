@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FilterChips, FilterMenu, type FilterNode, type Pipeline, RecordFormDialog, type RecordItem, RecordListActions, RecordListView, type RecordViewConfig, type SavedView, SearchBox, activePipelines, defaultPipeline, useFieldSchema, usePipelines } from '@/sdk'
+import { FilterChips, FilterMenu, type FilterNode, type Pipeline, RecordFormDialog, type RecordItem, RecordListActionItems, RecordListActions, RecordListView, type RecordViewConfig, type SavedView, SearchBox, activePipelines, useIsMobile, defaultPipeline, useFieldSchema, usePipelines } from '@/sdk'
 import {useSavedViews} from '@/sdk'
 import {ALL_RECORDS_VIEW, DEFAULT_DENSITY, LIST_PARAMS, ViewSwitcher, buildListSearch, pickDefaultView, useListUrlState} from '@/sdk'
 import {hasExplicitQuery, viewDensity} from '@/sdk'
@@ -24,6 +24,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Page } from '@/components/ui/page'
 import { WorkspaceOptions } from '@/components/ui/workspace-options'
+import { PageAction } from '@/components/ui/page-action'
 
 export const DEALS_MODE_PARAM = 'mode'
 export const DEALS_PIPELINE_PARAM = 'pipeline'
@@ -68,19 +69,31 @@ function BoardToolbar({ filter, children }: { filter: FilterNode | null; childre
   const [urlState, setUrlState] = useListUrlState()
   const setFilter = (next: FilterNode | null) => setUrlState((current) => ({ ...current, filter: next, page: 1 }))
   const setSearch = (search: string) => setUrlState((current) => ({ ...current, search, page: 1 }), { replace: true })
+  const mobile = useIsMobile()
+  const { t: common } = useTranslation()
 
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={cn('flex items-center gap-2', !mobile && 'flex-wrap')}>
         <SearchBox value={urlState.search} onChange={setSearch} className="min-w-0 flex-1 sm:w-64 sm:flex-none" />
         {schema.data ? (
           <FilterMenu schema={schema.data} filter={filter} onApply={setFilter} />
         ) : (
           <Skeleton className="h-8 w-24" />
         )}
-        {children}
-        <RecordListActions recordType={DEAL_RECORD_TYPE} />
-        <Slot name="record.list.toolbar" props={{ recordType: DEAL_RECORD_TYPE, filter, applyFilter: setFilter }} />
+        {mobile ? (
+          <WorkspaceOptions compact label={common('actions.moreActions')}>
+            {children}
+            <RecordListActionItems recordType={DEAL_RECORD_TYPE} />
+            <Slot name="record.list.toolbar" props={{ recordType: DEAL_RECORD_TYPE, filter, applyFilter: setFilter }} />
+          </WorkspaceOptions>
+        ) : (
+          <>
+            {children}
+            <RecordListActions recordType={DEAL_RECORD_TYPE} />
+            <Slot name="record.list.toolbar" props={{ recordType: DEAL_RECORD_TYPE, filter, applyFilter: setFilter }} />
+          </>
+        )}
       </div>
       {schema.data && <FilterChips schema={schema.data} filter={filter} onChange={setFilter} />}
     </div>
@@ -289,6 +302,7 @@ export function DealsPage() {
       {t('list.new')}
     </Button>
   ) : undefined
+  const newAction = canCreate && !noPipelines ? <PageAction icon={<Plus aria-hidden="true" />} label={t('list.new')} onClick={() => setCreating(true)} /> : undefined
 
   const presentation = (
           <SegmentedControl
@@ -307,7 +321,7 @@ export function DealsPage() {
     <Page className={cn(mode === 'board' && 'h-full')}>
 <PageHeader title={t('list.title')} description={t('list.description')} actions={<>
         <div className="flex flex-wrap items-center gap-2">
-          {newButton}
+          {newAction}
         </div>
       
       </>} />

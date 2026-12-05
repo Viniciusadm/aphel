@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, MANAGE_PERMISSION, PROPOSALS_KEY, PROPOSALS_PATH, proposalsApi, useInvalidateProposals, useProposalTemplates, useRecordFormatting, type ProposalTemplate, type UpdateProposalTemplate } from '@/sdk'
 import { NoAccess } from './NoAccess'
+import { PageAction } from '@/components/ui/page-action'
 
 const EXCERPT_CHARS = 220
 
@@ -87,7 +88,7 @@ export function ProposalsPage() {
 
   return (
     <Page>
-      <PageHeader title={t('list.title')} description={t('list.description')} actions={newButton} />
+      <PageHeader title={t('list.title')} description={t('list.description')} actions={<PageAction icon={<Plus aria-hidden="true" />} label={t('list.new')} to={`${PROPOSALS_PATH}/new`} />} />
       {templates.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
           <Skeleton className="h-44 w-full" />

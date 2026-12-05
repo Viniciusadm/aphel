@@ -17,7 +17,7 @@ export function Page({ width = 'full', className, ...props }: PageProps) {
   return (
     <section
       data-slot="page"
-      className={cn('flex w-full min-w-0 flex-col gap-6', widthClasses[width], className)}
+      className={cn('flex w-full min-w-0 flex-col gap-6 max-md:gap-4', widthClasses[width], className)}
       {...props}
     />
   )

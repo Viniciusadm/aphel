@@ -6,7 +6,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
-import { useMediaQuery } from '@/features/records/calendar/useMediaQuery'
+import { useIsMobile } from '@/lib/use-media-query'
 import { useBoardSensors } from '@/features/mobile/lib/board-sensors'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { EllipsisVertical } from 'lucide-react'
@@ -236,7 +236,7 @@ interface KanbanCardProps {
 }
 
 function KanbanCard({ resource, record, targets, canEdit, onMove }: KanbanCardProps) {
-  const mobile = useMediaQuery('(max-width: 767px)')
+  const mobile = useIsMobile()
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: record.id,
     data: { record },

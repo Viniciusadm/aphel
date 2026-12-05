@@ -41,7 +41,7 @@ import {
   zonedMinutes,
 } from '@/sdk/calendar/dates'
 import { MonthGrid, type DayCellProps } from './MonthGrid'
-import { SMALL_SCREEN_QUERY, useMediaQuery } from './useMediaQuery'
+import { SMALL_SCREEN_QUERY, useMediaQuery } from '@/lib/use-media-query'
 import { WeekColumns } from './WeekColumns'
 
 export const RECORD_CALENDAR_PAGE_SIZE = 100

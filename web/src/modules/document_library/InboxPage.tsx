@@ -33,6 +33,7 @@ import {
   type InboxItem,
 } from './api'
 import { MetadataFields } from './shared'
+import { PageAction } from '@/components/ui/page-action'
 
 export function InboxNavBadge({ collapsed = false }: { collapsed?: boolean }) {
   const t = useModuleTranslation(DOCUMENT_LIBRARY_KEY)
@@ -235,13 +236,13 @@ export function InboxPage() {
 
   return (
     <Page>
-      <PageHeader title={t('inbox.title')} description={t('inbox.description')} />
-      {(inbox.data?.length ?? 0) > 0 && (
-        <Button variant="outline" className="justify-self-start self-start" disabled={reprocessing} onClick={() => void reprocess()}>
-          <RefreshCw aria-hidden="true" />
-          {t('inbox.reprocess')}
-        </Button>
-      )}
+      <PageHeader
+        title={t('inbox.title')}
+        description={t('inbox.description')}
+        actions={(inbox.data?.length ?? 0) > 0 && (
+          <PageAction variant="outline" icon={<RefreshCw aria-hidden="true" />} label={t('inbox.reprocess')} disabled={reprocessing} onClick={() => void reprocess()} />
+        )}
+      />
       {inbox.isPending || types.isPending ? (
         <div className="grid gap-2" aria-busy="true">
           <Skeleton className="h-20 w-full" />

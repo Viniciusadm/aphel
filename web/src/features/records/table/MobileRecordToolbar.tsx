@@ -1,9 +1,10 @@
-import { ListFilter, X } from 'lucide-react'
+import { ListFilter, MoreHorizontal, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PageSizeSelect } from '@/components/ui/page-size-select'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { ShortcutChips, type ShortcutChip } from '@/components/ui/shortcut-chips'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Slot } from '@/kernel/modules/Slot'
 import { FilterBuilder } from '../filters/FilterBuilder'
@@ -31,7 +32,8 @@ interface MobileRecordToolbarProps {
   schema: FieldSchema
   titleField: string
   resetColumns: string[]
-  view: ReactNode
+  shortcuts: ShortcutChip[]
+  more: ReactNode
   search: string
   onSearch: (value: string) => void
   options: MobileListOptions
@@ -41,7 +43,7 @@ interface MobileRecordToolbarProps {
   onApply: (value: MobileListOptions) => void
 }
 
-export function MobileRecordToolbar({ recordType, schema: baseSchema, titleField, resetColumns, view, search, onSearch, options, allowArchived, dateFields, listLayout = false, onApply }: MobileRecordToolbarProps) {
+export function MobileRecordToolbar({ recordType, schema: baseSchema, titleField, resetColumns, shortcuts, more, search, onSearch, options, allowArchived, dateFields, listLayout = false, onApply }: MobileRecordToolbarProps) {
   const { t } = useTranslation('records-table')
   const { t: calendar } = useTranslation('records-calendar')
   const { t: common } = useTranslation()
@@ -60,17 +62,15 @@ export function MobileRecordToolbar({ recordType, schema: baseSchema, titleField
   }
 
   return <Dialog open={open} onOpenChange={setOpen}>
-    <div className="grid min-w-0 gap-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">{view}</div>
+    <div className="grid min-w-0 gap-2">
       <div className="flex min-w-0 items-center gap-2">
         <SearchBox value={search} onChange={onSearch} className="min-w-0 flex-1" />
         <DialogTrigger asChild><Button variant="outline" className="shrink-0" onClick={show} aria-label={t('mobileControls.title')}>
-          <ListFilter aria-hidden />{t('filters.button')}{active > 0 && <span className="rounded-full bg-primary/10 px-1.5 text-xs tabular-nums">{active}</span>}
+          <ListFilter aria-hidden />{t('filters.button')}{(active > 0 || options.sort.length > 0) && <span className="rounded-full bg-primary/10 px-1.5 text-xs tabular-nums">{active + options.sort.length}</span>}
         </Button></DialogTrigger>
+        {more && <MoreSheet label={common('actions.moreActions')}>{more}</MoreSheet>}
       </div>
-      {(active > 0 || options.sort.length > 0) && <p className="text-xs text-muted-foreground" role="status">
-        {[active > 0 ? t('mobileControls.filterCount', { count: active }) : '', options.sort.length > 0 ? t('mobileControls.sortCount', { count: options.sort.length }) : ''].filter(Boolean).join(' · ')}
-      </p>}
+      {shortcuts.length > 1 && <ShortcutChips items={shortcuts} label={t('presets.label')} />}
     </div>
       <DialogContent side="bottom" className="max-h-[94dvh]">
         <form className="grid min-w-0 gap-6 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" onSubmit={(event) => {
@@ -120,5 +120,23 @@ export function MobileRecordToolbar({ recordType, schema: baseSchema, titleField
           </div>
         </form>
       </DialogContent>
+  </Dialog>
+}
+
+function MoreSheet({ label, children }: { label: string; children: ReactNode }) {
+  const { t: common } = useTranslation()
+  return <Dialog>
+    <DialogTrigger asChild>
+      <Button variant="outline" size="icon" className="shrink-0" aria-label={label} title={label}><MoreHorizontal aria-hidden /></Button>
+    </DialogTrigger>
+    <DialogContent side="bottom" aria-describedby={undefined}>
+      <DialogHeader className="sticky top-0 z-10 border-b bg-background p-4 pr-14">
+        <DialogTitle>{label}</DialogTitle>
+      </DialogHeader>
+      <div className="grid min-w-0 gap-4 p-4 [&_[data-slot=button]]:w-full [&_[data-slot=button]]:justify-start">{children}</div>
+      <DialogFooter className="mx-0 mt-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <DialogClose asChild><Button>{common('actions.close')}</Button></DialogClose>
+      </DialogFooter>
+    </DialogContent>
   </Dialog>
 }

@@ -33,6 +33,7 @@ import { ConversationPanel } from './ConversationPanel'
 import { ChannelIcon, StatusBadge } from './shared'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { PageAction } from '@/components/ui/page-action'
 
 const ALL = '__all__'
 const ASSIGNEE_FILTERS: AssigneeFilter[] = ['any', 'me', 'none']
@@ -73,17 +74,9 @@ export function InboxPage() {
 
   return (
     <Page className={cn(selected && "max-md:[&>[data-slot=page-header]]:hidden")}>
-<PageHeader title={t('inbox.title')} description={t('inbox.description')} actions={<>
-        {hasPermission(MANAGE_CHANNELS_PERMISSION) && (
-          <Button asChild size="sm" variant="outline">
-            <Link to="/integrations/channels">
-              <Settings2 aria-hidden="true" />
-              {t('inbox.manageChannels')}
-            </Link>
-          </Button>
-        )}
-      
-      </>} />
+<PageHeader title={t('inbox.title')} description={t('inbox.description')} actions={hasPermission(MANAGE_CHANNELS_PERMISSION) && (
+        <PageAction variant="outline" to="/integrations/channels" icon={<Settings2 aria-hidden="true" />} label={t('inbox.manageChannels')} />
+      )} />
 
       <div className="grid gap-3 md:h-[calc(100dvh-11rem)] md:min-h-[520px] md:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]">
         <aside
@@ -104,7 +97,7 @@ export function InboxPage() {
                 className="pl-8"
               />
             </div>
-            <WorkspaceOptions label={t('inbox.filters.title')} count={Number(filters.assignee !== 'any') + Number(Boolean(filters.channelId)) + Number(filters.unread)}>
+            <WorkspaceOptions compact label={t('inbox.filters.title')} count={Number(filters.assignee !== 'any') + Number(Boolean(filters.channelId)) + Number(filters.unread)}>
             <NativeSelect value={filters.assignee} onValueChange={(value) => update({ assignee: value as AssigneeFilter })} aria-label={t('inbox.filters.assignee')}>
                 {ASSIGNEE_FILTERS.map((assignee) => (
                   <option key={assignee} value={assignee}>
@@ -132,6 +125,7 @@ export function InboxPage() {
           </WorkspaceOptions>
           </div>
           <SegmentedControl
+            mobile="chips"
             aria-label={t('inbox.filters.status')}
             className="w-full [&>button]:flex-1"
             value={filters.status ?? ALL}

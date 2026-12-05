@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { useMediaQuery } from '../calendar/useMediaQuery'
+import { useIsMobile } from '@/lib/use-media-query'
 import type { TimelineKindOption } from './types'
 
 export function TimelineFilters({ options, value, onChange }: {
@@ -14,7 +14,7 @@ export function TimelineFilters({ options, value, onChange }: {
 }) {
   const { t } = useTranslation('records-detail')
   const { t: common } = useTranslation()
-  const mobile = useMediaQuery('(max-width: 767px)')
+  const mobile = useIsMobile()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<string[]>([])
   const all = value.length === 0

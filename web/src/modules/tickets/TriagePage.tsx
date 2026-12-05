@@ -40,6 +40,7 @@ import {
   useTriageCount,
   useTriageItems,
 } from './triage-api'
+import { PageAction } from '@/components/ui/page-action'
 
 const CONTACT_RECORD_TYPE = 'people.person'
 const REJECT_CATEGORIES: RejectCategory[] = ['spam', 'promotion', 'unrelated']
@@ -81,13 +82,11 @@ export function TriagePage() {
         title={t('triage.title')}
         description={t('triage.description')}
         actions={
-          <Button size="sm" variant="outline" onClick={() => setSendersOpen(true)}>
-            <ShieldCheck aria-hidden="true" />
-            {t('triage.senders.open')}
-          </Button>
+          <PageAction variant="outline" icon={<ShieldCheck aria-hidden="true" />} label={t('triage.senders.open')} onClick={() => setSendersOpen(true)} />
         }
       />
       <SegmentedControl
+        mobile="chips"
         aria-label={t('triage.title')}
         value={tab}
         onValueChange={setTab}

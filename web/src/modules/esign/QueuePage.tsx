@@ -11,10 +11,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
-import { SearchInput } from '@/components/ui/search-input'
 import { Pagination } from '@/components/ui/pagination'
 import { PaginationSummary } from '@/components/ui/pagination-summary'
-import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ListSkeleton } from '@/sdk/settings'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
@@ -22,6 +20,7 @@ import type { components } from '@/modules/esign/api-types'
 import { ESIGN_KEY, SEND_PERMISSION, esignApi, esignKeys, fileDownloadUrl, formatDateTime, getRecordResource, useInvalidateEsign, useRecordFormatting, useRecordTypeName, type EsignRequest, type EsignRequestStatus } from '@/sdk'
 import { EmailSignedDialog } from './EmailSignedDialog'
 import { REQUEST_TONES } from './status'
+import { FilterBar } from '@/components/ui/filter-bar'
 
 type QueuePageData = components['schemas']['Page_EsignQueueItem']
 
@@ -49,23 +48,16 @@ export function QueuePage() {
   return (
     <Page>
       <PageHeader title={t('queue.title')} description={t('queue.description')} />
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <SegmentedControl
-          aria-label={t('queue.status')}
-          size="sm"
-          value={group}
-          onValueChange={(key) => { setGroup(key); setPage(1) }}
-          options={GROUPS.map((key) => ({ value: key, label: t(`queue.group.${key}`) }))}
-        />
-        <SearchInput
-          value={search}
-          onValueChange={(value) => { setSearch(value); setPage(1) }}
-          aria-label={t('queue.search')}
-          placeholder={t('queue.search')}
-          clearLabel={t('queue.clearSearch')}
-          wrapperClassName="w-full md:max-w-sm"
-        />
-      </div>
+      <FilterBar
+        search={{
+          value: search,
+          onValueChange: (value) => { setSearch(value); setPage(1) },
+          placeholder: t('queue.search'),
+          clearLabel: t('queue.clearSearch'),
+        }}
+        shortcutsLabel={t('queue.status')}
+        shortcuts={GROUPS.map((key) => ({ key, label: t(`queue.group.${key}`), active: key === group, onSelect: () => { setGroup(key); setPage(1) } }))}
+      />
       {queue.isError ? (
         <ErrorState onRetry={() => void queue.refetch()} />
       ) : !queue.data || !meta ? (

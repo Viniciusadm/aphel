@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 
 export const SMALL_SCREEN_QUERY = '(max-width: 639px)'
+export const MOBILE_QUERY = '(max-width: 767px)'
 
 export function useMediaQuery(query: string): boolean {
   const subscribe = useCallback(
@@ -17,4 +18,8 @@ export function useMediaQuery(query: string): boolean {
     [query],
   )
   return useSyncExternalStore(subscribe, snapshot, () => false)
+}
+
+export function useIsMobile(): boolean {
+  return useMediaQuery(MOBILE_QUERY)
 }

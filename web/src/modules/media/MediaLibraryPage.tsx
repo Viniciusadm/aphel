@@ -32,6 +32,8 @@ import { MediaThumbnail } from '@/sdk/media/MediaPicker'
 import { AssetDialog } from './AssetDialog'
 import { FolderDialog } from './FolderDialog'
 import { flattenFolders, folderPath } from './folders'
+import { FilterBar } from '@/components/ui/filter-bar'
+import { useIsMobile } from '@/lib/use-media-query'
 
 type View = 'grid' | 'list'
 
@@ -43,6 +45,7 @@ function typeLabel(asset: MediaAsset, fallback: string): string {
 }
 
 export function MediaLibraryPage() {
+  const mobile = useIsMobile()
   const { t, i18n } = useTranslation('media')
   const { hasPermission } = useSession()
   const canManage = hasPermission(MEDIA_MANAGE)
@@ -191,7 +194,7 @@ export function MediaLibraryPage() {
       />
       <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <nav aria-label={t('folders.title')} className="lg:sticky lg:top-4 lg:self-start">
-          <NativeSelect className="w-full lg:hidden" aria-label={t('folders.title')} value={folder} onValueChange={pickFolder}>
+          <NativeSelect className="w-full max-md:hidden lg:hidden" aria-label={t('folders.title')} value={folder} onValueChange={pickFolder}>
             <option value="all">{t('folders.all')}</option>
             <option value={ROOT_FOLDER}>{t('folders.withoutFolder')}</option>
             {tree.map((item) => (
@@ -235,6 +238,53 @@ export function MediaLibraryPage() {
               </div>
             )}
           </div>
+          {mobile ? (
+            <FilterBar
+              search={{ value: search, onValueChange: setSearch, placeholder: t('library.search') }}
+              shortcutsLabel={t('library.kind')}
+              shortcuts={(['all', 'images', 'documents'] as const).map((value) => ({ key: value, label: t(`library.kinds.${value}`), active: kind === value, onSelect: () => setKind(value) }))}
+              filters={[
+                {
+                  key: 'folder',
+                  label: t('folders.title'),
+                  active: folder !== 'all',
+                  control: (
+                    <NativeSelect aria-label={t('folders.title')} value={folder} onValueChange={pickFolder}>
+                      <option value="all">{t('folders.all')}</option>
+                      <option value={ROOT_FOLDER}>{t('folders.withoutFolder')}</option>
+                      {tree.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {'  '.repeat(item.depth)}
+                          {item.name}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  ),
+                },
+                {
+                  key: 'sort',
+                  label: t('library.sort'),
+                  control: (
+                    <NativeSelect aria-label={t('library.sort')} value={sort} onValueChange={(value) => setSort(value as MediaSort)}>
+                      <option value="-created_at">{t('library.sorts.newest')}</option>
+                      <option value="created_at">{t('library.sorts.oldest')}</option>
+                      <option value="name">{t('library.sorts.name')}</option>
+                    </NativeSelect>
+                  ),
+                },
+                {
+                  key: 'view',
+                  label: t('library.view'),
+                  control: (
+                    <NativeSelect aria-label={t('library.view')} value={view} onValueChange={(value) => setView(value as typeof view)}>
+                      <option value="grid">{t('library.views.grid')}</option>
+                      <option value="list">{t('library.views.list')}</option>
+                    </NativeSelect>
+                  ),
+                },
+              ]}
+            />
+          ) : (
           <div className="flex flex-wrap items-center gap-2">
             <SearchInput value={search} onValueChange={setSearch} placeholder={t('library.search')} aria-label={t('library.search')} wrapperClassName="flex-1 min-w-52" />
             <SegmentedControl
@@ -262,6 +312,7 @@ export function MediaLibraryPage() {
               ]}
             />
           </div>
+          )}
           {canManage && selected.length > 0 && (
             <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
               <span className="font-medium">{t('bulk.selected', { count: selected.length })}</span>

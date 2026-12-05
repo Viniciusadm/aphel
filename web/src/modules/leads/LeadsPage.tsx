@@ -1,7 +1,7 @@
 import { BarChart3, CheckCircle2, Handshake, Plus, Users, XCircle } from 'lucide-react'
 import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { useSession } from '@/app/session/session-context'
 import { notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,7 @@ import { lifecycleErrorMessage } from './errors'
 import { leadTarget } from './lead-target'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { PageAction } from '@/components/ui/page-action'
 
 const PRESET_FILTERS: Record<'new' | 'qualified' | 'open', FilterNode> = {
   new: { field: LIFECYCLE_STAGE_FIELD, operator: 'eq', value: LEAD_STAGE },
@@ -57,6 +58,7 @@ export function LeadsPage() {
       {t('inbox.new')}
     </Button>
   ) : undefined
+  const newAction = canCreate ? <PageAction icon={<Plus aria-hidden="true" />} label={t('inbox.new')} onClick={() => setCreating(true)} /> : undefined
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const runQualify = async (lead: LeadTarget) => {
@@ -126,23 +128,11 @@ export function LeadsPage() {
       <PageHeader
         title={t('inbox.title')}
         description={t('inbox.description')}
-        actions={
-          <>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/people">
-                <Users aria-hidden="true" />
-                {t('inbox.allContacts')}
-              </Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link to={LEADS_REPORT_PATH}>
-                <BarChart3 aria-hidden="true" />
-                {t('report.open')}
-              </Link>
-            </Button>
-            {newButton}
-          </>
-        }
+        overflow={[
+          { key: 'contacts', to: '/people', icon: <Users aria-hidden="true" />, label: t('inbox.allContacts') },
+          { key: 'report', to: LEADS_REPORT_PATH, icon: <BarChart3 aria-hidden="true" />, label: t('report.open') },
+        ]}
+        actions={newAction}
       />
       <RecordListView
         recordType={CONTACT_RECORD_TYPE}

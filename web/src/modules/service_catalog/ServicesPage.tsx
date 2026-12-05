@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { RecordFormDialog, RecordListView, type RecordItem } from '@/sdk'
 import { SERVICE_DEFAULTS, SERVICE_LAYOUT, SERVICE_MANAGE, SERVICE_RECORD_TYPE } from './resource'
+import { PageAction } from '@/components/ui/page-action'
 
 export function ServicesPage() {
   const t = useModuleTranslation('service_catalog')
@@ -19,10 +20,11 @@ export function ServicesPage() {
       {t('list.new')}
     </Button>
   ) : undefined
+  const newAction = canManage ? <PageAction icon={<Plus aria-hidden="true" />} label={t('list.new')} onClick={() => setCreating(true)} /> : undefined
 
   return (
     <div className="grid gap-4">
-      <PageHeader title={t('list.title')} description={t('list.description')} actions={newButton} />
+      <PageHeader title={t('list.title')} description={t('list.description')} actions={newAction} />
       <RecordListView
         recordType={SERVICE_RECORD_TYPE}
         emptyAction={newButton}

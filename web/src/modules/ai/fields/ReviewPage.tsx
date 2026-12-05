@@ -169,6 +169,7 @@ function Examples() {
   return (
     <div className="grid gap-4">
       <SegmentedControl
+        mobile="chips"
         aria-label={t('review.examples')}
         size="sm"
         className="self-start"
@@ -208,7 +209,7 @@ export function ReviewPage() {
     <Page>
       <PageHeader title={t('review.title')} description={t('review.description')} />
       {canReview ? (
-        <Tabs defaultValue="suggestions" className="flex flex-col gap-6">
+        <Tabs defaultValue="suggestions" className="flex flex-col gap-6 max-md:gap-4">
           <TabsList aria-label={t('review.title')}>
             <TabsTrigger value="suggestions">{t('review.suggestions')}</TabsTrigger>
             <TabsTrigger value="examples">{t('review.examples')}</TabsTrigger>

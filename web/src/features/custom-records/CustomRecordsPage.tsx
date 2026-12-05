@@ -24,6 +24,7 @@ import { readCachedSchema } from '@/features/records/schema-cache'
 import { CUSTOM_RECORD_READ_ONLY_KEYS, customRecordPath, objectPermission, type CustomObject } from './resources'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { PageAction } from '@/components/ui/page-action'
 
 const BOARD_PARAM = 'board'
 const BOARD_FIELD_PARAM = 'board_field'
@@ -94,6 +95,9 @@ function CustomRecordsContent({ object }: { object: CustomObject }) {
       {t('records.new', { label: object.label_singular })}
     </Button>
   ) : undefined
+  const newAction = canCreate ? (
+    <PageAction icon={<Plus aria-hidden="true" />} label={t('records.new', { label: object.label_singular })} onClick={() => setCreating(true)} />
+  ) : undefined
   const openRecord = (id: string) => navigate(customRecordPath(object.key, id))
 
   return (
@@ -110,8 +114,10 @@ function CustomRecordsContent({ object }: { object: CustomObject }) {
         title={object.label_plural}
         description={<p>{object.description || t('records.description', { label: object.label_plural })}</p>}
         actions={
-          (selectFields.length > 0 || traitViews.length > 0) && (
+          <>
+          {(selectFields.length > 0 || traitViews.length > 0) && (
             <SegmentedControl
+              mobile="chips"
               aria-label={t('kanban.modeLabel')}
               size="sm"
               value={traitView?.key ?? (kanban ? 'board' : 'list')}
@@ -126,7 +132,9 @@ function CustomRecordsContent({ object }: { object: CustomObject }) {
                 ...traitViews.map((view) => ({ value: view.key, label: view.label, icon: <view.icon aria-hidden /> })),
               ]}
             />
-          )
+          )}
+          {newAction}
+          </>
         }
       />
       {traitView ? (
@@ -135,9 +143,8 @@ function CustomRecordsContent({ object }: { object: CustomObject }) {
             <SearchBox
               value={boardSearch}
               onChange={(value) => updateParams({ [BOARD_SEARCH_PARAM]: value })}
-              className="w-full sm:w-64"
+              className="min-w-0 flex-1 sm:w-64 sm:flex-none"
             />
-            <div className="ml-auto flex flex-wrap items-center gap-2">{newButton}</div>
           </div>
           <traitView.render recordType={recordType} traitConfig={traitView.traitConfig} search={boardSearch} canEdit={canEdit} />
         </div>
@@ -147,7 +154,7 @@ function CustomRecordsContent({ object }: { object: CustomObject }) {
             <SearchBox
               value={boardSearch}
               onChange={(value) => updateParams({ [BOARD_SEARCH_PARAM]: value })}
-              className="w-full sm:w-64"
+              className="min-w-0 flex-1 sm:w-64 sm:flex-none"
             />
             {selectFields.length > 1 && (
               <NativeSelect
@@ -163,14 +170,12 @@ function CustomRecordsContent({ object }: { object: CustomObject }) {
                 ))}
               </NativeSelect>
             )}
-            <div className="ml-auto flex flex-wrap items-center gap-2">{newButton}</div>
           </div>
           <KanbanBoard recordType={recordType} field={boardField} search={boardSearch} canEdit={canEdit} />
         </div>
       ) : (
         <RecordListView
           recordType={recordType}
-          toolbarActions={newButton}
           emptyAction={newButton}
           onRowClick={(record) => openRecord(record.id)}
           archivedFilter

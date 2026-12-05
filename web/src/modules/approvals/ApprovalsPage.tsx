@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { momentKey } from '@/sdk'
 import { Link, useSearchParams } from 'react-router'
 import { useSession } from '@/app/session/session-context'
-import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Pagination } from '@/components/ui/pagination'
@@ -23,10 +22,10 @@ import type {ApprovalBox, ApprovalRequest, ApprovalStatus} from '@/sdk'
 import { PageHeader } from '@/components/ui/page-header'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Page } from '@/components/ui/page'
-import { SegmentedControl } from '@/components/ui/segmented-control'
+import { FilterBar } from '@/components/ui/filter-bar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ApprovalPoliciesPanel } from './settings/ApprovalPoliciesPage'
-import { Field } from '@/components/ui/field'
+import { PageAction } from '@/components/ui/page-action'
 
 export function ApprovalsPage() {
   const { t } = useTranslation('approvals')
@@ -47,10 +46,7 @@ export function ApprovalsPage() {
         title={t('inbox.title')}
         description={t('inbox.description')}
         actions={tab === 'requests' && (
-          <Button onClick={() => setRequesting(true)}>
-            <Plus aria-hidden="true" />
-            {t('newRequest.action')}
-          </Button>
+          <PageAction icon={<Plus aria-hidden="true" />} label={t('newRequest.action')} onClick={() => setRequesting(true)} />
         )}
       />
       {canManage ? (
@@ -101,38 +97,44 @@ function ApprovalRequests({ canManage }: { canManage: boolean }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <SegmentedControl
-          aria-label={t('inbox.boxLabel')}
-          size="sm"
-          value={box}
-          onValueChange={(next) => {
-            setBox(next)
+      <FilterBar
+        shortcutsLabel={t('inbox.boxLabel')}
+        shortcuts={boxes.map((item) => ({
+          key: item,
+          label: t(`inbox.boxes.${item}`),
+          active: item === box,
+          onSelect: () => {
+            setBox(item)
             setPage(1)
-          }}
-          options={boxes.map((item) => ({ value: item, label: t(`inbox.boxes.${item}`) }))}
-        />
-        <Field label={t('inbox.status')} inline>
-          {(control) => (
-            <NativeSelect
-              {...control}
-              className="w-full md:w-44"
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as ApprovalStatus | '')
-                setPage(1)
-              }}
-            >
-              <option value="">{t('inbox.allStatuses')}</option>
-              {APPROVAL_STATUSES.map((item) => (
-                <option key={item} value={item}>
-                  {t(`status.${item}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          )}
-        </Field>
-      </div>
+          },
+        }))}
+        filters={[
+          {
+            key: 'status',
+            label: t('inbox.status'),
+            active: status !== 'pending',
+            showLabel: true,
+            control: (
+              <NativeSelect
+                aria-label={t('inbox.status')}
+                className="w-full md:w-44"
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value as ApprovalStatus | '')
+                  setPage(1)
+                }}
+              >
+                <option value="">{t('inbox.allStatuses')}</option>
+                {APPROVAL_STATUSES.map((item) => (
+                  <option key={item} value={item}>
+                    {t(`status.${item}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            ),
+          },
+        ]}
+      />
       {body}
     </div>
   )

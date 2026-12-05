@@ -157,6 +157,7 @@ The optional module `site` serves plugin pages at `organization_settings.mounts.
 - Texts only through i18n: module namespace = key (`web/src/modules/<key>/i18n/<locale>.json`), kernel namespaces in `web/src/i18n/<locale>/<namespace>.json`.
 - UI components in `web/src/components/ui` take no i18n, session or API; colors, radii, heights and shadows come from tokens (`web/src/sdk/tokens.css`). Forms use `Field`/`ToggleField`, never a bare label and input; structured values (CPF, CNPJ, CEP, phone, fiscal codes) use masked inputs. Dialogs, toasts and error boundaries come from `web/src/components/feedback`.
 - Screens are designed for the person doing the job every day: grouped by task, keyboard-first, plain errors that say how to fix them, no technical identifiers in front of people.
+- On phones (below 768px) a screen top is at most three lines: the title with its actions as icons (`PageAction`), the search with a Filtros button, and an optional line of shortcut chips (`FilterBar`, `SegmentedControl mobile="chips"`); every other filter or option goes into a bottom sheet. The description is hidden.
 - The console (`web/src/console`) starts instead of the app when the shell carries `<meta name="aphel-surface" content="console">`; it loads no plugins or modules.
 
 ## Commands

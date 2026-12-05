@@ -31,6 +31,9 @@ const portugueseLabels: UiLabels = {
   back: 'Voltar',
   showPassword: 'Mostrar senha',
   hidePassword: 'Ocultar senha',
+  moreActions: 'Mais ações',
+  filters: 'Filtros',
+  shortcuts: 'Atalhos',
 }
 
 const englishLabels: UiLabels = {
@@ -64,6 +67,9 @@ const englishLabels: UiLabels = {
   back: 'Back',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
+  moreActions: 'More actions',
+  filters: 'Filters',
+  shortcuts: 'Shortcuts',
 }
 
 export function defaultUiLabels(): UiLabels {
