@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useSession } from '@/app/session/session-context'
 import { Button } from '@/components/ui/button'
-import { RecordFormDialog, RecordListView } from '@/sdk'
+import { RecordFormDialog, RecordListView, useCreateReserved } from '@/sdk'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 
@@ -14,7 +14,8 @@ export function ContactsPage() {
   const navigate = useNavigate()
   const { hasPermission } = useSession()
   const [creating, setCreating] = useState(false)
-  const canCreate = hasPermission('people.create')
+  const createReserved = useCreateReserved(CONTACT_RECORD_TYPE)
+  const canCreate = hasPermission('people.create') && !createReserved
   const newButton = canCreate ? (
     <Button size="sm" onClick={() => setCreating(true)}>
       <Plus aria-hidden="true" />

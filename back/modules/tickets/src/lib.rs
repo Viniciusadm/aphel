@@ -8,6 +8,7 @@ mod party_tools;
 mod portal;
 mod service_tasks;
 mod store;
+mod triage;
 mod triggers;
 mod widgets;
 
@@ -262,7 +263,23 @@ impl Module for TicketsModule {
                 .help("Ligações recebidas pela telefonia integrada abrem um chamado para quem ligou; quando a gravação é transcrita, o texto entra no chamado e a IA preenche os campos")
                 .default_value(serde_json::json!(true)),
             )
-            .owned_tables(&[TABLE, "ticket_sequence", "ticket_service_tasks"])
+            .setting(
+                SettingField::new(
+                    triage::SETTING_TRIAGE,
+                    "Separar as mensagens recebidas antes de abrir chamado",
+                    SettingKind::Boolean,
+                )
+                .help("Cada mensagem nova passa por um filtro e pela IA: o que é pedido vira chamado; spam, ofertas e mensagens sem relação, e pedidos de quem não tem contato cadastrado, ficam na triagem")
+                .default_value(serde_json::json!(true)),
+            )
+            .optional("ai")
+            .owned_tables(&[
+                TABLE,
+                "ticket_sequence",
+                "ticket_service_tasks",
+                triage::TABLE,
+                "ticket_inbound_senders",
+            ])
             .migration(Migration::new(
                 1,
                 "create tickets",
@@ -273,6 +290,11 @@ impl Module for TicketsModule {
                 "link service tasks to tickets",
                 include_str!("../migrations/0002_ticket_service_tasks.sql"),
             ))
+            .migration(Migration::new(
+                3,
+                "triage received messages",
+                include_str!("../migrations/0003_create_ticket_inbound.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -281,6 +303,8 @@ impl Module for TicketsModule {
             &definition,
         )?));
         app.entity(definition);
+        app.entity(triage::definition()?);
+        app.contribute(Arc::new(triage::ai_rule()));
         app.contribute(Arc::new(widgets::BRIEF_AI_TASK));
         let board_widgets: [aphel_sdk::dashboard::DashboardWidget; 4] = [
             Arc::new(widgets::QueueWidget),
@@ -319,6 +343,14 @@ impl Module for TicketsModule {
             Box::pin(hooks::after_save(ctx, args))
         })
         .consumer(|env| intake::Intake::shared(env.pool.clone(), env.record_types.clone()))
+        .consumer(|env| triage::Decisions::shared(env.pool.clone(), env.record_types.clone()))
+        .job(|env| triage::Sweep::shared(env.pool.clone(), env.record_types.clone()))
+        .schedule(triage::sweep_schedule()?)
+        .openapi_tag(
+            triage::http::TAG,
+            "Tickets: triage of received messages before they become tickets",
+        )
+        .routes(|_| triage::http::router())
         .consumer(|env| call_intake::CallIntake::shared(env.pool.clone(), env.record_types.clone()))
         .consumer(|env| {
             service_tasks::ServiceTasks::shared(env.pool.clone(), env.record_types.clone())
@@ -350,6 +382,10 @@ impl Module for TicketsModule {
             DELETE,
         )))
         .grant_to(["admin", "manager"]);
+        app.permission(PermissionDefinition::record(Permission::from_static(
+            aphel_sdk::tickets::TRIAGE,
+        )))
+        .grant_organization_wide_to(["admin", "manager", "member"]);
         Ok(())
     }
 }

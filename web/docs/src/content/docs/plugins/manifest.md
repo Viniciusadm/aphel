@@ -265,6 +265,37 @@ These three tables reject unknown keys.
 
 When `point` is a point another plugin declares in `[[points]]`, `data` must match its `data_schema`, and a point with `backend = true` needs a `backend.wasm` (`plugin_backend_missing`). A point whose first segment is the key of an installed plugin that does not declare it is refused (`<plugin> does not offer the point <point>`). Points of built-in modules are not checked.
 
+## `[[managed_records]]`
+
+Records whose source of truth is this plugin, for example companies kept in sync with an external system. People, API tokens and automations cannot change what the plugin owns; the plugin itself, the system and other modules keep writing. A refused write answers `409 record_managed`, with `details.owner`, `details.owner_name`, `details.operation` and `details.fields`. The web reads the policies from `GET /api/v1/wasm-runtime/managed-records` and hides the actions people cannot take.
+
+| Key | Type | Required | Default | Rules |
+| --- | --- | --- | --- | --- |
+| `record_type` | string | yes | | A record type, such as `organizations.organization`. |
+| `when_field` | string | no | none | A field this plugin adds to `record_type` in `[[fields]]`. The policy covers only records where it is filled, and people cannot fill it on new records. Without it the policy covers every record of the type. |
+| `create` | `"anyone"` or `"owner"` | no | `"anyone"` | `"owner"` reserves creating records of the type to the plugin. Not allowed together with `when_field`. |
+| `delete` | `"anyone"` or `"owner"` | no | `"anyone"` | `"owner"` reserves deleting covered records to the plugin. |
+| `archive` | `"anyone"` or `"owner"` | no | `"anyone"` | `"owner"` reserves archiving and restoring covered records to the plugin. |
+| `fields` | array of strings | no | `[]` | Field keys people cannot change on covered records, or `["*"]` for all of them. Fields left out stay editable. |
+
+A policy must lock or reserve something, and each `record_type` and `when_field` pair appears once.
+
+```toml
+[[managed_records]]
+record_type = "organizations.organization"
+create = "owner"
+delete = "owner"
+archive = "owner"
+fields = ["name", "tax_id"]
+
+[[managed_records]]
+record_type = "people.person"
+when_field = "external_contact"
+delete = "owner"
+archive = "owner"
+fields = ["*"]
+```
+
 ## `[[slots]]`
 
 Slots of the plugin's web screens that other plugins can fill. See [Slots your plugin offers](/_aphel/docs/plugins/web-screens/#slots-your-plugin-offers).

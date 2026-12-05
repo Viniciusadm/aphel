@@ -23,7 +23,24 @@ When a message arrives by WhatsApp, email or another channel of the shared inbox
 - If the conversation is linked to an open ticket, the message simply joins it.
 - If its latest ticket was resolved less than **Days to reopen by the customer** ago (7 by default), that ticket goes back to an open stage.
 - An email whose subject carries a ticket number such as `#123` joins that ticket, reopening it when it was resolved.
-- Otherwise a new ticket is opened with the first line of the message as subject, the message as description, the contact as requester and the channel (WhatsApp, email, web or other), and the conversation is linked to it.
+- Otherwise the message goes through the triage below. A ticket is opened with the first line of the message as subject, the message as description, the contact as requester and the channel (WhatsApp, email, web or other), and the conversation is linked to it.
+
+### Triage of received messages
+
+A new message that does not belong to a ticket first becomes a received message (`tickets.inbound`) and is classified as a request, spam, an offer or advertising, or unrelated:
+
+1. Sender rules decide first: a blocked address, phone number or domain (`@example.com`) is set aside, an allowed one is always a request.
+2. Bulk email (with `List-Unsubscribe` or `Precedence: bulk`) and automatic senders such as `noreply@` are set aside as offers.
+3. The AI classifies the rest with the **Category** rule of **Received messages**, editable in the AI rules like any other field rule. Without AI, or when the AI is unsure or does not answer within ten minutes, the message counts as a request, so a known contact never loses a ticket.
+
+A request from a known contact opens the ticket right away. Nothing creates companies or contacts: a request from an unknown sender waits in **Chamados › Triagem**, which has two tabs:
+
+- **Spam, offers and unrelated**: **It is a request** turns the message into a request.
+- **Requests without a contact**: pick the contact who wrote, or add one, and the ticket opens. Adding a contact elsewhere with the sender's email or phone number also opens the waiting tickets.
+
+Both tabs can block the sender or its domain and dismiss the message. Each correction is saved as an approved example the AI learns from. The page needs the `tickets.triage` permission. The **Separate received messages before opening a ticket** setting of the `tickets` module turns the triage off, and the messages then open tickets directly.
+
+The **Create contact for unknown sender** setting of the `messaging` module is off by default, so conversations from unknown senders stay unlinked until someone links them.
 
 Email auto-replies and bounces never open or reopen tickets. The **Open tickets for received messages** setting of the `tickets` module turns this off. Automations can react with the triggers **Ticket resolved**, **Ticket canceled** and **Ticket reopened**.
 

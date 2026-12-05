@@ -173,6 +173,7 @@ The tables below list every code that the platform and the built-in modules defi
 | `publication_request_not_open` | 409 | The publication request is no longer open. |
 | `publication_revision_not_found` | 404 | The revision does not exist or you cannot see it. |
 | `rate_limited` | 429 | Too many requests; wait for `Retry-After` seconds. Also returned for an API token above its limit and by a few module-specific throttles. |
+| `record_managed` | 409 | The record is kept in sync by a plugin; people cannot create, change, archive or delete what it owns. `details` names the plugin, the operation and the locked fields. |
 | `record_has_relations` | 409 | The record still has linked records that block its deletion. |
 | `record_not_accessible` | 403 | The record does not exist or you cannot access it. |
 | `record_not_found` | 404/422 | Record was not found. |
@@ -963,6 +964,8 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
+| `ticket_inbound_invalid` | 422 | A triage action received an invalid category, sender rule or contact; `details.fields` lists what to fix. |
+| `ticket_inbound_not_found` | 404 | The received message or sender rule does not exist. |
 | `ticket_not_found_for_customer` | 404 | The customer has no ticket with that number (customer ticket tools of a bot conversation). |
 | `ticket_parent_closed` | 422 | Sub-tickets can only be opened from an open ticket; reopen the parent first. |
 | `ticket_parent_locked` | 422 | The parent of a ticket cannot change. |

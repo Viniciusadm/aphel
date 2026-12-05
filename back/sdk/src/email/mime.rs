@@ -190,6 +190,10 @@ pub fn parse_remote(raw: &[u8]) -> Option<FetchedEmail> {
             .map(str::trim)
             .filter(|value| !value.is_empty())
             .map(str::to_owned),
+        bulk: super::mailbox::is_bulk_mail(
+            message.header_raw("List-Unsubscribe"),
+            message.header_raw("Precedence"),
+        ),
         report_for_message_id: report_message_id(&message),
         sent_by_account: false,
     })

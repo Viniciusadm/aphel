@@ -54,6 +54,7 @@
       "unarchived": "Registro desarquivado.",
       "deleted": "Registro excluído.",
       "archivedBadge": "Arquivado",
+      "managedBy": "Sincronizado de {{name}}",
       "deleteTitle": "Excluir {{name}}?",
       "deleteDescription": "O registro deixará de aparecer nas listas. Com a lixeira ligada, dá para restaurá-lo depois."
     }

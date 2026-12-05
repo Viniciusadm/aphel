@@ -14,6 +14,7 @@ pub mod grants;
 pub mod hooks;
 pub mod host;
 pub mod http;
+pub mod managed;
 pub mod manifest;
 pub mod modules;
 pub mod net;
@@ -51,6 +52,7 @@ use aphel_sdk::platform::modules::builder::APHEL_VERSION;
 pub const KEY: &str = "wasm_runtime";
 
 const HOOK_PRIORITY: i32 = 50;
+const MANAGED_PRIORITY: i32 = 5;
 
 pub struct WasmRuntimeModule;
 
@@ -97,6 +99,18 @@ impl Module for WasmRuntimeModule {
         );
         app.filter(RecordSaving, HOOK_PRIORITY, |ctx, saving| {
             Box::pin(hooks::saving(ctx, saving))
+        })
+        .on(RecordValidating, MANAGED_PRIORITY, |ctx, changed| {
+            Box::pin(managed::validating(ctx, changed))
+        })
+        .on(RecordDeleting, MANAGED_PRIORITY, |ctx, removed| {
+            Box::pin(managed::removing(ctx, managed::Removal::Delete, removed))
+        })
+        .on(RecordArchiving, MANAGED_PRIORITY, |ctx, removed| {
+            Box::pin(managed::removing(ctx, managed::Removal::Archive, removed))
+        })
+        .on(RecordRestored, MANAGED_PRIORITY, |ctx, removed| {
+            Box::pin(managed::removing(ctx, managed::Removal::Restore, removed))
         })
         .on(RecordValidating, HOOK_PRIORITY, |ctx, changed| {
             Box::pin(hooks::validating(ctx, changed))

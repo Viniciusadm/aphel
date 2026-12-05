@@ -204,6 +204,8 @@ pub fn conversation_links(
     services.get::<dyn ConversationLinks>()
 }
 
+pub const BULK_MESSAGE_TYPE: &str = "bulk_email";
+
 pub const AUTOMATIC_MESSAGE_TYPES: [&str; 2] = ["auto_reply", "bounce"];
 
 pub fn is_automatic_message(message_type: &str) -> bool {

@@ -70857,6 +70857,533 @@
         "x-aphel-module": "telephony"
       }
     },
+    "/api/v1/tickets/triage/senders": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "Addresses and domains (`@example.com`) whose messages always become requests (`allow`) or are always set aside (`block`), permission `tickets.triage`.",
+        "operationId": "tickets_triage_senders",
+        "responses": {
+          "200": {
+            "description": "Sender rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_SenderRule"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.triage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      },
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "Saves a sender rule (permission `tickets.triage`): an address, a phone number or a domain written as `@example.com`, with `allow` or `block`.",
+        "operationId": "tickets_triage_sender_save",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SenderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Every sender rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_SenderRule"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.triage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid address or verdict (`ticket_inbound_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
+    "/api/v1/tickets/triage/senders/{id}": {
+      "delete": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "Removes a sender rule (permission `tickets.triage`).",
+        "operationId": "tickets_triage_sender_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Sender rule id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "403": {
+            "description": "Missing `tickets.triage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown sender rule (`ticket_inbound_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
+    "/api/v1/tickets/triage/{id}/convert": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "Marks a received message as a request (permission `tickets.triage`). The correction teaches the AI that classifies received messages. With a contact (the given one or the one already identified) a ticket is opened for the conversation; without one the message waits for a contact.",
+        "operationId": "tickets_triage_convert",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Received message id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConvertInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The received message after the action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Value"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.triage` or `tickets.create` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown received message (`ticket_inbound_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
+    "/api/v1/tickets/triage/{id}/dismiss": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "Takes a received message out of the triage without opening a ticket (permission `tickets.triage`).",
+        "operationId": "tickets_triage_dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Received message id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The received message after the action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Value"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.triage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown received message (`ticket_inbound_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
+    "/api/v1/tickets/triage/{id}/reject": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "Marks a received message as not being a request: `spam`, `promotion` or `unrelated` (permission `tickets.triage`). The correction teaches the AI that classifies received messages.",
+        "operationId": "tickets_triage_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Received message id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The received message after the action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Value"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.triage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown received message (`ticket_inbound_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown category (`ticket_inbound_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
     "/api/v1/timeline": {
       "get": {
         "tags": [
@@ -73633,6 +74160,56 @@
           },
           "403": {
             "description": "Missing `system.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "wasm_runtime"
+      }
+    },
+    "/api/v1/wasm-runtime/managed-records": {
+      "get": {
+        "tags": [
+          "plugins"
+        ],
+        "description": "Lists the records enabled plugins keep in sync from another system (`managed_records` in their manifests), for any signed-in person. A policy covers every record of `record_type`, or only those whose `when_field` is filled; `create`, `delete` and `archive` set to `owner` are reserved to the plugin, and `fields` (`*` for all) cannot be changed by people, API tokens or automations. Such writes answer 409 `record_managed`.",
+        "operationId": "plugins_managed_records",
+        "responses": {
+          "200": {
+            "description": "Managed record policies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ManagedRecordPolicy"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -86275,6 +86852,17 @@
               "null"
             ],
             "example": "42000.00"
+          }
+        }
+      },
+      "ConvertInput": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -106854,6 +107442,61 @@
           }
         }
       },
+      "Data_Vec_ManagedRecordPolicy": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "owner",
+                "owner_name",
+                "record_type",
+                "create",
+                "delete",
+                "archive",
+                "fields"
+              ],
+              "properties": {
+                "archive": {
+                  "$ref": "#/components/schemas/ManagedAction"
+                },
+                "create": {
+                  "$ref": "#/components/schemas/ManagedAction"
+                },
+                "delete": {
+                  "$ref": "#/components/schemas/ManagedAction"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "owner_name": {
+                  "type": "string"
+                },
+                "record_type": {
+                  "type": "string"
+                },
+                "when_field": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_MediaUsageResponse": {
         "type": "object",
         "required": [
@@ -109007,6 +109650,41 @@
                     "string",
                     "null"
                   ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_SenderRule": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "pattern",
+                "verdict",
+                "created_at"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "pattern": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string"
                 }
               }
             }
@@ -120648,6 +121326,57 @@
           },
           "updated_at": {
             "type": "string"
+          }
+        }
+      },
+      "ManagedAction": {
+        "type": "string",
+        "enum": [
+          "anyone",
+          "owner"
+        ]
+      },
+      "ManagedRecordPolicy": {
+        "type": "object",
+        "required": [
+          "owner",
+          "owner_name",
+          "record_type",
+          "create",
+          "delete",
+          "archive",
+          "fields"
+        ],
+        "properties": {
+          "archive": {
+            "$ref": "#/components/schemas/ManagedAction"
+          },
+          "create": {
+            "$ref": "#/components/schemas/ManagedAction"
+          },
+          "delete": {
+            "$ref": "#/components/schemas/ManagedAction"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "owner": {
+            "type": "string"
+          },
+          "owner_name": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "when_field": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -135909,6 +136638,17 @@
           }
         }
       },
+      "RejectInput": {
+        "type": "object",
+        "required": [
+          "category"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          }
+        }
+      },
       "RelatedFilter": {
         "type": "object",
         "required": [
@@ -138682,6 +139422,45 @@
             "items": {
               "$ref": "#/components/schemas/EmailAddressInput"
             }
+          }
+        }
+      },
+      "SenderInput": {
+        "type": "object",
+        "required": [
+          "pattern",
+          "verdict"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        }
+      },
+      "SenderRule": {
+        "type": "object",
+        "required": [
+          "id",
+          "pattern",
+          "verdict",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string"
           }
         }
       },
@@ -145077,6 +145856,11 @@
       "name": "sla",
       "description": "SLA policies and the deadline clocks of records",
       "x-aphel-module": "sla"
+    },
+    {
+      "name": "tickets",
+      "description": "Tickets: triage of received messages before they become tickets",
+      "x-aphel-module": "tickets"
     },
     {
       "name": "bots",

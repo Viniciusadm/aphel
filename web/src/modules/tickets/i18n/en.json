@@ -99,5 +99,70 @@
       "internal": "Internal",
       "other": "Other"
     }
+  },
+  "triage": {
+    "nav": "Triage",
+    "title": "Message triage",
+    "description": "Received messages that did not become tickets: the ones that look like spam, offers or unrelated, and requests from people who are not contacts yet. Every correction teaches the AI.",
+    "pending_one": "{{count}} request without a contact",
+    "pending_other": "{{count}} requests without a contact",
+    "error": "The triage could not be loaded.",
+    "tabs": {
+      "notTicket": "Spam, offers and unrelated",
+      "awaitingContact": "Requests without a contact"
+    },
+    "empty": {
+      "notTicket": "Nothing set aside as spam or offers",
+      "awaitingContact": "No request waiting for a contact",
+      "description": "New messages show up here when the triage sets them aside."
+    },
+    "categories": {
+      "request": "Request",
+      "spam": "Spam",
+      "promotion": "Offer or advertising",
+      "unrelated": "Unrelated"
+    },
+    "reasons": {
+      "blocked_sender": "Blocked sender",
+      "allowed_sender": "Allowed sender",
+      "bulk_mail": "Bulk email",
+      "automatic_sender": "Automatic sender",
+      "ai": "Classified by the AI",
+      "no_ai": "No AI",
+      "timeout": "AI did not answer",
+      "manual": "Corrected by hand"
+    },
+    "actions": {
+      "isTicket": "It is a request",
+      "notTicket": "Not a request",
+      "openTicket": "Open ticket",
+      "pickContact": "Contact who wrote",
+      "createContact": "Add contact",
+      "block": "Block",
+      "blockSender": "Block {{sender}}",
+      "blockDomain": "Block all of {{domain}}",
+      "conversation": "View conversation",
+      "dismiss": "Dismiss"
+    },
+    "done": {
+      "converted": "Ticket opened.",
+      "awaitingContact": "Marked as a request; the contact is missing.",
+      "rejected": "Marked as not a request.",
+      "dismissed": "Message dismissed.",
+      "blocked": "{{pattern}} blocked."
+    },
+    "senders": {
+      "open": "Senders",
+      "title": "Blocked and allowed senders",
+      "description": "Messages from blocked senders never become tickets; those from allowed senders always do. Use an email, a phone number or a domain such as @example.com.",
+      "pattern": "Sender",
+      "placeholder": "name@example.com or @example.com",
+      "verdict": "Rule",
+      "block": "Blocked",
+      "allow": "Allowed",
+      "add": "Add",
+      "empty": "No sender rule yet",
+      "remove": "Remove"
+    }
   }
 }

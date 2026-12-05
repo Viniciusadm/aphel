@@ -635,9 +635,16 @@ async fn set_archived(
     let now = ctx.now();
     let archived_at = archived.then_some(now);
     let mut tx = ctx.begin().await?;
+    let record = RecordRef::new(RecordType::CONTACT, id);
+    if archived {
+        ctx.pipeline().archiving(&mut tx, scope, &record).await?;
+    }
     ContactStore::of(ctx)
         .set_archived(&mut tx, id, archived_at)
         .await?;
+    if !archived {
+        ctx.pipeline().restored(&mut tx, scope, &record).await?;
+    }
     publish_mutation(
         ctx.events(),
         ctx.audit(),

@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { type RecordItem, recordPath, recordsKeys, recordTitle, requireRecordResource } from '@/sdk'
 import { useNotifyDeleted } from '@/features/records/useNotifyDeleted'
+import { useRecordManagement } from '@/features/records/managed'
 export interface RecordLifecycleActionsProps {
   recordType: string
   record: RecordItem
@@ -33,6 +34,9 @@ export function RecordLifecycleActions({
   const resource = requireRecordResource(recordType)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const archived = Boolean(record.archived_at)
+  const management = useRecordManagement(recordType, record)
+  const canArchive = hasPermission(archivePermission) && !management?.archive
+  const canDelete = hasPermission(deletePermission) && !management?.delete
   const name = recordTitle(resource, record)
 
   const archive = useMutation({
@@ -57,13 +61,14 @@ export function RecordLifecycleActions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {archived && <Badge variant="warning">{t('profile.actions.archivedBadge')}</Badge>}
-      {hasPermission(archivePermission) && (
+      {management && <Badge tone="neutral">{t('profile.actions.managedBy', { name: management.ownerName })}</Badge>}
+      {canArchive && (
         <Button size="sm" variant="outline" disabled={archive.isPending} onClick={() => archive.mutate()}>
           {archived ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
           {t(archived ? 'profile.actions.unarchive' : 'profile.actions.archive')}
         </Button>
       )}
-      {hasPermission(deletePermission) && (
+      {canDelete && (
         <Button size="sm" variant="outline" data-destructive onClick={() => setConfirmingDelete(true)}>
           <Trash2 aria-hidden="true" />
           {t('profile.actions.delete')}

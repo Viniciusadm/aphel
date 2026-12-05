@@ -203,6 +203,7 @@ fn inbound(
         message_type: match email.kind() {
             kind if kind.is_automatic() => kind.as_str(),
             _ if truncated => "too_large",
+            _ if email.bulk => aphel_sdk::messaging::BULK_MESSAGE_TYPE,
             _ => "email",
         }
         .to_owned(),

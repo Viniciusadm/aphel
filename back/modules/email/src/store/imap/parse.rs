@@ -162,6 +162,10 @@ pub(crate) fn parse_message(
         auto_submitted: message
             .header_raw("Auto-Submitted")
             .map(|value| value.trim().to_owned()),
+        bulk: aphel_sdk::email::mailbox::is_bulk_mail(
+            message.header_raw("List-Unsubscribe"),
+            message.header_raw("Precedence"),
+        ),
         report_for_message_id: report_for(&message),
         sent_by_account: sent_folder,
     })

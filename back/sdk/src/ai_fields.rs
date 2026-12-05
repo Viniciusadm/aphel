@@ -5,6 +5,9 @@ pub const ACTOR_KIND: &str = "ai";
 pub const ACTOR_ID: &str = "ai_fields";
 pub const FILL_TASK: &str = "ai_fields.fill";
 pub const EXAMPLES_TASK: &str = "ai_fields.examples";
+pub const TRUSTED_CORRECTIONS: &str = "ai_fields.trusted_corrections";
+pub const DECIDED_EVENT: &str = "ai_fields.decided";
+pub const FILL_BLANK_ONLY: &str = "ai_fields.fill_blank_only";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

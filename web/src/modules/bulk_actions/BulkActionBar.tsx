@@ -21,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { type BulkActionContext, useBulkEntity } from '@/sdk'
+import { type BulkActionContext, useBulkEntity, useRecordManagement } from '@/sdk'
 import { useHasReferenceOptions } from '@/kernel/modules/reference-options'
 import { lazyComponent } from '@/lib/lazy-component'
 import { bulkPermission, type BulkRecordType } from './api'
@@ -72,13 +72,18 @@ export function BulkActionBar(context: BulkActionContext) {
   }
   const recordType = context.recordType
   const entity = useBulkEntity(recordType)
+  const management = useRecordManagement(recordType)
   if (!entity) return null
+  const reserved = (entry: MenuEntry) =>
+    (entry.permission === 'archive' && Boolean(management?.archive)) ||
+    (entry.permission === 'delete' && Boolean(management?.delete))
 
   const allowed = (entry: MenuEntry, type: BulkRecordType) =>
     (entry.requires ? hasPermission(entry.requires) : hasPermission(bulkPermission(entity, entry.permission))) &&
     (!entry.dealsOnly || type === 'deals.deal') &&
     (!entry.contactsOnly || type === 'people.person') &&
-    (!entry.reference || references[entry.reference])
+    (!entry.reference || references[entry.reference]) &&
+    !reserved(entry)
   const primary = PRIMARY.filter((entry) => allowed(entry, recordType))
   const more = MORE.filter((entry) => allowed(entry, recordType))
   const destructive = more.filter((entry) => entry.kind === 'delete')

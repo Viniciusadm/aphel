@@ -21,6 +21,7 @@ export const operations = Object.freeze({
   DEALS_MOVE_PIPELINE: 'deals.move_pipeline',
   DEALS_MOVE_STAGE: 'deals.move_stage',
   DOCUMENT_LIBRARY_DELIVER: 'document_library.deliver',
+  DOCUMENT_LIBRARY_FIND: 'document_library.find',
   DOCUMENTS_RENDER: 'documents.render',
   DUPLICATES_CHECK: 'duplicates.check',
   DUPLICATES_DISMISS: 'duplicates.dismiss',

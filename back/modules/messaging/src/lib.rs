@@ -116,7 +116,7 @@ impl Module for MessagingModule {
                     SettingKind::Boolean,
                 )
                 .help("Quando ligado, mensagens de telefones ou e-mails sem contato criam o contato automaticamente; desligado, a conversa fica sem vínculo até alguém vincular")
-                .default_value(json!(true)),
+                .default_value(json!(false)),
             )
             .setting(
                 SettingField::new(

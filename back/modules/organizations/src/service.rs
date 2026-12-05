@@ -462,6 +462,11 @@ async fn set_archived(
     CompanyStore::of(ctx)
         .set_archived(&mut tx, id, archived_at)
         .await?;
+    if !archived {
+        ctx.pipeline()
+            .restored(&mut tx, scope, &RecordRef::new(RecordType::COMPANY, id))
+            .await?;
+    }
     publish_mutation(
         ctx.events(),
         ctx.audit(),

@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import type { RecordItem } from '../types'
+import { recordManagement, useManagedRecordPolicies } from '../managed'
+import { DEFAULT_READ_ONLY_FIELD_KEYS } from './types'
 import { RecordDetailSkeleton } from './RecordDetailSkeleton'
 import { RecordPageLayout, type RecordPageLayoutProps } from './RecordPageLayout'
 import { useRecordDetailData } from './use-record-detail-data'
@@ -21,6 +23,7 @@ export interface RecordDetailPageProps
 export function RecordDetailPage({ recordType, recordId, actions, primaryAction, back, ...layout }: RecordDetailPageProps) {
   const { t } = useTranslation('records-detail')
   const data = useRecordDetailData(recordType, recordId)
+  const policies = useManagedRecordPolicies()
 
   if (data.status === 'not-found' || data.status === 'forbidden') {
     const forbidden = data.status === 'forbidden'
@@ -62,9 +65,17 @@ export function RecordDetailPage({ recordType, recordId, actions, primaryAction,
     )
   }
 
+  const management = recordManagement(policies, recordType, data.record)
+  const readOnly = layout.readOnly || Boolean(management?.allFields)
+  const readOnlyFieldKeys = management
+    ? [...(layout.readOnlyFieldKeys ?? DEFAULT_READ_ONLY_FIELD_KEYS), ...management.lockedFields]
+    : layout.readOnlyFieldKeys
+
   return (
     <RecordPageLayout
       {...layout}
+      readOnly={readOnly}
+      readOnlyFieldKeys={readOnlyFieldKeys}
       recordType={recordType}
       record={data.record}
       schema={data.schema}

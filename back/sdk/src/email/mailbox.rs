@@ -145,6 +145,7 @@ pub struct FetchedEmail {
     pub attachments: Vec<EmailAttachmentContent>,
     pub content_type: Option<String>,
     pub auto_submitted: Option<String>,
+    pub bulk: bool,
     pub report_for_message_id: Option<String>,
     pub sent_by_account: bool,
 }
@@ -178,6 +179,16 @@ impl EmailKind {
     pub fn is_automatic(&self) -> bool {
         *self != Self::Message
     }
+}
+
+pub fn is_bulk_mail(list_unsubscribe: Option<&str>, precedence: Option<&str>) -> bool {
+    list_unsubscribe.is_some_and(|value| !value.trim().is_empty())
+        || precedence.is_some_and(|value| {
+            matches!(
+                value.trim().to_lowercase().as_str(),
+                "bulk" | "list" | "junk"
+            )
+        })
 }
 
 impl FetchedEmail {

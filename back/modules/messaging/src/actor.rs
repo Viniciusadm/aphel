@@ -77,5 +77,5 @@ pub(crate) async fn creates_unknown_contacts(ctx: &Ctx<'_>) -> Result<bool, AppE
     Ok(settings
         .get(SETTING_CREATE_CONTACTS)
         .and_then(Value::as_bool)
-        .unwrap_or(true))
+        .unwrap_or(false))
 }

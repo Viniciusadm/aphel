@@ -97,6 +97,46 @@ fn first_line(text: &str) -> String {
     subject
 }
 
+pub(crate) async fn open_ticket(
+    ctx: &Ctx<'_>,
+    conversation_id: Option<Uuid>,
+    subject: &str,
+    excerpt: &str,
+    channel: &str,
+    requester: Option<String>,
+) -> Result<Option<Uuid>, AppError> {
+    let created = ctx
+        .create_record(
+            TICKET,
+            json!({
+                "subject": subject,
+                "description": excerpt,
+                "channel": channel,
+                "requester_id": requester,
+            }),
+        )
+        .await?;
+    let Some(id) = created
+        .get("id")
+        .and_then(Value::as_str)
+        .and_then(|id| Uuid::parse_str(id).ok())
+    else {
+        return Ok(None);
+    };
+    if let (Some(conversation_id), Some(links)) =
+        (conversation_id, conversation_links(ctx.services()))
+    {
+        links
+            .link(
+                ctx,
+                conversation_id,
+                &RecordRef::new(RecordType::from_static(TICKET), id),
+            )
+            .await?;
+    }
+    Ok(Some(id))
+}
+
 impl Intake {
     async fn kind_of(
         &self,
@@ -212,31 +252,34 @@ impl Intake {
         let channel = text(payload, "channel_kind")
             .map(|kind| channel_of(&kind))
             .unwrap_or("other");
-        let created = ctx
-            .create_record(
-                TICKET,
-                json!({
-                    "subject": subject,
-                    "description": excerpt,
-                    "channel": channel,
-                    "requester_id": requester,
-                }),
-            )
-            .await?;
-        let Some(id) = created
-            .get("id")
-            .and_then(Value::as_str)
-            .and_then(|id| Uuid::parse_str(id).ok())
-        else {
-            return Ok(());
-        };
-        links_service
-            .link(
+        if crate::triage::enabled(&settings) {
+            if crate::triage::open_item(ctx, &linked).await? {
+                return Ok(());
+            }
+            return crate::triage::receive(
                 ctx,
-                conversation_id,
-                &RecordRef::new(RecordType::from_static(TICKET), id),
+                crate::triage::Received {
+                    conversation_id,
+                    subject,
+                    excerpt,
+                    channel,
+                    requester,
+                    sender: text(payload, "peer"),
+                    sender_name: text(payload, "peer_name"),
+                    message_type: text(payload, "message_type"),
+                },
             )
-            .await?;
+            .await;
+        }
+        open_ticket(
+            ctx,
+            Some(conversation_id),
+            &subject,
+            &excerpt,
+            channel,
+            requester,
+        )
+        .await?;
         Ok(())
     }
 

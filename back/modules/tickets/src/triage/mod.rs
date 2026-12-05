@@ -1,0 +1,584 @@
+pub(crate) mod http;
+mod store;
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use chrono::Duration;
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+use aphel_contract_crm::CrmRecordTypes;
+use aphel_kernel::Ctx;
+use aphel_kernel::errors::AppError;
+use aphel_sdk::ai_fields::{
+    AiFieldDefault, AiFieldKind, DECIDED_EVENT, FILL_BLANK_ONLY, FILL_TASK, TRUSTED_CORRECTIONS,
+};
+use aphel_sdk::messaging::{BULK_MESSAGE_TYPE, conversation_links};
+use aphel_sdk::platform::application::custom_objects::RecordTypeCatalog;
+use aphel_sdk::platform::application::fields::builtin::{
+    field, record_field, timestamps, with_fields,
+};
+use aphel_sdk::platform::application::fields::{EntityDefinition, EntityTraits};
+use aphel_sdk::platform::application::jobs::ScheduledJobDefinition;
+use aphel_sdk::platform::application::shared::{
+    DomainEvent, EventConsumer, JobContext, JobHandler, RecordRef, RecordType,
+};
+use aphel_sdk::platform::database::Db;
+use aphel_sdk::platform::domain::access::{AccessScope, Permission};
+use aphel_sdk::platform::domain::fields::FieldType;
+use aphel_sdk::platform::infrastructure::audit::MySqlAuditLog;
+use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
+use aphel_sdk::records::GenericRecordHandler;
+use aphel_sdk::tickets::{INBOUND, TRIAGE};
+
+use crate::labels;
+
+pub(crate) const TABLE: &str = "ticket_inbound";
+pub(crate) const SETTING_TRIAGE: &str = "triage_messages";
+
+pub(crate) const CATEGORY_REQUEST: &str = "request";
+pub(crate) const CATEGORY_SPAM: &str = "spam";
+pub(crate) const CATEGORY_PROMOTION: &str = "promotion";
+pub(crate) const CATEGORY_UNRELATED: &str = "unrelated";
+pub(crate) const CATEGORIES: [&str; 4] = [
+    CATEGORY_REQUEST,
+    CATEGORY_SPAM,
+    CATEGORY_PROMOTION,
+    CATEGORY_UNRELATED,
+];
+
+pub(crate) const STATUS_CLASSIFYING: &str = "classifying";
+pub(crate) const STATUS_RESOLVING: &str = "resolving";
+pub(crate) const STATUS_AWAITING_CONTACT: &str = "awaiting_contact";
+pub(crate) const STATUS_NOT_TICKET: &str = "not_ticket";
+pub(crate) const STATUS_CONVERTED: &str = "converted";
+pub(crate) const STATUS_DISMISSED: &str = "dismissed";
+
+pub(crate) const VERDICT_ALLOW: &str = "allow";
+pub(crate) const VERDICT_BLOCK: &str = "block";
+
+const REASON_BLOCKED: &str = "blocked_sender";
+const REASON_ALLOWED: &str = "allowed_sender";
+const REASON_BULK: &str = "bulk_mail";
+const REASON_AUTOMATIC: &str = "automatic_sender";
+const REASON_AI: &str = "ai";
+const REASON_NO_AI: &str = "no_ai";
+const REASON_TIMEOUT: &str = "timeout";
+pub(crate) const REASON_MANUAL: &str = "manual";
+
+const CONTACT_CREATED: &str = "contact.created";
+const CONTACT_UPDATED: &str = "contact.updated";
+const SWEEP_JOB: &str = "tickets.triage_sweep";
+const SWEEP_CRON: &str = "0 */5 * * * *";
+const STALE_MINUTES: i64 = 10;
+const AUTOMATIC_PREFIXES: [&str; 8] = [
+    "noreply",
+    "no-reply",
+    "no_reply",
+    "donotreply",
+    "do-not-reply",
+    "newsletter",
+    "marketing",
+    "mailer",
+];
+
+fn select(
+    key: &str,
+    label: &str,
+    options: &[(&str, &str)],
+) -> Result<aphel_sdk::platform::application::fields::SystemField, AppError> {
+    let mut select = field(key, labels(label), FieldType::Select)?;
+    for (value, label) in options {
+        select = select.with_option(*value, labels(label), None);
+    }
+    Ok(select)
+}
+
+pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
+    let record_type = RecordType::from_static(INBOUND);
+    let permission = Permission::from_static(TRIAGE);
+    let definition = EntityDefinition::new(record_type.clone(), TABLE, permission.clone())
+        .events("ticket_inbound")
+        .capabilities(
+            EntityTraits::default()
+                .with_trait(TRUSTED_CORRECTIONS)
+                .with_trait(FILL_BLANK_ONLY)
+                .localized_labels(labels("Received messages"))
+                .singular_labels(labels("Received message"))
+                .related_record("contact_id", RecordType::CONTACT)
+                .free_text_fields(&["sender_name", "sender", "excerpt"]),
+        )
+        .update_permission(permission.clone())
+        .title_field("subject")
+        .soft_delete_column("deleted_at")
+        .system_field(
+            field("subject", labels("Subject"), FieldType::Text)?
+                .required()
+                .searchable(),
+        )
+        .system_field(field("excerpt", labels("Excerpt"), FieldType::LongText)?.searchable())
+        .system_field(field("sender", labels("Sender"), FieldType::Text)?.searchable())
+        .system_field(field("sender_name", labels("Sender name"), FieldType::Text)?.searchable())
+        .system_field(select(
+            "channel",
+            "Channel",
+            &[
+                ("whatsapp", "WhatsApp"),
+                ("telegram", "Telegram"),
+                ("email", "Email"),
+                ("phone", "Phone"),
+                ("web", "Web"),
+                ("internal", "Internal"),
+                ("other", "Other"),
+            ],
+        )?)
+        .system_field(
+            field("conversation_id", labels("Conversation"), FieldType::Text)?.owner_managed(),
+        )
+        .system_field(record_field(
+            "contact_id",
+            labels("Contact"),
+            RecordType::CONTACT.as_str(),
+        )?)
+        .system_field(select(
+            "category",
+            "Category",
+            &[
+                (CATEGORY_REQUEST, "Request"),
+                (CATEGORY_SPAM, "Spam"),
+                (CATEGORY_PROMOTION, "Promotion"),
+                (CATEGORY_UNRELATED, "Unrelated"),
+            ],
+        )?)
+        .system_field(select(
+            "status",
+            "Triage status",
+            &[
+                (STATUS_CLASSIFYING, "Classifying"),
+                (STATUS_RESOLVING, "Classifying"),
+                (STATUS_AWAITING_CONTACT, "Awaiting contact"),
+                (STATUS_NOT_TICKET, "Not a ticket"),
+                (STATUS_CONVERTED, "Converted"),
+                (STATUS_DISMISSED, "Dismissed"),
+            ],
+        )?)
+        .system_field(field("reason", labels("Reason"), FieldType::Text)?)
+        .system_field(record_field(
+            "ticket_id",
+            labels("Ticket"),
+            aphel_sdk::tickets::TICKET,
+        )?);
+    Ok(with_fields(definition, timestamps()?)
+        .generic_mutations(permission.clone(), permission)
+        .handler(Arc::new(GenericRecordHandler::new(record_type))))
+}
+
+pub(crate) fn ai_rule() -> AiFieldDefault {
+    AiFieldDefault::new(
+        INBOUND,
+        "category",
+        AiFieldKind::Classify,
+        80,
+        "Whether the message asks the team for something. request: someone asks for a service, a document, information or help, reports a problem, or answers about an ongoing matter. spam: unsolicited or fraudulent messages, phishing, scams. promotion: offers, advertising, newsletters, invitations to events and webinars, sales pitches. unrelated: anything else that needs no action, such as thanks with nothing to do, automatic notices or messages for someone else. When unsure between request and something else, answer request.",
+    )
+}
+
+pub(crate) fn enabled(settings: &Value) -> bool {
+    settings
+        .get(SETTING_TRIAGE)
+        .and_then(Value::as_bool)
+        .unwrap_or(true)
+}
+
+pub(crate) fn system_ctx<'a>(
+    scope: &'a AccessScope,
+    pool: &Db,
+    registry: Arc<aphel_sdk::platform::application::fields::RecordTypeRegistry>,
+) -> Ctx<'a> {
+    Ctx::from_parts(
+        scope,
+        pool.clone(),
+        registry,
+        Arc::new(MySqlEventPublisher::new()),
+        Arc::new(MySqlAuditLog::new()),
+    )
+}
+
+fn domain(sender: &str) -> Option<&str> {
+    sender.rsplit_once('@').map(|(_, domain)| domain)
+}
+
+fn patterns(sender: &str) -> Vec<String> {
+    let sender = sender.trim().to_lowercase();
+    let mut out = vec![sender.clone()];
+    if let Some(domain) = domain(&sender) {
+        out.push(format!("@{domain}"));
+    }
+    out
+}
+
+fn automatic_sender(sender: &str) -> bool {
+    let local = sender.split('@').next().unwrap_or_default().to_lowercase();
+    sender.contains('@')
+        && AUTOMATIC_PREFIXES
+            .iter()
+            .any(|prefix| local.starts_with(prefix))
+}
+
+async fn prefilter(
+    ctx: &Ctx<'_>,
+    sender: Option<&str>,
+    message_type: Option<&str>,
+) -> Result<Option<(&'static str, &'static str)>, AppError> {
+    if let Some(sender) = sender {
+        match store::verdict(ctx.pool(), &patterns(sender))
+            .await?
+            .as_deref()
+        {
+            Some(VERDICT_BLOCK) => return Ok(Some((CATEGORY_SPAM, REASON_BLOCKED))),
+            Some(VERDICT_ALLOW) => return Ok(Some((CATEGORY_REQUEST, REASON_ALLOWED))),
+            _ => {}
+        }
+    }
+    if message_type == Some(BULK_MESSAGE_TYPE) {
+        return Ok(Some((CATEGORY_PROMOTION, REASON_BULK)));
+    }
+    if sender.is_some_and(automatic_sender) {
+        return Ok(Some((CATEGORY_PROMOTION, REASON_AUTOMATIC)));
+    }
+    Ok(None)
+}
+
+async fn ai_ready(ctx: &Ctx<'_>) -> bool {
+    match aphel_sdk::ai::gateway(ctx) {
+        Ok(gateway) => gateway.is_routed(ctx, FILL_TASK).await.unwrap_or(false),
+        Err(_) => false,
+    }
+}
+
+pub(crate) struct Received<'a> {
+    pub conversation_id: Uuid,
+    pub subject: String,
+    pub excerpt: String,
+    pub channel: &'a str,
+    pub requester: Option<String>,
+    pub sender: Option<String>,
+    pub sender_name: Option<String>,
+    pub message_type: Option<String>,
+}
+
+pub(crate) async fn open_item(ctx: &Ctx<'_>, links: &[RecordRef]) -> Result<bool, AppError> {
+    for link in links
+        .iter()
+        .filter(|link| link.record_type.as_str() == INBOUND)
+    {
+        let status = ctx
+            .load_record(INBOUND, link.record_id)
+            .await?
+            .and_then(|record| {
+                record
+                    .get("status")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+            });
+        if status.as_deref().is_some_and(|status| {
+            [
+                STATUS_CLASSIFYING,
+                STATUS_RESOLVING,
+                STATUS_AWAITING_CONTACT,
+                STATUS_NOT_TICKET,
+            ]
+            .contains(&status)
+        }) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+pub(crate) async fn receive(ctx: &Ctx<'_>, received: Received<'_>) -> Result<(), AppError> {
+    let decided = prefilter(
+        ctx,
+        received.sender.as_deref(),
+        received.message_type.as_deref(),
+    )
+    .await?;
+    let ai = decided.is_none() && ai_ready(ctx).await;
+    let created = ctx
+        .create_record(
+            INBOUND,
+            json!({
+                "subject": received.subject,
+                "excerpt": received.excerpt,
+                "sender": received.sender.as_deref().map(|sender| sender.trim().to_lowercase()),
+                "sender_name": received.sender_name,
+                "channel": received.channel,
+                "conversation_id": received.conversation_id.to_string(),
+                "contact_id": received.requester,
+                "category": decided.map(|(category, _)| category),
+                "reason": decided.map(|(_, reason)| reason),
+                "status": STATUS_CLASSIFYING,
+            }),
+        )
+        .await?;
+    let Some(id) = created
+        .get("id")
+        .and_then(Value::as_str)
+        .and_then(|id| Uuid::parse_str(id).ok())
+    else {
+        return Ok(());
+    };
+    if let Some(links) = conversation_links(ctx.services()) {
+        links
+            .link(
+                ctx,
+                received.conversation_id,
+                &RecordRef::new(RecordType::from_static(INBOUND), id),
+            )
+            .await?;
+    }
+    if !ai {
+        resolve(
+            ctx,
+            id,
+            if decided.is_some() {
+                None
+            } else {
+                Some(REASON_NO_AI)
+            },
+        )
+        .await?;
+    }
+    Ok(())
+}
+
+fn text<'a>(record: &'a Value, key: &str) -> Option<&'a str> {
+    record
+        .get(key)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+}
+
+pub(crate) async fn resolve(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), AppError> {
+    if !store::claim(ctx.pool(), id).await? {
+        return Ok(());
+    }
+    let outcome = conclude(ctx, id, reason).await;
+    if outcome.is_err() {
+        store::release(ctx.pool(), id).await?;
+    }
+    outcome
+}
+
+async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), AppError> {
+    let Some(record) = ctx.load_record(INBOUND, id).await? else {
+        return Ok(());
+    };
+    let category = text(&record, "category").unwrap_or(CATEGORY_REQUEST);
+    let reason = text(&record, "reason")
+        .map(str::to_owned)
+        .or_else(|| reason.map(str::to_owned))
+        .unwrap_or_else(|| REASON_AI.to_owned());
+    if category != CATEGORY_REQUEST {
+        ctx.update_record(
+            INBOUND,
+            id,
+            json!({ "status": STATUS_NOT_TICKET, "reason": reason }),
+        )
+        .await?;
+        return Ok(());
+    }
+    let Some(contact) = text(&record, "contact_id").map(str::to_owned) else {
+        ctx.update_record(
+            INBOUND,
+            id,
+            json!({ "status": STATUS_AWAITING_CONTACT, "reason": reason }),
+        )
+        .await?;
+        return Ok(());
+    };
+    let ticket = convert(ctx, &record, &contact).await?;
+    ctx.update_record(
+        INBOUND,
+        id,
+        json!({
+            "status": STATUS_CONVERTED,
+            "category": CATEGORY_REQUEST,
+            "reason": reason,
+            "ticket_id": ticket.map(|ticket| ticket.to_string()),
+        }),
+    )
+    .await?;
+    Ok(())
+}
+
+async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<Uuid>, AppError> {
+    let conversation_id = text(record, "conversation_id").and_then(|id| Uuid::parse_str(id).ok());
+    let ticket = crate::intake::open_ticket(
+        ctx,
+        conversation_id,
+        text(record, "subject").unwrap_or_default(),
+        text(record, "excerpt").unwrap_or_default(),
+        text(record, "channel").unwrap_or("other"),
+        Some(contact.to_owned()),
+    )
+    .await?;
+    if let (Some(conversation_id), Some(links), Ok(contact)) = (
+        conversation_id,
+        conversation_links(ctx.services()),
+        Uuid::parse_str(contact),
+    ) {
+        links
+            .link(
+                ctx,
+                conversation_id,
+                &RecordRef::new(RecordType::CONTACT, contact),
+            )
+            .await?;
+    }
+    Ok(ticket)
+}
+
+pub(crate) async fn release_for_contact(ctx: &Ctx<'_>, contact: &Value) -> Result<(), AppError> {
+    let Some(contact_id) = contact.get("id").and_then(Value::as_str) else {
+        return Ok(());
+    };
+    let mut senders: Vec<String> = ["email", "phone", "mobile"]
+        .iter()
+        .filter_map(|key| text(contact, key))
+        .map(str::to_lowercase)
+        .collect();
+    let phones: Vec<String> = senders
+        .iter()
+        .map(|value| {
+            value
+                .chars()
+                .filter(char::is_ascii_digit)
+                .collect::<String>()
+        })
+        .filter(|digits| digits.len() >= 10)
+        .flat_map(|digits| {
+            [
+                digits.clone(),
+                format!("+{digits}"),
+                format!("+55{digits}"),
+                format!("55{digits}"),
+            ]
+        })
+        .collect();
+    senders.extend(phones);
+    for id in store::awaiting_from(ctx.pool(), STATUS_AWAITING_CONTACT, &senders).await? {
+        link_contact(ctx, id, contact_id).await?;
+    }
+    Ok(())
+}
+
+pub(crate) async fn link_contact(
+    ctx: &Ctx<'_>,
+    id: Uuid,
+    contact_id: &str,
+) -> Result<(), AppError> {
+    let Some(record) = ctx.load_record(INBOUND, id).await? else {
+        return Ok(());
+    };
+    if text(&record, "status") != Some(STATUS_AWAITING_CONTACT) {
+        return Ok(());
+    }
+    let ticket = convert(ctx, &record, contact_id).await?;
+    ctx.update_record(
+        INBOUND,
+        id,
+        json!({
+            "contact_id": contact_id,
+            "status": STATUS_CONVERTED,
+            "ticket_id": ticket.map(|ticket| ticket.to_string()),
+        }),
+    )
+    .await?;
+    Ok(())
+}
+
+pub(crate) struct Decisions {
+    pool: Db,
+    catalog: Arc<RecordTypeCatalog>,
+}
+
+impl Decisions {
+    pub(crate) fn shared(pool: Db, catalog: Arc<RecordTypeCatalog>) -> Arc<dyn EventConsumer> {
+        Arc::new(Self { pool, catalog })
+    }
+}
+
+#[async_trait]
+impl EventConsumer for Decisions {
+    fn name(&self) -> &str {
+        "tickets.triage"
+    }
+
+    fn accepts(&self, event_type: &str) -> bool {
+        event_type == DECIDED_EVENT
+            || event_type == CONTACT_CREATED
+            || event_type == CONTACT_UPDATED
+    }
+
+    async fn consume(&self, event: &DomainEvent) -> Result<(), AppError> {
+        let Some(record) = &event.record else {
+            return Ok(());
+        };
+        let scope = AccessScope::system();
+        let ctx = system_ctx(&scope, &self.pool, self.catalog.registry().await?);
+        if event.event_type == DECIDED_EVENT {
+            if record.record_type.as_str() != INBOUND {
+                return Ok(());
+            }
+            return resolve(&ctx, record.record_id, Some(REASON_AI)).await;
+        }
+        if record.record_type != RecordType::CONTACT {
+            return Ok(());
+        }
+        let Some(contact) = ctx
+            .load_record(RecordType::CONTACT.as_str(), record.record_id)
+            .await?
+        else {
+            return Ok(());
+        };
+        release_for_contact(&ctx, &contact).await
+    }
+}
+
+pub(crate) fn sweep_schedule() -> Result<ScheduledJobDefinition, AppError> {
+    Ok(ScheduledJobDefinition::new(SWEEP_JOB, SWEEP_CRON)?.with_max_attempts(1))
+}
+
+pub(crate) struct Sweep {
+    pool: Db,
+    catalog: Arc<RecordTypeCatalog>,
+}
+
+impl Sweep {
+    pub(crate) fn shared(pool: Db, catalog: Arc<RecordTypeCatalog>) -> Arc<dyn JobHandler> {
+        Arc::new(Self { pool, catalog })
+    }
+}
+
+#[async_trait]
+impl JobHandler for Sweep {
+    fn kind(&self) -> &str {
+        SWEEP_JOB
+    }
+
+    async fn handle(&self, _context: &JobContext, _payload: Value) -> Result<(), AppError> {
+        let scope = AccessScope::system();
+        let ctx = system_ctx(&scope, &self.pool, self.catalog.registry().await?);
+        let before = ctx.now() - Duration::minutes(STALE_MINUTES);
+        for id in store::stale(ctx.pool(), before).await? {
+            store::release(ctx.pool(), id).await?;
+            if let Err(error) = resolve(&ctx, id, Some(REASON_TIMEOUT)).await {
+                tracing::warn!(%error, %id, "received message triage could not be concluded");
+            }
+        }
+        Ok(())
+    }
+}

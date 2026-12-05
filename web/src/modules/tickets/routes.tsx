@@ -14,6 +14,13 @@ export const ticketsRoutes: RouteObject[] = [
         },
       },
       {
+        path: 'triage',
+        lazy: async () => {
+          const { TriagePage } = await import('./TriagePage')
+          return { element: <Overridable id="tickets.TriagePage" component={TriagePage} /> }
+        },
+      },
+      {
         path: ':id',
         lazy: async () => {
           const { TicketDetailPage } = await import('./TicketDetailPage')

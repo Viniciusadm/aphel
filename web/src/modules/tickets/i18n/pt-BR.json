@@ -99,5 +99,70 @@
       "internal": "Interno",
       "other": "Outro"
     }
+  },
+  "triage": {
+    "nav": "Triagem",
+    "title": "Triagem de mensagens",
+    "description": "Mensagens recebidas que não viraram chamado: as que parecem spam, oferta ou sem relação e os pedidos de quem ainda não tem contato cadastrado. Cada correção ensina a IA.",
+    "pending_one": "{{count}} pedido sem contato",
+    "pending_other": "{{count}} pedidos sem contato",
+    "error": "Não foi possível carregar a triagem.",
+    "tabs": {
+      "notTicket": "Spam, ofertas e sem relação",
+      "awaitingContact": "Chamados sem contato"
+    },
+    "empty": {
+      "notTicket": "Nada separado como spam ou oferta",
+      "awaitingContact": "Nenhum pedido esperando contato",
+      "description": "As mensagens novas aparecem aqui quando a triagem as separa."
+    },
+    "categories": {
+      "request": "Chamado",
+      "spam": "Spam",
+      "promotion": "Oferta ou propaganda",
+      "unrelated": "Sem relação"
+    },
+    "reasons": {
+      "blocked_sender": "Remetente bloqueado",
+      "allowed_sender": "Remetente liberado",
+      "bulk_mail": "E-mail em massa",
+      "automatic_sender": "Remetente automático",
+      "ai": "Classificado pela IA",
+      "no_ai": "Sem IA",
+      "timeout": "IA não respondeu",
+      "manual": "Corrigido à mão"
+    },
+    "actions": {
+      "isTicket": "É chamado",
+      "notTicket": "Não é chamado",
+      "openTicket": "Abrir chamado",
+      "pickContact": "Contato que enviou",
+      "createContact": "Cadastrar contato",
+      "block": "Bloquear",
+      "blockSender": "Bloquear {{sender}}",
+      "blockDomain": "Bloquear todo {{domain}}",
+      "conversation": "Ver conversa",
+      "dismiss": "Descartar"
+    },
+    "done": {
+      "converted": "Chamado aberto.",
+      "awaitingContact": "Marcado como chamado; falta o contato.",
+      "rejected": "Marcado como não sendo chamado.",
+      "dismissed": "Mensagem descartada.",
+      "blocked": "{{pattern}} bloqueado."
+    },
+    "senders": {
+      "open": "Remetentes",
+      "title": "Remetentes bloqueados e liberados",
+      "description": "Mensagens de remetentes bloqueados nunca viram chamado; as de liberados sempre viram. Use um e-mail, um telefone ou um domínio como @exemplo.com.br.",
+      "pattern": "Remetente",
+      "placeholder": "nome@exemplo.com.br ou @exemplo.com.br",
+      "verdict": "Regra",
+      "block": "Bloqueado",
+      "allow": "Liberado",
+      "add": "Adicionar",
+      "empty": "Nenhum remetente cadastrado",
+      "remove": "Remover"
+    }
   }
 }

@@ -21,6 +21,7 @@ export declare const operations: {
   readonly DEALS_MOVE_PIPELINE: 'deals.move_pipeline'
   readonly DEALS_MOVE_STAGE: 'deals.move_stage'
   readonly DOCUMENT_LIBRARY_DELIVER: 'document_library.deliver'
+  readonly DOCUMENT_LIBRARY_FIND: 'document_library.find'
   readonly DOCUMENTS_RENDER: 'documents.render'
   readonly DUPLICATES_CHECK: 'duplicates.check'
   readonly DUPLICATES_DISMISS: 'duplicates.dismiss'

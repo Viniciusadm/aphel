@@ -83,6 +83,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(plugin_changes))
         .routes(routes!(plugin_change_stream))
         .routes(routes!(host_catalog))
+        .routes(routes!(managed_records))
         .routes(routes!(catalog_readiness))
         .route("/p/{key}/{*path}", any(dispatch))
 }
@@ -606,6 +607,26 @@ async fn readiness_of(state: &AppState) -> Result<registry::CatalogReadiness, Ap
         }
     }
     Ok(registry::readiness())
+}
+
+#[utoipa::path(
+    get,
+    path = "/wasm-runtime/managed-records",
+    tag = TAG,
+    operation_id = "plugins_managed_records",
+    security(("session_cookie" = [])),
+    description = "Lists the records enabled plugins keep in sync from another system (`managed_records` in their manifests), for any signed-in person. A policy covers every record of `record_type`, or only those whose `when_field` is filled; `create`, `delete` and `archive` set to `owner` are reserved to the plugin, and `fields` (`*` for all) cannot be changed by people, API tokens or automations. Such writes answer 409 `record_managed`.",
+    responses(
+        (status = 200, description = "Managed record policies", body = Data<Vec<crate::managed::ManagedRecordPolicy>>),
+        (status = 401, description = "Missing or invalid credentials (`unauthorized`)", body = ErrorEnvelope),
+    )
+)]
+async fn managed_records(
+    State(state): State<AppState>,
+    _tenant: AuthContext,
+) -> Result<Json<Data<Vec<crate::managed::ManagedRecordPolicy>>>, ApiError> {
+    let snapshot = registry::current(&state.db()?).await?;
+    Ok(Json(Data::new(crate::managed::policies(&snapshot))))
 }
 
 #[utoipa::path(

@@ -6,8 +6,8 @@ use uuid::Uuid;
 use crate::fields::examples;
 use crate::fields::jobs;
 use crate::fields::model::{
-    DECISION_ACCEPTED, DECISION_CORRECTED, DECISION_SUGGESTED, Decision, EXAMPLE_PENDING, Example,
-    TRIGGER_CREATED,
+    DECISION_ACCEPTED, DECISION_CORRECTED, DECISION_SUGGESTED, Decision, EXAMPLE_APPROVED,
+    EXAMPLE_PENDING, Example, TRIGGER_CREATED,
 };
 use crate::fields::options;
 use crate::fields::rules;
@@ -72,6 +72,11 @@ pub(crate) async fn after_save(
             {
                 return Ok(());
             }
+            let blank_only = args.registry.require(record_type).is_ok_and(|definition| {
+                definition
+                    .capabilities
+                    .has_trait(aphel_sdk::ai_fields::FILL_BLANK_ONLY)
+            });
             MySqlJobQueue::new(ctx.pool.clone())
                 .enqueue(
                     ctx.tx,
@@ -79,7 +84,7 @@ pub(crate) async fn after_save(
                         record_type,
                         args.record.record_id,
                         TRIGGER_CREATED,
-                        !is_person(ctx.scope),
+                        !is_person(ctx.scope) && !blank_only,
                         None,
                         Vec::new(),
                         is_person(ctx.scope).then(|| ctx.scope.user_id().as_str().to_owned()),
@@ -89,6 +94,11 @@ pub(crate) async fn after_save(
                 .map(|_| ())
         }
         WriteMode::Update if is_person(ctx.scope) => {
+            let trusted = args.registry.require(record_type).is_ok_and(|definition| {
+                definition
+                    .capabilities
+                    .has_trait(aphel_sdk::ai_fields::TRUSTED_CORRECTIONS)
+            });
             for change in &args.changes {
                 let Some(decision) =
                     store::open_decision(ctx.tx, record_type, args.record.record_id, &change.field)
@@ -96,7 +106,7 @@ pub(crate) async fn after_save(
                 else {
                     continue;
                 };
-                learn(&record_ctx, ctx.tx, decision, &change.new).await?;
+                learn(&record_ctx, ctx.tx, decision, &change.new, trusted).await?;
             }
             Ok(())
         }
@@ -109,6 +119,7 @@ async fn learn(
     tx: &mut aphel_sdk::platform::database::Tx,
     decision: Decision,
     new_value: &Value,
+    trusted: bool,
 ) -> Result<(), AppError> {
     let user = ctx.scope.user_id().as_str().to_owned();
     let now = ctx.now();
@@ -147,6 +158,7 @@ async fn learn(
         .await?
         .unwrap_or_default();
     let correct = (!new_value.is_null()).then(|| new_value.clone());
+    let approved = trusted && correct.is_some();
     let correct_label = match &correct {
         Some(value) => label(ctx, &decision, value).await,
         None => None,
@@ -162,11 +174,16 @@ async fn learn(
         correct_value: correct,
         correct_label,
         note: None,
-        status: EXAMPLE_PENDING.to_owned(),
+        status: if approved {
+            EXAMPLE_APPROVED
+        } else {
+            EXAMPLE_PENDING
+        }
+        .to_owned(),
         version: 1,
-        created_by: Some(user),
-        reviewed_by: None,
-        reviewed_at: None,
+        created_by: Some(user.clone()),
+        reviewed_by: approved.then(|| user.clone()),
+        reviewed_at: approved.then_some(now),
         created_at: now,
         updated_at: now,
     };

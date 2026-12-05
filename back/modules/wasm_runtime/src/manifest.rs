@@ -149,6 +149,46 @@ pub struct PluginManifest {
     pub ui: Option<crate::ui::UiSpec>,
     #[serde(default)]
     pub settings_permission: Option<String>,
+    #[serde(default)]
+    pub managed_records: Vec<ManagedRecordSpec>,
+}
+
+pub const MANAGED_ALL_FIELDS: &str = "*";
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum ManagedAction {
+    #[default]
+    Anyone,
+    Owner,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ManagedRecordSpec {
+    pub record_type: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub when_field: Option<String>,
+    #[serde(default)]
+    pub create: ManagedAction,
+    #[serde(default)]
+    pub delete: ManagedAction,
+    #[serde(default)]
+    pub archive: ManagedAction,
+    #[serde(default)]
+    pub fields: Vec<String>,
+}
+
+impl ManagedRecordSpec {
+    pub fn locks_all_fields(&self) -> bool {
+        self.fields.iter().any(|field| field == MANAGED_ALL_FIELDS)
+    }
+
+    pub fn locks_field(&self, field: &str) -> bool {
+        self.locks_all_fields()
+            || self.fields.iter().any(|locked| locked == field)
+            || self.when_field.as_deref() == Some(field)
+    }
 }
 
 pub const OWN_ENTITIES_VISIBILITY: &[&str] = &["visible", "hidden"];
@@ -1158,6 +1198,7 @@ impl PluginManifest {
             }
             self.validate_field(&path, &extension.field, &mut violations);
         }
+        self.validate_managed_records(&mut violations);
         for (index, declaration) in self.hooks.declare.iter().enumerate() {
             let path = format!("hooks.declare[{index}]");
             if !self.owns_key(&declaration.key)
@@ -1907,6 +1948,61 @@ impl PluginManifest {
                 .permissions
                 .iter()
                 .any(|declared| declared.key == permission.as_str())
+    }
+
+    fn validate_managed_records(&self, violations: &mut Vec<FieldViolation>) {
+        for (index, managed) in self.managed_records.iter().enumerate() {
+            let path = format!("managed_records[{index}]");
+            if managed.record_type.trim().is_empty() {
+                violations.push(FieldViolation::new(
+                    format!("{path}.record_type"),
+                    "is required",
+                ));
+            }
+            if let Some(field) = &managed.when_field
+                && !self.fields.iter().any(|extension| {
+                    extension.record_type == managed.record_type && &extension.field.key == field
+                })
+            {
+                violations.push(FieldViolation::new(
+                    format!("{path}.when_field"),
+                    "must be a field this plugin adds to the record type in `fields`",
+                ));
+            }
+            if managed.when_field.is_some() && managed.create == ManagedAction::Owner {
+                violations.push(FieldViolation::new(
+                    format!("{path}.create"),
+                    "cannot be reserved together with `when_field`",
+                ));
+            }
+            for (field_index, field) in managed.fields.iter().enumerate() {
+                if field != MANAGED_ALL_FIELDS && !is_key(field, 64) {
+                    violations.push(FieldViolation::new(
+                        format!("{path}.fields[{field_index}]"),
+                        "must be `*` or a field key",
+                    ));
+                }
+            }
+            if managed.fields.is_empty()
+                && [managed.create, managed.delete, managed.archive]
+                    .iter()
+                    .all(|action| *action == ManagedAction::Anyone)
+            {
+                violations.push(FieldViolation::new(
+                    path.clone(),
+                    "must lock fields or reserve create, delete or archive to the plugin",
+                ));
+            }
+            if self.managed_records[..index].iter().any(|previous| {
+                previous.record_type == managed.record_type
+                    && previous.when_field == managed.when_field
+            }) {
+                violations.push(FieldViolation::new(
+                    format!("{path}.record_type"),
+                    "is declared twice with the same `when_field`",
+                ));
+            }
+        }
     }
 
     fn validate_field(&self, path: &str, field: &FieldDef, violations: &mut Vec<FieldViolation>) {
