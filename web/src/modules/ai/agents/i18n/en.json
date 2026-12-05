@@ -110,5 +110,19 @@
   "reply": {
     "use": "Copilot reply",
     "from": "Suggested by {{agent}} on {{date}}"
+  },
+  "status": {
+    "label": "Agent status",
+    "meta": "{{agent}} · {{date}}",
+    "details": "See what the agent did",
+    "openApprovals": "Open approvals",
+    "phases": {
+      "queued": "The agent will look at this shortly",
+      "running": "Agent working…",
+      "waiting": "Reply waiting for approval",
+      "resolved": "Agent handled it",
+      "handoff": "Agent handed it to the team",
+      "failed": "The agent did not finish"
+    }
   }
 }

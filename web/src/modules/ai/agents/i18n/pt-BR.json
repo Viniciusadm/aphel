@@ -110,5 +110,19 @@
   "reply": {
     "use": "Resposta do copiloto",
     "from": "Sugestão de {{agent}} em {{date}}"
+  },
+  "status": {
+    "label": "Situação do agente",
+    "meta": "{{agent}} · {{date}}",
+    "details": "Ver o que o agente fez",
+    "openApprovals": "Abrir aprovações",
+    "phases": {
+      "queued": "O agente vai analisar em instantes",
+      "running": "Agente analisando…",
+      "waiting": "Resposta aguardando aprovação",
+      "resolved": "Agente atendeu",
+      "handoff": "Agente passou para a equipe",
+      "failed": "O agente não terminou"
+    }
   }
 }
