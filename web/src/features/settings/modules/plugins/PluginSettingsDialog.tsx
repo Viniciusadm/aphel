@@ -22,6 +22,8 @@ import { numberMaxLength } from '../form'
 import { PLUGINS_PATH, type InstalledPlugin, type PluginSetting } from './types'
 import { Field } from '@/components/ui/field'
 import { HttpCredentialInput } from './HttpCredentialInput'
+import { RecordFieldInput } from '@/components/fields/RecordFieldInput'
+import { getRecordResource } from '@/sdk'
 
 interface EntityOptionsProps {
   id: string
@@ -221,6 +223,14 @@ export function PluginSettingsDialog({ plugin, onClose, onSaved, save }: PluginS
                     id={inputId}
                     disabled={willClear || saving}
                     onChange={(next) => setDraft((previous) => ({ ...previous, [setting.key]: next }))}
+                  />
+                ) : setting.options_from && setting.type === 'text' && setting.options_from.value === 'id' && getRecordResource(setting.options_from.entity) ? (
+                  <RecordFieldInput
+                    id={inputId}
+                    targetRecordType={setting.options_from.entity}
+                    disabled={saving}
+                    value={typeof value === 'string' && value ? value : null}
+                    onChange={(next) => setDraft((previous) => ({ ...previous, [setting.key]: next ?? '' }))}
                   />
                 ) : setting.options_from && setting.type === 'text' ? (
                   <EntityOptionsSelect
