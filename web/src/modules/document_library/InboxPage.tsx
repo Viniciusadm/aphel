@@ -180,20 +180,22 @@ function InboxRow({ item, types, onResolve, onDiscard }: { item: InboxItem; type
     formatDateTime(item.created_at, formatting),
   ].filter(Boolean)
   return (
-    <li className="grid gap-2 rounded-md border px-3 py-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <FileQuestion className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="grid min-w-0 flex-1 gap-0.5">
-          <span className="flex min-w-0 flex-wrap items-center gap-2">
-            <a className="truncate font-medium text-primary underline-offset-2 hover:underline" href={inboxFileUrl(item.id)} target="_blank" rel="noreferrer">
-              {item.file_name}
-              <ExternalLink className="ml-1 inline size-3.5" aria-hidden="true" />
-            </a>
-            <Badge tone="warning">{t(`reasons.${item.reason}`, { defaultValue: item.reason })}</Badge>
-          </span>
-          <span className="text-xs text-muted-foreground">{facts.join(' · ')}</span>
+    <li className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 rounded-md border px-3 py-2">
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-start gap-2 sm:items-center">
+          <FileQuestion className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <a className="min-w-0 font-medium break-words text-primary underline-offset-2 hover:underline" href={inboxFileUrl(item.id)} target="_blank" rel="noreferrer">
+                {item.file_name}
+                <ExternalLink className="ml-1 inline size-3.5" aria-hidden="true" />
+              </a>
+              <Badge tone="warning">{t(`reasons.${item.reason}`, { defaultValue: item.reason })}</Badge>
+            </span>
+            <span className="text-xs [overflow-wrap:anywhere] text-muted-foreground">{facts.join(' · ')}</span>
+          </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <Button size="sm" onClick={onResolve}>
             <CheckCheck aria-hidden="true" />
             {t('inbox.resolve')}
