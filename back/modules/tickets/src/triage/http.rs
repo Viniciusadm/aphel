@@ -221,7 +221,7 @@ fn valid_pattern(pattern: &str) -> bool {
 #[utoipa::path(post, path = "/tickets/triage/senders", tag = TAG, operation_id = "tickets_triage_sender_save",
     security(("session_cookie" = [])),
     request_body = SenderInput,
-    description = "Saves a sender rule (permission `tickets.triage`): an address, a phone number or a domain written as `@example.com`, with `allow` or `block`.",
+    description = "Saves a sender rule (permission `tickets.triage`): an address, a phone number or a domain written as `@example.com`, with `allow` or `block`. Blocking also dismisses the pending triage items from that sender or domain.",
     responses(
         (status = 200, description = "Every sender rule", body = Data<Vec<SenderRule>>),
         (status = 403, description = "Missing `tickets.triage` (`permission_denied`)", body = ErrorEnvelope),
@@ -241,13 +241,20 @@ async fn save_sender(
         return Err(invalid("verdict", "must be allow or block").into());
     }
     let user = (!ctx.scope.is_system()).then(|| ctx.scope.user_id().as_str().to_owned());
-    store::save_sender(
-        ctx.pool(),
-        &input.pattern.trim().to_lowercase(),
-        &input.verdict,
-        user.as_deref(),
-    )
-    .await?;
+    let pattern = input.pattern.trim().to_lowercase();
+    store::save_sender(ctx.pool(), &pattern, &input.verdict, user.as_deref()).await?;
+    if input.verdict == VERDICT_BLOCK {
+        let pending = store::pending_matching(
+            ctx.pool(),
+            &[STATUS_AWAITING_CONTACT, STATUS_NOT_TICKET],
+            &pattern,
+        )
+        .await?;
+        for id in pending {
+            ctx.update_record(INBOUND, id, json!({ "status": STATUS_DISMISSED }))
+                .await?;
+        }
+    }
     Ok(Json(Data::new(store::senders(ctx.pool()).await?)))
 }
 

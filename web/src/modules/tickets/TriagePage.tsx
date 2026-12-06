@@ -149,10 +149,7 @@ function TriageItem({ record, tab }: { record: RecordItem; tab: TriageTab }) {
     saveSender.mutate(
       { pattern, verdict: 'block' },
       {
-        onSuccess: () => {
-          notifySuccess(t('triage.done.blocked', { pattern }))
-          if (tab === AWAITING_CONTACT) reject.mutate({ id: record.id, category: 'spam' })
-        },
+        onSuccess: () => notifySuccess(t('triage.done.blocked', { pattern })),
         onError: (error) => notifyError(error),
       },
     )

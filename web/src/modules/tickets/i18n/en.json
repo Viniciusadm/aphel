@@ -149,7 +149,7 @@
       "awaitingContact": "Marked as a request; the contact is missing.",
       "rejected": "Marked as not a request.",
       "dismissed": "Message dismissed.",
-      "blocked": "{{pattern}} blocked."
+      "blocked": "{{pattern}} blocked. Its messages left the triage."
     },
     "senders": {
       "open": "Senders",

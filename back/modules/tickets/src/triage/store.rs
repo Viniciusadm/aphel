@@ -76,6 +76,32 @@ pub(crate) async fn awaiting_from(
         .collect())
 }
 
+pub(crate) async fn pending_matching(
+    pool: &Db,
+    statuses: &[&str],
+    pattern: &str,
+) -> Result<Vec<Uuid>, AppError> {
+    let marks = vec!["?"; statuses.len()].join(", ");
+    let sql = format!(
+        "SELECT id FROM ticket_inbound WHERE status IN ({marks}) AND deleted_at IS NULL \
+         AND (LOWER(sender) = ? OR (LEFT(?, 1) = '@' AND LOWER(sender) LIKE CONCAT('%', ?))) LIMIT 500"
+    );
+    let mut query = sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(sql));
+    for status in statuses {
+        query = query.bind(*status);
+    }
+    let ids = query
+        .bind(pattern)
+        .bind(pattern)
+        .bind(pattern)
+        .fetch_all(pool)
+        .await?;
+    Ok(ids
+        .iter()
+        .filter_map(|id| Uuid::parse_str(id).ok())
+        .collect())
+}
+
 pub(crate) async fn verdict(pool: &Db, patterns: &[String]) -> Result<Option<String>, AppError> {
     if patterns.is_empty() {
         return Ok(None);

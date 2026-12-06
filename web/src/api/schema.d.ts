@@ -9931,7 +9931,7 @@ export interface paths {
         /** @description Addresses and domains (`@example.com`) whose messages always become requests (`allow`) or are always set aside (`block`), permission `tickets.triage`. */
         get: operations["tickets_triage_senders"];
         put?: never;
-        /** @description Saves a sender rule (permission `tickets.triage`): an address, a phone number or a domain written as `@example.com`, with `allow` or `block`. */
+        /** @description Saves a sender rule (permission `tickets.triage`): an address, a phone number or a domain written as `@example.com`, with `allow` or `block`. Blocking also dismisses the pending triage items from that sender or domain. */
         post: operations["tickets_triage_sender_save"];
         delete?: never;
         options?: never;

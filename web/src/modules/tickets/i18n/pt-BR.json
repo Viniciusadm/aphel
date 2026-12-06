@@ -149,7 +149,7 @@
       "awaitingContact": "Marcado como chamado; falta o contato.",
       "rejected": "Marcado como não sendo chamado.",
       "dismissed": "Mensagem descartada.",
-      "blocked": "{{pattern}} bloqueado."
+      "blocked": "{{pattern}} bloqueado. As mensagens dele saíram da triagem."
     },
     "senders": {
       "open": "Remetentes",
