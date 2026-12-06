@@ -210,7 +210,7 @@ impl Module for DocumentLibraryModule {
         app.operation(
             aphel_sdk::operation!("document_library.find"),
             aphel_kernel::modules::OperationSpec::read(
-                "Latest document of each type kept for a record, or of one type, with its file and whether it is still valid today: { record_type, record_id, document_type? (key) } -> { today, items: [{ document_id, document_type, document_type_name, file_id, file_name, issued_on, expires_on, period, valid }] }",
+                "Latest document of each type kept for a record, or of one type, or the one of a given month (period YYYY-MM, the competência), with its file, whether it is still valid today and the months kept for that type: { record_type, record_id, document_type? (key), period? } -> { today, items: [{ document_id, document_type, document_type_name, file_id, file_name, issued_on, expires_on, period, valid, periods_kept }] }",
             )
             .requiring(READ)
             .labelled(labels("Find documents"))

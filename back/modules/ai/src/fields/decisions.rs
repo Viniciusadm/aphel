@@ -3,7 +3,9 @@ use std::collections::{BTreeMap, HashSet};
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
-use crate::fields::model::{DECISION_DISMISSED, DECISION_SUGGESTED, Decision, DecisionResponse};
+use crate::fields::model::{
+    DECISION_ACCEPTED, DECISION_DISMISSED, DECISION_SUGGESTED, Decision, DecisionResponse,
+};
 use crate::fields::rules::{self, field_label};
 use crate::fields::store;
 use aphel_kernel::Ctx;
@@ -186,9 +188,51 @@ pub(crate) async fn accept(ctx: &Ctx<'_>, id: &str) -> Result<DecisionResponse, 
         Value::Object(values),
     )
     .await?;
-    let updated = store::find_decision(ctx.pool(), decision.id)
+    let mut updated = store::find_decision(ctx.pool(), decision.id)
         .await?
         .unwrap_or(decision);
+    if updated.status == DECISION_SUGGESTED {
+        let now = ctx.now();
+        let user = ctx.scope.user_id().as_str().to_owned();
+        let mut tx = ctx.begin().await?;
+        if store::resolve_decision(
+            &mut tx,
+            updated.id,
+            DECISION_SUGGESTED,
+            DECISION_ACCEPTED,
+            Some(&user),
+            now,
+        )
+        .await?
+        {
+            publish_mutation(
+                ctx.events(),
+                ctx.audit(),
+                &mut tx,
+                ctx.scope,
+                now,
+                RecordMutation {
+                    record: RecordRef::new(
+                        RecordType::parse(&updated.record_type)?,
+                        updated.record_id,
+                    ),
+                    event_type: "ai_fields.suggestion_accepted",
+                    payload: json!({ "decision_id": updated.id.to_string(), "field": updated.field_key }),
+                    changes: vec![FieldChange::new(
+                        updated.field_key.clone(),
+                        json!({ "value": updated.value_label, "status": DECISION_SUGGESTED }),
+                        json!({ "status": DECISION_ACCEPTED }),
+                    )],
+                    ip: None,
+                },
+            )
+            .await?;
+            updated.status = DECISION_ACCEPTED.to_owned();
+            updated.resolved_at = Some(now);
+            updated.resolved_by = Some(user);
+        }
+        tx.commit().await?;
+    }
     let mut labels = Labels::new(ctx).await;
     Ok(response(ctx, &mut labels, updated, None).await)
 }

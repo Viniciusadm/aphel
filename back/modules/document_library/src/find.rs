@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use chrono::Datelike;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -21,6 +22,22 @@ struct FindInput {
     record_id: String,
     #[serde(default)]
     document_type: Option<String>,
+    #[serde(default)]
+    period: Option<String>,
+}
+
+const MAX_PERIODS: usize = 24;
+
+fn month_of(value: &str) -> Option<(i32, u32)> {
+    let mut parts = value.trim().split(['-', '/']);
+    let first: u32 = parts.next()?.trim().parse().ok()?;
+    let second: u32 = parts.next()?.trim().parse().ok()?;
+    let (year, month) = if first > 12 {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    ((1..=12).contains(&month) && year >= 1900).then_some((year as i32, month))
 }
 
 pub(crate) fn input_schema() -> Value {
@@ -29,7 +46,8 @@ pub(crate) fn input_schema() -> Value {
         "properties": {
             "record_type": { "type": "string", "description": "Type of the record that owns the documents, e.g. organizations.organization for a company" },
             "record_id": { "type": "string", "format": "uuid" },
-            "document_type": { "type": "string", "description": "Key of a document type, e.g. cnd; leave it out to see the latest document of every type the record has" }
+            "document_type": { "type": "string", "description": "Key of a document type, e.g. cnd; leave it out to see the latest document of every type the record has" },
+            "period": { "type": "string", "description": "Month the document refers to (competência), as YYYY-MM, e.g. 2025-09; leave it out for the latest one. Each item lists the periods kept for its type" }
         },
         "required": ["record_type", "record_id"],
         "additionalProperties": false
@@ -83,14 +101,54 @@ pub(crate) fn find<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
             ),
             None => None,
         };
-        let today = service::today(ctx).await?;
-        let mut latest: BTreeMap<Uuid, Value> = BTreeMap::new();
-        for document in
-            store::owner_documents(ctx.pool(), owner.record_type.as_str(), owner.record_id).await?
+        let period = match input
+            .period
+            .as_deref()
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
         {
-            if document.status == STATUS_REPLACED
-                || wanted.is_some_and(|id| id != document.document_type_id)
-                || latest.contains_key(&document.document_type_id)
+            Some(value) => Some(month_of(value).ok_or_else(|| {
+                AppError::invalid_fields_code(
+                    INVALID,
+                    "invalid period",
+                    vec![FieldViolation::new("period", "use YYYY-MM, e.g. 2025-09")],
+                )
+            })?),
+            None => None,
+        };
+        let today = service::today(ctx).await?;
+        let mut documents: Vec<_> =
+            store::owner_documents(ctx.pool(), owner.record_type.as_str(), owner.record_id)
+                .await?
+                .into_iter()
+                .filter(|document| {
+                    document.status != STATUS_REPLACED
+                        && wanted.is_none_or(|id| id == document.document_type_id)
+                })
+                .collect();
+        documents.sort_by(|a, b| {
+            b.period
+                .cmp(&a.period)
+                .then(b.issued_on.cmp(&a.issued_on))
+                .then(b.created_at.cmp(&a.created_at))
+        });
+        let mut periods: BTreeMap<Uuid, Vec<String>> = BTreeMap::new();
+        for document in &documents {
+            if let Some(month) = document.period.map(|date| date.format("%Y-%m").to_string()) {
+                let kept = periods.entry(document.document_type_id).or_default();
+                if !kept.contains(&month) && kept.len() < MAX_PERIODS {
+                    kept.push(month);
+                }
+            }
+        }
+        let mut latest: BTreeMap<Uuid, Value> = BTreeMap::new();
+        for document in documents {
+            if latest.contains_key(&document.document_type_id)
+                || period.is_some_and(|(year, month)| {
+                    document
+                        .period
+                        .is_none_or(|date| date.year() != year || date.month() != month)
+                })
             {
                 continue;
             }
@@ -111,6 +169,7 @@ pub(crate) fn find<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
                     "expires_on": document.expires_on,
                     "period": document.period,
                     "valid": valid,
+                    "periods_kept": periods.get(&document.document_type_id).cloned().unwrap_or_default(),
                 }),
             );
         }

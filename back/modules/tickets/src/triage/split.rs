@@ -20,10 +20,14 @@ pub(crate) struct Part {
 
 const SYSTEM: &str = "Você separa um e-mail de cliente em pedidos para a central de atendimento de um escritório. \
 Cada pedido é algo que o cliente quer que o escritório faça e que corresponde a um serviço da lista. \
-Junte no mesmo pedido o que pertence ao mesmo serviço e à mesma pessoa ou documento. \
+Antes de responder, liste para você cada item que o cliente pediu (cada documento, cada guia, cada providência). \
+Todo item precisa entrar em algum pedido: se nenhum serviço for exato, coloque o item no serviço mais próximo, \
+por exemplo documentos que o escritório já tem (folha, contracheques, guias, relatórios) junto do serviço de segunda via de documentos. \
+Junte no mesmo pedido os itens que vão para o mesmo serviço. \
 Perguntas que acompanham um pedido fazem parte dele. \
 Não invente pedidos e use só ids de serviço da lista. \
-Para cada pedido, escreva um assunto curto em português (até 80 caracteres) e um resumo de uma ou duas frases com os dados que o cliente deu.";
+Para cada pedido, escreva um assunto curto em português (até 80 caracteres) e um resumo que cite um por um os itens dele, \
+com as competências, nomes e dados que o cliente deu.";
 
 pub(crate) async fn full_text(
     ctx: &Ctx<'_>,

@@ -16,7 +16,7 @@ use aphel_kernel::errors::{AppError, CodedKind, FieldViolation};
 use aphel_sdk::platform::application::access::{AccessRepository, build_access_scope};
 use aphel_sdk::platform::application::shared::{Actor, ExecutionContext};
 use aphel_sdk::platform::database::Db;
-use aphel_sdk::platform::domain::access::AccessScope;
+use aphel_sdk::platform::domain::access::{AccessScope, Permission, PermissionDefinition};
 use aphel_sdk::platform::infrastructure::repositories::mysql_access::MySqlAccessRepository;
 use aphel_sdk::platform::state::runtime_pool;
 use uuid::Uuid;
@@ -253,9 +253,26 @@ fn failure(plugin: &LoadedPlugin, error: wasmtime::Error) -> AppError {
 }
 
 pub fn capability_scope(plugin: &LoadedPlugin, scope: &AccessScope) -> AccessScope {
-    scope
-        .clone()
-        .restricted_keeping_origin(|permission| plugin.manifest.allows(permission))
+    let scope = if scope.permissions().grants_everything() {
+        scope.clone().extend_catalog(own_permissions(plugin))
+    } else {
+        scope.clone()
+    };
+    scope.restricted_keeping_origin(|permission| plugin.manifest.allows(permission))
+}
+
+fn own_permissions(plugin: &LoadedPlugin) -> Vec<PermissionDefinition> {
+    let manifest = &plugin.manifest;
+    manifest
+        .permissions
+        .iter()
+        .map(|declared| declared.key.clone())
+        .chain(manifest.entity_permissions())
+        .chain(manifest.requires.iter().cloned())
+        .chain(manifest.optional_requires.iter().cloned())
+        .filter_map(|key| Permission::parse(key).ok())
+        .map(PermissionDefinition::record)
+        .collect()
 }
 
 pub async fn plugin_scope(plugin: &LoadedPlugin) -> Result<AccessScope, AppError> {

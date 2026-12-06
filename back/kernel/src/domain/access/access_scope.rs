@@ -219,6 +219,23 @@ impl AccessScope {
         self
     }
 
+    pub fn extend_catalog(
+        mut self,
+        permissions: impl IntoIterator<Item = PermissionDefinition>,
+    ) -> Self {
+        for definition in permissions {
+            if !self
+                .permissions
+                .catalog_extension
+                .iter()
+                .any(|known| known.permission == definition.permission)
+            {
+                self.permissions.catalog_extension.push(definition);
+            }
+        }
+        self
+    }
+
     pub fn restricted_keeping_origin(mut self, allows: impl Fn(&Permission) -> bool) -> Self {
         if self.origin.is_none() {
             self.origin = Some(Box::new(self.permissions.clone()));
