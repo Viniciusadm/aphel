@@ -97,6 +97,21 @@ fn first_line(text: &str) -> String {
     subject
 }
 
+async fn company_of(ctx: &Ctx<'_>, requester: Option<&str>) -> Result<Option<String>, AppError> {
+    let Some(id) = requester.and_then(|id| Uuid::parse_str(id).ok()) else {
+        return Ok(None);
+    };
+    Ok(ctx
+        .load_record(RecordType::CONTACT.as_str(), id)
+        .await?
+        .and_then(|contact| {
+            contact
+                .get("company_id")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        }))
+}
+
 pub(crate) async fn open_ticket(
     ctx: &Ctx<'_>,
     conversation_id: Option<Uuid>,
@@ -104,7 +119,9 @@ pub(crate) async fn open_ticket(
     excerpt: &str,
     channel: &str,
     requester: Option<String>,
+    service: Option<Uuid>,
 ) -> Result<Option<Uuid>, AppError> {
+    let organization = company_of(ctx, requester.as_deref()).await?;
     let created = ctx
         .create_record(
             TICKET,
@@ -113,6 +130,8 @@ pub(crate) async fn open_ticket(
                 "description": excerpt,
                 "channel": channel,
                 "requester_id": requester,
+                "organization_id": organization,
+                "service_id": service.map(|id| id.to_string()),
             }),
         )
         .await?;
@@ -278,6 +297,7 @@ impl Intake {
             &excerpt,
             channel,
             requester,
+            None,
         )
         .await?;
         Ok(())

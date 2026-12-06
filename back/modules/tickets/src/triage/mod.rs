@@ -1,4 +1,5 @@
 pub(crate) mod http;
+mod split;
 mod store;
 
 use std::sync::Arc;
@@ -428,15 +429,47 @@ async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), A
 
 async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<Uuid>, AppError> {
     let conversation_id = text(record, "conversation_id").and_then(|id| Uuid::parse_str(id).ok());
-    let ticket = crate::intake::open_ticket(
-        ctx,
-        conversation_id,
-        text(record, "subject").unwrap_or_default(),
-        text(record, "excerpt").unwrap_or_default(),
-        text(record, "channel").unwrap_or("other"),
-        Some(contact.to_owned()),
-    )
-    .await?;
+    let subject = text(record, "subject").unwrap_or_default();
+    let excerpt = text(record, "excerpt").unwrap_or_default();
+    let channel = text(record, "channel").unwrap_or("other");
+    let body = split::full_text(ctx, conversation_id, excerpt).await;
+    let parts = split::requests(ctx, subject, &body).await;
+    let mut first = None;
+    if parts.len() > 1 {
+        let total = parts.len();
+        for (index, part) in parts.into_iter().enumerate() {
+            let description = format!(
+                "Pedido {} de {} do e-mail \"{}\": {}\n\n{}",
+                index + 1,
+                total,
+                subject,
+                part.summary,
+                body
+            );
+            let ticket = crate::intake::open_ticket(
+                ctx,
+                conversation_id,
+                &part.subject,
+                &description,
+                channel,
+                Some(contact.to_owned()),
+                Some(part.service_id),
+            )
+            .await?;
+            first = first.or(ticket);
+        }
+    } else {
+        first = crate::intake::open_ticket(
+            ctx,
+            conversation_id,
+            subject,
+            &body,
+            channel,
+            Some(contact.to_owned()),
+            None,
+        )
+        .await?;
+    }
     if let (Some(conversation_id), Some(links), Ok(contact)) = (
         conversation_id,
         conversation_links(ctx.services()),
@@ -450,7 +483,7 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
             )
             .await?;
     }
-    Ok(ticket)
+    Ok(first)
 }
 
 pub(crate) async fn release_for_contact(ctx: &Ctx<'_>, contact: &Value) -> Result<(), AppError> {
