@@ -16,7 +16,7 @@ export const ticketResource = registerRecordResource({
   updatePermission: TICKETS_UPDATE,
   basePath: `/v1/entities/${TICKET_RECORD_TYPE}/records`,
   titleField: 'subject',
-  subtitleField: 'number',
+  referenceField: 'number',
   summaryFields: [
     'number',
     'stage_id',

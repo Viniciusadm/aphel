@@ -12,6 +12,7 @@ import type { RecordTab } from '../types'
 
 export interface RecordMobileViewProps {
   title: string
+  reference?: string
   titleAccessory?: ReactNode
   headerSlot?: ReactNode
   subtitle?: ReactNode
@@ -55,6 +56,7 @@ function BottomSheet({
 
 export function RecordMobileView({
   title,
+  reference,
   titleAccessory,
   headerSlot,
   subtitle,
@@ -127,7 +129,7 @@ export function RecordMobileView({
       </div>
       <header className="-mt-2 grid min-w-0 gap-1">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <h1 className="line-clamp-3 min-w-0 text-lg leading-snug font-semibold break-words">{title}</h1>
+          <h1 className="line-clamp-3 min-w-0 text-lg leading-snug font-semibold break-words">{reference && <span className="me-1.5 font-normal text-muted-foreground tabular-nums">{reference}</span>}{title}</h1>
           {titleAccessory}
         </div>
         {(subtitle || owner) && (

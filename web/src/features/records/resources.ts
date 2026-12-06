@@ -15,6 +15,7 @@ export interface RecordResource {
   collectionQueryKeys?: readonly (readonly unknown[])[]
   summaryFields?: string[]
   subtitleField?: string
+  referenceField?: string
   defaultColumns?: string[]
   detailPath?: (id: string) => string
   listItem?: ComponentType<{ record: RecordItem }>

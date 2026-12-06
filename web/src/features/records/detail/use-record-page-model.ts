@@ -33,6 +33,10 @@ export interface RecordPageModelOptions {
   timeline?: TimelineSource
 }
 
+function referenceLabel(value: unknown): string | undefined {
+  return typeof value === 'number' || (typeof value === 'string' && value.trim()) ? `#${value}` : undefined
+}
+
 function rawValue(record: RecordItem, schema: FieldSchema, key: string) {
   const field = findField(schema, key)
   return { field, value: field ? getFieldValue(record, field) : (record[key] ?? record.custom_fields?.[key] ?? null) }
@@ -126,6 +130,7 @@ export function useRecordPageModel({
     schema,
     title: recordTitle(resource, record),
     subtitle: resource.subtitleField ? rawValue(record, schema, resource.subtitleField) : null,
+    reference: referenceLabel(resource.referenceField ? rawValue(record, schema, resource.referenceField).value : null),
     owner: rawValue(record, schema, ownerField),
     fields,
     viewLayout,
