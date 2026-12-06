@@ -123,6 +123,7 @@
       "resolved": "Agente atendeu",
       "handoff": "Agente passou para a equipe",
       "failed": "O agente não terminou"
-    }
+    },
+    "detailsShort": "Ver"
   }
 }

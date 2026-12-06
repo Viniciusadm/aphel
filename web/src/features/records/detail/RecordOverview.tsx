@@ -12,11 +12,11 @@ export function RecordOverview({ sections, fields, navigation = true }: { sectio
     const section = sections.find((item) => item.key === key)
     return section?.summary ? [section] : []
   })
-  return <div className="grid min-w-0 gap-6">
+  return <div className="grid min-w-0 gap-6 max-md:gap-4">
     {summaries.map((section, index) => {
       const next = new URLSearchParams(params)
       next.set('tab', section.key)
-      return <div key={section.key} className="grid min-w-0 gap-6">{index === 1 && fields}<section className="grid min-w-0 gap-4 rounded-xl border bg-card p-4 sm:p-5">
+      return <div key={section.key} className="grid min-w-0 gap-6 max-md:gap-4">{index === 1 && fields}<section className="grid min-w-0 gap-4 rounded-xl border bg-card p-3 sm:p-5 max-md:gap-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold">{section.key === 'tasks' ? t('overview.nextActions') : section.key === 'timeline' ? t('overview.recentActivity') : section.label}</h2>
           <Link to={{ search: `?${next}` }} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">{t('overview.viewAll')}<ArrowUpRight className="size-4" aria-hidden /></Link>

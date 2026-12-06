@@ -2,7 +2,6 @@ import { ChevronLeft, ChevronRight, MoreHorizontal, Pencil } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
-import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Page } from '@/components/ui/page'
@@ -105,38 +104,44 @@ export function RecordMobileView({
 
   return (
     <Page className={cn('gap-4', className)}>
-      {back && (
-        <Link
-          to={back.to}
-          className="-mt-1 inline-flex min-h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          {back.label ?? t('header.back')}
-        </Link>
-      )}
-      <header className="flex items-start gap-4">
-        <Avatar name={title} size="sm" />
-        <div className="grid min-w-0 flex-1 gap-1">
-          <h1 className="text-xl leading-tight font-semibold break-words">{title}</h1>
-          {titleAccessory && <div className="flex flex-wrap items-center gap-2">{titleAccessory}</div>}
-          {subtitle && <div className="min-w-0 truncate text-sm text-muted-foreground">{subtitle}</div>}
-          {owner && (
-            <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-              <span>{t('header.owner')}:</span>
-              <span className="min-w-0 text-foreground">{owner}</span>
-            </div>
-          )}
-        </div>
-      <div className="flex shrink-0 gap-1">
+      <div className="-mt-2 flex min-w-0 items-center gap-1">
+        {back ? (
+          <Link
+            to={back.to}
+            className="-ml-1 inline-flex min-h-11 min-w-0 flex-1 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ChevronLeft className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{back.label ?? t('header.back')}</span>
+          </Link>
+        ) : (
+          <span className="flex-1" />
+        )}
         {onEdit && (
-          <Button variant="outline" size="icon" aria-label={t('header.edit')} onClick={onEdit}>
+          <Button variant="ghost" size="icon" aria-label={t('header.edit')} onClick={onEdit}>
             <Pencil aria-hidden="true" />
           </Button>
         )}
-        <Button variant="outline" size="icon" aria-label={t('mobile.actions')} onClick={() => setActionsOpen(true)}>
+        <Button variant="ghost" size="icon" className="-mr-2" aria-label={t('mobile.actions')} onClick={() => setActionsOpen(true)}>
           <MoreHorizontal aria-hidden="true" />
         </Button>
       </div>
+      <header className="-mt-2 grid min-w-0 gap-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <h1 className="line-clamp-3 min-w-0 text-lg leading-snug font-semibold break-words">{title}</h1>
+          {titleAccessory}
+        </div>
+        {(subtitle || owner) && (
+          <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+            {subtitle && <span className="min-w-0 truncate">{subtitle}</span>}
+            {subtitle && owner && <span aria-hidden="true">·</span>}
+            {owner && (
+              <span className="flex min-w-0 items-center gap-1">
+                <span className="shrink-0">{t('header.owner')}:</span>
+                <span className="min-w-0 truncate text-foreground">{owner}</span>
+              </span>
+            )}
+          </div>
+        )}
       </header>
       {headerSlot}
       {overview ?? summaryPanel}

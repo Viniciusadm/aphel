@@ -60,7 +60,7 @@ export function AgentStatus({ recordType, record }: RecordSlotProps) {
     <section
       aria-label={t('status.label')}
       aria-live="polite"
-      className="grid gap-1.5 rounded-md border bg-muted/30 px-3 py-2"
+      className="grid gap-1.5 rounded-md border bg-muted/30 px-3 py-2 max-md:gap-1"
     >
       <div className="flex flex-wrap items-center gap-2">
         <Bot aria-hidden="true" className="size-4 text-muted-foreground" />
@@ -68,7 +68,7 @@ export function AgentStatus({ recordType, record }: RecordSlotProps) {
           {t(`status.phases.${phase}`)}
         </Badge>
         {run && (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground max-md:hidden">
             {t('status.meta', { agent: run.agent_name, date: formatDateTime(run.finished_at ?? run.started_at, formatting) })}
           </span>
         )}
@@ -80,7 +80,8 @@ export function AgentStatus({ recordType, record }: RecordSlotProps) {
           )}
           {run && (
             <Link to={{ search: '?tab=ai.assistant' }} className="text-muted-foreground underline-offset-4 hover:underline">
-              {t('status.details')}
+              <span className="max-md:hidden">{t('status.details')}</span>
+              <span className="md:hidden">{t('status.detailsShort')}</span>
             </Link>
           )}
         </span>

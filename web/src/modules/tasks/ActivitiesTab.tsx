@@ -14,6 +14,7 @@ import {useRecordActivities, useToggleActivity, type Activity, type RecordTarget
 import { ActivityFormDialog, type ActivityFormMode } from './components/ActivityFormDialog'
 import { ActivityRow } from './components/ActivityRow'
 import { activityErrorKey } from './lib/errors'
+import { PageAction } from '@/components/ui/page-action'
 
 export interface ActivitiesTabProps {
   recordType: string
@@ -60,8 +61,8 @@ export function ActivitiesTab({ recordType, recordId, readOnly = false, summary 
 
   return (
     <section aria-labelledby={titleId} className={cn('flex flex-col gap-4', className)}>
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 max-md:flex-nowrap">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2">
           <SquareCheck className="size-4 text-muted-foreground" aria-hidden="true" />
           <h2 id={titleId} className="text-base font-semibold">
             {t('tab.title')}
@@ -73,15 +74,9 @@ export function ActivitiesTab({ recordType, recordId, readOnly = false, summary 
           ) : null}
         </div>
         {canCreate && (
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => setDialog('log')}>
-              <History aria-hidden="true" />
-              {t('tab.log')}
-            </Button>
-            <Button size="sm" onClick={() => setDialog('task')}>
-              <Plus aria-hidden="true" />
-              {t('tab.newTask')}
-            </Button>
+          <div className="flex shrink-0 gap-2">
+            <PageAction variant="outline" icon={<History aria-hidden="true" />} label={t('tab.log')} onClick={() => setDialog('log')} />
+            <PageAction icon={<Plus aria-hidden="true" />} label={t('tab.newTask')} onClick={() => setDialog('task')} />
           </div>
         )}
       </header>

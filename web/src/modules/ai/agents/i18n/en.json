@@ -123,6 +123,7 @@
       "resolved": "Agent handled it",
       "handoff": "Agent handed it to the team",
       "failed": "The agent did not finish"
-    }
+    },
+    "detailsShort": "View"
   }
 }
