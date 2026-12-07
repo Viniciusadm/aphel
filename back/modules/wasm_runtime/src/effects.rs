@@ -471,12 +471,22 @@ impl JobHandler for Run {
             .acting_as("plugin", &plugin.key);
         let execution: ExecutionContext = serde_json::from_value(row.execution)
             .map_err(|error| AppError::Internal(error.to_string()))?;
-        let result = execution
-            .scope(MutationReceipt::scope(
-                id,
-                execute(&self.pool, plugin, &scope, id, command),
-            ))
-            .await;
+        let result = if provided_invoke(plugin, &command) {
+            match execution
+                .scope(execute(&self.pool, plugin, &scope, id, command))
+                .await
+            {
+                Ok(()) => MutationReceipt::scope(id, receipt::finish_noop(&self.pool)).await,
+                Err(error) => Err(error),
+            }
+        } else {
+            execution
+                .scope(MutationReceipt::scope(
+                    id,
+                    execute(&self.pool, plugin, &scope, id, command),
+                ))
+                .await
+        };
         if receipt::applied(&self.pool, id).await? {
             return complete(&self.pool, id).await;
         }
@@ -485,6 +495,18 @@ impl JobHandler for Run {
         });
         effects_store::set_last_error(&self.pool, id, error.client_message()).await?;
         Err(error)
+    }
+}
+
+fn provided_invoke(plugin: &LoadedPlugin, command: &Command) -> bool {
+    match command {
+        Command::Invoke { operation, .. } => plugin
+            .manifest
+            .provides
+            .operations
+            .iter()
+            .any(|provided| provided.key == *operation),
+        _ => false,
     }
 }
 
