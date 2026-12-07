@@ -509,6 +509,7 @@ async fn upload_document(
     aphel_sdk::files::register(ctx.pool(), &mut tx, &stored).await?;
     tx.commit().await.map_err(AppError::from)?;
     let incoming = Incoming {
+        replaces: false,
         file_id: stored.id,
         file_name: name,
         checksum: stored.checksum.clone(),

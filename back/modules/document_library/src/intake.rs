@@ -34,6 +34,7 @@ async fn receive(ctx: &Ctx<'_>, file: IntakeFile) -> Result<IntakeOutcome, AppEr
         .map_err(|_| AppError::Validation("invalid file id".to_owned()))?;
     let content = service::content_of(ctx, file_id).await?;
     let incoming = Incoming {
+        replaces: false,
         file_id,
         file_name: file.name.clone(),
         checksum: file.checksum.clone(),

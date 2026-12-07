@@ -40,6 +40,13 @@ pub(crate) const START_JOB: &str = "ai_agents.autonomous_start";
 pub(crate) const FOLLOW_UP_JOB: &str = "ai_agents.autonomous_follow_up";
 const FOLLOW_UPS_CONSUMER: &str = "ai_agents.follow_ups";
 const DOCUMENT_CREATED: &str = "document.created";
+pub(crate) const WAIT_SWEEP_JOB: &str = "ai_agents.wait_sweep";
+const WAIT_SWEEP_CRON: &str = "0 20 * * * *";
+const WAIT_HOURS: i64 = 24;
+const BUSY_RETRY_MINUTES: i64 = 5;
+const BUSY_RETRIES: u32 = 288;
+const ARRIVED: &str = "document_arrived";
+const NOT_ARRIVED: &str = "document_not_arrived";
 pub(crate) const ACTION_MOMENT: &str = "ai_agent_action";
 const APPROVALS_CONSUMER: &str = "ai_agents.approvals";
 const START_DELAY_SECONDS: i64 = 30;
@@ -73,6 +80,14 @@ struct FollowUpPayload {
     record_id: Uuid,
     agent_id: Uuid,
     document: Value,
+    #[serde(default = "arrived_event")]
+    event: String,
+    #[serde(default)]
+    retries: u32,
+}
+
+fn arrived_event() -> String {
+    ARRIVED.to_owned()
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -244,12 +259,36 @@ impl JobHandler for FollowUp {
     }
 }
 
-async fn follow_up(ctx: &Ctx<'_>, payload: FollowUpPayload) -> Result<(), AppError> {
-    let (record_type, record_id) = (payload.record_type.as_str(), payload.record_id);
+async fn enqueue_follow_up(
+    ctx: &Ctx<'_>,
+    tx: &mut aphel_sdk::platform::database::Tx,
+    payload: &FollowUpPayload,
+    delay_minutes: i64,
+) -> Result<(), AppError> {
+    MySqlJobQueue::new(ctx.pool().clone())
+        .enqueue(
+            tx,
+            Job::new(FOLLOW_UP_JOB, json!(payload))
+                .run_at(Utc::now() + Duration::minutes(delay_minutes)),
+        )
+        .await
+        .map(|_| ())
+}
+
+async fn follow_up(ctx: &Ctx<'_>, mut payload: FollowUpPayload) -> Result<(), AppError> {
+    let record_type = payload.record_type.clone();
+    let (record_type, record_id) = (record_type.as_str(), payload.record_id);
     if store::last_run(ctx.pool(), record_type, record_id)
         .await?
         .is_some_and(|run| run.status == RUN_RUNNING || run.status == RUN_WAITING)
     {
+        if payload.retries >= BUSY_RETRIES {
+            return Ok(());
+        }
+        payload.retries += 1;
+        let mut tx = ctx.begin().await?;
+        enqueue_follow_up(ctx, &mut tx, &payload, BUSY_RETRY_MINUTES).await?;
+        tx.commit().await?;
         return Ok(());
     }
     let Some(values) = ctx.load_record(record_type, record_id).await? else {
@@ -268,14 +307,24 @@ async fn follow_up(ctx: &Ctx<'_>, payload: FollowUpPayload) -> Result<(), AppErr
     else {
         return Ok(());
     };
-    let arrived = json!({
-        "event": "document_arrived",
-        "detail": "A document you were waiting for in an earlier run on this record has just been stored in the library. \
-    Continue the record's request with it, as your instructions say for a document that is found; \
-    nothing from your earlier runs is in tool_findings, so look up the record's state again before acting.",
+    let detail = if payload.event == NOT_ARRIVED {
+        format!(
+            "A document you were waiting for in an earlier run on this record did not reach the library within {WAIT_HOURS} hours. \
+Do not write to the client about it: look up the record's state, add a note for the team saying the document did not arrive, \
+and leave the record with the team."
+        )
+    } else {
+        "A document you were waiting for in an earlier run on this record has just been stored in the library. \
+Continue the record's request with it, as your instructions say for a document that is found; \
+nothing from your earlier runs is in tool_findings, so look up the record's state again before acting."
+            .to_owned()
+    };
+    let event = json!({
+        "event": payload.event,
+        "detail": detail,
         "document": payload.document,
     });
-    launch(ctx, record_type, record_id, agent, vec![arrived]).await
+    launch(ctx, record_type, record_id, agent, vec![event]).await
 }
 
 fn awaited(findings: &[Value]) -> Vec<store::Awaited> {
@@ -319,26 +368,64 @@ impl EventConsumer for FollowUps {
         let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
         let mut tx = ctx.begin().await?;
         let waits = store::take_waits(&mut tx, record_type, record_id, document_type).await?;
-        let queue = MySqlJobQueue::new(ctx.pool().clone());
         for wait in waits {
-            queue
-                .enqueue(
-                    &mut tx,
-                    Job::new(
-                        FOLLOW_UP_JOB,
-                        json!(FollowUpPayload {
-                            record_type: wait.record_type,
-                            record_id: wait.record_id,
-                            agent_id: wait.agent_id,
-                            document: event.payload.clone(),
-                        }),
-                    ),
-                )
-                .await?;
+            let payload = FollowUpPayload {
+                record_type: wait.record_type,
+                record_id: wait.record_id,
+                agent_id: wait.agent_id,
+                document: event.payload.clone(),
+                event: ARRIVED.to_owned(),
+                retries: 0,
+            };
+            enqueue_follow_up(&ctx, &mut tx, &payload, 0).await?;
         }
         tx.commit().await?;
         Ok(())
     }
+}
+
+pub(crate) struct WaitSweep;
+
+#[async_trait]
+impl JobHandler for WaitSweep {
+    fn kind(&self) -> &str {
+        WAIT_SWEEP_JOB
+    }
+
+    async fn handle(&self, _context: &JobContext, _payload: Value) -> Result<(), AppError> {
+        let state = aphel_sdk::runtime()?;
+        let scope = AccessScope::system();
+        let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
+        let mut tx = ctx.begin().await?;
+        let stale = store::take_stale_waits(&mut tx, WAIT_HOURS).await?;
+        for (wait, awaited) in stale {
+            let payload = FollowUpPayload {
+                record_type: wait.record_type,
+                record_id: wait.record_id,
+                agent_id: wait.agent_id,
+                document: json!({
+                    "record_type": awaited.record_type,
+                    "record_id": awaited.record_id.to_string(),
+                    "document_type": awaited.document_type,
+                }),
+                event: NOT_ARRIVED.to_owned(),
+                retries: 0,
+            };
+            enqueue_follow_up(&ctx, &mut tx, &payload, 0).await?;
+        }
+        tx.commit().await?;
+        Ok(())
+    }
+}
+
+pub(crate) fn wait_sweep_schedule() -> aphel_sdk::platform::application::jobs::ScheduledJobDefinition
+{
+    aphel_sdk::platform::application::jobs::ScheduledJobDefinition::new(
+        WAIT_SWEEP_JOB,
+        WAIT_SWEEP_CRON,
+    )
+    .expect("the AI agent wait sweep cron expression is valid")
+    .with_max_attempts(1)
 }
 
 async fn drive(

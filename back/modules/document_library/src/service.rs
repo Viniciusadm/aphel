@@ -515,6 +515,7 @@ pub(crate) struct Incoming {
     /// A file already in storage whose row is written in the same transaction as the
     /// document or the inbox item, so a delivery commits once.
     pub(crate) unregistered: Option<aphel_sdk::files::NewFile>,
+    pub(crate) replaces: bool,
 }
 
 async fn register_pending(ctx: &Ctx<'_>, tx: &mut Tx, incoming: &Incoming) -> Result<(), AppError> {
@@ -733,7 +734,8 @@ pub(crate) async fn ingest(
         )
         .await;
     }
-    let chosen = incoming.owner.is_some() && incoming.source == crate::model::SOURCE_UPLOAD;
+    let chosen = incoming.owner.is_some()
+        && (incoming.source == crate::model::SOURCE_UPLOAD || incoming.replaces);
     place(
         ctx,
         &incoming,
@@ -1039,6 +1041,7 @@ pub(crate) async fn resolve(
     }
     let content = read_content(ctx, item.file_id).await?;
     let incoming = Incoming {
+        replaces: false,
         file_id: item.file_id,
         file_name: item.file_name.clone(),
         checksum: item.checksum.clone(),
@@ -1123,6 +1126,7 @@ async fn reprocess_item(ctx: &Ctx<'_>, mut item: InboxItem) -> Result<bool, AppE
         .find(|source| *source == item.source)
         .unwrap_or(crate::model::SOURCE_UPLOAD);
     let incoming = Incoming {
+        replaces: false,
         file_id: item.file_id,
         file_name: item.file_name.clone(),
         checksum: item.checksum.clone(),
@@ -1378,6 +1382,7 @@ pub(crate) async fn test(
 ) -> Result<TestOutcome, AppError> {
     require(ctx, MANAGE)?;
     let incoming = Incoming {
+        replaces: false,
         file_id: Uuid::nil(),
         file_name: file_name.clone(),
         checksum: String::new(),

@@ -203,7 +203,7 @@ impl Module for DocumentLibraryModule {
         app.operation(
             aphel_sdk::operation!("document_library.deliver"),
             aphel_kernel::modules::OperationSpec::write(
-                "Deliver a document of a known type to a record, as a plugin that fetched it (a certificate, a tax slip): { record_type, record_id, document_type (key), file_name, content_base64 (up to 20 MB), issued_on?, expires_on?, identifier?, source_detail? } -> { outcome: stored|already_stored|pending, document_id?, pending_id?, reason? }. Dates the caller gives win over what is read from the text. Needs document_library.upload and read access to the record",
+                "Deliver a document of a known type to a record, as a plugin that fetched it (a certificate, a tax slip): { record_type, record_id, document_type (key), file_name, content_base64 (up to 20 MB), issued_on?, expires_on?, identifier?, source_detail?, replaces? } -> { outcome: stored|already_stored|pending, document_id?, pending_id?, reason? }. Dates the caller gives win over what is read from the text. With replaces true (a fresh copy fetched from the issuing agency) the document replaces the one of the same date or a newer one instead of waiting in the pending documents. Needs document_library.upload and read access to the record",
             ),
             deliver::deliver,
         );

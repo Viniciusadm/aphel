@@ -31,6 +31,8 @@ struct DeliverInput {
     identifier: Option<String>,
     #[serde(default)]
     source_detail: Option<String>,
+    #[serde(default)]
+    replaces: bool,
 }
 
 fn invalid(field: &str, message: &str) -> AppError {
@@ -109,6 +111,7 @@ pub(crate) fn deliver<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a>
                 ..Detected::default()
             },
             unregistered: Some(stored),
+            replaces: input.replaces,
         };
         let output = match service::ingest(ctx, incoming, content).await? {
             Outcome::Stored(document) => json!({ "outcome": "stored", "document_id": document.id }),

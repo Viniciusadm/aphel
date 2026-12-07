@@ -350,6 +350,43 @@ pub(crate) async fn save_waits(pool: &Db, run: &Run, awaited: &[Awaited]) -> Res
     Ok(())
 }
 
+pub(crate) async fn take_stale_waits(
+    tx: &mut Tx,
+    hours: i64,
+) -> Result<Vec<(Wait, Awaited)>, AppError> {
+    let rows = sqlx::query(
+        "SELECT id, agent_id, record_type, record_id, awaited_record_type, awaited_record_id, document_type \
+         FROM ai_agent_waits WHERE created_at < NOW(6) - INTERVAL ? HOUR ORDER BY created_at LIMIT 200 FOR UPDATE",
+    )
+    .bind(hours)
+    .fetch_all(&mut **tx)
+    .await?;
+    let mut waits = Vec::with_capacity(rows.len());
+    for row in &rows {
+        let id: String = row.try_get("id")?;
+        sqlx::query("DELETE FROM ai_agent_waits WHERE id = ?")
+            .bind(&id)
+            .execute(&mut **tx)
+            .await?;
+        let agent_id: String = row.try_get("agent_id")?;
+        let record_id: String = row.try_get("record_id")?;
+        let awaited_id: String = row.try_get("awaited_record_id")?;
+        waits.push((
+            Wait {
+                agent_id: parse_uuid(&agent_id, "ai_agent_waits.agent_id")?,
+                record_type: row.try_get("record_type")?,
+                record_id: parse_uuid(&record_id, "ai_agent_waits.record_id")?,
+            },
+            Awaited {
+                record_type: row.try_get("awaited_record_type")?,
+                record_id: parse_uuid(&awaited_id, "ai_agent_waits.awaited_record_id")?,
+                document_type: row.try_get("document_type")?,
+            },
+        ));
+    }
+    Ok(waits)
+}
+
 pub(crate) async fn take_waits(
     tx: &mut Tx,
     awaited_record_type: &str,

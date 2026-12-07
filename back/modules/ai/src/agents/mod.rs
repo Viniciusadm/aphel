@@ -90,6 +90,8 @@ pub(crate) fn register(app: &mut AppBuilder) {
     app.job(|_| Arc::new(autonomous::Start));
     app.consumer(|_| autonomous::consumer());
     app.job(|_| Arc::new(autonomous::FollowUp));
+    app.job(|_| Arc::new(autonomous::WaitSweep));
+    app.schedule(autonomous::wait_sweep_schedule());
     app.consumer(|_| autonomous::follow_ups());
     app.on(RecordSaved, DEFAULT_PRIORITY, |ctx, args| {
         Box::pin(autonomous::after_save(ctx, args))
