@@ -466,7 +466,7 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
             &body,
             channel,
             Some(contact.to_owned()),
-            None,
+            parts.first().map(|part| part.service_id),
         )
         .await?;
     }
