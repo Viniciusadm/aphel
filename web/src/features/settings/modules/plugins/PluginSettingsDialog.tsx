@@ -221,6 +221,8 @@ export function PluginSettingsDialog({ plugin, onClose, onSaved, save }: PluginS
                 ) : setting.type === 'http_credential' ? (
                   <HttpCredentialInput
                     id={inputId}
+                    fixedScheme={setting.credential_scheme}
+                    labels={setting.credential_labels ?? []}
                     disabled={willClear || saving}
                     onChange={(next) => setDraft((previous) => ({ ...previous, [setting.key]: next }))}
                   />

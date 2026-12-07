@@ -734,6 +734,10 @@ pub struct SettingSpec {
     #[serde(default)]
     pub http_origins: Vec<String>,
     #[serde(default)]
+    pub credential_scheme: Option<String>,
+    #[serde(default)]
+    pub credential_labels: Vec<String>,
+    #[serde(default)]
     pub signing_algorithms: Vec<String>,
     pub key: String,
     pub label: String,
@@ -1802,9 +1806,43 @@ impl PluginManifest {
                         "must contain exact HTTPS origins",
                     ));
                 }
+                if let Some(scheme) = setting.credential_scheme.as_deref() {
+                    let fields = match scheme {
+                        "basic" | "header" => 2,
+                        "bearer" => 1,
+                        _ => 0,
+                    };
+                    if fields == 0 {
+                        violations.push(FieldViolation::new(
+                            format!("settings[{index}].credential_scheme"),
+                            "must be basic, bearer or header",
+                        ));
+                    } else if !setting.credential_labels.is_empty()
+                        && (setting.credential_labels.len() != fields
+                            || setting
+                                .credential_labels
+                                .iter()
+                                .any(|label| label.trim().is_empty() || label.len() > 80))
+                    {
+                        violations.push(FieldViolation::new(
+                            format!("settings[{index}].credential_labels"),
+                            "must name each field of the scheme (two for basic and header, one for bearer), up to 80 characters",
+                        ));
+                    }
+                } else if !setting.credential_labels.is_empty() {
+                    violations.push(FieldViolation::new(
+                        format!("settings[{index}].credential_labels"),
+                        "needs credential_scheme",
+                    ));
+                }
             } else if !setting.http_origins.is_empty() {
                 violations.push(FieldViolation::new(
                     format!("settings[{index}].http_origins"),
+                    "is only allowed for http_credential settings",
+                ));
+            } else if setting.credential_scheme.is_some() || !setting.credential_labels.is_empty() {
+                violations.push(FieldViolation::new(
+                    format!("settings[{index}].credential_scheme"),
                     "is only allowed for http_credential settings",
                 ));
             }

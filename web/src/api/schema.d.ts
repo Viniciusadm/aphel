@@ -18600,6 +18600,8 @@ export interface components {
         Data_Vec_PluginSettingResponse: {
             data: {
                 configured?: boolean | null;
+                credential_labels: string[];
+                credential_scheme?: string | null;
                 group?: string | null;
                 help?: string | null;
                 key: string;
@@ -24887,6 +24889,8 @@ export interface components {
         };
         PluginSettingResponse: {
             configured?: boolean | null;
+            credential_labels: string[];
+            credential_scheme?: string | null;
             group?: string | null;
             help?: string | null;
             key: string;

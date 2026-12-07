@@ -196,6 +196,8 @@ pub(crate) struct PluginSettingResponse {
     options: Vec<crate::manifest::SettingOption>,
     options_from: Option<crate::manifest::SettingOptionsSource>,
     mask: Option<String>,
+    credential_scheme: Option<String>,
+    credential_labels: Vec<String>,
     #[schema(value_type = Object)]
     value: Value,
     configured: Option<bool>,
@@ -459,6 +461,8 @@ async fn setting_responses(
             options: setting.options.clone(),
             options_from: setting.options_from.clone(),
             mask: setting.mask.clone(),
+            credential_scheme: setting.credential_scheme.clone(),
+            credential_labels: setting.credential_labels.clone(),
             value: if crate::manifest::is_sensitive_setting(&setting.kind) {
                 Value::Null
             } else {
@@ -2005,6 +2009,24 @@ pub(crate) async fn save_settings(
                 }
                 if setting.kind == crate::manifest::SETTING_HTTP_CREDENTIAL {
                     crate::net::credential_header(text)?;
+                    if let Some(scheme) = setting.credential_scheme.as_deref()
+                        && serde_json::from_str::<Value>(text)
+                            .ok()
+                            .and_then(|value| {
+                                value
+                                    .get("scheme")
+                                    .and_then(Value::as_str)
+                                    .map(str::to_owned)
+                            })
+                            .as_deref()
+                            != Some(scheme)
+                    {
+                        violations.push(FieldViolation::new(
+                            &setting.key,
+                            format!("must use the {scheme} scheme"),
+                        ));
+                        continue;
+                    }
                 }
                 secrets.push((setting.key.clone(), Some(Secret::new(text.clone()))))
             }

@@ -83,6 +83,8 @@ export interface PluginSetting {
   options?: { value: string; label: string }[]
   options_from?: { entity: string; value: string; label: string } | null
   mask?: string | null
+  credential_scheme?: string | null
+  credential_labels?: string[]
   min: number | null
   max: number | null
   value: unknown

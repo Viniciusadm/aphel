@@ -151,6 +151,8 @@ See [Schedules](/_aphel/docs/plugins/schedules/).
 | `group` | string | no | none | Heading under which consecutive settings with the same group are shown. |
 | `options` | array of `{ value, label }` | for `select` | `[]` | Required for `select`, not allowed for other types. |
 | `options_from` | `{ entity, value, label }` | no | none | `text` settings only. The settings dialog lists the records of `entity` (a record type such as `printing.template`), storing the `value` field and showing the `label` field. Falls back to a text input when the person cannot read the entity. The value is not checked against the records. |
+| `credential_scheme` | `basic`, `bearer` or `header` | no | none | `http_credential` settings only. Fixes the authentication type: the settings screen hides the type choice and the API refuses a value with another scheme. |
+| `credential_labels` | array of strings | no | `[]` | Needs `credential_scheme`. Names the fields shown to the administrator, two for `basic` and `header`, one for `bearer`, up to 80 characters each. |
 
 `tls_identity` requires `tls_origins`; `http_credential` requires `http_origins`. Both contain exact HTTPS origins and are rejected on other setting types. `signing_identity` requires `signing_algorithms`; a TLS identity may opt into signing with the same field. Supported algorithms are `rsa_pkcs1_sha256`, `rsa_pkcs1_sha512`, `rsa_pkcs1_sha1` (explicit legacy opt-in) and `ed25519`. Signing algorithms are rejected on other types.
 

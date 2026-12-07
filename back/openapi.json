@@ -108044,12 +108044,25 @@
                 "label",
                 "type",
                 "options",
+                "credential_labels",
                 "value"
               ],
               "properties": {
                 "configured": {
                   "type": [
                     "boolean",
+                    "null"
+                  ]
+                },
+                "credential_labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "credential_scheme": {
+                  "type": [
+                    "string",
                     "null"
                   ]
                 },
@@ -132379,12 +132392,25 @@
           "label",
           "type",
           "options",
+          "credential_labels",
           "value"
         ],
         "properties": {
           "configured": {
             "type": [
               "boolean",
+              "null"
+            ]
+          },
+          "credential_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "credential_scheme": {
+            "type": [
+              "string",
               "null"
             ]
           },

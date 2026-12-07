@@ -215,6 +215,18 @@ Declare a setting with `type = "http_credential"` and `http_origins = ["https://
 {"scheme":"header","name":"X-API-Key","value":"example"}
 ```
 
+When the service always uses the same type, declare it with `credential_scheme` and name the fields with `credential_labels`, so the administrator only sees the fields that matter:
+
+```toml
+[[settings]]
+key = "consumer"
+label = "Credencial da API"
+type = "http_credential"
+http_origins = ["https://api.example.com"]
+credential_scheme = "basic"
+credential_labels = ["Consumer key", "Consumer secret"]
+```
+
 The credential is encrypted under a dedicated `plugin_http` vault owner and cannot be retrieved with `ctx.secret`. Pass `authentication: "setting_key"` in JavaScript direct requests or deferred HTTP commands; Rust requests use `.authentication("setting_key")`. Only the reference is persisted in the job, and the credential and exact HTTPS origin are checked again at execution. Rotation/removal affects subsequent calls. Caller headers cannot override the header supplied by the credential. Standard inline authentication headers (`Authorization`, `Proxy-Authorization`, `Cookie`, `X-API-Key`) are rejected in deferred commands; use a reference for other secret headers as well. Network policy, host allowlists and disabled redirects still apply. mTLS and HTTP authentication references can be used together.
 
 

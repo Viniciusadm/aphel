@@ -17,12 +17,19 @@ function compose(scheme: Scheme, first: string, second: string): string {
 interface HttpCredentialInputProps {
   id: string
   disabled: boolean
+  fixedScheme?: string | null
+  labels?: string[]
   onChange: (value: string) => void
 }
 
-export function HttpCredentialInput({ id, disabled, onChange }: HttpCredentialInputProps) {
+function isScheme(value: string | null | undefined): value is Scheme {
+  return SCHEMES.includes(value as Scheme)
+}
+
+export function HttpCredentialInput({ id, disabled, fixedScheme, labels = [], onChange }: HttpCredentialInputProps) {
   const { t } = useTranslation('modules')
-  const [scheme, setScheme] = useState<Scheme>('basic')
+  const fixed = isScheme(fixedScheme) ? fixedScheme : null
+  const [scheme, setScheme] = useState<Scheme>(fixed ?? 'basic')
   const [first, setFirst] = useState('')
   const [second, setSecond] = useState('')
   const update = (nextScheme: Scheme, nextFirst: string, nextSecond: string) => {
@@ -34,7 +41,7 @@ export function HttpCredentialInput({ id, disabled, onChange }: HttpCredentialIn
   const firstSecret = scheme === 'bearer'
   return (
     <div className="grid gap-3 rounded-md border p-3">
-      <Field id={`${id}-scheme`} label={t('plugins.credential.scheme')}>
+      {!fixed && <Field id={`${id}-scheme`} label={t('plugins.credential.scheme')}>
         <NativeSelect
           id={`${id}-scheme`}
           value={scheme}
@@ -47,8 +54,8 @@ export function HttpCredentialInput({ id, disabled, onChange }: HttpCredentialIn
             </option>
           ))}
         </NativeSelect>
-      </Field>
-      <Field id={id} label={t(`plugins.credential.first.${scheme}`)}>
+      </Field>}
+      <Field id={id} label={(fixed && labels[0]) || t(`plugins.credential.first.${scheme}`)}>
         <Input
           id={id}
           type={firstSecret ? 'password' : 'text'}
@@ -59,7 +66,7 @@ export function HttpCredentialInput({ id, disabled, onChange }: HttpCredentialIn
         />
       </Field>
       {scheme !== 'bearer' && (
-        <Field id={`${id}-second`} label={t(`plugins.credential.second.${scheme}`)}>
+        <Field id={`${id}-second`} label={(fixed && labels[1]) || t(`plugins.credential.second.${scheme}`)}>
           <Input
             id={`${id}-second`}
             type="password"
