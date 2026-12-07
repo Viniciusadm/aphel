@@ -236,6 +236,7 @@ pub(crate) struct Briefing {
     pub(crate) text: String,
     pub(crate) today: chrono::NaiveDate,
     pub(crate) language: &'static str,
+    pub(crate) organization: Option<String>,
 }
 
 pub(crate) async fn briefing(
@@ -254,6 +255,7 @@ pub(crate) async fn briefing(
             .with_timezone(&ctx.organization_timezone().await?)
             .date_naive(),
         language: language(&locale),
+        organization: ctx.organization_name().await?,
     })
 }
 

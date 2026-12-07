@@ -278,8 +278,18 @@ async fn enqueue_follow_up(
 async fn follow_up(ctx: &Ctx<'_>, mut payload: FollowUpPayload) -> Result<(), AppError> {
     let record_type = payload.record_type.clone();
     let (record_type, record_id) = (record_type.as_str(), payload.record_id);
-    if store::last_run(ctx.pool(), record_type, record_id)
-        .await?
+    let last = store::last_run(ctx.pool(), record_type, record_id).await?;
+    if last.as_ref().is_some_and(|run| {
+        run.output
+            .as_ref()
+            .and_then(|output| output.get("outcome"))
+            .and_then(Value::as_str)
+            == Some(OUTCOME_RESOLVED)
+    }) {
+        return Ok(());
+    }
+    if last
+        .as_ref()
         .is_some_and(|run| run.status == RUN_RUNNING || run.status == RUN_WAITING)
     {
         if payload.retries >= BUSY_RETRIES {
@@ -470,6 +480,11 @@ Today is {today}. Write everything in {language}. {DATA_RULE}",
         today = briefing.today,
         language = briefing.language,
     );
+    if let Some(organization) = &briefing.organization {
+        system.push_str(&format!(
+            " The organization you work for is \"{organization}\"; use this name when you sign a message on its behalf."
+        ));
+    }
     if let Some(conditions) = &agent.success_conditions {
         system.push_str(&format!(
             "\n\nThe organization considers the work done when the record matches these conditions: {conditions}"
@@ -610,7 +625,9 @@ summary: what you did, in up to 80 words; note: for the team, what is left to do
     )
     .await?;
     output.outcome = verdict(ctx, agent, run, &output.outcome).await?.to_owned();
-    if output.outcome != OUTCOME_RESOLVED {
+    if output.outcome == OUTCOME_RESOLVED {
+        store::clear_waits(ctx.pool(), &run.record_type, run.record_id).await?;
+    } else {
         store::save_waits(ctx.pool(), run, &awaited(&findings)).await?;
     }
     Ok(Some(json!(output)))

@@ -350,6 +350,19 @@ pub(crate) async fn save_waits(pool: &Db, run: &Run, awaited: &[Awaited]) -> Res
     Ok(())
 }
 
+pub(crate) async fn clear_waits(
+    pool: &Db,
+    record_type: &str,
+    record_id: Uuid,
+) -> Result<(), AppError> {
+    sqlx::query("DELETE FROM ai_agent_waits WHERE record_type = ? AND record_id = ?")
+        .bind(record_type)
+        .bind(record_id.to_string())
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 pub(crate) async fn take_stale_waits(
     tx: &mut Tx,
     hours: i64,
