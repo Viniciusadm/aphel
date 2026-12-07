@@ -30,6 +30,7 @@
       "done": "done",
       "failed": "failed",
       "refused": "not allowed",
+      "approved": "approved",
       "waiting": "waiting for approval"
     },
     "manualTitle": "Handled without AI",

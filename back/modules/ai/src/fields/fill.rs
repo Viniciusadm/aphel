@@ -556,17 +556,25 @@ pub(crate) async fn fill(ctx: &Ctx<'_>, command: FillCommand) -> Result<Vec<Deci
     apply(ctx, &command, &mut decisions).await?;
     if decisions
         .iter()
-        .any(|decision| decision.status == DECISION_SUGGESTED && decision.value.is_none())
+        .any(|decision| decision.status == DECISION_SUGGESTED)
         && let Some(current) = ctx
             .load_record(&command.record_type, command.record_id)
             .await?
     {
-        for decision in decisions.iter_mut().filter(|decision| {
-            decision.status == DECISION_SUGGESTED
-                && decision.value.is_none()
-                && !is_blank(current.get(&decision.field_key))
-        }) {
-            decision.status = DECISION_NOT_FOUND.to_owned();
+        for decision in decisions
+            .iter_mut()
+            .filter(|decision| decision.status == DECISION_SUGGESTED)
+        {
+            let present = current.get(&decision.field_key);
+            match &decision.value {
+                None if !is_blank(present) => {
+                    decision.status = DECISION_NOT_FOUND.to_owned();
+                }
+                Some(value) if present.is_some_and(|present| same_value(present, value)) => {
+                    decision.status = DECISION_APPLIED.to_owned();
+                }
+                _ => {}
+            }
         }
     }
     let mut tx = ctx.begin().await?;
@@ -621,6 +629,13 @@ pub(crate) async fn fill(ctx: &Ctx<'_>, command: FillCommand) -> Result<Vec<Deci
     .await?;
     tx.commit().await?;
     Ok(decisions)
+}
+
+fn same_value(present: &Value, value: &Value) -> bool {
+    match (present, value) {
+        (Value::String(left), Value::String(right)) => left.eq_ignore_ascii_case(right),
+        _ => present == value,
+    }
 }
 
 fn reason(decisions: &[&Decision]) -> String {

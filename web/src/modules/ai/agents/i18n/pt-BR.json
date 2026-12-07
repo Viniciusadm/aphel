@@ -30,6 +30,7 @@
       "done": "feito",
       "failed": "falhou",
       "refused": "não permitida",
+      "approved": "aprovada",
       "waiting": "aguardando aprovação"
     },
     "manualTitle": "Atendimento sem IA",

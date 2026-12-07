@@ -16,6 +16,7 @@ pub(crate) const STEP_DONE: &str = "done";
 pub(crate) const STEP_FAILED: &str = "failed";
 pub(crate) const STEP_REFUSED: &str = "refused";
 pub(crate) const STEP_WAITING: &str = "waiting";
+pub(crate) const STEP_APPROVED: &str = "approved";
 pub(crate) const OUTCOME_RESOLVED: &str = "resolved";
 pub(crate) const OUTCOME_HANDOFF: &str = "handoff";
 pub(crate) const DEFAULT_MAX_STEPS: u32 = 6;

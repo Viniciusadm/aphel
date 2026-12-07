@@ -10,7 +10,7 @@ use crate::agents::AUTONOMOUS_TASK;
 use crate::agents::engine::{self, HeldCall, Limits, Recorder, StepRecord};
 use crate::agents::model::{
     Agent, AutonomousOutput, OUTCOME_HANDOFF, OUTCOME_RESOLVED, RUN_RUNNING, RUN_WAITING, Run,
-    STEP_REFUSED, STEP_TOOL, STEP_WAITING,
+    STEP_APPROVED, STEP_REFUSED, STEP_TOOL, STEP_WAITING,
 };
 use crate::agents::runner::{self, DATA_RULE};
 use crate::agents::service::tier_of;
@@ -286,6 +286,8 @@ This record is a {} with record_type {} and id {}; use exactly this id in your t
     let prompt = format!(
         "{record}\n\
 Work on this record now: look up what you need and carry out what it asks for with your tools. \
+Every action in tool_findings was done by you in this run, including those a person approved before they ran; \
+messages you sent are yours, not someone else's, so never treat them as sent by the team or as duplicates. \
 When there is nothing more you can do, answer only with the word done."
     );
     let toolbox = Toolbox::autonomous(ctx, agent);
@@ -299,14 +301,30 @@ When there is nothing more you can do, answer only with the word done."
         let entry = toolbox.find_key(&pending.tool).filter(|_| approved);
         match entry {
             Some(entry) => {
-                findings.extend(carry_out(ctx, recorder, entry, pending.input).await?);
+                store::settle_waiting_steps(ctx.pool(), run.id, STEP_WAITING, STEP_APPROVED)
+                    .await?;
+                findings.extend(
+                    carry_out(ctx, recorder, entry, pending.input)
+                        .await?
+                        .map(mark_approved),
+                );
+            }
+            None if !approved => {
+                store::settle_waiting_steps(ctx.pool(), run.id, STEP_WAITING, STEP_REFUSED).await?;
+                findings.push(json!({
+                    "tool": pending.tool,
+                    "input": pending.input,
+                    "refused": "a person refused this action you proposed; it was not done",
+                }));
             }
             None => {
+                store::settle_waiting_steps(ctx.pool(), run.id, STEP_WAITING, STEP_APPROVED)
+                    .await?;
                 refuse(recorder, &pending.tool, &pending.input).await?;
                 findings.push(json!({
                     "tool": pending.tool,
                     "input": pending.input,
-                    "refused": "a person refused this action or it is no longer allowed",
+                    "refused": "a person approved this action you proposed, but it is no longer allowed, so it was not done",
                 }));
             }
         }
@@ -404,6 +422,16 @@ async fn verdict(
     } else {
         OUTCOME_RESOLVED
     })
+}
+
+fn mark_approved(mut finding: Value) -> Value {
+    if let Value::Object(fields) = &mut finding {
+        fields.insert(
+            "done_by".to_owned(),
+            json!("you, after a person approved the action you proposed"),
+        );
+    }
+    finding
 }
 
 async fn carry_out(

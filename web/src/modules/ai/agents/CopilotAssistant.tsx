@@ -115,7 +115,7 @@ function RunView({ run }: { run: CopilotRun }) {
             {run.steps.map((step) => (
               <li key={step.position} className="flex flex-wrap items-center gap-2 text-xs">
                 <span>{step.kind === 'tool' ? t('copilot.stepTool', { tool: step.tool_label ?? step.tool ?? '' }) : t('copilot.stepModel')}</span>
-                <Badge variant={step.status === 'done' ? 'secondary' : 'destructive'}>
+                <Badge variant={step.status === 'done' || step.status === 'approved' ? 'secondary' : 'destructive'}>
                   {t(`copilot.stepStatus.${step.status}`, { defaultValue: step.status })}
                 </Badge>
                 <span className="text-muted-foreground">{step.duration_ms} ms</span>

@@ -325,6 +325,21 @@ pub(crate) async fn has_run_in_mode(
     Ok(count > 0)
 }
 
+pub(crate) async fn settle_waiting_steps(
+    pool: &Db,
+    run_id: Uuid,
+    waiting: &str,
+    status: &str,
+) -> Result<(), AppError> {
+    sqlx::query("UPDATE ai_agent_run_steps SET status = ? WHERE run_id = ? AND status = ?")
+        .bind(status)
+        .bind(run_id.to_string())
+        .bind(waiting)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 pub(crate) async fn hold_run(
     tx: &mut Tx,
     run_id: Uuid,
