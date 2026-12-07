@@ -37,6 +37,9 @@ use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
 use aphel_sdk::platform::infrastructure::jobs::MySqlJobQueue;
 
 pub(crate) const START_JOB: &str = "ai_agents.autonomous_start";
+pub(crate) const FOLLOW_UP_JOB: &str = "ai_agents.autonomous_follow_up";
+const FOLLOW_UPS_CONSUMER: &str = "ai_agents.follow_ups";
+const DOCUMENT_CREATED: &str = "document.created";
 pub(crate) const ACTION_MOMENT: &str = "ai_agent_action";
 const APPROVALS_CONSUMER: &str = "ai_agents.approvals";
 const START_DELAY_SECONDS: i64 = 30;
@@ -62,6 +65,14 @@ impl ApprovalMomentSource for Moments {
 struct StartPayload {
     record_type: String,
     record_id: Uuid,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct FollowUpPayload {
+    record_type: String,
+    record_id: Uuid,
+    agent_id: Uuid,
+    document: Value,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -169,6 +180,16 @@ async fn start(ctx: &Ctx<'_>, record_type: &str, record_id: Uuid) -> Result<(), 
     else {
         return Ok(());
     };
+    launch(ctx, record_type, record_id, &agent, Vec::new()).await
+}
+
+async fn launch(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+    record_id: Uuid,
+    agent: &Agent,
+    findings: Vec<Value>,
+) -> Result<(), AppError> {
     let mut run = Run {
         id: Uuid::now_v7(),
         agent_id: agent.id,
@@ -184,7 +205,7 @@ async fn start(ctx: &Ctx<'_>, record_type: &str, record_id: Uuid) -> Result<(), 
         finished_at: None,
     };
     store::insert_run(ctx.pool(), &run).await?;
-    let scope = agent_scope(&agent);
+    let scope = agent_scope(agent);
     let agent_ctx = ctx.with_scope(&scope);
     let mut recorder = Recorder {
         ctx: &agent_ctx,
@@ -195,13 +216,129 @@ async fn start(ctx: &Ctx<'_>, record_type: &str, record_id: Uuid) -> Result<(), 
     drive(
         &agent_ctx,
         &mut run,
-        &agent,
+        agent,
         &mut recorder,
-        Vec::new(),
+        findings,
         rounds,
         None,
     )
     .await
+}
+
+pub(crate) struct FollowUp;
+
+#[async_trait]
+impl JobHandler for FollowUp {
+    fn kind(&self) -> &str {
+        FOLLOW_UP_JOB
+    }
+
+    async fn handle(&self, _context: &JobContext, payload: Value) -> Result<(), AppError> {
+        let payload: FollowUpPayload = serde_json::from_value(payload).map_err(|error| {
+            AppError::Validation(format!("invalid autonomous follow-up job: {error}"))
+        })?;
+        let state = aphel_sdk::runtime()?;
+        let scope = AccessScope::system();
+        let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
+        follow_up(&ctx, payload).await
+    }
+}
+
+async fn follow_up(ctx: &Ctx<'_>, payload: FollowUpPayload) -> Result<(), AppError> {
+    let (record_type, record_id) = (payload.record_type.as_str(), payload.record_id);
+    if store::last_run(ctx.pool(), record_type, record_id)
+        .await?
+        .is_some_and(|run| run.status == RUN_RUNNING || run.status == RUN_WAITING)
+    {
+        return Ok(());
+    }
+    let Some(values) = ctx.load_record(record_type, record_id).await? else {
+        return Ok(());
+    };
+    if runner::mode(ctx, record_type, &values).await? != AgentMode::Autonomous
+        || !runner::routed(ctx, AUTONOMOUS_TASK).await
+    {
+        return Ok(());
+    }
+    let agents = runner::matching(ctx, record_type, &values).await?;
+    let Some(agent) = agents
+        .iter()
+        .find(|agent| agent.id == payload.agent_id)
+        .or_else(|| agents.first())
+    else {
+        return Ok(());
+    };
+    let arrived = json!({
+        "event": "document_arrived",
+        "detail": "A document you were waiting for in an earlier run on this record has just been stored in the library. \
+    Continue the record's request with it, as your instructions say for a document that is found; \
+    nothing from your earlier runs is in tool_findings, so look up the record's state again before acting.",
+        "document": payload.document,
+    });
+    launch(ctx, record_type, record_id, agent, vec![arrived]).await
+}
+
+fn awaited(findings: &[Value]) -> Vec<store::Awaited> {
+    findings
+        .iter()
+        .filter_map(|finding| {
+            let result: Value = serde_json::from_str(finding.get("result")?.as_str()?).ok()?;
+            let document = result.pointer("/awaits/document")?;
+            Some(store::Awaited {
+                record_type: document.get("record_type")?.as_str()?.to_owned(),
+                record_id: Uuid::parse_str(document.get("record_id")?.as_str()?).ok()?,
+                document_type: document.get("document_type")?.as_str()?.to_owned(),
+            })
+        })
+        .collect()
+}
+
+pub(crate) struct FollowUps;
+
+#[async_trait]
+impl EventConsumer for FollowUps {
+    fn name(&self) -> &str {
+        FOLLOW_UPS_CONSUMER
+    }
+
+    fn accepts(&self, event_type: &str) -> bool {
+        event_type == DOCUMENT_CREATED
+    }
+
+    async fn consume(&self, event: &DomainEvent) -> Result<(), AppError> {
+        let text = |key: &str| event.payload.get(key).and_then(Value::as_str);
+        let (Some(record_type), Some(record_id), Some(document_type)) = (
+            text("record_type"),
+            text("record_id"),
+            text("document_type"),
+        ) else {
+            return Ok(());
+        };
+        let state = aphel_sdk::runtime()?;
+        let scope = AccessScope::system();
+        let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
+        let mut tx = ctx.begin().await?;
+        let waits = store::take_waits(&mut tx, record_type, record_id, document_type).await?;
+        let queue = MySqlJobQueue::new(ctx.pool().clone());
+        for wait in waits {
+            queue
+                .enqueue(
+                    &mut tx,
+                    Job::new(
+                        FOLLOW_UP_JOB,
+                        json!(FollowUpPayload {
+                            record_type: wait.record_type,
+                            record_id: wait.record_id,
+                            agent_id: wait.agent_id,
+                            document: event.payload.clone(),
+                        }),
+                    ),
+                )
+                .await?;
+        }
+        tx.commit().await?;
+        Ok(())
+    }
 }
 
 async fn drive(
@@ -386,6 +523,9 @@ summary: what you did, in up to 80 words; note: for the team, what is left to do
     )
     .await?;
     output.outcome = verdict(ctx, agent, run, &output.outcome).await?.to_owned();
+    if output.outcome != OUTCOME_RESOLVED {
+        store::save_waits(ctx.pool(), run, &awaited(&findings)).await?;
+    }
     Ok(Some(json!(output)))
 }
 
@@ -661,4 +801,8 @@ impl EventConsumer for Approvals {
 
 pub(crate) fn consumer() -> Arc<dyn EventConsumer> {
     Arc::new(Approvals)
+}
+
+pub(crate) fn follow_ups() -> Arc<dyn EventConsumer> {
+    Arc::new(FollowUps)
 }

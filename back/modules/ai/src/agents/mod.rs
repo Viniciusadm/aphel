@@ -26,7 +26,12 @@ pub(crate) const AUTONOMOUS_TASK: &str = "ai_agents.autonomous";
 
 pub(crate) fn manifest(manifest: Manifest) -> Manifest {
     let mut manifest = manifest
-        .owned_tables(&["ai_agents", "ai_agent_runs", "ai_agent_run_steps"])
+        .owned_tables(&[
+            "ai_agents",
+            "ai_agent_runs",
+            "ai_agent_run_steps",
+            "ai_agent_waits",
+        ])
         .migration(Migration::new(
             5,
             "create AI agents and their runs",
@@ -41,6 +46,11 @@ pub(crate) fn manifest(manifest: Manifest) -> Manifest {
             7,
             "choose which agent actions need approval",
             include_str!("../../migrations/0007_approval_scope.sql"),
+        ))
+        .migration(Migration::new(
+            8,
+            "let autonomous agents wait for a document",
+            include_str!("../../migrations/0008_agent_waits.sql"),
         ));
     manifest.base = manifest
         .base
@@ -79,6 +89,8 @@ pub(crate) fn register(app: &mut AppBuilder) {
     app.contribute::<dyn aphel_sdk::approvals::ApprovalMomentSource>(Arc::new(autonomous::Moments));
     app.job(|_| Arc::new(autonomous::Start));
     app.consumer(|_| autonomous::consumer());
+    app.job(|_| Arc::new(autonomous::FollowUp));
+    app.consumer(|_| autonomous::follow_ups());
     app.on(RecordSaved, DEFAULT_PRIORITY, |ctx, args| {
         Box::pin(autonomous::after_save(ctx, args))
     });

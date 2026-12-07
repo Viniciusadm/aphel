@@ -305,7 +305,82 @@ pub(crate) async fn forget_record(
         .bind(record_id.to_string())
         .execute(&mut **tx)
         .await?;
+    sqlx::query(
+        "DELETE FROM ai_agent_waits WHERE (record_type = ? AND record_id = ?) \
+         OR (awaited_record_type = ? AND awaited_record_id = ?)",
+    )
+    .bind(record_type)
+    .bind(record_id.to_string())
+    .bind(record_type)
+    .bind(record_id.to_string())
+    .execute(&mut **tx)
+    .await?;
     Ok(())
+}
+
+pub(crate) struct Awaited {
+    pub(crate) record_type: String,
+    pub(crate) record_id: Uuid,
+    pub(crate) document_type: String,
+}
+
+pub(crate) struct Wait {
+    pub(crate) agent_id: Uuid,
+    pub(crate) record_type: String,
+    pub(crate) record_id: Uuid,
+}
+
+pub(crate) async fn save_waits(pool: &Db, run: &Run, awaited: &[Awaited]) -> Result<(), AppError> {
+    for item in awaited {
+        sqlx::query(
+            "INSERT INTO ai_agent_waits (id, agent_id, record_type, record_id, awaited_record_type, awaited_record_id, document_type) \
+             VALUES (?, ?, ?, ?, ?, ?, ?) \
+             ON DUPLICATE KEY UPDATE agent_id = VALUES(agent_id), created_at = CURRENT_TIMESTAMP(6)",
+        )
+        .bind(Uuid::now_v7().to_string())
+        .bind(run.agent_id.to_string())
+        .bind(&run.record_type)
+        .bind(run.record_id.to_string())
+        .bind(&item.record_type)
+        .bind(item.record_id.to_string())
+        .bind(&item.document_type)
+        .execute(pool)
+        .await?;
+    }
+    Ok(())
+}
+
+pub(crate) async fn take_waits(
+    tx: &mut Tx,
+    awaited_record_type: &str,
+    awaited_record_id: &str,
+    document_type: &str,
+) -> Result<Vec<Wait>, AppError> {
+    let rows = sqlx::query(
+        "SELECT id, agent_id, record_type, record_id FROM ai_agent_waits \
+         WHERE awaited_record_type = ? AND awaited_record_id = ? AND document_type = ? FOR UPDATE",
+    )
+    .bind(awaited_record_type)
+    .bind(awaited_record_id)
+    .bind(document_type)
+    .fetch_all(&mut **tx)
+    .await?;
+    let mut waits = Vec::with_capacity(rows.len());
+    for row in &rows {
+        let id: String = row.try_get("id")?;
+        sqlx::query("DELETE FROM ai_agent_waits WHERE id = ?")
+            .bind(&id)
+            .execute(&mut **tx)
+            .await?;
+        let agent_id: String = row.try_get("agent_id")?;
+        let record_id: String = row.try_get("record_id")?;
+        waits.push(Wait {
+            agent_id: parse_uuid(&agent_id, "ai_agent_waits.agent_id")?,
+            record_type: row.try_get("record_type")?,
+            record_id: parse_uuid(&record_id, "ai_agent_waits.record_id")?,
+        });
+    }
+    Ok(waits)
 }
 
 pub(crate) async fn has_run_in_mode(
