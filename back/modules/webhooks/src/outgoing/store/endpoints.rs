@@ -236,7 +236,8 @@ impl WebhookEndpointStore {
         let ids: Vec<String> = sqlx::query_scalar(
             "SELECT DISTINCT u.id FROM users u \
              JOIN roles r ON r.id = u.role_id \
-             LEFT JOIN role_permissions rp ON rp.role_id = r.id AND rp.permission = ? \
+             LEFT JOIN role_permissions rp ON rp.permission = ? AND (rp.role_id = r.id \
+               OR rp.role_id IN (SELECT ar.role_id FROM user_additional_roles ar WHERE ar.user_id = u.id)) \
              WHERE u.status = 'active' \
              AND ((r.is_system = TRUE AND r.`key` = 'admin') OR rp.role_id IS NOT NULL)",
         )

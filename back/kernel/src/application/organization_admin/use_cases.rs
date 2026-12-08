@@ -26,6 +26,7 @@ pub const ROLE_NOT_FOUND: &str = "role_not_found";
 pub const TEAM_NOT_FOUND: &str = "team_not_found";
 pub const MAX_NAME_LENGTH: usize = 140;
 pub const MEMBER_ROLE_CHANGED: &str = "member.role_changed";
+pub const MEMBER_ADDITIONAL_ROLES_CHANGED: &str = "member.additional_roles_changed";
 pub const MEMBER_INVITED: &str = "member.invited";
 pub const MEMBER_INVITATION_RESENT: &str = "member.invitation_resent";
 pub const MEMBER_INVITATION_CANCELLED: &str = "member.invitation_cancelled";

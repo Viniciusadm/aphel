@@ -56,7 +56,7 @@ pub(crate) async fn grant_entity_to_system_roles(
            UNION ALL SELECT 'delete' UNION ALL SELECT 'archive' UNION ALL SELECT 'export' \
          ) p \
          WHERE r.is_system = TRUE \
-         AND (r.`key` = 'manager' OR (r.`key` = 'member' AND p.action <> 'export'))",
+         AND (r.`key` = 'manager' OR (r.`key` = 'member' AND p.action = 'read'))",
     )
     .bind(record_type)
     .bind(scope)

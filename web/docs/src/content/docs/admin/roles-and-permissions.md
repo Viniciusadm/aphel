@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Access in Aphel is a set of **permissions** granted to **roles**. Each member has one role. Roles are managed under Settings, Roles and need the `settings.manage` permission.
+Access in Aphel is a set of **permissions** granted to **roles**. Each member has one main role and any number of additional roles, and holds the permissions of all of them. Roles are managed under Settings, Roles and need the `settings.manage` permission.
 
 ## Permissions
 
@@ -52,7 +52,13 @@ For a record permission that no module declares grants for, `manager` and `membe
 
 The display names of the three roles are seeded when the organization is created and are `Administrador`, `Gerente` and `Colaborador` in the current version. The keys never change. You can rename a role.
 
-You can edit the permissions of `manager` and `member`, but not their keys, and you cannot delete any system role. Aphel refuses to delete a role that is assigned to members (`role_in_use`).
+You can edit the permissions of `manager` and `member`, but not their keys, and you cannot delete any system role. Aphel refuses to delete a role that is assigned to members, as main or additional role (`role_in_use`).
+
+## Additional roles
+
+A member's main role says what everybody in that position can do; additional roles add what one person needs on top, such as the role of a department. Assign them under Settings, Users, in the member's roles. The member holds every permission of the main role and of each additional role. When two roles give the same permission at different scopes, the broadest scope wins (`organization` over `team` over `own`). Additional roles only add access, they never take any away.
+
+The administrator role can only be a main role. Approval steps assigned to a role reach every member who holds it, as main or additional role. Plugin entities give `member` read access only; plugins grant the rest through their role presets, which are meant to be used as additional roles.
 
 ## Custom roles
 

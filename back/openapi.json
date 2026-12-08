@@ -37731,6 +37731,129 @@
         "x-aphel-module": "kernel"
       }
     },
+    "/api/v1/members/{user_id}/additional-roles": {
+      "put": {
+        "tags": [
+          "members"
+        ],
+        "description": "Replaces the additional roles of a member (permission `users.manage`). The member holds the permissions of the main role and of every additional role; when two give the same permission, the broadest scope wins. The administrator role can only be the main role, and the main role is ignored when it is also listed.",
+        "operationId": "members_change_additional_roles",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "User id of the member",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "`updated_at` of the member as last read; when it changed since, answers 409 `version_conflict`",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMemberAdditionalRolesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Additional roles replaced",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_MemberResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `users.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Member not found (`member_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The member changed since `If-Match` (`version_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown role or the administrator role in `role_ids` (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
+      }
+    },
     "/api/v1/members/{user_id}/invitation": {
       "delete": {
         "tags": [
@@ -84414,6 +84537,20 @@
           }
         }
       },
+      "ChangeMemberAdditionalRolesRequest": {
+        "type": "object",
+        "required": [
+          "role_ids"
+        ],
+        "properties": {
+          "role_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ChangeMemberRoleRequest": {
         "type": "object",
         "required": [
@@ -97820,12 +97957,19 @@
               "email",
               "display_name",
               "role",
+              "additional_roles",
               "status",
               "created_at",
               "updated_at",
               "teams"
             ],
             "properties": {
+              "additional_roles": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RoleReferenceResponse"
+                }
+              },
               "created_at": {
                 "type": "string",
                 "format": "date-time"
@@ -121898,12 +122042,19 @@
           "email",
           "display_name",
           "role",
+          "additional_roles",
           "status",
           "created_at",
           "updated_at",
           "teams"
         ],
         "properties": {
+          "additional_roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleReferenceResponse"
+            }
+          },
           "created_at": {
             "type": "string",
             "format": "date-time"
@@ -128533,12 +128684,19 @@
                 "email",
                 "display_name",
                 "role",
+                "additional_roles",
                 "status",
                 "created_at",
                 "updated_at",
                 "teams"
               ],
               "properties": {
+                "additional_roles": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleReferenceResponse"
+                  }
+                },
                 "created_at": {
                   "type": "string",
                   "format": "date-time"

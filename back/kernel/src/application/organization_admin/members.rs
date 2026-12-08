@@ -6,14 +6,14 @@ use crate::application::auth::{NewUserToken, UserTokenPurpose};
 use crate::application::mail::{MailLocale, Mailer, templates};
 use crate::application::organization_admin::use_cases::{
     ALREADY_MEMBER, AdminChange, INVALID_MEMBER_STATUS, LAST_ADMIN, MAX_NAME_LENGTH,
-    MEMBER_INVITATION_CANCELLED, MEMBER_INVITATION_RESENT, MEMBER_INVITED, MEMBER_NOT_FOUND,
-    MEMBER_REACTIVATED, MEMBER_REMOVED, MEMBER_ROLE_CHANGED, MEMBER_SUSPENDED, NOT_INVITED, new_id,
-    require_any,
+    MEMBER_ADDITIONAL_ROLES_CHANGED, MEMBER_INVITATION_CANCELLED, MEMBER_INVITATION_RESENT,
+    MEMBER_INVITED, MEMBER_NOT_FOUND, MEMBER_REACTIVATED, MEMBER_REMOVED, MEMBER_ROLE_CHANGED,
+    MEMBER_SUSPENDED, NOT_INVITED, new_id, require_any,
 };
 use crate::application::organization_admin::{
-    ChangeMemberRoleCommand, InviteMemberCommand, InvitedUser, ListWindow, Listing,
-    MemberRepository, MemberView, NewInvitation, OrganizationAdminPorts, OrganizationAdminUseCases,
-    RoleRepository, RoleSummary,
+    ChangeMemberAdditionalRolesCommand, ChangeMemberRoleCommand, InviteMemberCommand, InvitedUser,
+    ListWindow, Listing, MemberRepository, MemberView, NewInvitation, OrganizationAdminPorts,
+    OrganizationAdminUseCases, RoleRepository, RoleSummary,
 };
 use crate::application::security::SecureTokens;
 use crate::application::security::{NewSecurityEvent, SecurityEventKind, record_quietly};
@@ -248,6 +248,94 @@ where
         self.ports
             .members()
             .change_role(&mut tx, &member.user_id, &role.id)
+            .await?;
+        self.ports.events().publish(&mut tx, event).await?;
+        self.ports.audit().record(&mut tx, entry).await?;
+        transactions.commit(tx).await?;
+        record_quietly(&self.security_events, security_event).await;
+
+        self.require_member(user_id).await
+    }
+
+    pub async fn change_member_additional_roles(
+        &self,
+        scope: &AccessScope,
+        user_id: &str,
+        command: ChangeMemberAdditionalRolesCommand,
+    ) -> Result<MemberView, AppError> {
+        scope.require(&Permission::USERS_MANAGE)?;
+        let member = self.require_member(user_id).await?;
+        ensure_version(command.expected_updated_at, member.updated_at)?;
+        let mut roles: Vec<RoleSummary> = Vec::new();
+        let mut violations = Vec::new();
+        for (index, role_id) in command.role_ids.iter().enumerate() {
+            match self.assignable_role(role_id).await? {
+                None => violations.push(FieldViolation::new(
+                    format!("role_ids[{index}]"),
+                    "role was not found",
+                )),
+                Some(role) if role.is_system_admin() => violations.push(FieldViolation::new(
+                    format!("role_ids[{index}]"),
+                    "the administrator role can only be the main role",
+                )),
+                Some(role) => {
+                    if role.id != member.role.id && !roles.iter().any(|kept| kept.id == role.id) {
+                        roles.push(role);
+                    }
+                }
+            }
+        }
+        if !violations.is_empty() {
+            return Err(AppError::invalid_fields("invalid roles", violations));
+        }
+        roles.sort_by(|left, right| left.name.cmp(&right.name));
+        let old_names: Vec<&str> = member
+            .additional_roles
+            .iter()
+            .map(|role| role.name.as_str())
+            .collect();
+        let new_names: Vec<&str> = roles.iter().map(|role| role.name.as_str()).collect();
+        if old_names == new_names {
+            return Ok(member);
+        }
+
+        let record = RecordRef::new(RecordType::MEMBER, record_id(&member.user_id)?);
+        let actor = Actor::from_scope(scope);
+        let now = self.now();
+        let event = DomainEvent::new(actor.clone(), MEMBER_ADDITIONAL_ROLES_CHANGED, now)
+            .with_record(record.clone())
+            .with_payload(json!({
+                "user_id": member.user_id.as_str(),
+                "old_role_ids": member.additional_roles.iter().map(|role| role.id.as_str()).collect::<Vec<_>>(),
+                "new_role_ids": roles.iter().map(|role| role.id.as_str()).collect::<Vec<_>>(),
+            }));
+        let entry = AuditEntry::new(actor, MEMBER_ADDITIONAL_ROLES_CHANGED, now)
+            .with_record(record)
+            .with_changes(vec![FieldChange::new(
+                "additional_roles",
+                json!(old_names),
+                json!(new_names),
+            )])
+            .with_ip(command.client.ip.clone());
+        let security_event = NewSecurityEvent::new(SecurityEventKind::PermissionChanged, now)
+            .user(&member.user_id)
+            .client(
+                command.client.ip.as_deref(),
+                command.client.user_agent.as_deref(),
+            )
+            .metadata(json!({
+                "change": "member_additional_roles",
+                "old_roles": old_names,
+                "new_roles": new_names,
+                "actor_user_id": scope.user_id().as_str(),
+            }));
+
+        let role_ids: Vec<RoleId> = roles.iter().map(|role| role.id.clone()).collect();
+        let transactions = self.ports.transactions();
+        let mut tx = transactions.begin().await?;
+        self.ports
+            .members()
+            .set_additional_roles(&mut tx, &member.user_id, &role_ids)
             .await?;
         self.ports.events().publish(&mut tx, event).await?;
         self.ports.audit().record(&mut tx, entry).await?;

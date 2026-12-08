@@ -52,7 +52,8 @@ impl AccessRepository for MySqlAccessRepository {
         let Some(row) = sqlx::query(
             "SELECT r.`key` AS role_key, r.is_system, \
              (SELECT JSON_ARRAYAGG(JSON_ARRAY(rp.permission, rp.scope)) \
-              FROM role_permissions rp WHERE rp.role_id = r.id) AS grants, \
+              FROM role_permissions rp WHERE rp.role_id = r.id \
+                OR rp.role_id IN (SELECT ar.role_id FROM user_additional_roles ar WHERE ar.user_id = u.id)) AS grants, \
              (WITH RECURSIVE scoped_teams (id) AS ( \
                 SELECT t.id FROM teams t JOIN team_memberships tm ON tm.team_id = t.id \
                 WHERE tm.user_id = ? \

@@ -7,7 +7,10 @@ use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
 use crate::api::dto::common::{Data, ErrorEnvelope, Page};
-use crate::api::dto::members::{ChangeMemberRoleRequest, InviteMemberRequest, MemberResponse};
+use crate::api::dto::members::{
+    ChangeMemberAdditionalRolesRequest, ChangeMemberRoleRequest, InviteMemberRequest,
+    MemberResponse,
+};
 use crate::api::error::ApiError;
 use crate::api::extractors::{
     AuthContext, ClientInfo, IfMatch, JsonBody, Pagination, PaginationQuery,
@@ -25,6 +28,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(list_members))
         .routes(routes!(invite_member))
         .routes(routes!(get_member, change_member_role, remove_member))
+        .routes(routes!(change_member_additional_roles))
         .routes(routes!(resend_invitation))
         .routes(routes!(password_reset_link))
         .routes(routes!(cancel_invitation))
@@ -211,6 +215,43 @@ async fn change_member_role(
     command.client = client.0;
     let member = admin_use_cases(&state)?
         .change_member_role(&tenant.scope, &user_id, command)
+        .await?;
+    Ok(Json(Data::new(member.into())))
+}
+
+#[utoipa::path(
+    put,
+    path = "/members/{user_id}/additional-roles",
+    tag = TAG,
+    operation_id = "members_change_additional_roles",
+    description = "Replaces the additional roles of a member (permission `users.manage`). The member holds the permissions of the main role and of every additional role; when two give the same permission, the broadest scope wins. The administrator role can only be the main role, and the main role is ignored when it is also listed.",
+    security(("session_cookie" = [])),
+    params(
+        ("user_id" = String, Path, description = "User id of the member"),
+        ("If-Match" = Option<String>, Header, description = "`updated_at` of the member as last read; when it changed since, answers 409 `version_conflict`"),
+    ),
+    request_body = ChangeMemberAdditionalRolesRequest,
+    responses(
+        (status = 200, description = "Additional roles replaced", body = Data<MemberResponse>),
+        (status = 401, description = "Missing or invalid session", body = ErrorEnvelope),
+        (status = 403, description = "Missing `users.manage` (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Member not found (`member_not_found`)", body = ErrorEnvelope),
+        (status = 409, description = "The member changed since `If-Match` (`version_conflict`)", body = ErrorEnvelope),
+        (status = 422, description = "Unknown role or the administrator role in `role_ids` (`validation_error`)", body = ErrorEnvelope),
+    )
+)]
+async fn change_member_additional_roles(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path(user_id): Path<String>,
+    client: ClientInfo,
+    IfMatch(expected_updated_at): IfMatch,
+    JsonBody(request): JsonBody<ChangeMemberAdditionalRolesRequest>,
+) -> Result<Json<Data<MemberResponse>>, ApiError> {
+    let mut command = request.into_command(expected_updated_at);
+    command.client = client.0;
+    let member = admin_use_cases(&state)?
+        .change_member_additional_roles(&tenant.scope, &user_id, command)
         .await?;
     Ok(Json(Data::new(member.into())))
 }

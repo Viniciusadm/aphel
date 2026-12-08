@@ -18,7 +18,8 @@ use crate::infrastructure::repositories::mapper;
 macro_rules! role_select {
     () => {
         "SELECT r.id, r.`key`, r.name, r.is_system, r.updated_at, \
-     (SELECT COUNT(*) FROM users u WHERE u.role_id = r.id) AS member_count \
+     (SELECT COUNT(*) FROM users u WHERE u.role_id = r.id \
+       OR u.id IN (SELECT ar.user_id FROM user_additional_roles ar WHERE ar.role_id = r.id)) AS member_count \
      FROM roles r"
     };
 }

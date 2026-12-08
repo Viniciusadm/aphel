@@ -254,7 +254,9 @@ impl OrgDataStore {
 
     pub(crate) async fn members(&self) -> Result<Vec<MemberRow>, AppError> {
         sqlx::query(
-            "SELECT u.id, u.email, u.display_name, r.`key` AS role, u.status, u.password_hash, u.locale \
+            "SELECT u.id, u.email, u.display_name, r.`key` AS role, u.status, u.password_hash, u.locale, \
+             (SELECT JSON_ARRAYAGG(ar_role.`key`) FROM user_additional_roles ar \
+              JOIN roles ar_role ON ar_role.id = ar.role_id WHERE ar.user_id = u.id) AS additional_roles \
              FROM users u JOIN roles r ON r.id = u.role_id ORDER BY u.email",
         )
         .fetch_all(&self.pool)
@@ -266,6 +268,10 @@ impl OrgDataStore {
                 email: row.try_get("email")?,
                 display_name: row.try_get("display_name")?,
                 role: row.try_get("role")?,
+                additional_roles: row
+                    .try_get::<Option<Json<Vec<String>>>, _>("additional_roles")?
+                    .map(|roles| roles.0)
+                    .unwrap_or_default(),
                 status: row.try_get("status")?,
                 password_hash: row.try_get("password_hash")?,
                 locale: row.try_get("locale")?,
@@ -502,6 +508,19 @@ impl OrgDataStore {
         .bind(RoleKey::MEMBER)
         .execute(&mut **tx)
         .await?;
+        for role in &member.additional_roles {
+            sqlx::query(
+                "INSERT IGNORE INTO user_additional_roles (user_id, role_id) \
+                 SELECT u.id, r.id FROM users u JOIN roles r ON r.`key` = ? \
+                 WHERE u.id = ? AND r.id <> u.role_id \
+                 AND NOT (r.is_system = TRUE AND r.`key` = ?)",
+            )
+            .bind(role)
+            .bind(&member.id)
+            .bind(RoleKey::ADMIN)
+            .execute(&mut **tx)
+            .await?;
+        }
         Ok(())
     }
 

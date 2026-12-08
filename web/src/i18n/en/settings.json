@@ -105,7 +105,7 @@
     "you": "you",
     "noTeams": "—",
     "menu": {
-      "changeRole": "Change role",
+      "changeRole": "Change roles",
       "resend": "Resend invitation",
       "cancelInvitation": "Cancel invitation",
       "suspend": "Deactivate",
@@ -122,9 +122,12 @@
       "emailPlaceholder": "person@company.com"
     },
     "roleDialog": {
-      "title": "Change role",
-      "description": "Choose the new role of {{name}}.",
-      "role": "Role"
+      "title": "Change roles",
+      "description": "Choose the main role of {{name}} and, if needed, additional roles. The person holds the permissions of all of them.",
+      "role": "Main role",
+      "additional": "Additional roles",
+      "additionalHint": "They add permissions to the main role, for example the role of a department.",
+      "noAdditional": "No other role available."
     },
     "confirm": {
       "suspendTitle": "Deactivate {{name}}?",
@@ -136,7 +139,7 @@
       "invited": "Invitation sent to {{email}}.",
       "resent": "Invitation sent again to {{email}}.",
       "cancelled": "Invitation cancelled.",
-      "roleChanged": "Role changed.",
+      "roleChanged": "Roles changed.",
       "suspended": "Member deactivated.",
       "reactivated": "Member reactivated.",
       "resetEmailed": "Reset link sent to {{email}}.",
@@ -150,7 +153,8 @@
       "label": "Link",
       "hint": "Anyone with this link can use it. Share it through a trusted channel.",
       "close": "Close"
-    }
+    },
+    "additionalRoles": "+ {{roles}}"
   },
   "roles": {
     "title": "Roles",

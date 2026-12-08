@@ -3,7 +3,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::application::organization_admin::{
-    ChangeMemberRoleCommand, InviteMemberCommand, MemberView, RoleSummary, TeamReference,
+    ChangeMemberAdditionalRolesCommand, ChangeMemberRoleCommand, InviteMemberCommand, MemberView,
+    RoleSummary, TeamReference,
 };
 use crate::domain::users::UserStatus;
 
@@ -67,6 +68,7 @@ pub struct MemberResponse {
     pub email: String,
     pub display_name: String,
     pub role: RoleReferenceResponse,
+    pub additional_roles: Vec<RoleReferenceResponse>,
     pub status: MemberStatusDto,
     pub invited_by: Option<String>,
     #[schema(format = DateTime)]
@@ -90,6 +92,11 @@ impl From<MemberView> for MemberResponse {
             email: member.email,
             display_name: member.display_name,
             role: member.role.into(),
+            additional_roles: member
+                .additional_roles
+                .into_iter()
+                .map(Into::into)
+                .collect(),
             status: member.status.into(),
             invited_by: member.invited_by.map(|id| id.into_inner()),
             joined_at: member.joined_at.map(timestamp),
@@ -128,6 +135,24 @@ impl ChangeMemberRoleRequest {
     ) -> ChangeMemberRoleCommand {
         ChangeMemberRoleCommand {
             role_id: self.role_id,
+            expected_updated_at,
+            client: Default::default(),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ChangeMemberAdditionalRolesRequest {
+    pub role_ids: Vec<String>,
+}
+
+impl ChangeMemberAdditionalRolesRequest {
+    pub fn into_command(
+        self,
+        expected_updated_at: Option<DateTime<Utc>>,
+    ) -> ChangeMemberAdditionalRolesCommand {
+        ChangeMemberAdditionalRolesCommand {
+            role_ids: self.role_ids,
             expected_updated_at,
             client: Default::default(),
         }

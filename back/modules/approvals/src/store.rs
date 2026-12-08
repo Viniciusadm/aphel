@@ -1165,7 +1165,11 @@ impl ApprovalDirectory {
                 None => Ok(Vec::new()),
             },
             Some(ApproverKind::Role) => match &step.approver_role_id {
-                Some(role) => self.users_where("m.role_id = ?", role.clone()).await,
+                Some(role) => self.users_where(
+                        "EXISTS (SELECT 1 FROM (SELECT ? AS role_id) wanted WHERE wanted.role_id = m.role_id \
+                         OR wanted.role_id IN (SELECT ar.role_id FROM user_additional_roles ar WHERE ar.user_id = m.id))",
+                        role.clone(),
+                    ).await,
                 None => Ok(Vec::new()),
             },
             Some(ApproverKind::OwnerTeamManager) => {
@@ -1194,7 +1198,9 @@ impl ApprovalDirectory {
 
     pub(crate) async fn managers(&self, _tx: &mut Tx) -> Result<Vec<UserId>, AppError> {
         self.users_where(
-            "EXISTS (SELECT 1 FROM role_permissions rp WHERE rp.role_id = m.role_id AND rp.permission = ?)",
+            "EXISTS (SELECT 1 FROM role_permissions rp WHERE (rp.role_id = m.role_id \
+             OR rp.role_id IN (SELECT ar.role_id FROM user_additional_roles ar WHERE ar.user_id = m.id)) \
+             AND rp.permission = ?)",
             aphel_sdk::platform::domain::access::Permission::APPROVALS_MANAGE
                 .as_str()
                 .to_owned(),

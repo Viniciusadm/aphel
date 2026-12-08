@@ -17,6 +17,13 @@ pub struct ChangeMemberRoleCommand {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangeMemberAdditionalRolesCommand {
+    pub role_ids: Vec<String>,
+    pub expected_updated_at: Option<DateTime<Utc>>,
+    pub client: ClientMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GrantInput {
     pub permission: String,
     pub scope: RecordScope,

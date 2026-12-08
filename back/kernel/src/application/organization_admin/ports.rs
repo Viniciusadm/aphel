@@ -58,6 +58,7 @@ pub struct MemberView {
     pub email: String,
     pub display_name: String,
     pub role: RoleSummary,
+    pub additional_roles: Vec<RoleSummary>,
     pub status: UserStatus,
     pub invited_by: Option<UserId>,
     pub joined_at: Option<DateTime<Utc>>,
@@ -130,6 +131,12 @@ pub trait MemberRepository: Send + Sync {
         tx: &mut Self::Tx,
         user_id: &UserId,
         role_id: &RoleId,
+    ) -> Result<(), AppError>;
+    async fn set_additional_roles(
+        &self,
+        tx: &mut Self::Tx,
+        user_id: &UserId,
+        role_ids: &[RoleId],
     ) -> Result<(), AppError>;
     async fn deactivate(
         &self,

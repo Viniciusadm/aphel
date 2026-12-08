@@ -178,7 +178,14 @@ function MembersSection() {
                     </div>
                     <div className="text-muted-foreground">{member.email}</div>
                   </TableCell>
-                  <TableCell>{member.role.name}</TableCell>
+                  <TableCell>
+                    <div>{member.role.name}</div>
+                    {member.additional_roles.length > 0 && (
+                      <div className="text-muted-foreground">
+                        {t('users.additionalRoles', { roles: member.additional_roles.map((role) => role.name).join(', ') })}
+                      </div>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <MemberStatusBadge status={member.status} />
                   </TableCell>

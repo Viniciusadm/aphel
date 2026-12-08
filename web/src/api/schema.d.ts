@@ -5378,6 +5378,23 @@ export interface paths {
         patch: operations["members_change_role"];
         trace?: never;
     };
+    "/api/v1/members/{user_id}/additional-roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Replaces the additional roles of a member (permission `users.manage`). The member holds the permissions of the main role and of every additional role; when two give the same permission, the broadest scope wins. The administrator role can only be the main role, and the main role is ignored when it is also listed. */
+        put: operations["members_change_additional_roles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members/{user_id}/invitation": {
         parameters: {
             query?: never;
@@ -12566,6 +12583,9 @@ export interface components {
             /** @example payroll */
             role: string;
         };
+        ChangeMemberAdditionalRolesRequest: {
+            role_ids: string[];
+        };
         ChangeMemberRoleRequest: {
             role_id: string;
         };
@@ -15961,6 +15981,7 @@ export interface components {
         };
         Data_MemberResponse: {
             data: {
+                additional_roles: components["schemas"]["RoleReferenceResponse"][];
                 /** Format: date-time */
                 created_at: string;
                 display_name: string;
@@ -22250,6 +22271,7 @@ export interface components {
             updated_at: string;
         };
         MemberResponse: {
+            additional_roles: components["schemas"]["RoleReferenceResponse"][];
             /** Format: date-time */
             created_at: string;
             display_name: string;
@@ -23906,6 +23928,7 @@ export interface components {
         };
         Page_MemberResponse: {
             data: {
+                additional_roles: components["schemas"]["RoleReferenceResponse"][];
                 /** Format: date-time */
                 created_at: string;
                 display_name: string;
@@ -54667,6 +54690,90 @@ export interface operations {
                 };
             };
             /** @description Unknown or non-assignable `role_id` (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    members_change_additional_roles: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description `updated_at` of the member as last read; when it changed since, answers 409 `version_conflict` */
+                "If-Match"?: string | null;
+            };
+            path: {
+                /** @description User id of the member */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeMemberAdditionalRolesRequest"];
+            };
+        };
+        responses: {
+            /** @description Additional roles replaced */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_MemberResponse"];
+                };
+            };
+            /** @description Missing or invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `users.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Member not found (`member_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The member changed since `If-Match` (`version_conflict`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown role or the administrator role in `role_ids` (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;

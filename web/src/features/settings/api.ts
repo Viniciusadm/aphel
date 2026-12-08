@@ -67,6 +67,8 @@ export const settingsApi = {
   cancelInvitation: (userId: string) => api.delete<void>(`/v1/members/${userId}/invitation`),
   changeMemberRole: (userId: string, roleId: string, version?: string | null) =>
     api.patch<Member>(`/v1/members/${userId}`, { role_id: roleId }, { headers: ifMatchHeaders(version) }),
+  changeMemberAdditionalRoles: (userId: string, roleIds: string[], version?: string | null) =>
+    api.put<Member>(`/v1/members/${userId}/additional-roles`, { role_ids: roleIds }, { headers: ifMatchHeaders(version) }),
   suspendMember: (userId: string) => api.post<Member>(`/v1/members/${userId}/suspend`),
   reactivateMember: (userId: string) => api.post<Member>(`/v1/members/${userId}/reactivate`),
   listRoles: (page = 1, perPage = MAX_PER_PAGE) =>

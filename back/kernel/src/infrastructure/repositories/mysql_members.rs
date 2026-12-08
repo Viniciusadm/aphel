@@ -62,6 +62,35 @@ impl MySqlMemberRepository {
         for member in members.iter_mut() {
             member.teams = teams.remove(member.user_id.as_str()).unwrap_or_default();
         }
+        self.attach_additional_roles(members).await
+    }
+
+    async fn attach_additional_roles(&self, members: &mut [MemberView]) -> Result<(), AppError> {
+        let mut builder = QueryBuilder::<MySql>::new(
+            "SELECT ar.user_id, r.id, r.`key`, r.name, r.is_system FROM user_additional_roles ar \
+             JOIN roles r ON r.id = ar.role_id WHERE ar.user_id IN (",
+        );
+        let mut separated = builder.separated(", ");
+        for member in members.iter() {
+            separated.push_bind(member.user_id.as_str());
+        }
+        builder.push(") ORDER BY r.name");
+
+        let mut roles: BTreeMap<String, Vec<RoleSummary>> = BTreeMap::new();
+        for row in builder.build().fetch_all(&self.pool).await? {
+            roles
+                .entry(row.try_get("user_id")?)
+                .or_default()
+                .push(RoleSummary {
+                    id: mapper::typed_id(row.try_get("id")?, RoleId::new)?,
+                    key: RoleKey::new(row.try_get::<String, _>("key")?)?,
+                    name: row.try_get("name")?,
+                    is_system: row.try_get("is_system")?,
+                });
+        }
+        for member in members.iter_mut() {
+            member.additional_roles = roles.remove(member.user_id.as_str()).unwrap_or_default();
+        }
         Ok(())
     }
 }
@@ -87,6 +116,7 @@ fn member_from_row(row: &MySqlRow) -> Result<MemberView, AppError> {
         invited_by: invited_by
             .map(|id| mapper::typed_id(id, UserId::new))
             .transpose()?,
+        additional_roles: Vec::new(),
         joined_at: joined_at.map(mapper::utc),
         created_at: mapper::utc(row.try_get("created_at")?),
         updated_at: mapper::utc(row.try_get("updated_at")?),
@@ -357,6 +387,42 @@ impl MemberRepository for MySqlMemberRepository {
         }
         sqlx::query("UPDATE users SET role_id = ?, updated_at = UTC_TIMESTAMP(6) WHERE id = ?")
             .bind(role_id.as_str())
+            .bind(user_id.as_str())
+            .execute(&mut **tx)
+            .await?;
+        sqlx::query("DELETE FROM user_additional_roles WHERE user_id = ? AND role_id = ?")
+            .bind(user_id.as_str())
+            .bind(role_id.as_str())
+            .execute(&mut **tx)
+            .await?;
+        Ok(())
+    }
+
+    async fn set_additional_roles(
+        &self,
+        tx: &mut Self::Tx,
+        user_id: &UserId,
+        role_ids: &[RoleId],
+    ) -> Result<(), AppError> {
+        if lock_status(tx, user_id).await?.is_none() {
+            return Err(member_missing());
+        }
+        sqlx::query("DELETE FROM user_additional_roles WHERE user_id = ?")
+            .bind(user_id.as_str())
+            .execute(&mut **tx)
+            .await?;
+        for role_id in role_ids {
+            sqlx::query(
+                "INSERT INTO user_additional_roles (user_id, role_id) \
+                 SELECT u.id, r.id FROM users u JOIN roles r ON r.id = ? \
+                 WHERE u.id = ? AND r.id <> u.role_id",
+            )
+            .bind(role_id.as_str())
+            .bind(user_id.as_str())
+            .execute(&mut **tx)
+            .await?;
+        }
+        sqlx::query("UPDATE users SET updated_at = UTC_TIMESTAMP(6) WHERE id = ?")
             .bind(user_id.as_str())
             .execute(&mut **tx)
             .await?;

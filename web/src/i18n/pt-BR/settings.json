@@ -105,7 +105,7 @@
     "you": "você",
     "noTeams": "—",
     "menu": {
-      "changeRole": "Alterar papel",
+      "changeRole": "Alterar papéis",
       "resend": "Reenviar convite",
       "cancelInvitation": "Cancelar convite",
       "suspend": "Desativar",
@@ -122,9 +122,12 @@
       "emailPlaceholder": "pessoa@empresa.com"
     },
     "roleDialog": {
-      "title": "Alterar papel",
-      "description": "Escolha o novo papel de {{name}}.",
-      "role": "Papel"
+      "title": "Alterar papéis",
+      "description": "Escolha o papel principal de {{name}} e, se precisar, papéis adicionais. A pessoa soma as permissões de todos.",
+      "role": "Papel principal",
+      "additional": "Papéis adicionais",
+      "additionalHint": "Somam permissões ao papel principal, por exemplo o papel do setor.",
+      "noAdditional": "Nenhum outro papel disponível."
     },
     "confirm": {
       "suspendTitle": "Desativar {{name}}?",
@@ -136,7 +139,7 @@
       "invited": "Convite enviado para {{email}}.",
       "resent": "Convite reenviado para {{email}}.",
       "cancelled": "Convite cancelado.",
-      "roleChanged": "Papel alterado.",
+      "roleChanged": "Papéis alterados.",
       "suspended": "Membro desativado.",
       "reactivated": "Membro reativado.",
       "resetEmailed": "Link de redefinição enviado para {{email}}.",
@@ -150,7 +153,8 @@
       "label": "Link",
       "hint": "Qualquer pessoa com este link consegue usá-lo. Entregue por um canal confiável.",
       "close": "Fechar"
-    }
+    },
+    "additionalRoles": "+ {{roles}}"
   },
   "roles": {
     "title": "Papéis",

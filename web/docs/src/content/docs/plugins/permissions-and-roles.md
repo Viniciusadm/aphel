@@ -44,7 +44,9 @@ Declaring an entity creates its six permissions automatically. The first time th
 | --- | --- | --- |
 | `admin` | all | organization (the administrator always holds everything) |
 | `manager` | `read`, `create`, `update`, `delete`, `archive`, `export` | `permission_scope` of the entity, or `team` when not set |
-| `member` | `read`, `create`, `update`, `delete`, `archive` | `permission_scope` of the entity, or `own` when not set |
+| `member` | `read` | `permission_scope` of the entity, or `own` when not set |
+
+`member` only reads plugin records. To let a group of people write them, declare a role preset for that work (for example a department) and assign it to those members as an additional role.
 
 Reinstalling or reapplying grants adds the same grants again for entities that declare `permission_scope`. Existing grants are never changed or removed.
 
