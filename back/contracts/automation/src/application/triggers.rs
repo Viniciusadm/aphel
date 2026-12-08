@@ -119,6 +119,7 @@ pub fn changes(payload: &Value) -> (Vec<String>, Map<String, Value>) {
         let Some(field) = change.get("field").and_then(Value::as_str) else {
             continue;
         };
+        let field = field.strip_prefix("custom_fields.").unwrap_or(field);
         fields.push(field.to_owned());
         previous.insert(
             field.to_owned(),
