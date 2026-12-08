@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
 use crate::application::{
-    CreateValidationRuleCommand, ReorderValidationRulesCommand, UpdateValidationRuleCommand,
-    ValidationRule, ValidationRulePreview,
+    CreateValidationRuleCommand, CreationLimit, ReorderValidationRulesCommand,
+    UpdateValidationRuleCommand, ValidationRule, ValidationRulePreview,
 };
 use aphel_sdk::formulas::dto::FormulaPreviewResponse;
 use aphel_sdk::platform::api::dto::common::double_option;
@@ -17,6 +17,32 @@ pub enum ValidationRuleTimingSchema {
     Always,
     Create,
     Update,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema)]
+pub struct ValidationRuleCreationLimit {
+    #[schema(example = 5)]
+    pub max_records: u32,
+    #[schema(example = 60)]
+    pub window_minutes: u32,
+}
+
+impl From<CreationLimit> for ValidationRuleCreationLimit {
+    fn from(limit: CreationLimit) -> Self {
+        Self {
+            max_records: limit.max_records,
+            window_minutes: limit.window_minutes,
+        }
+    }
+}
+
+impl From<ValidationRuleCreationLimit> for CreationLimit {
+    fn from(limit: ValidationRuleCreationLimit) -> Self {
+        Self {
+            max_records: limit.max_records,
+            window_minutes: limit.window_minutes,
+        }
+    }
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -36,6 +62,7 @@ pub struct ValidationRuleResponse {
     pub field: Option<String>,
     #[schema(value_type = ValidationRuleTimingSchema)]
     pub applies_on: String,
+    pub creation_limit: Option<ValidationRuleCreationLimit>,
     pub is_active: bool,
     pub position: i32,
     pub created_by: Option<String>,
@@ -57,6 +84,7 @@ impl From<ValidationRule> for ValidationRuleResponse {
             message: rule.message,
             field: rule.field,
             applies_on: rule.applies_on.as_str().to_owned(),
+            creation_limit: rule.creation_limit.map(Into::into),
             is_active: rule.is_active,
             position: rule.position,
             created_by: rule.created_by.map(|id| id.into_inner()),
@@ -80,11 +108,13 @@ pub struct CreateValidationRuleRequest {
     #[schema(example = "discount_needs_reason")]
     pub key: Option<String>,
     pub name: String,
+    #[serde(default)]
     pub expression: String,
     pub message: String,
     pub field: Option<String>,
     #[schema(value_type = Option<ValidationRuleTimingSchema>)]
     pub applies_on: Option<String>,
+    pub creation_limit: Option<ValidationRuleCreationLimit>,
     pub is_active: Option<bool>,
 }
 
@@ -98,6 +128,7 @@ impl CreateValidationRuleRequest {
             message: self.message,
             field: self.field,
             applies_on: self.applies_on,
+            creation_limit: self.creation_limit.map(Into::into),
             is_active: self.is_active,
             ip,
         }
@@ -114,6 +145,9 @@ pub struct UpdateValidationRuleRequest {
     pub field: Option<Option<String>>,
     #[schema(value_type = Option<ValidationRuleTimingSchema>)]
     pub applies_on: Option<String>,
+    #[serde(default, deserialize_with = "double_option")]
+    #[schema(value_type = Option<ValidationRuleCreationLimit>)]
+    pub creation_limit: Option<Option<ValidationRuleCreationLimit>>,
     pub is_active: Option<bool>,
 }
 
@@ -129,6 +163,7 @@ impl UpdateValidationRuleRequest {
             message: self.message,
             field: self.field,
             applies_on: self.applies_on,
+            creation_limit: self.creation_limit.map(|limit| limit.map(Into::into)),
             is_active: self.is_active,
             expected_updated_at,
             ip,

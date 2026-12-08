@@ -21,7 +21,12 @@ impl Module for ValidationRulesModule {
             "create validation rules",
             include_str!("../migrations/2550_create_validation_rules.sql"),
         ))
-        .owned_tables(&["validation_rules"])
+        .migration(aphel_kernel::modules::Migration::new(
+            2,
+            "validation rule creation limits",
+            include_str!("../migrations/2551_validation_rule_creation_limits.sql"),
+        ))
+        .owned_tables(&["validation_rules", "validation_rule_creations"])
     }
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
         app.openapi_tag(http::TAG, "ValidationRules")
@@ -30,6 +35,13 @@ impl Module for ValidationRulesModule {
             Box::pin(async move {
                 infrastructure::validation_rule_guard(ctx.pool, &args.registry)
                     .check(ctx.tx, ctx.scope, &args.write())
+                    .await
+            })
+        });
+        app.on(aphel_kernel::records::RecordSaved, 30, |ctx, args| {
+            Box::pin(async move {
+                infrastructure::validation_rule_guard(ctx.pool, &args.registry)
+                    .record_creation(ctx.tx, ctx.scope, &args.write())
                     .await
             })
         });

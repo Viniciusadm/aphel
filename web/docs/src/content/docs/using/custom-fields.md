@@ -179,6 +179,10 @@ amount > 10000 and is_empty(source)
 
 The **Key** is a stable identifier used by configuration packages. Leave it blank to generate it from the name.
 
+### Creation limits
+
+A rule of the type **Creation limit** has no formula. It refuses a new record when the person creating it already created the **Maximum records per person** of that record type within the **Period, in minutes** (from 1 minute to one week). Use it to stop anyone from flooding a request queue, for example at most 5 requests per hour. The error message is shown as a general error. Records created by the system, by automations or by plugins running on their own are not counted and never refused; records created through an API token count for the token's owner.
+
 ### Test, order and switch off
 
 - **Test against a record**: pick an existing record to see whether the rule would block it. The test evaluates the record's saved data.

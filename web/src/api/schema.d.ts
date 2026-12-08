@@ -10263,7 +10263,7 @@ export interface paths {
         /** @description Validation rules of the organization, ordered by record type and position. Needs `settings.manage`. */
         get: operations["validation_rules_list"];
         put?: never;
-        /** @description Creates a validation rule and publishes `validation_rule.created`. `expression` is a boolean formula (same language as formula fields) describing the **error condition**: when it evaluates to `true` over the proposed state of the record, the write is refused with 422 `validation_rule_failed` and `message` in `details.fields` (path of `field`, `custom_fields.<key>` for custom fields, or `record`). Applies to every write of the record type (forms, inline editing, API, imports, automations, bulk actions) on create, update or both (`applies_on`). `key` is generated from the name when left out. Needs `settings.manage`. */
+        /** @description Creates a validation rule and publishes `validation_rule.created`. `expression` is a boolean formula (same language as formula fields) describing the **error condition**: when it evaluates to `true` over the proposed state of the record, the write is refused with 422 `validation_rule_failed` and `message` in `details.fields` (path of `field`, `custom_fields.<key>` for custom fields, or `record`). Applies to every write of the record type (forms, inline editing, API, imports, automations, bulk actions) on create, update or both (`applies_on`). `key` is generated from the name when left out. A rule with `creation_limit` is a creation limit instead: `expression` and `field` are ignored, it applies on create only and refuses a new record when its creator already created `max_records` records of the type within the last `window_minutes` (records created by the system, automations or plugins are not counted). Needs `settings.manage`. */
         post: operations["validation_rules_create"];
         delete?: never;
         options?: never;
@@ -13625,7 +13625,8 @@ export interface components {
         };
         CreateValidationRuleRequest: {
             applies_on?: null | components["schemas"]["ValidationRuleTiming"];
-            expression: string;
+            creation_limit?: null | components["schemas"]["ValidationRuleCreationLimit"];
+            expression?: string;
             field?: string | null;
             is_active?: boolean | null;
             /** @example discount_needs_reason */
@@ -17599,6 +17600,7 @@ export interface components {
                 /** @example 2026-10-20T13:45:00Z */
                 created_at: string;
                 created_by?: string | null;
+                creation_limit?: null | components["schemas"]["ValidationRuleCreationLimit"];
                 /** @example amount > 10000 and is_empty(source) */
                 expression: string;
                 /** @example source */
@@ -19233,6 +19235,7 @@ export interface components {
                 /** @example 2026-10-20T13:45:00Z */
                 created_at: string;
                 created_by?: string | null;
+                creation_limit?: null | components["schemas"]["ValidationRuleCreationLimit"];
                 /** @example amount > 10000 and is_empty(source) */
                 expression: string;
                 /** @example source */
@@ -27982,6 +27985,7 @@ export interface components {
         };
         UpdateValidationRuleRequest: {
             applies_on?: null | components["schemas"]["ValidationRuleTiming"];
+            creation_limit?: null | components["schemas"]["ValidationRuleCreationLimit"];
             expression?: string | null;
             field?: string | null;
             is_active?: boolean | null;
@@ -28041,6 +28045,18 @@ export interface components {
         ValidateProposalTemplateRequest: {
             body: string;
         };
+        ValidationRuleCreationLimit: {
+            /**
+             * Format: int32
+             * @example 5
+             */
+            max_records: number;
+            /**
+             * Format: int32
+             * @example 60
+             */
+            window_minutes: number;
+        };
         ValidationRulePreviewRequest: {
             /** @example amount > 10000 and is_empty(source) */
             expression: string;
@@ -28057,6 +28073,7 @@ export interface components {
             /** @example 2026-10-20T13:45:00Z */
             created_at: string;
             created_by?: string | null;
+            creation_limit?: null | components["schemas"]["ValidationRuleCreationLimit"];
             /** @example amount > 10000 and is_empty(source) */
             expression: string;
             /** @example source */

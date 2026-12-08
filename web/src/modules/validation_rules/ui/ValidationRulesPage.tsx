@@ -127,7 +127,11 @@ function ValidationRulesSettings() {
                   </Link>
                 </TableCell>
                 <TableCell className="hidden max-w-80 truncate text-muted-foreground md:table-cell">{rule.message}</TableCell>
-                <TableCell className="hidden sm:table-cell">{t(`timing.${rule.applies_on}`)}</TableCell>
+                <TableCell className="hidden sm:table-cell">
+                  {rule.creation_limit
+                    ? t('limit.summary', { count: rule.creation_limit.max_records, minutes: rule.creation_limit.window_minutes })
+                    : t(`timing.${rule.applies_on}`)}
+                </TableCell>
                 <TableCell className="hidden text-muted-foreground lg:table-cell">
                   {rule.field ? fieldLabel(rule.field) : t('list.generalError')}
                 </TableCell>

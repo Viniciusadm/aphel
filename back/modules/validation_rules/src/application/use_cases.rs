@@ -2,12 +2,12 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use crate::application::{
-    CreateValidationRuleCommand, MAX_RULE_MESSAGE_LENGTH, MAX_RULE_NAME_LENGTH,
-    MAX_RULES_PER_RECORD_TYPE, ReorderValidationRulesCommand, RuleTiming,
-    UpdateValidationRuleCommand, VALIDATION_RULE_CREATED, VALIDATION_RULE_DELETED,
-    VALIDATION_RULE_NOT_FOUND, VALIDATION_RULE_RECORD, VALIDATION_RULE_UPDATED,
-    VALIDATION_RULES_REORDERED, ValidationRule, ValidationRulePorts, ValidationRuleRepository,
-    is_validated_record_type,
+    CreateValidationRuleCommand, MAX_CREATION_LIMIT_RECORDS, MAX_CREATION_LIMIT_WINDOW_MINUTES,
+    MAX_RULE_MESSAGE_LENGTH, MAX_RULE_NAME_LENGTH, MAX_RULES_PER_RECORD_TYPE,
+    ReorderValidationRulesCommand, RuleTiming, UpdateValidationRuleCommand,
+    VALIDATION_RULE_CREATED, VALIDATION_RULE_DELETED, VALIDATION_RULE_NOT_FOUND,
+    VALIDATION_RULE_RECORD, VALIDATION_RULE_UPDATED, VALIDATION_RULES_REORDERED, ValidationRule,
+    ValidationRulePorts, ValidationRuleRepository, is_validated_record_type,
 };
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::records::{RecordMutation, changes_payload, publish_mutation};
@@ -123,6 +123,7 @@ where
                 .map(|field| field.trim().to_owned())
                 .filter(|field| !field.is_empty()),
             applies_on,
+            creation_limit: command.creation_limit,
             is_active: command.is_active.unwrap_or(true),
             position: existing
                 .iter()
@@ -134,16 +135,8 @@ where
             created_at: now,
             updated_at: now,
         };
-        let check = prospective()?
-            .check(
-                self.ports.registry(),
-                self.ports.definitions(),
-                &record_type,
-                &rule.expression,
-                rule.field.as_deref(),
-            )
-            .await?;
-        violations.extend(rule_violations(&rule, &check));
+        let mut rule = rule;
+        violations.extend(self.checked(&record_type, &mut rule).await?);
         if !violations.is_empty() {
             return Err(AppError::invalid_fields(
                 INVALID_VALIDATION_RULE,
@@ -201,20 +194,14 @@ where
                 )),
             }
         }
+        if let Some(creation_limit) = command.creation_limit {
+            rule.creation_limit = creation_limit;
+        }
         if let Some(is_active) = command.is_active {
             rule.is_active = is_active;
         }
         let record_type = RecordType::parse(rule.record_type.clone())?;
-        let check = prospective()?
-            .check(
-                self.ports.registry(),
-                self.ports.definitions(),
-                &record_type,
-                &rule.expression,
-                rule.field.as_deref(),
-            )
-            .await?;
-        violations.extend(rule_violations(&rule, &check));
+        violations.extend(self.checked(&record_type, &mut rule).await?);
         if !violations.is_empty() {
             return Err(AppError::invalid_fields(
                 INVALID_VALIDATION_RULE,
@@ -380,6 +367,44 @@ where
         .await
     }
 
+    async fn checked(
+        &self,
+        record_type: &RecordType,
+        rule: &mut ValidationRule,
+    ) -> Result<Vec<FieldViolation>, AppError> {
+        if let Some(limit) = rule.creation_limit {
+            rule.expression = String::new();
+            rule.field = None;
+            rule.applies_on = RuleTiming::Create;
+            let mut violations = rule_violations(
+                rule,
+                &PredicateCheck {
+                    errors: Vec::new(),
+                    field_exists: true,
+                },
+            );
+            if !limit.is_valid() {
+                violations.push(FieldViolation::new(
+                    "creation_limit",
+                    format!(
+                        "max_records must be between 1 and {MAX_CREATION_LIMIT_RECORDS} and window_minutes between 1 and {MAX_CREATION_LIMIT_WINDOW_MINUTES}"
+                    ),
+                ));
+            }
+            return Ok(violations);
+        }
+        let check = prospective()?
+            .check(
+                self.ports.registry(),
+                self.ports.definitions(),
+                record_type,
+                &rule.expression,
+                rule.field.as_deref(),
+            )
+            .await?;
+        Ok(rule_violations(rule, &check))
+    }
+
     async fn free_key(&self, base: &str) -> Result<String, AppError> {
         let base: String = base.chars().take(56).collect();
         let base = base.trim_end_matches('_').to_owned();
@@ -431,7 +456,7 @@ pub fn rule_violations(rule: &ValidationRule, check: &PredicateCheck) -> Vec<Fie
                 .map(|error| FieldViolation::new("expression", error.clone())),
         );
     }
-    if rule.field.is_some() && !check.field_exists {
+    if rule.creation_limit.is_none() && rule.field.is_some() && !check.field_exists {
         violations.push(FieldViolation::new(
             "field",
             "must be an active field of the record type",

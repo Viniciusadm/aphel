@@ -1,14 +1,14 @@
 use std::collections::HashMap;
 
 use async_trait::async_trait;
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
 use rust_decimal::Decimal;
 use sqlx::mysql::MySqlRow;
 use sqlx::{MySql, MySqlPool, QueryBuilder, Row};
 use uuid::Uuid;
 
 use crate::application::{
-    ProposedFieldValues, RuleTiming, ValidationRule, ValidationRuleRepository,
+    CreationLimit, ProposedFieldValues, RuleTiming, ValidationRule, ValidationRuleRepository,
 };
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
@@ -21,7 +21,7 @@ use aphel_sdk::platform::infrastructure::repositories::mapper::{invalid_column, 
 macro_rules! rule_select {
     ($condition:literal) => {
         concat!(
-            "SELECT id, `key`, record_type, name, expression, message, field_key, applies_on, ",
+            "SELECT id, `key`, record_type, name, expression, message, field_key, applies_on, max_records, window_minutes, ",
             "is_active, position, created_by, updated_by, created_at, updated_at ",
             "FROM validation_rules ",
             $condition
@@ -48,6 +48,16 @@ fn rule_from_row(row: &MySqlRow) -> Result<ValidationRule, AppError> {
         field: row.try_get("field_key")?,
         applies_on: RuleTiming::parse(&applies_on)
             .ok_or_else(|| invalid_column("validation_rules.applies_on", &applies_on))?,
+        creation_limit: match (
+            row.try_get::<Option<i32>, _>("max_records")?,
+            row.try_get::<Option<i32>, _>("window_minutes")?,
+        ) {
+            (Some(max_records), Some(window_minutes)) => Some(CreationLimit {
+                max_records: u32::try_from(max_records).unwrap_or_default(),
+                window_minutes: u32::try_from(window_minutes).unwrap_or_default(),
+            }),
+            _ => None,
+        },
         is_active: row.try_get("is_active")?,
         position: row.try_get("position")?,
         created_by: optional_user(row, "created_by")?,
@@ -122,8 +132,9 @@ impl ValidationRuleRepository for MySqlValidationRuleRepository {
     async fn insert(&self, tx: &mut Tx, rule: &ValidationRule) -> Result<(), AppError> {
         sqlx::query(
             "INSERT INTO validation_rules (id, `key`, record_type, name, \
-             expression, message, field_key, applies_on, is_active, position, created_by, \
-             updated_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+             expression, message, field_key, applies_on, max_records, window_minutes, is_active, \
+             position, created_by, updated_by, created_at, updated_at) \
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(rule.id.to_string())
         .bind(&rule.key)
@@ -133,6 +144,8 @@ impl ValidationRuleRepository for MySqlValidationRuleRepository {
         .bind(&rule.message)
         .bind(&rule.field)
         .bind(rule.applies_on.as_str())
+        .bind(rule.creation_limit.map(|limit| limit.max_records))
+        .bind(rule.creation_limit.map(|limit| limit.window_minutes))
         .bind(rule.is_active)
         .bind(rule.position)
         .bind(rule.created_by.as_ref().map(UserId::as_str))
@@ -147,7 +160,8 @@ impl ValidationRuleRepository for MySqlValidationRuleRepository {
     async fn update(&self, tx: &mut Tx, rule: &ValidationRule) -> Result<(), AppError> {
         sqlx::query(
             "UPDATE validation_rules SET name = ?, expression = ?, message = ?, field_key = ?, \
-             applies_on = ?, is_active = ?, position = ?, updated_by = ?, updated_at = ? \
+             applies_on = ?, max_records = ?, window_minutes = ?, is_active = ?, position = ?, \
+             updated_by = ?, updated_at = ? \
              WHERE id = ?",
         )
         .bind(&rule.name)
@@ -155,6 +169,8 @@ impl ValidationRuleRepository for MySqlValidationRuleRepository {
         .bind(&rule.message)
         .bind(&rule.field)
         .bind(rule.applies_on.as_str())
+        .bind(rule.creation_limit.map(|limit| limit.max_records))
+        .bind(rule.creation_limit.map(|limit| limit.window_minutes))
         .bind(rule.is_active)
         .bind(rule.position)
         .bind(rule.updated_by.as_ref().map(UserId::as_str))
@@ -170,6 +186,53 @@ impl ValidationRuleRepository for MySqlValidationRuleRepository {
             .bind(id.to_string())
             .execute(&mut **tx)
             .await?;
+        Ok(())
+    }
+
+    async fn count_creations(
+        &self,
+        tx: &mut Tx,
+        record_type: &str,
+        user_id: &UserId,
+        since: DateTime<Utc>,
+    ) -> Result<u64, AppError> {
+        let count: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM validation_rule_creations \
+             WHERE record_type = ? AND user_id = ? AND created_at >= ?",
+        )
+        .bind(record_type)
+        .bind(user_id.as_str())
+        .bind(naive(since))
+        .fetch_one(&mut **tx)
+        .await?;
+        Ok(u64::try_from(count).unwrap_or_default())
+    }
+
+    async fn record_creation(
+        &self,
+        tx: &mut Tx,
+        record_type: &str,
+        user_id: &UserId,
+        at: DateTime<Utc>,
+        keep_since: DateTime<Utc>,
+    ) -> Result<(), AppError> {
+        sqlx::query(
+            "DELETE FROM validation_rule_creations \
+             WHERE record_type = ? AND user_id = ? AND created_at < ?",
+        )
+        .bind(record_type)
+        .bind(user_id.as_str())
+        .bind(naive(keep_since))
+        .execute(&mut **tx)
+        .await?;
+        sqlx::query(
+            "INSERT INTO validation_rule_creations (record_type, user_id, created_at) VALUES (?, ?, ?)",
+        )
+        .bind(record_type)
+        .bind(user_id.as_str())
+        .bind(naive(at))
+        .execute(&mut **tx)
+        .await?;
         Ok(())
     }
 

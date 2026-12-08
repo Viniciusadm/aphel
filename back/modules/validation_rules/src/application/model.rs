@@ -21,6 +21,25 @@ pub const RECORD_PATH: &str = "record";
 pub const MAX_RULE_NAME_LENGTH: usize = 120;
 pub const MAX_RULE_MESSAGE_LENGTH: usize = 500;
 pub const MAX_RULES_PER_RECORD_TYPE: usize = 100;
+pub const MAX_CREATION_LIMIT_RECORDS: u32 = 10_000;
+pub const MAX_CREATION_LIMIT_WINDOW_MINUTES: u32 = 10_080;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CreationLimit {
+    pub max_records: u32,
+    pub window_minutes: u32,
+}
+
+impl CreationLimit {
+    pub fn is_valid(&self) -> bool {
+        (1..=MAX_CREATION_LIMIT_RECORDS).contains(&self.max_records)
+            && (1..=MAX_CREATION_LIMIT_WINDOW_MINUTES).contains(&self.window_minutes)
+    }
+
+    pub fn snapshot(&self) -> Value {
+        json!({ "max_records": self.max_records, "window_minutes": self.window_minutes })
+    }
+}
 
 pub fn is_validated_record_type(record_type: &str) -> bool {
     is_custom_record_type(record_type)
@@ -75,6 +94,7 @@ pub struct ValidationRule {
     pub message: String,
     pub field: Option<String>,
     pub applies_on: RuleTiming,
+    pub creation_limit: Option<CreationLimit>,
     pub is_active: bool,
     pub position: i32,
     pub created_by: Option<UserId>,
@@ -93,6 +113,7 @@ impl ValidationRule {
             "message": self.message,
             "field": self.field,
             "applies_on": self.applies_on.as_str(),
+            "creation_limit": self.creation_limit.as_ref().map(CreationLimit::snapshot),
             "is_active": self.is_active,
             "position": self.position,
         })
@@ -117,6 +138,7 @@ pub struct CreateValidationRuleCommand {
     pub message: String,
     pub field: Option<String>,
     pub applies_on: Option<String>,
+    pub creation_limit: Option<CreationLimit>,
     pub is_active: Option<bool>,
     pub ip: Option<String>,
 }
@@ -128,6 +150,7 @@ pub struct UpdateValidationRuleCommand {
     pub message: Option<String>,
     pub field: Option<Option<String>>,
     pub applies_on: Option<String>,
+    pub creation_limit: Option<Option<CreationLimit>>,
     pub is_active: Option<bool>,
     pub expected_updated_at: Option<DateTime<Utc>>,
     pub ip: Option<String>,

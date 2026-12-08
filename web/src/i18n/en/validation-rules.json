@@ -92,5 +92,21 @@
     "conditionTitle": "Error condition",
     "notFoundTitle": "Rule not found",
     "notFoundDescription": "It may have been deleted. Go back to the list of rules."
+  },
+  "limit": {
+    "kind": "Rule type",
+    "kindHint": "A condition refuses records with wrong values. A limit refuses people who create too many records in a short time.",
+    "kinds": {
+      "condition": "Condition",
+      "limit": "Creation limit"
+    },
+    "title": "Creation limit",
+    "description": "Each person can create at most this many records within the period. Integrations, automations and the system itself are not counted.",
+    "maxRecords": "Maximum records per person",
+    "windowMinutes": "Period, in minutes",
+    "windowHint": "60 is one hour; 1440 is one day; the maximum is 10080 (one week).",
+    "invalid": "Use 1 to 10000 records and 1 to 10080 minutes.",
+    "summary_one": "Up to {{count}} every {{minutes}} min",
+    "summary_other": "Up to {{count}} every {{minutes}} min"
   }
 }

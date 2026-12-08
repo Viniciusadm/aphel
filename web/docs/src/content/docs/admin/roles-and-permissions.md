@@ -38,6 +38,8 @@ A record permission is granted with one of three scopes. The scope decides which
 
 Records a user can reach through [sharing](#record-sharing) are added on top.
 
+The scope also limits who a user can make the owner of a record. With `own` scope on the create or update permission, a user can only own the records they create or reassign; with `team`, they can give records to members of their teams; with `organization`, to anyone. A write that hands a record to someone outside that reach is refused with `403 permission_denied`. Automations, plugins and the system are not bound by this.
+
 ## Built-in roles
 
 Three system roles are created at installation. Their keys are `admin`, `manager` and `member`.

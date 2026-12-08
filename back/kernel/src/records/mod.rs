@@ -4,6 +4,7 @@ pub(crate) mod handler;
 pub(crate) mod hooks;
 pub(crate) mod input;
 pub(crate) mod mutation;
+pub(crate) mod ownership;
 pub(crate) mod pipeline;
 pub(crate) mod runtime;
 pub(crate) mod store;

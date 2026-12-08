@@ -1,4 +1,7 @@
 use async_trait::async_trait;
+use chrono::{DateTime, Utc};
+
+use aphel_kernel::domain::UserId;
 use uuid::Uuid;
 
 use crate::application::ValidationRule;
@@ -18,6 +21,21 @@ pub trait ValidationRuleRepository: Send + Sync {
     async fn insert(&self, tx: &mut Self::Tx, rule: &ValidationRule) -> Result<(), AppError>;
     async fn update(&self, tx: &mut Self::Tx, rule: &ValidationRule) -> Result<(), AppError>;
     async fn delete(&self, tx: &mut Self::Tx, id: Uuid) -> Result<(), AppError>;
+    async fn count_creations(
+        &self,
+        tx: &mut Self::Tx,
+        record_type: &str,
+        user_id: &UserId,
+        since: DateTime<Utc>,
+    ) -> Result<u64, AppError>;
+    async fn record_creation(
+        &self,
+        tx: &mut Self::Tx,
+        record_type: &str,
+        user_id: &UserId,
+        at: DateTime<Utc>,
+        keep_since: DateTime<Utc>,
+    ) -> Result<(), AppError>;
     async fn set_positions(
         &self,
         tx: &mut Self::Tx,

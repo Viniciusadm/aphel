@@ -3,6 +3,7 @@ pub(crate) mod contributed;
 pub(crate) mod entity;
 pub(crate) mod labels;
 pub(crate) mod maintenance;
+pub(crate) mod ownership;
 pub(crate) mod purge;
 pub(crate) mod references;
 pub(crate) mod snapshot;

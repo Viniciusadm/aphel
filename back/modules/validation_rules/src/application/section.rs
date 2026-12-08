@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::application::{
-    MAX_RULE_MESSAGE_LENGTH, MAX_RULE_NAME_LENGTH, RuleTiming, ValidationRule,
+    CreationLimit, MAX_RULE_MESSAGE_LENGTH, MAX_RULE_NAME_LENGTH, RuleTiming, ValidationRule,
     ValidationRuleRepository, is_validated_record_type,
 };
 use aphel_kernel::errors::AppError;
@@ -43,8 +43,26 @@ pub struct PackageValidationRule {
     pub field: Option<String>,
     #[serde(default = "default_applies_on")]
     pub applies_on: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creation_limit: Option<PackageCreationLimit>,
     #[serde(default = "default_active")]
     pub active: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PackageCreationLimit {
+    pub max_records: u32,
+    pub window_minutes: u32,
+}
+
+impl From<PackageCreationLimit> for CreationLimit {
+    fn from(limit: PackageCreationLimit) -> Self {
+        Self {
+            max_records: limit.max_records,
+            window_minutes: limit.window_minutes,
+        }
+    }
 }
 
 struct RulePlan {
@@ -62,6 +80,10 @@ fn snapshot(rule: &ValidationRule) -> Vec<(String, Value)> {
         ("message".to_owned(), json!(rule.message)),
         ("field".to_owned(), json!(rule.field)),
         ("applies_on".to_owned(), json!(rule.applies_on.as_str())),
+        (
+            "creation_limit".to_owned(),
+            json!(rule.creation_limit.as_ref().map(CreationLimit::snapshot)),
+        ),
         ("active".to_owned(), json!(rule.is_active)),
     ]
 }
@@ -108,7 +130,12 @@ where
                 .map(str::trim)
                 .filter(|field| !field.is_empty())
                 .map(str::to_owned);
-            let applies_on = RuleTiming::parse(entry.applies_on.trim()).unwrap_or_default();
+            let creation_limit = entry.creation_limit.map(CreationLimit::from);
+            let applies_on = if creation_limit.is_some() {
+                RuleTiming::Create
+            } else {
+                RuleTiming::parse(entry.applies_on.trim()).unwrap_or_default()
+            };
             match existing.iter().find(|current| current.key == entry.key) {
                 None => {
                     position += 1;
@@ -121,6 +148,7 @@ where
                         message: entry.message.trim().to_owned(),
                         field,
                         applies_on,
+                        creation_limit,
                         is_active: entry.active,
                         position,
                         created_by: Some(scope.user_id().clone()),
@@ -146,6 +174,7 @@ where
                         message: entry.message.trim().to_owned(),
                         field,
                         applies_on,
+                        creation_limit,
                         is_active: entry.active,
                         updated_by: Some(scope.user_id().clone()),
                         updated_at: at,
@@ -204,6 +233,10 @@ where
                 message: rule.message,
                 field: rule.field,
                 applies_on: rule.applies_on.as_str().to_owned(),
+                creation_limit: rule.creation_limit.map(|limit| PackageCreationLimit {
+                    max_records: limit.max_records,
+                    window_minutes: limit.window_minutes,
+                }),
                 active: rule.is_active,
             })
             .collect();
@@ -248,8 +281,18 @@ where
                     format!("must have between 1 and {MAX_RULE_MESSAGE_LENGTH} characters"),
                 ));
             }
+            if let Some(limit) = rule.creation_limit
+                && !CreationLimit::from(limit).is_valid()
+            {
+                issues.push(PackageIssue::new(
+                    path("creation_limit"),
+                    "invalid_creation_limit",
+                    "max_records and window_minutes are out of range",
+                ));
+            }
             let expression = rule.expression.trim().chars().count();
-            if expression == 0 || expression > MAX_FORMULA_LENGTH {
+            if (rule.creation_limit.is_none() && expression == 0) || expression > MAX_FORMULA_LENGTH
+            {
                 issues.push(PackageIssue::new(
                     path("expression"),
                     "invalid_expression",

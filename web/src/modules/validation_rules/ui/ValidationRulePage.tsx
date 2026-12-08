@@ -49,6 +49,10 @@ import {
 const NAME_MAX_LENGTH = 120
 const MESSAGE_MAX_LENGTH = 500
 const FORM_ID = 'validation-rule-form'
+const MAX_RECORDS = 10000
+const MAX_WINDOW_MINUTES = 10080
+
+type RuleKind = 'condition' | 'limit'
 
 export function ValidationRulePage() {
   return (
@@ -105,6 +109,9 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
       timing: (rule?.applies_on ?? 'always') as ValidationRuleTiming,
       active: rule?.is_active ?? true,
       expression: rule?.expression ?? '',
+      kind: (rule?.creation_limit ? 'limit' : 'condition') as RuleKind,
+      maxRecords: String(rule?.creation_limit?.max_records ?? 5),
+      windowMinutes: String(rule?.creation_limit?.window_minutes ?? 60),
     }),
     [rule],
   )
@@ -118,8 +125,9 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
   const back = `${VALIDATION_RULES_PATH}/${recordType}`
 
   const fields = schema.data ? activeFields(schema.data) : []
+  const isLimit = values.kind === 'limit'
   const trimmed = values.expression.trim()
-  const request: ValidationRulePreviewRequest | null = trimmed
+  const request: ValidationRulePreviewRequest | null = trimmed && !isLimit
     ? { record_type: recordType, expression: values.expression, ...(recordId ? { record_id: recordId } : {}) }
     : null
   const requestKey = request ? JSON.stringify(request) : ''
@@ -137,7 +145,13 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
 
   const nameError = submitted && !values.name.trim() ? t('dialog.required') : serverErrors.name
   const messageError = submitted && !values.message.trim() ? t('dialog.required') : serverErrors.message
-  const expressionError = submitted && !trimmed ? t('dialog.required') : serverErrors.expression
+  const expressionError = submitted && !trimmed && !isLimit ? t('dialog.required') : serverErrors.expression
+  const maxRecords = Number(values.maxRecords)
+  const windowMinutes = Number(values.windowMinutes)
+  const limitValid =
+    Number.isInteger(maxRecords) && maxRecords >= 1 && maxRecords <= MAX_RECORDS &&
+    Number.isInteger(windowMinutes) && windowMinutes >= 1 && windowMinutes <= MAX_WINDOW_MINUTES
+  const limitError = submitted && isLimit && !limitValid ? t('limit.invalid') : serverErrors.creation_limit
 
   const insert = ({ text, caret }: FormulaSnippet) => {
     const element = textareaRef.current
@@ -153,17 +167,29 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
 
   const submit = async () => {
     setSubmitted(true)
-    if (!values.name.trim() || !values.message.trim() || !trimmed) return
+    if (!values.name.trim() || !values.message.trim()) return
+    if (isLimit ? !limitValid : !trimmed) return
     setSaving(true)
     setServerErrors({})
-    const body = {
-      name: values.name.trim(),
-      message: values.message.trim(),
-      expression: values.expression,
-      field: values.field || null,
-      applies_on: values.timing,
-      is_active: values.active,
-    }
+    const body = isLimit
+      ? {
+          name: values.name.trim(),
+          message: values.message.trim(),
+          expression: '',
+          field: null,
+          applies_on: 'create' as ValidationRuleTiming,
+          creation_limit: { max_records: maxRecords, window_minutes: windowMinutes },
+          is_active: values.active,
+        }
+      : {
+          name: values.name.trim(),
+          message: values.message.trim(),
+          expression: values.expression,
+          field: values.field || null,
+          applies_on: values.timing,
+          creation_limit: null,
+          is_active: values.active,
+        }
     try {
       if (rule) {
         await validationRulesApi.update(rule.id, body, rule.updated_at)
@@ -233,7 +259,19 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
               />
             )}
           </Field>
-          <Field label={t('dialog.timing')} error={serverErrors.applies_on}>
+          <Field label={t('limit.kind')} description={t('limit.kindHint')}>
+            {(control) => (
+              <NativeSelect
+                {...control}
+                value={values.kind}
+                onChange={(event) => patch({ kind: event.target.value as RuleKind })}
+              >
+                <option value="condition">{t('limit.kinds.condition')}</option>
+                <option value="limit">{t('limit.kinds.limit')}</option>
+              </NativeSelect>
+            )}
+          </Field>
+          {!isLimit && <Field label={t('dialog.timing')} error={serverErrors.applies_on}>
             {(control) => (
               <NativeSelect
                 {...control}
@@ -247,7 +285,7 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
                 ))}
               </NativeSelect>
             )}
-          </Field>
+          </Field>}
           <Field label={t('dialog.message')} description={t('dialog.messageHint')} error={messageError} className={WIDE_FIELD}>
             {(control) => (
               <Textarea
@@ -260,7 +298,7 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
               />
             )}
           </Field>
-          <Field label={t('dialog.field')} description={t('dialog.fieldHint')} error={serverErrors.field}>
+          {!isLimit && <Field label={t('dialog.field')} description={t('dialog.fieldHint')} error={serverErrors.field}>
             {(control) => (
               <NativeSelect {...control} value={values.field} onChange={(event) => patch({ field: event.target.value })}>
                 <option value="">{t('dialog.noField')}</option>
@@ -271,7 +309,7 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
                 ))}
               </NativeSelect>
             )}
-          </Field>
+          </Field>}
           <ToggleField
             type="switch"
             label={t('dialog.active')}
@@ -281,6 +319,36 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
           />
         </SettingsCard>
 
+        {isLimit ? (
+          <SettingsCard title={t('limit.title')} description={t('limit.description')} disabled={saving}>
+            <Field label={t('limit.maxRecords')} error={limitError}>
+              {(control) => (
+                <Input
+                  {...control}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={MAX_RECORDS}
+                  value={values.maxRecords}
+                  onChange={(event) => patch({ maxRecords: event.target.value })}
+                />
+              )}
+            </Field>
+            <Field label={t('limit.windowMinutes')} description={t('limit.windowHint')}>
+              {(control) => (
+                <Input
+                  {...control}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={MAX_WINDOW_MINUTES}
+                  value={values.windowMinutes}
+                  onChange={(event) => patch({ windowMinutes: event.target.value })}
+                />
+              )}
+            </Field>
+          </SettingsCard>
+        ) : (<>
         <SettingsCard title={t('edit.conditionTitle')} description={t('help')} disabled={saving}>
           <Field id="validation-rule-expression" label={t('dialog.expression')} hideLabel className={WIDE_FIELD}>
             <p id="validation-rule-expression-hint" className="text-sm text-muted-foreground">
@@ -321,6 +389,7 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
             {testResult}
           </div>
         </SettingsCard>
+        </>)}
       </form>
     </Page>
   )

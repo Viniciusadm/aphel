@@ -154,6 +154,9 @@ impl RecordPipeline for MySqlRecordPipeline {
         if let Some(values) = write.values.as_object() {
             reference_values.extend(values.clone());
         }
+        if let Some(definition) = self.registry.get(&write.record.record_type) {
+            crate::records::ownership::check(tx, scope, definition, write).await?;
+        }
         crate::records::references::validate(
             tx,
             scope,

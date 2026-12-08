@@ -92,5 +92,21 @@
     "conditionTitle": "Condição de erro",
     "notFoundTitle": "Regra não encontrada",
     "notFoundDescription": "Ela pode ter sido excluída. Volte para a lista de regras."
+  },
+  "limit": {
+    "kind": "Tipo de regra",
+    "kindHint": "Uma condição recusa registros com valores errados. Um limite recusa quem cria registros demais em pouco tempo.",
+    "kinds": {
+      "condition": "Condição",
+      "limit": "Limite de criação"
+    },
+    "title": "Limite de criação",
+    "description": "Cada pessoa pode criar no máximo esta quantidade de registros dentro do período. Integrações, automações e o próprio sistema não entram na conta.",
+    "maxRecords": "Máximo de registros por pessoa",
+    "windowMinutes": "Período, em minutos",
+    "windowHint": "60 é uma hora; 1440 é um dia; o máximo é 10080 (uma semana).",
+    "invalid": "Use de 1 a 10000 registros e de 1 a 10080 minutos.",
+    "summary_one": "Até {{count}} a cada {{minutes}} min",
+    "summary_other": "Até {{count}} a cada {{minutes}} min"
   }
 }
