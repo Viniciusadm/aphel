@@ -128,6 +128,28 @@ pub(crate) async fn call(
 pub(crate) fn result_text(result: &Result<Value, AppError>) -> (String, bool) {
     match result {
         Ok(value) => (truncate(&value.to_string(), MAX_RESULT_CHARS), false),
-        Err(error) => (format!("The tool failed: {error}"), true),
+        Err(error) => (
+            truncate(
+                &format!("The tool failed: {error}{}", error_details(error)),
+                MAX_RESULT_CHARS,
+            ),
+            true,
+        ),
+    }
+}
+
+fn error_details(error: &AppError) -> String {
+    match error {
+        AppError::InvalidFields { fields, .. } | AppError::CodedFields { fields, .. }
+            if !fields.is_empty() =>
+        {
+            let details: Vec<String> = fields
+                .iter()
+                .map(|violation| format!("{}: {}", violation.field, violation.message))
+                .collect();
+            format!(" ({})", details.join("; "))
+        }
+        AppError::CodedDetails { details, .. } if !details.is_null() => format!(" ({details})"),
+        _ => String::new(),
     }
 }
