@@ -113,7 +113,29 @@ async fn check_recipient(
         }
         _ => violations.push(context.violation("to.type", "must be phone, user, field or record")),
     }
+    if let Some(fallback) = to.get("fallback").filter(|value| !value.is_null()) {
+        if fallback.get("fallback").is_some() {
+            violations.push(context.violation("to.fallback", "cannot have its own fallback"));
+        } else {
+            Box::pin(check_recipient(
+                context,
+                &json!({ "to": fallback }),
+                violations,
+            ))
+            .await?;
+        }
+    }
     Ok(())
+}
+
+fn lacks_phone(error: &AppError) -> bool {
+    matches!(
+        error,
+        AppError::Coded { code, .. }
+            | AppError::CodedFields { code, .. }
+            | AppError::CodedDetails { code, .. }
+            if *code == crate::errors::RECIPIENT_WITHOUT_PHONE
+    )
 }
 
 fn lookup<'a>(record: &'a Value, key: &str) -> Option<&'a str> {
@@ -214,7 +236,7 @@ impl AutomationAction for SendToPhone {
         "Enviar mensagem para um telefone"
     }
     fn description(&self) -> &'static str {
-        "Sends a message to a phone (WhatsApp...), opening the conversation when there is none. `to` is {type: phone, phone}, {type: user, user_id}, {type: record} (the record's own phone) or {type: field, field}, where field is a user, phone or record field, optionally of a referenced record (organization_id.owner_id). A user receives on the notification phone. Opt-outs are respected. On channels with a reply window (Meta) a number that has not written in the last 24 hours only gets the approved template"
+        "Sends a message to a phone (WhatsApp...), opening the conversation when there is none. `to` is {type: phone, phone}, {type: user, user_id}, {type: record} (the record's own phone) or {type: field, field}, where field is a user, phone or record field, optionally of a referenced record (organization_id.owner_id). `to.fallback` (same shape) receives instead when the first recipient is empty or has no phone. A user receives on the notification phone. Opt-outs are respected. On channels with a reply window (Meta) a number that has not written in the last 24 hours only gets the approved template"
     }
     fn config_schema(&self) -> Value {
         json!({
@@ -227,6 +249,16 @@ impl AutomationAction for SendToPhone {
                         "phone": { "type": "string", "maxLength": 64 },
                         "user_id": { "type": "string", "maxLength": 64 },
                         "field": { "type": "string", "maxLength": 200 },
+                        "fallback": {
+                            "type": "object",
+                            "properties": {
+                                "type": { "type": "string", "enum": ["phone", "user", "field", "record"] },
+                                "phone": { "type": "string", "maxLength": 64 },
+                                "user_id": { "type": "string", "maxLength": 64 },
+                                "field": { "type": "string", "maxLength": 200 },
+                            },
+                            "required": ["type"],
+                        },
                     },
                     "required": ["type"],
                 },
@@ -291,36 +323,54 @@ impl AutomationAction for SendToPhone {
         let to = config
             .get("to")
             .ok_or_else(|| invalid("the recipient is missing"))?;
-        let recipient = recipient(context, to).await?;
-        let runtime = aphel_sdk::runtime()?;
-        let ctx = runtime.ctx(context.scope).await?;
-        let content = match text(config, "attachment") {
-            Some(id) => OutgoingContent::Media {
-                kind: "document".to_owned(),
-                file_id: id.to_owned(),
-                filename: None,
-            },
-            None => OutgoingContent::Text,
+        let first = match recipient(context, to).await {
+            Ok(first) => deliver(context, config, body, first).await,
+            Err(error) => Err(error),
         };
-        let (conversation, message) = outbound::send(
-            &ctx,
-            Outbound {
-                channel_id: text(config, "channel_id").and_then(|id| Uuid::parse_str(id).ok()),
-                recipient,
-                body: body.to_owned(),
-                content,
-                closed_window_content: template(config),
-                purpose: text(config, "purpose")
-                    .and_then(Purpose::parse)
-                    .unwrap_or(Purpose::Transactional),
-                about: Some(context.record.clone()),
-            },
-        )
-        .await?;
-        Ok(json!({
-            "conversation_id": conversation.id.to_string(),
-            "message_id": message.id.to_string(),
-            "template": message.message_type == "template",
-        }))
+        match (first, to.get("fallback").filter(|value| !value.is_null())) {
+            (Err(error), Some(fallback)) if lacks_phone(&error) => {
+                let second = recipient(context, fallback).await?;
+                deliver(context, config, body, second).await
+            }
+            (result, _) => result,
+        }
     }
+}
+
+async fn deliver(
+    context: &ActionContext<'_>,
+    config: &Value,
+    body: &str,
+    recipient: Recipient,
+) -> Result<Value, AppError> {
+    let runtime = aphel_sdk::runtime()?;
+    let ctx = runtime.ctx(context.scope).await?;
+    let content = match text(config, "attachment") {
+        Some(id) => OutgoingContent::Media {
+            kind: "document".to_owned(),
+            file_id: id.to_owned(),
+            filename: None,
+        },
+        None => OutgoingContent::Text,
+    };
+    let (conversation, message) = outbound::send(
+        &ctx,
+        Outbound {
+            channel_id: text(config, "channel_id").and_then(|id| Uuid::parse_str(id).ok()),
+            recipient,
+            body: body.to_owned(),
+            content,
+            closed_window_content: template(config),
+            purpose: text(config, "purpose")
+                .and_then(Purpose::parse)
+                .unwrap_or(Purpose::Transactional),
+            about: Some(context.record.clone()),
+        },
+    )
+    .await?;
+    Ok(json!({
+        "conversation_id": conversation.id.to_string(),
+        "message_id": message.id.to_string(),
+        "template": message.message_type == "template",
+    }))
 }
