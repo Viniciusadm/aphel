@@ -90,9 +90,30 @@ pub fn normalize_identifier(scheme: &str, value: &str) -> Option<String> {
     }
 }
 
+fn brazil_mobile_without_nine(raw: &str) -> Option<String> {
+    let digits: String = raw.chars().filter(char::is_ascii_digit).collect();
+    let national = digits.strip_prefix("55")?;
+    let (area, local) = national.split_at(national.len().min(2));
+    (area.len() == 2 && local.len() == 8 && local.starts_with(['6', '7', '8', '9']))
+        .then(|| format!("{BRAZIL_PREFIX}{area}9{local}"))
+        .and_then(|phone| normalize_phone(&phone, "BR").ok())
+}
+
 pub fn phone_variants(raw: &str) -> Vec<String> {
     let Ok(phone) = normalize_phone(raw, "BR") else {
-        return Vec::new();
+        return brazil_mobile_without_nine(raw)
+            .map(|phone| {
+                let mut variants = vec![phone.clone()];
+                if let Some(national) = phone.strip_prefix(BRAZIL_PREFIX) {
+                    variants.push(format!(
+                        "{BRAZIL_PREFIX}{}{}",
+                        &national[..2],
+                        &national[3..]
+                    ));
+                }
+                variants
+            })
+            .unwrap_or_default();
     };
     let mut variants = vec![phone.clone()];
     if let Some(national) = phone.strip_prefix(BRAZIL_PREFIX) {
