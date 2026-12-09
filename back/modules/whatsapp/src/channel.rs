@@ -316,13 +316,15 @@ impl MessagingChannel for WhatsappChannel {
         context: &ChannelContext<'_>,
     ) -> Result<String, ChannelError> {
         let call = Call::of(context)?;
-        if let Some(account) = config_text(context.config, "business_account_id") {
-            graph::send_json(
+        if let Some(account) = config_text(context.config, "business_account_id")
+            && let Err(error) = graph::send_json(
                 graph::client()?
                     .post(format!("{BASE_URL}/{account}/subscribed_apps"))
                     .bearer_auth(&call.access_token),
             )
-            .await?;
+            .await
+        {
+            tracing::warn!(account, error = %error, "whatsapp app subscription failed");
         }
         let body = graph::send_json(call.get(&format!(
             "{BASE_URL}/{}?fields=display_phone_number,verified_name",
