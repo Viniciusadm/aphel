@@ -73,7 +73,7 @@ const CONTACT_UPDATED: &str = "contact.updated";
 const SWEEP_JOB: &str = "tickets.triage_sweep";
 const SWEEP_CRON: &str = "0 */5 * * * *";
 const STALE_MINUTES: i64 = 10;
-const AUTOMATIC_PREFIXES: [&str; 8] = [
+const AUTOMATIC_PREFIXES: [&str; 13] = [
     "noreply",
     "no-reply",
     "no_reply",
@@ -82,6 +82,11 @@ const AUTOMATIC_PREFIXES: [&str; 8] = [
     "newsletter",
     "marketing",
     "mailer",
+    "naoresponda",
+    "nao-responda",
+    "nao.responda",
+    "nao_responda",
+    "naoresponder",
 ];
 
 fn select(
