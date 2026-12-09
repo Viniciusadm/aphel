@@ -92,6 +92,7 @@ pub(crate) struct DocumentType {
     pub(crate) portal_roles: Vec<String>,
     pub(crate) request_assignee_field: Option<String>,
     pub(crate) request_service: Option<String>,
+    pub(crate) tracking_field: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

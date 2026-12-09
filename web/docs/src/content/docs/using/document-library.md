@@ -77,6 +77,8 @@ Point a watched folder of a [local connector](/_aphel/docs/admin/connectors/) at
 
 Mark a document type as **expected** when every record of its kinds should have one, and set how many days before expiry it should warn (30 by default). **Documentos obrigatórios** lists the records you can read against the expected types: missing, expired, 5 days or less, 15 days or less, expiring or up to date. The list can be narrowed to the records with something missing, expired or expiring.
 
+When only some records need a type, choose in **Acompanhar em quais registros** a multiple choice field of the record (or a checkbox). With a multiple choice field, the type is tracked only on records where the option whose value is the type's key is chosen; with a checkbox, on records where it is checked. On other records the type is not warned about, not reported missing and not shown as a gap in **Documentos obrigatórios**, though documents already kept still appear. Plugins that fetch documents by themselves follow the same choice. A company field **Certidões acompanhadas** with one option per certificate type lets the office pick, company by company, which certificates it follows.
+
 The daily check publishes `document.expiring` once when a document enters the warning window, `document.expired` when its validity passes and `document.missing` once for each record that lacks an expected type. All three are automation triggers, and documents are records automations can act on.
 
 A different file with the same issue date as the one kept goes to the pending queue instead of replacing it.

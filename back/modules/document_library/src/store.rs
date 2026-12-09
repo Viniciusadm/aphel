@@ -26,7 +26,7 @@ macro_rules! types {
     () => {
         "SELECT id, `key`, name, group_name, record_types, name_pattern, validity, validity_days, versioning, \
          owner_by_root, rules, extraction, position, is_active, is_expected, warn_days, portal_roles, \
-         request_assignee_field, request_service FROM document_types "
+         request_assignee_field, request_service, tracking_field FROM document_types "
     };
 }
 
@@ -56,6 +56,7 @@ fn document_type(row: &MySqlRow) -> Result<DocumentType, AppError> {
         portal_roles: row.try_get::<Json<Vec<String>>, _>("portal_roles")?.0,
         request_assignee_field: row.try_get("request_assignee_field")?,
         request_service: row.try_get("request_service")?,
+        tracking_field: row.try_get("tracking_field")?,
     })
 }
 
@@ -94,15 +95,15 @@ pub(crate) async fn save_type(tx: &mut Tx, kind: &DocumentType) -> Result<(), Ap
     sqlx::query(
         "INSERT INTO document_types (id, `key`, name, group_name, record_types, name_pattern, validity, validity_days, \
          versioning, owner_by_root, rules, extraction, position, is_active, is_expected, warn_days, portal_roles, \
-         request_assignee_field, request_service) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) \
+         request_assignee_field, request_service, tracking_field) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) \
          ON DUPLICATE KEY UPDATE `key` = VALUES(`key`), name = VALUES(name), group_name = VALUES(group_name), \
          record_types = VALUES(record_types), name_pattern = VALUES(name_pattern), validity = VALUES(validity), \
          validity_days = VALUES(validity_days), versioning = VALUES(versioning), owner_by_root = VALUES(owner_by_root), \
          rules = VALUES(rules), extraction = VALUES(extraction), position = VALUES(position), \
          is_active = VALUES(is_active), is_expected = VALUES(is_expected), warn_days = VALUES(warn_days), \
          portal_roles = VALUES(portal_roles), request_assignee_field = VALUES(request_assignee_field), \
-         request_service = VALUES(request_service), updated_at = CURRENT_TIMESTAMP(6)",
+         request_service = VALUES(request_service), tracking_field = VALUES(tracking_field), updated_at = CURRENT_TIMESTAMP(6)",
     )
     .bind(kind.id.to_string())
     .bind(&kind.key)
@@ -123,6 +124,7 @@ pub(crate) async fn save_type(tx: &mut Tx, kind: &DocumentType) -> Result<(), Ap
     .bind(Json(&kind.portal_roles))
     .bind(&kind.request_assignee_field)
     .bind(&kind.request_service)
+    .bind(&kind.tracking_field)
     .execute(&mut **tx)
     .await?;
     Ok(())

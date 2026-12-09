@@ -94212,6 +94212,12 @@
                   "$ref": "#/components/schemas/DocumentRule"
                 }
               },
+              "tracking_field": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "validity": {
                 "type": "string"
               },
@@ -106370,6 +106376,12 @@
                     "$ref": "#/components/schemas/DocumentRule"
                   }
                 },
+                "tracking_field": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "validity": {
                   "type": "string"
                 },
@@ -112701,6 +112713,13 @@
               "$ref": "#/components/schemas/DocumentRule"
             }
           },
+          "tracking_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "tracked_documents"
+          },
           "validity": {
             "type": "string",
             "example": "from_document"
@@ -112806,6 +112825,12 @@
             "items": {
               "$ref": "#/components/schemas/DocumentRule"
             }
+          },
+          "tracking_field": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "validity": {
             "type": "string"

@@ -136,6 +136,7 @@ pub(crate) struct TypeInput {
     pub(crate) portal_roles: Vec<String>,
     pub(crate) request_assignee_field: Option<String>,
     pub(crate) request_service: Option<String>,
+    pub(crate) tracking_field: Option<String>,
 }
 
 fn check_patterns(field: &str, patterns: &[String], violations: &mut Vec<FieldViolation>) {
@@ -196,6 +197,16 @@ pub(crate) fn validate_type(
         violations.push(FieldViolation::new(
             "request_assignee_field",
             "choose a user field of the record",
+        ));
+    }
+    if input
+        .tracking_field
+        .as_ref()
+        .is_some_and(|field| field.trim().len() > 64)
+    {
+        violations.push(FieldViolation::new(
+            "tracking_field",
+            "choose a multiple choice field of the record",
         ));
     }
     if input
@@ -371,6 +382,7 @@ pub(crate) async fn save_type(
         portal_roles: input.portal_roles,
         request_assignee_field: given(input.request_assignee_field),
         request_service: given(input.request_service),
+        tracking_field: given(input.tracking_field),
     };
     let mut tx = ctx.begin().await?;
     store::save_type(&mut tx, &kind).await?;
@@ -1425,6 +1437,7 @@ pub(crate) async fn test(
             portal_roles: candidate.portal_roles,
             request_assignee_field: given(candidate.request_assignee_field),
             request_service: given(candidate.request_service),
+            tracking_field: given(candidate.tracking_field),
         };
         rules_match = analysis
             .text
@@ -1537,6 +1550,27 @@ pub(crate) struct MatrixRow {
     pub(crate) cells: Vec<(Uuid, &'static str, Option<Uuid>, Option<NaiveDate>)>,
 }
 
+pub(crate) struct Listed {
+    id: Uuid,
+    title: String,
+    values: Value,
+}
+
+pub(crate) fn tracked(kind: &DocumentType, values: &Value) -> bool {
+    let Some(field) = kind.tracking_field.as_deref() else {
+        return true;
+    };
+    match values.get(field) {
+        Some(Value::Array(items)) => items.iter().any(|item| {
+            item.as_str() == Some(kind.key.as_str())
+                || item.get("value").and_then(Value::as_str) == Some(kind.key.as_str())
+        }),
+        Some(Value::String(item)) => item == &kind.key,
+        Some(Value::Bool(on)) => *on,
+        _ => false,
+    }
+}
+
 async fn expected_types(ctx: &Ctx<'_>) -> Result<Vec<DocumentType>, AppError> {
     Ok(store::types(ctx.pool())
         .await?
@@ -1551,7 +1585,7 @@ async fn records_page(
     search: Option<String>,
     offset: u32,
     limit: u32,
-) -> Result<(Vec<(Uuid, String)>, u64), AppError> {
+) -> Result<(Vec<Listed>, u64), AppError> {
     let title_field = ctx
         .registry()
         .require(record_type)?
@@ -1583,7 +1617,11 @@ async fn records_page(
                 .and_then(Value::as_str)
                 .unwrap_or_default()
                 .to_owned();
-            Some((id, title))
+            Some(Listed {
+                id,
+                title,
+                values: item.clone(),
+            })
         })
         .collect();
     Ok((items, listing.total))
@@ -1612,26 +1650,29 @@ async fn matrix_rows(
     ctx: &Ctx<'_>,
     record_type: &str,
     kinds: &[DocumentType],
-    records: Vec<(Uuid, String)>,
+    records: Vec<Listed>,
 ) -> Result<Vec<MatrixRow>, AppError> {
-    let ids: Vec<Uuid> = records.iter().map(|(id, _)| *id).collect();
+    let ids: Vec<Uuid> = records.iter().map(|owner| owner.id).collect();
     let documents = store::current_for_records(ctx.pool(), record_type, &ids).await?;
     let today = today(ctx).await?;
     Ok(records
         .into_iter()
-        .map(|(record_id, title)| MatrixRow {
-            record_id,
-            title,
+        .map(|owner| MatrixRow {
+            record_id: owner.id,
+            title: owner.title,
             cells: kinds
                 .iter()
-                .map(|kind| {
-                    let document = best(&documents, record_id, kind.id);
-                    (
+                .filter_map(|kind| {
+                    let document = best(&documents, owner.id, kind.id);
+                    if document.is_none() && !tracked(kind, &owner.values) {
+                        return None;
+                    }
+                    Some((
                         kind.id,
                         situation(today, kind.warn_days, document),
                         document.map(|document| document.id),
                         document.and_then(|document| document.expires_on),
-                    )
+                    ))
                 })
                 .collect(),
         })
@@ -1692,7 +1733,20 @@ pub(crate) async fn matrix(
 pub(crate) async fn warn_expiring(ctx: &Ctx<'_>) -> Result<u64, AppError> {
     let today = today(ctx).await?;
     let mut warned = 0;
+    let kinds = store::types(ctx.pool()).await?;
     for document in store::due_to_warn(ctx.pool(), today).await? {
+        let kind = kinds
+            .iter()
+            .find(|kind| kind.id == document.document_type_id);
+        if let Some(kind) = kind.filter(|kind| kind.tracking_field.is_some()) {
+            let values = ctx
+                .load_record(&document.record_type, document.record_id)
+                .await?
+                .unwrap_or(Value::Null);
+            if !tracked(kind, &values) {
+                continue;
+            }
+        }
         let mut tx = ctx.begin().await?;
         if store::mark_warned(&mut tx, document.id).await? {
             announce(
@@ -1734,14 +1788,16 @@ pub(crate) async fn notice_missing(ctx: &Ctx<'_>) -> Result<u64, AppError> {
         let mut offset = 0;
         loop {
             let (records, total) = records_page(ctx, record_type, None, offset, GAP_PAGE).await?;
-            let ids: Vec<Uuid> = records.iter().map(|(id, _)| *id).collect();
+            let ids: Vec<Uuid> = records.iter().map(|owner| owner.id).collect();
             let documents = store::current_for_records(ctx.pool(), record_type, &ids).await?;
-            for record_id in ids {
+            for owner in &records {
+                let record_id = owner.id;
                 for kind in kinds
                     .iter()
                     .filter(|kind| kind.record_types.iter().any(|known| known == record_type))
                 {
-                    let missing = best(&documents, record_id, kind.id).is_none();
+                    let missing = best(&documents, record_id, kind.id).is_none()
+                        && tracked(kind, &owner.values);
                     let listed = known.contains(&(record_id, kind.id));
                     if missing && !listed {
                         let mut tx = ctx.begin().await?;

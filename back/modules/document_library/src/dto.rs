@@ -48,6 +48,9 @@ pub(crate) struct TypeRequest {
     pub(crate) request_assignee_field: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) request_service: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(example = "tracked_documents")]
+    pub(crate) tracking_field: Option<String>,
 }
 
 fn warn_window() -> u32 {
@@ -83,6 +86,7 @@ impl From<DocumentType> for TypeRequest {
             portal_roles: kind.portal_roles,
             request_assignee_field: kind.request_assignee_field,
             request_service: kind.request_service,
+            tracking_field: kind.tracking_field,
         }
     }
 }
@@ -108,6 +112,7 @@ impl From<TypeRequest> for TypeInput {
             portal_roles: request.portal_roles,
             request_assignee_field: request.request_assignee_field,
             request_service: request.request_service,
+            tracking_field: request.tracking_field,
         }
     }
 }
@@ -134,6 +139,7 @@ pub(crate) struct TypeResponse {
     pub(crate) portal_roles: Vec<String>,
     pub(crate) request_assignee_field: Option<String>,
     pub(crate) request_service: Option<String>,
+    pub(crate) tracking_field: Option<String>,
 }
 
 impl From<DocumentType> for TypeResponse {
@@ -158,6 +164,7 @@ impl From<DocumentType> for TypeResponse {
             portal_roles: kind.portal_roles,
             request_assignee_field: kind.request_assignee_field,
             request_service: kind.request_service,
+            tracking_field: kind.tracking_field,
         }
     }
 }

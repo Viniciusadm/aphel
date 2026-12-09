@@ -102,5 +102,9 @@
   "Find documents": {
     "pt-BR": "Buscar documentos do registro",
     "en": "Find documents"
+  },
+  "Tracked by field": {
+    "pt-BR": "Acompanhar pelo campo",
+    "en": "Tracked by field"
   }
 }

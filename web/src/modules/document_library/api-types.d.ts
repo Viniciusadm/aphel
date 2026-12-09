@@ -401,6 +401,7 @@ export interface components {
             request_assignee_field?: string | null;
             request_service?: string | null;
             rules: components["schemas"]["DocumentRule"][];
+            tracking_field?: string | null;
             validity: string;
             /** Format: int32 */
             validity_days?: number | null;
@@ -456,6 +457,7 @@ export interface components {
                 request_assignee_field?: string | null;
                 request_service?: string | null;
                 rules: components["schemas"]["DocumentRule"][];
+                tracking_field?: string | null;
                 validity: string;
                 /** Format: int32 */
                 validity_days?: number | null;
@@ -490,6 +492,8 @@ export interface components {
             request_assignee_field?: string | null;
             request_service?: string | null;
             rules?: components["schemas"]["DocumentRule"][];
+            /** @example tracked_documents */
+            tracking_field?: string | null;
             /** @example from_document */
             validity: string;
             /** Format: int32 */
@@ -517,6 +521,7 @@ export interface components {
                 request_assignee_field?: string | null;
                 request_service?: string | null;
                 rules: components["schemas"]["DocumentRule"][];
+                tracking_field?: string | null;
                 validity: string;
                 /** Format: int32 */
                 validity_days?: number | null;

@@ -50,6 +50,7 @@ function emptyType(position: number): DocumentTypeRequest {
     portal_roles: [],
     request_assignee_field: null,
     request_service: null,
+    tracking_field: null,
   }
 }
 
@@ -120,6 +121,26 @@ function TestPanel({ draft }: { draft: DocumentTypeRequest }) {
         </details>
       )}
     </section>
+  )
+}
+
+function TrackingField({ draft, error, onChange }: { draft: DocumentTypeRequest; error?: string; onChange: (patch: Partial<DocumentTypeRequest>) => void }) {
+  const t = useModuleTranslation(DOCUMENT_LIBRARY_KEY)
+  const schema = useFieldSchema(draft.record_types[0] ?? '')
+  const fields = (schema.data?.fields ?? []).filter((field) => field.field_type === 'multi_select' || field.field_type === 'checkbox')
+  const current = draft.tracking_field ?? ''
+  return (
+    <Field label={t('editor.tracking')} description={t('editor.trackingHelp')} error={error}>
+      {(control) => (
+        <NativeSelect {...control} value={current} onValueChange={(value) => onChange({ tracking_field: value || null })}>
+          <option value="">{t('editor.trackingAll')}</option>
+          {fields.map((field) => (
+            <option key={field.key} value={field.key}>{field.label}</option>
+          ))}
+          {current && !fields.some((field) => field.key === current) && <option value={current}>{current}</option>}
+        </NativeSelect>
+      )}
+    </Field>
   )
 }
 
@@ -325,6 +346,7 @@ export function TypeEditor({ kind, position, onClose }: { kind: DocumentType | n
             <Field label={t('editor.warnDays')} error={errors.warn_days}>
               <Input type="number" min={0} max={365} value={draft.warn_days ?? 30} onChange={(event) => set({ warn_days: Number(event.target.value) })} />
             </Field>
+            <TrackingField draft={draft} error={errors.tracking_field} onChange={set} />
             <PortalRoles value={draft.portal_roles ?? []} onChange={(portal_roles) => set({ portal_roles })} />
           </div>
           <RequestRouting draft={draft} errors={errors} onChange={set} />

@@ -63,6 +63,7 @@ fn fields(request: &TypeRequest) -> Vec<(String, Value)> {
         "portal_roles",
         "request_assignee_field",
         "request_service",
+        "tracking_field",
     ] {
         if !pairs.iter().any(|(existing, _)| existing == key) {
             pairs.push((key.to_owned(), Value::Null));
@@ -283,6 +284,7 @@ impl ConfigSection<Tx> for DocumentTypesSection {
                         portal_roles: input.portal_roles,
                         request_assignee_field: given(input.request_assignee_field),
                         request_service: given(input.request_service),
+                        tracking_field: given(input.tracking_field),
                     };
                     store::save_type(tx, &kind).await?;
                 }

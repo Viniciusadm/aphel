@@ -117,7 +117,15 @@ fn type_definition() -> Result<EntityDefinition, AppError> {
     .system_field(field("name", labels("Name"), FieldType::Text)?.searchable())
     .system_field(field("key", labels("Key"), FieldType::Text)?)
     .system_field(field("group_name", labels("Group"), FieldType::Text)?)
-    .system_field(field("is_active", labels("Active"), FieldType::Checkbox)?);
+    .system_field(field("is_active", labels("Active"), FieldType::Checkbox)?)
+    .system_field(
+        field(
+            "tracking_field",
+            labels("Tracked by field"),
+            FieldType::Text,
+        )?
+        .read_only(),
+    );
     Ok(with_fields(definition, timestamps()?))
 }
 
@@ -196,6 +204,11 @@ impl Module for DocumentLibraryModule {
                 1,
                 "create document library",
                 include_str!("../migrations/0001_create_document_library.sql"),
+            ))
+            .migration(Migration::new(
+                2,
+                "document type tracking field",
+                include_str!("../migrations/0002_document_type_tracking_field.sql"),
             ))
     }
 
