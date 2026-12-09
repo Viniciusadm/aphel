@@ -13,7 +13,7 @@ use aphel_contract_crm::CrmRecordTypes;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::ai_fields::{
-    AiFieldDefault, AiFieldKind, DECIDED_EVENT, FILL_BLANK_ONLY, FILL_TASK, TRUSTED_CORRECTIONS,
+    AiFieldDefault, AiFieldKind, AiFieldsTask, DECIDED_EVENT, FILL_BLANK_ONLY, TRUSTED_CORRECTIONS,
 };
 use aphel_sdk::messaging::{BULK_MESSAGE_TYPE, conversation_links};
 use aphel_sdk::platform::application::custom_objects::RecordTypeCatalog;
@@ -180,6 +180,15 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
         .handler(Arc::new(GenericRecordHandler::new(record_type))))
 }
 
+pub(crate) const AI_TASK: &str = "tickets.triage_classify";
+pub(crate) const TRIAGE_AI_TASK: aphel_sdk::ai::AiTask = aphel_sdk::ai::AiTask::new(
+    AI_TASK,
+    aphel_sdk::ai::AiTier::Fast,
+    "Triagem das mensagens recebidas",
+    "Received message triage",
+);
+pub(crate) const TRIAGE_FIELDS_TASK: AiFieldsTask = AiFieldsTask::new(INBOUND, AI_TASK);
+
 pub(crate) fn ai_rule() -> AiFieldDefault {
     AiFieldDefault::new(
         INBOUND,
@@ -264,7 +273,7 @@ async fn ai_ready(ctx: &Ctx<'_>) -> bool {
         return false;
     };
     match aphel_sdk::ai::gateway(&full) {
-        Ok(gateway) => gateway.is_routed(&full, FILL_TASK).await.unwrap_or(false),
+        Ok(gateway) => gateway.is_routed(&full, AI_TASK).await.unwrap_or(false),
         Err(_) => false,
     }
 }

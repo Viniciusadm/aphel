@@ -305,6 +305,8 @@ impl Module for TicketsModule {
         app.entity(definition);
         app.entity(triage::definition()?);
         app.contribute(Arc::new(triage::ai_rule()));
+        app.contribute(Arc::new(triage::TRIAGE_AI_TASK));
+        app.contribute(Arc::new(triage::TRIAGE_FIELDS_TASK));
         app.contribute::<dyn aphel_sdk::messaging::BlockedSenders>(Arc::new(
             triage::SenderVerdicts,
         ));

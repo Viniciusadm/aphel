@@ -15,7 +15,7 @@ use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_kernel::records::{RecordMutation, publish_mutation};
 use aphel_sdk::ai::{AiCallOptions, AiContent, AiMessage, AiOutcome, AiRequest, AiTier, truncate};
-use aphel_sdk::ai_fields::{AiFieldKind, FILL_TASK};
+use aphel_sdk::ai_fields::{AiFieldKind, fill_task};
 use aphel_sdk::party::directory::{PartyLookup, PartyQuery, find_parties};
 use aphel_sdk::platform::application::shared::{
     FieldChange, RecordRef, RecordType, with_audit_reason,
@@ -244,7 +244,7 @@ async fn ask(
     tier: Option<AiTier>,
     prompt: &Prompt,
 ) -> Result<AiOutcome, AppError> {
-    let mut options = AiCallOptions::task(FILL_TASK)
+    let mut options = AiCallOptions::task(fill_task(ctx, &command.record_type))
         .about(&command.record_type, command.record_id.to_string())
         .correlated(run_id.to_string());
     if let Some(tier) = tier {
@@ -358,9 +358,9 @@ fn not_configured() -> AppError {
     )
 }
 
-pub(crate) async fn ready(ctx: &Ctx<'_>) -> Result<bool, AppError> {
+pub(crate) async fn ready(ctx: &Ctx<'_>, record_type: &str) -> Result<bool, AppError> {
     match aphel_sdk::ai::gateway(ctx) {
-        Ok(gateway) => gateway.is_routed(ctx, FILL_TASK).await,
+        Ok(gateway) => gateway.is_routed(ctx, fill_task(ctx, record_type)).await,
         Err(_) => Ok(false),
     }
 }
@@ -370,7 +370,7 @@ pub(crate) async fn fill(ctx: &Ctx<'_>, command: FillCommand) -> Result<Vec<Deci
     if rules.is_empty() {
         return Ok(Vec::new());
     }
-    if !ready(ctx).await? {
+    if !ready(ctx, &command.record_type).await? {
         return Err(not_configured());
     }
     let record = ctx

@@ -34,6 +34,26 @@ impl AiFieldKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AiFieldsTask {
+    pub record_type: &'static str,
+    pub task: &'static str,
+}
+
+impl AiFieldsTask {
+    pub const fn new(record_type: &'static str, task: &'static str) -> Self {
+        Self { record_type, task }
+    }
+}
+
+pub fn fill_task(ctx: &crate::Ctx<'_>, record_type: &str) -> &'static str {
+    ctx.app()
+        .contributions::<AiFieldsTask>()
+        .iter()
+        .find(|item| item.record_type == record_type)
+        .map_or(FILL_TASK, |item| item.task)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AiFieldDefault {
     pub record_type: &'static str,
     pub field: &'static str,
