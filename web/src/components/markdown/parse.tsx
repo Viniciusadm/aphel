@@ -38,6 +38,14 @@ function link(href: string, children: ReactNode, key: string): ReactNode {
   )
 }
 
+const URL_PATTERN = /((?:https?:\/\/|mailto:)[^\s<>()]+[^\s<>().,;:!?'"])/g
+
+export function linkify(text: string, keyPrefix = 'l'): ReactNode[] {
+  return text
+    .split(URL_PATTERN)
+    .map((part, index) => (index % 2 === 1 ? link(part, part, `${keyPrefix}-${index}`) : <Fragment key={`${keyPrefix}-${index}`}>{part}</Fragment>))
+}
+
 export function parseInline(text: string, keyPrefix = 'i'): ReactNode[] {
   const nodes: ReactNode[] = []
   let rest = text

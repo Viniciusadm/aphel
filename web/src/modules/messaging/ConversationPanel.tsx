@@ -35,6 +35,7 @@ import { ConversationDetails } from './ConversationDetails'
 import { ConversationPanelSkeleton } from './ConversationPanelSkeleton'
 import { ChannelIcon, StatusBadge } from './shared'
 import { Field } from '@/components/ui/field'
+import { linkify } from '@/components/markdown/parse'
 
 const DETAILS_STORAGE_KEY = 'messaging.details.open'
 const WIDE_QUERY = '(min-width: 80rem)'
@@ -309,19 +310,19 @@ function MessageBubble({ message, startsGroup }: { message: Message; startsGroup
       )}
       <div
         className={cn(
-          'grid max-w-[85%] gap-1 rounded-2xl border px-3 py-2 sm:max-w-[min(75%,70ch)]',
+          'grid min-w-0 max-w-[85%] grid-cols-[minmax(0,1fr)] gap-1 rounded-2xl border px-3 py-2 sm:max-w-[min(75%,70ch)]',
           outgoing ? 'border-primary/20 bg-primary/10' : 'border-transparent bg-muted',
           automatic && 'border-dashed border-primary/40 bg-primary/5',
           startsGroup && (outgoing ? 'rounded-tr-md' : 'rounded-tl-md'),
         )}
       >
-        {message.subject && <span className="text-xs font-semibold">{message.subject}</span>}
+        {message.subject && <span className="text-xs font-semibold [overflow-wrap:anywhere]">{message.subject}</span>}
         <MessageAttachments attachments={message.attachments} />
         {placeholder ? (
           <span className="text-sm text-muted-foreground italic">{placeholder}</span>
         ) : (
           messageShowsBody(message.body, message.attachments) && (
-            <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">{message.body}</p>
+            <p className="min-w-0 text-[15px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">{linkify(message.body)}</p>
           )
         )}
         <span className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground">

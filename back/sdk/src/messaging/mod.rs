@@ -239,6 +239,61 @@ pub fn conversation_routers(ctx: &crate::Ctx<'_>) -> Vec<std::sync::Arc<dyn Conv
     ctx.app().contributions::<dyn ConversationRouter>()
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SenderRules {
+    pub blocked: Vec<String>,
+    pub allowed: Vec<String>,
+}
+
+impl SenderRules {
+    pub fn blocks(&self, sender: &str) -> bool {
+        let sender = sender.trim().to_lowercase();
+        let rank = |patterns: &[String]| {
+            patterns
+                .iter()
+                .filter(|pattern| sender_matches(&sender, pattern))
+                .map(String::len)
+                .max()
+        };
+        match (rank(&self.blocked), rank(&self.allowed)) {
+            (Some(blocked), Some(allowed)) => blocked > allowed,
+            (Some(_), None) => true,
+            _ => false,
+        }
+    }
+}
+
+pub fn sender_matches(sender: &str, pattern: &str) -> bool {
+    match pattern.strip_prefix('@') {
+        Some(domain) => sender
+            .rsplit_once('@')
+            .is_some_and(|(_, host)| host == domain),
+        None => sender == pattern,
+    }
+}
+
+#[async_trait]
+pub trait BlockedSenders: Send + Sync {
+    async fn rules(&self, ctx: &crate::Ctx<'_>) -> Result<SenderRules, AppError>;
+}
+
+pub async fn sender_rules(ctx: &crate::Ctx<'_>) -> SenderRules {
+    let mut rules = SenderRules::default();
+    for source in ctx.app().contributions::<dyn BlockedSenders>() {
+        match source.rules(ctx).await {
+            Ok(found) => {
+                rules.blocked.extend(found.blocked);
+                rules.allowed.extend(found.allowed);
+            }
+            Err(error) => tracing::warn!(%error, "blocked sender rules unavailable"),
+        }
+    }
+    for pattern in rules.blocked.iter_mut().chain(rules.allowed.iter_mut()) {
+        *pattern = pattern.trim().to_lowercase();
+    }
+    rules
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TranscriptLine {
     pub inbound: bool,

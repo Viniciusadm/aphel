@@ -361,7 +361,10 @@ async fn list_conversations(
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
     scope.require(&VIEW)?;
-    let (filter, page, per_page) = parse_filter(scope, &params)?;
+    let (mut filter, page, per_page) = parse_filter(scope, &params)?;
+    if filter.linked.is_none() {
+        filter.hidden = aphel_sdk::messaging::sender_rules(&ctx).await;
+    }
     let pool = ctx.pool().clone();
     let (conversations, total) = store::list_conversations(
         &pool,

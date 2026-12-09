@@ -29,7 +29,7 @@ When a message arrives by WhatsApp, email or another channel of the shared inbox
 
 A new message that does not belong to a ticket first becomes a received message (`tickets.inbound`) and is classified as a request, spam, an offer or advertising, or unrelated:
 
-1. Sender rules decide first: a blocked address, phone number or domain (`@example.com`) is set aside, an allowed one is always a request.
+1. Sender rules decide first: an allowed address, phone number or domain (`@example.com`) is always a request. A blocked one never reaches triage: its messages are stored but stay out of the inbox, start no bot, ticket, notification or AI call, and its earlier conversations disappear from the inbox too (they still show on linked records).
 2. Bulk email (with `List-Unsubscribe` or `Precedence: bulk`) and automatic senders such as `noreply@` are set aside as offers.
 3. The AI classifies the rest with the **Category** rule of **Received messages**, editable in the AI rules like any other field rule. Without AI, or when the AI is unsure or does not answer within ten minutes, the message counts as a request, so a known contact never loses a ticket.
 

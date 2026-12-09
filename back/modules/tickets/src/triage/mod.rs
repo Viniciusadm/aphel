@@ -269,6 +269,23 @@ async fn ai_ready(ctx: &Ctx<'_>) -> bool {
     }
 }
 
+pub(crate) struct SenderVerdicts;
+
+#[async_trait]
+impl aphel_sdk::messaging::BlockedSenders for SenderVerdicts {
+    async fn rules(&self, ctx: &Ctx<'_>) -> Result<aphel_sdk::messaging::SenderRules, AppError> {
+        let mut rules = aphel_sdk::messaging::SenderRules::default();
+        for rule in store::senders(ctx.pool()).await? {
+            match rule.verdict.as_str() {
+                VERDICT_BLOCK => rules.blocked.push(rule.pattern),
+                VERDICT_ALLOW => rules.allowed.push(rule.pattern),
+                _ => {}
+            }
+        }
+        Ok(rules)
+    }
+}
+
 pub(crate) struct Received<'a> {
     pub conversation_id: Uuid,
     pub subject: String,

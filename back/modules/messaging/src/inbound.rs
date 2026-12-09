@@ -329,12 +329,15 @@ pub(crate) async fn ingest(
         )
         .await?;
     }
+    let blocked = aphel_sdk::messaging::sender_rules(ctx)
+        .await
+        .blocks(&message.from);
     let existing = existing_conversation(ctx, channel, &message).await?;
     let contact_id = match existing.as_ref().and_then(linked_contact) {
         Some(id) => Some(id),
         None => match &actor {
-            Some(scope) => resolve_contact(ctx, scope, channel, &message).await?,
-            None => None,
+            Some(scope) if !blocked => resolve_contact(ctx, scope, channel, &message).await?,
+            _ => None,
         },
     };
     let now = text::now();
@@ -370,6 +373,7 @@ pub(crate) async fn ingest(
     };
     let preview = preview(&stored);
     let handler = match &existing {
+        _ if blocked => None,
         Some(found) if found.handler.is_some() => None,
         Some(found) if found.status != "resolved" || found.assignee_user_id.is_some() => None,
         _ if aphel_sdk::messaging::is_automatic_message(&message.message_type) => None,
@@ -449,7 +453,7 @@ pub(crate) async fn ingest(
     for attachment in &attachments {
         crate::store::attachments::insert(&mut tx, attachment).await?;
     }
-    if !attachments.is_empty() {
+    if !attachments.is_empty() && !blocked {
         ctx.jobs()
             .enqueue(
                 &mut tx,
@@ -461,7 +465,7 @@ pub(crate) async fn ingest(
             )
             .await?;
     }
-    if let Some(scope) = &actor {
+    if let Some(scope) = actor.as_ref().filter(|_| !blocked) {
         let mut payload = message_payload(channel, &conversation, &stored);
         if let Value::Object(map) = &mut payload {
             map.insert("reopened".to_owned(), json!(reopened));

@@ -97,6 +97,7 @@ pub(crate) struct ConversationFilter {
     pub(crate) linked: Option<RecordRef>,
     pub(crate) unread: bool,
     pub(crate) search: Option<String>,
+    pub(crate) hidden: aphel_sdk::messaging::SenderRules,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -673,6 +674,42 @@ fn like_pattern(term: &str) -> String {
     format!("%{escaped}%")
 }
 
+fn hidden_condition(rules: &aphel_sdk::messaging::SenderRules) -> Option<(String, Vec<String>)> {
+    let marks = |count: usize| vec!["?"; count].join(", ");
+    let (domains, addresses): (Vec<&String>, Vec<&String>) = rules
+        .blocked
+        .iter()
+        .partition(|pattern| pattern.starts_with('@'));
+    let allowed: Vec<&String> = rules
+        .allowed
+        .iter()
+        .filter(|pattern| !pattern.starts_with('@'))
+        .collect();
+    let mut hidden = Vec::new();
+    let mut values = Vec::new();
+    if !addresses.is_empty() {
+        hidden.push(format!("LOWER(peer) IN ({})", marks(addresses.len())));
+        values.extend(addresses.iter().map(|pattern| (*pattern).clone()));
+    }
+    if !domains.is_empty() {
+        let mut domain = format!(
+            "(peer LIKE '%@%' AND CONCAT('@', SUBSTRING_INDEX(LOWER(peer), '@', -1)) IN ({})",
+            marks(domains.len())
+        );
+        values.extend(domains.iter().map(|pattern| (*pattern).clone()));
+        if !allowed.is_empty() {
+            domain.push_str(&format!(
+                " AND LOWER(peer) NOT IN ({})",
+                marks(allowed.len())
+            ));
+            values.extend(allowed.iter().map(|pattern| (*pattern).clone()));
+        }
+        domain.push(')');
+        hidden.push(domain);
+    }
+    (!hidden.is_empty()).then(|| (format!("NOT ({})", hidden.join(" OR ")), values))
+}
+
 pub(crate) async fn list_conversations(
     pool: &MySqlPool,
     filter: &ConversationFilter,
@@ -707,6 +744,10 @@ pub(crate) async fn list_conversations(
     }
     if filter.unread {
         conditions.push("unread_count > 0".to_owned());
+    }
+    if let Some((condition, values)) = hidden_condition(&filter.hidden) {
+        conditions.push(condition);
+        binds.extend(values);
     }
     if let Some(search) = &filter.search {
         conditions.push(
