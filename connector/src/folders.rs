@@ -7,8 +7,9 @@ use sha2::{Digest, Sha256};
 use tokio::sync::{mpsc, watch};
 use walkdir::WalkDir;
 
-use crate::api::{Api, Folder, UploadError};
+use crate::api::{Api, Folder, Received, UploadError};
 use crate::config::UploadConfig;
+use crate::filing::{self, Failure};
 use crate::history::History;
 use crate::index::{Entry, Index};
 
@@ -285,12 +286,15 @@ async fn send_one(
                 message = received.message.as_deref().unwrap_or(""),
                 "file sent"
             );
-            record(digest, &received.status)?;
             history.record(
                 &candidate.path,
                 &received.status,
                 received.message.as_deref(),
             );
+            if !file_away(api, history, folder, candidate, &received).await {
+                return Ok(Outcome::Sent);
+            }
+            record(digest, &received.status)?;
             Ok(Outcome::Sent)
         }
         Err(UploadError::TooLarge) => {
@@ -310,4 +314,51 @@ async fn send_one(
             Err(error)
         }
     }
+}
+
+async fn file_away(
+    api: &Api,
+    history: &History,
+    folder: &Folder,
+    candidate: &Candidate,
+    received: &Received,
+) -> bool {
+    let (Some(id), Some(instruction)) = (&received.id, &received.move_to) else {
+        return true;
+    };
+    let moved = {
+        let (source, folder, instruction) =
+            (candidate.path.clone(), folder.clone(), instruction.clone());
+        tokio::task::spawn_blocking(move || filing::move_file(&source, &folder, &instruction))
+            .await
+            .unwrap_or_else(|error| Err(Failure::Transient(error.into())))
+    };
+    let (report, keep) = match moved {
+        Ok(target) => {
+            let target = target.display().to_string();
+            tracing::info!(file = %candidate.relative_path, to = %target, "file moved");
+            history.record(&candidate.path, "moved", Some(&target));
+            (Ok(target), true)
+        }
+        Err(Failure::Setup(error)) => {
+            let error = format!("{error:#}");
+            tracing::warn!(file = %candidate.relative_path, "could not move the file: {error}");
+            history.record(&candidate.path, "move_failed", Some(&error));
+            (Err(error), true)
+        }
+        Err(Failure::Transient(error)) => {
+            let error = format!("{error:#}");
+            tracing::warn!(file = %candidate.relative_path, "could not move the file, will retry on the next scan: {error}");
+            history.record(&candidate.path, "move_failed", Some(&error));
+            (Err(error), false)
+        }
+    };
+    let sent = match &report {
+        Ok(path) => api.report_filing(id, Ok(path)).await,
+        Err(error) => api.report_filing(id, Err(error)).await,
+    };
+    if let Err(error) = sent {
+        tracing::warn!(file = %candidate.relative_path, "could not report the move to Aphel: {error:#}");
+    }
+    keep
 }

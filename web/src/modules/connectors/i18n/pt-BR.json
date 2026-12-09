@@ -59,7 +59,7 @@
   },
   "edit": {
     "title": "Pastas de {{name}}",
-    "description": "Cada pasta é um caminho no computador do conector. Os arquivos novos ou alterados que aparecem nela vão para o destino escolhido. O programa só lê: nunca move, renomeia nem apaga nada nas pastas.",
+    "description": "Cada pasta é um caminho no computador do conector. Arquivos novos ou alterados nela vão para o destino escolhido. Se a pasta não arquivar o que lê, o programa nunca move, renomeia ou apaga nada nela.",
     "folders": "Pastas observadas",
     "noIntakes": "Nenhum módulo ou plugin ativo recebe arquivos de pastas ainda.",
     "noFolders": "Nenhuma pasta. Adicione a primeira.",
@@ -79,7 +79,16 @@
     "save": "Salvar",
     "saved": "Conector salvo",
     "folderNameRequired": "Dê um nome à pasta.",
-    "pathRequired": "Informe o caminho da pasta no computador do conector, por exemplo D:\\Documentos."
+    "pathRequired": "Informe o caminho da pasta no computador do conector, por exemplo D:\\Documentos.",
+    "filing": "Mover os arquivos depois que o Aphel os receber",
+    "filingHelp": "O Aphel escolhe o destino a partir do que guardou; o programa move o arquivo para lá, dentro da pasta de destino, e nunca substitui outro arquivo.",
+    "filingRoot": "Pasta de destino",
+    "filingRootHelp": "Caminho completo no computador do conector, fora da pasta vigiada. Exemplo: D:\\Clientes",
+    "filingAccepted": "Caminho dos arquivos aceitos",
+    "filingAcceptedHelp": "Dentro da pasta de destino. Deixe vazio para manter os aceitos onde estão.",
+    "filingUnaccepted": "Caminho dos arquivos pendentes ou recusados",
+    "filingUnacceptedHelp": "Dentro da pasta de destino. Deixe vazio para mantê-los onde estão.",
+    "filingPlaceholders": "Use {name} (o nome que o Aphel deu ao arquivo), {original}, {extension}, {year}, {month}, {day}, {owner.campo} (um campo do registro a que o arquivo pertence, como {owner.tax_id}) e valores que o destino fornece. Acrescente |digits, |upper ou |lower para mudar um valor, como em {owner.tax_id|digits}. Use \\ para separar pastas."
   },
   "files": {
     "title": "Arquivos recebidos de {{name}}",
@@ -91,6 +100,12 @@
       "pending": "Pendente",
       "rejected": "Recusado",
       "error": "Erro"
+    },
+    "filing": {
+      "waiting": "A mover para {{path}}",
+      "moved": "Movido para {{path}}",
+      "failed": "Não movido: {{reason}}",
+      "skipped": "Não movido: {{reason}}"
     }
   }
 }

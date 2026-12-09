@@ -6,7 +6,8 @@ use sqlx::types::Json;
 use uuid::Uuid;
 
 use crate::model::{
-    Connector, Folder, REQUEST_CLAIMED, REQUEST_EXPIRED, REQUEST_PENDING, ReceivedFile, Request,
+    Connector, Filing, FilingState, Folder, REQUEST_CLAIMED, REQUEST_EXPIRED, REQUEST_PENDING,
+    ReceivedFile, Request,
 };
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::database::Db;
@@ -182,6 +183,16 @@ fn folder(row: &MySqlRow) -> Result<Folder, AppError> {
         path: row.try_get("path")?,
         intake: row.try_get("intake")?,
         include_subfolders: row.try_get("include_subfolders")?,
+        filing: row
+            .try_get::<Option<String>, _>("filing_root")?
+            .map(|root| -> Result<Filing, AppError> {
+                Ok(Filing {
+                    root,
+                    accepted: row.try_get("filing_accepted")?,
+                    unaccepted: row.try_get("filing_unaccepted")?,
+                })
+            })
+            .transpose()?,
         enabled: row.try_get("enabled")?,
         position: row.try_get("position")?,
     })
@@ -192,8 +203,8 @@ pub(crate) async fn folders(
     connector_id: Option<Uuid>,
 ) -> Result<Vec<Folder>, AppError> {
     sqlx::query(
-        "SELECT id, connector_id, name, path, intake, include_subfolders, enabled, position \
-         FROM connector_folders WHERE (? IS NULL OR connector_id = ?) ORDER BY position, name",
+        "SELECT id, connector_id, name, path, intake, include_subfolders, filing_root, filing_accepted, \
+         filing_unaccepted, enabled, position FROM connector_folders WHERE (? IS NULL OR connector_id = ?) ORDER BY position, name",
     )
     .bind(connector_id.map(|id| id.to_string()))
     .bind(connector_id.map(|id| id.to_string()))
@@ -227,10 +238,13 @@ pub(crate) async fn replace_folders(
         .await?;
     for folder in folders {
         sqlx::query(
-            "INSERT INTO connector_folders (id, connector_id, name, path, intake, include_subfolders, enabled, position) \
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?) \
+            "INSERT INTO connector_folders (id, connector_id, name, path, intake, include_subfolders, \
+             filing_root, filing_accepted, filing_unaccepted, enabled, position) \
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) \
              ON DUPLICATE KEY UPDATE name = VALUES(name), path = VALUES(path), intake = VALUES(intake), \
-             include_subfolders = VALUES(include_subfolders), enabled = VALUES(enabled), position = VALUES(position)",
+             include_subfolders = VALUES(include_subfolders), filing_root = VALUES(filing_root), \
+             filing_accepted = VALUES(filing_accepted), filing_unaccepted = VALUES(filing_unaccepted), \
+             enabled = VALUES(enabled), position = VALUES(position)",
         )
         .bind(folder.id.to_string())
         .bind(connector_id.to_string())
@@ -238,6 +252,9 @@ pub(crate) async fn replace_folders(
         .bind(&folder.path)
         .bind(&folder.intake)
         .bind(folder.include_subfolders)
+        .bind(folder.filing.as_ref().map(|filing| filing.root.as_str()))
+        .bind(folder.filing.as_ref().and_then(|filing| filing.accepted.as_deref()))
+        .bind(folder.filing.as_ref().and_then(|filing| filing.unaccepted.as_deref()))
         .bind(folder.enabled)
         .bind(folder.position)
         .execute(&mut **tx)
@@ -261,6 +278,12 @@ fn received(row: &MySqlRow) -> Result<ReceivedFile, AppError> {
         message: row.try_get("message")?,
         record_type: row.try_get("record_type")?,
         record_id: row.try_get("record_id")?,
+        filing: FilingState {
+            status: row.try_get("filing_status")?,
+            target: row.try_get("filing_target")?,
+            root: row.try_get("filing_root")?,
+            message: row.try_get("filing_message")?,
+        },
         received_at: utc(row.try_get("received_at")?),
     })
 }
@@ -268,7 +291,8 @@ fn received(row: &MySqlRow) -> Result<ReceivedFile, AppError> {
 macro_rules! files {
     () => {
         "SELECT id, connector_id, folder_id, relative_path, checksum, size, file_id, status, message, \
-         record_type, record_id, received_at FROM connector_files "
+         record_type, record_id, filing_status, filing_target, filing_root, filing_message, received_at \
+         FROM connector_files "
     };
 }
 
@@ -308,7 +332,8 @@ pub(crate) async fn recent_files(
 pub(crate) async fn insert_file(pool: &Db, file: &ReceivedFile) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO connector_files (id, connector_id, folder_id, relative_path, checksum, size, file_id, status, \
-         message, record_type, record_id, received_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+         message, record_type, record_id, filing_status, filing_target, filing_root, filing_message, received_at) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(file.id.to_string())
     .bind(file.connector_id.to_string())
@@ -321,7 +346,45 @@ pub(crate) async fn insert_file(pool: &Db, file: &ReceivedFile) -> Result<(), Ap
     .bind(&file.message)
     .bind(&file.record_type)
     .bind(&file.record_id)
+    .bind(&file.filing.status)
+    .bind(&file.filing.target)
+    .bind(&file.filing.root)
+    .bind(&file.filing.message)
     .bind(file.received_at.naive_utc())
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub(crate) async fn file_of_connector(
+    pool: &Db,
+    connector_id: Uuid,
+    id: Uuid,
+) -> Result<Option<ReceivedFile>, AppError> {
+    sqlx::query(concat!(files!(), "WHERE connector_id = ? AND id = ?"))
+        .bind(connector_id.to_string())
+        .bind(id.to_string())
+        .fetch_optional(pool)
+        .await?
+        .as_ref()
+        .map(received)
+        .transpose()
+}
+
+pub(crate) async fn update_filing(
+    pool: &Db,
+    id: Uuid,
+    filing: &FilingState,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "UPDATE connector_files SET filing_status = ?, filing_target = ?, filing_root = ?, filing_message = ? \
+         WHERE id = ?",
+    )
+    .bind(&filing.status)
+    .bind(&filing.target)
+    .bind(&filing.root)
+    .bind(&filing.message)
+    .bind(id.to_string())
     .execute(pool)
     .await?;
     Ok(())

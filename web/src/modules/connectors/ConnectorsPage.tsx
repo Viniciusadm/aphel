@@ -1,5 +1,5 @@
 import { Check, Copy, FolderInput, KeyRound, PlugZap, Plus, ScrollText, Trash2, X } from 'lucide-react'
-import { useId, useState } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 import i18n from '@/i18n'
 import { fieldViolations, isApiError } from '@/api'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
@@ -315,6 +315,7 @@ function EditDialog({ connector, onClose }: { connector: Connector; onClose: () 
       path: folder.path,
       intake: folder.intake,
       include_subfolders: folder.include_subfolders,
+      filing: folder.filing ?? null,
       enabled: folder.enabled,
     })),
   )
@@ -421,6 +422,7 @@ function EditDialog({ connector, onClose }: { connector: Connector; onClose: () 
                         <ToggleField type="switch" label={t('edit.enabled')} checked={folder.enabled ?? true} onCheckedChange={(enabled) => update(index, { enabled })} />
                       </div>
                     </div>
+                    <FilingFields t={t} filing={folder.filing ?? null} error={(key) => error(`folders.${index}.filing.${key}`)} onChange={(filing) => update(index, { filing })} />
                     <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => setFolders((current) => current.filter((_, position) => position !== index))}>
                       <X aria-hidden="true" />
                       {t('edit.removeFolder')}
@@ -447,6 +449,62 @@ function EditDialog({ connector, onClose }: { connector: Connector; onClose: () 
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+type Filing = NonNullable<FolderRequest['filing']>
+
+function FilingFields({
+  t,
+  filing,
+  error,
+  onChange,
+}: {
+  t: Translate
+  filing: Filing | null
+  error: (key: string) => ReactNode
+  onChange: (filing: Filing | null) => void
+}) {
+  const patch = (changes: Partial<Filing>) => filing && onChange({ ...filing, ...changes })
+  return (
+    <div className="grid gap-3">
+      <ToggleField
+        type="switch"
+        label={t('edit.filing')}
+        description={t('edit.filingHelp')}
+        checked={filing !== null}
+        onCheckedChange={(on) => onChange(on ? { root: '', accepted: '', unaccepted: null } : null)}
+      />
+      {filing && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={t('edit.filingRoot')} description={t('edit.filingRootHelp')}>
+            {(control) => (
+              <>
+                <Input {...control} maxLength={500} value={filing.root} placeholder="D:\Clientes" spellCheck={false} onChange={(event) => patch({ root: event.target.value })} />
+                {error('root')}
+              </>
+            )}
+          </Field>
+          <Field label={t('edit.filingAccepted')} description={t('edit.filingAcceptedHelp')}>
+            {(control) => (
+              <>
+                <Input {...control} maxLength={500} value={filing.accepted ?? ''} placeholder="{owner.tax_id|digits}\{name}" spellCheck={false} onChange={(event) => patch({ accepted: event.target.value || null })} />
+                {error('accepted')}
+              </>
+            )}
+          </Field>
+          <Field label={t('edit.filingUnaccepted')} description={t('edit.filingUnacceptedHelp')}>
+            {(control) => (
+              <>
+                <Input {...control} maxLength={500} value={filing.unaccepted ?? ''} placeholder="{year}-{month}\{original}" spellCheck={false} onChange={(event) => patch({ unaccepted: event.target.value || null })} />
+                {error('unaccepted')}
+              </>
+            )}
+          </Field>
+          <p className="text-xs text-muted-foreground sm:col-span-2">{t('edit.filingPlaceholders')}</p>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -495,6 +553,11 @@ function FilesDialog({ connector, onClose }: { connector: Connector; onClose: ()
                 <span className="truncate text-xs text-muted-foreground">
                   {[formatDateTime(file.received_at, formatting), file.message].filter(Boolean).join(' · ')}
                 </span>
+                {file.filing_status && (
+                  <span className={`truncate text-xs ${file.filing_status === 'failed' || file.filing_status === 'skipped' ? 'text-destructive' : 'text-muted-foreground'}`}>
+                    {t(`files.filing.${file.filing_status}`, { defaultValue: file.filing_status, path: file.filing_path ?? '', reason: file.filing_message ?? '' })}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

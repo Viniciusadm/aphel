@@ -39,9 +39,27 @@ pub struct QueryRequest {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Received {
+    #[serde(default)]
+    pub id: Option<String>,
     pub status: String,
     #[serde(default)]
     pub message: Option<String>,
+    #[serde(default)]
+    pub move_to: Option<MoveTo>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct MoveTo {
+    pub root: String,
+    pub path: String,
+}
+
+#[derive(Debug, Serialize)]
+struct FilingReport<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    path: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<&'a str>,
 }
 
 #[derive(Debug, Serialize)]
@@ -170,6 +188,21 @@ impl Api {
                 failure.1
             ))),
         }
+    }
+
+    pub async fn report_filing(&self, file_id: &str, result: Result<&str, &str>) -> Result<()> {
+        let (path, error) = match result {
+            Ok(path) => (Some(path), None),
+            Err(error) => (None, Some(error)),
+        };
+        let response = self
+            .request(reqwest::Method::POST, &format!("/files/{file_id}/filing"))
+            .timeout(Duration::from_secs(30))
+            .json(&FilingReport { path, error })
+            .send()
+            .await
+            .context("cannot reach Aphel")?;
+        ok(response).await
     }
 
     pub async fn next_request(&self, wait_seconds: u32) -> Result<Option<QueryRequest>> {

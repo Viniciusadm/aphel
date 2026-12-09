@@ -2080,6 +2080,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/connectors/agent/files/{file_id}/filing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["connectors_agent_filing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/connectors/agent/heartbeat": {
         parameters: {
             query?: never;
@@ -16883,9 +16899,14 @@ export interface components {
             data: {
                 checksum: string;
                 file_id?: string | null;
+                filing_message?: string | null;
+                filing_path?: string | null;
+                /** @example moved */
+                filing_status?: string | null;
                 folder_id?: string | null;
                 id: string;
                 message?: string | null;
+                move_to?: null | components["schemas"]["MoveInstruction"];
                 /** Format: date-time */
                 received_at: string;
                 record_id?: string | null;
@@ -18319,6 +18340,7 @@ export interface components {
         Data_Vec_FolderResponse: {
             data: {
                 enabled: boolean;
+                filing?: null | components["schemas"]["FolderFiling"];
                 id: string;
                 include_subfolders: boolean;
                 /** @example document_library.documents */
@@ -18846,9 +18868,14 @@ export interface components {
             data: {
                 checksum: string;
                 file_id?: string | null;
+                filing_message?: string | null;
+                filing_path?: string | null;
+                /** @example moved */
+                filing_status?: string | null;
                 folder_id?: string | null;
                 id: string;
                 message?: string | null;
+                move_to?: null | components["schemas"]["MoveInstruction"];
                 /** Format: date-time */
                 received_at: string;
                 record_id?: string | null;
@@ -20565,6 +20592,11 @@ export interface components {
             size: number;
             uploaded_by?: null | components["schemas"]["UserReferenceResponse"];
         };
+        FilingReportRequest: {
+            error?: string | null;
+            /** @example D:\Clientes\12345678000190\CND Federal 2026-11 (2).pdf */
+            path?: string | null;
+        };
         FillRequest: {
             file_ids?: string[];
             record_id: string;
@@ -20588,8 +20620,17 @@ export interface components {
         FilterRelated: {
             related: components["schemas"]["RelatedFilter"];
         };
+        FolderFiling: {
+            /** @example {owner.tax_id|digits}\{name} */
+            accepted?: string | null;
+            /** @example D:\Clientes */
+            root: string;
+            /** @example Nao reconhecidos\{year}-{month}\{original} */
+            unaccepted?: string | null;
+        };
         FolderRequest: {
             enabled?: boolean;
+            filing?: null | components["schemas"]["FolderFiling"];
             id?: string | null;
             include_subfolders?: boolean;
             intake: string;
@@ -20598,6 +20639,7 @@ export interface components {
         };
         FolderResponse: {
             enabled: boolean;
+            filing?: null | components["schemas"]["FolderFiling"];
             id: string;
             include_subfolders: boolean;
             /** @example document_library.documents */
@@ -22513,6 +22555,12 @@ export interface components {
             lost_reason_id?: string | null;
             lost_reason_note?: string | null;
             stage_id: string;
+        };
+        MoveInstruction: {
+            /** @example D:\Clientes\12345678000190\CND Federal 2026-11.pdf */
+            path: string;
+            /** @example D:\Clientes */
+            root: string;
         };
         NavigationPreferencesDto: {
             /**
@@ -25831,9 +25879,14 @@ export interface components {
         ReceivedFileResponse: {
             checksum: string;
             file_id?: string | null;
+            filing_message?: string | null;
+            filing_path?: string | null;
+            /** @example moved */
+            filing_status?: string | null;
             folder_id?: string | null;
             id: string;
             message?: string | null;
+            move_to?: null | components["schemas"]["MoveInstruction"];
             /** Format: date-time */
             received_at: string;
             record_id?: string | null;
@@ -38047,7 +38100,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description What the folder's intake did with the file (`accepted`, `pending`, `rejected` or `error`, with a message). Sending the same content again answers the first result without processing it twice, so the agent can retry safely */
+            /** @description What the folder's intake did with the file (`accepted`, `pending`, `rejected` or `error`, with a message). Sending the same content again answers the first result without processing it twice, so the agent can retry safely. When the folder files what it reads, `move_to` carries the destination Aphel resolved; the agent moves the file there (inside `move_to.root`, never overwriting) and reports with `POST /connectors/agent/files/{file_id}/filing` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -38093,6 +38146,69 @@ export interface operations {
                 };
             };
             /** @description Missing form fields (`validation_error`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    connectors_agent_filing: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilingReportRequest"];
+            };
+        };
+        responses: {
+            /** @description The agent reports where it moved a received file (`path`, which may carry a suffix when the name was taken) or why it could not (`error`) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The file was not received from this connector (`connector_file_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Neither `path` nor `error` was sent (`validation_error`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;

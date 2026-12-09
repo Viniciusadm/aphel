@@ -245,6 +245,8 @@ $labels = @{
     error = @((T 'Erro' 'Error'), '#B91C1C')
     failed = @((T 'Falhou' 'Failed'), '#B91C1C')
     too_large = @((T 'Grande demais' 'Too large'), '#64748B')
+    moved = @((T 'Movido' 'Moved'), '#15803D')
+    move_failed = @((T 'Não movido' 'Not moved'), '#B91C1C')
 }
 
 function Set-Pill([string]$text, [string]$background, [string]$foreground) {

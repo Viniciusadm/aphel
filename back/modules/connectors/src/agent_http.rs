@@ -9,8 +9,8 @@ use utoipa_axum::router::{OpenApiRouter, UtoipaMethodRouterExt};
 use utoipa_axum::routes;
 
 use crate::dto::{
-    AgentConfigResponse, AgentRequestResponse, AgentResultRequest, HeartbeatRequest,
-    ReceivedFileResponse,
+    AgentConfigResponse, AgentRequestResponse, AgentResultRequest, FilingReportRequest,
+    HeartbeatRequest, ReceivedFileResponse,
 };
 use crate::model::Connector;
 use crate::service::{self, IncomingFile};
@@ -30,6 +30,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(agent_config))
         .routes(routes!(agent_heartbeat))
         .routes(routes!(agent_file).layer(DefaultBodyLimit::disable()))
+        .routes(routes!(agent_filing))
         .routes(routes!(agent_next_request))
         .routes(routes!(agent_result))
 }
@@ -81,7 +82,7 @@ async fn agent_heartbeat(
 #[utoipa::path(post, path = "/connectors/agent/files", tag = crate::http::TAG, operation_id = "connectors_agent_file",
     request_body(content_type = "multipart/form-data", description = "Fields `folder_id`, `relative_path` and `file`"),
     responses(
-        (status = 200, description = "What the folder's intake did with the file (`accepted`, `pending`, `rejected` or `error`, with a message). Sending the same content again answers the first result without processing it twice, so the agent can retry safely", body = Data<ReceivedFileResponse>),
+        (status = 200, description = "What the folder's intake did with the file (`accepted`, `pending`, `rejected` or `error`, with a message). Sending the same content again answers the first result without processing it twice, so the agent can retry safely. When the folder files what it reads, `move_to` carries the destination Aphel resolved; the agent moves the file there (inside `move_to.root`, never overwriting) and reports with `POST /connectors/agent/files/{file_id}/filing`", body = Data<ReceivedFileResponse>),
         (status = 401, description = "Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`)", body = ErrorEnvelope),
         (status = 404, description = "The folder is not watched by this connector (`connector_folder_not_found`)", body = ErrorEnvelope),
         (status = 413, description = "The file is larger than the upload limit (`file_too_large`)", body = ErrorEnvelope),
@@ -139,6 +140,28 @@ async fn agent_file(
     )
     .await?;
     Ok(Json(Data::new(received.into())))
+}
+
+#[utoipa::path(post, path = "/connectors/agent/files/{file_id}/filing", tag = crate::http::TAG, operation_id = "connectors_agent_filing",
+    params(("file_id" = String, Path)),
+    request_body = FilingReportRequest,
+    responses(
+        (status = 204, description = "The agent reports where it moved a received file (`path`, which may carry a suffix when the name was taken) or why it could not (`error`)"),
+        (status = 401, description = "Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`)", body = ErrorEnvelope),
+        (status = 404, description = "The file was not received from this connector (`connector_file_not_found`)", body = ErrorEnvelope),
+        (status = 422, description = "Neither `path` nor `error` was sent (`validation_error`)", body = ErrorEnvelope),
+    ))]
+async fn agent_filing(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(file_id): Path<String>,
+    JsonBody(request): JsonBody<FilingReportRequest>,
+) -> Result<StatusCode, ApiError> {
+    let connector = agent(&state, &headers).await?;
+    let scope = service::agent_scope(&connector);
+    let ctx = Ctx::from_state(&state, &scope).await?;
+    service::report_filing(&ctx, &connector, &file_id, request.path, request.error).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

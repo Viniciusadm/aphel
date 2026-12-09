@@ -59,7 +59,7 @@
   },
   "edit": {
     "title": "Folders of {{name}}",
-    "description": "Each folder is a path on the connector's computer. New or changed files in it go to the chosen destination. The program only reads: it never moves, renames or deletes anything in the folders.",
+    "description": "Each folder is a path on the connector's computer. New or changed files in it go to the chosen destination. Unless a folder files what it reads, the program never moves, renames or deletes anything in it.",
     "folders": "Watched folders",
     "noIntakes": "No enabled module or plugin receives files from folders yet.",
     "noFolders": "No folders. Add the first one.",
@@ -79,7 +79,16 @@
     "save": "Save",
     "saved": "Connector saved",
     "folderNameRequired": "Name the folder.",
-    "pathRequired": "Enter the folder path on the connector's computer, for example D:\\Documents."
+    "pathRequired": "Enter the folder path on the connector's computer, for example D:\\Documents.",
+    "filing": "Move files after Aphel receives them",
+    "filingHelp": "Aphel picks the destination from what it stored; the program moves the file there, inside the destination folder, and never overwrites another file.",
+    "filingRoot": "Destination folder",
+    "filingRootHelp": "Full path on the connector's computer, outside the watched folder. Example: D:\\Clients",
+    "filingAccepted": "Path of accepted files",
+    "filingAcceptedHelp": "Inside the destination folder. Leave it empty to keep accepted files where they are.",
+    "filingUnaccepted": "Path of pending or rejected files",
+    "filingUnacceptedHelp": "Inside the destination folder. Leave it empty to keep them where they are.",
+    "filingPlaceholders": "Use {name} (the name Aphel gave the file), {original}, {extension}, {year}, {month}, {day}, {owner.field} (a field of the record the file belongs to, such as {owner.tax_id}) and values the destination provides. Add |digits, |upper or |lower to change a value, as in {owner.tax_id|digits}. Use \\ to separate folders."
   },
   "files": {
     "title": "Files received from {{name}}",
@@ -91,6 +100,12 @@
       "pending": "Pending",
       "rejected": "Rejected",
       "error": "Error"
+    },
+    "filing": {
+      "waiting": "To be moved to {{path}}",
+      "moved": "Moved to {{path}}",
+      "failed": "Not moved: {{reason}}",
+      "skipped": "Not moved: {{reason}}"
     }
   }
 }

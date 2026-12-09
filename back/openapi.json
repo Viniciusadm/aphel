@@ -13974,7 +13974,7 @@
         },
         "responses": {
           "200": {
-            "description": "What the folder's intake did with the file (`accepted`, `pending`, `rejected` or `error`, with a message). Sending the same content again answers the first result without processing it twice, so the agent can retry safely",
+            "description": "What the folder's intake did with the file (`accepted`, `pending`, `rejected` or `error`, with a message). Sending the same content again answers the first result without processing it twice, so the agent can retry safely. When the folder files what it reads, `move_to` carries the destination Aphel resolved; the agent moves the file there (inside `move_to.root`, never overwriting) and reports with `POST /connectors/agent/files/{file_id}/filing`",
             "content": {
               "application/json": {
                 "schema": {
@@ -14025,6 +14025,90 @@
           },
           "422": {
             "description": "Missing form fields (`validation_error`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "connectors"
+      }
+    },
+    "/api/v1/connectors/agent/files/{file_id}/filing": {
+      "post": {
+        "tags": [
+          "connectors"
+        ],
+        "operationId": "connectors_agent_filing",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilingReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The agent reports where it moved a received file (`path`, which may carry a suffix when the name was taken) or why it could not (`error`)"
+          },
+          "401": {
+            "description": "Missing or invalid connector token, sent as `Authorization: Bearer apc_…` (`connector_invalid_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The file was not received from this connector (`connector_file_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Neither `path` nor `error` was sent (`validation_error`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -101533,6 +101617,25 @@
                   "null"
                 ]
               },
+              "filing_message": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "filing_path": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "filing_status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "moved"
+              },
               "folder_id": {
                 "type": [
                   "string",
@@ -101546,6 +101649,16 @@
                 "type": [
                   "string",
                   "null"
+                ]
+              },
+              "move_to": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MoveInstruction"
+                  }
                 ]
               },
               "received_at": {
@@ -106981,6 +107094,16 @@
                 "enabled": {
                   "type": "boolean"
                 },
+                "filing": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FolderFiling"
+                    }
+                  ]
+                },
                 "id": {
                   "type": "string"
                 },
@@ -109079,6 +109202,25 @@
                     "null"
                   ]
                 },
+                "filing_message": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filing_path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filing_status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "moved"
+                },
                 "folder_id": {
                   "type": [
                     "string",
@@ -109092,6 +109234,16 @@
                   "type": [
                     "string",
                     "null"
+                  ]
+                },
+                "move_to": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MoveInstruction"
+                    }
                   ]
                 },
                 "received_at": {
@@ -115511,6 +115663,25 @@
           }
         }
       },
+      "FilingReportRequest": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "D:\\Clientes\\12345678000190\\CND Federal 2026-11 (2).pdf"
+          }
+        },
+        "additionalProperties": false
+      },
       "FillRequest": {
         "type": "object",
         "required": [
@@ -115634,6 +115805,33 @@
           }
         }
       },
+      "FolderFiling": {
+        "type": "object",
+        "required": [
+          "root"
+        ],
+        "properties": {
+          "accepted": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "{owner.tax_id|digits}\\{name}"
+          },
+          "root": {
+            "type": "string",
+            "example": "D:\\Clientes"
+          },
+          "unaccepted": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Nao reconhecidos\\{year}-{month}\\{original}"
+          }
+        },
+        "additionalProperties": false
+      },
       "FolderRequest": {
         "type": "object",
         "required": [
@@ -115644,6 +115842,16 @@
         "properties": {
           "enabled": {
             "type": "boolean"
+          },
+          "filing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FolderFiling"
+              }
+            ]
           },
           "id": {
             "type": [
@@ -115679,6 +115887,16 @@
         "properties": {
           "enabled": {
             "type": "boolean"
+          },
+          "filing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FolderFiling"
+              }
+            ]
           },
           "id": {
             "type": "string"
@@ -123003,6 +123221,23 @@
           },
           "stage_id": {
             "type": "string"
+          }
+        }
+      },
+      "MoveInstruction": {
+        "type": "object",
+        "required": [
+          "root",
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "example": "D:\\Clientes\\12345678000190\\CND Federal 2026-11.pdf"
+          },
+          "root": {
+            "type": "string",
+            "example": "D:\\Clientes"
           }
         }
       },
@@ -136245,6 +136480,25 @@
               "null"
             ]
           },
+          "filing_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "filing_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "filing_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "moved"
+          },
           "folder_id": {
             "type": [
               "string",
@@ -136258,6 +136512,16 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "move_to": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoveInstruction"
+              }
             ]
           },
           "received_at": {

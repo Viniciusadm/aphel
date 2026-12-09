@@ -1,5 +1,6 @@
 mod api;
 mod config;
+mod filing;
 mod firebird;
 mod folders;
 mod history;

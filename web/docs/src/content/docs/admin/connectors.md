@@ -30,8 +30,43 @@ Select the folders button of a connector to choose which folders it watches. Eac
 | Destino dos arquivos | The module or plugin that receives the files, for example the [document library](/_aphel/docs/using/document-library/). Only enabled modules and plugins that receive files are offered, each with the file types it accepts. |
 | Incluir subpastas | Also watch the folders inside it. |
 | Ativa | Turn a folder off without removing it. |
+| Mover os arquivos depois que o Aphel os receber | Optional; see [Filing what was read](#filing-what-was-read). |
 
-The program only reads the folders: it never moves, renames or deletes a file. It keeps a list of what it already sent (`state\sent-files.redb` next to its configuration), so it sends only new or changed files, and Aphel answers content it already received with the first result instead of processing it again. A file is sent once it has not changed for a minute, so files still being copied are not sent half-written. Office lock files (`~$…`), `Thumbs.db`, `desktop.ini`, temporary files and the recycle bin are skipped. **Arquivos recebidos** lists the last 100 files and what the destination did with each one: **Aceito**, **Pendente** (waiting for someone to review it), **Recusado** (with the reason) or **Erro**. The log is kept for 180 days.
+Unless a folder is set to file what it reads, the program only reads it: it never moves, renames or deletes a file. It keeps a list of what it already sent (`state\sent-files.redb` next to its configuration), so it sends only new or changed files, and Aphel answers content it already received with the first result instead of processing it again. A file is sent once it has not changed for a minute, so files still being copied are not sent half-written. Office lock files (`~$…`), `Thumbs.db`, `desktop.ini`, temporary files and the recycle bin are skipped. **Arquivos recebidos** lists the last 100 files and what the destination did with each one: **Aceito**, **Pendente** (waiting for someone to review it), **Recusado** (with the reason) or **Erro**. The log is kept for 180 days.
+
+## Filing what was read
+
+Staff who still browse the shared folders can have the connector tidy them: once Aphel has received a file, the program moves it out of the watched folder to a path Aphel chooses from what it stored, such as one folder per client named by its tax ID. This is off by default. Turn on **Mover os arquivos depois que o Aphel os receber** in the folder and fill in:
+
+| Field | What it does |
+| --- | --- |
+| Pasta de destino | The full path of the folder the files are moved into, on the connector's computer, such as `D:\Clientes`. It must exist; the program creates the folders inside it. It must be outside the watched folder when subfolders are included, or the program would read the moved files again. |
+| Caminho dos arquivos aceitos | Where accepted files go, inside the destination folder. Empty keeps them where they are. |
+| Caminho dos arquivos pendentes ou recusados | Where files the destination left pending or rejected go. Empty keeps them where they are. |
+
+Paths use `\` between folders and these placeholders, resolved by Aphel for each file:
+
+| Placeholder | Value |
+| --- | --- |
+| `{name}` | The name the destination gave the file, such as the document name in the document library; the original name when it gives none. The original extension is kept. |
+| `{original}` | The file name in the watched folder. |
+| `{extension}` | Its extension, in lower case. |
+| `{year}`, `{month}`, `{day}` | The date the destination gives the file (the document period or issue date in the document library), or the day it was received. |
+| `{owner.<field>}` | A field of the record the file belongs to, such as `{owner.tax_id}` or `{owner.name}` for the client a document was filed under. |
+| `{<key>}` | Any other value the destination provides (the document library gives `{identifier}`). |
+
+Add `|digits`, `|upper` or `|lower` to change a value: `{owner.tax_id|digits}` keeps only the digits of a formatted tax ID. Characters that cannot be in a Windows file name become `-`. For example, with the destination folder `D:\Clientes`:
+
+```text
+Aceitos:               {owner.tax_id|digits}\{name}
+Pendentes ou recusados: _Revisar\{year}-{month}\{original}
+```
+
+Aphel decides every destination; the program never builds paths from a file's content. It moves a file only when Aphel answers with a destination inside the folder's destination folder, never over another file (a taken name gets ` (2)`, ` (3)`, …), and reports where the file went. Files whose destination ended in **Erro** stay where they are. When a placeholder has no value (for example, the client has no tax ID), the file stays and **Arquivos recebidos** shows why; it shows **Movido para …** for moved files and **Não movido** with the reason otherwise. A move that fails for a passing reason, such as a file still open, is tried again on the next check; a destination folder that does not exist is not retried until the file changes. In the program window, **Envios recentes** shows **Movido** or **Não movido**.
+
+The service account needs permission to change the watched folder and the destination folder. Older programs ignore the destination and keep only reading.
+
+Modules and plugins that receive files can fill these values: the intake answer (`connectors.intake`) may carry `filing` with `name`, `owner_type` and `owner_id` (the record the file belongs to), `date` (`YYYY-MM-DD`) and `values` (a map of extra placeholders).
 
 ## Install the program
 
@@ -98,5 +133,6 @@ When a plugin asks for data and no connected connector has the source configured
 ## Security
 
 - The token is stored only as a hash. Treat it like a password.
-- The program authenticates with `Authorization: Bearer apc_…` and can only use the connector routes: read its configuration, report itself, send files and answer queries.
+- The program authenticates with `Authorization: Bearer apc_…` and can only use the connector routes: read its configuration, report itself, send files, report where it moved them and answer queries.
+- The program moves a file only inside the destination folder set for its folder, and refuses paths with `..` or that point back into the watched folder.
 - Files and query answers are recorded with the connector as the author.

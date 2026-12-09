@@ -680,9 +680,10 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
+| `connector_file_not_found` | 404 | The program reported a move for a file this connector did not send. |
 | `connector_folder_not_found` | 404 | The folder is not watched by this connector; the program should reload its configuration. |
 | `connector_intake_unavailable` | 404 | The destination of a watched folder is no longer available; enable its module or plugin. Recorded in the file log. |
-| `connector_invalid` | 422 | Invalid connector name or folders (name, path or destination missing, repeated path, more than 50 folders). |
+| `connector_invalid` | 422 | Invalid connector name or folders (name, path or destination missing, repeated path, more than 50 folders, invalid destination folder or path template, destination inside the watched folder). |
 | `connector_invalid_token` | 401 | Missing or invalid connector token. |
 | `connector_name_taken` | 409 | Another connector already uses this name. |
 | `connector_not_found` | 404 | Connector not found. |

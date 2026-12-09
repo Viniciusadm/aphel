@@ -3,6 +3,10 @@ use serde_json::Value;
 use uuid::Uuid;
 
 pub(crate) const FILE_ERROR: &str = "error";
+pub(crate) const FILING_WAITING: &str = "waiting";
+pub(crate) const FILING_MOVED: &str = "moved";
+pub(crate) const FILING_FAILED: &str = "failed";
+pub(crate) const FILING_SKIPPED: &str = "skipped";
 pub(crate) const REQUEST_PENDING: &str = "pending";
 pub(crate) const REQUEST_CLAIMED: &str = "claimed";
 pub(crate) const REQUEST_DONE: &str = "done";
@@ -31,8 +35,24 @@ pub(crate) struct Folder {
     pub(crate) path: String,
     pub(crate) intake: String,
     pub(crate) include_subfolders: bool,
+    pub(crate) filing: Option<Filing>,
     pub(crate) enabled: bool,
     pub(crate) position: i32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Filing {
+    pub(crate) root: String,
+    pub(crate) accepted: Option<String>,
+    pub(crate) unaccepted: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct FilingState {
+    pub(crate) status: Option<String>,
+    pub(crate) target: Option<String>,
+    pub(crate) root: Option<String>,
+    pub(crate) message: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -48,6 +68,7 @@ pub(crate) struct ReceivedFile {
     pub(crate) message: Option<String>,
     pub(crate) record_type: Option<String>,
     pub(crate) record_id: Option<String>,
+    pub(crate) filing: FilingState,
     pub(crate) received_at: DateTime<Utc>,
 }
 

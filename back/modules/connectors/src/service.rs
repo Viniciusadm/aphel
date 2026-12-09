@@ -5,9 +5,10 @@ use chrono::Utc;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+use crate::filing;
 use crate::model::{
-    Connector, FILE_ERROR, Folder, REQUEST_DONE, REQUEST_FAILED, REQUEST_PENDING, ReceivedFile,
-    Request,
+    Connector, FILE_ERROR, FILING_FAILED, FILING_MOVED, FILING_SKIPPED, FILING_WAITING, Filing,
+    FilingState, Folder, REQUEST_DONE, REQUEST_FAILED, REQUEST_PENDING, ReceivedFile, Request,
 };
 use crate::store;
 use aphel_kernel::Ctx;
@@ -37,6 +38,7 @@ pub(crate) const OFFLINE: &str = "connector_offline";
 pub(crate) const QUERY_TIMEOUT: &str = "connector_query_timeout";
 pub(crate) const QUERY_FAILED: &str = "connector_query_failed";
 pub(crate) const REQUEST_NOT_FOUND: &str = "connector_request_not_found";
+pub(crate) const FILE_NOT_FOUND: &str = "connector_file_not_found";
 pub(crate) const ONLINE_SECONDS: i64 = 120;
 pub(crate) const POLL_SECONDS: u32 = 25;
 const MAX_NAME_CHARS: usize = 120;
@@ -138,6 +140,11 @@ fn snapshot(connector: Option<&Connector>, folders: &[Folder]) -> Value {
                 "path": folder.path,
                 "intake": folder.intake,
                 "include_subfolders": folder.include_subfolders,
+                "filing": folder.filing.as_ref().map(|filing| json!({
+                    "root": filing.root,
+                    "accepted": filing.accepted,
+                    "unaccepted": filing.unaccepted,
+                })),
                 "enabled": folder.enabled,
             })).collect::<Vec<_>>(),
         }),
@@ -329,7 +336,76 @@ pub(crate) struct FolderInput {
     pub(crate) path: String,
     pub(crate) intake: String,
     pub(crate) include_subfolders: bool,
+    pub(crate) filing: Option<FilingInput>,
     pub(crate) enabled: bool,
+}
+
+pub(crate) struct FilingInput {
+    pub(crate) root: String,
+    pub(crate) accepted: Option<String>,
+    pub(crate) unaccepted: Option<String>,
+}
+
+fn optional_text(value: Option<String>) -> Option<String> {
+    value
+        .map(|text| text.trim().to_owned())
+        .filter(|text| !text.is_empty())
+}
+
+fn check_filing(
+    input: Option<FilingInput>,
+    path: &str,
+    include_subfolders: bool,
+    field: &dyn Fn(&str) -> String,
+    violations: &mut Vec<FieldViolation>,
+) -> Option<Filing> {
+    let input = input?;
+    let accepted = optional_text(input.accepted);
+    let unaccepted = optional_text(input.unaccepted);
+    let root = input.root.trim().to_owned();
+    if accepted.is_none() && unaccepted.is_none() {
+        if !root.is_empty() {
+            violations.push(FieldViolation::new(
+                field("filing.accepted"),
+                "write where accepted files go, or where pending and rejected files go",
+            ));
+        }
+        return None;
+    }
+    if root.chars().count() > MAX_PATH_CHARS {
+        violations.push(FieldViolation::new(
+            field("filing.root"),
+            format!("write a path with up to {MAX_PATH_CHARS} characters"),
+        ));
+    } else if let Err(message) = filing::check_root(&root) {
+        violations.push(FieldViolation::new(field("filing.root"), message));
+    }
+    for (name, template) in [
+        ("filing.accepted", &accepted),
+        ("filing.unaccepted", &unaccepted),
+    ] {
+        let Some(template) = template else { continue };
+        if template.chars().count() > MAX_PATH_CHARS {
+            violations.push(FieldViolation::new(
+                field(name),
+                format!("write a path with up to {MAX_PATH_CHARS} characters"),
+            ));
+        } else if let Err(message) = filing::check_template(template) {
+            violations.push(FieldViolation::new(field(name), message));
+        }
+    }
+    let filing = Filing {
+        root,
+        accepted,
+        unaccepted,
+    };
+    if filing::loops_back(path, include_subfolders, &filing) {
+        violations.push(FieldViolation::new(
+            field("filing.root"),
+            "choose a destination outside the watched folder, or the connector would read the moved files again",
+        ));
+    }
+    Some(filing)
 }
 
 fn check_folders(connector_id: Uuid, inputs: Vec<FolderInput>) -> Result<Vec<Folder>, AppError> {
@@ -376,6 +452,13 @@ fn check_folders(connector_id: Uuid, inputs: Vec<FolderInput>) -> Result<Vec<Fol
             Some(id) => Uuid::parse_str(id).unwrap_or_else(|_| Uuid::now_v7()),
             None => Uuid::now_v7(),
         };
+        let filing = check_filing(
+            input.filing,
+            &path,
+            input.include_subfolders,
+            &field,
+            &mut violations,
+        );
         paths.push(path.clone());
         folders.push(Folder {
             id,
@@ -384,6 +467,7 @@ fn check_folders(connector_id: Uuid, inputs: Vec<FolderInput>) -> Result<Vec<Fol
             path,
             intake: input.intake,
             include_subfolders: input.include_subfolders,
+            filing,
             enabled: input.enabled,
             position: i32::try_from(index).unwrap_or(i32::MAX),
         });
@@ -534,7 +618,16 @@ pub(crate) async fn receive_file(
             )
         })?;
     let checksum = aphel_sdk::platform::application::files::sha256_hex(&incoming.content);
-    if let Some(existing) = store::file_by_checksum(ctx.pool(), connector.id, &checksum).await? {
+    if let Some(mut existing) = store::file_by_checksum(ctx.pool(), connector.id, &checksum).await?
+    {
+        if existing.filing.target.is_some()
+            && existing.filing.status.as_deref() != Some(FILING_SKIPPED)
+            && folder.filing.is_some()
+        {
+            existing.filing.status = Some(FILING_WAITING.to_owned());
+            existing.filing.message = None;
+            store::update_filing(ctx.pool(), existing.id, &existing.filing).await?;
+        }
         return Ok(existing);
     }
     let size = incoming.content.len() as u64;
@@ -570,27 +663,56 @@ pub(crate) async fn receive_file(
             connector_id: connector.id.to_string(),
             folder_id: folder.id.to_string(),
             file_id: stored.id.to_string(),
-            name: incoming.name,
+            name: incoming.name.clone(),
             relative_path: relative_path.clone(),
             checksum: checksum.clone(),
             size,
         },
     )
     .await;
-    let (status, message, record_type, record_id) = match outcome {
-        Ok(outcome) => (
-            outcome.status.as_str().to_owned(),
-            outcome
-                .message
-                .map(|message| truncate(&message, MAX_ERROR_CHARS)),
-            outcome.record_type,
-            outcome.record_id,
-        ),
+    let received_at = Utc::now();
+    let (status, message, record_type, record_id, filing) = match outcome {
+        Ok(outcome) => {
+            let filing = match filing::resolve(
+                ctx,
+                &folder,
+                outcome.status,
+                &incoming.name,
+                outcome.filing.as_ref(),
+                received_at,
+            )
+            .await
+            {
+                Ok(Some(resolved)) => FilingState {
+                    status: Some(FILING_WAITING.to_owned()),
+                    target: Some(truncate(&resolved.target, 1_000)),
+                    root: Some(resolved.root),
+                    message: None,
+                },
+                Ok(None) => FilingState::default(),
+                Err(reason) => FilingState {
+                    status: Some(FILING_SKIPPED.to_owned()),
+                    target: None,
+                    root: None,
+                    message: Some(truncate(&reason, MAX_ERROR_CHARS)),
+                },
+            };
+            (
+                outcome.status.as_str().to_owned(),
+                outcome
+                    .message
+                    .map(|message| truncate(&message, MAX_ERROR_CHARS)),
+                outcome.record_type,
+                outcome.record_id,
+                filing,
+            )
+        }
         Err(error) => (
             FILE_ERROR.to_owned(),
             Some(truncate(&error.to_string(), MAX_ERROR_CHARS)),
             None,
             None,
+            FilingState::default(),
         ),
     };
     let received = ReceivedFile {
@@ -605,10 +727,50 @@ pub(crate) async fn receive_file(
         message,
         record_type,
         record_id,
-        received_at: Utc::now(),
+        filing,
+        received_at,
     };
     store::insert_file(ctx.pool(), &received).await?;
     Ok(received)
+}
+
+pub(crate) async fn report_filing(
+    ctx: &Ctx<'_>,
+    connector: &Connector,
+    file_id: &str,
+    path: Option<String>,
+    error: Option<String>,
+) -> Result<(), AppError> {
+    let missing = || {
+        AppError::not_found_code(
+            FILE_NOT_FOUND,
+            "this file was not received from this connector",
+        )
+    };
+    let id = Uuid::parse_str(file_id.trim()).map_err(|_| missing())?;
+    let file = store::file_of_connector(ctx.pool(), connector.id, id)
+        .await?
+        .ok_or_else(missing)?;
+    let filing = match (path.map(|path| path.trim().to_owned()), error) {
+        (_, Some(error)) => FilingState {
+            status: Some(FILING_FAILED.to_owned()),
+            message: Some(truncate(&error, MAX_ERROR_CHARS)),
+            ..file.filing
+        },
+        (Some(path), None) if !path.is_empty() => FilingState {
+            status: Some(FILING_MOVED.to_owned()),
+            target: Some(truncate(&path, 1_000)),
+            message: None,
+            ..file.filing
+        },
+        _ => {
+            return Err(AppError::invalid_fields(
+                "invalid filing report",
+                vec![FieldViolation::new("path", "send the path or the error")],
+            ));
+        }
+    };
+    store::update_filing(ctx.pool(), file.id, &filing).await
 }
 
 async fn deliver(
@@ -651,6 +813,7 @@ async fn deliver(
         message: None,
         record_type: None,
         record_id: None,
+        filing: None,
     }))
 }
 

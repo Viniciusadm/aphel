@@ -7,10 +7,10 @@ use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_kernel::modules::{OperationFuture, OperationHandler, RuntimeContribution};
 use aphel_sdk::connectors::{
-    INTAKE_POINT, IntakeDeclaration, IntakeFile, IntakeOutcome, IntakeStatus,
+    INTAKE_POINT, IntakeDeclaration, IntakeFile, IntakeFiling, IntakeOutcome, IntakeStatus,
 };
 
-use crate::model::SOURCE_CONNECTOR;
+use crate::model::{Document, InboxItem, SOURCE_CONNECTOR};
 use crate::recognize::Detected;
 use crate::service::{self, DOCUMENT, Incoming, Outcome};
 
@@ -53,20 +53,49 @@ async fn receive(ctx: &Ctx<'_>, file: IntakeFile) -> Result<IntakeOutcome, AppEr
             message: Some(format!("kept as {}", document.name)),
             record_type: Some(DOCUMENT.to_owned()),
             record_id: Some(document.id.to_string()),
+            filing: Some(document_filing(&document)),
         },
         Outcome::AlreadyStored(document) => IntakeOutcome {
             status: IntakeStatus::Accepted,
             message: Some(format!("already kept as {}", document.name)),
             record_type: Some(DOCUMENT.to_owned()),
             record_id: Some(document.id.to_string()),
+            filing: Some(document_filing(&document)),
         },
         Outcome::Pending(item) => IntakeOutcome {
             status: IntakeStatus::Pending,
             message: item.detail.clone(),
             record_type: None,
             record_id: None,
+            filing: Some(pending_filing(&item)),
         },
     })
+}
+
+fn document_filing(document: &Document) -> IntakeFiling {
+    IntakeFiling {
+        name: Some(document.name.clone()),
+        owner_type: Some(document.record_type.clone()),
+        owner_id: Some(document.record_id.to_string()),
+        date: document
+            .period
+            .or(document.issued_on)
+            .map(|date| date.format("%Y-%m-%d").to_string()),
+        values: [("identifier", document.identifier.clone())]
+            .into_iter()
+            .filter_map(|(key, value)| Some((key.to_owned(), value?)))
+            .collect(),
+    }
+}
+
+fn pending_filing(item: &InboxItem) -> IntakeFiling {
+    IntakeFiling {
+        name: Some(item.file_name.clone()),
+        owner_type: item.record_type.clone(),
+        owner_id: item.record_id.map(|id| id.to_string()),
+        date: None,
+        values: Default::default(),
+    }
 }
 
 pub(crate) fn contribution() -> RuntimeContribution {

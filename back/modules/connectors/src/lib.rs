@@ -1,5 +1,6 @@
 mod agent_http;
 mod dto;
+mod filing;
 mod http;
 mod model;
 mod service;
@@ -74,6 +75,11 @@ impl Module for ConnectorsModule {
                 1,
                 "create local connectors",
                 include_str!("../migrations/0001_create_connectors.sql"),
+            ))
+            .migration(Migration::new(
+                2,
+                "file what agents read into folders",
+                include_str!("../migrations/0002_folder_filing.sql"),
             ))
     }
 

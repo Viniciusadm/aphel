@@ -3,8 +3,41 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use utoipa::ToSchema;
 
-use crate::model::{Connector, Folder, ReceivedFile};
-use crate::service::{self, AgentConfig, FolderInput, Intake, Source};
+use crate::model::{Connector, FILING_WAITING, Filing, Folder, ReceivedFile};
+use crate::service::{self, AgentConfig, FilingInput, FolderInput, Intake, Source};
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FolderFiling {
+    #[schema(example = "D:\\Clientes")]
+    pub(crate) root: String,
+    #[serde(default)]
+    #[schema(example = "{owner.tax_id|digits}\\{name}")]
+    pub(crate) accepted: Option<String>,
+    #[serde(default)]
+    #[schema(example = "Nao reconhecidos\\{year}-{month}\\{original}")]
+    pub(crate) unaccepted: Option<String>,
+}
+
+impl From<Filing> for FolderFiling {
+    fn from(filing: Filing) -> Self {
+        Self {
+            root: filing.root,
+            accepted: filing.accepted,
+            unaccepted: filing.unaccepted,
+        }
+    }
+}
+
+impl From<FolderFiling> for FilingInput {
+    fn from(filing: FolderFiling) -> Self {
+        Self {
+            root: filing.root,
+            accepted: filing.accepted,
+            unaccepted: filing.unaccepted,
+        }
+    }
+}
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub(crate) struct FolderResponse {
@@ -16,6 +49,7 @@ pub(crate) struct FolderResponse {
     #[schema(example = "document_library.documents")]
     pub(crate) intake: String,
     pub(crate) include_subfolders: bool,
+    pub(crate) filing: Option<FolderFiling>,
     pub(crate) enabled: bool,
 }
 
@@ -27,6 +61,7 @@ impl From<Folder> for FolderResponse {
             path: folder.path,
             intake: folder.intake,
             include_subfolders: folder.include_subfolders,
+            filing: folder.filing.map(Into::into),
             enabled: folder.enabled,
         }
     }
@@ -92,6 +127,8 @@ pub(crate) struct FolderRequest {
     pub(crate) intake: String,
     #[serde(default)]
     pub(crate) include_subfolders: bool,
+    #[serde(default)]
+    pub(crate) filing: Option<FolderFiling>,
     #[serde(default = "enabled_default")]
     pub(crate) enabled: bool,
 }
@@ -108,6 +145,7 @@ impl From<FolderRequest> for FolderInput {
             path: request.path,
             intake: request.intake,
             include_subfolders: request.include_subfolders,
+            filing: request.filing.map(Into::into),
             enabled: request.enabled,
         }
     }
@@ -133,12 +171,34 @@ pub(crate) struct ReceivedFileResponse {
     pub(crate) message: Option<String>,
     pub(crate) record_type: Option<String>,
     pub(crate) record_id: Option<String>,
+    #[schema(example = "moved")]
+    pub(crate) filing_status: Option<String>,
+    pub(crate) filing_path: Option<String>,
+    pub(crate) filing_message: Option<String>,
+    pub(crate) move_to: Option<MoveInstruction>,
     #[schema(value_type = String, format = DateTime)]
     pub(crate) received_at: DateTime<Utc>,
 }
 
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct MoveInstruction {
+    #[schema(example = "D:\\Clientes")]
+    pub(crate) root: String,
+    #[schema(example = "D:\\Clientes\\12345678000190\\CND Federal 2026-11.pdf")]
+    pub(crate) path: String,
+}
+
 impl From<ReceivedFile> for ReceivedFileResponse {
     fn from(file: ReceivedFile) -> Self {
+        let move_to = match (&file.filing.status, &file.filing.root, &file.filing.target) {
+            (Some(status), Some(root), Some(path)) if status == FILING_WAITING => {
+                Some(MoveInstruction {
+                    root: root.clone(),
+                    path: path.clone(),
+                })
+            }
+            _ => None,
+        };
         Self {
             id: file.id.to_string(),
             folder_id: file.folder_id.map(|id| id.to_string()),
@@ -150,6 +210,10 @@ impl From<ReceivedFile> for ReceivedFileResponse {
             message: file.message,
             record_type: file.record_type,
             record_id: file.record_id,
+            filing_status: file.filing.status,
+            filing_path: file.filing.target,
+            filing_message: file.filing.message,
+            move_to,
             received_at: file.received_at,
         }
     }
@@ -315,6 +379,16 @@ pub(crate) struct AgentResultRequest {
     #[serde(default)]
     #[schema(value_type = Option<Vec<Object>>)]
     pub(crate) rows: Option<Vec<Map<String, Value>>>,
+    #[serde(default)]
+    pub(crate) error: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FilingReportRequest {
+    #[serde(default)]
+    #[schema(example = "D:\\Clientes\\12345678000190\\CND Federal 2026-11 (2).pdf")]
+    pub(crate) path: Option<String>,
     #[serde(default)]
     pub(crate) error: Option<String>,
 }

@@ -53,6 +53,22 @@ pub struct IntakeOutcome {
     pub record_type: Option<String>,
     #[serde(default)]
     pub record_id: Option<String>,
+    #[serde(default)]
+    pub filing: Option<IntakeFiling>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IntakeFiling {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub owner_type: Option<String>,
+    #[serde(default)]
+    pub owner_id: Option<String>,
+    #[serde(default)]
+    pub date: Option<String>,
+    #[serde(default)]
+    pub values: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
