@@ -73,21 +73,20 @@ const CONTACT_UPDATED: &str = "contact.updated";
 const SWEEP_JOB: &str = "tickets.triage_sweep";
 const SWEEP_CRON: &str = "0 */5 * * * *";
 const STALE_MINUTES: i64 = 10;
-const AUTOMATIC_PREFIXES: [&str; 13] = [
-    "noreply",
-    "no-reply",
-    "no_reply",
-    "donotreply",
-    "do-not-reply",
-    "newsletter",
-    "marketing",
-    "mailer",
-    "naoresponda",
-    "nao-responda",
-    "nao.responda",
-    "nao_responda",
-    "naoresponder",
-];
+pub(crate) const SETTING_AUTOMATIC: &str = "automatic_senders";
+pub(crate) const DEFAULT_AUTOMATIC: &str = "noreply
+no-reply
+no_reply
+donotreply
+do-not-reply
+newsletter
+marketing
+mailer
+naoresponda
+nao-responda
+nao.responda
+nao_responda
+naoresponder";
 
 fn select(
     key: &str,
@@ -238,18 +237,30 @@ fn patterns(sender: &str) -> Vec<String> {
     out
 }
 
-fn automatic_sender(sender: &str) -> bool {
+pub(crate) fn automatic_prefixes(settings: &Value) -> Vec<String> {
+    settings
+        .get(SETTING_AUTOMATIC)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .split(['\n', ','])
+        .map(|prefix| prefix.trim().trim_end_matches('@').to_lowercase())
+        .filter(|prefix| !prefix.is_empty())
+        .collect()
+}
+
+fn automatic_sender(sender: &str, prefixes: &[String]) -> bool {
     let local = sender.split('@').next().unwrap_or_default().to_lowercase();
     sender.contains('@')
-        && AUTOMATIC_PREFIXES
+        && prefixes
             .iter()
-            .any(|prefix| local.starts_with(prefix))
+            .any(|prefix| local.starts_with(prefix.as_str()))
 }
 
 async fn prefilter(
     ctx: &Ctx<'_>,
     sender: Option<&str>,
     message_type: Option<&str>,
+    automatic: &[String],
 ) -> Result<Option<(&'static str, &'static str)>, AppError> {
     if let Some(sender) = sender {
         match store::verdict(ctx.pool(), &patterns(sender))
@@ -264,7 +275,7 @@ async fn prefilter(
     if message_type == Some(BULK_MESSAGE_TYPE) {
         return Ok(Some((CATEGORY_PROMOTION, REASON_BULK)));
     }
-    if sender.is_some_and(automatic_sender) {
+    if sender.is_some_and(|sender| automatic_sender(sender, automatic)) {
         return Ok(Some((CATEGORY_PROMOTION, REASON_AUTOMATIC)));
     }
     Ok(None)
@@ -309,6 +320,7 @@ pub(crate) struct Received<'a> {
     pub sender: Option<String>,
     pub sender_name: Option<String>,
     pub message_type: Option<String>,
+    pub automatic: Vec<String>,
 }
 
 pub(crate) async fn open_item(ctx: &Ctx<'_>, links: &[RecordRef]) -> Result<bool, AppError> {
@@ -345,6 +357,7 @@ pub(crate) async fn receive(ctx: &Ctx<'_>, received: Received<'_>) -> Result<(),
         ctx,
         received.sender.as_deref(),
         received.message_type.as_deref(),
+        &received.automatic,
     )
     .await?;
     let ai = decided.is_none() && ai_ready(ctx).await;

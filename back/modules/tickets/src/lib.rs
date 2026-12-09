@@ -272,6 +272,15 @@ impl Module for TicketsModule {
                 .help("Cada mensagem nova passa por um filtro e pela IA: o que é pedido vira chamado; spam, ofertas e mensagens sem relação, e pedidos de quem não tem contato cadastrado, ficam na triagem")
                 .default_value(serde_json::json!(true)),
             )
+            .setting(
+                SettingField::new(
+                    triage::SETTING_AUTOMATIC,
+                    "Remetentes automáticos",
+                    SettingKind::LongText,
+                )
+                .help("Um início de endereço por linha, como noreply ou nao.responda: e-mails de endereços que começam assim são separados como ofertas na triagem, sem passar pela IA")
+                .default_value(serde_json::json!(triage::DEFAULT_AUTOMATIC)),
+            )
             .optional("ai")
             .owned_tables(&[
                 TABLE,

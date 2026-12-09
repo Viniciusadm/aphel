@@ -286,6 +286,7 @@ impl Intake {
                     sender: text(payload, "peer"),
                     sender_name: text(payload, "peer_name"),
                     message_type: text(payload, "message_type"),
+                    automatic: crate::triage::automatic_prefixes(&settings),
                 },
             )
             .await;
