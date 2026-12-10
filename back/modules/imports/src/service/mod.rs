@@ -443,6 +443,11 @@ pub(crate) async fn validate(ctx: &Ctx<'_>, import_id: &str) -> Result<Validatio
     };
     for row in &source.rows {
         let mut planned = evaluator.plan(&row.cells);
+        if !planned.missing.is_empty() && !matches_existing(ctx, &job, &evaluator, &planned).await?
+        {
+            let missing = std::mem::take(&mut planned.missing);
+            planned.errors.extend(missing);
+        }
         if planned.errors.is_empty() {
             run::resolve(ctx, &job, &mut planned, &mut cache, ResolveMode::Validate).await?;
         }
@@ -459,6 +464,25 @@ pub(crate) async fn validate(ctx: &Ctx<'_>, import_id: &str) -> Result<Validatio
         }
     }
     Ok(report)
+}
+
+async fn matches_existing(
+    ctx: &Ctx<'_>,
+    job: &ImportJob,
+    evaluator: &RowEvaluator<'_>,
+    planned: &evaluate::PlannedRow,
+) -> Result<bool, AppError> {
+    if !job.options.updates_existing() {
+        return Ok(false);
+    }
+    let duplicate = evaluate::duplicate_value(
+        job.options.duplicate_key,
+        &evaluator.fields.record_type,
+        &planned.values,
+    );
+    Ok(run::existing_record(ctx, job, evaluator, duplicate)
+        .await?
+        .is_some())
 }
 
 pub(crate) async fn start(
@@ -622,7 +646,10 @@ fn check_mapping_complete(job: &ImportJob, targets: &[ImportTarget]) -> Result<(
     if mapped.is_empty() {
         violations.push(FieldViolation::new("mapping", "map at least one column"));
     }
-    for target in targets.iter().filter(|target| target.required) {
+    let required = targets
+        .iter()
+        .filter(|target| target.required && !job.options.updates_existing());
+    for target in required {
         let satisfied = mapped.contains(target.key.as_str())
             || target
                 .satisfied_by

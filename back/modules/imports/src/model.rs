@@ -294,6 +294,11 @@ impl ImportOptions {
         }
     }
 
+    pub(crate) fn updates_existing(&self) -> bool {
+        self.duplicate_key != DuplicateKey::None
+            && self.duplicate_strategy == DuplicateStrategy::Update
+    }
+
     pub(crate) fn checks_duplicates(&self) -> bool {
         self.duplicate_key != DuplicateKey::None
             && self.duplicate_strategy != DuplicateStrategy::Create

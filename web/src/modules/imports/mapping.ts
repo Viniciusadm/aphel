@@ -1,5 +1,5 @@
 import { localizeViolationMessage } from '@/api/violations'
-import type {DuplicateKey, ImportJob, ImportTarget} from '@/sdk'
+import type {DuplicateKey, ImportJob, ImportOptions, ImportTarget} from '@/sdk'
 
 type DeclaredJob = ImportJob & { duplicate_keys?: DuplicateKey[] }
 type DeclaredTarget = ImportTarget & { multiple?: boolean; satisfied_by?: string | null }
@@ -16,7 +16,12 @@ export function supportsReferenceCreation(targets: ImportTarget[]): boolean {
   return targets.some((target) => target.can_create_reference)
 }
 
-export function missingRequired(targets: DeclaredTarget[], mapping: (string | null)[]): ImportTarget[] {
+export function updatesExisting(options: ImportOptions): boolean {
+  return options.duplicate_key !== 'none' && options.duplicate_strategy === 'update'
+}
+
+export function missingRequired(targets: DeclaredTarget[], mapping: (string | null)[], options: ImportOptions): ImportTarget[] {
+  if (updatesExisting(options)) return []
   const mapped = new Set(mapping.filter((key): key is string => Boolean(key)))
   return targets.filter((target) => {
     if (!target.required || mapped.has(target.key)) return false

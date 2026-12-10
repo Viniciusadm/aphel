@@ -62,6 +62,7 @@ pub(super) enum PreparedRow {
         row_index: u32,
         values: RecordValues,
         duplicate: Option<String>,
+        missing: Vec<RowError>,
     },
 }
 
@@ -71,6 +72,7 @@ pub(super) struct PlannedRow {
     pub(super) members: Vec<PendingMember>,
     pub(super) records: Vec<PendingRecord>,
     pub(super) errors: Vec<RowError>,
+    pub(super) missing: Vec<RowError>,
 }
 
 impl PlannedRow {
@@ -212,7 +214,7 @@ impl RowEvaluator<'_> {
             {
                 continue;
             }
-            planned.errors.push(RowError {
+            planned.missing.push(RowError {
                 field: Some(target.key.clone()),
                 column: self.column_of(&target.key),
                 message: "is required".to_owned(),

@@ -30,8 +30,8 @@ export function MappingStep({ job }: MappingStepProps) {
   const start = useStartImport(job.id)
 
   const missing = useMemo(
-    () => missingRequired(job.targets, mapping),
-    [job.targets, mapping],
+    () => missingRequired(job.targets, mapping, options),
+    [job.targets, mapping, options],
   )
   const busy = configure.isPending || validate.isPending || start.isPending
   const failure = configure.error ?? validate.error ?? start.error

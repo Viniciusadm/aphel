@@ -333,6 +333,10 @@ async fn prepare_row(
     cache: &mut ResolutionCache,
 ) -> Result<PreparedRow, AppError> {
     let mut planned = evaluator.plan(&row.cells);
+    if !job.options.updates_existing() {
+        let missing = std::mem::take(&mut planned.missing);
+        planned.errors.extend(missing);
+    }
     if planned.errors.is_empty() {
         resolve(ctx, job, &mut planned, cache, ResolveMode::Run).await?;
     }
@@ -351,10 +355,17 @@ async fn prepare_row(
     } else {
         None
     };
+    if duplicate.is_none() && !planned.missing.is_empty() {
+        return Ok(PreparedRow::Done(RowOutcome::failed(
+            row.row_index,
+            planned.missing,
+        )));
+    }
     Ok(PreparedRow::Ready {
         row_index: row.row_index,
         values: planned.values,
         duplicate,
+        missing: planned.missing,
     })
 }
 
@@ -372,7 +383,8 @@ async fn write_group(
                 row_index,
                 values,
                 duplicate,
-            } => write_row(ctx, job, evaluator, row_index, &values, duplicate).await?,
+                missing,
+            } => write_row(ctx, job, evaluator, row_index, &values, duplicate, missing).await?,
         };
         store.finish_row(job.id, &outcome).await?;
     }
@@ -386,21 +398,13 @@ async fn write_row(
     row_index: u32,
     values: &RecordValues,
     duplicate: Option<String>,
+    missing: Vec<RowError>,
 ) -> Result<RowOutcome, AppError> {
     let options = &job.options;
-    let existing = match duplicate {
-        Some(value) => {
-            RecordLookups::of(ctx)
-                .find_duplicate(
-                    ctx.scope,
-                    &evaluator.fields.record_type,
-                    options.duplicate_key,
-                    &value,
-                )
-                .await?
-        }
-        None => None,
-    };
+    let existing = existing_record(ctx, job, evaluator, duplicate).await?;
+    if existing.is_none() && !missing.is_empty() {
+        return Ok(RowOutcome::failed(row_index, missing));
+    }
     let writing = |action: RowAction| WritingRow {
         import_id: job.id,
         row_index,
@@ -443,6 +447,25 @@ async fn write_row(
         }
         Err(error) => Err(error),
     }
+}
+
+pub(super) async fn existing_record(
+    ctx: &Ctx<'_>,
+    job: &ImportJob,
+    evaluator: &RowEvaluator<'_>,
+    duplicate: Option<String>,
+) -> Result<Option<Uuid>, AppError> {
+    let Some(value) = duplicate else {
+        return Ok(None);
+    };
+    RecordLookups::of(ctx)
+        .find_duplicate(
+            ctx.scope,
+            &evaluator.fields.record_type,
+            job.options.duplicate_key,
+            &value,
+        )
+        .await
 }
 
 pub(super) async fn resolve(

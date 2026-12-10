@@ -255,7 +255,7 @@ export function RecordTable({
                     ) : (
                       <td
                         key={column.id}
-                        className={cn('max-w-80 align-middle', padding)}
+                        className={cn('max-w-80 align-middle', column.id === titleKey && 'min-w-56', padding)}
                         style={column.id && cachedWidths[column.id] ? { width: cachedWidths[column.id], maxWidth: cachedWidths[column.id] } : undefined}
                       >
                         <div className="overflow-hidden">
@@ -297,7 +297,7 @@ export function RecordTable({
                         </div>
                       </td>
                     ) : (
-                      <td key={cell.id} className={cn('max-w-80 align-middle', padding)}>
+                      <td key={cell.id} className={cn('max-w-80 align-middle', cell.column.id === titleKey && 'min-w-56', padding)}>
                         <table.FlexRender cell={cell} />
                       </td>
                     ),

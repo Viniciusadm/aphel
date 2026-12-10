@@ -53,7 +53,7 @@ CSV separators (comma, semicolon, tab or pipe) and the encoding are detected aut
 
 1. Open the record list, for example **Contacts**, and click **Import**.
 2. **File.** Choose the file and click **Upload and continue**. Aphel shows how many rows it found, the encoding and the separator.
-3. **Mapping.** For each column of your file, choose the Aphel field it belongs to, or **Ignore column**. Aphel suggests a field by comparing the column name with field names, so well-named headers match on their own. Required fields are marked **required**; you cannot start until they are all matched. Custom fields are marked **custom**. A preview shows the first rows.
+3. **Mapping.** For each column of your file, choose the Aphel field it belongs to, or **Ignore column**. Aphel suggests a field by comparing the column name with field names, so well-named headers match on their own. Required fields are marked **required**; you cannot start until they are all matched, unless the import updates existing records (see below). Custom fields are marked **custom**. A preview shows the first rows.
 4. Set the options under **Duplicates and relationships** (see below).
 5. Click **Validate** to check every row without saving anything. The result lists rows with problems, by line. Duplicates and module rules are only checked during the real import.
 6. Click **Import N rows**. The import runs in the background; you can leave the page and you get a notification when it finishes (see [Search and collaboration](/_aphel/docs/using/search-and-collaboration/) for notification preferences).
@@ -70,6 +70,7 @@ Gotchas:
 
 - Duplicates inside the same file are detected too: the first row creates the record and the next ones are treated as duplicates of it.
 - **Update the existing record** needs the update permission; without it the row fails.
+- With **Update the existing record**, required fields may stay unmatched or blank: a row that finds an existing record only changes the columns it brings. A row that finds no record is created, so it fails if a required field is missing.
 - **Create anyway** turns the duplicate check off.
 
 ### Relationships and owners
