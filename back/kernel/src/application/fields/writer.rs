@@ -110,11 +110,12 @@ where
                     Value::Null
                 }
             };
-            changes.push(FieldChange::new(
-                custom_field_path(definition.key.as_str()),
-                old,
-                new,
-            ));
+            let path = custom_field_path(definition.key.as_str());
+            changes.push(if definition.is_sensitive {
+                FieldChange::redacted(path)
+            } else {
+                FieldChange::new(path, old, new)
+            });
         }
         Ok(changes)
     }

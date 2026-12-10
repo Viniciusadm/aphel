@@ -39,6 +39,7 @@ impl From<DuplicateKey> for DuplicateKeyDto {
             DuplicateKey::Phone => Self::Phone,
             DuplicateKey::Domain => Self::Domain,
             DuplicateKey::Name => Self::Name,
+            DuplicateKey::Document => Self::Document,
         }
     }
 }
@@ -51,6 +52,7 @@ impl From<DuplicateKeyDto> for DuplicateKey {
             DuplicateKeyDto::Phone => Self::Phone,
             DuplicateKeyDto::Domain => Self::Domain,
             DuplicateKeyDto::Name => Self::Name,
+            DuplicateKeyDto::Document => Self::Document,
         }
     }
 }

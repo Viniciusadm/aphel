@@ -48,7 +48,8 @@
       "email": "Email",
       "phone": "Phone",
       "domain": "Domain",
-      "name": "Name"
+      "name": "Name",
+      "document": "Document (CPF/CNPJ)"
     },
     "strategies": {
       "skip": "Skip the row",

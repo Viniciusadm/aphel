@@ -6,7 +6,7 @@ use crate::{SourceRow, TextEncoding};
 use aphel_kernel::domain::UserId;
 use aphel_sdk::platform::application::fields::{EntityDefinition, LabelNormalization, SystemField};
 use aphel_sdk::platform::application::shared::RecordType;
-use aphel_sdk::platform::domain::fields::FieldType;
+use aphel_sdk::platform::domain::fields::{FieldType, TextMask};
 
 pub(crate) const IMPORT_RECORD_TYPE: RecordType = RecordType::from_static("imports.import");
 pub(crate) const IMPORT_RUN_JOB: &str = "import.run";
@@ -118,13 +118,15 @@ pub enum DuplicateKey {
     Phone,
     Domain,
     Name,
+    Document,
 }
 
-pub(crate) const DUPLICATE_KEYS: [DuplicateKey; 4] = [
+pub(crate) const DUPLICATE_KEYS: [DuplicateKey; 5] = [
     DuplicateKey::Domain,
     DuplicateKey::Email,
     DuplicateKey::Phone,
     DuplicateKey::Name,
+    DuplicateKey::Document,
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -165,6 +167,15 @@ impl DuplicateKey {
                         .map(|field| DuplicateColumn {
                             field: field.key.as_str().to_owned(),
                         })
+                })
+                .collect(),
+            Self::Document => definition
+                .system_fields
+                .iter()
+                .filter(stored)
+                .filter(|field| document_mask(field).is_some())
+                .map(|field| DuplicateColumn {
+                    field: field.key.as_str().to_owned(),
                 })
                 .collect(),
             Self::Name => definition
@@ -218,8 +229,16 @@ impl DuplicateKey {
             Self::Phone => "phone",
             Self::Domain => "domain",
             Self::Name => "name",
+            Self::Document => "document",
         }
     }
+}
+
+pub(crate) fn document_mask(field: &SystemField) -> Option<TextMask> {
+    field
+        .config
+        .mask
+        .filter(|mask| matches!(mask, TextMask::Cpf | TextMask::Cnpj | TextMask::CpfCnpj))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]

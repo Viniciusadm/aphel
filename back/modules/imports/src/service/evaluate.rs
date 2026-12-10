@@ -328,13 +328,19 @@ pub(super) fn duplicate_value(
         .map(|column| column.field)
         .collect();
     fields.extend(key.fallback_fields(definition));
-    let raw = fields.iter().find_map(|field| values.text(field))?;
+    let (field, raw) = fields
+        .iter()
+        .find_map(|field| values.text(field).map(|raw| (field, raw)))?;
     match key {
         DuplicateKey::None => None,
         DuplicateKey::Email => normalize_email(raw).ok(),
         DuplicateKey::Phone => normalize_phone(raw, "BR").ok(),
         DuplicateKey::Domain => normalize_domain(raw),
         DuplicateKey::Name => Some(raw.to_owned()),
+        DuplicateKey::Document => definition
+            .system_field_by_key(field)
+            .and_then(crate::model::document_mask)
+            .and_then(|mask| mask.normalize(raw).ok()),
     }
 }
 

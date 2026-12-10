@@ -113272,7 +113272,8 @@
           "email",
           "phone",
           "domain",
-          "name"
+          "name",
+          "document"
         ]
       },
       "DuplicateMatchResponse": {

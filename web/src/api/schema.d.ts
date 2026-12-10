@@ -19955,7 +19955,7 @@ export interface components {
             website?: string | null;
         };
         /** @enum {string} */
-        DuplicateKeyDto: "none" | "email" | "phone" | "domain" | "name";
+        DuplicateKeyDto: "none" | "email" | "phone" | "domain" | "name" | "document";
         DuplicateMatchResponse: {
             record_id: string;
             /**

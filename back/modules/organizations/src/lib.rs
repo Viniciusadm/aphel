@@ -2,8 +2,8 @@ mod context_source;
 mod merges;
 use aphel_sdk::imports::ImportTraits;
 use aphel_sdk::party::{
-    ContactPoint, ContactPointKind, ContactPoints, PartyTraits, address_fields, identifier_field,
-    phone_field,
+    ContactPoint, ContactPointKind, ContactPoints, PartyTraits, address_fields, phone_field,
+    tax_id_field,
 };
 pub mod domain;
 pub mod hierarchy;
@@ -116,7 +116,8 @@ pub(crate) fn company_capabilities() -> EntityTraits {
                 ContactPoint::new("domain", ContactPointKind::Web),
                 ContactPoint::new("email", ContactPointKind::Email),
             ])
-            .identified_by("tax_id", aphel_sdk::party::directory::CNPJ),
+            .identified_by("tax_id", aphel_sdk::party::directory::CNPJ)
+            .identified_by("tax_id", aphel_sdk::party::directory::CPF),
         )
         .label_alias("domain", LabelNormalization::Domain)
         .free_text_fields(&["description"])
@@ -160,10 +161,7 @@ pub(crate) fn company_definition() -> Result<EntityDefinition, AppError> {
     )
     .system_field(phone_field("phone", crate::labels("Phone"))?)
     .system_field(field("email", crate::labels("Email"), FieldType::Email)?.searchable())
-    .system_field(identifier_field(
-        "tax_id",
-        aphel_sdk::party::directory::CNPJ,
-    )?)
+    .system_field(tax_id_field("tax_id")?)
     .system_field(field("owner_id", crate::labels("Owner"), FieldType::User)?);
     let definition = with_fields(definition, address_fields()?)
         .system_field(field(

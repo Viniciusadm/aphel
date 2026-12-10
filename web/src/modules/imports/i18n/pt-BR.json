@@ -48,7 +48,8 @@
       "email": "E-mail",
       "phone": "Telefone",
       "domain": "Domínio",
-      "name": "Nome"
+      "name": "Nome",
+      "document": "Documento (CPF/CNPJ)"
     },
     "strategies": {
       "skip": "Pular a linha",

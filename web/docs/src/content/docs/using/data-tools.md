@@ -63,7 +63,7 @@ CSV separators (comma, semicolon, tab or pipe) and the encoding are detected aut
 
 | Option | Choices |
 | --- | --- |
-| **Find duplicates by** | **Do not check**, **Email**, **Phone**, **Domain** or **Name**. Only the choices the record type supports are enabled. The default is the first supported of Domain and Email, otherwise no check. |
+| **Find duplicates by** | **Do not check**, **Email**, **Phone**, **Domain**, **Name** or **Document (CPF/CNPJ)**. Document compares the CPF or CNPJ field with or without punctuation, so a spreadsheet can update existing companies by their tax ID. Only the choices the record type supports are enabled. The default is the first supported of Domain and Email, otherwise no check. |
 | **When a duplicate is found** | **Skip the row**, **Update the existing record** or **Create anyway** |
 
 Gotchas:

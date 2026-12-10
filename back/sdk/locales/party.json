@@ -38,5 +38,9 @@
   "CNPJ": {
     "pt-BR": "CNPJ",
     "en": "CNPJ"
+  },
+  "CPF/CNPJ": {
+    "pt-BR": "CPF/CNPJ",
+    "en": "CPF/CNPJ"
   }
 }

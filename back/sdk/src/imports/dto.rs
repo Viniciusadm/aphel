@@ -9,6 +9,7 @@ pub enum DuplicateKeyDto {
     Phone,
     Domain,
     Name,
+    Document,
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Serialize, Deserialize, ToSchema)]

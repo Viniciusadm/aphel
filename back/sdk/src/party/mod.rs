@@ -63,6 +63,15 @@ pub fn identifier_field(key: &str, scheme: &str) -> Result<SystemField, AppError
     })
 }
 
+pub fn tax_id_field(key: &str) -> Result<SystemField, AppError> {
+    Ok(field(key, labels("CPF/CNPJ"), FieldType::Text)?
+        .searchable()
+        .with_config(FieldConfig {
+            mask: Some(TextMask::CpfCnpj),
+            ..FieldConfig::default()
+        }))
+}
+
 pub fn address_fields() -> Result<Vec<SystemField>, AppError> {
     [
         ("address_street", "Street"),

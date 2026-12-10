@@ -147,6 +147,10 @@ fn error_code(error: &AppError) -> Option<&'static str> {
     }
 }
 
+pub(crate) fn is_invalid_cnpj(error: &AppError) -> bool {
+    error_code(error) == Some(INVALID_CNPJ)
+}
+
 pub(crate) fn is_nothing_to_apply(error: &AppError) -> bool {
     error_code(error) == Some(NOTHING_TO_APPLY)
 }

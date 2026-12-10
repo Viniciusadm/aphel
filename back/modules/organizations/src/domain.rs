@@ -232,7 +232,7 @@ pub(crate) fn apply_company_input(
         data.tax_id = validator.masked(
             "tax_id",
             value,
-            aphel_sdk::platform::domain::fields::TextMask::Cnpj,
+            aphel_sdk::platform::domain::fields::TextMask::CpfCnpj,
         );
     }
     if let Some(value) = input.owner_id {

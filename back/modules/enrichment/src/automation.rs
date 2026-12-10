@@ -121,7 +121,13 @@ impl AutomationAction for EnrichCompanyAction {
                 "o enriquecimento automático está desligado nas configurações da extensão",
             ));
         }
-        let lookup = service::lookup(&ctx, context.record.record_id, None).await?;
+        let lookup = match service::lookup(&ctx, context.record.record_id, None).await {
+            Ok(lookup) => lookup,
+            Err(error) if service::is_invalid_cnpj(&error) => {
+                return Ok(json!({ "source": null, "fields": [] }));
+            }
+            Err(error) => return Err(error),
+        };
         match service::apply(
             &ctx,
             lookup.id,
