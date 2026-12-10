@@ -316,6 +316,7 @@ impl Module for TicketsModule {
         app.contribute(Arc::new(triage::ai_rule()));
         app.contribute(Arc::new(triage::TRIAGE_AI_TASK));
         app.contribute(Arc::new(triage::TRIAGE_FIELDS_TASK));
+        app.contribute(Arc::new(triage::digest::AI_TASK));
         app.contribute::<dyn aphel_sdk::messaging::BlockedSenders>(Arc::new(
             triage::SenderVerdicts,
         ));
@@ -359,6 +360,7 @@ impl Module for TicketsModule {
         .consumer(|env| intake::Intake::shared(env.pool.clone(), env.record_types.clone()))
         .consumer(|env| triage::Decisions::shared(env.pool.clone(), env.record_types.clone()))
         .job(|env| triage::Sweep::shared(env.pool.clone(), env.record_types.clone()))
+        .job(|env| triage::digest::Digest::shared(env.pool.clone(), env.record_types.clone()))
         .schedule(triage::sweep_schedule()?)
         .openapi_tag(
             triage::http::TAG,

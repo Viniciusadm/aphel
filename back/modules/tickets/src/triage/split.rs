@@ -3,7 +3,7 @@ use uuid::Uuid;
 
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
-use aphel_sdk::ai::{AiCallOptions, AiMessage, AiRequest};
+use aphel_sdk::ai::{AI_FILE_TYPES, AiCallOptions, AiContent, AiMessage, AiRequest, AiRole};
 use aphel_sdk::ai_fields::FILL_TASK;
 use aphel_sdk::messaging::conversation_handling;
 use aphel_sdk::service_catalog::CatalogService;
@@ -11,6 +11,16 @@ use aphel_sdk::service_catalog::CatalogService;
 const MAX_PARTS: usize = 5;
 const TRANSCRIPT_LINES: u32 = 10;
 const MAX_BODY_CHARS: usize = 12_000;
+pub(crate) const SPLIT_FILES: usize = 5;
+pub(crate) const SPLIT_BYTES: u64 = 18 * 1024 * 1024;
+pub(crate) const MAX_FILE_BYTES: u64 = 10 * 1024 * 1024;
+
+#[derive(Default)]
+pub(crate) struct Attachments {
+    pub names: Vec<String>,
+    pub contents: Vec<AiContent>,
+    pub sizes: Vec<u64>,
+}
 
 pub(crate) struct Part {
     pub service_id: Uuid,
@@ -27,7 +37,9 @@ Junte no mesmo pedido os itens que vão para o mesmo serviço. \
 Perguntas que acompanham um pedido fazem parte dele. \
 Não invente pedidos e use só ids de serviço da lista. \
 Para cada pedido, escreva um assunto curto em português (até 80 caracteres) e um resumo que cite um por um os itens dele, \
-com as competências, nomes e dados que o cliente deu.";
+com as competências, nomes e dados que o cliente deu. \
+Os anexos do e-mail (PDFs e imagens) vêm depois da mensagem: leia-os, use o que eles trazem para identificar os pedidos \
+e cite no resumo os dados que vierem deles. Anexos que você não recebeu aparecem só pelo nome na lista de anexos.";
 
 pub(crate) async fn full_text(
     ctx: &Ctx<'_>,
@@ -53,8 +65,94 @@ pub(crate) async fn full_text(
     }
 }
 
-pub(crate) async fn requests(ctx: &Ctx<'_>, subject: &str, body: &str) -> Vec<Part> {
-    match split(ctx, subject, body).await {
+fn readable_type(mime_type: &str, name: &str) -> Option<&'static str> {
+    let mime = mime_type
+        .split(';')
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    if let Some(known) = AI_FILE_TYPES.iter().find(|known| **known == mime) {
+        return Some(known);
+    }
+    let extension = name.rsplit_once('.')?.1.to_ascii_lowercase();
+    match extension.as_str() {
+        "pdf" => Some("application/pdf"),
+        "png" => Some("image/png"),
+        "jpg" | "jpeg" => Some("image/jpeg"),
+        "webp" => Some("image/webp"),
+        "gif" => Some("image/gif"),
+        _ => None,
+    }
+}
+
+pub(crate) async fn attachments(
+    ctx: &Ctx<'_>,
+    conversation_id: Option<Uuid>,
+    max_files: usize,
+    max_bytes: u64,
+) -> Attachments {
+    let (Some(conversation_id), Some(handling)) =
+        (conversation_id, conversation_handling(ctx.services()))
+    else {
+        return Attachments::default();
+    };
+    let files = match handling.inbound_files(ctx, conversation_id).await {
+        Ok(files) => files,
+        Err(error) => {
+            tracing::warn!(%error, "could not list the message attachments");
+            return Attachments::default();
+        }
+    };
+    let mut attached = Attachments::default();
+    let mut total = 0;
+    for file in files {
+        let name = if file.name.trim().is_empty() {
+            "anexo".to_owned()
+        } else {
+            file.name.clone()
+        };
+        attached.names.push(name.clone());
+        let Some(media_type) = readable_type(&file.mime_type, &name) else {
+            continue;
+        };
+        let size = file.size.unwrap_or_default();
+        if attached.contents.len() == max_files || size > MAX_FILE_BYTES || total + size > max_bytes
+        {
+            continue;
+        }
+        match read_file(ctx, file.file_id).await {
+            Ok(bytes) if bytes.len() as u64 <= MAX_FILE_BYTES => {
+                let size = bytes.len() as u64;
+                total += size;
+                attached
+                    .contents
+                    .push(AiContent::file(media_type, Some(name), &bytes));
+                attached.sizes.push(size);
+            }
+            Ok(_) => {}
+            Err(error) => {
+                tracing::warn!(%error, file_id = %file.file_id, "could not read an attachment")
+            }
+        }
+    }
+    attached
+}
+
+async fn read_file(ctx: &Ctx<'_>, file_id: Uuid) -> Result<Vec<u8>, AppError> {
+    let file = aphel_sdk::files::find(ctx.pool(), file_id)
+        .await?
+        .ok_or_else(|| AppError::Validation("the attached file does not exist".to_owned()))?;
+    aphel_sdk::files::read_all(&ctx.storage()?, &file.storage_key).await
+}
+
+pub(crate) async fn requests(
+    ctx: &Ctx<'_>,
+    subject: &str,
+    body: &str,
+    attached: &Attachments,
+) -> Vec<Part> {
+    match split(ctx, subject, body, attached).await {
         Ok(parts) => parts,
         Err(error) => {
             tracing::warn!(%error, "could not split the message into requests");
@@ -63,7 +161,12 @@ pub(crate) async fn requests(ctx: &Ctx<'_>, subject: &str, body: &str) -> Vec<Pa
     }
 }
 
-async fn split(ctx: &Ctx<'_>, subject: &str, body: &str) -> Result<Vec<Part>, AppError> {
+async fn split(
+    ctx: &Ctx<'_>,
+    subject: &str,
+    body: &str,
+    attached: &Attachments,
+) -> Result<Vec<Part>, AppError> {
     let Some(catalog) = aphel_sdk::service_catalog::catalog(ctx) else {
         return Ok(Vec::new());
     };
@@ -98,6 +201,7 @@ async fn split(ctx: &Ctx<'_>, subject: &str, body: &str) -> Result<Vec<Part>, Ap
         "servicos": catalog_text,
         "assunto": subject,
         "mensagem": body,
+        "anexos": attached.names,
     });
     let schema = json!({
         "type": "object",
@@ -119,15 +223,38 @@ async fn split(ctx: &Ctx<'_>, subject: &str, body: &str) -> Result<Vec<Part>, Ap
         "required": ["pedidos"],
         "additionalProperties": false
     });
-    let outcome = gateway
+    let request = |files: &[AiContent]| {
+        let mut content = vec![AiContent::Text {
+            text: message.to_string(),
+        }];
+        content.extend(files.iter().cloned());
+        AiRequest::new(
+            SYSTEM,
+            vec![AiMessage {
+                role: AiRole::User,
+                content,
+            }],
+            1200,
+        )
+        .temperature(0.0)
+        .structured("pedidos", schema.clone())
+    };
+    let outcome = match gateway
         .complete(
             &full,
             AiCallOptions::task(FILL_TASK),
-            AiRequest::new(SYSTEM, vec![AiMessage::user(message.to_string())], 1200)
-                .temperature(0.0)
-                .structured("pedidos", schema),
+            request(&attached.contents),
         )
-        .await?;
+        .await
+    {
+        Err(error) if !attached.contents.is_empty() => {
+            tracing::warn!(%error, "could not read the attachments; splitting the text only");
+            gateway
+                .complete(&full, AiCallOptions::task(FILL_TASK), request(&[]))
+                .await?
+        }
+        result => result?,
+    };
     let output = outcome
         .response
         .output

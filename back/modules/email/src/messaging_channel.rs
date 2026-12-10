@@ -14,13 +14,15 @@ use aphel_kernel::errors::FieldViolation;
 use aphel_sdk::email::html::html_to_text;
 use aphel_sdk::messaging::text::{self, normalize_email, normalize_message_id};
 use aphel_sdk::messaging::{
-    ChannelContext, ChannelError, FamilyRules, FetchBatch, FetchState, InboundMessage,
-    MessagingChannel, OutgoingMessage, SentMessage, ValidatedConfig,
+    ChannelContext, ChannelError, FamilyRules, FetchBatch, FetchState, FetchedMedia,
+    InboundAttachment, InboundMessage, MessagingChannel, OutgoingMessage, SentMessage,
+    ValidatedConfig,
 };
 
 pub(crate) const IMAP_PASSWORD: &str = "imap_password";
 pub(crate) const SMTP_PASSWORD: &str = "smtp_password";
 const MAX_BODY_CHARS: usize = 100_000;
+const MAX_ATTACHMENTS: usize = 50;
 
 pub(crate) struct EmailChannel;
 
@@ -190,6 +192,11 @@ fn inbound(
         &text::clean_body(&readable_body(email.text.as_deref(), email.html.as_deref())),
         MAX_BODY_CHARS,
     );
+    let attachments = email
+        .provider_message_id
+        .as_deref()
+        .map(|provider_id| attachments_of(&email, provider_id))
+        .unwrap_or_default();
     Some(InboundMessage {
         external_id: text::truncate(&external_id, 255),
         from,
@@ -214,10 +221,42 @@ fn inbound(
             .filter_map(|id| normalize_message_id(id))
             .take(30)
             .collect(),
-        attachments: Vec::new(),
+        attachments,
         option_id: None,
         sent_at: email.date.map(|date| date.timestamp()),
     })
+}
+
+fn attachment_kind(mime_type: &str) -> &'static str {
+    match mime_type.split('/').next().unwrap_or_default() {
+        "image" => "image",
+        "video" => "video",
+        _ => "document",
+    }
+}
+
+fn attachments_of(email: &FetchedEmail, provider_id: &str) -> Vec<InboundAttachment> {
+    email
+        .attachments
+        .iter()
+        .enumerate()
+        .filter(|(_, attachment)| !attachment.inline && !attachment.content.is_empty())
+        .take(MAX_ATTACHMENTS)
+        .map(|(index, attachment)| InboundAttachment {
+            kind: attachment_kind(&attachment.mime_type).to_owned(),
+            mime_type: Some(attachment.mime_type.clone()).filter(|mime| !mime.is_empty()),
+            filename: Some(attachment.name.clone()).filter(|name| !name.trim().is_empty()),
+            file_id: None,
+            media_ref: Some(format!("{provider_id}#{index}")),
+        })
+        .collect()
+}
+
+fn media_not_found() -> ChannelError {
+    ChannelError::permanent(
+        "messaging_media_not_found",
+        "the e-mail attachment is no longer in the mailbox",
+    )
 }
 
 fn cursor_for(state: FetchState) -> Value {
@@ -465,6 +504,34 @@ impl MessagingChannel for EmailChannel {
             messages.push((last_seen, None));
         }
         Ok(FetchBatch { state, messages })
+    }
+
+    async fn fetch_media(
+        &self,
+        ctx: &aphel_kernel::Ctx<'_>,
+        context: &ChannelContext<'_>,
+        media_ref: &str,
+    ) -> Result<FetchedMedia, ChannelError> {
+        let (provider_id, index) = media_ref
+            .rsplit_once('#')
+            .and_then(|(id, index)| Some((id, index.parse::<usize>().ok()?)))
+            .ok_or_else(media_not_found)?;
+        let (_, account) = account(context)?;
+        let email = provider()?
+            .fetch_message(ctx, &account, provider_id)
+            .await
+            .map_err(channel_error)?
+            .ok_or_else(media_not_found)?;
+        let attachment = email
+            .attachments
+            .into_iter()
+            .nth(index)
+            .ok_or_else(media_not_found)?;
+        Ok(FetchedMedia {
+            mime_type: attachment.mime_type,
+            filename: Some(attachment.name).filter(|name| !name.trim().is_empty()),
+            bytes: attachment.content,
+        })
     }
 
     fn polls(&self) -> bool {

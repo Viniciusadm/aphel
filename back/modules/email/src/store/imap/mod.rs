@@ -56,6 +56,14 @@ const SELF_SAVING_SMTP_HOSTS: [&str; 4] = [
     "smtp-mail.outlook.com",
 ];
 
+fn split_provider_id(provider_message_id: &str) -> Option<(&str, u32, u32)> {
+    let mut parts = provider_message_id.rsplitn(3, ':');
+    let uid = parts.next()?.parse().ok()?;
+    let validity = parts.next()?.parse().ok()?;
+    let folder = parts.next().filter(|folder| !folder.is_empty())?;
+    Some((folder, validity, uid))
+}
+
 fn saves_sent_copies(smtp_host: &str) -> bool {
     SELF_SAVING_SMTP_HOSTS
         .iter()
@@ -135,6 +143,40 @@ impl ImapMailboxProvider {
             messages,
             has_more,
         ))
+    }
+
+    async fn fetch_one(
+        &self,
+        session: &mut ImapSession,
+        folder: &str,
+        validity: u32,
+        uid: u32,
+        provider_message_id: &str,
+    ) -> Result<Option<FetchedEmail>, MailProviderError> {
+        let selected = timed(session.examine(folder), COMMAND_TIMEOUT, imap_failure).await?;
+        if selected.uid_validity != Some(validity) {
+            return Ok(None);
+        }
+        let sizes = self.fetch(session, &[uid], "(UID RFC822.SIZE)").await?;
+        let Some((_, size, _)) = sizes.into_iter().find(|(id, _, _)| *id == uid) else {
+            return Ok(None);
+        };
+        if size.unwrap_or_default() > self.policy.max_message_bytes {
+            return Ok(None);
+        }
+        let contents = self.fetch(session, &[uid], "(UID BODY.PEEK[])").await?;
+        Ok(contents
+            .into_iter()
+            .find(|(id, _, _)| *id == uid)
+            .and_then(|(_, _, bytes)| bytes)
+            .and_then(|bytes| {
+                parse::parse_message(
+                    &bytes,
+                    provider_message_id.to_owned(),
+                    !folder.eq_ignore_ascii_case(INBOX),
+                    false,
+                )
+            }))
     }
 
     async fn append_to_sent(
@@ -308,6 +350,25 @@ impl MailboxProvider for ImapMailboxProvider {
             has_more,
             credentials: None,
         })
+    }
+
+    async fn fetch_message(
+        &self,
+        _ctx: &aphel_kernel::Ctx<'_>,
+        account: &MailboxAccount,
+        provider_message_id: &str,
+    ) -> Result<Option<FetchedEmail>, MailProviderError> {
+        let Some((folder, validity, uid)) = split_provider_id(provider_message_id) else {
+            return Ok(None);
+        };
+        let settings = parse_settings(&account.settings)?;
+        let secrets = passwords(&account.credentials)?;
+        let mut session = open_session(&settings, &secrets.imap, &self.policy).await?;
+        let result = self
+            .fetch_one(&mut session, folder, validity, uid, provider_message_id)
+            .await;
+        close(session).await;
+        result
     }
 
     async fn send(

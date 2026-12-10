@@ -386,6 +386,18 @@ pub trait MailboxProvider: Send + Sync {
         request: SyncRequest,
     ) -> Result<SyncBatch, MailProviderError>;
 
+    async fn fetch_message(
+        &self,
+        _ctx: &crate::Ctx<'_>,
+        _account: &MailboxAccount,
+        _provider_message_id: &str,
+    ) -> Result<Option<FetchedEmail>, MailProviderError> {
+        Err(MailProviderError::new(
+            MailProviderErrorKind::Unsupported,
+            "this provider cannot read a single message",
+        ))
+    }
+
     async fn send(
         &self,
         ctx: &crate::Ctx<'_>,

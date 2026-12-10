@@ -40,6 +40,8 @@ A request from a known contact opens the ticket right away. Nothing creates comp
 
 Both tabs can block the sender or its domain and dismiss the message. Each correction is saved as an approved example the AI learns from. The page needs the `tickets.triage` permission. The **Separate received messages before opening a ticket** setting of the `tickets` module turns the triage off, and the messages then open tickets directly.
 
+Email attachments (up to 50 per message) are stored with the message and show in the ticket's conversation; the description lists their names. When a triaged message brings PDFs or images, the AI reads them under the **Leitura dos anexos dos chamados** AI task and pins a **Leitura dos anexos (IA)** note on each ticket opened from it: what the customer asks, the data of each document, mismatches between the email and the files, and missing information. It follows the service's required information and AI instructions and the knowledge base articles that match the subject, so what to extract from each kind of document is set there, not in code. Up to 60 files (10 MB each) are read, in batches of 20. Without the AI task routed, or without the `notes` module, no note is written.
+
 The **Create contact for unknown sender** setting of the `messaging` module is off by default, so conversations from unknown senders stay unlinked until someone links them.
 
 Email auto-replies and bounces never open or reopen tickets. The **Open tickets for received messages** setting of the `tickets` module turns this off. Automations can react with the triggers **Ticket resolved**, **Ticket canceled** and **Ticket reopened**.

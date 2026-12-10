@@ -16,6 +16,7 @@ pub(crate) const SETTING_TRANSCRIBE: &str = "transcribe_audio";
 pub(crate) const SETTING_KEEP_AUDIO: &str = "keep_audio_after_transcription";
 const TRANSCRIBED: &str = "done";
 const TRANSCRIPTION_FAILED: &str = "failed";
+const MAX_ATTACHMENTS: usize = 50;
 const MAX_KINDS: [&str; 6] = ["image", "audio", "video", "document", "sticker", "voice"];
 
 pub(crate) fn from_inbound(
@@ -25,7 +26,7 @@ pub(crate) fn from_inbound(
 ) -> Vec<StoredAttachment> {
     items
         .iter()
-        .take(10)
+        .take(MAX_ATTACHMENTS)
         .map(|item| {
             let kind = if MAX_KINDS.contains(&item.kind.as_str()) {
                 item.kind.clone()

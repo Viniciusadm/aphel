@@ -4,12 +4,12 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::inbound::{audit_conversation, publish_on_records};
-use crate::store;
+use crate::store::{self, attachments};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::messaging::{
-    CONVERSATION_RELEASED, ConversationHandling, ConversationInfo, RecordReplies, SentReply,
-    TranscriptLine,
+    CONVERSATION_RELEASED, ConversationFile, ConversationHandling, ConversationInfo, RecordReplies,
+    SentReply, TranscriptLine,
 };
 use aphel_sdk::platform::application::shared::{FieldChange, RecordRef};
 
@@ -135,6 +135,35 @@ impl ConversationHandling for Handling {
                 body: message.body,
                 option_id: message.option_id,
                 at: message.created_at.and_utc(),
+            })
+            .collect())
+    }
+
+    async fn inbound_files(
+        &self,
+        ctx: &Ctx<'_>,
+        conversation_id: Uuid,
+    ) -> Result<Vec<ConversationFile>, AppError> {
+        let Some(message) = store::last_inbound_message(ctx.pool(), conversation_id).await? else {
+            return Ok(Vec::new());
+        };
+        let items = attachments::of_messages(ctx.pool(), &[message.id]).await?;
+        if items.iter().any(|item| item.status == attachments::PENDING)
+            && let Err(error) = crate::media::process(ctx, message.id, false).await
+        {
+            tracing::warn!(%error, message_id = %message.id, "could not fetch the attachments");
+        }
+        Ok(attachments::of_messages(ctx.pool(), &[message.id])
+            .await?
+            .into_iter()
+            .filter(|item| item.status == attachments::STORED)
+            .filter_map(|item| {
+                Some(ConversationFile {
+                    file_id: item.file_id?,
+                    name: item.filename.unwrap_or_default(),
+                    mime_type: item.mime_type.unwrap_or_default(),
+                    size: item.size,
+                })
             })
             .collect())
     }

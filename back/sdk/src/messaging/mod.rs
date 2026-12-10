@@ -303,6 +303,14 @@ pub struct TranscriptLine {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConversationFile {
+    pub file_id: uuid::Uuid,
+    pub name: String,
+    pub mime_type: String,
+    pub size: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConversationInfo {
     pub id: uuid::Uuid,
     pub channel_id: uuid::Uuid,
@@ -326,6 +334,14 @@ pub trait ConversationHandling: Send + Sync {
         conversation_id: uuid::Uuid,
         limit: u32,
     ) -> Result<Vec<TranscriptLine>, AppError>;
+
+    async fn inbound_files(
+        &self,
+        _ctx: &crate::Ctx<'_>,
+        _conversation_id: uuid::Uuid,
+    ) -> Result<Vec<ConversationFile>, AppError> {
+        Ok(Vec::new())
+    }
 
     async fn release(
         &self,

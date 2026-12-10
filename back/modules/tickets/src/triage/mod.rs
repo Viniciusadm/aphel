@@ -1,3 +1,4 @@
+pub(crate) mod digest;
 pub(crate) mod http;
 mod split;
 mod store;
@@ -476,9 +477,18 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
     let subject = text(record, "subject").unwrap_or_default();
     let excerpt = text(record, "excerpt").unwrap_or_default();
     let channel = text(record, "channel").unwrap_or("other");
-    let body = split::full_text(ctx, conversation_id, excerpt).await;
-    let parts = split::requests(ctx, subject, &body).await;
-    let mut first = None;
+    let message = split::full_text(ctx, conversation_id, excerpt).await;
+    let attached =
+        split::attachments(ctx, conversation_id, split::SPLIT_FILES, split::SPLIT_BYTES).await;
+    let parts = split::requests(ctx, subject, &message, &attached).await;
+    let body = if attached.names.is_empty() {
+        message
+    } else {
+        format!("{message}\n\nAnexos: {}", attached.names.join(", "))
+            .trim()
+            .to_owned()
+    };
+    let mut opened = Vec::new();
     if parts.len() > 1 {
         let total = parts.len();
         for (index, part) in parts.into_iter().enumerate() {
@@ -500,19 +510,27 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
                 Some(part.service_id),
             )
             .await?;
-            first = first.or(ticket);
+            opened.extend(ticket);
         }
     } else {
-        first = crate::intake::open_ticket(
-            ctx,
-            conversation_id,
-            subject,
-            &body,
-            channel,
-            Some(contact.to_owned()),
-            parts.first().map(|part| part.service_id),
-        )
-        .await?;
+        opened.extend(
+            crate::intake::open_ticket(
+                ctx,
+                conversation_id,
+                subject,
+                &body,
+                channel,
+                Some(contact.to_owned()),
+                parts.first().map(|part| part.service_id),
+            )
+            .await?,
+        );
+    }
+    if let Some(conversation_id) = conversation_id
+        && !attached.names.is_empty()
+        && !opened.is_empty()
+    {
+        digest::enqueue(ctx, conversation_id, subject, &opened).await?;
     }
     if let (Some(conversation_id), Some(links), Ok(contact)) = (
         conversation_id,
@@ -527,7 +545,7 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
             )
             .await?;
     }
-    Ok(first)
+    Ok(opened.first().copied())
 }
 
 pub(crate) async fn release_for_contact(ctx: &Ctx<'_>, contact: &Value) -> Result<(), AppError> {
