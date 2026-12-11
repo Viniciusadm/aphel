@@ -296,13 +296,15 @@ function Refresh-Status {
 function Refresh-Uploads {
     $result = Invoke-Connector @('history', '--json', '--limit', '300')
     $events = @()
-    try { $events = @($result.Out | ConvertFrom-Json) } catch {}
+    try { $events = @($result.Out | ConvertFrom-Json | ForEach-Object { $_ }) } catch {}
     $list.BeginUpdate()
     $list.Items.Clear()
     $today = 0
     foreach ($event in $events) {
         if (-not $event) { continue }
-        $when = [DateTime]::Parse($event.at).ToLocalTime()
+        $parsed = [DateTimeOffset]::MinValue
+        if (-not [DateTimeOffset]::TryParse([string]$event.at, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::AssumeUniversal, [ref]$parsed)) { continue }
+        $when = $parsed.LocalDateTime
         if ($when -gt (Get-Date).AddDays(-1)) { $today++ }
         $label = $labels[$event.status]
         if (-not $label) { $label = @($event.status, '#334155') }
