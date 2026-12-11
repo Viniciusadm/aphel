@@ -4,7 +4,6 @@ import type { components } from '@/modules/assistant/api-types'
 
 type Schemas = components['schemas']
 export type MyAssistant = Schemas['MyAssistantResponse']
-export type MyChannel = Schemas['MyChannelResponse']
 export type LinkCode = Schemas['CodeResponse']
 export type AssistantSettings = Schemas['SettingsResponse']
 
@@ -20,18 +19,18 @@ export const assistantKeys = {
 
 export const assistantApi = {
   me: () => api.get<MyAssistant>('/v1/assistant/me'),
-  createCode: (channelId: string) => api.post<LinkCode>('/v1/assistant/me/codes', { channel_id: channelId }),
+  createCode: () => api.post<LinkCode>('/v1/assistant/me/codes'),
   unlink: (linkId: string) => api.delete<void>(`/v1/assistant/me/links/${encodeURIComponent(linkId)}`),
   settings: () => api.get<AssistantSettings>('/v1/assistant/settings'),
-  saveSettings: (channelIds: string[]) => api.put<AssistantSettings>('/v1/assistant/settings', { channel_ids: channelIds }),
+  connectTelegram: (token: string) => api.put<AssistantSettings>('/v1/assistant/settings/telegram', { token }),
+  disconnectTelegram: () => api.delete<void>('/v1/assistant/settings/telegram'),
 }
 
-export function useMyAssistant(waitingChannelId: string | null) {
+export function useMyAssistant(waiting: boolean) {
   return useQuery({
     queryKey: assistantKeys.me(),
     queryFn: assistantApi.me,
-    refetchInterval: (query) =>
-      waitingChannelId && !query.state.data?.channels.find((channel) => channel.id === waitingChannelId)?.link ? 4000 : false,
+    refetchInterval: (query) => (waiting && !query.state.data?.link ? 4000 : false),
   })
 }
 

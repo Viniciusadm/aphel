@@ -1,9 +1,6 @@
 import { Bot } from 'lucide-react'
 import { defineModule } from '@/kernel/modules/define'
-import { lazyComponent } from '@/lib/lazy-component'
 import { ASSISTANT_KEY, MANAGE_PERMISSION, USE_PERMISSION } from './api'
-
-const ChannelsSection = lazyComponent(async () => (await import('./ChannelsSection')).ChannelsSection)
 
 const assistantModule = defineModule({
   key: ASSISTANT_KEY,
@@ -18,7 +15,15 @@ const assistantModule = defineModule({
       permission: USE_PERMISSION,
       lazy: async () => ({ Component: (await import('./AccountPage')).AccountPage }),
     })
-    app.slot('messaging.channels.sections', { key: 'assistant', permission: [MANAGE_PERMISSION], render: () => <ChannelsSection /> })
+    app.settings('integrations', {
+      group: 'connections',
+      path: 'assistant',
+      label: 'telegram.label',
+      description: 'telegram.menuDescription',
+      icon: Bot,
+      permission: MANAGE_PERMISSION,
+      lazy: async () => ({ Component: (await import('./TelegramPage')).TelegramPage }),
+    })
   },
 })
 

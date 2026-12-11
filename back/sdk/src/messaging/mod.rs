@@ -48,9 +48,6 @@ pub trait MessagingChannel: Send + Sync {
     fn reply_window(&self) -> Option<ReplyWindow> {
         self.rules().and_then(|rules| rules.reply_window)
     }
-    fn start_link(&self, config: &Value, code: &str) -> Option<String> {
-        start_link_from(self.definition().start_link.as_deref()?, config, code)
-    }
     fn secret_names(&self) -> Vec<&'static str>;
     fn required_secrets(&self) -> Vec<&'static str>;
     fn validate_config(&self, config: &Value) -> ValidatedConfig;
@@ -242,55 +239,6 @@ pub fn conversation_routers(ctx: &crate::Ctx<'_>) -> Vec<std::sync::Arc<dyn Conv
     ctx.app().contributions::<dyn ConversationRouter>()
 }
 
-pub fn start_link_from(template: &str, config: &Value, code: &str) -> Option<String> {
-    let mut link = String::with_capacity(template.len() + code.len());
-    let mut rest = template;
-    while let Some(start) = rest.find('{') {
-        let end = start + rest[start..].find('}')?;
-        link.push_str(&rest[..start]);
-        let key = &rest[start + 1..end];
-        let value = match key {
-            "code" => code,
-            _ => config
-                .get(key)
-                .and_then(Value::as_str)
-                .map(|value| value.trim().trim_start_matches('@'))
-                .filter(|value| !value.is_empty())?,
-        };
-        link.push_str(value);
-        rest = &rest[end + 1..];
-    }
-    link.push_str(rest);
-    Some(link)
-}
-
-pub struct PeerRequest<'a> {
-    pub channel_id: uuid::Uuid,
-    pub channel_kind: &'a str,
-    pub peer: &'a str,
-    pub body: &'a str,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PeerClaim {
-    pub user_id: String,
-}
-
-#[async_trait]
-pub trait PeerHandler: Send + Sync {
-    fn key(&self) -> &'static str;
-
-    async fn claims(
-        &self,
-        ctx: &crate::Ctx<'_>,
-        request: &PeerRequest<'_>,
-    ) -> Result<Option<PeerClaim>, AppError>;
-}
-
-pub fn peer_handlers(ctx: &crate::Ctx<'_>) -> Vec<std::sync::Arc<dyn PeerHandler>> {
-    ctx.app().contributions::<dyn PeerHandler>()
-}
-
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SenderRules {
     pub blocked: Vec<String>,
@@ -372,29 +320,8 @@ pub struct ConversationInfo {
     pub links: Vec<aphel_kernel::application::shared::RecordRef>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ChannelInfo {
-    pub id: uuid::Uuid,
-    pub kind: String,
-    pub name: String,
-    pub is_active: bool,
-}
-
 #[async_trait]
 pub trait ConversationHandling: Send + Sync {
-    async fn channels(&self, _ctx: &crate::Ctx<'_>) -> Result<Vec<ChannelInfo>, AppError> {
-        Ok(Vec::new())
-    }
-
-    async fn start_link(
-        &self,
-        _ctx: &crate::Ctx<'_>,
-        _channel_id: uuid::Uuid,
-        _code: &str,
-    ) -> Result<Option<String>, AppError> {
-        Ok(None)
-    }
-
     async fn conversation(
         &self,
         ctx: &crate::Ctx<'_>,

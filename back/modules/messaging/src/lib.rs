@@ -171,11 +171,6 @@ impl Module for MessagingModule {
                 "service that sent a message",
                 include_str!("../migrations/0006_message_service.sql"),
             ))
-            .migration(Migration::new(
-                7,
-                "conversations private to one member",
-                include_str!("../migrations/0007_private_conversations.sql"),
-            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {

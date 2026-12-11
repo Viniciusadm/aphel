@@ -8,8 +8,8 @@ use crate::store::{self, attachments};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::messaging::{
-    CONVERSATION_RELEASED, ChannelInfo, ConversationFile, ConversationHandling, ConversationInfo,
-    RecordReplies, SentReply, TranscriptLine,
+    CONVERSATION_RELEASED, ConversationFile, ConversationHandling, ConversationInfo, RecordReplies,
+    SentReply, TranscriptLine,
 };
 use aphel_sdk::platform::application::shared::{FieldChange, RecordRef};
 
@@ -92,35 +92,6 @@ pub(crate) async fn release(
 
 #[async_trait]
 impl ConversationHandling for Handling {
-    async fn channels(&self, ctx: &Ctx<'_>) -> Result<Vec<ChannelInfo>, AppError> {
-        Ok(store::list_channels(ctx.pool())
-            .await?
-            .into_iter()
-            .map(|channel| ChannelInfo {
-                id: channel.id,
-                kind: channel.kind.as_str().to_owned(),
-                name: channel.name,
-                is_active: channel.is_active,
-            })
-            .collect())
-    }
-
-    async fn start_link(
-        &self,
-        ctx: &Ctx<'_>,
-        channel_id: Uuid,
-        code: &str,
-    ) -> Result<Option<String>, AppError> {
-        let Some(channel) = store::find_channel(ctx.pool(), channel_id).await? else {
-            return Ok(None);
-        };
-        Ok(
-            aphel_sdk::messaging::channel_provider(channel.kind.as_str())
-                .ok()
-                .and_then(|provider| provider.start_link(&channel.config, code)),
-        )
-    }
-
     async fn conversation(
         &self,
         ctx: &Ctx<'_>,

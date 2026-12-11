@@ -241,8 +241,12 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
-| `assistant_channel_not_found` | 404 | The assistant does not answer on this channel: it is not a messaging channel of the organization, it is turned off, or the assistant is not on for it in **Integrações › Canais de mensagem**. |
-| `assistant_link_not_found` | 404 | The link between the chat account and the user no longer exists. |
+| `assistant_bot_missing` | 404 | No Telegram bot is connected to the assistant yet; an administrator connects one in **Integrações › Assistente**. |
+| `assistant_link_not_found` | 404 | The link between the Telegram account and the user no longer exists. |
+| `assistant_telegram_token_invalid` | 422 | The text pasted is not a bot token, or Telegram refused it. Copy the token BotFather shows again. |
+| `assistant_telegram_refused` | 422 | Telegram refused the request, for example the webhook address because the organization's public address is not HTTPS. The message says why. |
+| `assistant_telegram_unreachable` | 503 | Telegram did not answer. Try again in a moment. |
+| `assistant_webhook_rejected` | 401 | A call to the assistant's webhook without the secret registered with the bot. |
 
 ### AI agents (`ai`)
 

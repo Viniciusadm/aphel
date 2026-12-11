@@ -223,7 +223,6 @@ pub(crate) async fn send(
                 status: "open".to_owned(),
                 assignee_user_id: None,
                 handler: None,
-                private_user_id: None,
                 unread_count: 0,
                 last_message_at: now,
                 last_inbound_at: None,

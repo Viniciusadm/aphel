@@ -6368,7 +6368,7 @@
         "operationId": "assistant_me",
         "responses": {
           "200": {
-            "description": "Channels where the assistant answers and the user's link on each one",
+            "description": "The assistant's Telegram bot, when one is connected, and the user's link to it",
             "content": {
               "application/json": {
                 "schema": {
@@ -6437,19 +6437,9 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCodeRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "201": {
-            "description": "One-time code, valid for 15 minutes, that links the account that sends it on the channel to the user. A new code replaces the previous one. `start_link` opens the chat with the code already filled when the channel supports it",
+            "description": "One-time code, valid for 15 minutes, that links the Telegram account that sends it to the user. A new code replaces the previous one. `start_link` opens the bot with the code already filled",
             "content": {
               "application/json": {
                 "schema": {
@@ -6479,7 +6469,7 @@
             }
           },
           "404": {
-            "description": "The assistant does not answer on this channel (`assistant_channel_not_found`)",
+            "description": "No Telegram bot is connected (`assistant_bot_missing`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -6549,7 +6539,7 @@
         ],
         "responses": {
           "204": {
-            "description": "The account on the channel no longer reaches the assistant as this user"
+            "description": "The Telegram account no longer reaches the assistant as this user"
           },
           "401": {
             "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
@@ -6601,7 +6591,7 @@
         "operationId": "assistant_settings_get",
         "responses": {
           "200": {
-            "description": "Messaging channels and whether the assistant answers linked members on each one",
+            "description": "The Telegram bot the assistant answers on, when one is connected",
             "content": {
               "application/json": {
                 "schema": {
@@ -6650,17 +6640,19 @@
           }
         ],
         "x-aphel-module": "assistant"
-      },
+      }
+    },
+    "/api/v1/assistant/settings/telegram": {
       "put": {
         "tags": [
           "assistant"
         ],
-        "operationId": "assistant_settings_update",
+        "operationId": "assistant_telegram_connect",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateSettingsRequest"
+                "$ref": "#/components/schemas/ConnectTelegramRequest"
               }
             }
           },
@@ -6668,7 +6660,7 @@
         },
         "responses": {
           "200": {
-            "description": "Channels where the assistant answers, replaced. Messages from linked accounts on other channels go to the shared inbox again",
+            "description": "The bot was checked with Telegram and its webhook now points to this Aphel. The token is kept in the vault and replaces the previous bot; existing links keep working because Telegram chat ids belong to the person, not to the bot",
             "content": {
               "application/json": {
                 "schema": {
@@ -6697,8 +6689,68 @@
               }
             }
           },
-          "404": {
-            "description": "Unknown channel (`assistant_channel_not_found`)",
+          "422": {
+            "description": "Telegram refused the token or the webhook (`assistant_telegram_token_invalid`, `assistant_telegram_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Telegram did not answer (`assistant_telegram_unreachable`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "assistant"
+      },
+      "delete": {
+        "tags": [
+          "assistant"
+        ],
+        "operationId": "assistant_telegram_disconnect",
+        "responses": {
+          "204": {
+            "description": "The bot's webhook was removed and its token deleted from the vault. Links stay, ready for the next bot"
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `assistant.manage` (`permission_denied`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -52776,6 +52828,85 @@
         "x-aphel-module": "proposals"
       }
     },
+    "/api/v1/public/assistant/telegram": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Receive the assistant bot's updates",
+        "description": "Called by Telegram for the bot connected to the assistant. The `X-Telegram-Bot-Api-Secret-Token` header must match the secret registered with the webhook; the update is queued and answered by the worker.",
+        "operationId": "assistant_telegram_webhook",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The Telegram update, as sent",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Update queued"
+          },
+          "401": {
+            "description": "Missing or wrong secret header (`assistant_webhook_rejected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "assistant"
+      }
+    },
     "/api/v1/public/book/manage/{token}": {
       "get": {
         "tags": [
@@ -83458,6 +83589,25 @@
           }
         }
       },
+      "BotResponse": {
+        "type": "object",
+        "required": [
+          "username",
+          "name",
+          "connected_at"
+        ],
+        "properties": {
+          "connected_at": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
       "BotSessionResponse": {
         "type": "object",
         "required": [
@@ -85176,12 +85326,6 @@
               "$ref": "#/components/schemas/ChannelField"
             }
           },
-          "start_link": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "webhook_path": {
             "type": [
               "string",
@@ -85649,7 +85793,8 @@
         "required": [
           "code",
           "command",
-          "expires_at"
+          "expires_at",
+          "start_link"
         ],
         "properties": {
           "code": {
@@ -85662,10 +85807,7 @@
             "type": "string"
           },
           "start_link": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           }
         }
       },
@@ -86543,6 +86685,17 @@
           "apply",
           "skip"
         ]
+      },
+      "ConnectTelegramRequest": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
       },
       "ConnectorRequest": {
         "type": "object",
@@ -87911,17 +88064,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "CreateCodeRequest": {
-        "type": "object",
-        "required": [
-          "channel_id"
-        ],
-        "properties": {
-          "channel_id": {
-            "type": "string"
-          }
-        }
       },
       "CreateCustomObjectRequest": {
         "type": "object",
@@ -92537,7 +92679,8 @@
             "required": [
               "code",
               "command",
-              "expires_at"
+              "expires_at",
+              "start_link"
             ],
             "properties": {
               "code": {
@@ -92550,10 +92693,7 @@
                 "type": "string"
               },
               "start_link": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string"
               }
             }
           }
@@ -99005,15 +99145,22 @@
         "properties": {
           "data": {
             "type": "object",
-            "required": [
-              "channels"
-            ],
             "properties": {
-              "channels": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/MyChannelResponse"
-                }
+              "bot_username": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "link": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LinkResponse"
+                  }
+                ]
               }
             }
           }
@@ -103798,15 +103945,16 @@
         "properties": {
           "data": {
             "type": "object",
-            "required": [
-              "channels"
-            ],
             "properties": {
-              "channels": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/SettingsChannelResponse"
-                }
+              "telegram": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BotResponse"
+                  }
+                ]
               }
             }
           }
@@ -106129,12 +106277,6 @@
                   "items": {
                     "$ref": "#/components/schemas/ChannelField"
                   }
-                },
-                "start_link": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
                 },
                 "webhook_path": {
                   "type": [
@@ -121767,17 +121909,17 @@
           "created_at"
         ],
         "properties": {
+          "chat_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "created_at": {
             "type": "string"
           },
           "id": {
             "type": "string"
-          },
-          "peer_name": {
-            "type": [
-              "string",
-              "null"
-            ]
           }
         }
       },
@@ -123768,31 +123910,12 @@
       },
       "MyAssistantResponse": {
         "type": "object",
-        "required": [
-          "channels"
-        ],
         "properties": {
-          "channels": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MyChannelResponse"
-            }
-          }
-        }
-      },
-      "MyChannelResponse": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "kind"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
+          "bot_username": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "link": {
             "oneOf": [
@@ -123803,9 +123926,6 @@
                 "$ref": "#/components/schemas/LinkResponse"
               }
             ]
-          },
-          "name": {
-            "type": "string"
           }
         }
       },
@@ -141325,44 +141445,18 @@
         },
         "additionalProperties": false
       },
-      "SettingsChannelResponse": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "kind",
-          "is_active",
-          "enabled"
-        ],
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          },
-          "id": {
-            "type": "string"
-          },
-          "is_active": {
-            "type": "boolean"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
       "SettingsResponse": {
         "type": "object",
-        "required": [
-          "channels"
-        ],
         "properties": {
-          "channels": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SettingsChannelResponse"
-            }
+          "telegram": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BotResponse"
+              }
+            ]
           }
         }
       },
@@ -145204,20 +145298,6 @@
         },
         "additionalProperties": false
       },
-      "UpdateSettingsRequest": {
-        "type": "object",
-        "required": [
-          "channel_ids"
-        ],
-        "properties": {
-          "channel_ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
       "UpdateStageRequest": {
         "type": "object",
         "properties": {
@@ -146639,6 +146719,11 @@
       "x-aphel-module": "assignment"
     },
     {
+      "name": "assistant",
+      "description": "Assistant: members link their Telegram accounts and use Aphel through an AI assistant",
+      "x-aphel-module": "assistant"
+    },
+    {
       "name": "automations",
       "description": "No-code automations: triggers, conditions and actions over records, versions, dry runs and run history",
       "x-aphel-module": "automations"
@@ -147007,11 +147092,6 @@
       "name": "messaging",
       "description": "Shared inbox for the channels contributed by modules and plugins",
       "x-aphel-module": "messaging"
-    },
-    {
-      "name": "assistant",
-      "description": "Assistant: members link their chat accounts and use Aphel through an AI assistant",
-      "x-aphel-module": "assistant"
     },
     {
       "name": "quotes",

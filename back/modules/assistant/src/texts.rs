@@ -20,12 +20,13 @@ pub(crate) struct Texts {
     pub(crate) change_record: &'static str,
     pub(crate) run_tool: &'static str,
     pub(crate) ask_confirmation: &'static str,
+    pub(crate) text_only: &'static str,
 }
 
 const PT: Texts = Texts {
     welcome: "Pronto, {name}. Pode perguntar ou pedir alterações nos dados do Aphel. Envie /ajuda para ver como funciona.",
-    invalid_code: "Esse código não vale mais. Gere outro em Minha conta → Assistente e envie /start com o código novo.",
-    not_linked: "Esta conta ainda não está ligada a ninguém no Aphel. Em Minha conta → Assistente, gere um código e envie /start com ele.",
+    invalid_code: "Esse código não vale mais. Gere outro em Minha conta → Assistente e abra o link de novo.",
+    not_linked: "Esta conta ainda não está ligada a ninguém no Aphel. Para usar, abra o Aphel em Minha conta → Assistente e toque em Vincular Telegram.",
     access_off: "Seu acesso ao assistente está desligado. Peça ao administrador do Aphel.",
     unlinked: "Esta conta foi desligada do seu usuário no Aphel.",
     restarted: "Certo, começando do zero.",
@@ -44,12 +45,13 @@ const PT: Texts = Texts {
     change_record: "Alterar {record}:",
     run_tool: "Executar \"{tool}\":",
     ask_confirmation: "Confirma?",
+    text_only: "Por enquanto eu só entendo mensagens de texto.",
 };
 
 const EN: Texts = Texts {
     welcome: "All set, {name}. Ask questions or ask for changes to Aphel data. Send /help to see how it works.",
-    invalid_code: "That code is no longer valid. Create another one in My account → Assistant and send /start with the new code.",
-    not_linked: "This account is not linked to anyone in Aphel yet. In My account → Assistant, create a code and send /start with it.",
+    invalid_code: "That code is no longer valid. Create another one in My account → Assistant and open the link again.",
+    not_linked: "This account is not linked to anyone in Aphel yet. To use it, open Aphel in My account → Assistant and choose Link Telegram.",
     access_off: "Your access to the assistant is turned off. Ask your Aphel administrator.",
     unlinked: "This account was unlinked from your Aphel user.",
     restarted: "Sure, starting over.",
@@ -68,6 +70,7 @@ const EN: Texts = Texts {
     change_record: "Change {record}:",
     run_tool: "Run \"{tool}\":",
     ask_confirmation: "Confirm?",
+    text_only: "For now I only understand text messages.",
 };
 
 pub(crate) fn texts(locale: &str) -> &'static Texts {

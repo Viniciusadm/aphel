@@ -2,32 +2,28 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::{Duration, Utc};
-use serde_json::{Value, json};
+use serde_json::Value;
 use uuid::Uuid;
 
 use crate::link::{hash_code, start_code};
-use crate::store::{self, Link, PENDING_CANCELLED, PENDING_DONE, Pending};
+use crate::store::{self, Line, Link, PENDING_CANCELLED, PENDING_DONE, Pending};
+use crate::telegram::{self, Telegram, Update};
 use crate::texts::{Texts, texts};
 use crate::tools::{self, Outcome, Toolbox};
 use crate::values::Members;
-use crate::{ACTOR, HANDLER, KEY, SETTING_INSTRUCTIONS, TASK, USE};
+use crate::{ACTOR, KEY, SETTING_INSTRUCTIONS, TASK, USE, bot};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::ai::{AiCallOptions, AiContent, AiMessage, AiRequest, AiRole, truncate};
-use aphel_sdk::messaging::{
-    ChoiceOption, HANDLER_KEY, MESSAGE_RECEIVED, OutgoingContent, TranscriptLine,
-    conversation_handling,
-};
 use aphel_sdk::module::WorkerEnv;
 use aphel_sdk::platform::application::access::Authorizer;
-use aphel_sdk::platform::application::shared::{DomainEvent, EventConsumer};
+use aphel_sdk::platform::application::shared::{JobContext, JobHandler};
 use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::platform::infrastructure::repositories::mysql_access::build_requester_scope;
 use aphel_sdk::platform::modules::module_settings;
 use aphel_sdk::points::UserId;
-use aphel_sdk::{OperationKey, operation};
 
-const OP_REPLY: OperationKey<Value, Value> = operation!("messaging.reply");
+pub(crate) const UPDATE_JOB: &str = "assistant.update";
 const TRANSCRIPT_LINES: u32 = 60;
 const CONTEXT_LINES: usize = 20;
 const MAX_ROUNDS: usize = 6;
@@ -50,29 +46,14 @@ Rules:
 - To change data call update_record (or the tool for that action) once, with every change for that record. The user confirms with buttons before anything is saved, so do not ask for confirmation yourself and do not say it is done.
 - Fields with sensitive data (passwords, access credentials) are never shown or changed here: tell the user to open Aphel.";
 
-pub(crate) struct Consumer {
+pub(crate) struct UpdateJob {
     env: WorkerEnv,
 }
 
-impl Consumer {
-    pub(crate) fn shared(env: WorkerEnv) -> Arc<dyn EventConsumer> {
+impl UpdateJob {
+    pub(crate) fn shared(env: WorkerEnv) -> Arc<dyn JobHandler> {
         Arc::new(Self { env })
     }
-}
-
-fn text(payload: &Value, key: &str) -> Option<String> {
-    payload.get(key).and_then(Value::as_str).map(str::to_owned)
-}
-
-fn uuid(payload: &Value, key: &str) -> Option<Uuid> {
-    payload
-        .get(key)
-        .and_then(Value::as_str)
-        .and_then(|value| Uuid::parse_str(value).ok())
-}
-
-fn is_start_command(body: &str) -> bool {
-    command(body).is_some_and(|command| crate::link::START_COMMANDS.contains(&command.as_str()))
 }
 
 fn command(body: &str) -> Option<String> {
@@ -82,155 +63,80 @@ fn command(body: &str) -> Option<String> {
         .then(|| first.split('@').next().unwrap_or(first).to_lowercase())
 }
 
-struct Incoming {
-    conversation_id: Uuid,
-    channel_id: Uuid,
-    peer: String,
-    peer_name: Option<String>,
-    option_id: Option<String>,
-}
-
 #[async_trait]
-impl EventConsumer for Consumer {
-    fn name(&self) -> &str {
-        "assistant.messages"
+impl JobHandler for UpdateJob {
+    fn kind(&self) -> &str {
+        UPDATE_JOB
     }
 
-    fn accepts(&self, event_type: &str) -> bool {
-        event_type == MESSAGE_RECEIVED
-    }
-
-    async fn consume(&self, event: &DomainEvent) -> Result<(), AppError> {
-        let payload = &event.payload;
-        if payload.get("direction").and_then(Value::as_str) == Some("out") {
+    async fn handle(&self, _context: &JobContext, payload: Value) -> Result<(), AppError> {
+        let Some(update) = telegram::read_update(&payload) else {
             return Ok(());
-        }
-        let handler = payload.get(HANDLER_KEY).and_then(Value::as_str);
-        let unlinked_start = handler.is_none()
-            && text(payload, "excerpt").is_some_and(|body| is_start_command(&body));
-        if handler != Some(HANDLER) && !unlinked_start {
-            return Ok(());
-        }
-        let (Some(conversation_id), Some(channel_id), Some(peer)) = (
-            uuid(payload, "conversation_id"),
-            uuid(payload, "channel_id"),
-            text(payload, "peer"),
-        ) else {
-            return Ok(());
-        };
-        let incoming = Incoming {
-            conversation_id,
-            channel_id,
-            peer,
-            peer_name: text(payload, "peer_name"),
-            option_id: text(payload, "option_id"),
         };
         let scope = AccessScope::system().acting_as(ACTOR, KEY);
         let ctx = self.env.ctx(&scope).await?;
-        if unlinked_start {
-            if !store::channel_enabled(ctx.pool(), incoming.channel_id).await?
-                || store::link_of_peer(ctx.pool(), incoming.channel_id, &incoming.peer)
-                    .await?
-                    .is_some()
-            {
-                return Ok(());
-            }
-            let turn = Turn::new(&self.env, &ctx, incoming).await?;
-            let body = turn.body();
-            let answer = if start_code(&body).is_some() || body.split_whitespace().nth(1).is_some()
-            {
-                turn.texts.invalid_code
-            } else {
-                turn.texts.not_linked
-            };
-            return turn.say(answer).await;
+        let Some(token) = bot::token(&ctx).await? else {
+            return Ok(());
+        };
+        let locale = ctx
+            .organization_locale()
+            .await
+            .unwrap_or_else(|_| "pt-BR".to_owned());
+        Turn {
+            env: &self.env,
+            system: &ctx,
+            telegram: Telegram::new(&token),
+            texts: texts(&locale),
+            locale,
+            update,
         }
-        Turn::new(&self.env, &ctx, incoming).await?.handle().await
+        .handle()
+        .await
     }
 }
 
 struct Turn<'a> {
     env: &'a WorkerEnv,
     system: &'a Ctx<'a>,
-    incoming: Incoming,
+    telegram: Telegram<'a>,
+    update: Update,
     locale: String,
     texts: &'static Texts,
-    lines: Vec<TranscriptLine>,
 }
 
-impl<'a> Turn<'a> {
-    async fn new(
-        env: &'a WorkerEnv,
-        system: &'a Ctx<'a>,
-        incoming: Incoming,
-    ) -> Result<Self, AppError> {
-        let locale = system
-            .organization_locale()
-            .await
-            .unwrap_or_else(|_| "pt-BR".to_owned());
-        let lines = match conversation_handling(system.services()) {
-            Some(handling) => {
-                handling
-                    .transcript(system, incoming.conversation_id, TRANSCRIPT_LINES)
-                    .await?
-            }
-            None => Vec::new(),
-        };
-        Ok(Self {
-            env,
-            system,
-            incoming,
-            texts: texts(&locale),
-            locale,
-            lines,
-        })
-    }
-
-    fn body(&self) -> String {
-        self.lines
-            .iter()
-            .rev()
-            .find(|line| line.inbound)
-            .map(|line| line.body.trim().to_owned())
-            .unwrap_or_default()
-    }
-
-    async fn reply(&self, body: &str, content: OutgoingContent) -> Result<(), AppError> {
-        self.system
-            .call(
-                OP_REPLY,
-                json!({
-                    "conversation_id": self.incoming.conversation_id.to_string(),
-                    "body": body,
-                    "content": content,
-                }),
-            )
-            .await
-            .map(|_| ())
-    }
-
+impl Turn<'_> {
     async fn say(&self, body: &str) -> Result<(), AppError> {
         for part in split(body, REPLY_CHARS) {
-            self.reply(&part, OutgoingContent::Text).await?;
+            self.telegram.send(&self.update.chat_id, &part, &[]).await?;
         }
         Ok(())
     }
 
+    async fn tell(&self, link: &Link, body: &str) -> Result<(), AppError> {
+        store::add_line(self.system.pool(), link.id, false, body, Utc::now()).await?;
+        self.say(body).await
+    }
+
     async fn handle(self) -> Result<(), AppError> {
         let pool = self.system.pool();
-        let body = self.body();
+        let body = self.update.text.clone();
         let now = Utc::now();
+        if let Some(callback) = &self.update.callback {
+            self.telegram.answer_callback(&callback.id).await;
+            if let Some(message_id) = callback.message_id {
+                self.telegram
+                    .drop_buttons(&self.update.chat_id, message_id)
+                    .await;
+            }
+        }
         if let Some(code) = start_code(&body) {
-            return match store::take_code(pool, &hash_code(&code), self.incoming.channel_id, now)
-                .await?
-            {
+            return match store::take_code(pool, &hash_code(&code), now).await? {
                 Some(user_id) => {
                     store::save_link(
                         pool,
                         &user_id,
-                        self.incoming.channel_id,
-                        &self.incoming.peer,
-                        self.incoming.peer_name.as_deref(),
+                        &self.update.chat_id,
+                        self.update.chat_name.as_deref(),
                         now,
                     )
                     .await?;
@@ -244,10 +150,17 @@ impl<'a> Turn<'a> {
                 None => self.say(self.texts.invalid_code).await,
             };
         }
-        let Some(link) =
-            store::link_of_peer(pool, self.incoming.channel_id, &self.incoming.peer).await?
-        else {
-            return self.say(self.texts.not_linked).await;
+        let Some(link) = store::link_of_chat(pool, &self.update.chat_id).await? else {
+            let attempted_code = command(&body)
+                .is_some_and(|command| crate::link::START_COMMANDS.contains(&command.as_str()))
+                && body.split_whitespace().nth(1).is_some();
+            return self
+                .say(if attempted_code {
+                    self.texts.invalid_code
+                } else {
+                    self.texts.not_linked
+                })
+                .await;
         };
         if let Some(command) = command(&body) {
             if NEW_COMMANDS.contains(&command.as_str()) {
@@ -269,13 +182,23 @@ impl<'a> Turn<'a> {
         let ctx = self.env.ctx(&scope).await?;
         let members = Members::new(store::active_members(pool).await?);
         let toolbox = Toolbox::new(&ctx);
-        if let Some(option) = self.incoming.option_id.as_deref()
-            && let Some(answer) = self.answer(&ctx, &link, &members, &toolbox, option).await?
-        {
-            return self.say(&answer).await;
+        if let Some(callback) = &self.update.callback {
+            if let Some(answer) = self
+                .answer(&ctx, &link, &members, &toolbox, &callback.data)
+                .await?
+            {
+                return self.tell(&link, &answer).await;
+            }
+            return Ok(());
+        }
+        if body.is_empty() {
+            return self.say(self.texts.text_only).await;
         }
         store::cancel_pending(pool, link.id).await?;
-        self.converse(&ctx, &link, &members, &toolbox).await
+        store::add_line(pool, link.id, true, &body, now).await?;
+        self.telegram.typing(&self.update.chat_id).await;
+        let lines = store::recent_lines(pool, link.id, link.context_from, TRANSCRIPT_LINES).await?;
+        self.converse(&ctx, &link, &members, &toolbox, &lines).await
     }
 
     async fn user_scope(&self, link: &Link) -> Result<Option<AccessScope>, AppError> {
@@ -333,9 +256,8 @@ impl<'a> Turn<'a> {
         ))
     }
 
-    fn history(&self, link: &Link) -> Vec<AiMessage> {
-        let recent: Vec<&TranscriptLine> = self
-            .lines
+    fn history(link: &Link, lines: &[Line]) -> Vec<AiMessage> {
+        let recent: Vec<&Line> = lines
             .iter()
             .filter(|line| line.at >= link.context_from)
             .filter(|line| !line.body.trim().is_empty())
@@ -407,8 +329,9 @@ impl<'a> Turn<'a> {
         link: &Link,
         members: &Members,
         toolbox: &Toolbox,
+        lines: &[Line],
     ) -> Result<(), AppError> {
-        let mut messages = self.history(link);
+        let mut messages = Self::history(link, lines);
         if messages.is_empty() {
             return self.say(self.texts.help).await;
         }
@@ -422,7 +345,7 @@ impl<'a> Turn<'a> {
             let outcome = gateway
                 .complete(
                     ctx,
-                    AiCallOptions::task(TASK).correlated(self.incoming.conversation_id.to_string()),
+                    AiCallOptions::task(TASK).correlated(link.id.to_string()),
                     AiRequest::new(system.clone(), messages.clone(), MAX_TOKENS)
                         .temperature(0.2)
                         .tools(definitions.clone()),
@@ -435,11 +358,14 @@ impl<'a> Turn<'a> {
             if response.tool_calls.is_empty() {
                 let answer = response.text.trim();
                 return self
-                    .say(if answer.is_empty() {
-                        self.texts.busy
-                    } else {
-                        answer
-                    })
+                    .tell(
+                        link,
+                        if answer.is_empty() {
+                            self.texts.busy
+                        } else {
+                            answer
+                        },
+                    )
                     .await;
             }
             let mut said = Vec::new();
@@ -487,7 +413,7 @@ impl<'a> Turn<'a> {
             if let Some(proposal) = proposal {
                 let lead = response.text.trim();
                 if !lead.is_empty() {
-                    self.say(lead).await?;
+                    self.tell(link, lead).await?;
                 }
                 return self.ask(ctx, link, proposal).await;
             }
@@ -512,7 +438,6 @@ impl<'a> Turn<'a> {
         let pending = Pending {
             id: Uuid::now_v7(),
             link_id: link.id,
-            conversation_id: self.incoming.conversation_id,
             tool: proposal.tool,
             input: proposal.input,
             summary: proposal.summary,
@@ -527,28 +452,27 @@ impl<'a> Turn<'a> {
             &format!("{}\n\n{}", pending.summary, self.texts.ask_confirmation),
             REPLY_CHARS,
         );
-        self.reply(
-            &body,
-            OutgoingContent::Buttons {
-                options: vec![
-                    ChoiceOption {
-                        id: format!("{CONFIRM_PREFIX}{}", pending.id),
-                        title: self.texts.confirm.to_owned(),
-                        description: None,
-                    },
-                    ChoiceOption {
-                        id: format!("{CANCEL_PREFIX}{}", pending.id),
-                        title: self.texts.cancel.to_owned(),
-                        description: None,
-                    },
+        store::add_line(ctx.pool(), link.id, false, &body, Utc::now()).await?;
+        self.telegram
+            .send(
+                &self.update.chat_id,
+                &body,
+                &[
+                    (
+                        self.texts.confirm.to_owned(),
+                        format!("{CONFIRM_PREFIX}{}", pending.id),
+                    ),
+                    (
+                        self.texts.cancel.to_owned(),
+                        format!("{CANCEL_PREFIX}{}", pending.id),
+                    ),
                 ],
-            },
-        )
-        .await
+            )
+            .await
     }
 
     async fn unavailable(&self, error: &AppError) -> Result<(), AppError> {
-        tracing::warn!(%error, conversation_id = %self.incoming.conversation_id, "assistant could not reach the AI");
+        tracing::warn!(%error, "assistant could not reach the AI");
         self.say(
             &self
                 .texts

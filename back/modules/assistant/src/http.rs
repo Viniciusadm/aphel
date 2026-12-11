@@ -1,60 +1,66 @@
+use std::sync::LazyLock;
+use std::time::Duration as StdDuration;
+
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode};
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use utoipa::ToSchema;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 use uuid::Uuid;
 
+use crate::chat::UPDATE_JOB;
 use crate::link::{hash_code, new_code};
-use crate::{MANAGE, USE, store};
+use crate::store::StoredBot;
+use crate::{MANAGE, USE, bot, store, telegram};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
-use aphel_sdk::messaging::{ChannelInfo, conversation_handling};
 use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope, timestamp};
 use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{AuthContext, JsonBody};
+use aphel_sdk::platform::api::rate_limit::SharedRateLimiter;
 use aphel_sdk::platform::api::state::AppState;
 use aphel_sdk::platform::application::access::Authorizer;
+use aphel_sdk::platform::application::shared::Job;
+use aphel_sdk::platform::domain::access::AccessScope;
 
 pub(crate) const TAG: &str = "assistant";
 const CODE_MINUTES: i64 = 15;
-const CHANNEL_NOT_FOUND: &str = "assistant_channel_not_found";
+const BOT_MISSING: &str = "assistant_bot_missing";
 const LINK_NOT_FOUND: &str = "assistant_link_not_found";
+const WEBHOOK_REJECTED: &str = "assistant_webhook_rejected";
+const SECRET_HEADER: &str = "x-telegram-bot-api-secret-token";
+
+static LIMITER: LazyLock<SharedRateLimiter> =
+    LazyLock::new(|| SharedRateLimiter::new("assistant.webhook", 600, StdDuration::from_secs(60)));
 
 pub(crate) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(my_assistant))
         .routes(routes!(create_code))
         .routes(routes!(delete_link))
-        .routes(routes!(get_settings, update_settings))
+        .routes(routes!(get_settings))
+        .routes(routes!(connect_telegram, disconnect_telegram))
+}
+
+pub(crate) fn public_router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new().routes(routes!(telegram_webhook))
 }
 
 #[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct LinkResponse {
     id: String,
-    peer_name: Option<String>,
+    chat_name: Option<String>,
     created_at: String,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
-pub(crate) struct MyChannelResponse {
-    id: String,
-    name: String,
-    kind: String,
-    link: Option<LinkResponse>,
-}
-
-#[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct MyAssistantResponse {
-    channels: Vec<MyChannelResponse>,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-pub(crate) struct CreateCodeRequest {
-    channel_id: String,
+    bot_username: Option<String>,
+    link: Option<LinkResponse>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -62,49 +68,39 @@ pub(crate) struct CodeResponse {
     code: String,
     command: String,
     expires_at: String,
-    start_link: Option<String>,
+    start_link: String,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
-pub(crate) struct SettingsChannelResponse {
-    id: String,
+pub(crate) struct BotResponse {
+    username: String,
     name: String,
-    kind: String,
-    is_active: bool,
-    enabled: bool,
+    connected_at: String,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct SettingsResponse {
-    channels: Vec<SettingsChannelResponse>,
+    telegram: Option<BotResponse>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
-pub(crate) struct UpdateSettingsRequest {
-    channel_ids: Vec<String>,
+pub(crate) struct ConnectTelegramRequest {
+    token: String,
 }
 
-async fn channels(ctx: &Ctx<'_>) -> Result<Vec<ChannelInfo>, AppError> {
-    match conversation_handling(ctx.services()) {
-        Some(handling) => handling.channels(ctx).await,
-        None => Ok(Vec::new()),
-    }
-}
-
-async fn enabled_channels(ctx: &Ctx<'_>) -> Result<Vec<ChannelInfo>, AppError> {
-    let enabled = store::enabled_channels(ctx.pool()).await?;
-    Ok(channels(ctx)
-        .await?
-        .into_iter()
-        .filter(|channel| channel.is_active && enabled.contains(&channel.id))
-        .collect())
-}
-
-fn channel_not_found() -> AppError {
+fn bot_missing() -> AppError {
     AppError::not_found_code(
-        CHANNEL_NOT_FOUND,
-        "the assistant does not answer on this channel",
+        BOT_MISSING,
+        "no Telegram bot is connected to the assistant yet",
     )
+}
+
+fn bot_response(bot: StoredBot) -> BotResponse {
+    BotResponse {
+        username: bot.username,
+        name: bot.name,
+        connected_at: timestamp(bot.connected_at),
+    }
 }
 
 #[utoipa::path(
@@ -114,7 +110,7 @@ fn channel_not_found() -> AppError {
     operation_id = "assistant_me",
     security(("session_cookie" = [])),
     responses(
-        (status = 200, description = "Channels where the assistant answers and the user's link on each one", body = Data<MyAssistantResponse>),
+        (status = 200, description = "The assistant's Telegram bot, when one is connected, and the user's link to it", body = Data<MyAssistantResponse>),
         (status = 401, description = "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)", body = ErrorEnvelope),
         (status = 403, description = "Missing `assistant.use` (`permission_denied`)", body = ErrorEnvelope),
     )
@@ -125,25 +121,16 @@ async fn my_assistant(
 ) -> Result<Json<Data<MyAssistantResponse>>, ApiError> {
     tenant.scope.require(&USE)?;
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
-    let links = store::links_of_user(ctx.pool(), tenant.scope.user_id().as_str()).await?;
-    let channels = enabled_channels(&ctx)
-        .await?
-        .into_iter()
-        .map(|channel| MyChannelResponse {
-            link: links
-                .iter()
-                .find(|link| link.channel_id == channel.id)
-                .map(|link| LinkResponse {
-                    id: link.id.to_string(),
-                    peer_name: link.peer_name.clone(),
-                    created_at: timestamp(link.created_at),
-                }),
-            id: channel.id.to_string(),
-            name: channel.name,
-            kind: channel.kind,
-        })
-        .collect();
-    Ok(Json(Data::new(MyAssistantResponse { channels })))
+    let bot = store::bot(ctx.pool()).await?;
+    let link = store::link_of_user(ctx.pool(), tenant.scope.user_id().as_str()).await?;
+    Ok(Json(Data::new(MyAssistantResponse {
+        bot_username: bot.map(|bot| bot.username),
+        link: link.map(|link| LinkResponse {
+            id: link.id.to_string(),
+            chat_name: link.chat_name,
+            created_at: timestamp(link.created_at),
+        }),
+    })))
 }
 
 #[utoipa::path(
@@ -152,50 +139,36 @@ async fn my_assistant(
     tag = TAG,
     operation_id = "assistant_create_code",
     security(("session_cookie" = [])),
-    request_body = CreateCodeRequest,
     responses(
-        (status = 201, description = "One-time code, valid for 15 minutes, that links the account that sends it on the channel to the user. A new code replaces the previous one. `start_link` opens the chat with the code already filled when the channel supports it", body = Data<CodeResponse>),
+        (status = 201, description = "One-time code, valid for 15 minutes, that links the Telegram account that sends it to the user. A new code replaces the previous one. `start_link` opens the bot with the code already filled", body = Data<CodeResponse>),
         (status = 401, description = "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)", body = ErrorEnvelope),
         (status = 403, description = "Missing `assistant.use` (`permission_denied`)", body = ErrorEnvelope),
-        (status = 404, description = "The assistant does not answer on this channel (`assistant_channel_not_found`)", body = ErrorEnvelope),
+        (status = 404, description = "No Telegram bot is connected (`assistant_bot_missing`)", body = ErrorEnvelope),
     )
 )]
 async fn create_code(
     State(state): State<AppState>,
     tenant: AuthContext,
-    JsonBody(request): JsonBody<CreateCodeRequest>,
 ) -> Result<(StatusCode, Json<Data<CodeResponse>>), ApiError> {
     tenant.scope.require(&USE)?;
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
-    let channel_id = Uuid::parse_str(request.channel_id.trim()).map_err(|_| channel_not_found())?;
-    if !enabled_channels(&ctx)
-        .await?
-        .iter()
-        .any(|channel| channel.id == channel_id)
-    {
-        return Err(channel_not_found().into());
-    }
+    let bot = store::bot(ctx.pool()).await?.ok_or_else(bot_missing)?;
     let code = new_code();
     let expires_at = Utc::now() + Duration::minutes(CODE_MINUTES);
     store::save_code(
         ctx.pool(),
         &hash_code(&code),
         tenant.scope.user_id().as_str(),
-        channel_id,
         expires_at,
     )
     .await?;
-    let start_link = match conversation_handling(ctx.services()) {
-        Some(handling) => handling.start_link(&ctx, channel_id, &code).await?,
-        None => None,
-    };
     Ok((
         StatusCode::CREATED,
         Json(Data::new(CodeResponse {
             command: format!("/start {code}"),
+            start_link: telegram::start_link(&bot.username, &code),
             code,
             expires_at: timestamp(expires_at),
-            start_link,
         })),
     ))
 }
@@ -208,7 +181,7 @@ async fn create_code(
     security(("session_cookie" = [])),
     params(("link_id" = String, Path, description = "Link id")),
     responses(
-        (status = 204, description = "The account on the channel no longer reaches the assistant as this user"),
+        (status = 204, description = "The Telegram account no longer reaches the assistant as this user"),
         (status = 401, description = "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)", body = ErrorEnvelope),
         (status = 404, description = "Link not found (`assistant_link_not_found`)", body = ErrorEnvelope),
     )
@@ -227,24 +200,6 @@ async fn delete_link(
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn settings(ctx: &Ctx<'_>) -> Result<SettingsResponse, AppError> {
-    let enabled = store::enabled_channels(ctx.pool()).await?;
-    Ok(SettingsResponse {
-        channels: channels(ctx)
-            .await?
-            .into_iter()
-            .filter(|channel| channel.kind != "email")
-            .map(|channel| SettingsChannelResponse {
-                enabled: enabled.contains(&channel.id),
-                id: channel.id.to_string(),
-                name: channel.name,
-                kind: channel.kind,
-                is_active: channel.is_active,
-            })
-            .collect(),
-    })
-}
-
 #[utoipa::path(
     get,
     path = "/assistant/settings",
@@ -252,7 +207,7 @@ async fn settings(ctx: &Ctx<'_>) -> Result<SettingsResponse, AppError> {
     operation_id = "assistant_settings_get",
     security(("session_cookie" = [])),
     responses(
-        (status = 200, description = "Messaging channels and whether the assistant answers linked members on each one", body = Data<SettingsResponse>),
+        (status = 200, description = "The Telegram bot the assistant answers on, when one is connected", body = Data<SettingsResponse>),
         (status = 401, description = "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)", body = ErrorEnvelope),
         (status = 403, description = "Missing `assistant.manage` (`permission_denied`)", body = ErrorEnvelope),
     )
@@ -263,45 +218,95 @@ async fn get_settings(
 ) -> Result<Json<Data<SettingsResponse>>, ApiError> {
     tenant.scope.require(&MANAGE)?;
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
-    Ok(Json(Data::new(settings(&ctx).await?)))
+    Ok(Json(Data::new(SettingsResponse {
+        telegram: store::bot(ctx.pool()).await?.map(bot_response),
+    })))
 }
 
 #[utoipa::path(
     put,
-    path = "/assistant/settings",
+    path = "/assistant/settings/telegram",
     tag = TAG,
-    operation_id = "assistant_settings_update",
+    operation_id = "assistant_telegram_connect",
     security(("session_cookie" = [])),
-    request_body = UpdateSettingsRequest,
+    request_body = ConnectTelegramRequest,
     responses(
-        (status = 200, description = "Channels where the assistant answers, replaced. Messages from linked accounts on other channels go to the shared inbox again", body = Data<SettingsResponse>),
+        (status = 200, description = "The bot was checked with Telegram and its webhook now points to this Aphel. The token is kept in the vault and replaces the previous bot; existing links keep working because Telegram chat ids belong to the person, not to the bot", body = Data<SettingsResponse>),
         (status = 401, description = "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)", body = ErrorEnvelope),
         (status = 403, description = "Missing `assistant.manage` (`permission_denied`)", body = ErrorEnvelope),
-        (status = 404, description = "Unknown channel (`assistant_channel_not_found`)", body = ErrorEnvelope),
+        (status = 422, description = "Telegram refused the token or the webhook (`assistant_telegram_token_invalid`, `assistant_telegram_refused`)", body = ErrorEnvelope),
+        (status = 503, description = "Telegram did not answer (`assistant_telegram_unreachable`)", body = ErrorEnvelope),
     )
 )]
-async fn update_settings(
+async fn connect_telegram(
     State(state): State<AppState>,
     tenant: AuthContext,
-    JsonBody(request): JsonBody<UpdateSettingsRequest>,
+    JsonBody(request): JsonBody<ConnectTelegramRequest>,
 ) -> Result<Json<Data<SettingsResponse>>, ApiError> {
     tenant.scope.require(&MANAGE)?;
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
-    let known = settings(&ctx).await?;
-    let mut ids = Vec::new();
-    for id in &request.channel_ids {
-        let id = Uuid::parse_str(id.trim()).map_err(|_| channel_not_found())?;
-        if !known
-            .channels
-            .iter()
-            .any(|channel| channel.id == id.to_string())
-        {
-            return Err(channel_not_found().into());
-        }
-        if !ids.contains(&id) {
-            ids.push(id);
-        }
+    let bot = bot::connect(&ctx, &request.token).await?;
+    Ok(Json(Data::new(SettingsResponse {
+        telegram: Some(bot_response(bot)),
+    })))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/assistant/settings/telegram",
+    tag = TAG,
+    operation_id = "assistant_telegram_disconnect",
+    security(("session_cookie" = [])),
+    responses(
+        (status = 204, description = "The bot's webhook was removed and its token deleted from the vault. Links stay, ready for the next bot"),
+        (status = 401, description = "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)", body = ErrorEnvelope),
+        (status = 403, description = "Missing `assistant.manage` (`permission_denied`)", body = ErrorEnvelope),
+    )
+)]
+async fn disconnect_telegram(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+) -> Result<StatusCode, ApiError> {
+    tenant.scope.require(&MANAGE)?;
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    bot::disconnect(&ctx).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    post,
+    path = "/public/assistant/telegram",
+    tag = TAG,
+    operation_id = "assistant_telegram_webhook",
+    summary = "Receive the assistant bot's updates",
+    description = "Called by Telegram for the bot connected to the assistant. The `X-Telegram-Bot-Api-Secret-Token` header must match the secret registered with the webhook; the update is queued and answered by the worker.",
+    request_body(content = String, description = "The Telegram update, as sent", content_type = "application/json"),
+    responses(
+        (status = 200, description = "Update queued"),
+        (status = 401, description = "Missing or wrong secret header (`assistant_webhook_rejected`)", body = ErrorEnvelope),
+        (status = 429, description = "Too many calls", body = ErrorEnvelope),
+    )
+)]
+async fn telegram_webhook(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(update): Json<Value>,
+) -> Result<StatusCode, ApiError> {
+    LIMITER
+        .check("telegram", "too many webhook calls, wait a minute")
+        .await?;
+    let scope = AccessScope::system();
+    let ctx = Ctx::from_state(&state, &scope).await?;
+    let header = headers
+        .get(SECRET_HEADER)
+        .and_then(|value| value.to_str().ok());
+    if !bot::accepts(&ctx, header).await? {
+        return Err(AppError::unauthorized_code(WEBHOOK_REJECTED, "unknown webhook").into());
     }
-    store::replace_channels(ctx.pool(), &ids).await?;
-    Ok(Json(Data::new(settings(&ctx).await?)))
+    let mut job = Job::new(UPDATE_JOB, update.clone()).with_max_attempts(1);
+    if let Some(id) = update.get("update_id").and_then(Value::as_i64) {
+        job = job.with_unique_key(format!("{UPDATE_JOB}:{id}"));
+    }
+    ctx.jobs().enqueue_now(job).await?;
+    Ok(StatusCode::OK)
 }
