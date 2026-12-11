@@ -158,4 +158,38 @@ impl FollowerStore {
             })
             .collect()
     }
+
+    pub(crate) async fn auto_follow_owned(&self, user_id: &UserId) -> Result<bool, AppError> {
+        let value: Option<i8> =
+            sqlx::query_scalar("SELECT auto_follow_owned FROM follower_settings WHERE user_id = ?")
+                .bind(user_id.as_str())
+                .fetch_optional(&self.pool)
+                .await?;
+        Ok(value.is_some_and(|value| value != 0))
+    }
+
+    pub(crate) async fn set_auto_follow_owned(
+        &self,
+        user_id: &UserId,
+        enabled: bool,
+    ) -> Result<(), AppError> {
+        sqlx::query(
+            "INSERT INTO follower_settings (user_id, auto_follow_owned) VALUES (?, ?) \
+             ON DUPLICATE KEY UPDATE auto_follow_owned = VALUES(auto_follow_owned)",
+        )
+        .bind(user_id.as_str())
+        .bind(enabled)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    pub(crate) async fn drop_owner_follows(&self, user_id: &UserId) -> Result<(), AppError> {
+        sqlx::query("DELETE FROM record_followers WHERE user_id = ? AND origin = ?")
+            .bind(user_id.as_str())
+            .bind(FollowOrigin::Owner.as_str())
+            .execute(&self.pool)
+            .await?;
+        Ok(())
+    }
 }

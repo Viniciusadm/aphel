@@ -9,11 +9,14 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { formatDateTime, NativeSelect, recordTypeIcon, useRecordFormatting } from '@/sdk'
-import { FOLLOWED_PER_PAGE, useFollowedRecords, useFollowToggle } from './api'
+import { FOLLOWED_PER_PAGE, useFollowedRecords, useFollowSettings, useFollowToggle, useUpdateFollowSettings } from './api'
 import { followedRecordHref, useRecordTypeLabel } from './labels'
 import type { FollowedRecord } from './types'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { ToggleField } from '@/components/ui/toggle-field'
+import { toast } from '@/components/ui/toast-store'
+import { errorMessage } from '@/components/feedback'
 
 const SKELETON_CARDS = 9
 
@@ -89,6 +92,7 @@ export function FollowingPage() {
   return (
     <Page>
       <PageHeader title={t('page.title')} description={t('page.description')} />
+      <AutoFollowToggle />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <NativeSelect
           aria-label={t('page.typeFilter')}
@@ -114,6 +118,30 @@ export function FollowingPage() {
       </div>
       {body}
     </Page>
+  )
+}
+
+function AutoFollowToggle() {
+  const { t } = useTranslation('followers')
+  const settings = useFollowSettings()
+  const update = useUpdateFollowSettings()
+  return (
+    <ToggleField
+      type="switch"
+      label={t('settings.autoFollowOwned')}
+      description={t('settings.autoFollowOwnedDescription')}
+      checked={settings.data?.auto_follow_owned ?? false}
+      disabled={settings.isPending || update.isPending}
+      onCheckedChange={(checked) =>
+        update.mutate(
+          { auto_follow_owned: checked },
+          {
+            onError: (error) =>
+              toast({ title: t('toast.errorTitle'), description: errorMessage(error), variant: 'destructive' }),
+          },
+        )
+      }
+    />
   )
 }
 
@@ -152,17 +180,15 @@ function FollowedCard({ record, typeLabel }: FollowedCardProps) {
         <span className="text-xs text-muted-foreground">
           {t('page.since', { date: formatDateTime(record.followed_at, formatting) })}
         </span>
-        {record.origin === 'manual' && (
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={unfollow.isPending}
-            onClick={() => unfollow.mutate(false)}
-          >
-            <BellOff aria-hidden />
-            {t('button.unfollow')}
-          </Button>
-        )}
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={unfollow.isPending}
+          onClick={() => unfollow.mutate(false)}
+        >
+          <BellOff aria-hidden />
+          {t('button.unfollow')}
+        </Button>
       </div>
     </li>
   )

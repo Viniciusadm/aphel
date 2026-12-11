@@ -16,6 +16,23 @@ use aphel_sdk::platform::application::record_sharing::record_not_found;
 use aphel_sdk::platform::application::shared::RecordRef;
 use aphel_sdk::records::RecordAccess;
 
+pub(crate) async fn auto_follow_owned(ctx: &Ctx<'_>) -> Result<bool, AppError> {
+    FollowerStore::of(ctx)
+        .auto_follow_owned(ctx.scope.user_id())
+        .await
+}
+
+pub(crate) async fn set_auto_follow_owned(ctx: &Ctx<'_>, enabled: bool) -> Result<bool, AppError> {
+    let store = FollowerStore::of(ctx);
+    store
+        .set_auto_follow_owned(ctx.scope.user_id(), enabled)
+        .await?;
+    if !enabled {
+        store.drop_owner_follows(ctx.scope.user_id()).await?;
+    }
+    Ok(enabled)
+}
+
 pub(crate) async fn followers(
     ctx: &Ctx<'_>,
     record_type: &str,

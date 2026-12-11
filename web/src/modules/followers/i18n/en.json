@@ -39,5 +39,9 @@
   },
   "nav": {
     "following": "Records I follow"
+  },
+  "settings": {
+    "autoFollowOwned": "Follow records I am responsible for",
+    "autoFollowOwnedDescription": "When on, you start following every record you create or are assigned to. Turning it off removes those records from this list."
   }
 }

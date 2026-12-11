@@ -114,6 +114,9 @@ impl EventConsumer for OwnerFollowConsumer {
         let Some(owner_id) = header.owner_id else {
             return Ok(());
         };
+        if !self.followers.auto_follow_owned(&owner_id).await? {
+            return Ok(());
+        }
         let mut tx = receipt::begin(&self.pool).await?;
         self.followers
             .follow(

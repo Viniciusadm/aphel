@@ -39,5 +39,9 @@
   },
   "nav": {
     "following": "Registros que sigo"
+  },
+  "settings": {
+    "autoFollowOwned": "Seguir automaticamente registros dos quais sou responsável",
+    "autoFollowOwnedDescription": "Ligado, você passa a seguir todo registro que criar ou que for atribuído a você. Ao desligar, esses registros saem desta lista."
   }
 }

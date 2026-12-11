@@ -5409,6 +5409,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/follow-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The caller's following preferences. `auto_follow_owned` (off by default) makes the caller follow records they become the owner of. */
+        get: operations["follow_settings_get"];
+        /** @description Change the caller's following preferences. Turning `auto_follow_owned` off also removes the records the caller follows only as owner. */
+        put: operations["follow_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/followed-records": {
         parameters: {
             query?: never;
@@ -8245,7 +8263,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Active members who follow the record and whether the caller follows it. Followers are notified (`followed_record_activity`) of generic record changes and owner-provided related events while the source and target remain readable. The owner follows automatically (`origin: owner`). */
+        /** @description Active members who follow the record and whether the caller follows it. Followers are notified (`followed_record_activity`) of generic record changes and owner-provided related events while the source and target remain readable. The owner follows automatically (`origin: owner`) only when they turned on `auto_follow_owned`. */
         get: operations["record_followers_list"];
         put?: never;
         post?: never;
@@ -15686,6 +15704,11 @@ export interface components {
                 record_type: string;
             };
         };
+        Data_FollowSettingsResponse: {
+            data: {
+                auto_follow_owned: boolean;
+            };
+        };
         Data_ForecastReportResponse: {
             data: {
                 /** @example BRL */
@@ -20989,6 +21012,12 @@ export interface components {
         };
         FoldersRequest: {
             folders: components["schemas"]["FolderRequest"][];
+        };
+        FollowSettingsRequest: {
+            auto_follow_owned: boolean;
+        };
+        FollowSettingsResponse: {
+            auto_follow_owned: boolean;
         };
         FollowedRecordResponse: {
             followed_at: string;
@@ -55172,6 +55201,86 @@ export interface operations {
             };
             /** @description The provider refused the connection (`mail_provider_*`); the status becomes `error` with the reason. `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    follow_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Following preferences */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_FollowSettingsResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    follow_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Following preferences after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_FollowSettingsResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

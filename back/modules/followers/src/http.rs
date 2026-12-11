@@ -24,6 +24,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(list_record_followers))
         .routes(routes!(follow_record, unfollow_record))
         .routes(routes!(list_followed_records))
+        .routes(routes!(get_follow_settings, update_follow_settings))
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -101,7 +102,7 @@ pub(crate) struct FollowedRecordsParams {
     tag = TAG,
     operation_id = "record_followers_list",
     security(("session_cookie" = [])),
-    description = "Active members who follow the record and whether the caller follows it. Followers are notified (`followed_record_activity`) of generic record changes and owner-provided related events while the source and target remain readable. The owner follows automatically (`origin: owner`).",
+    description = "Active members who follow the record and whether the caller follows it. Followers are notified (`followed_record_activity`) of generic record changes and owner-provided related events while the source and target remain readable. The owner follows automatically (`origin: owner`) only when they turned on `auto_follow_owned`.",
     params(
         ("record_type" = String, Path, description = "Record type, such as `deal` or `custom.contract`"),
         ("record_id" = String, Path, description = "Record id"),
@@ -206,4 +207,62 @@ async fn list_followed_records(
         listing.total,
         pagination,
     )))
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub(crate) struct FollowSettingsResponse {
+    pub(crate) auto_follow_owned: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub(crate) struct FollowSettingsRequest {
+    pub(crate) auto_follow_owned: bool,
+}
+
+#[utoipa::path(
+    get,
+    path = "/me/follow-settings",
+    tag = TAG,
+    operation_id = "follow_settings_get",
+    security(("session_cookie" = [])),
+    description = "The caller's following preferences. `auto_follow_owned` (off by default) makes the caller follow records they become the owner of.",
+    responses(
+        (status = 200, description = "Following preferences", body = Data<FollowSettingsResponse>),
+        (status = 401, description = UNAUTHORIZED, body = ErrorEnvelope),
+    )
+)]
+async fn get_follow_settings(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+) -> Result<Json<Data<FollowSettingsResponse>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let auto_follow_owned = service::auto_follow_owned(&ctx).await?;
+    Ok(Json(Data::new(FollowSettingsResponse {
+        auto_follow_owned,
+    })))
+}
+
+#[utoipa::path(
+    put,
+    path = "/me/follow-settings",
+    tag = TAG,
+    operation_id = "follow_settings_update",
+    security(("session_cookie" = [])),
+    description = "Change the caller's following preferences. Turning `auto_follow_owned` off also removes the records the caller follows only as owner.",
+    request_body = FollowSettingsRequest,
+    responses(
+        (status = 200, description = "Following preferences after the change", body = Data<FollowSettingsResponse>),
+        (status = 401, description = UNAUTHORIZED, body = ErrorEnvelope),
+    )
+)]
+async fn update_follow_settings(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Json(body): Json<FollowSettingsRequest>,
+) -> Result<Json<Data<FollowSettingsResponse>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let auto_follow_owned = service::set_auto_follow_owned(&ctx, body.auto_follow_owned).await?;
+    Ok(Json(Data::new(FollowSettingsResponse {
+        auto_follow_owned,
+    })))
 }

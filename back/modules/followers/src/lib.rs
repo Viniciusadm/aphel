@@ -26,11 +26,16 @@ impl Module for FollowersModule {
         Manifest::new(KEY, "Followers", APHEL_VERSION)
             .description("Following registered records and owner-provided events")
             .enabled_by_default()
-            .owned_tables(&["record_followers"])
+            .owned_tables(&["record_followers", "follower_settings"])
             .migration(Migration::new(
                 1,
                 "create record followers",
                 include_str!("../migrations/0001_create_record_followers.sql"),
+            ))
+            .migration(Migration::new(
+                2,
+                "create follower settings and drop owner follows",
+                include_str!("../migrations/0002_create_follower_settings.sql"),
             ))
     }
 

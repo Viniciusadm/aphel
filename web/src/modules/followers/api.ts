@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api'
-import type { FollowedRecordsPage, RecordFollowers } from './types'
+import type { FollowedRecordsPage, FollowSettings, RecordFollowers } from './types'
 
 export const FOLLOWED_PER_PAGE = 25
 
@@ -8,6 +8,7 @@ export const followersKeys = {
   all: ['record-followers'] as const,
   record: (recordType: string, recordId: string) => [...followersKeys.all, 'record', recordType, recordId] as const,
   followed: (recordType: string, page: number) => [...followersKeys.all, 'followed', recordType, page] as const,
+  settings: () => [...followersKeys.all, 'settings'] as const,
 }
 
 const id = encodeURIComponent
@@ -27,6 +28,8 @@ export const followersApi = {
     api.get<FollowedRecordsPage>('/v1/me/followed-records', {
       query: { page, per_page: FOLLOWED_PER_PAGE, record_type: recordType || undefined },
     }),
+  settings: () => api.get<FollowSettings>('/v1/me/follow-settings'),
+  updateSettings: (settings: FollowSettings) => api.put<FollowSettings>('/v1/me/follow-settings', { body: settings }),
 }
 
 export function useRecordFollowers(recordType: string, recordId: string) {
@@ -52,6 +55,19 @@ export function useFollowToggle(recordType: string, recordId: string) {
     mutationFn: (follow: boolean) =>
       follow ? followersApi.follow(recordType, recordId) : followersApi.unfollow(recordType, recordId),
     onSuccess: (data) => queryClient.setQueryData(key, data),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [...followersKeys.all, 'followed'] }),
+  })
+}
+
+export function useFollowSettings() {
+  return useQuery({ queryKey: followersKeys.settings(), queryFn: followersApi.settings })
+}
+
+export function useUpdateFollowSettings() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: followersApi.updateSettings,
+    onSuccess: (data) => queryClient.setQueryData(followersKeys.settings(), data),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [...followersKeys.all, 'followed'] }),
   })
 }
