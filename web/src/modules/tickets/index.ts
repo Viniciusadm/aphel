@@ -7,6 +7,8 @@ import { TICKET_RECORD_TYPE, TICKETS_CREATE, TICKETS_PATH, TICKETS_READ } from '
 import { ticketsRoutes } from './routes'
 import { TICKETS_TRIAGE, TRIAGE_PATH } from './triage-api'
 import { TriageNavBadge } from './TriageNavBadge'
+import { InboundSettings, InboundStep } from './InboundSettings'
+import { SETTINGS_MANAGE } from '@/sdk'
 import { createElement } from 'react'
 import { TicketPendingSections, type TicketPendingData } from './dashboard/PendingSections'
 import {
@@ -31,6 +33,8 @@ const ticketsModule = defineModule({
     app.ruleError('ticket_parent_closed', () => i18n.t('errors.parentClosed', { ns: 'tickets' }))
     app.ruleError('ticket_parent_locked', () => i18n.t('errors.parentLocked', { ns: 'tickets' }))
     app.routes(ticketsRoutes)
+    app.slot('ai.settings.inbound', { key: 'tickets', permission: [SETTINGS_MANAGE], render: InboundSettings })
+    app.slot('ai.setup.steps', { key: 'tickets.inbound', order: 30, permission: [SETTINGS_MANAGE], render: InboundStep })
     app.slot('dashboard.source', { key: 'tickets.pending', render: ({ collection, source, data }) => collection === 'pending' && source === 'tickets.pending' ? createElement(TicketPendingSections, { data: data as TicketPendingData }) : null })
     app.widget('tickets_queue', {
       render: (data) => createElement(QueueWidget, { data: data as QueueData }),

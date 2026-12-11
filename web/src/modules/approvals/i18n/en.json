@@ -269,6 +269,12 @@
     "advanced": "Set in Approvals: {{names}}.",
     "multiStep": "The approval rule has several steps and can only be edited in Approvals.",
     "noPermission": "Who approves is set in Approvals by whoever manages approvals.",
-    "openPolicies": "Open approval rules"
+    "openPolicies": "Open approval rules",
+    "step": {
+      "title": "Someone approves agent actions",
+      "ready": "Agents that ask for approval have an approver.",
+      "missing": "Agents ask for approval but no one approves on {{types}}. Without it they hand the ticket to the team without acting.",
+      "configure": "Choose in the agent"
+    }
   }
 }

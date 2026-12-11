@@ -65,5 +65,13 @@
       "empty": "This article has no published versions yet.",
       "live": "Published"
     }
+  },
+  "setup": {
+    "title": "Knowledge base with published articles",
+    "ready_one": "{{count}} published article for the AI to search.",
+    "ready_other": "{{count}} published articles for the AI to search.",
+    "missing": "No published article. Write the procedures the team repeats; the AI only searches published ones.",
+    "configure": "Write",
+    "review": "View"
   }
 }

@@ -364,6 +364,7 @@
   "tabs": {
     "overview": "Visão geral",
     "connection": "Conexão",
+    "inbound": "Entrada",
     "classification": "Classificação",
     "agents": "Agentes",
     "usage": "Uso e custo"
@@ -429,5 +430,34 @@
   "reviewNav": "Revisão da IA",
   "blocks": {
     "agentApprovals": "Ações do agente que pedem aprovação"
+  },
+  "setup": {
+    "title": "Pronto para atender com IA?",
+    "description": "O caminho de uma mensagem até a IA agir, na ordem. Cada item mostra o que falta e onde resolver.",
+    "configure": "Configurar",
+    "review": "Ver",
+    "provider": {
+      "title": "Provedor de IA conectado",
+      "missing": "Nenhum provedor cadastrado. Sem ele, nenhum recurso de IA funciona."
+    },
+    "models": {
+      "title": "Modelo escolhido para cada tarefa",
+      "ready": "Todas as tarefas ligadas têm modelo.",
+      "missing": "Sem modelo: {{tasks}}. Essas tarefas não rodam."
+    },
+    "classification": {
+      "title": "A IA classifica os registros",
+      "ready": "Preenche {{fields}}.",
+      "missing": "Nenhum campo ligado. Ligue ao menos o serviço do chamado, que decide equipe, prioridade e modo da IA."
+    },
+    "agents": {
+      "title": "Agente de IA criado",
+      "missing": "Sem agente não há copiloto nem atendimento autônomo."
+    },
+    "knowledgeTool": {
+      "title": "Agentes consultam a base de conhecimento",
+      "ready": "Todos os agentes podem buscar na base.",
+      "missing": "Sem a ferramenta de buscar na base: {{agents}}. Os artigos não chegam a eles."
+    }
   }
 }

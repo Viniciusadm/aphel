@@ -65,5 +65,13 @@
       "empty": "Este artigo ainda não teve versões publicadas.",
       "live": "Publicada"
     }
+  },
+  "setup": {
+    "title": "Base de conhecimento com artigos publicados",
+    "ready_one": "{{count}} artigo publicado para a IA consultar.",
+    "ready_other": "{{count}} artigos publicados para a IA consultar.",
+    "missing": "Nenhum artigo publicado. Escreva os procedimentos que a equipe repete; a IA só consulta os publicados.",
+    "configure": "Escrever",
+    "review": "Ver"
   }
 }

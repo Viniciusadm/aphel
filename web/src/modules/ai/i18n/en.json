@@ -364,6 +364,7 @@
   "tabs": {
     "overview": "Overview",
     "connection": "Connection",
+    "inbound": "Inbound",
     "classification": "Classification",
     "agents": "Agents",
     "usage": "Usage and cost"
@@ -429,5 +430,34 @@
   "reviewNav": "AI review",
   "blocks": {
     "agentApprovals": "Agent actions waiting for approval"
+  },
+  "setup": {
+    "title": "Ready to work with AI?",
+    "description": "The path from a message to the AI acting, in order. Each item shows what is missing and where to fix it.",
+    "configure": "Set up",
+    "review": "View",
+    "provider": {
+      "title": "AI provider connected",
+      "missing": "No provider set up. Without one, no AI feature works."
+    },
+    "models": {
+      "title": "Model chosen for each task",
+      "ready": "Every enabled task has a model.",
+      "missing": "No model: {{tasks}}. These tasks do not run."
+    },
+    "classification": {
+      "title": "The AI classifies records",
+      "ready": "Fills {{fields}}.",
+      "missing": "No field enabled. Enable at least the ticket's service, which sets the team, priority and AI mode."
+    },
+    "agents": {
+      "title": "AI agent created",
+      "missing": "Without an agent there is no copilot and no autonomous work."
+    },
+    "knowledgeTool": {
+      "title": "Agents search the knowledge base",
+      "ready": "Every agent can search the base.",
+      "missing": "Without the knowledge base search tool: {{agents}}. Articles never reach them."
+    }
   }
 }

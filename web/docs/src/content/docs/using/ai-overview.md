@@ -31,14 +31,15 @@ The AI in Aphel is four parts with different jobs. Each record gathers what they
 
 ## Settings
 
-Everything is in **Integrações › Inteligência artificial**:
+Everything is in **Integrações › Inteligência artificial**, with the tabs in the order a message travels:
 
 | Tab | What it sets |
 | --- | --- |
-| Visão geral | Status, daily use and the map of the AI parts |
+| Visão geral | Status, daily use and **Pronto para atender com IA?**, a checklist of every piece in the path: provider, models, messages that become tickets, classification, services and their AI mode, agents, who approves their actions, published articles and agents that search them. Each missing item links to where it is fixed |
 | Conexão | Providers, models and which model runs each AI task |
+| Entrada | Whether received messages and calls open tickets, the days to reopen, and the triage before a ticket opens (the same settings as the `tickets` module) |
 | Classificação | Which fields the AI fills, how, and the minimum confidence |
-| Agentes | Copilot and bot agents, their tools and autonomous mode; who approves their actions |
+| Agentes | Copilot and bot agents, their tools and autonomous mode; who approves their actions, chosen inside each agent |
 | Uso e custo | The log of AI calls |
 
-The approval policy for agent actions is set in **Aprovações › Políticas**, at the moment **Ação de agente de IA**.
+Other modules add their own items to the checklist and the **Entrada** tab, so the page only shows what is installed. Approval rules with several steps or conditions stay in **Aprovações › Políticas**, at the moment **Ação de agente de IA**.

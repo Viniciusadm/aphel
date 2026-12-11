@@ -170,5 +170,42 @@
       "empty": "No sender rule yet",
       "remove": "Remove"
     }
+  },
+  "inbound": {
+    "saved": "Inbound settings saved",
+    "save": "Save",
+    "saving": "Saving…",
+    "errors": {
+      "reopenDays": "Use a number from 0 to 90 for the days to reopen.",
+      "generic": "Could not save."
+    },
+    "messages": {
+      "title": "Messages that become tickets",
+      "description": "What happens when a WhatsApp, Telegram or email message arrives outside an open ticket.",
+      "create": "Open a ticket for received messages",
+      "createHelp": "Off, messages stay in conversations only and open no ticket.",
+      "reopenDays": "Days for the customer to reopen",
+      "reopenDaysHelp": "When the customer writes within this many days after resolution, the same ticket reopens; after that, a new one opens.",
+      "calls": "Open a ticket for received calls",
+      "callsHelp": "When the recording is transcribed, the text goes into the ticket and the AI classifies it."
+    },
+    "triage": {
+      "title": "Triage",
+      "description": "A filter before the ticket opens. What is not a request waits in AI review for someone to check.",
+      "enabled": "Sort messages before opening a ticket",
+      "enabledHelp": "Blocked senders, bulk email and automatic senders are sorted by rule; the AI sorts the rest into request, spam, offer or unrelated.",
+      "automatic": "Automatic senders",
+      "automaticHelp": "One address start per line, such as noreply. Email from these addresses is sorted as offers without going through the AI.",
+      "senders": "Blocked and allowed senders are set while reviewing the sorted messages.",
+      "open": "Open sorted messages"
+    },
+    "step": {
+      "title": "Messages become tickets",
+      "off": "Off: messages open no ticket and the AI does not act on them.",
+      "triage": "On, with spam and offer triage before the ticket opens.",
+      "noTriage": "On, without triage: every new message opens a ticket.",
+      "configure": "Set up",
+      "review": "View"
+    }
   }
 }

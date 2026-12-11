@@ -1,6 +1,6 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { ChevronLeft, ChevronRight, Lock, Sparkles } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSession } from '@/app/session/session-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,6 +27,10 @@ import { DataDisclosure } from './DataDisclosure'
 import { ProvidersPanel } from './ProvidersPanel'
 import { RoutingPanel } from './RoutingPanel'
 import { AgentsPanel } from './agents/AgentsPanel'
+import { useAgents } from './agents/api'
+import { AI_INBOUND_SLOT, AI_SETUP_SLOT } from './setup'
+import { Slot } from '@/kernel/modules/Slot'
+import { useSlotEntries } from '@/kernel/modules/slots'
 import { MANAGE_PERMISSION as AGENTS_MANAGE_PERMISSION } from './agents/api'
 import { RulesPanel } from './fields/RulesPanel'
 import { MANAGE_PERMISSION as FIELDS_MANAGE_PERMISSION, REVIEW_PATH } from './fields/api'
@@ -50,6 +54,7 @@ export function AiPage() {
   const canManage = hasPermission(SETTINGS_MANAGE)
   const status = useAiStatus(canUse || canViewUsage || canManage)
   const [search] = useSearchParams()
+  const inbound = useSlotEntries(AI_INBOUND_SLOT)
 
   if (search.get('tab') === 'triage') return <Navigate to="?tab=classification" replace />
 
@@ -64,7 +69,7 @@ export function AiPage() {
   ) : (
     <div className="grid gap-4">
       <StatusCard status={status.data} />
-      <HowItWorks />
+      {canManage ? <SetupChecklist /> : <HowItWorks />}
       <WhereToUse status={status.data} />
       <DataDisclosure status={status.data} />
     </div>
@@ -82,14 +87,15 @@ export function AiPage() {
       ),
     })
   }
+  if (canManage && inbound.length > 0) {
+    tabs.push({ key: 'inbound', label: t('tabs.inbound'), content: <Slot name={AI_INBOUND_SLOT} props={{}} /> })
+  }
   if (hasPermission(FIELDS_MANAGE_PERMISSION)) tabs.push({ key: 'classification', label: t('tabs.classification'), content: <RulesPanel /> })
   if (hasPermission(AGENTS_MANAGE_PERMISSION)) {
     tabs.push({
       key: 'agents',
       label: t('tabs.agents'),
-      content: (
-<AgentsPanel />
-      ),
+      content: <AgentsPanel />,
     })
   }
   if (canViewUsage) tabs.push({ key: 'usage', label: t('tabs.usage'), content: <CallLog tasks={status.data?.tasks ?? []} /> })
@@ -102,6 +108,27 @@ export function AiPage() {
   )
 }
 
+
+function SetupChecklist() {
+  const t = useModuleTranslation(AI_KEY)
+  const { hasPermission } = useSession()
+  const agents = useAgents(hasPermission(AGENTS_MANAGE_PERMISSION))
+  const approvalRecordTypes = useMemo(
+    () => [...new Set((agents.data ?? []).filter((agent) => agent.enabled && agent.requires_approval).map((agent) => agent.record_type))],
+    [agents.data],
+  )
+  return (
+    <section className="grid gap-1 rounded-md border bg-card p-4" aria-labelledby="ai-setup-title">
+      <h2 id="ai-setup-title" className="text-base font-semibold">
+        {t('setup.title')}
+      </h2>
+      <p className="text-sm text-muted-foreground">{t('setup.description')}</p>
+      <ol className="divide-y">
+        <Slot name={AI_SETUP_SLOT} props={{ approvalRecordTypes }} />
+      </ol>
+    </section>
+  )
+}
 
 interface HowItWorksItem {
   key: string

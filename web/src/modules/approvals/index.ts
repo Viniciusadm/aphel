@@ -1,11 +1,12 @@
 import { ShieldCheck } from 'lucide-react'
 import { createElement } from 'react'
 import { defineModule } from '@/kernel/modules/define'
+import { AgentApprovalStep } from './components/AgentApprovalStep'
 import { AgentApproverField } from './components/AgentApproverField'
 import { ApprovalRequestsPanel } from './components/ApprovalRequestsPanel'
 import { ApprovalsNavBadge } from './components/ApprovalsNavBadge'
 import { QuoteApprovalsCard } from './components/QuoteApprovalsCard'
-import {APPROVALS_PATH, APPROVALS_TAB_KEY, DEAL_RECORD_TYPE} from '@/sdk'
+import { APPROVALS_MANAGE_PERMISSION, APPROVALS_PATH, APPROVALS_TAB_KEY, DEAL_RECORD_TYPE } from '@/sdk'
 import { approvalsRoutes } from './routes'
 
 export { ApprovalRequestsPanel } from './components/ApprovalRequestsPanel'
@@ -34,6 +35,7 @@ const approvalsModule = defineModule({
         createElement(ApprovalRequestsPanel, { recordType, recordId, moment, title, canRequest: false }),
     })
     app.slot('ai.agent.approver', { key: 'approvals', render: AgentApproverField })
+    app.slot('ai.setup.steps', { key: 'approvals', order: 70, permission: [APPROVALS_MANAGE_PERMISSION], render: AgentApprovalStep })
     app.recordSection(DEAL_RECORD_TYPE, {
       key: APPROVALS_TAB_KEY,
       label: 'panel.tab',

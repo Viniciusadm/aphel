@@ -38,8 +38,8 @@ export function useCopilot(recordType: string, recordId: string) {
   return useQuery({ queryKey: agentsKeys.copilot(recordType, recordId), queryFn: () => agentsApi.copilot(recordType, recordId) })
 }
 
-export function useAgents() {
-  return useQuery({ queryKey: agentsKeys.agents(), queryFn: agentsApi.agents })
+export function useAgents(enabled = true) {
+  return useQuery({ queryKey: agentsKeys.agents(), queryFn: agentsApi.agents, enabled })
 }
 
 export function useAgentTools() {

@@ -170,5 +170,42 @@
       "empty": "Nenhum remetente cadastrado",
       "remove": "Remover"
     }
+  },
+  "inbound": {
+    "saved": "Configurações de entrada salvas",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "errors": {
+      "reopenDays": "Use um número de 0 a 90 em dias para reabrir.",
+      "generic": "Não foi possível salvar."
+    },
+    "messages": {
+      "title": "Mensagens que viram chamado",
+      "description": "O que acontece quando chega uma mensagem de WhatsApp, Telegram ou e-mail fora de um chamado aberto.",
+      "create": "Abrir chamado para mensagens recebidas",
+      "createHelp": "Desligado, as mensagens ficam só nas conversas e nenhum chamado é aberto por elas.",
+      "reopenDays": "Dias para reabrir pelo cliente",
+      "reopenDaysHelp": "Se o cliente escrever até esse número de dias depois da resolução, o mesmo chamado é reaberto; depois disso, abre-se um novo.",
+      "calls": "Abrir chamado para ligações recebidas",
+      "callsHelp": "Quando a gravação é transcrita, o texto entra no chamado e a IA classifica."
+    },
+    "triage": {
+      "title": "Triagem",
+      "description": "Filtro antes de abrir o chamado. O que não é pedido fica em Revisão da IA para alguém conferir.",
+      "enabled": "Separar as mensagens antes de abrir chamado",
+      "enabledHelp": "Remetentes bloqueados, e-mails em massa e remetentes automáticos são separados por regra; o resto a IA classifica em pedido, spam, oferta ou sem relação.",
+      "automatic": "Remetentes automáticos",
+      "automaticHelp": "Um início de endereço por linha, como noreply ou nao.responda. E-mails desses endereços são separados como ofertas, sem passar pela IA.",
+      "senders": "Remetentes bloqueados e liberados são ajustados ao revisar as mensagens separadas.",
+      "open": "Abrir mensagens separadas"
+    },
+    "step": {
+      "title": "Mensagens viram chamados",
+      "off": "Desligado: as mensagens não abrem chamado e a IA não age sobre elas.",
+      "triage": "Ligado, com triagem de spam e ofertas antes de abrir o chamado.",
+      "noTriage": "Ligado, sem triagem: toda mensagem nova abre chamado.",
+      "configure": "Configurar",
+      "review": "Ver"
+    }
   }
 }

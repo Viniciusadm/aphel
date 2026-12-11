@@ -16,5 +16,12 @@
     "createTitle": "New service",
     "editTitle": "Edit service",
     "description": "Required information: one per line. The instructions for the AI guide automatic service and the assistant."
+  },
+  "setup": {
+    "title": "Services say when the AI acts",
+    "empty": "No service yet. The ticket's service turns the AI on: manual, assisted or autonomous.",
+    "counts": "{{autonomous}} autonomous, {{assisted}} assisted and {{manual}} manual. In manual the AI does not act.",
+    "configure": "Set up",
+    "review": "View"
   }
 }

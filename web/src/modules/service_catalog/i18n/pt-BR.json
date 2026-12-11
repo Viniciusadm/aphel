@@ -16,5 +16,12 @@
     "createTitle": "Novo serviço",
     "editTitle": "Editar serviço",
     "description": "Informações necessárias: uma por linha. As instruções para a IA orientam o atendimento automático e o assistente."
+  },
+  "setup": {
+    "title": "Serviços dizem quando a IA age",
+    "empty": "Nenhum serviço cadastrado. É o serviço do chamado que liga a IA: manual, assistido ou autônomo.",
+    "counts": "{{autonomous}} autônomo(s), {{assisted}} assistido(s) e {{manual}} manual(is). Em manual a IA não age.",
+    "configure": "Configurar",
+    "review": "Ver"
   }
 }

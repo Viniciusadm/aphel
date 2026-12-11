@@ -8,6 +8,10 @@ import { QueryTool } from './QueryTool'
 import { AiSettingsPanel } from './SettingsPanel'
 import { registerAgents } from './agents'
 import { registerFields } from './fields'
+import { MANAGE_PERMISSION as AGENTS_MANAGE } from './agents/api'
+import { MANAGE_PERMISSION as FIELDS_MANAGE } from './fields/api'
+import { AgentStep, ClassificationStep, KnowledgeToolStep, ModelsStep, ProviderStep } from './SetupSteps'
+import './setup'
 
 const RecordAiSection = lazyComponent(async () => (await import('./RecordAiSection')).RecordAiSection)
 
@@ -45,6 +49,11 @@ const aiModule = defineModule({
     })
     app.slot('composer.tools', { key: 'compose', permission: [USE_PERMISSION], render: ComposerTool })
     app.slot('record.list.toolbar', { key: 'query', permission: [USE_PERMISSION], render: QueryTool })
+    app.slot('ai.setup.steps', { key: 'provider', order: 10, render: ProviderStep })
+    app.slot('ai.setup.steps', { key: 'models', order: 20, render: ModelsStep })
+    app.slot('ai.setup.steps', { key: 'classification', order: 40, permission: [FIELDS_MANAGE], render: ClassificationStep })
+    app.slot('ai.setup.steps', { key: 'agents', order: 60, permission: [AGENTS_MANAGE], render: AgentStep })
+    app.slot('ai.setup.steps', { key: 'knowledge-tool', order: 90, permission: [AGENTS_MANAGE], render: KnowledgeToolStep })
     registerFields(app, SETTINGS_PATH)
     registerAgents(app, SETTINGS_PATH)
   },

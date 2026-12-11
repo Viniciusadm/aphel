@@ -269,6 +269,12 @@
     "advanced": "Definido em Aprovações: {{names}}.",
     "multiStep": "A regra de aprovação tem várias etapas e só pode ser editada em Aprovações.",
     "noPermission": "Quem aprova é definido em Aprovações por quem administra as aprovações.",
-    "openPolicies": "Abrir regras de aprovação"
+    "openPolicies": "Abrir regras de aprovação",
+    "step": {
+      "title": "Alguém aprova as ações dos agentes",
+      "ready": "Os agentes que pedem aprovação têm quem aprove.",
+      "missing": "Agentes pedem aprovação, mas ninguém aprova em {{types}}. Sem isso, eles passam o chamado para a equipe sem agir.",
+      "configure": "Escolher no agente"
+    }
   }
 }
