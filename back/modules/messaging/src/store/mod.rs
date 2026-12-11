@@ -827,6 +827,21 @@ pub(crate) async fn message_exists(
     Ok(found.is_some())
 }
 
+pub(crate) async fn find_message_by_external_id(
+    pool: &MySqlPool,
+    channel_id: Uuid,
+    external_id: &str,
+) -> Result<Option<StoredMessage>, AppError> {
+    let row = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {MESSAGE_COLUMNS} FROM messaging_messages WHERE channel_id = ? AND external_id = ? AND direction = 'out' LIMIT 1"
+    )))
+    .bind(channel_id.to_string())
+    .bind(external_id)
+    .fetch_optional(pool)
+    .await?;
+    row.as_ref().map(message_from_row).transpose()
+}
+
 pub(crate) async fn insert_message(tx: &mut Tx, message: &StoredMessage) -> Result<bool, AppError> {
     let result = sqlx::query(
         "INSERT INTO messaging_messages (id, conversation_id, channel_id, direction, external_id, sender, sender_name, subject, body, message_type, content, option_id, status, error_code, error_message, in_reply_to, thread_references, sent_by_user_id, sent_by_service, provider_timestamp, sent_at, delivered_at, read_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -929,7 +944,7 @@ pub(crate) async fn claim_message_for_sending(
 }
 
 pub(crate) async fn mark_message_sent(
-    pool: &MySqlPool,
+    tx: &mut Tx,
     message: &StoredMessage,
     external_id: &str,
     in_reply_to: Option<&str>,
@@ -943,7 +958,7 @@ pub(crate) async fn mark_message_sent(
     .bind(references)
     .bind(crate::text::now())
     .bind(message.id.to_string())
-    .execute(pool)
+    .execute(&mut **tx)
     .await?;
     Ok(())
 }
@@ -989,7 +1004,7 @@ pub(crate) async fn apply_delivery_status(
     status: &str,
     at: Option<NaiveDateTime>,
     error: Option<&str>,
-) -> Result<(), AppError> {
+) -> Result<bool, AppError> {
     let at = at.unwrap_or_else(crate::text::now);
     let (sql, rank_guard) = match status {
         "delivered" => (
@@ -1013,15 +1028,15 @@ pub(crate) async fn apply_delivery_status(
             .bind(external_id)
             .execute(pool)
             .await?;
-            return Ok(());
+            return Ok(true);
         }
-        _ => return Ok(()),
+        _ => return Ok(false),
     };
-    sqlx::query(AssertSqlSafe(format!("{sql}{rank_guard}")))
+    let result = sqlx::query(AssertSqlSafe(format!("{sql}{rank_guard}")))
         .bind(at)
         .bind(channel.id.to_string())
         .bind(external_id)
         .execute(pool)
         .await?;
-    Ok(())
+    Ok(result.rows_affected() > 0)
 }

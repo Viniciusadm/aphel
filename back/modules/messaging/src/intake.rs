@@ -3,8 +3,10 @@ use aphel_kernel::errors::AppError;
 use aphel_sdk::messaging::{InboundMessage, StatusUpdate, channel_provider};
 use aphel_sdk::party::ContactPointKind;
 
+use crate::inbound::{message_payload, publish_on_records};
 use crate::store::{self, StoredChannel};
-use crate::{jobs, text};
+use crate::{MESSAGE_STATUS_CHANGED, jobs, text};
+use aphel_sdk::platform::domain::access::AccessScope;
 
 pub(crate) const MAX_ITEMS: usize = 100;
 const STATUSES: [&str; 4] = ["sent", "delivered", "read", "failed"];
@@ -40,7 +42,7 @@ pub(crate) async fn accept(
         .iter()
         .filter(|status| STATUSES.contains(&status.status.as_str()))
     {
-        store::apply_delivery_status(
+        let changed = store::apply_delivery_status(
             ctx.pool(),
             channel,
             &status.external_id,
@@ -52,10 +54,40 @@ pub(crate) async fn accept(
             status.error.as_deref(),
         )
         .await?;
+        if changed {
+            announce_status(ctx, channel, &status.external_id).await?;
+        }
         applied += 1;
     }
     Ok(Accepted {
         queued,
         statuses: applied,
     })
+}
+
+async fn announce_status(
+    ctx: &Ctx<'_>,
+    channel: &StoredChannel,
+    external_id: &str,
+) -> Result<(), AppError> {
+    let Some(message) =
+        store::find_message_by_external_id(ctx.pool(), channel.id, external_id).await?
+    else {
+        return Ok(());
+    };
+    let Some(conversation) = store::find_conversation(ctx.pool(), message.conversation_id).await?
+    else {
+        return Ok(());
+    };
+    let mut tx = ctx.begin().await?;
+    publish_on_records(
+        ctx,
+        &mut tx,
+        &AccessScope::system(),
+        MESSAGE_STATUS_CHANGED,
+        &conversation,
+        message_payload(channel, &conversation, &message),
+    )
+    .await?;
+    Ok(tx.commit().await?)
 }

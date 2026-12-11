@@ -11,7 +11,7 @@ use crate::errors::{
 use crate::inbound::{audit_conversation, message_payload, preview, publish_on_records};
 use crate::store::{self, StoredChannel, StoredConversation, StoredMessage};
 use crate::text;
-use crate::{MESSAGE_FAILED, MESSAGE_SENT, job_kind, user_uuid};
+use crate::{MESSAGE_FAILED, MESSAGE_SENT, MESSAGE_STATUS_CHANGED, job_kind, user_uuid};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_sdk::messaging::{ChoiceOption, FamilyRules, OutgoingContent, OutgoingMedia};
@@ -513,14 +513,31 @@ pub(crate) async fn deliver(
         Ok(sent) => {
             let references = (!outgoing.references.is_empty())
                 .then(|| text::truncate(&outgoing.references.join(" "), 8000));
+            let external_id = text::truncate(&sent.external_id, 255);
+            let mut tx = ctx.begin().await?;
             store::mark_message_sent(
-                &pool,
+                &mut tx,
                 &message,
-                &text::truncate(&sent.external_id, 255),
+                &external_id,
                 outgoing.in_reply_to.as_deref(),
                 references.as_deref(),
             )
-            .await
+            .await?;
+            let delivered = StoredMessage {
+                status: "sent".to_owned(),
+                external_id: Some(external_id),
+                ..message.clone()
+            };
+            publish_on_records(
+                ctx,
+                &mut tx,
+                &scope,
+                MESSAGE_STATUS_CHANGED,
+                &conversation,
+                message_payload(&channel, &conversation, &delivered),
+            )
+            .await?;
+            Ok(tx.commit().await?)
         }
         Err(error) if error.permanent || job.attempt >= job.max_attempts => {
             fail(ctx, Some(&scope), &channel, &conversation, &message, &error).await

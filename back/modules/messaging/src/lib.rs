@@ -50,6 +50,7 @@ pub(crate) const MANAGE_CHANNELS: Permission = Permission::from_static("messagin
 
 pub(crate) use aphel_sdk::messaging::{MESSAGE_RECEIVED, MESSAGE_SENT};
 pub(crate) const MESSAGE_FAILED: &str = "message.failed";
+pub(crate) const MESSAGE_STATUS_CHANGED: &str = "message.status_changed";
 pub(crate) const CONVERSATION_ASSIGNED: &str = "conversation.assigned";
 pub(crate) const CONVERSATION_STATUS_CHANGED: &str = "conversation.status_changed";
 pub(crate) const CONVERSATION_LINKED: &str = "conversation.linked";
