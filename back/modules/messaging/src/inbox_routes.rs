@@ -216,13 +216,10 @@ async fn channel_of(
         .ok_or_else(conversation_not_found)
 }
 
-fn visible_to(
-    scope: &AccessScope,
-    conversation: StoredConversation,
-) -> Result<StoredConversation, AppError> {
-    match &conversation.private_user_id {
-        Some(owner) if owner != scope.user_id().as_str() => Err(conversation_not_found()),
-        _ => Ok(conversation),
+fn in_inbox(conversation: StoredConversation) -> Result<StoredConversation, AppError> {
+    match conversation.private_user_id {
+        Some(_) => Err(conversation_not_found()),
+        None => Ok(conversation),
     }
 }
 
@@ -267,7 +264,6 @@ fn parse_filter(
     let mut violations = Vec::new();
     let mut filter = ConversationFilter {
         channel_id: uuid_param(params, "channel_id", &mut violations),
-        viewer: Some(scope.user_id().as_str().to_owned()),
         ..ConversationFilter::default()
     };
     let linked_type = params
@@ -431,7 +427,7 @@ async fn get_conversation(
     let conversation = store::find_conversation(&pool, parse_id(&id)?)
         .await?
         .ok_or_else(conversation_not_found)
-        .and_then(|found| visible_to(scope, found))?;
+        .and_then(in_inbox)?;
     let (messages, total_messages) =
         store::list_messages(&pool, conversation.id, MESSAGE_LIMIT).await?;
     let ids: Vec<Uuid> = messages.iter().map(|message| message.id).collect();
@@ -478,7 +474,7 @@ async fn reply(
     store::find_conversation(ctx.pool(), id)
         .await?
         .ok_or_else(conversation_not_found)
-        .and_then(|found| visible_to(scope, found))?;
+        .and_then(in_inbox)?;
     let (_, _, message) = sending::queue_reply(
         &ctx,
         scope,
@@ -509,7 +505,7 @@ where
     let mut conversation = store::find_conversation_for_update(&mut tx, id)
         .await?
         .ok_or_else(conversation_not_found)
-        .and_then(|found| visible_to(scope, found))?;
+        .and_then(in_inbox)?;
     let before = conversation.links.clone();
     let changes = apply(&mut conversation);
     if changes.is_empty() {
@@ -734,7 +730,7 @@ async fn link(
     let current = store::find_conversation(ctx.pool(), id)
         .await?
         .ok_or_else(conversation_not_found)
-        .and_then(|found| visible_to(scope, found))?;
+        .and_then(in_inbox)?;
     let mut violations = Vec::new();
     let mut wanted: Vec<RecordRef> = Vec::new();
     for (index, target) in request.links.iter().enumerate() {
@@ -823,7 +819,7 @@ async fn mark_read(
     let conversation = store::find_conversation(&pool, parse_id(&id)?)
         .await?
         .ok_or_else(conversation_not_found)
-        .and_then(|found| visible_to(scope, found))?;
+        .and_then(in_inbox)?;
     store::mark_conversation_read(&pool, conversation.id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -854,8 +850,9 @@ async fn download_attachment(
     let item = crate::store::attachments::find(ctx.pool(), id)
         .await?
         .ok_or_else(not_found)?;
-    if let Some(owner) = store::private_owner_of_message(ctx.pool(), item.message_id).await?
-        && owner != scope.user_id().as_str()
+    if store::private_owner_of_message(ctx.pool(), item.message_id)
+        .await?
+        .is_some()
     {
         return Err(not_found().into());
     }

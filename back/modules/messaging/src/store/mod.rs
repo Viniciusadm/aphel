@@ -99,7 +99,6 @@ pub(crate) struct ConversationFilter {
     pub(crate) unread: bool,
     pub(crate) search: Option<String>,
     pub(crate) hidden: aphel_sdk::messaging::SenderRules,
-    pub(crate) viewer: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -779,13 +778,7 @@ pub(crate) async fn list_conversations(
     if filter.unread {
         conditions.push("unread_count > 0".to_owned());
     }
-    match &filter.viewer {
-        Some(viewer) => {
-            conditions.push("(private_user_id IS NULL OR private_user_id = ?)".to_owned());
-            binds.push(viewer.clone());
-        }
-        None => conditions.push("private_user_id IS NULL".to_owned()),
-    }
+    conditions.push("private_user_id IS NULL".to_owned());
     if let Some((condition, values)) = hidden_condition(&filter.hidden) {
         conditions.push(condition);
         binds.extend(values);

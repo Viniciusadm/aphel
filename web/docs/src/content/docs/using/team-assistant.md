@@ -53,4 +53,4 @@ Commands:
 
 ## Privacy
 
-Conversations with the assistant are private to the linked user: they do not appear in the shared inbox of other people, create no contact and open no ticket. The messages, the AI calls and every change stay recorded in Aphel.
+Conversations with the assistant never appear in the inbox, not even for the linked user: the inbox is for customers, and a member talking to the assistant is not one. They create no contact and open no ticket. The messages, the AI calls and every change stay recorded in Aphel.
