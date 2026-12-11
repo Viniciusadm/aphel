@@ -77,6 +77,25 @@ fn crate_name(dir: &Path) -> Result<Option<String>, Failure> {
         .map(|name| name.replace('-', "_")))
 }
 
+fn target_directory(dir: &Path) -> Result<PathBuf, Failure> {
+    let output = Command::new("cargo")
+        .current_dir(dir)
+        .args(["metadata", "--format-version", "1", "--no-deps"])
+        .output()?;
+    if !output.status.success() {
+        return Err(format!(
+            "cargo metadata failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        )
+        .into());
+    }
+    let metadata: serde_json::Value = serde_json::from_slice(&output.stdout)?;
+    metadata["target_directory"]
+        .as_str()
+        .map(PathBuf::from)
+        .ok_or_else(|| "cargo metadata has no target_directory".into())
+}
+
 fn npm_script(dir: &Path, script: &str) -> Result<bool, Failure> {
     let path = dir.join("package.json");
     if !path.exists() {
@@ -103,8 +122,7 @@ fn build(dir: &Path) -> Result<(), Failure> {
             "--target",
             WASM_TARGET,
         ]))?;
-        let wasm = dir
-            .join("target")
+        let wasm = target_directory(dir)?
             .join(WASM_TARGET)
             .join("release")
             .join(format!("{name}.wasm"));
