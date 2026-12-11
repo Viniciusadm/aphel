@@ -47,6 +47,8 @@ declare module '@/kernel/modules/slots' {
 export interface RecordTeachSlotProps {
   recordType: string
   recordId: string
+  serviceMissing: boolean
+  doubtfulFields: string[]
 }
 
 declare module '@/kernel/modules/slots' {

@@ -271,14 +271,25 @@ export function TeachDialog({ ticketId, open, onOpenChange }: { ticketId: string
   )
 }
 
-export function TeachCard({ recordId }: { recordType: string; recordId: string }) {
+export function TeachCard({
+  recordId,
+  serviceMissing,
+  doubtfulFields,
+}: {
+  recordType: string
+  recordId: string
+  serviceMissing: boolean
+  doubtfulFields: string[]
+}) {
   const t = useModuleTranslation('tickets')
   const [open, setOpen] = useState(false)
+  const doubt = doubtfulFields.includes('service_id')
+  if (!serviceMissing && !doubt) return null
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 bg-primary/5 p-3">
       <div className="grid gap-0.5 text-sm">
-        <p className="font-medium">{t('teach.cardTitle')}</p>
-        <p className="text-muted-foreground">{t('teach.cardDescription')}</p>
+        <p className="font-medium">{t(serviceMissing ? 'teach.cardTitle' : 'teach.doubtTitle')}</p>
+        <p className="text-muted-foreground">{t(serviceMissing ? 'teach.cardDescription' : 'teach.doubtDescription')}</p>
       </div>
       <Button size="sm" onClick={() => setOpen(true)}>
         <GraduationCap aria-hidden="true" />

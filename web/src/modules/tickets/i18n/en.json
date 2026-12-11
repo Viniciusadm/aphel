@@ -219,6 +219,8 @@
     "open": "Teach the AI",
     "cardTitle": "The AI does not know this request",
     "cardDescription": "Answer a few questions and the AI creates the service and the article to get it right next time.",
+    "doubtTitle": "The AI is not sure about this request's service",
+    "doubtDescription": "The ticket's service may be wrong. Answer a few questions and the AI creates or adjusts the service and the article to get it right next time.",
     "title": "Teach the AI",
     "description": "The AI asks a few questions and then shows what it will create. Nothing is saved until you confirm.",
     "reading": "Reading the ticket…",
