@@ -330,6 +330,9 @@ impl Module for TicketsModule {
         for widget in board_widgets {
             app.contribute::<dyn aphel_sdk::dashboard::WidgetProvider<aphel_sdk::dashboard::WidgetPorts>>(widget);
         }
+        app.contribute::<dyn aphel_sdk::dashboard::DashboardSource>(Arc::new(
+            widgets::TicketPendingSource,
+        ));
         app.contribute::<dyn aphel_sdk::ai::AiContextSource>(Arc::new(ai_context::AiTicket));
         app.contribute::<dyn aphel_sdk::ai_agents::AgentModeSource>(Arc::new(
             ai_context::ServiceMode,

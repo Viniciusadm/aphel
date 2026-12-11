@@ -98,6 +98,12 @@
       "web": "Site",
       "internal": "Interno",
       "other": "Outro"
+    },
+    "pending": {
+      "title": "Meus chamados abertos",
+      "titleAll": "Chamados abertos",
+      "noItems": "Nenhum chamado aberto.",
+      "more": "+{{count}} chamado(s)"
     }
   },
   "triage": {

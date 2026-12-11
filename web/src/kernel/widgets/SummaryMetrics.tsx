@@ -5,7 +5,7 @@ export function SummaryMetrics({ data, metrics }: { data: Record<string, unknown
   const formatting = useRecordFormatting()
   const count = (value: number) => formatNumber(value, formatting)
   const previous = data.previous as Record<string, number | null> | null | undefined
-  return <dl className="grid grid-cols-2 gap-3">{metrics.map(({ key, label }) => {
+  return <dl className="contents">{metrics.map(({ key, label }) => {
     const value = data[key]
     if (typeof value !== 'number' || !Number.isFinite(value)) return null
     const prior = previous?.[key]

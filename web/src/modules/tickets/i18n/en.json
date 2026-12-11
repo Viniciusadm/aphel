@@ -98,6 +98,12 @@
       "web": "Website",
       "internal": "Internal",
       "other": "Other"
+    },
+    "pending": {
+      "title": "My open tickets",
+      "titleAll": "Open tickets",
+      "noItems": "No open tickets.",
+      "more": "+{{count}} more ticket(s)"
     }
   },
   "triage": {

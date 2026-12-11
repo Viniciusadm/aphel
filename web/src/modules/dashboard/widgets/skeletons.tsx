@@ -1,3 +1,4 @@
+import { SUMMARY_GRID } from './layout'
 import { Skeleton, SkeletonLine as Line } from '@/components/ui/skeleton'
 
 function count(settings: Record<string, unknown>, key: string, fallback: number, max: number): number {
@@ -68,14 +69,10 @@ function StatTileSkeleton() {
 
 export function ReportTotalsSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2" aria-busy="true">
-      <div className="grid grid-cols-2 gap-3">
-        <StatTileSkeleton />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <StatTileSkeleton />
-        <StatTileSkeleton />
-      </div>
+    <div className={SUMMARY_GRID} aria-busy="true">
+      {Array.from({ length: 6 }, (_, index) => (
+        <StatTileSkeleton key={index} />
+      ))}
     </div>
   )
 }

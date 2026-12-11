@@ -4,6 +4,7 @@ import type {RecentActivityData} from '@/sdk'
 import { CollectionWidget, type CollectionData } from './CollectionWidget'
 import { RecentActivityWidget } from './RecentActivityWidget'
 import { PendingCenterSkeleton, RecentActivitySkeleton, ReportTotalsSkeleton } from './skeletons'
+import { SUMMARY_GRID } from './layout'
 
 export const DASHBOARD_WIDGETS: Record<string, WidgetRenderer> = {
   pending_center: {
@@ -16,7 +17,7 @@ export const DASHBOARD_WIDGETS: Record<string, WidgetRenderer> = {
     ],
   },
   report_totals: {
-    render: (data) => <CollectionWidget collection="summary" data={data as CollectionData} />,
+    render: (data) => <CollectionWidget collection="summary" data={data as CollectionData} className={SUMMARY_GRID} />,
     skeleton: () => <ReportTotalsSkeleton />,
   },
   recent_activity: {

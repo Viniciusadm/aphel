@@ -653,3 +653,91 @@ where
         Ok(json!({ "summary": summary, "alerts": alerts, "generated_at": context.now }))
     }
 }
+
+pub(crate) struct TicketPendingSource;
+
+struct PendingSettings {
+    only_mine: bool,
+    limit: usize,
+}
+
+fn pending_settings(settings: &Value) -> Result<PendingSettings, Vec<FieldViolation>> {
+    let mut reader = SettingsReader::new(settings)?;
+    reader.integer("stale_days", 14, 1, 365);
+    let only_mine = reader.boolean("only_mine", true);
+    let limit = reader.integer("limit", 5, 1, 20);
+    reader.finish()?;
+    Ok(PendingSettings {
+        only_mine,
+        limit: usize::try_from(limit).unwrap_or(5),
+    })
+}
+
+#[async_trait]
+impl aphel_sdk::dashboard::DashboardSource for TicketPendingSource {
+    fn key(&self) -> &str {
+        "tickets.pending"
+    }
+    fn collection(&self) -> &str {
+        "pending"
+    }
+    fn available(&self, scope: &AccessScope) -> bool {
+        scope.filter_for(&read()).is_some()
+    }
+    async fn data(
+        &self,
+        context: &WidgetContext<'_, aphel_sdk::dashboard::WidgetPorts>,
+        settings: &Value,
+    ) -> Result<Value, AppError> {
+        let settings = pending_settings(settings).map_err(invalid_settings)?;
+        let mine = settings.only_mine && context.subject.is_none();
+        let mut conditions = open_conditions(context);
+        if mine {
+            conditions.push(Filter::condition(
+                "owner_id",
+                FilterOperator::Eq,
+                json!("me"),
+            ));
+        }
+        let mut ids = visible_ids(context, conditions, None, MAX_OPEN).await?;
+        let total = ids.len();
+        let worst = worst_clock(&clocks(context).await?);
+        ids.sort_by_key(|id| match worst.get(id) {
+            Some(clock) => (
+                0,
+                std::cmp::Reverse(level_rank(&clock.level)),
+                Some(clock.due_at),
+            ),
+            None => (1, std::cmp::Reverse(0), None),
+        });
+        ids.truncate(settings.limit);
+        let rows = store::board_rows(context.ports.pool(), &ids).await?;
+        let workflow =
+            WorkflowReader::new(context.ports.pool().clone(), context.ports.services()).ok();
+        let mut items = Vec::with_capacity(ids.len());
+        for id in &ids {
+            let Some(row) = rows.iter().find(|row| row.id == *id) else {
+                continue;
+            };
+            let stage = match (&workflow, row.stage_id) {
+                (Some(workflow), Some(stage)) => {
+                    workflow.find_stage(stage).await?.map(|stage| stage.name)
+                }
+                _ => None,
+            };
+            let clock = worst.get(id);
+            items.push(json!({
+                "id": row.id.to_string(),
+                "number": row.number,
+                "subject": row.subject,
+                "priority": row.priority,
+                "stage": stage,
+                "level": clock.map(|clock| clock.level.clone()),
+                "due_at": clock.map(|clock| clock.due_at),
+                "paused": clock.is_some_and(|clock| clock.paused),
+                "age_minutes": (context.now - row.created_at).num_minutes().max(0),
+            }));
+        }
+        Ok(json!({ "mine": mine, "open": { "count": total, "items": items } }))
+    }
+}

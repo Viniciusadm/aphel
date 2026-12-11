@@ -5,10 +5,10 @@ import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import { readStorage, writeStorage } from '@/lib/storage'
+import { duration, remaining } from './time'
 import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 
 type Level = 'normal' | 'warning' | 'critical' | 'breached'
-type Translate = ReturnType<typeof useModuleTranslation>
 
 export interface QueueData {
   open: number
@@ -97,18 +97,6 @@ const CHANNEL_ICONS: Record<string, LucideIcon> = { whatsapp: MessageCircle, ema
 function useCount() {
   const formatting = useRecordFormatting()
   return (value: number) => formatNumber(value, formatting)
-}
-
-function duration(minutes: number, t: Translate): string {
-  const absolute = Math.abs(minutes)
-  if (absolute >= 60 * 24) return t('widgets.days', { count: Math.floor(absolute / 1440) })
-  if (absolute >= 60) return t('widgets.hours', { count: Math.floor(absolute / 60) })
-  return t('widgets.minutes', { count: absolute })
-}
-
-function remaining(dueAt: string, t: Translate) {
-  const minutes = Math.round((Date.parse(dueAt) - Date.now()) / 60000)
-  return minutes < 0 ? t('widgets.overdueBy', { time: duration(minutes, t) }) : t('widgets.dueIn', { time: duration(minutes, t) })
 }
 
 function Tile({ label, value, tone }: { label: string; value: string; tone: 'primary' | 'solid' | 'danger' | 'warning' | 'quiet' }) {
