@@ -354,6 +354,8 @@ pub struct ChannelDefinition {
     pub webhook_path: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rules: Option<ChannelRules>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_link: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

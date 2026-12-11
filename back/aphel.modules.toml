@@ -75,6 +75,7 @@ tickets = { path = "modules/tickets" }
 sla = { path = "modules/sla" }
 knowledge = { path = "modules/knowledge" }
 bots = { path = "modules/bots" }
+assistant = { path = "modules/assistant" }
 
 documents = { path = "modules/documents" }
 site = { path = "modules/site" }

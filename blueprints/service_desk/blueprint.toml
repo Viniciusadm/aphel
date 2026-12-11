@@ -24,6 +24,7 @@ recommended = [
   "knowledge",
   "approvals",
   "bots",
+  "assistant",
   "publication",
   "business_calendar",
   "assignment",

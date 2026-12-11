@@ -4,6 +4,7 @@ import type apiTokensNamespace from './pt-BR/api-tokens.json'
 import type appearanceNamespace from './pt-BR/appearance.json'
 import type approvalsNamespace from '../modules/approvals/i18n/pt-BR.json'
 import type assignmentNamespace from '../modules/assignment/i18n/pt-BR.json'
+import type assistantNamespace from '../modules/assistant/i18n/pt-BR.json'
 import type auditNamespace from './pt-BR/audit.json'
 import type authNamespace from './pt-BR/auth.json'
 import type automationsNamespace from '../modules/automations/i18n/pt-BR.json'
@@ -119,6 +120,7 @@ declare module 'i18next' {
       appearance: typeof appearanceNamespace
       approvals: typeof approvalsNamespace
       assignment: typeof assignmentNamespace
+      assistant: typeof assistantNamespace
       audit: typeof auditNamespace
       auth: typeof authNamespace
       automations: typeof automationsNamespace

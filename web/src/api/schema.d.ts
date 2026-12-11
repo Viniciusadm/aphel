@@ -929,6 +929,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["assistant_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/me/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["assistant_create_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/me/links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["assistant_delete_link"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["assistant_settings_get"];
+        put: operations["assistant_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attachments": {
         parameters: {
             query?: never;
@@ -12640,6 +12704,7 @@ export interface components {
             reply_window_seconds?: number | null;
             rules?: null | components["schemas"]["ChannelRules"];
             secrets: components["schemas"]["ChannelField"][];
+            start_link?: string | null;
             webhook_path?: string | null;
         };
         ChannelField: {
@@ -12757,6 +12822,12 @@ export interface components {
             state: string;
             /** Format: int32 */
             target_minutes: number;
+        };
+        CodeResponse: {
+            code: string;
+            command: string;
+            expires_at: string;
+            start_link?: string | null;
         };
         CompanyContactResponse: {
             contact: components["schemas"]["ContactSummaryResponse"];
@@ -13311,6 +13382,9 @@ export interface components {
             key?: string | null;
             /** @example Requested callback */
             name: string;
+        };
+        CreateCodeRequest: {
+            channel_id: string;
         };
         CreateCustomObjectRequest: {
             /** @example #1f6feb */
@@ -14502,6 +14576,14 @@ export interface components {
                 error_code?: string | null;
                 message?: string | null;
                 ok: boolean;
+            };
+        };
+        Data_CodeResponse: {
+            data: {
+                code: string;
+                command: string;
+                expires_at: string;
+                start_link?: string | null;
             };
         };
         Data_CompanyGroupTotalsResponse: {
@@ -16118,6 +16200,11 @@ export interface components {
                 version: string;
             };
         };
+        Data_MyAssistantResponse: {
+            data: {
+                channels: components["schemas"]["MyChannelResponse"][];
+            };
+        };
         Data_NoteResponse: {
             data: {
                 author?: null | components["schemas"]["UserReferenceResponse"];
@@ -17344,6 +17431,11 @@ export interface components {
                 session: components["schemas"]["CallSessionResponse"];
             };
         };
+        Data_SettingsResponse: {
+            data: {
+                channels: components["schemas"]["SettingsChannelResponse"][];
+            };
+        };
         Data_SiteOverviewResponse: {
             data: {
                 active_theme?: string | null;
@@ -17950,6 +18042,7 @@ export interface components {
                 reply_window_seconds?: number | null;
                 rules?: null | components["schemas"]["ChannelRules"];
                 secrets: components["schemas"]["ChannelField"][];
+                start_link?: string | null;
                 webhook_path?: string | null;
             }[];
         };
@@ -22044,6 +22137,11 @@ export interface components {
         LinkRequest: {
             links: components["schemas"]["LinkTarget"][];
         };
+        LinkResponse: {
+            created_at: string;
+            id: string;
+            peer_name?: string | null;
+        };
         LinkTarget: {
             record_id: string;
             /** @example tickets.ticket */
@@ -22561,6 +22659,15 @@ export interface components {
             path: string;
             /** @example D:\Clientes */
             root: string;
+        };
+        MyAssistantResponse: {
+            channels: components["schemas"]["MyChannelResponse"][];
+        };
+        MyChannelResponse: {
+            id: string;
+            kind: string;
+            link?: null | components["schemas"]["LinkResponse"];
+            name: string;
         };
         NavigationPreferencesDto: {
             /**
@@ -27033,6 +27140,16 @@ export interface components {
             label: string;
             value: string;
         };
+        SettingsChannelResponse: {
+            enabled: boolean;
+            id: string;
+            is_active: boolean;
+            kind: string;
+            name: string;
+        };
+        SettingsResponse: {
+            channels: components["schemas"]["SettingsChannelResponse"][];
+        };
         ShareGranteeResponse: {
             id: string;
             name?: string | null;
@@ -28005,6 +28122,9 @@ export interface components {
             description?: string | null;
             filter?: null | components["schemas"]["FilterNode"];
             name?: string | null;
+        };
+        UpdateSettingsRequest: {
+            channel_ids: string[];
         };
         UpdateStageRequest: {
             /**
@@ -32743,6 +32863,289 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Data_Vec_AssignmentTarget"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    assistant_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Channels where the assistant answers and the user's link on each one */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_MyAssistantResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `assistant.use` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    assistant_create_code: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description One-time code, valid for 15 minutes, that links the account that sends it on the channel to the user. A new code replaces the previous one. `start_link` opens the chat with the code already filled when the channel supports it */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_CodeResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `assistant.use` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The assistant does not answer on this channel (`assistant_channel_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    assistant_delete_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Link id */
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The account on the channel no longer reaches the assistant as this user */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Link not found (`assistant_link_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    assistant_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Messaging channels and whether the assistant answers linked members on each one */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_SettingsResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `assistant.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    assistant_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Channels where the assistant answers, replaced. Messages from linked accounts on other channels go to the shared inbox again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_SettingsResponse"];
+                };
+            };
+            /** @description Missing or invalid credentials (`unauthorized`, `invalid_api_token`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `assistant.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown channel (`assistant_channel_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */

@@ -270,6 +270,32 @@ async fn existing_conversation(
     }
 }
 
+async fn peer_claim(
+    ctx: &Ctx<'_>,
+    channel: &StoredChannel,
+    message: &InboundMessage,
+) -> Result<Option<(&'static str, String)>, AppError> {
+    if aphel_sdk::messaging::channel_provider(channel.kind.as_str())?.uses_references() {
+        return Ok(None);
+    }
+    let request = aphel_sdk::messaging::PeerRequest {
+        channel_id: channel.id,
+        channel_kind: channel.kind.as_str(),
+        peer: &message.from,
+        body: &message.body,
+    };
+    for handler in aphel_sdk::messaging::peer_handlers(ctx) {
+        match handler.claims(ctx, &request).await {
+            Ok(Some(claim)) => return Ok(Some((handler.key(), claim.user_id))),
+            Ok(None) => {}
+            Err(error) => {
+                tracing::warn!(handler = handler.key(), %error, "peer handler failed, treating the sender as a contact");
+            }
+        }
+    }
+    Ok(None)
+}
+
 async fn route(
     ctx: &Ctx<'_>,
     channel: &StoredChannel,
@@ -332,10 +358,20 @@ pub(crate) async fn ingest(
     let blocked = aphel_sdk::messaging::sender_rules(ctx)
         .await
         .blocks(&message.from);
-    let existing = existing_conversation(ctx, channel, &message).await?;
-    let contact_id = match existing.as_ref().and_then(linked_contact) {
-        Some(id) => Some(id),
-        None => match &actor {
+    let claim = match blocked {
+        true => None,
+        false => peer_claim(ctx, channel, &message).await?,
+    };
+    let existing = match &claim {
+        Some((_, user_id)) => {
+            store::latest_private_conversation(&pool, channel.id, &message.from, user_id).await?
+        }
+        None => existing_conversation(ctx, channel, &message).await?,
+    };
+    let contact_id = match (&claim, existing.as_ref().and_then(linked_contact)) {
+        (Some(_), _) => None,
+        (None, Some(id)) => Some(id),
+        (None, None) => match &actor {
             Some(scope) if !blocked => resolve_contact(ctx, scope, channel, &message).await?,
             _ => None,
         },
@@ -374,6 +410,7 @@ pub(crate) async fn ingest(
     let preview = preview(&stored);
     let handler = match &existing {
         _ if blocked => None,
+        _ if claim.is_some() => claim.as_ref().map(|(key, _)| (*key).to_owned()),
         Some(found) if found.handler.is_some() => None,
         Some(found) if found.status != "resolved" || found.assignee_user_id.is_some() => None,
         _ if aphel_sdk::messaging::is_automatic_message(&message.message_type) => None,
@@ -430,6 +467,7 @@ pub(crate) async fn ingest(
                 status: "open".to_owned(),
                 assignee_user_id: None,
                 handler: handler.clone(),
+                private_user_id: claim.as_ref().map(|(_, user_id)| user_id.clone()),
                 unread_count: 1,
                 last_message_at: now,
                 last_inbound_at: Some(now),

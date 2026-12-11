@@ -237,6 +237,13 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `tenant_slug_taken` | 409 | Another tenant already uses this slug. |
 | `tenant_status_conflict` | 409 | The tenant is not in the state the action needs (for example resuming a tenant that is not suspended). |
 
+### Team assistant (`assistant`)
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `assistant_channel_not_found` | 404 | The assistant does not answer on this channel: it is not a messaging channel of the organization, it is turned off, or the assistant is not on for it in **Integrações › Canais de mensagem**. |
+| `assistant_link_not_found` | 404 | The link between the chat account and the user no longer exists. |
+
 ### AI agents (`ai`)
 
 | Code | Status | Meaning |

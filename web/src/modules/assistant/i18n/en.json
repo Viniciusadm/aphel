@@ -1,0 +1,38 @@
+{
+  "name": "Assistant",
+  "description": "An AI assistant for the team on the messaging channels: each person links their chat account and looks up or changes Aphel data by chatting, with their own permissions and a confirmation before saving.",
+  "account": {
+    "label": "Assistant",
+    "menuDescription": "Use Aphel by chatting on Telegram or WhatsApp.",
+    "title": "Assistant",
+    "description": "Link your chat account to ask questions and ask for changes to Aphel data by message. The assistant only sees and changes what you can see and change here, and always asks before saving.",
+    "emptyTitle": "The assistant does not answer on any channel yet",
+    "emptyDescription": "Ask your administrator to turn the assistant on for a channel in Integrations → Channels.",
+    "linked": "Linked to {{name}} since {{date}}",
+    "thisAccount": "an account",
+    "notLinked": "Not linked",
+    "link": "Link",
+    "unlink": "Unlink",
+    "openLinkHelp": "Open the chat with the bot on the phone or computer where you use the chat app and tap Start.",
+    "openLink": "Open chat",
+    "orSend": "Or send this message to the bot:",
+    "send": "Send this message to the bot:",
+    "copy": "Copy",
+    "copied": "Message copied.",
+    "expires": "Valid until {{time}}, once.",
+    "renew": "Create another code",
+    "linkedNow": "Account linked. You can chat with the assistant now.",
+    "unlinked": "Account unlinked.",
+    "unlinkTitle": "Unlink the account?",
+    "unlinkDescription": "Messages from that account on {{channel}} no longer reach the assistant on your behalf. You can link it again at any time."
+  },
+  "channels": {
+    "title": "Team assistant",
+    "description": "On the channels turned on, people who linked their account in My account → Assistant chat with the AI assistant instead of landing in the inbox. Everyone else is served as before.",
+    "help": "Give the \"Use the assistant on the messaging channels\" permission to the roles that may use it. Instructions about the organization are in Integrations → Modules → Assistant.",
+    "inactive": "Channel turned off",
+    "empty": "No messaging channel set up.",
+    "save": "Save",
+    "saved": "Assistant channels saved."
+  }
+}

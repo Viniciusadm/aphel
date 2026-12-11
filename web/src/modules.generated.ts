@@ -72,6 +72,7 @@ import ticketsModule from '@modules/tickets'
 import slaModule from '@modules/sla'
 import knowledgeModule from '@modules/knowledge'
 import botsModule from '@modules/bots'
+import assistantModule from '@modules/assistant'
 import siteModule from '@modules/site'
 import mediaModule from '@modules/media'
 
@@ -149,6 +150,7 @@ export const MODULES: WebModule[] = [
   slaModule,
   knowledgeModule,
   botsModule,
+  assistantModule,
   siteModule,
   mediaModule,
 ]

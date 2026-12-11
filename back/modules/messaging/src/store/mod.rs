@@ -53,6 +53,7 @@ pub(crate) struct StoredConversation {
     pub(crate) status: String,
     pub(crate) assignee_user_id: Option<Uuid>,
     pub(crate) handler: Option<String>,
+    pub(crate) private_user_id: Option<String>,
     pub(crate) unread_count: u32,
     pub(crate) last_message_at: NaiveDateTime,
     pub(crate) last_inbound_at: Option<NaiveDateTime>,
@@ -98,6 +99,7 @@ pub(crate) struct ConversationFilter {
     pub(crate) unread: bool,
     pub(crate) search: Option<String>,
     pub(crate) hidden: aphel_sdk::messaging::SenderRules,
+    pub(crate) viewer: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -334,7 +336,7 @@ pub(crate) async fn save_imap_state(
     Ok(())
 }
 
-const CONVERSATION_COLUMNS: &str = "id, channel_id, peer, peer_name, subject, status, assignee_user_id, handler, unread_count, last_message_at, last_inbound_at, last_message_preview, last_message_direction, created_at, \
+const CONVERSATION_COLUMNS: &str = "id, channel_id, peer, peer_name, subject, status, assignee_user_id, handler, private_user_id, unread_count, last_message_at, last_inbound_at, last_message_preview, last_message_direction, created_at, \
      (SELECT JSON_ARRAYAGG(JSON_OBJECT('record_type', l.record_type, 'record_id', l.record_id)) \
       FROM messaging_conversation_links l WHERE l.conversation_id = messaging_conversations.id) AS links";
 
@@ -500,6 +502,7 @@ fn conversation_from_row(row: &MySqlRow) -> Result<StoredConversation, AppError>
         status: row.try_get("status")?,
         assignee_user_id: optional_uuid_column(row, "assignee_user_id")?,
         handler: row.try_get("handler")?,
+        private_user_id: row.try_get("private_user_id")?,
         unread_count: row.try_get("unread_count")?,
         last_message_at: row.try_get("last_message_at")?,
         last_inbound_at: row.try_get("last_inbound_at")?,
@@ -538,13 +541,43 @@ pub(crate) async fn find_conversation_for_update(
     row.as_ref().map(conversation_from_row).transpose()
 }
 
+pub(crate) async fn latest_private_conversation(
+    pool: &MySqlPool,
+    channel_id: Uuid,
+    peer: &str,
+    user_id: &str,
+) -> Result<Option<StoredConversation>, AppError> {
+    let row = sqlx::query(AssertSqlSafe(format!(
+        "SELECT {CONVERSATION_COLUMNS} FROM messaging_conversations WHERE channel_id = ? AND peer = ? AND private_user_id = ? ORDER BY last_message_at DESC, id DESC LIMIT 1"
+    )))
+    .bind(channel_id.to_string())
+    .bind(peer)
+    .bind(user_id)
+    .fetch_optional(pool)
+    .await?;
+    row.as_ref().map(conversation_from_row).transpose()
+}
+
+pub(crate) async fn private_owner_of_message(
+    pool: &MySqlPool,
+    message_id: Uuid,
+) -> Result<Option<String>, AppError> {
+    let owner = sqlx::query_scalar::<_, Option<String>>(
+        "SELECT c.private_user_id FROM messaging_messages m JOIN messaging_conversations c ON c.id = m.conversation_id WHERE m.id = ?",
+    )
+    .bind(message_id.to_string())
+    .fetch_optional(pool)
+    .await?;
+    Ok(owner.flatten())
+}
+
 pub(crate) async fn latest_conversation_with_peer(
     pool: &MySqlPool,
     channel_id: Uuid,
     peer: &str,
 ) -> Result<Option<StoredConversation>, AppError> {
     let row = sqlx::query(AssertSqlSafe(format!(
-        "SELECT {CONVERSATION_COLUMNS} FROM messaging_conversations WHERE channel_id = ? AND peer = ? ORDER BY last_message_at DESC, id DESC LIMIT 1"
+        "SELECT {CONVERSATION_COLUMNS} FROM messaging_conversations WHERE channel_id = ? AND peer = ? AND private_user_id IS NULL ORDER BY last_message_at DESC, id DESC LIMIT 1"
     )))
     .bind(channel_id.to_string())
     .bind(peer)
@@ -578,7 +611,7 @@ pub(crate) async fn insert_conversation(
     conversation: &StoredConversation,
 ) -> Result<(), AppError> {
     sqlx::query(
-        "INSERT INTO messaging_conversations (id, channel_id, peer, peer_name, subject, status, assignee_user_id, handler, unread_count, last_message_at, last_inbound_at, last_message_preview, last_message_direction, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO messaging_conversations (id, channel_id, peer, peer_name, subject, status, assignee_user_id, handler, private_user_id, unread_count, last_message_at, last_inbound_at, last_message_preview, last_message_direction, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(conversation.id.to_string())
     .bind(conversation.channel_id.to_string())
@@ -588,6 +621,7 @@ pub(crate) async fn insert_conversation(
     .bind(&conversation.status)
     .bind(optional_id(conversation.assignee_user_id))
     .bind(&conversation.handler)
+    .bind(&conversation.private_user_id)
     .bind(conversation.unread_count)
     .bind(conversation.last_message_at)
     .bind(conversation.last_inbound_at)
@@ -744,6 +778,13 @@ pub(crate) async fn list_conversations(
     }
     if filter.unread {
         conditions.push("unread_count > 0".to_owned());
+    }
+    match &filter.viewer {
+        Some(viewer) => {
+            conditions.push("(private_user_id IS NULL OR private_user_id = ?)".to_owned());
+            binds.push(viewer.clone());
+        }
+        None => conditions.push("private_user_id IS NULL".to_owned()),
     }
     if let Some((condition, values)) = hidden_condition(&filter.hidden) {
         conditions.push(condition);

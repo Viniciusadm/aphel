@@ -6351,6 +6351,375 @@
         "x-aphel-module": "assignment"
       }
     },
+    "/api/v1/assistant/me": {
+      "get": {
+        "tags": [
+          "assistant"
+        ],
+        "operationId": "assistant_me",
+        "responses": {
+          "200": {
+            "description": "Channels where the assistant answers and the user's link on each one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_MyAssistantResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `assistant.use` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "assistant"
+      }
+    },
+    "/api/v1/assistant/me/codes": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "operationId": "assistant_create_code",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "One-time code, valid for 15 minutes, that links the account that sends it on the channel to the user. A new code replaces the previous one. `start_link` opens the chat with the code already filled when the channel supports it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_CodeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `assistant.use` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The assistant does not answer on this channel (`assistant_channel_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "assistant"
+      }
+    },
+    "/api/v1/assistant/me/links/{link_id}": {
+      "delete": {
+        "tags": [
+          "assistant"
+        ],
+        "operationId": "assistant_delete_link",
+        "parameters": [
+          {
+            "name": "link_id",
+            "in": "path",
+            "description": "Link id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The account on the channel no longer reaches the assistant as this user"
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Link not found (`assistant_link_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "assistant"
+      }
+    },
+    "/api/v1/assistant/settings": {
+      "get": {
+        "tags": [
+          "assistant"
+        ],
+        "operationId": "assistant_settings_get",
+        "responses": {
+          "200": {
+            "description": "Messaging channels and whether the assistant answers linked members on each one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_SettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `assistant.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "assistant"
+      },
+      "put": {
+        "tags": [
+          "assistant"
+        ],
+        "operationId": "assistant_settings_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Channels where the assistant answers, replaced. Messages from linked accounts on other channels go to the shared inbox again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_SettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials (`unauthorized`, `invalid_api_token`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `assistant.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown channel (`assistant_channel_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "assistant"
+      }
+    },
     "/api/v1/attachments": {
       "get": {
         "tags": [
@@ -84798,6 +85167,12 @@
               "$ref": "#/components/schemas/ChannelField"
             }
           },
+          "start_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "webhook_path": {
             "type": [
               "string",
@@ -85257,6 +85632,31 @@
             "type": "integer",
             "format": "int32",
             "minimum": 0
+          }
+        }
+      },
+      "CodeResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "command",
+          "expires_at"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "start_link": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -87502,6 +87902,17 @@
           }
         },
         "additionalProperties": false
+      },
+      "CreateCodeRequest": {
+        "type": "object",
+        "required": [
+          "channel_id"
+        ],
+        "properties": {
+          "channel_id": {
+            "type": "string"
+          }
+        }
       },
       "CreateCustomObjectRequest": {
         "type": "object",
@@ -92101,6 +92512,39 @@
               },
               "ok": {
                 "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "Data_CodeResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "code",
+              "command",
+              "expires_at"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "expires_at": {
+                "type": "string"
+              },
+              "start_link": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             }
           }
@@ -98544,6 +98988,28 @@
           }
         }
       },
+      "Data_MyAssistantResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "channels"
+            ],
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MyChannelResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_NoteResponse": {
         "type": "object",
         "required": [
@@ -103315,6 +103781,28 @@
           }
         }
       },
+      "Data_SettingsResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "channels"
+            ],
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SettingsChannelResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_SiteOverviewResponse": {
         "type": "object",
         "required": [
@@ -105632,6 +106120,12 @@
                   "items": {
                     "$ref": "#/components/schemas/ChannelField"
                   }
+                },
+                "start_link": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "webhook_path": {
                   "type": [
@@ -121257,6 +121751,27 @@
         },
         "additionalProperties": false
       },
+      "LinkResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "peer_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "LinkTarget": {
         "type": "object",
         "required": [
@@ -123239,6 +123754,49 @@
           "root": {
             "type": "string",
             "example": "D:\\Clientes"
+          }
+        }
+      },
+      "MyAssistantResponse": {
+        "type": "object",
+        "required": [
+          "channels"
+        ],
+        "properties": {
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyChannelResponse"
+            }
+          }
+        }
+      },
+      "MyChannelResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "link": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkResponse"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -140758,6 +141316,47 @@
         },
         "additionalProperties": false
       },
+      "SettingsChannelResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "is_active",
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SettingsResponse": {
+        "type": "object",
+        "required": [
+          "channels"
+        ],
+        "properties": {
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsChannelResponse"
+            }
+          }
+        }
+      },
       "ShareGranteeResponse": {
         "type": "object",
         "required": [
@@ -144596,6 +145195,20 @@
         },
         "additionalProperties": false
       },
+      "UpdateSettingsRequest": {
+        "type": "object",
+        "required": [
+          "channel_ids"
+        ],
+        "properties": {
+          "channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "UpdateStageRequest": {
         "type": "object",
         "properties": {
@@ -146385,6 +146998,11 @@
       "name": "messaging",
       "description": "Shared inbox for the channels contributed by modules and plugins",
       "x-aphel-module": "messaging"
+    },
+    {
+      "name": "assistant",
+      "description": "Assistant: members link their chat accounts and use Aphel through an AI assistant",
+      "x-aphel-module": "assistant"
     },
     {
       "name": "quotes",
