@@ -202,8 +202,7 @@ async fn run(
                 summary.without_email += 1;
                 continue;
             }
-            let row = match service::grant(ctx, person, company, &request.role, false, None).await
-            {
+            let row = match service::grant(ctx, person, company, &request.role, false, None).await {
                 Ok(row) => row,
                 Err(error) => {
                     tracing::warn!(%error, %person, %company, "could not grant customer area access");
@@ -254,10 +253,9 @@ impl JobHandler for BulkAccessHandler {
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
-        let request: BulkAccessRequest = serde_json::from_value(
-            payload.get("request").cloned().unwrap_or(Value::Null),
-        )
-        .map_err(|error| AppError::Internal(format!("bulk access payload: {error}")))?;
+        let request: BulkAccessRequest =
+            serde_json::from_value(payload.get("request").cloned().unwrap_or(Value::Null))
+                .map_err(|error| AppError::Internal(format!("bulk access payload: {error}")))?;
         let runtime = aphel_sdk::runtime()?;
         let system = AccessScope::system();
         let lookup = runtime.ctx(&system).await?;

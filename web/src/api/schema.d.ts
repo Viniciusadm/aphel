@@ -2391,6 +2391,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer-portal/access/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Gives every person linked to the chosen companies (`company_ids`, or `all_companies`) who has an email and no access yet access to the customer area with `role`, and with `invite` emails each one the invitation. Up to 10 companies run at once and return the counts; more companies or `all_companies` run in the background (`queued`) and finish with the `customer_portal.bulk_access_completed` event. Each access publishes `customer_portal.access_granted`. Needs `customer_portal.manage`. */
+        post: operations["customer_portal_access_bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer-portal/access/{access_id}": {
         parameters: {
             query?: never;
@@ -12454,6 +12471,28 @@ export interface components {
             product_name?: string | null;
             short_name?: string | null;
         };
+        BulkAccessRequest: {
+            all_companies?: boolean;
+            company_ids?: string[];
+            invite?: boolean;
+            /** @example admin */
+            role: string;
+        };
+        BulkAccessSummary: {
+            /** Format: int64 */
+            already: number;
+            /** Format: int64 */
+            companies: number;
+            /** Format: int64 */
+            failed: number;
+            /** Format: int64 */
+            granted: number;
+            /** Format: int64 */
+            invited: number;
+            queued: boolean;
+            /** Format: int64 */
+            without_email: number;
+        };
         BulkActionRequest: {
             /** @enum {string} */
             action: "assign_owner";
@@ -14544,6 +14583,23 @@ export interface components {
                 short_name: string;
                 show_docs: boolean;
                 show_powered_by: boolean;
+            };
+        };
+        Data_BulkAccessSummary: {
+            data: {
+                /** Format: int64 */
+                already: number;
+                /** Format: int64 */
+                companies: number;
+                /** Format: int64 */
+                failed: number;
+                /** Format: int64 */
+                granted: number;
+                /** Format: int64 */
+                invited: number;
+                queued: boolean;
+                /** Format: int64 */
+                without_email: number;
             };
         };
         Data_BulkOperationResponse: {
@@ -39909,6 +39965,69 @@ export interface operations {
             };
             /** @description Invitation email not sent (`customer_portal_invite_not_sent`) */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    customer_portal_access_bulk: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkAccessRequest"];
+            };
+        };
+        responses: {
+            /** @description Counts, or `queued` when it runs in the background */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_BulkAccessSummary"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No company chosen or invalid id (`customer_portal_invalid_request`), unknown role (`customer_portal_invalid_role`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

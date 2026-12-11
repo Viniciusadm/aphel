@@ -15969,6 +15969,98 @@
         "x-aphel-module": "customer_portal"
       }
     },
+    "/api/v1/customer-portal/access/bulk": {
+      "post": {
+        "tags": [
+          "customer_portal"
+        ],
+        "description": "Gives every person linked to the chosen companies (`company_ids`, or `all_companies`) who has an email and no access yet access to the customer area with `role`, and with `invite` emails each one the invitation. Up to 10 companies run at once and return the counts; more companies or `all_companies` run in the background (`queued`) and finish with the `customer_portal.bulk_access_completed` event. Each access publishes `customer_portal.access_granted`. Needs `customer_portal.manage`.",
+        "operationId": "customer_portal_access_bulk",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkAccessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Counts, or `queued` when it runs in the background",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_BulkAccessSummary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No company chosen or invalid id (`customer_portal_invalid_request`), unknown role (`customer_portal_invalid_role`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "customer_portal"
+      }
+    },
     "/api/v1/customer-portal/access/{access_id}": {
       "delete": {
         "tags": [
@@ -84111,6 +84203,77 @@
           }
         }
       },
+      "BulkAccessRequest": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "all_companies": {
+            "type": "boolean"
+          },
+          "company_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "invite": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string",
+            "example": "admin"
+          }
+        }
+      },
+      "BulkAccessSummary": {
+        "type": "object",
+        "required": [
+          "queued",
+          "companies",
+          "granted",
+          "invited",
+          "already",
+          "without_email",
+          "failed"
+        ],
+        "properties": {
+          "already": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "companies": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "granted": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "invited": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "queued": {
+            "type": "boolean"
+          },
+          "without_email": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
       "BulkActionRequest": {
         "oneOf": [
           {
@@ -92342,6 +92505,61 @@
               },
               "show_powered_by": {
                 "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "Data_BulkAccessSummary": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "queued",
+              "companies",
+              "granted",
+              "invited",
+              "already",
+              "without_email",
+              "failed"
+            ],
+            "properties": {
+              "already": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "companies": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "failed": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "granted": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "invited": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "queued": {
+                "type": "boolean"
+              },
+              "without_email": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
               }
             }
           }
