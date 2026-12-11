@@ -1,3 +1,4 @@
+mod brand;
 mod dto;
 pub(super) mod operators;
 mod plugins;
@@ -66,6 +67,7 @@ fn api() -> OpenApiRouter<Shared> {
     OpenApiRouter::with_openapi(ConsoleDocument::openapi()).nest(
         API_PREFIX,
         session::router()
+            .merge(brand::router())
             .merge(tenants::router())
             .merge(plugins::router())
             .merge(updates::router()),
@@ -107,7 +109,7 @@ pub(crate) fn router(
         .with_state(state)
 }
 
-async fn fallback(State(_): State<Shared>, request: Request) -> Response {
+async fn fallback(State(shared): State<Shared>, request: Request) -> Response {
     let path = request.uri().path();
     if let Some(asset) = path.strip_prefix(RESERVED_PREFIX) {
         return crate::api::web::serve_console_asset(asset);
@@ -125,7 +127,7 @@ async fn fallback(State(_): State<Shared>, request: Request) -> Response {
     if path == "/api" || path.starts_with("/api/") {
         return app_error(AppError::NotFound("route was not found".to_owned()));
     }
-    crate::api::web::serve_console_shell(path)
+    crate::api::web::serve_console_shell(path, brand::shell_brand(&shared).await)
 }
 
 fn is_local_host(host: &str) -> bool {

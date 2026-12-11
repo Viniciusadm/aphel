@@ -193,6 +193,7 @@ pub fn render_security_notice(
     timezone: Option<&str>,
     link: &str,
     locale: MailLocale,
+    brand: &crate::application::mail::MailBrand,
 ) -> EmailMessage {
     let info = describe_device(notice.user_agent.as_deref());
     let device = if info.browser.is_none() && info.os.is_none() {
@@ -212,16 +213,16 @@ pub fn render_security_notice(
     };
     match notice.kind {
         SecurityNoticeKind::NewDevice => {
-            templates::security_new_device(to, display_name, &details, link, locale)
+            templates::security_new_device(to, display_name, &details, link, locale, brand)
         }
         SecurityNoticeKind::PasswordChanged => {
-            templates::security_password_changed(to, display_name, &details, link, locale)
+            templates::security_password_changed(to, display_name, &details, link, locale, brand)
         }
         SecurityNoticeKind::TwoFactorEnabled => {
-            templates::security_two_factor_enabled(to, display_name, &details, link, locale)
+            templates::security_two_factor_enabled(to, display_name, &details, link, locale, brand)
         }
         SecurityNoticeKind::TwoFactorDisabled => {
-            templates::security_two_factor_disabled(to, display_name, &details, link, locale)
+            templates::security_two_factor_disabled(to, display_name, &details, link, locale, brand)
         }
     }
 }
@@ -255,6 +256,7 @@ where
             user.timezone.as_deref(),
             &self.security_link(),
             MailLocale::resolve(user.locale.as_deref(), None),
+            &self.app_base_url.mail_brand(),
         );
         match self.mailer.send(message).await {
             Err(error) if is_mail_not_configured(&error) => Ok(()),

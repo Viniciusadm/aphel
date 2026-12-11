@@ -254,7 +254,7 @@
       "rateLimited": "Muitas tentativas. Aguarde um pouco e tente de novo.",
       "generic": "Não foi possível concluir. Tente novamente."
     },
-    "poweredBy": "Enviado com Aphel",
+    "poweredBy": "Enviado com {{appName}}",
     "placeholders": {
       "email": "nome@exemplo.com",
       "reason": "Conte o motivo da recusa",

@@ -74,7 +74,7 @@
   "providers": {
     "smtp": {
       "name": "Organization SMTP",
-      "description": "Send the organization's emails (notifications and invitations) through your own SMTP server instead of Aphel's default server. Sign-in and password recovery emails still go through the default server.",
+      "description": "Send the organization's emails (notifications and invitations) through your own SMTP server instead of {{appName}}'s default server. Sign-in and password recovery emails still go through the default server.",
       "fields": {
         "host": {
           "label": "Server",

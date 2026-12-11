@@ -6,7 +6,7 @@
   },
   "page": {
     "title": "Meus lembretes",
-    "description": "Lembretes são pessoais: só você os vê. Na hora marcada, você recebe um aviso no Aphel, por e-mail e no navegador, conforme as suas preferências de notificação.",
+    "description": "Lembretes são pessoais: só você os vê. Na hora marcada, você recebe um aviso no {{appName}}, por e-mail e no navegador, conforme as suas preferências de notificação.",
     "new": "Novo lembrete",
     "statusFilter": "Situação",
     "untitled": "Sem título",

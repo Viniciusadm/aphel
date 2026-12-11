@@ -1,37 +1,40 @@
-use crate::application::mail::{EmailMessage, MailLocale};
+use crate::application::mail::{EmailMessage, MailBrand, MailLocale};
 
 pub fn email_verification(
     to: &str,
     display_name: &str,
     link: &str,
     locale: MailLocale,
+    brand: &MailBrand,
 ) -> EmailMessage {
     match locale {
         MailLocale::PtBr => render(
             to,
-            "Confirme seu e-mail no Aphel",
+            "Confirme seu e-mail no {app}",
             display_name,
             &[
-                "Falta pouco para começar a usar o Aphel.",
+                "Falta pouco para começar a usar o {app}.",
                 "Confirme que este endereço de e-mail é seu clicando no botão abaixo. O link vale por 48 horas.",
             ],
             "Confirmar e-mail",
             link,
-            "Se você não criou uma conta no Aphel, ignore esta mensagem.",
+            "Se você não criou uma conta no {app}, ignore esta mensagem.",
             locale,
+            brand,
         ),
         MailLocale::En => render(
             to,
-            "Confirm your email on Aphel",
+            "Confirm your email on {app}",
             display_name,
             &[
-                "You are almost ready to start using Aphel.",
+                "You are almost ready to start using {app}.",
                 "Confirm that this email address is yours by clicking the button below. The link is valid for 48 hours.",
             ],
             "Confirm email",
             link,
-            "If you did not create an Aphel account, ignore this message.",
+            "If you did not create an account on {app}, ignore this message.",
             locale,
+            brand,
         ),
     }
 }
@@ -41,11 +44,12 @@ pub fn password_reset(
     display_name: &str,
     link: &str,
     locale: MailLocale,
+    brand: &MailBrand,
 ) -> EmailMessage {
     match locale {
         MailLocale::PtBr => render(
             to,
-            "Redefinição de senha do Aphel",
+            "Redefinição de senha do {app}",
             display_name,
             &[
                 "Recebemos um pedido para redefinir a senha da sua conta.",
@@ -55,10 +59,11 @@ pub fn password_reset(
             link,
             "Se você não pediu a redefinição, ignore esta mensagem; sua senha continua a mesma.",
             locale,
+            brand,
         ),
         MailLocale::En => render(
             to,
-            "Reset your Aphel password",
+            "Reset your {app} password",
             display_name,
             &[
                 "We received a request to reset the password of your account.",
@@ -68,6 +73,7 @@ pub fn password_reset(
             link,
             "If you did not ask for a reset, ignore this message; your password stays the same.",
             locale,
+            brand,
         ),
     }
 }
@@ -78,15 +84,16 @@ pub fn invitation(
     organization_name: &str,
     link: &str,
     locale: MailLocale,
+    brand: &MailBrand,
 ) -> EmailMessage {
     match locale {
         MailLocale::PtBr => {
             let invited_line = format!(
-                "{inviter_name} convidou você para participar de {organization_name} no Aphel."
+                "{inviter_name} convidou você para participar de {organization_name} no {{app}}."
             );
             render(
                 to,
-                &format!("Convite para {organization_name} no Aphel"),
+                &format!("Convite para {organization_name} no {{app}}"),
                 "",
                 &[
                     &invited_line,
@@ -96,14 +103,15 @@ pub fn invitation(
                 link,
                 "Se você não esperava este convite, ignore esta mensagem.",
                 locale,
+                brand,
             )
         }
         MailLocale::En => {
             let invited_line =
-                format!("{inviter_name} invited you to join {organization_name} on Aphel.");
+                format!("{inviter_name} invited you to join {organization_name} on {{app}}.");
             render(
                 to,
-                &format!("Invitation to {organization_name} on Aphel"),
+                &format!("Invitation to {organization_name} on {{app}}"),
                 "",
                 &[
                     &invited_line,
@@ -113,6 +121,7 @@ pub fn invitation(
                 link,
                 "If you were not expecting this invitation, ignore this message.",
                 locale,
+                brand,
             )
         }
     }
@@ -146,8 +155,8 @@ fn security_action_label(locale: MailLocale) -> &'static str {
 
 fn security_footer(locale: MailLocale) -> &'static str {
     locale.pick(
-        "Este é um aviso automático de segurança do Aphel e não pode ser desativado.",
-        "This is an automatic Aphel security notice and cannot be turned off.",
+        "Este é um aviso automático de segurança do {app} e não pode ser desativado.",
+        "This is an automatic {app} security notice and cannot be turned off.",
     )
 }
 
@@ -158,6 +167,7 @@ fn security_notice(
     details: &SecurityNoticeDetails,
     link: &str,
     locale: MailLocale,
+    brand: &MailBrand,
     subject: &str,
     opening: &str,
     closing: &str,
@@ -172,6 +182,7 @@ fn security_notice(
         link,
         security_footer(locale),
         locale,
+        brand,
     )
 }
 
@@ -181,6 +192,7 @@ pub fn security_new_device(
     details: &SecurityNoticeDetails,
     link: &str,
     locale: MailLocale,
+    brand: &MailBrand,
 ) -> EmailMessage {
     security_notice(
         to,
@@ -188,13 +200,14 @@ pub fn security_new_device(
         details,
         link,
         locale,
+        brand,
         locale.pick(
-            "Novo acesso à sua conta do Aphel",
-            "New sign-in to your Aphel account",
+            "Novo acesso à sua conta do {app}",
+            "New sign-in to your {app} account",
         ),
         locale.pick(
-            "Sua conta do Aphel foi acessada a partir de um dispositivo ou rede que não reconhecemos.",
-            "Your Aphel account was accessed from a device or network we do not recognize.",
+            "Sua conta do {app} foi acessada a partir de um dispositivo ou rede que não reconhecemos.",
+            "Your {app} account was accessed from a device or network we do not recognize.",
         ),
         locale.pick(
             "Se foi você, nada precisa ser feito. Se não reconhece este acesso, troque sua senha e encerre as sessões que não são suas.",
@@ -209,6 +222,7 @@ pub fn security_password_changed(
     details: &SecurityNoticeDetails,
     link: &str,
     locale: MailLocale,
+    brand: &MailBrand,
 ) -> EmailMessage {
     security_notice(
         to,
@@ -216,13 +230,14 @@ pub fn security_password_changed(
         details,
         link,
         locale,
+        brand,
         locale.pick(
-            "Sua senha do Aphel foi alterada",
-            "Your Aphel password was changed",
+            "Sua senha do {app} foi alterada",
+            "Your {app} password was changed",
         ),
         locale.pick(
-            "A senha da sua conta do Aphel acabou de ser alterada.",
-            "The password of your Aphel account was just changed.",
+            "A senha da sua conta do {app} acabou de ser alterada.",
+            "The password of your {app} account was just changed.",
         ),
         locale.pick(
             "Se foi você, nada precisa ser feito. Se não reconhece esta alteração, redefina sua senha imediatamente pela opção \"Esqueci minha senha\" e fale com o administrador da sua organização.",
@@ -237,6 +252,7 @@ pub fn security_two_factor_enabled(
     details: &SecurityNoticeDetails,
     link: &str,
     locale: MailLocale,
+    brand: &MailBrand,
 ) -> EmailMessage {
     security_notice(
         to,
@@ -244,13 +260,14 @@ pub fn security_two_factor_enabled(
         details,
         link,
         locale,
+        brand,
         locale.pick(
-            "Verificação em duas etapas ativada no Aphel",
-            "Two-step verification turned on in Aphel",
+            "Verificação em duas etapas ativada no {app}",
+            "Two-step verification turned on in {app}",
         ),
         locale.pick(
-            "A verificação em duas etapas foi ativada na sua conta do Aphel. A partir de agora, além da senha, será pedido um código do seu aplicativo autenticador.",
-            "Two-step verification was turned on for your Aphel account. From now on, besides the password, you will be asked for a code from your authenticator app.",
+            "A verificação em duas etapas foi ativada na sua conta do {app}. A partir de agora, além da senha, será pedido um código do seu aplicativo autenticador.",
+            "Two-step verification was turned on for your {app} account. From now on, besides the password, you will be asked for a code from your authenticator app.",
         ),
         locale.pick(
             "Se não foi você, troque sua senha e encerre as sessões que não são suas.",
@@ -265,6 +282,7 @@ pub fn security_two_factor_disabled(
     details: &SecurityNoticeDetails,
     link: &str,
     locale: MailLocale,
+    brand: &MailBrand,
 ) -> EmailMessage {
     security_notice(
         to,
@@ -272,13 +290,14 @@ pub fn security_two_factor_disabled(
         details,
         link,
         locale,
+        brand,
         locale.pick(
-            "Verificação em duas etapas desativada no Aphel",
-            "Two-step verification turned off in Aphel",
+            "Verificação em duas etapas desativada no {app}",
+            "Two-step verification turned off in {app}",
         ),
         locale.pick(
-            "A verificação em duas etapas foi desativada na sua conta do Aphel. O acesso agora pede apenas a senha.",
-            "Two-step verification was turned off for your Aphel account. Signing in now asks only for the password.",
+            "A verificação em duas etapas foi desativada na sua conta do {app}. O acesso agora pede apenas a senha.",
+            "Two-step verification was turned off for your {app} account. Signing in now asks only for the password.",
         ),
         locale.pick(
             "Se não foi você, troque sua senha, encerre as sessões que não são suas e ative a verificação em duas etapas de novo.",
@@ -297,16 +316,24 @@ fn render(
     link: &str,
     footer: &str,
     locale: MailLocale,
+    brand: &MailBrand,
 ) -> EmailMessage {
+    let subject = brand.apply(subject);
+    let footer = brand.apply(footer);
+    let footer = footer.as_str();
+    let paragraphs: Vec<String> = paragraphs
+        .iter()
+        .map(|paragraph| brand.apply(paragraph))
+        .collect();
     let greeting = locale.greeting(display_name);
-    let signature = locale.signature();
+    let signature = brand.signature(locale);
     let fallback_hint = locale.pick(
         "Se o botão não funcionar, copie e cole este endereço no navegador:",
         "If the button does not work, copy and paste this address into your browser:",
     );
 
     let mut text = format!("{greeting}\n\n");
-    for paragraph in paragraphs {
+    for paragraph in &paragraphs {
         text.push_str(paragraph);
         text.push_str("\n\n");
     }
@@ -325,12 +352,16 @@ fn render(
         .collect();
     let html = format!(
         "<!doctype html><html lang=\"{lang}\"><body style=\"margin:0;padding:24px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b\">\
-<div style=\"max-width:520px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px\">\
+<div style=\"max-width:520px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px\">{header}\
 <p style=\"margin:0 0 16px\">{greeting}</p>{html_paragraphs}\
-<p style=\"margin:24px 0\"><a href=\"{link}\" style=\"background:#4f46e5;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block\">{action}</a></p>\
+<p style=\"margin:24px 0\"><a href=\"{link}\" style=\"background:{color};color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block\">{action}</a></p>\
 <p style=\"margin:0 0 16px;font-size:13px;color:#52525b\">{hint}<br>{link}</p>\
-<p style=\"margin:0;font-size:13px;color:#52525b\">{footer}</p>\
+<p style=\"margin:0 0 16px;font-size:13px;color:#52525b\">{footer}</p>\
+<p style=\"margin:0;font-size:13px;color:#52525b\">{signature}</p>\
 </div></body></html>",
+        header = mail_header(brand),
+        color = escape_html(&brand.color),
+        signature = escape_html(&signature),
         lang = locale.html_lang(),
         greeting = escape_html(&greeting),
         link = escape_html(link),
@@ -342,9 +373,20 @@ fn render(
     EmailMessage {
         calendar: None,
         to: to.to_owned(),
-        subject: subject.to_owned(),
+        subject,
         html,
         text,
+    }
+}
+
+pub fn mail_header(brand: &MailBrand) -> String {
+    match &brand.logo_url {
+        Some(url) => format!(
+            "<p style=\"margin:0 0 24px\"><img src=\"{}\" alt=\"{}\" style=\"max-height:40px;max-width:200px\"></p>",
+            escape_html(url),
+            escape_html(brand.name()),
+        ),
+        None => String::new(),
     }
 }
 

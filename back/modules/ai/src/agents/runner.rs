@@ -416,8 +416,9 @@ pub(crate) async fn run(
     store::insert_run(ctx.pool(), &run).await?;
     let system = with_instructions(
         format!(
-            "You are \"{name}\", an assistant inside Aphel, a business system, helping the person who handles one record of the kind \"{entity}\". \
+            "You are \"{name}\", an assistant inside {product}, a business system, helping the person who handles one record of the kind \"{entity}\". \
 You do not change anything: you read, look things up and suggest, and the person decides. Today is {today}. Write everything in {language}. {DATA_RULE}",
+            product = crate::features::product_name(),
             name = agent.name,
             entity = briefing.entity_label,
             today = briefing.today,

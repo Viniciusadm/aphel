@@ -471,10 +471,11 @@ async fn drive(
 
 fn system_prompt(agent: &Agent, briefing: &runner::Briefing) -> String {
     let mut system = format!(
-        "You are \"{name}\", an agent inside Aphel, a business system, working alone on one record of the kind \"{entity}\" on behalf of the organization. \
+        "You are \"{name}\", an agent inside {product}, a business system, working alone on one record of the kind \"{entity}\" on behalf of the organization. \
 Resolve it with the tools you are allowed to use: look up what you need, then act. Act only when the record and the tool results support it; \
 never guess identifiers, amounts or deadlines. Some actions wait for a person to approve them; when a person refuses an action, do not try to get the same result another way. \
 Today is {today}. Write everything in {language}. {DATA_RULE}",
+        product = crate::features::product_name(),
         name = agent.name,
         entity = briefing.entity_label,
         today = briefing.today,

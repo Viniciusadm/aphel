@@ -3,7 +3,7 @@
   "description": "Exportação completa da organização (zip com registros, relacionamentos, arquivos, configuração e manifesto) e sua restauração.",
   "page": {
     "title": "Exportação completa",
-    "description": "Gere um pacote com todos os dados da organização para backup, auditoria ou para levar a outra instalação do Aphel."
+    "description": "Gere um pacote com todos os dados da organização para backup, auditoria ou para levar a outra instalação do {{appName}}."
   },
   "request": {
     "title": "Nova exportação",
@@ -22,7 +22,7 @@
     "history": "Notas, histórico de etapas e eventos da linha do tempo",
     "files": "Arquivos anexados aos registros",
     "config": "Pacote de configuração (campos, funis, layouts, visualizações, automações e demais seções)",
-    "manifest": "Manifesto com versão do formato, versão do Aphel, contagens e checksums SHA-256"
+    "manifest": "Manifesto com versão do formato, versão do {{appName}}, contagens e checksums SHA-256"
   },
   "restore": {
     "title": "Restaurar em outra instalação",

@@ -72,13 +72,13 @@
   },
   "upload": {
     "title": "Install or update a versioned package",
-    "description": "Upload a package with an identifier and a version. Aphel compares it with the installed version and shows what changed and what you changed here.",
+    "description": "Upload a package with an identifier and a version. {{appName}} compares it with the installed version and shows what changed and what you changed here.",
     "choose": "Choose file",
     "comparing": "Comparing…",
     "errors": {
       "tooLarge": "The file is larger than 2 MB.",
       "invalidJson": "The file is not valid JSON.",
-      "notObject": "The file is not an Aphel configuration package."
+      "notObject": "The file is not an {{appName}} configuration package."
     },
     "dropHint": "Drag the file here or choose it on your computer."
   },

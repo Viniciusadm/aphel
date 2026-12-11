@@ -62,7 +62,7 @@
     "statusUnavailable": "The status could not be loaded right now.",
     "login": {
       "title": "Single sign-on",
-      "description": "Users whose e-mail belongs to the domains below see the \"{{label}}\" button on the login screen. The account must already exist in Aphel and be a member of this organization.",
+      "description": "Users whose e-mail belongs to the domains below see the \"{{label}}\" button on the login screen. The account must already exist in {{appName}} and be a member of this organization.",
       "configured": "Configured",
       "notConfigured": "Client ID or secret missing",
       "required": "Password login blocked for these domains",

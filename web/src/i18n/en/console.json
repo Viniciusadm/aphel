@@ -1,5 +1,5 @@
 {
-  "brand": "Aphel console",
+  "brand": "{{appName}} console",
   "nav": {
     "tenants": "Companies",
     "operators": "Operators",
@@ -7,7 +7,8 @@
     "password": "Change password",
     "signOut": "Sign out",
     "menu": "Account",
-    "updates": "Updates"
+    "updates": "Updates",
+    "brand": "Brand"
   },
   "signIn": {
     "title": "Sign in to the console",
@@ -308,5 +309,23 @@
   "layout": {
     "tagline": "Every company, under control.",
     "subline": "Create companies, invite operators and follow the installation history."
+  },
+  "brandSettings": {
+    "title": "Console brand",
+    "description": "Name, color and logo of this console. Each organization sets its own brand in its settings.",
+    "name": "System name",
+    "nameHint": "Shown as \"Console <name>\" on the tab and at the top. Leave blank to use Aphel.",
+    "color": "Primary color",
+    "colorHint": "Hexadecimal, like #4f46e5. Leave blank to use the default color.",
+    "invalidColor": "Use a color like #4f46e5.",
+    "logo": "Logo",
+    "logoHint": "PNG, JPEG, WebP or GIF up to 1 MB. Also becomes the tab icon.",
+    "uploadLogo": "Upload logo",
+    "replaceLogo": "Replace logo",
+    "removeLogo": "Remove logo",
+    "invalidLogo": "Upload a PNG, JPEG, WebP or GIF image.",
+    "logoTooLarge": "The logo must be at most 1 MB.",
+    "save": "Save brand",
+    "saved": "Console brand saved."
   }
 }

@@ -74,7 +74,7 @@
   "providers": {
     "smtp": {
       "name": "SMTP da organização",
-      "description": "Envie os e-mails da organização (notificações e convites) pelo seu próprio servidor SMTP, no lugar do servidor padrão do Aphel. E-mails de login e recuperação de senha continuam saindo pelo servidor padrão.",
+      "description": "Envie os e-mails da organização (notificações e convites) pelo seu próprio servidor SMTP, no lugar do servidor padrão do {{appName}}. E-mails de login e recuperação de senha continuam saindo pelo servidor padrão.",
       "fields": {
         "host": {
           "label": "Servidor",

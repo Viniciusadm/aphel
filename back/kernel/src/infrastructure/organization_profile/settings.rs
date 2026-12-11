@@ -71,7 +71,16 @@ impl OrganizationConfigSource for MySqlOrganizationConfigSource {
         };
         let updated_at: NaiveDateTime = row.try_get("updated_at")?;
         let configuration: Option<Json<Value>> = row.try_get("configuration")?;
-        Ok(Some((version_of(updated_at), parse_config(configuration))))
+        let mut config = parse_config(configuration);
+        if let Some(organization) =
+            crate::infrastructure::repositories::mysql_organization_profile::find_organization(
+                &self.pool,
+            )
+            .await?
+        {
+            config.branding = organization.branding();
+        }
+        Ok(Some((version_of(updated_at), config)))
     }
 }
 

@@ -7,7 +7,7 @@
   },
   "page": {
     "title": "Local connectors",
-    "description": "A connector is a program installed on one of the organization's computers. It watches folders and sends their files to Aphel, and reads local systems (such as the ERP database) when a plugin asks.",
+    "description": "A connector is a program installed on one of the organization's computers. It watches folders and sends their files to {{appName}}, and reads local systems (such as the ERP database) when a plugin asks.",
     "new": "New connector",
     "emptyTitle": "No connectors",
     "emptyDescription": "Create a connector, copy its token and paste it into the program's settings on the organization's computer."
@@ -39,11 +39,11 @@
   },
   "token": {
     "title": "Token for {{name}}",
-    "description": "Copy it now: the token is not shown again. Paste it into the connector program's settings, with Aphel's address.",
+    "description": "Copy it now: the token is not shown again. Paste it into the connector program's settings, with {{appName}}'s address.",
     "copy": "Copy token",
     "copied": "Copied",
     "copyFailed": "Could not copy. Select the text and copy it.",
-    "address": "Aphel address: {{url}}",
+    "address": "{{appName}} address: {{url}}",
     "done": "Done"
   },
   "rotate": {
@@ -73,22 +73,22 @@
     "removeFolder": "Remove folder",
     "addFolder": "Add folder",
     "sources": "Local systems",
-    "sourcesHelp": "Modules and plugins can query: {{sources}}. The connection to each one is set up in the connector program itself, and its password never comes to Aphel.",
+    "sourcesHelp": "Modules and plugins can query: {{sources}}. The connection to each one is set up in the connector program itself, and its password never comes to {{appName}}.",
     "sourcesConfigured": "This connector has configured: {{sources}}.",
     "sourcesNone": "This connector has none configured yet.",
     "save": "Save",
     "saved": "Connector saved",
     "folderNameRequired": "Name the folder.",
     "pathRequired": "Enter the folder path on the connector's computer, for example D:\\Documents.",
-    "filing": "Move files after Aphel receives them",
-    "filingHelp": "Aphel picks the destination from what it stored; the program moves the file there, inside the destination folder, and never overwrites another file.",
+    "filing": "Move files after {{appName}} receives them",
+    "filingHelp": "{{appName}} picks the destination from what it stored; the program moves the file there, inside the destination folder, and never overwrites another file.",
     "filingRoot": "Destination folder",
     "filingRootHelp": "Full path on the connector's computer, outside the watched folder. Example: D:\\Clients",
     "filingAccepted": "Path of accepted files",
     "filingAcceptedHelp": "Inside the destination folder. Leave it empty to keep accepted files where they are.",
     "filingUnaccepted": "Path of pending or rejected files",
     "filingUnacceptedHelp": "Inside the destination folder. Leave it empty to keep them where they are.",
-    "filingPlaceholders": "Use {name} (the name Aphel gave the file), {original}, {extension}, {year}, {month}, {day}, {owner.field} (a field of the record the file belongs to, such as {owner.tax_id}) and values the destination provides. Add |digits, |upper or |lower to change a value, as in {owner.tax_id|digits}. Use \\ to separate folders."
+    "filingPlaceholders": "Use {name} (the name {{appName}} gave the file), {original}, {extension}, {year}, {month}, {day}, {owner.field} (a field of the record the file belongs to, such as {owner.tax_id}) and values the destination provides. Add |digits, |upper or |lower to change a value, as in {owner.tax_id|digits}. Use \\ to separate folders."
   },
   "files": {
     "title": "Files received from {{name}}",

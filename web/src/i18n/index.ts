@@ -9,7 +9,7 @@ void i18n.use(initReactI18next).init({
   lng: DEFAULT_LANGUAGE,
   fallbackLng: DEFAULT_LANGUAGE,
   defaultNS: 'common',
-  interpolation: { escapeValue: false },
+  interpolation: { escapeValue: false, defaultVariables: { appName: 'Aphel' } },
   returnNull: false,
   react: { bindI18nStore: 'added' },
   initAsync: false,

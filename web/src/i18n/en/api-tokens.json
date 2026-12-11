@@ -5,7 +5,7 @@
   "showAll": "Show tokens from all members",
   "listLabel": "API tokens",
   "emptyTitle": "No tokens created",
-  "emptyDescription": "Create a token to connect another system to the Aphel API.",
+  "emptyDescription": "Create a token to connect another system to the {{appName}} API.",
   "status": {
     "active": "Active",
     "revoked": "Revoked",

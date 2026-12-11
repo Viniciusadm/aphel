@@ -669,7 +669,11 @@ fn theme_name(runtime: &SiteRuntime) -> String {
         .as_ref()
         .and_then(|key| runtime.themes.iter().find(|theme| &theme.key == key))
         .map(|theme| theme.name.clone())
-        .unwrap_or_else(|| "Aphel".to_owned())
+        .unwrap_or_else(|| {
+            aphel_sdk::runtime()
+                .map(|runtime| runtime.product_name())
+                .unwrap_or_else(|_| "Aphel".to_owned())
+        })
 }
 
 async fn not_found(
@@ -1216,6 +1220,7 @@ async fn site_context(
             "footer": crate::frame::footer(&settings, site_texts, &prefixes, current),
             "menu": navigation,
             "logo_url": organization
+                .images
                 .logo_file_id
                 .as_ref()
                 .map(|file| format!("/_aphel/site{LOGO_PATH}?v={file}")),

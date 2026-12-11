@@ -1,6 +1,7 @@
 use crate::application::{NotificationView, Recipient};
 use crate::domain::NotificationKind;
-use aphel_sdk::platform::application::mail::{EmailMessage, MailLocale};
+use aphel_sdk::platform::application::mail::templates::mail_header;
+use aphel_sdk::platform::application::mail::{EmailMessage, MailBrand, MailLocale};
 
 const AUTOMATION_TYPE: &str = "automation";
 
@@ -116,13 +117,15 @@ fn detail_lines(view: &NotificationView, locale: MailLocale) -> Vec<String> {
     lines
 }
 
-fn action_label(view: &NotificationView, locale: MailLocale) -> &'static str {
+fn action_label(view: &NotificationView, locale: MailLocale, brand: &MailBrand) -> String {
     if let Some(label) = contributed(|texts| texts.action_label(view, locale)) {
-        return label;
+        return label.to_owned();
     }
     match view.kind {
-        NotificationKind::DAILY_DIGEST => locale.pick("Ver minhas tarefas", "See my tasks"),
-        _ => locale.pick("Abrir no Aphel", "Open in Aphel"),
+        NotificationKind::DAILY_DIGEST => {
+            locale.pick("Ver minhas tarefas", "See my tasks").to_owned()
+        }
+        _ => brand.open_label(locale),
     }
 }
 
@@ -150,14 +153,17 @@ pub fn notification_email(
     let subject = headline(view, locale);
     let greeting = locale.greeting(&recipient.display_name);
     let lines = detail_lines(view, locale);
-    let action = action_label(view, locale);
+    let brand = aphel_sdk::runtime()
+        .map(|runtime| runtime.mail_brand())
+        .unwrap_or_default();
+    let action = action_label(view, locale, &brand);
     let footer = locale.pick(
         "Você recebe este e-mail pelas suas preferências de notificação.",
         "You receive this email because of your notification preferences.",
     );
     let adjust = locale.pick("Ajuste em:", "Change them at:");
     let adjust_link = locale.pick("Ajustar preferências", "Change preferences");
-    let signature = locale.signature();
+    let signature = brand.signature(locale);
 
     let mut text = format!("{greeting}\n\n{subject}.\n\n");
     for line in &lines {
@@ -174,17 +180,21 @@ pub fn notification_email(
         .collect();
     let html = format!(
         "<!doctype html><html lang=\"{lang}\"><body style=\"margin:0;padding:24px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b\">\
-<div style=\"max-width:520px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px\">\
+<div style=\"max-width:520px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px\">{header}\
 <p style=\"margin:0 0 16px\">{greeting}</p>\
 <p style=\"margin:0 0 16px;font-weight:bold\">{subject}</p>{html_lines}\
-<p style=\"margin:24px 0\"><a href=\"{link}\" style=\"background:#4f46e5;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block\">{action}</a></p>\
-<p style=\"margin:0;font-size:13px;color:#52525b\">{footer} <a href=\"{settings_link}\" style=\"color:#4f46e5\">{adjust_link}</a></p>\
+<p style=\"margin:24px 0\"><a href=\"{link}\" style=\"background:{color};color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block\">{action}</a></p>\
+<p style=\"margin:0 0 16px;font-size:13px;color:#52525b\">{footer} <a href=\"{settings_link}\" style=\"color:{color}\">{adjust_link}</a></p>\
+<p style=\"margin:0;font-size:13px;color:#52525b\">{signature}</p>\
 </div></body></html>",
+        header = mail_header(&brand),
+        color = escape_html(&brand.color),
+        signature = escape_html(&signature),
         lang = locale.html_lang(),
         greeting = escape_html(&greeting),
         subject = escape_html(&subject),
         link = escape_html(&link),
-        action = escape_html(action),
+        action = escape_html(&action),
         footer = escape_html(footer),
         settings_link = escape_html(&settings_link),
         adjust_link = escape_html(adjust_link),

@@ -22,7 +22,7 @@
     "duplicate": "{{keys}} is already used by “{{other}}”.",
     "prefix": "{{keys}} overlaps {{otherKeys}} of “{{other}}”: one starts with the other.",
     "shadow": "{{keys}} is also used by “{{other}}” ({{scope}}). Where both apply, the more specific one wins.",
-    "reserved": "{{keys}} is usually taken by the browser or the system and may not reach Aphel."
+    "reserved": "{{keys}} is usually taken by the browser or the system and may not reach {{appName}}."
   },
   "scopes": {
     "global": "Everywhere",

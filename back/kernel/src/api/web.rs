@@ -6,9 +6,11 @@ use rust_embed::Embed;
 use serde_json::Value;
 use tower::ServiceExt;
 
+use crate::api::dto::organization::BrandResponse;
 use crate::api::error::app_error;
 use crate::api::state::AppState;
 use crate::application::organization_profile::{RECOVERY_APP_PATH, RESERVED_PREFIX};
+use crate::domain::organization_profile::{Branding, DEFAULT_THEME_COLOR};
 use crate::errors::AppError;
 use crate::modules::{
     SITE_RESERVED_SEGMENT, SiteMountPrefix, SiteRequestHandler, SiteSurface, public_app_paths,
@@ -58,6 +60,9 @@ pub struct PublicToolsBase(pub String);
 
 #[derive(Debug, Clone)]
 struct Embeddable;
+
+#[derive(Debug, Clone)]
+pub struct ShellBranding(pub Branding);
 
 #[derive(Debug, PartialEq, Eq)]
 enum Target {
@@ -193,7 +198,7 @@ pub async fn dispatch(state: AppState, mounted: Router, request: Request) -> Res
                 }
                 handler.serve_reserved(&state, request).await
             }
-            _ => serve_reserved(&rest, config.app_prefix()),
+            _ => serve_reserved(&rest, config.app_prefix(), Some(&config.branding)),
         },
         Target::App(prefix) => {
             let mut request = request;
@@ -203,6 +208,9 @@ pub async fn dispatch(state: AppState, mounted: Router, request: Request) -> Res
             request
                 .extensions_mut()
                 .insert(PublicToolsBase(public_tools_url(&state)));
+            request
+                .extensions_mut()
+                .insert(ShellBranding(config.branding.clone()));
             serve_app(mounted, prefix, request).await
         }
         Target::Site(prefix) => match handler {
@@ -212,6 +220,9 @@ pub async fn dispatch(state: AppState, mounted: Router, request: Request) -> Res
                 request
                     .extensions_mut()
                     .insert(PublicToolsBase(public_tools_url(&state)));
+                request
+                    .extensions_mut()
+                    .insert(ShellBranding(config.branding.clone()));
                 serve_app(mounted, prefix, request).await
             }
             Some(handler) => serve_site(&state, handler.as_ref(), prefix, request).await,
@@ -315,6 +326,10 @@ pub async fn serve_app_shell(request: Request) -> Response {
         ),
         1,
     );
+    let html = match request.extensions().get::<ShellBranding>() {
+        Some(ShellBranding(branding)) => brand_shell(html, branding),
+        None => html,
+    };
     let embeddable = request.extensions().get::<Embeddable>().is_some()
         || request.extensions().get::<SiteSurface>().is_some();
     let mut response = (
@@ -331,6 +346,79 @@ pub async fn serve_app_shell(request: Request) -> Response {
     response
 }
 
+const DEFAULT_TITLE: &str = "<title>Aphel</title>";
+const DEFAULT_APP_NAME: &str = "content=\"Aphel\"";
+const DEFAULT_FAVICON: &str = "type=\"image/svg+xml\" href=\"/_aphel/favicon.svg\"";
+const DEFAULT_ICON_192: &str = "href=\"/_aphel/icon-192.png\"";
+const DEFAULT_APPLE_ICON: &str = "href=\"/_aphel/apple-touch-icon.png\"";
+
+pub fn brand_shell(html: String, branding: &Branding) -> String {
+    let brand = serde_json::to_string(&BrandResponse::from(branding)).unwrap_or_default();
+    let icons = match (
+        branding.icon_path(32),
+        branding.icon_path(192),
+        branding.icon_path(180),
+    ) {
+        (Some(small), Some(medium), Some(apple)) => Some([small, medium, apple]),
+        _ => None,
+    };
+    apply_brand(
+        html,
+        branding.product_name(),
+        branding.theme_color(),
+        &brand,
+        icons,
+    )
+}
+
+fn apply_brand(
+    html: String,
+    name: &str,
+    theme_color: &str,
+    meta: &str,
+    icons: Option<[String; 3]>,
+) -> String {
+    let name = html_attribute(name);
+    let mut html = html
+        .replacen(
+            BASE_META_PLACEHOLDER,
+            &format!(
+                "{BASE_META_PLACEHOLDER}<meta name=\"aphel-brand\" content=\"{}\" />",
+                html_attribute(meta)
+            ),
+            1,
+        )
+        .replace(DEFAULT_TITLE, &format!("<title>{name}</title>"))
+        .replace(DEFAULT_APP_NAME, &format!("content=\"{name}\""))
+        .replace(
+            &format!("content=\"{DEFAULT_THEME_COLOR}\""),
+            &format!("content=\"{}\"", html_attribute(theme_color)),
+        );
+    if let Some([small, medium, apple]) = icons {
+        html = html
+            .replace(
+                DEFAULT_FAVICON,
+                &format!("type=\"image/png\" href=\"{}\"", html_attribute(&small)),
+            )
+            .replace(
+                DEFAULT_ICON_192,
+                &format!("href=\"{}\"", html_attribute(&medium)),
+            )
+            .replace(
+                DEFAULT_APPLE_ICON,
+                &format!("href=\"{}\"", html_attribute(&apple)),
+            );
+    }
+    html
+}
+
+pub(crate) struct ConsoleShellBrand {
+    pub name: String,
+    pub theme_color: String,
+    pub meta: String,
+    pub icon: Option<String>,
+}
+
 fn deny_foreign_frames(response: &mut Response) {
     response.headers_mut().insert(
         header::X_FRAME_OPTIONS,
@@ -342,7 +430,7 @@ fn deny_foreign_frames(response: &mut Response) {
     );
 }
 
-pub(crate) fn serve_console_shell(path: &str) -> Response {
+pub(crate) fn serve_console_shell(path: &str, brand: Option<ConsoleShellBrand>) -> Response {
     if looks_like_file(path) {
         return StatusCode::NOT_FOUND.into_response();
     }
@@ -360,6 +448,13 @@ pub(crate) fn serve_console_shell(path: &str) -> Response {
         ),
         1,
     );
+    let html = match brand {
+        Some(brand) => {
+            let icons = brand.icon.map(|icon| [icon.clone(), icon.clone(), icon]);
+            apply_brand(html, &brand.name, &brand.theme_color, &brand.meta, icons)
+        }
+        None => html,
+    };
     let mut response = (
         [
             (header::CONTENT_TYPE, "text/html; charset=utf-8"),
@@ -375,16 +470,20 @@ pub(crate) fn serve_console_shell(path: &str) -> Response {
 pub(crate) fn serve_console_asset(path: &str) -> Response {
     match path {
         MANIFEST_FILE | SERVICE_WORKER_FILE => StatusCode::NOT_FOUND.into_response(),
-        other => serve_reserved(other, ""),
+        other => serve_reserved(other, "", None),
     }
 }
 
-fn serve_reserved(path: &str, app_prefix: &str) -> Response {
+fn serve_reserved(path: &str, app_prefix: &str, branding: Option<&Branding>) -> Response {
+    let docs_hidden = branding.is_some_and(|branding| !branding.show_docs());
+    if docs_hidden && (is_docs_path(path) || path == LLMS_INDEX_PATH || path == LLMS_FULL_PATH) {
+        return StatusCode::NOT_FOUND.into_response();
+    }
     let requested = match path {
         "" => return StatusCode::NOT_FOUND.into_response(),
         LLMS_INDEX_PATH => "docs/llms.txt",
         LLMS_FULL_PATH => "docs/llms-full.txt",
-        MANIFEST_FILE => return manifest(app_prefix),
+        MANIFEST_FILE => return manifest(app_prefix, branding),
         other => other,
     };
     if let Some(response) = embedded_file(requested) {
@@ -396,7 +495,7 @@ fn serve_reserved(path: &str, app_prefix: &str) -> Response {
     StatusCode::NOT_FOUND.into_response()
 }
 
-fn manifest(app_prefix: &str) -> Response {
+fn manifest(app_prefix: &str, branding: Option<&Branding>) -> Response {
     let Some(file) = WebAssets::get(MANIFEST_FILE) else {
         return StatusCode::NOT_FOUND.into_response();
     };
@@ -408,6 +507,9 @@ fn manifest(app_prefix: &str) -> Response {
         for field in ["id", "start_url", "scope"] {
             fields.insert(field.to_owned(), Value::String(scope.clone()));
         }
+        if let Some(branding) = branding {
+            brand_manifest(fields, branding);
+        }
     }
     (
         [
@@ -417,6 +519,36 @@ fn manifest(app_prefix: &str) -> Response {
         manifest.to_string(),
     )
         .into_response()
+}
+
+fn brand_manifest(fields: &mut serde_json::Map<String, Value>, branding: &Branding) {
+    let name = Value::String(branding.product_name().to_owned());
+    fields.insert("name".to_owned(), name.clone());
+    fields.insert("description".to_owned(), name);
+    fields.insert(
+        "short_name".to_owned(),
+        Value::String(branding.short_name().to_owned()),
+    );
+    fields.insert(
+        "theme_color".to_owned(),
+        Value::String(branding.theme_color().to_owned()),
+    );
+    let icons: Vec<Value> = [192, 512]
+        .into_iter()
+        .filter_map(|size| {
+            branding.icon_path(size).map(|src| {
+                serde_json::json!({
+                    "src": src,
+                    "sizes": format!("{size}x{size}"),
+                    "type": "image/png",
+                    "purpose": "any",
+                })
+            })
+        })
+        .collect();
+    if !icons.is_empty() {
+        fields.insert("icons".to_owned(), Value::Array(icons));
+    }
 }
 
 fn embedded_file(path: &str) -> Option<Response> {

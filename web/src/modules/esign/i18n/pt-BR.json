@@ -2,7 +2,7 @@
   "name": "Assinatura eletrônica",
   "description": "Envia PDFs anexados a qualquer registro para assinatura eletrônica, por um ou mais signatários e em ordem quando o provedor permite, pelos provedores que os plugins trazem (como a Clicksign), e acompanha o status. Sem validade jurídica própria: a validade é a do provedor.",
   "tab": "Assinaturas",
-  "legalNotice": "O Aphel não tem validade jurídica própria para assinaturas: a validade é a do provedor escolhido, que coleta as assinaturas e as evidências.",
+  "legalNotice": "O {{appName}} não tem validade jurídica própria para assinaturas: a validade é a do provedor escolhido, que coleta as assinaturas e as evidências.",
   "settings": {
     "attach_signed_document": {
       "label": "Anexar o PDF assinado ao registro",

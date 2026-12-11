@@ -60,6 +60,7 @@ export type { RecordSlotProps, SlotName, SlotProps, SlotPropsMap } from '@/kerne
 export { api, apiRequest, ApiError, isApiError } from '@/api'
 export { appBase, appPath, appUrl, onSiteSurface, publicUrl } from './app-base'
 export { useSession } from '@/app/session/session-context'
+export { docsUrl, getBrand, useBrand, type Brand } from '@/app/branding/brand'
 export { ConfirmDialog, ErrorBoundary, PageLoader, errorMessage, notifyError, notifySuccess } from '@/components/feedback'
 export { PhoneFieldInput } from '@/components/fields/LazyPhoneFieldInput'
 export type { PhoneFieldInputProps } from '@/components/fields/PhoneFieldInput'

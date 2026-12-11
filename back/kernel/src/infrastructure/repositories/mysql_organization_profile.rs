@@ -1,4 +1,5 @@
 use async_trait::async_trait;
+use sqlx::types::Json;
 use sqlx::{MySqlConnection, MySqlPool, QueryBuilder, Row};
 
 use crate::application::fields::RecordTypeRegistry;
@@ -8,7 +9,7 @@ use crate::application::organization_profile::{
 };
 use crate::application::shared::{FileStorage, SharedFileStorage};
 use crate::database::transaction::Tx;
-use crate::domain::organization_profile::Organization;
+use crate::domain::organization_profile::{BrandingImages, BrandingTexts, Organization};
 use crate::domain::users::UserStatus;
 use crate::errors::AppError;
 use crate::infrastructure::auth::SystemClock;
@@ -55,14 +56,19 @@ impl OrganizationSettingsRepository for MySqlOrganizationRepository {
 
     async fn update(&self, tx: &mut Tx, changes: &OrganizationChanges) -> Result<(), AppError> {
         sqlx::query(
-            "UPDATE organization_settings SET name = ?, primary_color = ?, locale = ?, timezone = ?, currency = ?, logo_file_id = ? WHERE id = 1",
+            "UPDATE organization_settings SET name = ?, primary_color = ?, locale = ?, timezone = ?, currency = ?, \
+             logo_file_id = ?, logo_dark_file_id = ?, icon_file_id = ?, login_image_file_id = ?, branding = ? WHERE id = 1",
         )
         .bind(changes.name.as_str())
         .bind(changes.primary_color.as_deref())
         .bind(&changes.locale)
         .bind(&changes.timezone)
         .bind(&changes.currency)
-        .bind(changes.logo_file_id.as_deref())
+        .bind(changes.images.logo_file_id.as_deref())
+        .bind(changes.images.logo_dark_file_id.as_deref())
+        .bind(changes.images.icon_file_id.as_deref())
+        .bind(changes.images.login_image_file_id.as_deref())
+        .bind(Json(&changes.branding))
         .execute(&mut **tx)
         .await?;
         Ok(())
@@ -71,7 +77,8 @@ impl OrganizationSettingsRepository for MySqlOrganizationRepository {
 
 pub async fn find_organization(pool: &MySqlPool) -> Result<Option<Organization>, AppError> {
     let row = sqlx::query(
-        "SELECT name, logo_file_id, primary_color, locale, timezone, currency, installed_at, created_at, updated_at \
+        "SELECT name, logo_file_id, logo_dark_file_id, icon_file_id, login_image_file_id, branding, \
+         primary_color, locale, timezone, currency, installed_at, created_at, updated_at \
          FROM organization_settings WHERE id = 1",
     )
     .fetch_optional(pool)
@@ -80,7 +87,13 @@ pub async fn find_organization(pool: &MySqlPool) -> Result<Option<Organization>,
     row.map(|row| {
         Ok(Organization {
             name: mapper::non_empty(row.try_get("name")?, "organization.name")?,
-            logo_file_id: row.try_get("logo_file_id")?,
+            images: BrandingImages {
+                logo_file_id: row.try_get("logo_file_id")?,
+                logo_dark_file_id: row.try_get("logo_dark_file_id")?,
+                icon_file_id: row.try_get("icon_file_id")?,
+                login_image_file_id: row.try_get("login_image_file_id")?,
+            },
+            branding: parse_branding(row.try_get("branding")?),
             primary_color: row.try_get("primary_color")?,
             locale: row.try_get("locale")?,
             timezone: row.try_get("timezone")?,
@@ -94,6 +107,12 @@ pub async fn find_organization(pool: &MySqlPool) -> Result<Option<Organization>,
         })
     })
     .transpose()
+}
+
+fn parse_branding(value: Option<Json<serde_json::Value>>) -> BrandingTexts {
+    value
+        .and_then(|Json(value)| serde_json::from_value(value).ok())
+        .unwrap_or_default()
 }
 
 pub async fn insert_registration(

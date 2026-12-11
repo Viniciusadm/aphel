@@ -3,7 +3,7 @@
   "description": "Full export of the organization (zip with records, relationships, files, configuration and manifest) and its restoration",
   "page": {
     "title": "Full export",
-    "description": "Build a package with all the data of the organization for backup, auditing or to move it to another Aphel installation."
+    "description": "Build a package with all the data of the organization for backup, auditing or to move it to another {{appName}} installation."
   },
   "request": {
     "title": "New export",
@@ -22,7 +22,7 @@
     "history": "Notes, stage history and timeline events",
     "files": "Files attached to records",
     "config": "Configuration package (fields, workflow, layouts, views, automations and the other sections)",
-    "manifest": "Manifest with format version, Aphel version, counts and SHA-256 checksums"
+    "manifest": "Manifest with format version, {{appName}} version, counts and SHA-256 checksums"
   },
   "restore": {
     "title": "Restore in another installation",

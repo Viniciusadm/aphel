@@ -338,6 +338,7 @@ where
             user.display_name.as_str(),
             &link,
             MailLocale::resolve(user.locale.as_deref(), None),
+            &self.settings.app_base_url.mail_brand(),
         ))
         .await;
         Ok(())
@@ -547,6 +548,7 @@ where
             user.display_name.as_str(),
             &link,
             MailLocale::resolve(user.locale.as_deref(), None),
+            &self.settings.app_base_url.mail_brand(),
         ))
         .await;
         Ok(())

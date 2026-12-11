@@ -1,7 +1,7 @@
 {
   "name": "Webhooks",
   "title": "Outgoing webhooks",
-  "description": "Send Aphel events to other systems. Each delivery is a JSON POST signed with the destination secret.",
+  "description": "Send {{appName}} events to other systems. Each delivery is a JSON POST signed with the destination secret.",
   "new": "New destination",
   "listLabel": "Webhook destinations",
   "emptyTitle": "No destination configured",
@@ -51,7 +51,7 @@
   "form": {
     "createTitle": "New webhook destination",
     "editTitle": "Edit destination",
-    "description": "Aphel sends a POST with the event as JSON to this URL.",
+    "description": "{{appName}} sends a POST with the event as JSON to this URL.",
     "url": "URL",
     "urlPlaceholder": "https://example.com/webhooks/aphel",
     "urlHint": "Must be public. Internal addresses (localhost, private networks) are blocked.",
@@ -355,7 +355,7 @@
       "description": "Describe what this webhook is for"
     },
     "card": {
-      "description": "Receive data from forms and other systems through an Aphel URL, creating or updating records.",
+      "description": "Receive data from forms and other systems through an {{appName}} URL, creating or updating records.",
       "none": "No webhook yet.",
       "active_one": "1 active webhook.",
       "active_other": "{{count}} active webhooks."
@@ -378,7 +378,7 @@
     "tolerance": "E.g.: 300"
   },
   "card": {
-    "description": "Notify other systems when something happens in Aphel, such as a won deal or a new contact.",
+    "description": "Notify other systems when something happens in {{appName}}, such as a won deal or a new contact.",
     "state": {
       "on": "Active",
       "off": "Not set up",

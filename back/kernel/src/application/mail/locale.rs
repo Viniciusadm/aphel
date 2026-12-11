@@ -48,10 +48,6 @@ impl MailLocale {
         }
     }
 
-    pub fn signature(&self) -> &'static str {
-        self.pick("— Equipe Aphel", "— The Aphel team")
-    }
-
     pub fn date_format(&self) -> &'static str {
         self.pick("%d/%m/%Y", "%b %-d, %Y")
     }

@@ -303,7 +303,7 @@
   },
   "items": {
     "plugins": {
-      "description": "Instale e gerencie plugins que ampliam as integrações do Aphel."
+      "description": "Instale e gerencie plugins que ampliam as integrações do {{appName}}."
     },
     "themes": {
       "description": "Cores, formas e fontes aplicadas a toda a instalação."
@@ -315,7 +315,7 @@
       "description": "Idioma, tela inicial e itens do menu lateral."
     },
     "notifications": {
-      "description": "Quais avisos você recebe no Aphel e por e-mail."
+      "description": "Quais avisos você recebe no {{appName}} e por e-mail."
     },
     "security": {
       "description": "Senha, verificação em duas etapas e sessões abertas."
@@ -390,16 +390,16 @@
       "description": "Regras para distribuir novos leads entre a equipe."
     },
     "integrations": {
-      "description": "Veja e configure tudo o que está conectado ao Aphel."
+      "description": "Veja e configure tudo o que está conectado ao {{appName}}."
     },
     "modules": {
       "description": "Ative recursos adicionais para a organização."
     },
     "webhooks": {
-      "description": "Envie eventos do Aphel para outros sistemas."
+      "description": "Envie eventos do {{appName}} para outros sistemas."
     },
     "incomingWebhooks": {
-      "description": "Receba dados de outros sistemas no Aphel."
+      "description": "Receba dados de outros sistemas no {{appName}}."
     },
     "duplicates": {
       "description": "Encontre e mescle registros duplicados."
@@ -455,7 +455,7 @@
     },
     "integrations": {
       "title": "Integrações",
-      "description": "Conecte o Aphel a outros serviços e sistemas."
+      "description": "Conecte o {{appName}} a outros serviços e sistemas."
     },
     "data": {
       "title": "Dados",
@@ -481,7 +481,7 @@
       "title": "Geral",
       "description": "Ajustes da instalação que valem para todos, sem reiniciar o servidor.",
       "publicBaseUrl": "Endereço público",
-      "publicBaseUrlHint": "Endereço pelo qual as pessoas acessam o Aphel. É a base de todos os links enviados por e-mail (convites, redefinição de senha, notificações). Com https, o cookie de sessão é marcado como seguro.",
+      "publicBaseUrlHint": "Endereço pelo qual as pessoas acessam o {{appName}}. É a base de todos os links enviados por e-mail (convites, redefinição de senha, notificações). Com https, o cookie de sessão é marcado como seguro.",
       "insecureWarning": "O endereço usa http: o cookie de sessão não é marcado como seguro. Em produção, use https.",
       "maxUploadMb": "Tamanho máximo de upload (MB)",
       "maxUploadMbHint": "Vale para anexos, importações e e-mails. Ajuste também o limite do proxy reverso.",
@@ -530,7 +530,7 @@
     },
     "storage": {
       "title": "Armazenamento de arquivos",
-      "description": "Onde ficam anexos, exportações e backups. Os downloads sempre passam pelo Aphel, com verificação de permissão.",
+      "description": "Onde ficam anexos, exportações e backups. Os downloads sempre passam pelo {{appName}}, com verificação de permissão.",
       "driver": "Tipo",
       "drivers": {
         "local": "Disco local",
@@ -566,7 +566,7 @@
     },
     "webhooks": {
       "title": "Entrega",
-      "description": "Como o Aphel entrega os webhooks de saída. Vale para novas entregas, sem reiniciar.",
+      "description": "Como o {{appName}} entrega os webhooks de saída. Vale para novas entregas, sem reiniciar.",
       "timeout": "Tempo máximo por entrega (s)",
       "disableAfterFailures": "Falhas seguidas até desativar",
       "retentionDays": "Dias de histórico de entregas",

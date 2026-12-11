@@ -120,6 +120,7 @@ impl Module for KernelModule {
                 v1::modules::public_router()
                     .merge(v1::devices::public_router())
                     .merge(v1::files::public_router())
+                    .merge(v1::organization::public_router())
             })
             .routes(|_| routes());
         for (name, description) in TAGS {

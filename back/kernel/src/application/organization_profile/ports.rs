@@ -5,7 +5,7 @@ use crate::application::files::FileRepository;
 use crate::application::security::Clock;
 use crate::application::shared::{AuditLog, EventPublisher, FileStorage, TransactionManager};
 use crate::domain::access::{PermissionGrant, RoleKey};
-use crate::domain::organization_profile::Organization;
+use crate::domain::organization_profile::{BrandingImages, BrandingTexts, Organization};
 use crate::domain::{Email, NonEmptyString, RoleId, UserId};
 use crate::errors::AppError;
 
@@ -50,7 +50,8 @@ pub struct OrganizationChanges {
     pub locale: String,
     pub timezone: String,
     pub currency: String,
-    pub logo_file_id: Option<String>,
+    pub images: BrandingImages,
+    pub branding: BrandingTexts,
 }
 
 #[async_trait]

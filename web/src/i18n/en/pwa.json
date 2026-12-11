@@ -1,6 +1,6 @@
 {
   "update": {
-    "title": "A new version of Aphel is available",
+    "title": "A new version of {{appName}} is available",
     "description": "Update to load the latest improvements. Anything unsaved on this screen may be lost.",
     "action": "Update",
     "updating": "Updating…",
@@ -8,12 +8,12 @@
     "dismiss": "Dismiss"
   },
   "install": {
-    "action": "Install Aphel"
+    "action": "Install {{appName}}"
   },
   "push": {
     "title": "Push notifications on this device",
-    "enabledDescription": "On: you get the notices checked in the Push column even when Aphel is closed.",
-    "disabledDescription": "Get the notices checked in the Push column even when Aphel is closed. Applies only to this browser and is turned off when you sign out.",
+    "enabledDescription": "On: you get the notices checked in the Push column even when {{appName}} is closed.",
+    "disabledDescription": "Get the notices checked in the Push column even when {{appName}} is closed. Applies only to this browser and is turned off when you sign out.",
     "blocked": "Notifications for this site are blocked in the browser settings. Allow them there to turn this on.",
     "enable": "Turn on for this device",
     "disable": "Turn off for this device",
@@ -22,8 +22,8 @@
     "disableError": "Could not turn off push notifications",
     "support": {
       "unsupported": "This browser does not support push notifications.",
-      "ios-needs-install": "On iPhone and iPad, notifications only work with Aphel installed: tap Share → Add to Home Screen, open Aphel from the icon and turn them on here.",
-      "development": "Push notifications only work in the built version of Aphel (not on the development server)."
+      "ios-needs-install": "On iPhone and iPad, notifications only work with {{appName}} installed: tap Share → Add to Home Screen, open {{appName}} from the icon and turn them on here.",
+      "development": "Push notifications only work in the built version of {{appName}} (not on the development server)."
     }
   }
 }

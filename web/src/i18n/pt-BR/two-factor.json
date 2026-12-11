@@ -45,7 +45,7 @@
   },
   "required": {
     "title": "Ative a autenticação em dois fatores para continuar",
-    "description": "A organização {{organization}} exige a verificação em duas etapas. Ative-a abaixo para voltar a usar o Aphel."
+    "description": "A organização {{organization}} exige a verificação em duas etapas. Ative-a abaixo para voltar a usar o {{appName}}."
   },
   "status": {
     "authenticatorApp": "Aplicativo autenticador",
@@ -61,7 +61,7 @@
   },
   "setup": {
     "title": "Ativar autenticação em dois fatores",
-    "description": "Vincule o Aphel ao seu aplicativo autenticador.",
+    "description": "Vincule o {{appName}} ao seu aplicativo autenticador.",
     "stepScan": "Escaneie o QR code com o aplicativo autenticador.",
     "stepConfirm": "Digite o código de 6 dígitos que aparece no aplicativo.",
     "qrAlt": "QR code para configurar o aplicativo autenticador",
@@ -82,7 +82,7 @@
     "copied": "Copiados",
     "copyFailed": "Não foi possível copiar os códigos.",
     "download": "Baixar .txt",
-    "fileHeading": "Códigos de recuperação do Aphel — {{email}}",
+    "fileHeading": "Códigos de recuperação do {{appName}} — {{email}}",
     "done": "Já guardei os códigos"
   },
   "disable": {

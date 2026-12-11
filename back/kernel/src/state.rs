@@ -382,6 +382,14 @@ impl Runtime {
         self.state.public_base_url()
     }
 
+    pub fn product_name(&self) -> String {
+        self.configuration().branding.product_name().to_owned()
+    }
+
+    pub fn mail_brand(&self) -> crate::application::mail::MailBrand {
+        self.public_base_url().mail_brand()
+    }
+
     pub fn max_upload_bytes(&self) -> u64 {
         self.state.max_upload_bytes()
     }

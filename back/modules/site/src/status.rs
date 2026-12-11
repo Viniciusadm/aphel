@@ -111,7 +111,7 @@ pub(crate) async fn status(
     let has_logo = filled("logo")
         || organization
             .as_ref()
-            .is_some_and(|organization| organization.logo_file_id.is_some());
+            .is_some_and(|organization| organization.images.logo_file_id.is_some());
     let registry = state.registry().await?;
     let mut seen = BTreeSet::new();
     let mut content = Vec::new();

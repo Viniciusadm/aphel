@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { ListSkeleton } from '@/sdk'
+import { ListSkeleton, useBrand } from '@/sdk'
 import { toast } from '@/components/ui/toast-store'
 import { formatDateTime, useRecordFormatting } from '@/sdk'
 import {
@@ -43,6 +43,7 @@ type Editing = { endpoint: WebhookEndpoint | null } | null
 
 export function WebhooksPage() {
   const { t } = useTranslation('webhooks')
+  const brand = useBrand()
   const endpoints = useWebhookEndpoints()
   const invalidate = useInvalidateWebhooks()
   const [editing, setEditing] = useState<Editing>(null)
@@ -71,9 +72,11 @@ export function WebhooksPage() {
         description={
           <>
             {t('description')}{' '}
-            <a className="underline underline-offset-4" href="/_aphel/docs/reference/webhooks-and-events/" target="_blank" rel="noreferrer">
-              {t('docsLink')}
-            </a>
+            {brand.show_docs && (
+              <a className="underline underline-offset-4" href="/_aphel/docs/reference/webhooks-and-events/" target="_blank" rel="noreferrer">
+                {t('docsLink')}
+              </a>
+            )}
           </>
         }
         actions={

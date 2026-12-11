@@ -123,7 +123,7 @@
     }
   },
   "channels": {
-    "in_app": "In Aphel",
+    "in_app": "In {{appName}}",
     "email": "Email",
     "push": "Push",
     "message": "Message"

@@ -172,7 +172,7 @@
     }
   },
   "public": {
-    "poweredBy": "Agendamento feito com Aphel",
+    "poweredBy": "Agendamento feito com {{appName}}",
     "invalid": {
       "title": "Link inválido ou expirado",
       "description": "Este link de agendamento não existe mais. Peça um novo link a quem o enviou."

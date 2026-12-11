@@ -129,7 +129,7 @@ The tables below list every code that the platform and the built-in modules defi
 | `last_admin` | 409 | The organization needs at least one active administrator. |
 | `linked_record_not_found` | 404 | Linked record was not found. |
 | `login_locked` | 429 | Too many failed sign-in attempts; the account is locked for that IP until `details.retry_after` seconds pass. |
-| `logo_not_found` | 404 | The organization has no logo. |
+| `brand_image_not_found` | 404 | The organization (or the operator console) has no such brand image, or the icon size is not one of 32, 180, 192, 256 or 512. |
 | `mail_attachments_unsupported` | 422 | This mailer cannot send attachments. |
 | `mail_not_configured` | 422 | No outgoing mail transport is configured. |
 | `media_asset_in_use` | 409 | The library file is attached to other records; remove it from them before deleting the asset. |

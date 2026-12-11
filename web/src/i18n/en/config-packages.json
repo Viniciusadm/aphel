@@ -134,8 +134,8 @@
     "fileLabel": "Package file",
     "fileErrors": {
       "tooLarge": "The file is larger than 2 MB. Upload a smaller package.",
-      "invalidJson": "The file is not valid JSON. Check that it is a package exported by Aphel.",
-      "notObject": "The file does not look like an Aphel configuration package."
+      "invalidJson": "The file is not valid JSON. Check that it is a package exported by {{appName}}.",
+      "notObject": "The file does not look like an {{appName}} configuration package."
     },
     "templatesTitle": "Ready-made templates",
     "templatesDescription": "Start with a template designed for your kind of business. Nothing is applied before your review.",

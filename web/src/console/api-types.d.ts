@@ -32,6 +32,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/console/v1/brand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Public. Product name, color and logo the console shows in place of the Aphel brand. */
+        get: operations["console_brand"];
+        /** @description Changes the console product name and color; empty values go back to the defaults. */
+        put: operations["console_brand_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/console/v1/brand/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Public. The console logo. */
+        get: operations["console_brand_logo"];
+        /** @description Replaces the console logo with the `logo` field of a multipart form: PNG, JPEG, WebP or GIF of at most 1 MB. */
+        put: operations["console_brand_logo_upload"];
+        post?: never;
+        /** @description Removes the console logo. */
+        delete: operations["console_brand_logo_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/console/v1/catalog": {
         parameters: {
             query?: never;
@@ -639,6 +676,14 @@ export interface components {
             /** @example America/Sao_Paulo */
             timezone: string;
         };
+        ConsoleBrandResponse: {
+            custom_name?: string | null;
+            logo_url?: string | null;
+            /** @example #4f46e5 */
+            primary_color?: string | null;
+            /** @example Aphel */
+            product_name: string;
+        };
         CreateTenantRequest: {
             host: string;
             /** @enum {string} */
@@ -653,6 +698,16 @@ export interface components {
                 export_available: boolean;
                 modules: components["schemas"]["CatalogModuleResponse"][];
                 server_public_ip?: string | null;
+            };
+        };
+        Data_ConsoleBrandResponse: {
+            data: {
+                custom_name?: string | null;
+                logo_url?: string | null;
+                /** @example #4f46e5 */
+                primary_color?: string | null;
+                /** @example Aphel */
+                product_name: string;
             };
         };
         Data_InvitationDetailsResponse: {
@@ -1078,6 +1133,10 @@ export interface components {
             /** @example active */
             status: string;
         };
+        UpdateConsoleBrandRequest: {
+            primary_color?: string | null;
+            product_name?: string | null;
+        };
         UpdateModuleSettingsRequest: {
             settings: Record<string, never>;
         };
@@ -1154,6 +1213,164 @@ export interface operations {
                 };
             };
             /** @description No console session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    console_brand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Console brand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ConsoleBrandResponse"];
+                };
+            };
+        };
+    };
+    console_brand_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateConsoleBrandRequest"];
+            };
+        };
+        responses: {
+            /** @description Console brand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ConsoleBrandResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid fields */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    console_brand_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Logo image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": unknown;
+                };
+            };
+            /** @description No logo (`brand_image_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    console_brand_logo_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Console brand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ConsoleBrandResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid image */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    console_brand_logo_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Console brand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ConsoleBrandResponse"];
+                };
+            };
+            /** @description Authentication required */
             401: {
                 headers: {
                     [name: string]: unknown;

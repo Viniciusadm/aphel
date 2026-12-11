@@ -298,7 +298,7 @@ pub async fn cleanup_dataset_files(
     full: bool,
 ) -> Result<Vec<String>, AppError> {
     let ids: Vec<String> = if full {
-        sqlx::query_scalar("SELECT id FROM files WHERE id NOT IN (SELECT logo_file_id FROM organization_settings WHERE logo_file_id IS NOT NULL UNION SELECT u.avatar_file_id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.`key` = 'admin' AND u.avatar_file_id IS NOT NULL)").fetch_all(&mut **tx).await?
+        sqlx::query_scalar("SELECT id FROM files WHERE id NOT IN (SELECT logo_file_id FROM organization_settings WHERE logo_file_id IS NOT NULL UNION SELECT logo_dark_file_id FROM organization_settings WHERE logo_dark_file_id IS NOT NULL UNION SELECT icon_file_id FROM organization_settings WHERE icon_file_id IS NOT NULL UNION SELECT login_image_file_id FROM organization_settings WHERE login_image_file_id IS NOT NULL UNION SELECT u.avatar_file_id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.`key` = 'admin' AND u.avatar_file_id IS NOT NULL)").fetch_all(&mut **tx).await?
     } else {
         candidates.iter().map(|(id, _)| id.clone()).collect()
     };

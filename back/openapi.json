@@ -44899,7 +44899,7 @@
         "tags": [
           "organization"
         ],
-        "description": "Updates name, primary color, locale, time zone, currency and logo. `logo_file_id` is a PNG, JPEG, WebP or GIF of at most 2 MB uploaded through `POST /files`; `null` removes the logo and omitting it keeps the current one. Publishes `organization.updated` and writes the audit entry.",
+        "description": "Updates name, brand, primary color, locale, time zone and currency. Each image field (`logo_file_id`, `logo_dark_file_id`, `icon_file_id`, `login_image_file_id`) is a PNG, JPEG, WebP or GIF of at most 2 MB uploaded through `POST /files` (the icon must be square, at least 192 pixels); `null` removes it and omitting it keeps the current one. Omitting `branding` keeps the current texts. Publishes `organization.updated` and writes the audit entry.",
         "operationId": "organization_update",
         "requestBody": {
           "content": {
@@ -45464,62 +45464,6 @@
           },
           "422": {
             "description": "Invalid action id or key combination (validation_error with field paths)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "session_cookie": []
-          },
-          {
-            "api_token": []
-          }
-        ],
-        "x-aphel-module": "kernel"
-      }
-    },
-    "/api/v1/organization/logo": {
-      "get": {
-        "tags": [
-          "organization"
-        ],
-        "description": "Streams the logo of the active organization to any member.",
-        "operationId": "organization_logo",
-        "responses": {
-          "200": {
-            "description": "Logo image",
-            "content": {
-              "image/*": {}
-            }
-          },
-          "401": {
-            "description": "Missing or invalid session",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The organization has no logo (`logo_not_found`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -53460,6 +53404,108 @@
           }
         },
         "x-aphel-module": "booking"
+      }
+    },
+    "/api/v1/public/brand": {
+      "get": {
+        "tags": [
+          "organization"
+        ],
+        "description": "Public. Product name, login texts, colors and image addresses the organization uses in place of the Aphel brand.",
+        "operationId": "organization_brand_public",
+        "responses": {
+          "200": {
+            "description": "Brand of this installation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_BrandResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "kernel"
+      }
+    },
+    "/api/v1/public/brand/icon/{size}": {
+      "get": {
+        "tags": [
+          "organization"
+        ],
+        "description": "Public. The brand icon as a square PNG of 32, 180, 192, 256 or 512 pixels, for favicons and the installed app.",
+        "operationId": "organization_brand_icon",
+        "parameters": [
+          {
+            "name": "size",
+            "in": "path",
+            "description": "32, 180, 192, 256 or 512",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PNG icon",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "404": {
+            "description": "No icon or unsupported size (`brand_image_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "kernel"
+      }
+    },
+    "/api/v1/public/brand/{image}": {
+      "get": {
+        "tags": [
+          "organization"
+        ],
+        "description": "Public. Streams one brand image: `logo`, `logo-dark`, `icon` or `login-image`.",
+        "operationId": "organization_brand_image",
+        "parameters": [
+          {
+            "name": "image",
+            "in": "path",
+            "description": "`logo`, `logo-dark`, `icon` or `login-image`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image",
+            "content": {
+              "image/*": {}
+            }
+          },
+          "404": {
+            "description": "No such image (`brand_image_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "x-aphel-module": "kernel"
       }
     },
     "/api/v1/public/devices/forget": {
@@ -83702,6 +83748,123 @@
           }
         }
       },
+      "BrandResponse": {
+        "type": "object",
+        "required": [
+          "product_name",
+          "short_name",
+          "organization_name",
+          "show_powered_by",
+          "show_docs",
+          "custom"
+        ],
+        "properties": {
+          "custom": {
+            "type": "boolean"
+          },
+          "icon_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "login_image_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "login_subline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "login_tagline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logo_dark_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logo_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "organization_name": {
+            "type": "string"
+          },
+          "primary_color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "#4f46e5"
+          },
+          "product_name": {
+            "type": "string",
+            "example": "Aphel"
+          },
+          "short_name": {
+            "type": "string"
+          },
+          "show_docs": {
+            "type": "boolean"
+          },
+          "show_powered_by": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BrandingTextsBody": {
+        "type": "object",
+        "properties": {
+          "email_signature": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hide_docs": {
+            "type": "boolean"
+          },
+          "hide_powered_by": {
+            "type": "boolean"
+          },
+          "login_subline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "login_tagline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Acme"
+          },
+          "short_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "BulkActionRequest": {
         "oneOf": [
           {
@@ -91825,6 +91988,89 @@
           }
         }
       },
+      "Data_BrandResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "product_name",
+              "short_name",
+              "organization_name",
+              "show_powered_by",
+              "show_docs",
+              "custom"
+            ],
+            "properties": {
+              "custom": {
+                "type": "boolean"
+              },
+              "icon_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "login_image_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "login_subline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "login_tagline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "logo_dark_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "logo_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "organization_name": {
+                "type": "string"
+              },
+              "primary_color": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "#4f46e5"
+              },
+              "product_name": {
+                "type": "string",
+                "example": "Aphel"
+              },
+              "short_name": {
+                "type": "string"
+              },
+              "show_docs": {
+                "type": "boolean"
+              },
+              "show_powered_by": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
       "Data_BulkOperationResponse": {
         "type": "object",
         "required": [
@@ -99677,16 +99923,42 @@
               "name",
               "locale",
               "timezone",
-              "currency"
+              "currency",
+              "branding",
+              "brand"
             ],
             "properties": {
+              "brand": {
+                "$ref": "#/components/schemas/BrandResponse"
+              },
+              "branding": {
+                "$ref": "#/components/schemas/BrandingTextsBody"
+              },
               "currency": {
                 "type": "string",
                 "example": "BRL"
               },
+              "icon_file_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "locale": {
                 "type": "string",
                 "example": "pt-BR"
+              },
+              "login_image_file_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "logo_dark_file_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "logo_file_id": {
                 "type": [
@@ -124629,16 +124901,42 @@
           "name",
           "locale",
           "timezone",
-          "currency"
+          "currency",
+          "branding",
+          "brand"
         ],
         "properties": {
+          "brand": {
+            "$ref": "#/components/schemas/BrandResponse"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/BrandingTextsBody"
+          },
           "currency": {
             "type": "string",
             "example": "BRL"
           },
+          "icon_file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "locale": {
             "type": "string",
             "example": "pt-BR"
+          },
+          "login_image_file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logo_dark_file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "logo_file_id": {
             "type": [
@@ -144705,11 +145003,39 @@
           "currency"
         ],
         "properties": {
+          "branding": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BrandingTextsBody"
+              }
+            ]
+          },
           "currency": {
             "type": "string"
           },
+          "icon_file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "locale": {
             "type": "string"
+          },
+          "login_image_file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logo_dark_file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "logo_file_id": {
             "type": [

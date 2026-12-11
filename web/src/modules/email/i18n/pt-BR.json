@@ -60,7 +60,7 @@
   },
   "mailboxes": {
     "title": "Caixas de e-mail",
-    "description": "Conecte a sua caixa para que as mensagens trocadas com clientes apareçam nos registros e para enviar e-mails pelo Aphel. Só você vê e gerencia as suas caixas.",
+    "description": "Conecte a sua caixa para que as mensagens trocadas com clientes apareçam nos registros e para enviar e-mails pelo {{appName}}. Só você vê e gerencia as suas caixas.",
     "tabs": {
       "mailboxes": "Caixas",
       "templates": "Modelos pessoais"
@@ -80,7 +80,7 @@
     "updated": "Caixa atualizada.",
     "removed": "Caixa removida.",
     "removeTitle": "Remover a caixa {{address}}?",
-    "removeDescription": "As conversas sincronizadas desta caixa e a senha guardada serão apagadas do Aphel. Nada é apagado no seu provedor de e-mail.",
+    "removeDescription": "As conversas sincronizadas desta caixa e a senha guardada serão apagadas do {{appName}}. Nada é apagado no seu provedor de e-mail.",
     "removeConfirm": "Remover caixa",
     "test": "Testar conexão",
     "testSucceeded": "Conexão funcionando.",
@@ -214,11 +214,11 @@
   },
   "tracking": {
     "title": "Rastreio",
-    "description": "Saiba quando os e-mails enviados pelo Aphel são abertos e quando os links são clicados.",
+    "description": "Saiba quando os e-mails enviados pelo {{appName}} são abertos e quando os links são clicados.",
     "opens": "Rastrear aberturas",
     "opensDescription": "Adiciona uma imagem invisível à mensagem. Alguns clientes de e-mail bloqueiam imagens e a abertura pode não ser contada.",
     "clicks": "Rastrear cliques",
-    "clicksDescription": "Os links passam por um redirecionamento do Aphel antes de chegar ao destino.",
+    "clicksDescription": "Os links passam por um redirecionamento do {{appName}} antes de chegar ao destino.",
     "defaultOn": "Ligado por padrão em novos e-mails",
     "defaultOnDescription": "Quem escreve ainda pode desligar o rastreio em cada envio.",
     "privacyNote": "Destinatários que pediram oposição ao tratamento de dados nunca são rastreados.",
@@ -236,7 +236,7 @@
   },
   "capture": {
     "title": "Captura de contatos",
-    "description": "O que o Aphel pode criar ou ligar sozinho a partir dos e-mails sincronizados. Tudo vem desligado.",
+    "description": "O que o {{appName}} pode criar ou ligar sozinho a partir dos e-mails sincronizados. Tudo vem desligado.",
     "createContacts": "Criar contatos para remetentes desconhecidos",
     "createContactsDescription": "Só quando houve troca de mensagens nos dois sentidos com o endereço.",
     "createCompanies": "Criar empresas pelo domínio",

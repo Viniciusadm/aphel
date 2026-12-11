@@ -1,5 +1,6 @@
 use chrono_tz::Tz;
 
+use crate::domain::organization_profile::BrandingTexts;
 use crate::errors::FieldViolation;
 
 pub const MAX_ORGANIZATION_NAME_LENGTH: usize = 140;
@@ -81,4 +82,68 @@ fn is_hex_color(value: &str) -> bool {
         && value[1..]
             .chars()
             .all(|character| character.is_ascii_hexdigit())
+}
+
+const MAX_PRODUCT_NAME_LENGTH: usize = 40;
+const MAX_SHORT_NAME_LENGTH: usize = 20;
+const MAX_LOGIN_TEXT_LENGTH: usize = 160;
+const MAX_SIGNATURE_LENGTH: usize = 120;
+
+fn bounded_text(
+    value: Option<String>,
+    field: &str,
+    max: usize,
+    violations: &mut Vec<FieldViolation>,
+) -> Option<String> {
+    let text = value
+        .map(|text| text.trim().to_owned())
+        .filter(|text| !text.is_empty())?;
+    if text.chars().count() > max || text.chars().any(char::is_control) {
+        violations.push(FieldViolation::new(
+            field,
+            format!("must have at most {max} characters on one line"),
+        ));
+        return None;
+    }
+    Some(text)
+}
+
+pub fn normalize_branding_texts(
+    texts: BrandingTexts,
+    violations: &mut Vec<FieldViolation>,
+) -> BrandingTexts {
+    BrandingTexts {
+        product_name: bounded_text(
+            texts.product_name,
+            "branding.product_name",
+            MAX_PRODUCT_NAME_LENGTH,
+            violations,
+        ),
+        short_name: bounded_text(
+            texts.short_name,
+            "branding.short_name",
+            MAX_SHORT_NAME_LENGTH,
+            violations,
+        ),
+        login_tagline: bounded_text(
+            texts.login_tagline,
+            "branding.login_tagline",
+            MAX_LOGIN_TEXT_LENGTH,
+            violations,
+        ),
+        login_subline: bounded_text(
+            texts.login_subline,
+            "branding.login_subline",
+            MAX_LOGIN_TEXT_LENGTH,
+            violations,
+        ),
+        email_signature: bounded_text(
+            texts.email_signature,
+            "branding.email_signature",
+            MAX_SIGNATURE_LENGTH,
+            violations,
+        ),
+        hide_powered_by: texts.hide_powered_by,
+        hide_docs: texts.hide_docs,
+    }
 }

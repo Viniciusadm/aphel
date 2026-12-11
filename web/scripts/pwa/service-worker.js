@@ -159,12 +159,13 @@ function pushPayload(event) {
 
 self.addEventListener('push', (event) => {
   const payload = pushPayload(event)
-  const title = typeof payload.title === 'string' && payload.title ? payload.title : 'Aphel'
+  const app = typeof payload.app === 'string' && payload.app ? payload.app : 'Aphel'
+  const title = typeof payload.title === 'string' && payload.title ? payload.title : app
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof payload.body === 'string' ? payload.body : undefined,
       tag: typeof payload.tag === 'string' ? payload.tag : undefined,
-      icon: ICON_URL,
+      icon: typeof payload.icon === 'string' && payload.icon.startsWith('/') ? payload.icon : ICON_URL,
       data: { url: appRelativePath(payload.url) },
     }),
   )

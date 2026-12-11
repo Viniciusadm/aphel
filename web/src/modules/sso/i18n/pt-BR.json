@@ -62,7 +62,7 @@
     "statusUnavailable": "Não foi possível carregar o status agora.",
     "login": {
       "title": "Login único",
-      "description": "Usuários com e-mail dos domínios abaixo veem o botão \"{{label}}\" na tela de login. A conta precisa já existir no Aphel e ser membro desta organização.",
+      "description": "Usuários com e-mail dos domínios abaixo veem o botão \"{{label}}\" na tela de login. A conta precisa já existir no {{appName}} e ser membro desta organização.",
       "configured": "Configurado",
       "notConfigured": "Client ID ou secret pendente",
       "required": "Login por senha bloqueado para esses domínios",
@@ -114,7 +114,7 @@
     }
   },
   "card": {
-    "description": "Entre no Aphel com a conta corporativa (Okta, Keycloak, Entra ID e outros OpenID Connect).",
+    "description": "Entre no {{appName}} com a conta corporativa (Okta, Keycloak, Entra ID e outros OpenID Connect).",
     "state": {
       "on": "Ativo",
       "off": "Não configurado",

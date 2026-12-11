@@ -2,7 +2,7 @@
   "name": "Electronic signature",
   "description": "Sends PDFs attached to any record for electronic signature, by one or more signers and in order when the provider allows, through the providers that plugins bring (such as Clicksign), and tracks the status. No legal validity of its own: the validity is the provider's.",
   "tab": "Signatures",
-  "legalNotice": "Aphel has no legal validity of its own for signatures: the validity is that of the chosen provider, which collects the signatures and the evidence.",
+  "legalNotice": "{{appName}} has no legal validity of its own for signatures: the validity is that of the chosen provider, which collects the signatures and the evidence.",
   "settings": {
     "attach_signed_document": {
       "label": "Attach the signed PDF to the record",

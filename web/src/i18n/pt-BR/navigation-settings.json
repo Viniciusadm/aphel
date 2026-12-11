@@ -14,7 +14,7 @@
   },
   "home": {
     "title": "Tela inicial",
-    "description": "Para onde você vai ao entrar no Aphel.",
+    "description": "Para onde você vai ao entrar no {{appName}}.",
     "label": "Tela inicial",
     "default": "Início (painel)"
   },

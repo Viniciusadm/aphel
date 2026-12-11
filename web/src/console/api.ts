@@ -13,6 +13,7 @@ export type TenantHealth = Schemas['TenantHealthResponse']
 export type Catalog = Schemas['CatalogResponse']
 export type AuditEntry = Schemas['AuditEntryResponse']
 export type CreateTenantInput = Schemas['CreateTenantRequest']
+export type ConsoleBrand = Schemas['ConsoleBrandResponse']
 export type TenantModule = ModuleInfo
 export type TenantPlugin = InstalledPlugin
 export type TenantPluginConsent = PluginConsent
@@ -44,6 +45,7 @@ function acknowledgement(acknowledgeConflicts: boolean, webVersion?: string): UR
 
 export const consoleKeys = {
   session: ['console', 'session'] as const,
+  brand: ['console', 'brand'] as const,
   tenants: ['console', 'tenants'] as const,
   tenant: (slug: string) => ['console', 'tenants', slug] as const,
   health: (slug: string) => ['console', 'tenants', slug, 'health'] as const,
@@ -56,6 +58,15 @@ export const consoleKeys = {
 }
 
 export const consoleApi = {
+  brand: () => api.get<ConsoleBrand>(`${BASE}/brand`),
+  updateBrand: (productName: string | null, primaryColor: string | null) =>
+    api.put<ConsoleBrand>(`${BASE}/brand`, { product_name: productName, primary_color: primaryColor }),
+  uploadBrandLogo: (file: File) => {
+    const form = new FormData()
+    form.append('logo', file)
+    return api.put<ConsoleBrand>(`${BASE}/brand/logo`, form)
+  },
+  removeBrandLogo: () => api.delete<ConsoleBrand>(`${BASE}/brand/logo`),
   session: () => api.get<Operator>(`${BASE}/session`),
   signIn: (email: string, password: string) => api.post<Operator>(`${BASE}/session`, { email, password }),
   signOut: () => api.delete<void>(`${BASE}/session`),

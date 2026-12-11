@@ -19,9 +19,12 @@ pub trait FileReferenceSource: Send + Sync {
     fn file_columns(&self) -> Vec<FileReferenceColumn>;
 }
 
-pub const PLATFORM_FILE_COLUMNS: [FileReferenceColumn; 4] = [
+pub const PLATFORM_FILE_COLUMNS: [FileReferenceColumn; 7] = [
     FileReferenceColumn::new("attachments", "file_id"),
     FileReferenceColumn::new("organization_settings", "logo_file_id"),
+    FileReferenceColumn::new("organization_settings", "logo_dark_file_id"),
+    FileReferenceColumn::new("organization_settings", "icon_file_id"),
+    FileReferenceColumn::new("organization_settings", "login_image_file_id"),
     FileReferenceColumn::new("users", "avatar_file_id"),
     FileReferenceColumn::new("installed_modules", "data_export_file_id"),
 ];

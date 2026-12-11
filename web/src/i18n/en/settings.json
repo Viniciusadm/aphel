@@ -303,7 +303,7 @@
   },
   "items": {
     "plugins": {
-      "description": "Install and manage plugins that extend Aphel integrations."
+      "description": "Install and manage plugins that extend {{appName}} integrations."
     },
     "themes": {
       "description": "Colors, shapes and fonts applied to the whole installation."
@@ -315,7 +315,7 @@
       "description": "Language, home screen and sidebar items."
     },
     "notifications": {
-      "description": "Which alerts you get in Aphel and by email."
+      "description": "Which alerts you get in {{appName}} and by email."
     },
     "security": {
       "description": "Password, two-step verification and open sessions."
@@ -396,10 +396,10 @@
       "description": "Enable additional features for the organization."
     },
     "webhooks": {
-      "description": "Send Aphel events to other systems."
+      "description": "Send {{appName}} events to other systems."
     },
     "incomingWebhooks": {
-      "description": "Receive data from other systems in Aphel."
+      "description": "Receive data from other systems in {{appName}}."
     },
     "duplicates": {
       "description": "Find and merge duplicate records."
@@ -455,7 +455,7 @@
     },
     "integrations": {
       "title": "Integrations",
-      "description": "Connect Aphel to other services and systems."
+      "description": "Connect {{appName}} to other services and systems."
     },
     "data": {
       "title": "Data",
@@ -481,7 +481,7 @@
       "title": "General",
       "description": "Installation settings that apply to everyone, without restarting the server.",
       "publicBaseUrl": "Public address",
-      "publicBaseUrlHint": "The address people use to reach Aphel. It is the base of every link sent by email (invitations, password resets, notifications). With https, the session cookie is marked as secure.",
+      "publicBaseUrlHint": "The address people use to reach {{appName}}. It is the base of every link sent by email (invitations, password resets, notifications). With https, the session cookie is marked as secure.",
       "insecureWarning": "The address uses http: the session cookie is not marked as secure. Use https in production.",
       "maxUploadMb": "Maximum upload size (MB)",
       "maxUploadMbHint": "Applies to attachments, imports and emails. Also adjust the reverse proxy limit.",
@@ -530,7 +530,7 @@
     },
     "storage": {
       "title": "File storage",
-      "description": "Where attachments, exports and backups are kept. Downloads always go through Aphel, with permission checks.",
+      "description": "Where attachments, exports and backups are kept. Downloads always go through {{appName}}, with permission checks.",
       "driver": "Type",
       "drivers": {
         "local": "Local disk",
@@ -566,7 +566,7 @@
     },
     "webhooks": {
       "title": "Delivery",
-      "description": "How Aphel delivers outgoing webhooks. Applies to new deliveries, without restarting.",
+      "description": "How {{appName}} delivers outgoing webhooks. Applies to new deliveries, without restarting.",
       "timeout": "Maximum time per delivery (s)",
       "disableAfterFailures": "Consecutive failures before disabling",
       "retentionDays": "Days of delivery history",

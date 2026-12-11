@@ -2,24 +2,24 @@
   "managementDisabledTitle": "Module management is turned off",
   "managementDisabledDescription": "The platform operator turned module and plugin management off for this organization. Contact the platform operator to enable or disable modules.",
   "title": "Modules",
-  "description": "Each module turns on a set of Aphel features. Some are work areas with their own menu item; others are supporting features that extend what the areas do. Disabling a module stops its screens and routines, but the data stays stored.",
+  "description": "Each module turns on a set of {{appName}} features. Some are work areas with their own menu item; others are supporting features that extend what the areas do. Disabling a module stops its screens and routines, but the data stays stored.",
   "listLabel": "Available modules",
   "emptyTitle": "No modules available",
-  "emptyDescription": "This Aphel build includes no modules.",
+  "emptyDescription": "This {{appName}} build includes no modules.",
   "version": "Version {{version}}",
-  "minAphelVersion": "Requires Aphel {{version}} or later",
+  "minAphelVersion": "Requires {{appName}} {{version}} or later",
   "status": {
     "enabled": "Enabled",
     "disabled": "Disabled"
   },
   "compatibility": {
-    "requires_aphel": "Requires another Aphel version",
+    "requires_aphel": "Requires another {{appName}} version",
     "missing_dependency": "Missing dependency",
     "incompatible_dependency": "Incompatible dependency",
     "unknown": "Incompatible"
   },
   "updateAvailable": "Update pending",
-  "updateAvailableHint": "This organization runs version {{installed}}; Aphel ships version {{version}}.",
+  "updateAvailableHint": "This organization runs version {{installed}}; {{appName}} ships version {{version}}.",
   "enabledAt": "Enabled on {{date}}",
   "disabledAt": "Disabled on {{date}}",
   "dataExportedAt": "Data exported on {{date}}",
@@ -107,7 +107,7 @@
     "purged": "{{name}} data removed."
   },
   "errors": {
-    "module_incompatible": "This module is not compatible with the current Aphel version or its dependencies.",
+    "module_incompatible": "This module is not compatible with the current {{appName}} version or its dependencies.",
     "module_dependency_disabled": "Enable the modules this one depends on first.",
     "module_settings_required": "Fill in the required settings before enabling.",
     "module_required_by": "Other enabled modules depend on this one. Disable them first.",
@@ -128,7 +128,7 @@
     "noDeclarations": "This plugin declares no additional resources.",
     "catalogLoading": "Loading the plugin catalog…",
     "title": "Plugins",
-    "description": "Third-party extensions installed from an .aphelplugin file or an .aphelpack pack with several plugins, without rebuilding or restarting Aphel. They run isolated and only reach what the plugin API allows.",
+    "description": "Third-party extensions installed from an .aphelplugin file or an .aphelpack pack with several plugins, without rebuilding or restarting {{appName}}. They run isolated and only reach what the plugin API allows.",
     "upload": "Install plugin or pack",
     "uploading": "Installing…",
     "installed": "Plugin {{name}} installed. Reloading…",
@@ -137,7 +137,7 @@
     "backendFailed": "Failed to load",
     "backendFailedDescription": "This plugin's backend no longer loads, so writes to the record types it hooks are blocked. Reinstall the plugin package to unblock them.",
     "emptyTitle": "No plugins installed",
-    "emptyDescription": "Upload an .aphelplugin file or an .aphelpack pack to add entities, fields, rules and screens to Aphel.",
+    "emptyDescription": "Upload an .aphelplugin file or an .aphelpack pack to add entities, fields, rules and screens to {{appName}}.",
     "enable": "Enable",
     "disable": "Disable",
     "uninstall": "Uninstall",
@@ -210,7 +210,7 @@
     "toggleConflictsConfirm": "Enable anyway",
     "heldByPlugin": "Kept disabled by {{plugin}}",
     "webPresent": "Integrated frontend code",
-    "webWarning": "This frontend runs inside Aphel with the access of each signed-in user who opens it. It can observe the interface and inputs, use browser storage, and call APIs allowed by that session. Backend capabilities do not restrict this JavaScript.",
+    "webWarning": "This frontend runs inside {{appName}} with the access of each signed-in user who opens it. It can observe the interface and inputs, use browser storage, and call APIs allowed by that session. Backend capabilities do not restrict this JavaScript.",
     "webRecovery": "Only admit code and versions you trust as application code. Disabling stops future loading; reload open pages to clear loaded code. It does not undo completed effects. Supplier identity and code safety are not verified by this review.",
     "webAdmission": "I trust this version to run as integrated application code.",
     "packConsentTitle": "Install the {{name}} {{version}} pack?",
@@ -393,11 +393,11 @@
       "name": "Trash"
     },
     "integrations": {
-      "description": "Integration center: connect Aphel to other services, with a single setup for the whole organization.",
+      "description": "Integration center: connect {{appName}} to other services, with a single setup for the whole organization.",
       "name": "Connections"
     },
     "webhooks": {
-      "description": "Sends Aphel events to other systems (signed outgoing webhooks) and receives data that creates or updates records (incoming webhooks).",
+      "description": "Sends {{appName}} events to other systems (signed outgoing webhooks) and receives data that creates or updates records (incoming webhooks).",
       "name": "Webhooks"
     },
     "reports": {

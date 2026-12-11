@@ -1,10 +1,13 @@
 {
   "title": "Organização",
-  "description": "Nome, identidade visual e preferências regionais usadas em datas, valores e relatórios.",
+  "description": "Nome, marca, identidade visual e preferências regionais usadas em datas, valores e relatórios.",
   "loadError": "Não foi possível carregar as configurações da organização.",
   "readOnly": "Você pode ver estas configurações, mas só quem tem permissão de configurações pode alterá-las.",
   "sections": {
     "identity": "Identidade visual",
+    "brand": "Nome do sistema",
+    "signIn": "Tela de entrada",
+    "communication": "E-mails e páginas públicas",
     "regional": "Preferências regionais"
   },
   "fields": {
@@ -14,7 +17,17 @@
     "primaryColorPicker": "Escolher cor principal",
     "locale": "Idioma",
     "timezone": "Fuso horário",
-    "currency": "Moeda"
+    "currency": "Moeda",
+    "logoDark": "Logotipo para fundo escuro",
+    "productName": "Nome do sistema",
+    "shortName": "Nome curto",
+    "icon": "Ícone",
+    "loginImage": "Imagem da tela de entrada",
+    "loginTagline": "Frase de destaque",
+    "loginSubline": "Texto de apoio",
+    "emailSignature": "Assinatura dos e-mails",
+    "showPoweredBy": "Mostrar \"Enviado com {{name}}\" em propostas e agendamentos",
+    "showDocs": "Mostrar a documentação do sistema"
   },
   "hints": {
     "timezone": "Usado em datas, lembretes, filtros relativos e relatórios.",
@@ -36,7 +49,7 @@
     "uploadFailed": "Não foi possível enviar o logotipo. Tente novamente."
   },
   "color": {
-    "hint": "Usada em botões, links e destaques. Deixe em branco para usar a cor padrão do Aphel.",
+    "hint": "Usada em botões, links e destaques. Deixe em branco para usar a cor padrão.",
     "default": "Usar cor padrão",
     "preview": "Prévia",
     "sampleButton": "Botão de exemplo",
@@ -50,12 +63,37 @@
     "color": "Use uma cor no formato #4f46e5.",
     "locale": "Escolha um idioma disponível.",
     "timezone": "Escolha um fuso horário válido.",
-    "currency": "Escolha uma moeda válida."
+    "currency": "Escolha uma moeda válida.",
+    "productName": "O nome do sistema deve ter até 40 caracteres.",
+    "shortName": "O nome curto deve ter até 20 caracteres.",
+    "loginText": "Use até 160 caracteres, em uma linha.",
+    "emailSignature": "A assinatura deve ter até 120 caracteres."
   },
   "save": "Salvar alterações",
   "saving": "Salvando…",
   "saved": "Configurações da organização salvas.",
   "placeholders": {
     "name": "Ex.: Minha Empresa Ltda."
+  },
+  "sectionHints": {
+    "identity": "Logotipos e cor que aparecem no menu, nas telas e nos e-mails.",
+    "brand": "Como o sistema se chama em todas as telas, na aba do navegador, no app instalado, nos e-mails e no aplicativo autenticador.",
+    "signIn": "O que as pessoas veem antes de entrar. Em branco, usa os textos e a ilustração padrão.",
+    "communication": "Assinatura dos e-mails e o que aparece nas páginas abertas por clientes."
+  },
+  "brand": {
+    "productNameHint": "Substitui o nome Aphel em todo lugar. Em branco, volta para Aphel.",
+    "shortNameHint": "Usado embaixo do ícone quando o sistema é instalado no celular ou no computador.",
+    "iconHint": "Imagem quadrada de pelo menos 512 × 512 px (mínimo 192). Vira o ícone da aba, do app instalado e do menu recolhido.",
+    "iconSize": "O ícone precisa ser quadrado e ter pelo menos {{size}} × {{size}} px.",
+    "logoDarkHint": "Usado sobre fundos escuros, como o painel da tela de entrada. Em branco, usa o logotipo normal.",
+    "loginImageHint": "Fica no painel ao lado do formulário de entrada. Prefira uma imagem horizontal; PNG, JPEG, WebP ou GIF de até 2 MB.",
+    "defaultHint": "Em branco, usa o texto padrão mostrado no campo.",
+    "emailSignatureHint": "Última linha de convites, avisos de segurança, notificações e relatórios.",
+    "emailSignaturePlaceholder": "— Equipe {{name}}",
+    "showPoweredByHint": "Rodapé das páginas públicas de propostas e agendamentos.",
+    "showDocsHint": "Desligado, os links de ajuda somem e o endereço da documentação deixa de responder.",
+    "preview": "Prévia",
+    "reset": "Restaurar marca padrão"
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "Conexões",
   "title": "Conexões",
-  "description": "Veja o que está conectado ao Aphel e abra a configuração de cada conexão. Senhas e chaves ficam criptografadas e nunca são exibidas de novo.",
+  "description": "Veja o que está conectado ao {{appName}} e abra a configuração de cada conexão. Senhas e chaves ficam criptografadas e nunca são exibidas de novo.",
   "listLabel": "Conexões disponíveis",
   "empty": {
     "title": "Nenhuma conexão disponível",

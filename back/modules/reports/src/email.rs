@@ -59,16 +59,21 @@ pub(crate) fn report_email(
     let shown = total_rows.min(MAX_EMAIL_ROWS);
     let with_totals = !result.groups.is_empty();
     let locale = MailLocale::resolve(recipient.locale.as_deref(), None);
+    let brand = aphel_sdk::runtime()
+        .map(|runtime| runtime.mail_brand())
+        .unwrap_or_default();
     let greeting = locale.greeting(&recipient.display_name);
     let more = if result.truncated { "+" } else { "" };
     let mut lines = vec![match locale {
         MailLocale::PtBr => format!(
-            "Segue o relatório \"{}\" calculado com as suas permissões no Aphel.",
-            report.name
+            "Segue o relatório \"{}\" calculado com as suas permissões no {}.",
+            report.name,
+            brand.name()
         ),
         MailLocale::En => format!(
-            "Here is the report \"{}\", calculated with your permissions in Aphel.",
-            report.name
+            "Here is the report \"{}\", calculated with your permissions in {}.",
+            report.name,
+            brand.name()
         ),
     }];
     if let Some(period) = &result.period {
@@ -88,10 +93,12 @@ pub(crate) fn report_email(
     if result.truncated || total_rows > shown {
         lines.push(match locale {
             MailLocale::PtBr => format!(
-                "Mostrando {shown} de {total_rows}{more} linhas. Veja o relatório completo no Aphel."
+                "Mostrando {shown} de {total_rows}{more} linhas. Veja o relatório completo no {}.",
+                brand.name()
             ),
             MailLocale::En => format!(
-                "Showing {shown} of {total_rows}{more} rows. See the full report in Aphel."
+                "Showing {shown} of {total_rows}{more} rows. See the full report in {}.",
+                brand.name()
             ),
         });
     }
@@ -113,12 +120,12 @@ pub(crate) fn report_email(
         .to_owned(),
     );
     let empty = locale.pick("Nenhum registro encontrado.", "No records found.");
-    let open_label = locale.pick("Abrir no Aphel", "Open in Aphel");
+    let open_label = brand.open_label(locale);
     let footer = locale.pick(
         "Você recebe este e-mail porque foi incluído no envio programado deste relatório.",
         "You receive this email because you were added to the scheduled delivery of this report.",
     );
-    let signature = locale.signature();
+    let signature = brand.signature(locale);
 
     let mut text = format!("{greeting}\n\n");
     for line in &lines {
@@ -187,12 +194,16 @@ pub(crate) fn report_email(
         .collect();
     let html = format!(
         "<!doctype html><html lang=\"{lang}\"><body style=\"margin:0;padding:24px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b\">\
-<div style=\"max-width:720px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px\">\
+<div style=\"max-width:720px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px\">{header}\
 <p style=\"margin:0 0 16px\">{greeting}</p>{paragraphs}\
 <div style=\"overflow-x:auto;margin:16px 0\"><table style=\"border-collapse:collapse;width:100%;font-size:13px\"><thead><tr>{header_html}</tr></thead><tbody>{body_html}</tbody></table></div>\
-<p style=\"margin:24px 0\"><a href=\"{link}\" style=\"background:#4f46e5;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block\">{open_report}</a></p>\
-<p style=\"margin:0;font-size:13px;color:#52525b\">{footer}</p>\
+<p style=\"margin:24px 0\"><a href=\"{link}\" style=\"background:{color};color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block\">{open_report}</a></p>\
+<p style=\"margin:0 0 16px;font-size:13px;color:#52525b\">{footer}</p>\
+<p style=\"margin:0;font-size:13px;color:#52525b\">{signature}</p>\
 </div></body></html>",
+        header = aphel_sdk::platform::application::mail::templates::mail_header(&brand),
+        color = escape(&brand.color),
+        signature = escape(&signature),
         lang = locale.html_lang(),
         greeting = escape(&greeting),
         link = escape(link),

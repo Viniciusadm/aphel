@@ -96,6 +96,171 @@
         }
       }
     },
+    "/api/console/v1/brand": {
+      "get": {
+        "tags": [
+          "console"
+        ],
+        "description": "Public. Product name, color and logo the console shows in place of the Aphel brand.",
+        "operationId": "console_brand",
+        "responses": {
+          "200": {
+            "description": "Console brand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ConsoleBrandResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "console"
+        ],
+        "description": "Changes the console product name and color; empty values go back to the defaults.",
+        "operationId": "console_brand_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConsoleBrandRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Console brand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ConsoleBrandResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/v1/brand/logo": {
+      "get": {
+        "tags": [
+          "console"
+        ],
+        "description": "Public. The console logo.",
+        "operationId": "console_brand_logo",
+        "responses": {
+          "200": {
+            "description": "Logo image",
+            "content": {
+              "image/*": {}
+            }
+          },
+          "404": {
+            "description": "No logo (`brand_image_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "console"
+        ],
+        "description": "Replaces the console logo with the `logo` field of a multipart form: PNG, JPEG, WebP or GIF of at most 1 MB.",
+        "operationId": "console_brand_logo_upload",
+        "responses": {
+          "200": {
+            "description": "Console brand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ConsoleBrandResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid image",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "console"
+        ],
+        "description": "Removes the console logo.",
+        "operationId": "console_brand_logo_remove",
+        "responses": {
+          "200": {
+            "description": "Console brand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ConsoleBrandResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/console/v1/catalog": {
       "get": {
         "tags": [
@@ -2819,6 +2984,37 @@
           }
         }
       },
+      "ConsoleBrandResponse": {
+        "type": "object",
+        "required": [
+          "product_name"
+        ],
+        "properties": {
+          "custom_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logo_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "primary_color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "#4f46e5"
+          },
+          "product_name": {
+            "type": "string",
+            "example": "Aphel"
+          }
+        }
+      },
       "CreateTenantRequest": {
         "oneOf": [
           {
@@ -2896,6 +3092,45 @@
                   "string",
                   "null"
                 ]
+              }
+            }
+          }
+        }
+      },
+      "Data_ConsoleBrandResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "product_name"
+            ],
+            "properties": {
+              "custom_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "logo_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "primary_color": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "#4f46e5"
+              },
+              "product_name": {
+                "type": "string",
+                "example": "Aphel"
               }
             }
           }
@@ -4648,6 +4883,23 @@
           "status": {
             "type": "string",
             "example": "active"
+          }
+        }
+      },
+      "UpdateConsoleBrandRequest": {
+        "type": "object",
+        "properties": {
+          "primary_color": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product_name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

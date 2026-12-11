@@ -45,7 +45,7 @@
   },
   "required": {
     "title": "Enable two-factor authentication to continue",
-    "description": "The organization {{organization}} requires two-step verification. Enable it below to keep using Aphel."
+    "description": "The organization {{organization}} requires two-step verification. Enable it below to keep using {{appName}}."
   },
   "status": {
     "authenticatorApp": "Authenticator app",
@@ -61,7 +61,7 @@
   },
   "setup": {
     "title": "Enable two-factor authentication",
-    "description": "Link Aphel to your authenticator app.",
+    "description": "Link {{appName}} to your authenticator app.",
     "stepScan": "Scan the QR code with your authenticator app.",
     "stepConfirm": "Type the 6-digit code shown in the app.",
     "qrAlt": "QR code to set up the authenticator app",
@@ -82,7 +82,7 @@
     "copied": "Copied",
     "copyFailed": "Could not copy the codes.",
     "download": "Download .txt",
-    "fileHeading": "Aphel recovery codes — {{email}}",
+    "fileHeading": "{{appName}} recovery codes — {{email}}",
     "done": "I saved the codes"
   },
   "disable": {

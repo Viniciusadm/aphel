@@ -1,10 +1,13 @@
 {
   "title": "Organization",
-  "description": "Name, branding and regional preferences used in dates, amounts and reports.",
+  "description": "Name, brand, visual identity and regional preferences used in dates, amounts and reports.",
   "loadError": "Could not load the organization settings.",
   "readOnly": "You can view these settings, but only people with the settings permission can change them.",
   "sections": {
-    "identity": "Branding",
+    "identity": "Visual identity",
+    "brand": "System name",
+    "signIn": "Sign-in screen",
+    "communication": "Emails and public pages",
     "regional": "Regional preferences"
   },
   "fields": {
@@ -14,7 +17,17 @@
     "primaryColorPicker": "Choose primary color",
     "locale": "Language",
     "timezone": "Time zone",
-    "currency": "Currency"
+    "currency": "Currency",
+    "logoDark": "Logo for dark backgrounds",
+    "productName": "System name",
+    "shortName": "Short name",
+    "icon": "Icon",
+    "loginImage": "Sign-in image",
+    "loginTagline": "Headline",
+    "loginSubline": "Supporting text",
+    "emailSignature": "Email signature",
+    "showPoweredBy": "Show \"Sent with {{name}}\" on proposals and bookings",
+    "showDocs": "Show the system documentation"
   },
   "hints": {
     "timezone": "Used in dates, reminders, relative filters and reports.",
@@ -36,7 +49,7 @@
     "uploadFailed": "Could not upload the logo. Please try again."
   },
   "color": {
-    "hint": "Used on buttons, links and highlights. Leave blank to use Aphel's default color.",
+    "hint": "Used on buttons, links and highlights. Leave blank to use the default color.",
     "default": "Use default color",
     "preview": "Preview",
     "sampleButton": "Sample button",
@@ -50,12 +63,37 @@
     "color": "Use a color in the #4f46e5 format.",
     "locale": "Choose an available language.",
     "timezone": "Choose a valid time zone.",
-    "currency": "Choose a valid currency."
+    "currency": "Choose a valid currency.",
+    "productName": "The system name must have at most 40 characters.",
+    "shortName": "The short name must have at most 20 characters.",
+    "loginText": "Use at most 160 characters, on one line.",
+    "emailSignature": "The signature must have at most 120 characters."
   },
   "save": "Save changes",
   "saving": "Saving…",
   "saved": "Organization settings saved.",
   "placeholders": {
     "name": "E.g.: My Company Inc."
+  },
+  "sectionHints": {
+    "identity": "Logos and color shown in the menu, the screens and the emails.",
+    "brand": "What the system is called on every screen, the browser tab, the installed app, the emails and the authenticator app.",
+    "signIn": "What people see before signing in. Leave blank to use the default texts and illustration.",
+    "communication": "Email signature and what shows on pages your customers open."
+  },
+  "brand": {
+    "productNameHint": "Replaces the name Aphel everywhere. Leave blank to go back to Aphel.",
+    "shortNameHint": "Shown under the icon when the system is installed on a phone or computer.",
+    "iconHint": "Square image of at least 512 × 512 px (192 minimum). Becomes the icon of the tab, the installed app and the collapsed menu.",
+    "iconSize": "The icon must be square and at least {{size}} × {{size}} px.",
+    "logoDarkHint": "Used on dark backgrounds, such as the sign-in panel. Leave blank to use the regular logo.",
+    "loginImageHint": "Shown in the panel next to the sign-in form. Prefer a landscape image; PNG, JPEG, WebP or GIF up to 2 MB.",
+    "defaultHint": "Leave blank to use the default text shown in the field.",
+    "emailSignatureHint": "Last line of invitations, security notices, notifications and reports.",
+    "emailSignaturePlaceholder": "— The {{name}} team",
+    "showPoweredByHint": "Footer of the public proposal and booking pages.",
+    "showDocsHint": "When off, help links disappear and the documentation address stops answering.",
+    "preview": "Preview",
+    "reset": "Restore default brand"
   }
 }

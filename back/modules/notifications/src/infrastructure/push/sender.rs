@@ -80,11 +80,16 @@ fn decode_key(value: &str) -> Result<Vec<u8>, AppError> {
 }
 
 fn payload(message: &PushMessage) -> Vec<u8> {
+    let brand = aphel_sdk::runtime()
+        .ok()
+        .map(|runtime| runtime.configuration());
     json!({
         "title": message.title,
         "body": message.body,
         "url": message.url,
         "tag": message.tag,
+        "app": brand.as_ref().map(|config| config.branding.product_name().to_owned()),
+        "icon": brand.as_ref().and_then(|config| config.branding.icon_path(192)),
     })
     .to_string()
     .into_bytes()

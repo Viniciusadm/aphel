@@ -6,7 +6,7 @@
   },
   "page": {
     "title": "My reminders",
-    "description": "Reminders are personal: only you see them. At the set time you get a notice in Aphel, by e-mail and in the browser, following your notification preferences.",
+    "description": "Reminders are personal: only you see them. At the set time you get a notice in {{appName}}, by e-mail and in the browser, following your notification preferences.",
     "new": "New reminder",
     "statusFilter": "Status",
     "untitled": "Untitled",

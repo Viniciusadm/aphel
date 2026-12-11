@@ -14,7 +14,7 @@
     "ready": "Pronto",
     "notReady": "Com problemas",
     "checkedAt": "Verificado em {{date}}",
-    "version": "Versão do Aphel",
+    "version": "Versão do {{appName}}",
     "platform": "Sistema / arquitetura",
     "checksLabel": "Verificações de prontidão"
   },

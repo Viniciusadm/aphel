@@ -172,7 +172,7 @@
     }
   },
   "public": {
-    "poweredBy": "Booking by Aphel",
+    "poweredBy": "Booking by {{appName}}",
     "invalid": {
       "title": "Invalid or expired link",
       "description": "This booking link no longer exists. Ask whoever sent it for a new one."

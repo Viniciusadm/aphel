@@ -501,6 +501,7 @@ where
                 context.invitee_locale.as_deref(),
                 Some(&context.organization_locale),
             ),
+            &self.settings.app_base_url.mail_brand(),
         );
         if let Err(error) = self.ports.mailer().send(message).await {
             tracing::warn!(%error, "failed to send invitation email");

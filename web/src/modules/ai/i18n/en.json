@@ -97,7 +97,7 @@
     },
     "neverSensitive": "Fields marked as sensitive are never sent.",
     "neverHidden": "Fields hidden from your role and records outside your visibility are never sent.",
-    "neverStored": "By default Aphel keeps neither the text sent nor the answer: the call log holds only metadata (who, task, model, tokens, cost, duration, error). An administrator can keep them for a few days for review.",
+    "neverStored": "By default {{appName}} keeps neither the text sent nor the answer: the call log holds only metadata (who, task, model, tokens, cost, duration, error). An administrator can keep them for a few days for review.",
     "untrusted": "AI can be wrong. Review the text, suggestions and filter before using them."
   },
   "sources": {

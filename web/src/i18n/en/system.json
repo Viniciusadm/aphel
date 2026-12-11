@@ -14,7 +14,7 @@
     "ready": "Ready",
     "notReady": "Degraded",
     "checkedAt": "Checked at {{date}}",
-    "version": "Aphel version",
+    "version": "{{appName}} version",
     "platform": "OS / architecture",
     "checksLabel": "Readiness checks"
   },

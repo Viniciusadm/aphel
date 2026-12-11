@@ -30,6 +30,26 @@ export async function uploadLogo(file: File): Promise<string> {
   return uploaded.file.id
 }
 
-export function organizationLogoUrl(logoFileId: string): string {
-  return `${API_BASE_URL}${ORGANIZATION_PATH}/logo?v=${encodeURIComponent(logoFileId)}`
+export type BrandImageKind = 'logo' | 'logo-dark' | 'icon' | 'login-image'
+
+export const MIN_ICON_SIZE = 192
+
+export function brandImageUrl(kind: BrandImageKind, fileId: string): string {
+  return `${API_BASE_URL}/v1/public/brand/${kind}?v=${encodeURIComponent(fileId)}`
+}
+
+export function readImageSize(file: File): Promise<{ width: number; height: number } | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file)
+    const image = new Image()
+    image.onload = () => {
+      resolve({ width: image.naturalWidth, height: image.naturalHeight })
+      URL.revokeObjectURL(url)
+    }
+    image.onerror = () => {
+      resolve(null)
+      URL.revokeObjectURL(url)
+    }
+    image.src = url
+  })
 }

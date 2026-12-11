@@ -7,7 +7,7 @@
   },
   "page": {
     "title": "Conectores locais",
-    "description": "Um conector é um programa instalado num computador da empresa. Ele observa pastas e envia os arquivos para o Aphel, e lê sistemas locais (como o banco do ERP) quando um plugin pede.",
+    "description": "Um conector é um programa instalado num computador da empresa. Ele observa pastas e envia os arquivos para o {{appName}}, e lê sistemas locais (como o banco do ERP) quando um plugin pede.",
     "new": "Novo conector",
     "emptyTitle": "Nenhum conector",
     "emptyDescription": "Crie um conector, copie o token e cole na configuração do programa no computador da empresa."
@@ -39,11 +39,11 @@
   },
   "token": {
     "title": "Token de {{name}}",
-    "description": "Copie agora: o token não aparece de novo. Cole na configuração do programa do conector, junto com o endereço do Aphel.",
+    "description": "Copie agora: o token não aparece de novo. Cole na configuração do programa do conector, junto com o endereço do {{appName}}.",
     "copy": "Copiar token",
     "copied": "Copiado",
     "copyFailed": "Não foi possível copiar. Selecione o texto e copie.",
-    "address": "Endereço do Aphel: {{url}}",
+    "address": "Endereço do {{appName}}: {{url}}",
     "done": "Pronto"
   },
   "rotate": {
@@ -73,22 +73,22 @@
     "removeFolder": "Remover pasta",
     "addFolder": "Adicionar pasta",
     "sources": "Sistemas locais",
-    "sourcesHelp": "Módulos e plugins podem consultar: {{sources}}. A conexão com cada um é configurada no próprio programa do conector, e a senha nunca vem para o Aphel.",
+    "sourcesHelp": "Módulos e plugins podem consultar: {{sources}}. A conexão com cada um é configurada no próprio programa do conector, e a senha nunca vem para o {{appName}}.",
     "sourcesConfigured": "Este conector tem configurado: {{sources}}.",
     "sourcesNone": "Este conector ainda não tem nenhum configurado.",
     "save": "Salvar",
     "saved": "Conector salvo",
     "folderNameRequired": "Dê um nome à pasta.",
     "pathRequired": "Informe o caminho da pasta no computador do conector, por exemplo D:\\Documentos.",
-    "filing": "Mover os arquivos depois que o Aphel os receber",
-    "filingHelp": "O Aphel escolhe o destino a partir do que guardou; o programa move o arquivo para lá, dentro da pasta de destino, e nunca substitui outro arquivo.",
+    "filing": "Mover os arquivos depois que o {{appName}} os receber",
+    "filingHelp": "O {{appName}} escolhe o destino a partir do que guardou; o programa move o arquivo para lá, dentro da pasta de destino, e nunca substitui outro arquivo.",
     "filingRoot": "Pasta de destino",
     "filingRootHelp": "Caminho completo no computador do conector, fora da pasta vigiada. Exemplo: D:\\Clientes",
     "filingAccepted": "Caminho dos arquivos aceitos",
     "filingAcceptedHelp": "Dentro da pasta de destino. Deixe vazio para manter os aceitos onde estão.",
     "filingUnaccepted": "Caminho dos arquivos pendentes ou recusados",
     "filingUnacceptedHelp": "Dentro da pasta de destino. Deixe vazio para mantê-los onde estão.",
-    "filingPlaceholders": "Use {name} (o nome que o Aphel deu ao arquivo), {original}, {extension}, {year}, {month}, {day}, {owner.campo} (um campo do registro a que o arquivo pertence, como {owner.tax_id}) e valores que o destino fornece. Acrescente |digits, |upper ou |lower para mudar um valor, como em {owner.tax_id|digits}. Use \\ para separar pastas."
+    "filingPlaceholders": "Use {name} (o nome que o {{appName}} deu ao arquivo), {original}, {extension}, {year}, {month}, {day}, {owner.campo} (um campo do registro a que o arquivo pertence, como {owner.tax_id}) e valores que o destino fornece. Acrescente |digits, |upper ou |lower para mudar um valor, como em {owner.tax_id|digits}. Use \\ para separar pastas."
   },
   "files": {
     "title": "Arquivos recebidos de {{name}}",

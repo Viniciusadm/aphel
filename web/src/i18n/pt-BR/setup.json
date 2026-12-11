@@ -20,7 +20,7 @@
     "next": "Continuar",
     "later": "Fazer depois",
     "edit": "Editar",
-    "finish": "Ir para o Aphel"
+    "finish": "Ir para o {{appName}}"
   },
   "locales": {
     "pt-BR": "Português (Brasil)",
@@ -48,7 +48,7 @@
     "typeLegend": "Qual é o tipo do seu negócio?",
     "offeringLegend": "O que você vende?",
     "offeringHint": "Marque todas as opções que se aplicam.",
-    "teamLegend": "Quantas pessoas vão usar o Aphel?",
+    "teamLegend": "Quantas pessoas vão usar o {{appName}}?",
     "optional": "Opcional",
     "required": "Escolha o tipo de negócio para continuar.",
     "offerings": {
@@ -120,7 +120,7 @@
   },
   "email": {
     "title": "Conecte seu e-mail",
-    "description": "O Aphel envia por e-mail os convites para sua equipe, as redefinições de senha e as notificações. Conecte seu servidor SMTP para que cheguem às pessoas na hora.",
+    "description": "O {{appName}} envia por e-mail os convites para sua equipe, as redefinições de senha e as notificações. Conecte seu servidor SMTP para que cheguem às pessoas na hora.",
     "later": "Você pode pular: convites e redefinições de senha vão mostrar um link para você copiar e enviar. Conecte o e-mail quando quiser em Configurações › E-mail do sistema.",
     "continue": "Continuar"
   },
@@ -138,7 +138,7 @@
   },
   "restore": {
     "title": "Restaurar a partir de um backup",
-    "description": "Use o arquivo de backup (.zip) exportado de outra instalação do Aphel. Ele traz a empresa, os usuários, os registros e os arquivos; depois, entre com uma conta do backup.",
+    "description": "Use o arquivo de backup (.zip) exportado de outra instalação do {{appName}}. Ele traz a empresa, os usuários, os registros e os arquivos; depois, entre com uma conta do backup.",
     "file": "Arquivo de backup",
     "hint": "A restauração só é possível nesta instalação vazia.",
     "submit": "Restaurar",

@@ -97,7 +97,7 @@
     },
     "neverSensitive": "Campos marcados como sensíveis nunca são enviados.",
     "neverHidden": "Campos ocultos para o seu papel e registros fora da sua visibilidade nunca são enviados.",
-    "neverStored": "Por padrão o Aphel não guarda o texto enviado nem a resposta: o registro de chamadas tem só metadados (quem, tarefa, modelo, tokens, custo, duração, erro). Um administrador pode ligar a guarda por alguns dias para revisão.",
+    "neverStored": "Por padrão o {{appName}} não guarda o texto enviado nem a resposta: o registro de chamadas tem só metadados (quem, tarefa, modelo, tokens, custo, duração, erro). Um administrador pode ligar a guarda por alguns dias para revisão.",
     "untrusted": "A IA pode errar. Revise o texto, as sugestões e o filtro antes de usar."
   },
   "sources": {

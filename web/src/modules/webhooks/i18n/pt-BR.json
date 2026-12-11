@@ -1,7 +1,7 @@
 {
   "name": "Webhooks",
   "title": "Webhooks de saída",
-  "description": "Envie os eventos do Aphel para outros sistemas. Cada entrega é um POST JSON assinado com o segredo do destino.",
+  "description": "Envie os eventos do {{appName}} para outros sistemas. Cada entrega é um POST JSON assinado com o segredo do destino.",
   "new": "Novo destino",
   "listLabel": "Destinos de webhook",
   "emptyTitle": "Nenhum destino configurado",
@@ -51,7 +51,7 @@
   "form": {
     "createTitle": "Novo destino de webhook",
     "editTitle": "Editar destino",
-    "description": "O Aphel envia um POST com o evento em JSON para esta URL.",
+    "description": "O {{appName}} envia um POST com o evento em JSON para esta URL.",
     "url": "URL",
     "urlPlaceholder": "https://exemplo.com/webhooks/aphel",
     "urlHint": "Precisa ser pública. Endereços internos (localhost, redes privadas) são bloqueados.",
@@ -355,7 +355,7 @@
       "description": "Descreva para que serve este webhook"
     },
     "card": {
-      "description": "Receba dados de formulários e de outros sistemas por um endereço do Aphel, criando ou atualizando registros.",
+      "description": "Receba dados de formulários e de outros sistemas por um endereço do {{appName}}, criando ou atualizando registros.",
       "none": "Nenhum webhook criado.",
       "active_one": "1 webhook ativo.",
       "active_other": "{{count}} webhooks ativos."
@@ -378,7 +378,7 @@
     "tolerance": "Ex.: 300"
   },
   "card": {
-    "description": "Avise outros sistemas quando algo acontece no Aphel, como oportunidade ganha ou contato criado.",
+    "description": "Avise outros sistemas quando algo acontece no {{appName}}, como oportunidade ganha ou contato criado.",
     "state": {
       "on": "Ativo",
       "off": "Não configurado",

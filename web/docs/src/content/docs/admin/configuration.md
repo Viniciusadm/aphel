@@ -150,6 +150,26 @@ Changing the storage type does not copy existing files: they stay in the previou
 
 The Webhooks and Catalog screens exist only when the corresponding modules are compiled in and enabled.
 
+## Brand
+
+Settings, Organization replaces the Aphel name and artwork for everyone in the organization, without plugins or a rebuild. It requires `settings.manage`; the data is part of `GET` and `PATCH /api/v1/organization`, and `GET /api/v1/public/brand` returns it to pages without a session.
+
+| Setting | Default | Where it shows |
+| --- | --- | --- |
+| Logo | none | Sidebar (with the organization name), emails |
+| Logo for dark backgrounds | none | Sign-in panel |
+| System name | `Aphel` | Every screen text that says Aphel, the browser tab, the installed app, email subjects and bodies, the issuer in authenticator apps (new setups only), PDF metadata, push notifications and AI instructions. Up to 40 characters |
+| Short name | the system name | Under the icon of the installed app. Up to 20 characters |
+| Icon | the Aphel orbit | Favicon, installed app, collapsed sidebar, push notifications. Square, at least 192 px (512 recommended); served resized at `/api/v1/public/brand/icon/{32,180,192,256,512}` |
+| Sign-in image, headline and supporting text | Aphel illustration and texts | Sign-in, password reset and invitation screens |
+| Email signature | `— The <system name> team` | Last line of platform, notification and report emails |
+| Show "Sent with ..." | on | Footer of public proposal and booking pages |
+| Show the documentation | on | Off, help links are hidden and `/_aphel/docs`, `/_aphel/llms.txt` and `/_aphel/llms-full.txt` answer 404 |
+
+Images are PNG, JPEG, WebP or GIF of at most 2 MB, uploaded through `POST /api/v1/files`, and are public at `/api/v1/public/brand/{logo,logo-dark,icon,login-image}`. The server writes the name, color and icons into the HTML shell and the web manifest, so the tab and the installed app never show Aphel first. Technical names stay as they are: `.aphelplugin` and `.aphelpack` files, the `X-Aphel-Signature` header, `aphel_` token prefixes and the `/_aphel` path.
+
+In multi-company mode the operator console has its own brand (name, color and logo) under Brand in the console, stored in the control database (`GET`/`PUT /api/console/v1/brand`, `PUT`/`DELETE /api/console/v1/brand/logo`).
+
 ## Which setting wins
 
 | Topic | Rule |

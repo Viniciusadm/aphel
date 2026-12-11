@@ -2,24 +2,24 @@
   "managementDisabledTitle": "O gerenciamento de módulos está desativado",
   "managementDisabledDescription": "O operador da plataforma desativou o gerenciamento de módulos e plugins desta empresa. Para ativar ou desativar módulos, fale com o operador da plataforma.",
   "title": "Módulos",
-  "description": "Cada módulo liga um conjunto de recursos do Aphel. Alguns são áreas de trabalho com item próprio no menu; outros são recursos de apoio que ampliam o que as áreas fazem. Ao desabilitar, as telas e rotinas do módulo param, mas os dados continuam guardados.",
+  "description": "Cada módulo liga um conjunto de recursos do {{appName}}. Alguns são áreas de trabalho com item próprio no menu; outros são recursos de apoio que ampliam o que as áreas fazem. Ao desabilitar, as telas e rotinas do módulo param, mas os dados continuam guardados.",
   "listLabel": "Módulos disponíveis",
   "emptyTitle": "Nenhum módulo disponível",
-  "emptyDescription": "Este binário do Aphel não inclui módulos.",
+  "emptyDescription": "Este binário do {{appName}} não inclui módulos.",
   "version": "Versão {{version}}",
-  "minAphelVersion": "Requer Aphel {{version}} ou superior",
+  "minAphelVersion": "Requer {{appName}} {{version}} ou superior",
   "status": {
     "enabled": "Habilitado",
     "disabled": "Desabilitado"
   },
   "compatibility": {
-    "requires_aphel": "Requer outra versão do Aphel",
+    "requires_aphel": "Requer outra versão do {{appName}}",
     "missing_dependency": "Dependência ausente",
     "incompatible_dependency": "Dependência incompatível",
     "unknown": "Incompatível"
   },
   "updateAvailable": "Atualização pendente",
-  "updateAvailableHint": "Esta organização usa a versão {{installed}}; o Aphel inclui a versão {{version}}.",
+  "updateAvailableHint": "Esta organização usa a versão {{installed}}; o {{appName}} inclui a versão {{version}}.",
   "enabledAt": "Habilitado em {{date}}",
   "disabledAt": "Desabilitado em {{date}}",
   "dataExportedAt": "Dados exportados em {{date}}",
@@ -107,7 +107,7 @@
     "purged": "Dados de {{name}} removidos."
   },
   "errors": {
-    "module_incompatible": "Este módulo não é compatível com a versão atual do Aphel ou das suas dependências.",
+    "module_incompatible": "Este módulo não é compatível com a versão atual do {{appName}} ou das suas dependências.",
     "module_dependency_disabled": "Habilite primeiro os módulos dos quais este depende.",
     "module_settings_required": "Preencha as configurações obrigatórias antes de habilitar.",
     "module_required_by": "Outros módulos habilitados dependem deste. Desabilite-os primeiro.",
@@ -128,7 +128,7 @@
     "noDeclarations": "Este plugin não declara recursos adicionais.",
     "catalogLoading": "Carregando o catálogo de plugins…",
     "title": "Plugins",
-    "description": "Extensões de terceiros instaladas a partir de um arquivo .aphelplugin ou de um pacote .aphelpack com vários plugins, sem recompilar nem reiniciar o Aphel. Elas rodam isoladas e só acessam o que a API de plugins permite.",
+    "description": "Extensões de terceiros instaladas a partir de um arquivo .aphelplugin ou de um pacote .aphelpack com vários plugins, sem recompilar nem reiniciar o {{appName}}. Elas rodam isoladas e só acessam o que a API de plugins permite.",
     "upload": "Instalar plugin ou pacote",
     "uploading": "Instalando…",
     "installed": "Plugin {{name}} instalado. Recarregando…",
@@ -137,7 +137,7 @@
     "backendFailed": "Falha ao carregar",
     "backendFailedDescription": "O backend deste plugin não carrega mais, então as gravações nos tipos de registro que ele observa estão bloqueadas. Reinstale o pacote do plugin para liberar.",
     "emptyTitle": "Nenhum plugin instalado",
-    "emptyDescription": "Envie um arquivo .aphelplugin ou um pacote .aphelpack para adicionar entidades, campos, regras e telas ao Aphel.",
+    "emptyDescription": "Envie um arquivo .aphelplugin ou um pacote .aphelpack para adicionar entidades, campos, regras e telas ao {{appName}}.",
     "enable": "Ativar",
     "disable": "Desativar",
     "uninstall": "Desinstalar",
@@ -210,7 +210,7 @@
     "toggleConflictsConfirm": "Ativar mesmo assim",
     "heldByPlugin": "Mantido desativado por {{plugin}}",
     "webPresent": "Código de interface integrado",
-    "webWarning": "Esta interface executa dentro do Aphel com o acesso de cada usuário autenticado que a abrir. Pode observar a interface e entradas, usar o armazenamento do navegador e chamar APIs permitidas à sessão. As capacidades do backend não restringem este JavaScript.",
+    "webWarning": "Esta interface executa dentro do {{appName}} com o acesso de cada usuário autenticado que a abrir. Pode observar a interface e entradas, usar o armazenamento do navegador e chamar APIs permitidas à sessão. As capacidades do backend não restringem este JavaScript.",
     "webRecovery": "Admita somente código e versões em que confia como código da aplicação. Desativar impede novos carregamentos; recarregue as páginas abertas para remover o código carregado. Isso não desfaz efeitos concluídos. Esta revisão não verifica a identidade do fornecedor nem a segurança do código.",
     "webAdmission": "Confio nesta versão para executar como código integrado da aplicação.",
     "packConsentTitle": "Instalar o pacote {{name}} {{version}}?",
@@ -393,11 +393,11 @@
       "name": "Lixeira"
     },
     "integrations": {
-      "description": "Central de integrações: conecte o Aphel a outros serviços, com configuração única para toda a organização.",
+      "description": "Central de integrações: conecte o {{appName}} a outros serviços, com configuração única para toda a organização.",
       "name": "Conexões"
     },
     "webhooks": {
-      "description": "Envia eventos do Aphel para outros sistemas (webhooks de saída, assinados) e recebe dados que criam ou atualizam registros (webhooks de entrada).",
+      "description": "Envia eventos do {{appName}} para outros sistemas (webhooks de saída, assinados) e recebe dados que criam ou atualizam registros (webhooks de entrada).",
       "name": "Webhooks"
     },
     "reports": {

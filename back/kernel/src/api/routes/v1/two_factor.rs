@@ -137,7 +137,14 @@ async fn begin_setup(
 ) -> Result<Json<Data<TwoFactorSetupResponse>>, ApiError> {
     let setup = state
         .two_factor_use_cases()?
-        .begin_setup(session.user())
+        .begin_setup(
+            session.user(),
+            &state
+                .configuration()
+                .branding
+                .product_name()
+                .replace(':', " "),
+        )
         .await?;
     Ok(Json(Data::new(setup.into())))
 }

@@ -22,7 +22,7 @@
     "duplicate": "{{keys}} já é usado por “{{other}}”.",
     "prefix": "{{keys}} se sobrepõe a {{otherKeys}} de “{{other}}”: um começa com o outro.",
     "shadow": "{{keys}} também é usado por “{{other}}” ({{scope}}). Onde os dois valem, o mais específico ganha.",
-    "reserved": "{{keys}} costuma ser usado pelo navegador ou pelo sistema e pode não chegar ao Aphel."
+    "reserved": "{{keys}} costuma ser usado pelo navegador ou pelo sistema e pode não chegar ao {{appName}}."
   },
   "scopes": {
     "global": "Em todo o sistema",

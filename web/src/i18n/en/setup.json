@@ -20,7 +20,7 @@
     "next": "Continue",
     "later": "Do it later",
     "edit": "Edit",
-    "finish": "Go to Aphel"
+    "finish": "Go to {{appName}}"
   },
   "locales": {
     "pt-BR": "Português (Brasil)",
@@ -48,7 +48,7 @@
     "typeLegend": "What kind of business do you run?",
     "offeringLegend": "What do you sell?",
     "offeringHint": "Check every option that applies.",
-    "teamLegend": "How many people will use Aphel?",
+    "teamLegend": "How many people will use {{appName}}?",
     "optional": "Optional",
     "required": "Choose the kind of business to continue.",
     "offerings": {
@@ -120,7 +120,7 @@
   },
   "email": {
     "title": "Connect your email",
-    "description": "Aphel sends invitations to your team, password resets and notifications by email. Connect your SMTP server so they reach people right away.",
+    "description": "{{appName}} sends invitations to your team, password resets and notifications by email. Connect your SMTP server so they reach people right away.",
     "later": "You can skip this: invitations and password resets will show a link for you to copy and send. Connect email anytime in Settings › System email.",
     "continue": "Continue"
   },
@@ -138,7 +138,7 @@
   },
   "restore": {
     "title": "Restore from a backup",
-    "description": "Use the backup file (.zip) exported from another Aphel installation. It brings the company, users, records and files; afterwards, sign in with an account from the backup.",
+    "description": "Use the backup file (.zip) exported from another {{appName}} installation. It brings the company, users, records and files; afterwards, sign in with an account from the backup.",
     "file": "Backup file",
     "hint": "Restoring is only possible on this empty installation.",
     "submit": "Restore",

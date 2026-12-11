@@ -1,5 +1,5 @@
 {
-  "brand": "Console Aphel",
+  "brand": "Console {{appName}}",
   "nav": {
     "tenants": "Empresas",
     "operators": "Operadores",
@@ -7,7 +7,8 @@
     "password": "Trocar senha",
     "signOut": "Sair",
     "menu": "Conta",
-    "updates": "Atualizações"
+    "updates": "Atualizações",
+    "brand": "Marca"
   },
   "signIn": {
     "title": "Entrar no console",
@@ -308,5 +309,23 @@
   "layout": {
     "tagline": "Todas as empresas, sob controle.",
     "subline": "Crie empresas, convide operadores e acompanhe o histórico da instalação."
+  },
+  "brandSettings": {
+    "title": "Marca do console",
+    "description": "Nome, cor e logotipo desta central. Cada organização define a própria marca nas configurações dela.",
+    "name": "Nome do sistema",
+    "nameHint": "Aparece como \"Console <nome>\" na aba e no topo. Em branco, usa Aphel.",
+    "color": "Cor principal",
+    "colorHint": "Hexadecimal, como #4f46e5. Em branco, usa a cor padrão.",
+    "invalidColor": "Use uma cor no formato #4f46e5.",
+    "logo": "Logotipo",
+    "logoHint": "PNG, JPEG, WebP ou GIF de até 1 MB. Vira também o ícone da aba.",
+    "uploadLogo": "Enviar logotipo",
+    "replaceLogo": "Trocar logotipo",
+    "removeLogo": "Remover logotipo",
+    "invalidLogo": "Envie uma imagem PNG, JPEG, WebP ou GIF.",
+    "logoTooLarge": "O logotipo deve ter no máximo 1 MB.",
+    "save": "Salvar marca",
+    "saved": "Marca do console salva."
   }
 }

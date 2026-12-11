@@ -1,3 +1,7 @@
+use std::io::Cursor;
+
+use bytes::Bytes;
+use futures::StreamExt;
 use serde::Serialize;
 use serde_json::json;
 use uuid::Uuid;
@@ -7,8 +11,8 @@ use crate::application::audit::{DiffOptions, diff_changes};
 use crate::application::files::{FileDownload, FileRepository};
 use crate::application::organization_profile::{
     OrganizationChanges, OrganizationPorts, OrganizationSettingsRepository,
-    UpdateOrganizationCommand, normalize_primary_color, validate_organization_name,
-    validate_preferences,
+    UpdateOrganizationCommand, normalize_branding_texts, normalize_primary_color,
+    validate_organization_name, validate_preferences,
 };
 use crate::application::public_events::{
     PreviousValues, PublicEventDefinition, PublicResource, changed,
@@ -20,7 +24,7 @@ use crate::application::shared::{
 };
 use crate::domain::NonEmptyString;
 use crate::domain::access::{AccessScope, Permission};
-use crate::domain::organization_profile::Organization;
+use crate::domain::organization_profile::{BrandImage, BrandingTexts, Organization};
 use crate::errors::{AppError, FieldViolation};
 
 pub const ORGANIZATION_UPDATED: &str = "organization.updated";
@@ -31,9 +35,11 @@ pub const ORGANIZATION_PUBLIC_EVENTS: &[PublicEventDefinition] = &[changed(
     "The organization settings changed (`data` has `changed_fields` and the current `currency`; `previous_currency` when the base currency changed)",
     PreviousValues::Fields(&[("currency", "previous_currency")]),
 )];
-pub const LOGO_NOT_FOUND: &str = "logo_not_found";
+pub const BRAND_IMAGE_NOT_FOUND: &str = "brand_image_not_found";
 pub const MAX_LOGO_BYTES: u64 = 2 * 1024 * 1024;
 pub const LOGO_MIME_TYPES: [&str; 4] = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+pub const MIN_ICON_SIZE: u32 = 192;
+pub const ICON_SIZES: [u32; 5] = [32, 180, 192, 256, 512];
 
 pub struct OrganizationUseCases<P> {
     ports: P,
@@ -47,6 +53,10 @@ struct SettingsSnapshot<'a> {
     timezone: &'a str,
     currency: &'a str,
     logo_file_id: Option<&'a str>,
+    logo_dark_file_id: Option<&'a str>,
+    icon_file_id: Option<&'a str>,
+    login_image_file_id: Option<&'a str>,
+    branding: &'a BrandingTexts,
 }
 
 impl<'a> SettingsSnapshot<'a> {
@@ -57,7 +67,11 @@ impl<'a> SettingsSnapshot<'a> {
             locale: &organization.locale,
             timezone: &organization.timezone,
             currency: &organization.currency,
-            logo_file_id: organization.logo_file_id.as_deref(),
+            logo_file_id: organization.images.logo_file_id.as_deref(),
+            logo_dark_file_id: organization.images.logo_dark_file_id.as_deref(),
+            icon_file_id: organization.images.icon_file_id.as_deref(),
+            login_image_file_id: organization.images.login_image_file_id.as_deref(),
+            branding: &organization.branding,
         }
     }
 
@@ -68,7 +82,11 @@ impl<'a> SettingsSnapshot<'a> {
             locale: &changes.locale,
             timezone: &changes.timezone,
             currency: &changes.currency,
-            logo_file_id: changes.logo_file_id.as_deref(),
+            logo_file_id: changes.images.logo_file_id.as_deref(),
+            logo_dark_file_id: changes.images.logo_dark_file_id.as_deref(),
+            icon_file_id: changes.images.icon_file_id.as_deref(),
+            login_image_file_id: changes.images.login_image_file_id.as_deref(),
+            branding: &changes.branding,
         }
     }
 }
@@ -106,11 +124,20 @@ where
             &command.currency,
             &mut violations,
         );
-        let logo_file_id = match command.logo_file_id {
-            None => current.logo_file_id.clone(),
-            Some(None) => None,
-            Some(Some(file_id)) => self.logo_file(&file_id, &mut violations).await?,
+        let branding = match command.branding {
+            None => current.branding.clone(),
+            Some(texts) => normalize_branding_texts(texts, &mut violations),
         };
+        let mut images = current.images.clone();
+        for image in BrandImage::ALL {
+            match command.images.get(image) {
+                None => {}
+                Some(None) => *images.slot(image) = None,
+                Some(Some(file_id)) => {
+                    *images.slot(image) = self.brand_file(image, file_id, &mut violations).await?;
+                }
+            }
+        }
         let (Some(name), Some(preferences), true) = (name, preferences, violations.is_empty())
         else {
             return Err(AppError::invalid_fields(
@@ -125,7 +152,8 @@ where
             locale: preferences.locale,
             timezone: preferences.timezone,
             currency: preferences.currency,
-            logo_file_id,
+            images,
+            branding,
         };
         let diff = diff_changes(
             &SettingsSnapshot::of(&current),
@@ -168,47 +196,114 @@ where
         self.current().await
     }
 
-    pub async fn logo(&self) -> Result<FileDownload, AppError> {
+    pub async fn brand_image(&self, image: BrandImage) -> Result<FileDownload, AppError> {
         let organization = self.current().await?;
         let file_id = organization
-            .logo_file_id
-            .as_deref()
+            .images
+            .get(image)
             .and_then(|file_id| Uuid::parse_str(file_id).ok())
-            .ok_or_else(logo_not_found)?;
+            .ok_or_else(brand_image_not_found)?;
         let file = self
             .ports
             .files()
             .find_file(file_id)
             .await?
-            .ok_or_else(logo_not_found)?;
+            .ok_or_else(brand_image_not_found)?;
         let content = self.ports.storage().get_stream(&file.storage_key).await?;
         Ok(FileDownload { file, content })
     }
 
-    async fn logo_file(
+    pub async fn brand_icon(&self, size: u32) -> Result<Bytes, AppError> {
+        if !ICON_SIZES.contains(&size) {
+            return Err(brand_image_not_found());
+        }
+        let download = self.brand_image(BrandImage::Icon).await?;
+        let bytes = read_all(download.content).await?;
+        let decoded = image::ImageReader::new(Cursor::new(bytes))
+            .with_guessed_format()
+            .map_err(|error| AppError::Internal(format!("cannot read the icon: {error}")))?
+            .decode()
+            .map_err(|error| AppError::Internal(format!("cannot decode the icon: {error}")))?;
+        let resized = decoded.resize_exact(size, size, image::imageops::FilterType::Lanczos3);
+        let mut output = Cursor::new(Vec::new());
+        resized
+            .write_to(&mut output, image::ImageFormat::Png)
+            .map_err(|error| AppError::Internal(format!("cannot encode the icon: {error}")))?;
+        Ok(Bytes::from(output.into_inner()))
+    }
+
+    async fn brand_file(
         &self,
+        image: BrandImage,
         file_id: &str,
         violations: &mut Vec<FieldViolation>,
     ) -> Result<Option<String>, AppError> {
+        let field = image.field();
         let file = match Uuid::parse_str(file_id.trim()) {
             Ok(id) => self.ports.files().find_file(id).await?,
             Err(_) => None,
         };
-        match file {
-            None => violations.push(FieldViolation::new("logo_file_id", "file was not found")),
-            Some(file) if !LOGO_MIME_TYPES.contains(&file.mime_type.as_str()) => violations.push(
-                FieldViolation::new("logo_file_id", "must be a PNG, JPEG, WebP or GIF image"),
-            ),
-            Some(file) if file.size > MAX_LOGO_BYTES => violations.push(FieldViolation::new(
-                "logo_file_id",
-                format!("must have at most {MAX_LOGO_BYTES} bytes"),
-            )),
-            Some(file) => return Ok(Some(file.id.to_string())),
+        let file = match file {
+            None => {
+                violations.push(FieldViolation::new(field, "file was not found"));
+                return Ok(None);
+            }
+            Some(file) if !LOGO_MIME_TYPES.contains(&file.mime_type.as_str()) => {
+                violations.push(FieldViolation::new(
+                    field,
+                    "must be a PNG, JPEG, WebP or GIF image",
+                ));
+                return Ok(None);
+            }
+            Some(file) if file.size > MAX_LOGO_BYTES => {
+                violations.push(FieldViolation::new(
+                    field,
+                    format!("must have at most {MAX_LOGO_BYTES} bytes"),
+                ));
+                return Ok(None);
+            }
+            Some(file) => file,
+        };
+        if image == BrandImage::Icon {
+            let content = self.ports.storage().get_stream(&file.storage_key).await?;
+            let bytes = read_all(content).await?;
+            let dimensions = image::ImageReader::new(Cursor::new(bytes))
+                .with_guessed_format()
+                .ok()
+                .and_then(|reader| reader.into_dimensions().ok());
+            match dimensions {
+                Some((width, height)) if width == height && width >= MIN_ICON_SIZE => {}
+                _ => {
+                    violations.push(FieldViolation::new(
+                        field,
+                        format!("must be a square image of at least {MIN_ICON_SIZE} pixels"),
+                    ));
+                    return Ok(None);
+                }
+            }
         }
-        Ok(None)
+        Ok(Some(file.id.to_string()))
     }
 }
 
-fn logo_not_found() -> AppError {
-    AppError::not_found_code(LOGO_NOT_FOUND, "the organization has no logo")
+async fn read_all(
+    mut content: crate::application::shared::ByteStream,
+) -> Result<Vec<u8>, AppError> {
+    let mut buffer = Vec::new();
+    while let Some(chunk) = content.next().await {
+        buffer.extend_from_slice(&chunk?);
+        if buffer.len() as u64 > MAX_LOGO_BYTES {
+            return Err(AppError::Internal(
+                "brand image is larger than allowed".to_owned(),
+            ));
+        }
+    }
+    Ok(buffer)
+}
+
+fn brand_image_not_found() -> AppError {
+    AppError::not_found_code(
+        BRAND_IMAGE_NOT_FOUND,
+        "the organization has no such brand image",
+    )
 }

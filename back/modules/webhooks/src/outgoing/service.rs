@@ -170,7 +170,12 @@ pub(crate) fn test_event_body(
         "occurred_at": now.to_rfc3339_opts(SecondsFormat::Millis, true),
         "data": {
             "endpoint_id": endpoint.id.to_string(),
-            "message": "Evento de teste enviado pelo Aphel.",
+            "message": format!(
+                "Evento de teste enviado pelo {}.",
+                aphel_sdk::runtime()
+                    .map(|runtime| runtime.product_name())
+                    .unwrap_or_else(|_| "Aphel".to_owned())
+            ),
         },
     })
     .to_string()

@@ -17,6 +17,7 @@ use crate::application::shared::{
 use crate::config::OutboundHttpConfig;
 use crate::domain::Secret;
 use crate::domain::access::{AccessScope, Permission};
+use crate::domain::organization_profile::Branding;
 use crate::errors::{AppError, FieldViolation};
 
 pub const DEFAULT_PUBLIC_BASE_URL: &str = "http://localhost:5173";
@@ -46,6 +47,8 @@ pub struct OrganizationConfig {
     pub mounts: MountSettings,
     #[serde(flatten)]
     pub extensions: std::collections::BTreeMap<String, Value>,
+    #[serde(skip)]
+    pub branding: Branding,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -154,6 +157,7 @@ impl Default for OrganizationConfig {
             api_tokens: ApiTokenLimits::default(),
             mounts: MountSettings::default(),
             extensions: configuration_defaults(),
+            branding: Branding::default(),
         }
     }
 }
@@ -607,6 +611,19 @@ impl PublicBaseUrl {
 
     pub fn app_link(&self, path: &str) -> String {
         format!("{}{path}", self.app_root())
+    }
+
+    pub fn mail_brand(&self) -> crate::application::mail::MailBrand {
+        match &self.0 {
+            BaseUrlSource::Fixed(_) => crate::application::mail::MailBrand::default(),
+            BaseUrlSource::Live(catalog) => {
+                let config = catalog.snapshot();
+                crate::application::mail::MailBrand::from_branding(
+                    &config.branding,
+                    config.public_base_url(),
+                )
+            }
+        }
     }
 
     pub fn tools_root(&self, site_enabled: bool) -> String {

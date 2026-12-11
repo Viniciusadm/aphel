@@ -134,8 +134,8 @@
     "fileLabel": "Arquivo do pacote",
     "fileErrors": {
       "tooLarge": "O arquivo passa de 2 MB. Envie um pacote menor.",
-      "invalidJson": "O arquivo não é um JSON válido. Confira se é um pacote exportado pelo Aphel.",
-      "notObject": "O arquivo não parece um pacote de configuração do Aphel."
+      "invalidJson": "O arquivo não é um JSON válido. Confira se é um pacote exportado pelo {{appName}}.",
+      "notObject": "O arquivo não parece um pacote de configuração do {{appName}}."
     },
     "templatesTitle": "Modelos prontos",
     "templatesDescription": "Comece com um modelo pensado para o seu tipo de negócio. Nada é aplicado antes da sua revisão.",

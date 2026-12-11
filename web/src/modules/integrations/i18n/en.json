@@ -1,7 +1,7 @@
 {
   "name": "Connections",
   "title": "Connections",
-  "description": "See what is connected to Aphel and open each connection's settings. Passwords and keys are encrypted and never shown again.",
+  "description": "See what is connected to {{appName}} and open each connection's settings. Passwords and keys are encrypted and never shown again.",
   "listLabel": "Available connections",
   "empty": {
     "title": "No connections available",

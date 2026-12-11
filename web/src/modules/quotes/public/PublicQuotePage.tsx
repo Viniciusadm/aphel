@@ -3,6 +3,7 @@ import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { CheckCircle2, LinkIcon, Printer, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useBrand } from '@/sdk'
 import { useParams } from 'react-router'
 import { isApiError } from '@/api'
 import { PageLoader } from '@/components/feedback'
@@ -49,6 +50,7 @@ function useFormat(currency: string) {
 
 function Layout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation('quotes', { keyPrefix: 'public' })
+  const brand = useBrand()
   return (
     <div className="flex min-h-dvh flex-col bg-muted/40 text-foreground print:bg-white">
       <main className="flex flex-1 items-start justify-center px-4 py-8 sm:py-12 print:p-0">
@@ -56,7 +58,7 @@ function Layout({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </main>
-      <footer className="pb-6 text-center text-xs text-muted-foreground print:hidden">{t('poweredBy')}</footer>
+      {brand.show_powered_by && <footer className="pb-6 text-center text-xs text-muted-foreground print:hidden">{t('poweredBy')}</footer>}
     </div>
   )
 }

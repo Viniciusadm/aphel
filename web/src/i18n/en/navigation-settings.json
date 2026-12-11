@@ -14,7 +14,7 @@
   },
   "home": {
     "title": "Home screen",
-    "description": "Where you land when you sign in to Aphel.",
+    "description": "Where you land when you sign in to {{appName}}.",
     "label": "Home screen",
     "default": "Home (dashboard)"
   },

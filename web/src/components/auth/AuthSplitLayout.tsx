@@ -4,6 +4,7 @@ interface AuthSplitLayoutProps {
   brand: ReactNode
   tagline: string
   subline?: string
+  image?: string | null
   top?: ReactNode
   children: ReactNode
 }
@@ -24,18 +25,27 @@ function OrbitArt({ className }: { className?: string }) {
   )
 }
 
-export function AuthSplitLayout({ brand, tagline, subline, top, children }: AuthSplitLayoutProps) {
+export function AuthSplitLayout({ brand, tagline, subline, image, top, children }: AuthSplitLayoutProps) {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       {top}
       <div className="grid flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <aside className="relative isolate overflow-hidden bg-primary-solid text-primary-foreground">
+        <aside className={`relative isolate overflow-hidden bg-primary-solid ${image ? 'text-white' : 'text-primary-foreground'}`}>
           <div
             aria-hidden
             className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_10%,color-mix(in_oklab,white_22%,transparent),transparent_55%),radial-gradient(circle_at_90%_100%,color-mix(in_oklab,black_28%,transparent),transparent_60%)]"
           />
-          <OrbitArt className="pointer-events-none absolute -top-24 -right-32 hidden size-[36rem] lg:block" />
-          <OrbitArt className="pointer-events-none absolute -top-16 -right-14 size-48 opacity-60 lg:hidden" />
+          {image ? (
+            <>
+              <img src={image} alt="" aria-hidden className="absolute inset-0 -z-20 size-full object-cover" />
+              <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black/70 via-black/30 to-black/10" />
+            </>
+          ) : (
+            <>
+              <OrbitArt className="pointer-events-none absolute -top-24 -right-32 hidden size-[36rem] lg:block" />
+              <OrbitArt className="pointer-events-none absolute -top-16 -right-14 size-48 opacity-60 lg:hidden" />
+            </>
+          )}
           <div className="relative flex h-full flex-col gap-10 px-4 py-4 sm:px-6 lg:px-12 lg:py-10">
             {brand}
             <div className="hidden max-w-md flex-1 flex-col justify-end gap-4 lg:flex">

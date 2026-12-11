@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Building2, ChevronDown, Download, History, KeyRound, LogOut, Users } from 'lucide-react'
+import { Building2, ChevronDown, Download, History, KeyRound, LogOut, Palette, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import { PageLoader } from '@/components/ui/page-loader'
 import { cn } from '@/lib/utils'
 import { consoleApi } from '../api'
 import { notifyConsoleError } from '../errors'
-import { AUDIT_PATH, OPERATORS_PATH, PASSWORD_PATH, SIGN_IN_PATH, TENANTS_PATH } from '../paths'
+import { AUDIT_PATH, BRAND_PATH, OPERATORS_PATH, PASSWORD_PATH, SIGN_IN_PATH, TENANTS_PATH } from '../paths'
 import { useConsoleSession } from '../session'
 
 export function ConsoleLayout() {
@@ -40,6 +40,7 @@ export function ConsoleLayout() {
     { to: OPERATORS_PATH, label: t('nav.operators'), icon: Users, end: true, active: undefined },
     { to: '/updates', label: t('nav.updates'), icon: Download, end: true, active: undefined },
     { to: AUDIT_PATH, label: t('nav.audit'), icon: History, end: true, active: undefined },
+    { to: BRAND_PATH, label: t('nav.brand'), icon: Palette, end: true, active: undefined },
   ]
 
   return (

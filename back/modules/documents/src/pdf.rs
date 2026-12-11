@@ -667,12 +667,15 @@ fn assemble(pages: Vec<String>, title: &str) -> Vec<u8> {
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"
             .to_vec(),
     );
+    let product = aphel_sdk::runtime()
+        .map(|runtime| runtime.product_name())
+        .unwrap_or_else(|_| "Aphel".to_owned());
     objects.push(
         format!(
             "<< /Title {} /Producer {} /Creator {} >>",
             text_string(title),
-            text_string("Aphel"),
-            text_string("Aphel")
+            text_string(&product),
+            text_string(&product)
         )
         .into_bytes(),
     );

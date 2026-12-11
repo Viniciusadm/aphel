@@ -34,7 +34,6 @@ pub const TWO_FACTOR_POLICY_CHANGED: &str = "organization.two_factor_policy_chan
 pub const RECOVERY_CODE_COUNT: usize = 10;
 pub const TOTP_DIGITS: usize = 6;
 pub const RECOVERY_CODE_LENGTH: usize = 10;
-const ISSUER: &str = "Aphel";
 
 pub struct TwoFactorUseCases<P> {
     ports: P,
@@ -67,7 +66,7 @@ where
         })
     }
 
-    pub async fn begin_setup(&self, user: &User) -> Result<TwoFactorSetup, AppError> {
+    pub async fn begin_setup(&self, user: &User, issuer: &str) -> Result<TwoFactorSetup, AppError> {
         if self.enabled_record(&user.id).await?.is_some() {
             return Err(already_enabled());
         }
@@ -83,7 +82,7 @@ where
         let otpauth_uri =
             self.ports
                 .passwords()
-                .provisioning_uri(&secret, user.email.as_str(), ISSUER)?;
+                .provisioning_uri(&secret, user.email.as_str(), issuer)?;
         let qr_code_svg = self.ports.passwords().qr_code_svg(&otpauth_uri)?;
         Ok(TwoFactorSetup {
             secret,

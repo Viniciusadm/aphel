@@ -60,7 +60,7 @@
   },
   "mailboxes": {
     "title": "Email mailboxes",
-    "description": "Connect your mailbox so messages exchanged with customers show up on records and so you can send emails from Aphel. Only you can see and manage your mailboxes.",
+    "description": "Connect your mailbox so messages exchanged with customers show up on records and so you can send emails from {{appName}}. Only you can see and manage your mailboxes.",
     "tabs": {
       "mailboxes": "Mailboxes",
       "templates": "Personal templates"
@@ -80,7 +80,7 @@
     "updated": "Mailbox updated.",
     "removed": "Mailbox removed.",
     "removeTitle": "Remove the mailbox {{address}}?",
-    "removeDescription": "The synced conversations of this mailbox and its stored password will be deleted from Aphel. Nothing is deleted at your email provider.",
+    "removeDescription": "The synced conversations of this mailbox and its stored password will be deleted from {{appName}}. Nothing is deleted at your email provider.",
     "removeConfirm": "Remove mailbox",
     "test": "Test connection",
     "testSucceeded": "Connection is working.",
@@ -214,11 +214,11 @@
   },
   "tracking": {
     "title": "Tracking",
-    "description": "Know when emails sent from Aphel are opened and when their links are clicked.",
+    "description": "Know when emails sent from {{appName}} are opened and when their links are clicked.",
     "opens": "Track opens",
     "opensDescription": "Adds an invisible image to the message. Some email clients block images, so an open may not be counted.",
     "clicks": "Track clicks",
-    "clicksDescription": "Links go through an Aphel redirect before reaching their destination.",
+    "clicksDescription": "Links go through an {{appName}} redirect before reaching their destination.",
     "defaultOn": "On by default for new emails",
     "defaultOnDescription": "Senders can still turn tracking off for each email.",
     "privacyNote": "Recipients who objected to data processing are never tracked.",
@@ -236,7 +236,7 @@
   },
   "capture": {
     "title": "Contact capture",
-    "description": "What Aphel may create or link on its own from synced emails. Everything starts off.",
+    "description": "What {{appName}} may create or link on its own from synced emails. Everything starts off.",
     "createContacts": "Create people for unknown senders",
     "createContactsDescription": "Only when messages were exchanged both ways with the address.",
     "createCompanies": "Create organizations from the domain",
