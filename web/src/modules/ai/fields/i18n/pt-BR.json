@@ -1,9 +1,9 @@
 {
-  "name": "Campos com IA",
+  "name": "Classificação com IA",
   "description": "Campos preenchidos pela IA a partir do que as pessoas escreveram, com confiança, fila de revisão e aprendizado com as correções.",
-  "nav": "Classificação da IA",
+  "nav": "Revisão da IA",
   "settings": {
-    "label": "Campos com IA",
+    "label": "Classificação",
     "description": "Quais campos a IA preenche, como e com que confiança mínima."
   },
   "status": {
@@ -31,14 +31,14 @@
     "filled": "A IA analisou o registro",
     "accepted": "Valor aceito",
     "dismissed": "Sugestão dispensada",
-    "help": "Valores abaixo da confiança mínima esperam alguém aceitar. Se você mudar um valor da IA, a correção vai para Classificação da IA e, aprovada, vira exemplo.",
+    "help": "Valores abaixo da confiança mínima esperam alguém aceitar. Se você mudar um valor da IA, a correção vai para Revisão da IA e, aprovada, vira exemplo.",
     "fillTitle": "Preencher com IA",
     "fillDescription": "Marque os anexos que a IA deve ler junto com o texto do registro (até {{count}}, em PDF ou imagem). Sem nenhum marcado, ela usa só o texto.",
     "fillSubmit": "Preencher",
     "cancel": "Cancelar"
   },
   "review": {
-    "title": "Classificação da IA",
+    "title": "Revisão da IA",
     "description": "Valores que a IA preencheu sem certeza e correções que viram exemplos para as próximas classificações. As correções feitas em Chamados › Triagem também chegam aqui.",
     "suggestions": "Valores incertos",
     "examples": "Correções para aprovar",
@@ -65,10 +65,10 @@
     "conflict": "Alguém mudou este exemplo enquanto você revisava. A lista foi atualizada."
   },
   "rules": {
-    "title": "Campos com IA",
+    "title": "Classificação",
     "description": "Para cada campo, a IA lê o assunto e a descrição do registro (ou a mensagem que o abriu), escolhe um valor e diz o quanto tem certeza. Abaixo da confiança mínima, o valor espera revisão.",
     "new": "Novo campo",
-    "emptyTitle": "Nenhum campo com IA",
+    "emptyTitle": "Nenhum campo classificado",
     "emptyDescription": "Escolha um campo para a IA preencher.",
     "default": "Sugerido pelo módulo",
     "custom": "Ajustado",

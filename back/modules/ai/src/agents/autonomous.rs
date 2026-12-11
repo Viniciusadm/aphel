@@ -52,7 +52,7 @@ const APPROVALS_CONSUMER: &str = "ai_agents.approvals";
 const START_DELAY_SECONDS: i64 = 30;
 const MAX_COMMENT_CHARS: usize = 400;
 const AGENT_GONE: &str = "ai_agents_agent_not_found";
-const APPROVAL_UNAVAILABLE: &str = "ai_agents_approval_unavailable";
+const NO_APPROVER: &str = "no_approver";
 const LONG_TEXT_CHARS: usize = 80;
 
 pub(crate) struct Moments;
@@ -603,10 +603,35 @@ When there is nothing more you can do, answer only with the word done."
         let Some(held) = gathered.held else {
             break;
         };
-        if !ask_approval(ctx, run, recorder, &held, &findings, rounds).await? {
-            return Ok(None);
+        match ask_approval(ctx, run, recorder, &held, &findings, rounds).await? {
+            Asked::Waiting => return Ok(None),
+            Asked::Approved => {
+                findings.extend(carry_out(ctx, recorder, &held.entry, held.input).await?);
+            }
+            Asked::NoApprover => {
+                recorder
+                    .step(
+                        StepRecord {
+                            kind: STEP_TOOL,
+                            tool: Some(held.entry.key),
+                            input: Some(held.input.clone()),
+                            output: None,
+                            status: STEP_REFUSED,
+                            error: Some(NO_APPROVER.to_owned()),
+                            model: None,
+                            call_id: None,
+                        },
+                        engine::started(),
+                    )
+                    .await?;
+                findings.push(json!({
+                    "tool": held.entry.key,
+                    "input": held.input,
+                    "refused": "this action needs a person's approval, but no one is set to approve AI agent actions here, so it was not done; tell the team to choose who approves in the agent settings",
+                }));
+                break;
+            }
         }
-        findings.extend(carry_out(ctx, recorder, &held.entry, held.input).await?);
     }
     let mut output: AutonomousOutput = engine::conclude(
         ctx,
@@ -735,6 +760,12 @@ fn readable_input(input: &Value) -> String {
         .join("\n\n")
 }
 
+enum Asked {
+    Approved,
+    Waiting,
+    NoApprover,
+}
+
 async fn ask_approval(
     ctx: &Ctx<'_>,
     run: &mut Run,
@@ -742,13 +773,10 @@ async fn ask_approval(
     held: &HeldCall,
     findings: &[Value],
     rounds: usize,
-) -> Result<bool, AppError> {
-    let gate = approval_gate(ctx).ok_or_else(|| {
-        AppError::conflict_code(
-            APPROVAL_UNAVAILABLE,
-            "this agent needs approval before acting, but approvals are turned off; enable the approvals module or turn off approval for the agent",
-        )
-    })?;
+) -> Result<Asked, AppError> {
+    let Some(gate) = approval_gate(ctx) else {
+        return Ok(Asked::NoApprover);
+    };
     let action_id = Uuid::now_v7();
     let locale = ctx.organization_locale().await?;
     let comment = truncate(
@@ -778,13 +806,13 @@ async fn ask_approval(
         )
         .await?;
     match outcome {
-        SubmissionOutcome::NotRequired => Err(AppError::conflict_code(
-            APPROVAL_UNAVAILABLE,
-            "this agent needs approval before acting, but no approval policy covers AI agent actions on this kind of record; create one in Settings › Approvals or turn off approval for the agent",
-        )),
+        SubmissionOutcome::NotRequired => {
+            tx.rollback().await?;
+            Ok(Asked::NoApprover)
+        }
         SubmissionOutcome::Approved(_) => {
             tx.commit().await?;
-            Ok(true)
+            Ok(Asked::Approved)
         }
         SubmissionOutcome::Pending(_) => {
             let pending = Pending {
@@ -811,7 +839,7 @@ async fn ask_approval(
                     engine::started(),
                 )
                 .await?;
-            Ok(false)
+            Ok(Asked::Waiting)
         }
     }
 }

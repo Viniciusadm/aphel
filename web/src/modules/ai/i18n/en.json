@@ -323,8 +323,8 @@
     "description": "Four parts work together on tickets and other records. Each record shows everything the AI did in its AI tab.",
     "items": {
       "fields": {
-        "title": "AI fields",
-        "description": "Classifies and fills fields (service, priority, team) from the text. Uncertain values and corrections go to AI classification."
+        "title": "Classification",
+        "description": "Classifies and fills fields (service, priority, team) from the text. Uncertain values and corrections go to AI review."
       },
       "agents": {
         "title": "Copilot and agents",
@@ -364,7 +364,7 @@
   "tabs": {
     "overview": "Overview",
     "connection": "Connection",
-    "triage": "AI fields",
+    "classification": "Classification",
     "agents": "Agents",
     "usage": "Usage and cost"
   },
@@ -426,10 +426,7 @@
     "saving": "Saving…",
     "save": "Save routing"
   },
-  "reviewNav": "AI classification",
-  "whoApproves": "Who approves agent actions",
-  "whoApprovesHelp": "Messages the agents want to send to the customer wait for approval under the \"AI agent action\" policy.",
-  "openApprovals": "Open approval policies",
+  "reviewNav": "AI review",
   "blocks": {
     "agentApprovals": "Agent actions waiting for approval"
   }

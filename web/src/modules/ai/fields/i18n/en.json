@@ -1,9 +1,9 @@
 {
-  "name": "AI fields",
+  "name": "AI classification",
   "description": "Fields filled by AI from what people wrote, with confidence, a review queue and learning from corrections.",
-  "nav": "AI classification",
+  "nav": "AI review",
   "settings": {
-    "label": "AI fields",
+    "label": "Classification",
     "description": "Which fields the AI fills, how and with what minimum confidence."
   },
   "status": {
@@ -31,14 +31,14 @@
     "filled": "The AI analyzed the record",
     "accepted": "Value accepted",
     "dismissed": "Suggestion dismissed",
-    "help": "Values below the minimum confidence wait for someone to accept them. If you change a value the AI filled, the correction goes to AI classification and, once approved, becomes an example.",
+    "help": "Values below the minimum confidence wait for someone to accept them. If you change a value the AI filled, the correction goes to AI review and, once approved, becomes an example.",
     "fillTitle": "Fill with AI",
     "fillDescription": "Check the attachments the AI should read along with the record text (up to {{count}}, PDF or image). With none checked, it uses only the text.",
     "fillSubmit": "Fill",
     "cancel": "Cancel"
   },
   "review": {
-    "title": "AI classification",
+    "title": "AI review",
     "description": "Values the AI filled without certainty and corrections that become examples for the next classifications. Corrections made in Tickets › Triage also arrive here.",
     "suggestions": "Uncertain values",
     "examples": "Corrections to approve",
@@ -65,10 +65,10 @@
     "conflict": "Someone changed this example while you were reviewing it. The list was refreshed."
   },
   "rules": {
-    "title": "AI fields",
+    "title": "Classification",
     "description": "For each field, the AI reads the record's subject and description (or the message that opened it), picks a value and says how sure it is. Below the minimum confidence, the value waits for review.",
     "new": "New field",
-    "emptyTitle": "No AI fields",
+    "emptyTitle": "No classified fields",
     "emptyDescription": "Choose a field for the AI to fill.",
     "default": "Suggested by the module",
     "custom": "Adjusted",

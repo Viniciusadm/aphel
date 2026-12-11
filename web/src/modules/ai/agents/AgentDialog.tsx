@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { Alert } from '@/components/ui/alert'
@@ -14,8 +14,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { ToggleField } from '@/components/ui/toggle-field'
 import { notifySuccess } from '@/components/feedback'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
+import { Slot } from '@/kernel/modules/Slot'
 import { FilterBuilder, entityLabel, serializeFilter, toDraft, useEntities, useFieldSchema, type DraftGroup, type FilterNode } from '@/sdk'
 import { AI_AGENTS_KEY, TIERS, agentsApi, agentsKeys, useAgentTools, type Agent } from './api'
+import { AGENT_ACTION_MOMENT, type AgentApproverSave } from './slots'
 
 type Approval = 'none' | 'external' | 'writes'
 
@@ -64,10 +66,12 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
   const [conditions, setConditions] = useState<DraftGroup>(() => toDraft((agent?.conditions as FilterNode | null | undefined) ?? null))
   const [success, setSuccess] = useState<DraftGroup>(() => toDraft((agent?.success_conditions as FilterNode | null | undefined) ?? null))
   const [error, setError] = useState<string | null>(null)
+  const approverSave = useRef<AgentApproverSave['current']>(null)
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }))
 
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
+      if (draft.approval !== 'none') await approverSave.current?.()
       const body = {
         name: draft.name.trim(),
         record_type: recordType,
@@ -93,6 +97,7 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
     onError: (failure) => {
       if (isApiError(failure) && failure.code === 'ai_agents_agent_changed') setError(t('agents.errors.conflict'))
       else if (isApiError(failure) && failure.code === 'ai_agents_invalid_agent') setError(failure.message)
+      else if (!isApiError(failure) && failure instanceof Error && failure.message) setError(failure.message)
       else setError(t('agents.errors.generic'))
     },
   })
@@ -204,6 +209,12 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
                 </NativeSelect>
               )}
             </Field>
+            {recordType && (
+              <Slot
+                name="ai.agent.approver"
+                props={{ recordType, moment: AGENT_ACTION_MOMENT, required: draft.approval !== 'none', saveRef: approverSave }}
+              />
+            )}
             <Field label={t('agents.autonomous.maxSteps')} description={t('agents.autonomous.maxStepsHelp')} className="sm:max-w-xs">
               {(control) => (
                 <Input {...control} inputMode="numeric" min={1} max={20} value={draft.maxSteps} onChange={(event) => set('maxSteps', event.target.value.replace(/\D/g, ''))} />

@@ -260,5 +260,15 @@
     "change": "Change",
     "continue": "Continue",
     "noPolicies": "No available record type has an active on-demand policy. Create a policy in the Policies tab or enable the module of the record type you need."
+  },
+  "agentApprover": {
+    "title": "Who approves the agent's actions",
+    "help": "Applies to every agent on {{type}}. For several steps or conditions, use Approvals.",
+    "policyName": "AI agent actions on {{type}}",
+    "choose": "Choose who approves the agent's actions.",
+    "advanced": "Set in Approvals: {{names}}.",
+    "multiStep": "The approval rule has several steps and can only be edited in Approvals.",
+    "noPermission": "Who approves is set in Approvals by whoever manages approvals.",
+    "openPolicies": "Open approval rules"
   }
 }

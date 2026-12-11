@@ -14,3 +14,22 @@ declare module '@/kernel/modules/slots' {
     'ai.record.agentApprovals': AgentApprovalsSlotProps
   }
 }
+
+export const AGENT_APPROVER_SLOT = 'ai.agent.approver'
+
+export interface AgentApproverSave {
+  current: (() => Promise<void>) | null
+}
+
+export interface AgentApproverSlotProps {
+  recordType: string
+  moment: string
+  required: boolean
+  saveRef: AgentApproverSave
+}
+
+declare module '@/kernel/modules/slots' {
+  interface SlotPropsMap {
+    'ai.agent.approver': AgentApproverSlotProps
+  }
+}

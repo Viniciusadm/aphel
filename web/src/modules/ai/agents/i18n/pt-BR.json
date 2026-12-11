@@ -45,7 +45,10 @@
       "resolved": "resolvido",
       "handoff": "com a equipe"
     },
-    "introAutonomous": "Neste serviço o agente trabalha sozinho e pode agir com as ferramentas permitidas; ações que mudam dados podem esperar aprovação. Você também pode pedir uma análise."
+    "introAutonomous": "Neste serviço o agente trabalha sozinho e pode agir com as ferramentas permitidas; ações que mudam dados podem esperar aprovação. Você também pode pedir uma análise.",
+    "stepErrors": {
+      "no_approver": "Ninguém está definido para aprovar ações do agente. Escolha quem aprova no agente."
+    }
   },
   "agents": {
     "title": "Agentes de IA",
@@ -101,7 +104,7 @@
         "writes": "Antes de cada ação que muda dados",
         "none": "Nunca"
       },
-      "requiresApprovalHelp": "Ações que esperam aprovação ficam em Aprovações até uma pessoa decidir. Precisa de uma política para o momento \"Ação de agente de IA\".",
+      "requiresApprovalHelp": "Ações que esperam aprovação ficam paradas até alguém decidir, na aba IA do registro ou em Aprovações.",
       "maxSteps": "Máximo de rodadas",
       "maxStepsHelp": "De 1 a 20. Ao chegar no limite, o agente para e devolve para a equipe.",
       "success": "Concluído quando",

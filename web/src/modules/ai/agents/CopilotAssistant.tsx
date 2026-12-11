@@ -120,7 +120,7 @@ function RunView({ run }: { run: CopilotRun }) {
                 </Badge>
                 <span className="text-muted-foreground">{step.duration_ms} ms</span>
                 {step.model && <span className="text-muted-foreground">{step.model}</span>}
-                {step.error && <span className="text-destructive">{step.error}</span>}
+                {step.error && <span className="text-destructive">{t(`copilot.stepErrors.${step.error}`, { defaultValue: step.error })}</span>}
               </li>
             ))}
           </ol>

@@ -5,7 +5,7 @@ sidebar:
   order: 9.1
 ---
 
-With the `ai` module, the AI fills some fields of a record from what people wrote: the subject and description, or the message that opened the record. On a ticket it picks the service, the priority and the team, and finds the requester and the company by a document number, email or phone written in the text. Each value comes with a confidence. Above the field's minimum confidence the value is saved; below it, the value waits in **Classificação da IA** for a person. For how this fits with the copilot, the agents and the knowledge base, see [AI in Aphel](/_aphel/docs/using/ai-overview/).
+With the `ai` module, the AI fills some fields of a record from what people wrote: the subject and description, or the message that opened the record. On a ticket it picks the service, the priority and the team, and finds the requester and the company by a document number, email or phone written in the text. Each value comes with a confidence. Above the field's minimum confidence the value is saved; below it, the value waits in **Revisão da IA** for a person. For how this fits with the copilot, the agents and the knowledge base, see [AI in Aphel](/_aphel/docs/using/ai-overview/).
 
 The AI does not learn by itself. When someone corrects a value the AI filled, the correction becomes an example. Once a reviewer approves it, the AI sees it in the next classifications.
 
@@ -14,14 +14,14 @@ The AI does not learn by itself. When someone corrects a value the AI filled, th
 | Area | Module | Permission |
 | --- | --- | --- |
 | **Campos preenchidos pela IA** block in the record's **IA** tab, accept and dismiss | `ai` | edit access to the record |
-| **Classificação da IA** queue and correction examples | `ai` | `ai_fields.review` for examples |
-| **Integrações › Inteligência artificial › Campos com IA** | `ai` | `ai_fields.manage` |
+| **Revisão da IA** queue and correction examples | `ai` | `ai_fields.review` for examples |
+| **Integrações › Inteligência artificial › Classificação** | `ai` | `ai_fields.manage` |
 
 The AI needs a model for its tasks in **Integrações › Inteligência artificial › Conexão**. Without one, records are created normally and nothing is filled.
 
 ## What the AI fills on tickets
 
-The `tickets` module suggests five fields. They show in **Integrações › Inteligência artificial › Campos com IA** as **Sugerido pelo módulo**.
+The `tickets` module suggests five fields. They show in **Integrações › Inteligência artificial › Classificação** as **Sugerido pelo módulo**.
 
 | Field | How to fill | Minimum confidence | What the AI looks at |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ Changes made by the AI appear in the record history with the AI as the author an
 
 ## The review queue
 
-Open **Classificação da IA** in the main menu. It has two tabs.
+Open **Revisão da IA** in the main menu. It has two tabs.
 
 ### Valores incertos
 
@@ -81,9 +81,9 @@ Approved examples move to **Aprovados** and go into the next classifications of 
 
 Only corrections of values the AI chose become examples. Filling an empty field by hand does not.
 
-## Settings: Campos com IA
+## Settings: Classificação
 
-**Integrações › Inteligência artificial › Campos com IA** lists every field the AI fills, marked **Sugerido pelo módulo**, **Ajustado** or **Desligado**, with its minimum confidence.
+**Integrações › Inteligência artificial › Classificação** lists every field the AI fills, marked **Sugerido pelo módulo**, **Ajustado** or **Desligado**, with its minimum confidence.
 
 To change a field or add a new one (**Novo campo**):
 

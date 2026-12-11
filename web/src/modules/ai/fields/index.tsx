@@ -12,7 +12,7 @@ export function registerFields(app: ModuleApp, settingsPath: string) {
         return { element: <ReviewPage /> }
       },
     },
-    { path: 'integrations/ai-fields', element: <Navigate to={`${settingsPath}?tab=triage`} replace /> },
+    { path: 'integrations/ai-fields', element: <Navigate to={`${settingsPath}?tab=classification`} replace /> },
   ])
   app.nav({ section: 'work', to: REVIEW_PATH, label: 'reviewNav', icon: ClipboardCheck, order: 120 })
 }

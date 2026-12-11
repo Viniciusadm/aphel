@@ -45,7 +45,10 @@
       "resolved": "resolved",
       "handoff": "back to the team"
     },
-    "introAutonomous": "In this service the agent works alone and may act with the allowed tools; actions that change data may wait for approval. You can also ask for an analysis."
+    "introAutonomous": "In this service the agent works alone and may act with the allowed tools; actions that change data may wait for approval. You can also ask for an analysis.",
+    "stepErrors": {
+      "no_approver": "No one is set to approve agent actions. Choose who approves in the agent."
+    }
   },
   "agents": {
     "title": "AI agents",
@@ -101,7 +104,7 @@
         "writes": "Before each action that changes data",
         "none": "Never"
       },
-      "requiresApprovalHelp": "Actions waiting for approval stay in Approvals until a person decides. Needs a policy for the \"AI agent action\" moment.",
+      "requiresApprovalHelp": "Actions waiting for approval stay on hold until someone decides, in the record's AI tab or in Approvals.",
       "maxSteps": "Maximum rounds",
       "maxStepsHelp": "From 1 to 20. At the limit the agent stops and hands the record back to the team.",
       "success": "Done when",

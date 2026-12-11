@@ -260,5 +260,15 @@
     "change": "Trocar",
     "continue": "Continuar",
     "noPolicies": "Não há tipos de registro disponíveis com política sob demanda ativa. Crie uma política na aba Políticas ou ative o módulo do tipo de registro desejado."
+  },
+  "agentApprover": {
+    "title": "Quem aprova as ações do agente",
+    "help": "Vale para todos os agentes de {{type}}. Para várias etapas ou condições, use Aprovações.",
+    "policyName": "Ações do agente de IA em {{type}}",
+    "choose": "Escolha quem aprova as ações do agente.",
+    "advanced": "Definido em Aprovações: {{names}}.",
+    "multiStep": "A regra de aprovação tem várias etapas e só pode ser editada em Aprovações.",
+    "noPermission": "Quem aprova é definido em Aprovações por quem administra as aprovações.",
+    "openPolicies": "Abrir regras de aprovação"
   }
 }

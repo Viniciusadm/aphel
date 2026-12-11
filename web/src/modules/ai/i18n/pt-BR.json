@@ -323,8 +323,8 @@
     "description": "Quatro peças trabalham juntas nos chamados e nos outros registros. Cada registro mostra tudo o que a IA fez na aba IA.",
     "items": {
       "fields": {
-        "title": "Campos com IA",
-        "description": "Classifica e preenche campos (serviço, prioridade, equipe) a partir do texto. Valores incertos e correções vão para Classificação da IA."
+        "title": "Classificação",
+        "description": "Classifica e preenche campos (serviço, prioridade, equipe) a partir do texto. Valores incertos e correções vão para Revisão da IA."
       },
       "agents": {
         "title": "Copiloto e agentes",
@@ -364,7 +364,7 @@
   "tabs": {
     "overview": "Visão geral",
     "connection": "Conexão",
-    "triage": "Campos com IA",
+    "classification": "Classificação",
     "agents": "Agentes",
     "usage": "Uso e custo"
   },
@@ -426,10 +426,7 @@
     "saving": "Salvando…",
     "save": "Salvar roteamento"
   },
-  "reviewNav": "Classificação da IA",
-  "whoApproves": "Quem aprova as ações dos agentes",
-  "whoApprovesHelp": "As mensagens que os agentes querem mandar ao cliente esperam aprovação conforme a política \"Ação de agente de IA\".",
-  "openApprovals": "Abrir políticas de aprovação",
+  "reviewNav": "Revisão da IA",
   "blocks": {
     "agentApprovals": "Ações do agente que pedem aprovação"
   }
