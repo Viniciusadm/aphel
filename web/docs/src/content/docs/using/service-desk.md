@@ -106,7 +106,7 @@ When the `service_desk` blueprint is installed, its configuration package (see [
 | Knowledge base | Four starter articles, such as business hours and the cancellation policy |
 | Dashboard | A board for the TV |
 | Automations | The two requester notices described above |
-| Approvals | A policy that asks an administrator to approve the actions of AI agents in autonomous mode |
+| Approvals | A policy that asks an administrator to approve the actions of AI agents in autonomous mode; they decide in the ticket's **IA** tab or in **Aprovações** (see [AI in Aphel](/_aphel/docs/using/ai-overview/)) |
 
 After installing, before opening the service desk to customers:
 

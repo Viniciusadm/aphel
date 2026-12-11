@@ -29,7 +29,8 @@ import { RoutingPanel } from './RoutingPanel'
 import { AgentsPanel } from './agents/AgentsPanel'
 import { MANAGE_PERMISSION as AGENTS_MANAGE_PERMISSION } from './agents/api'
 import { RulesPanel } from './fields/RulesPanel'
-import { MANAGE_PERMISSION as FIELDS_MANAGE_PERMISSION } from './fields/api'
+import { MANAGE_PERMISSION as FIELDS_MANAGE_PERMISSION, REVIEW_PATH } from './fields/api'
+import { AGENT_ACTION_MOMENT } from './agents/slots'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { UrlTabs, type UrlTab } from '@/components/ui/url-tabs'
@@ -61,6 +62,7 @@ export function AiPage() {
   ) : (
     <div className="grid gap-4">
       <StatusCard status={status.data} />
+      <HowItWorks />
       <WhereToUse status={status.data} />
       <DataDisclosure status={status.data} />
     </div>
@@ -112,6 +114,46 @@ function WhoApproves() {
           <Link to={APPROVALS_SETTINGS_PATH}>{t('openApprovals')}</Link>
         </Button>
       </div>
+    </section>
+  )
+}
+
+interface HowItWorksItem {
+  key: string
+  to: string
+}
+
+function HowItWorks() {
+  const t = useModuleTranslation(AI_KEY)
+  const { hasPermission } = useSession()
+  const knowledgeActive = useIsModuleActive('knowledge')
+  const approvalsActive = useIsModuleActive('approvals')
+  const items: HowItWorksItem[] = [
+    { key: 'fields', to: hasPermission(FIELDS_MANAGE_PERMISSION) ? '?tab=triage' : REVIEW_PATH },
+    { key: 'agents', to: hasPermission(AGENTS_MANAGE_PERMISSION) ? '?tab=agents' : '' },
+  ]
+  if (knowledgeActive) items.push({ key: 'knowledge', to: '/knowledge' })
+  if (approvalsActive) items.push({ key: 'approvals', to: `/approvals?moment=${AGENT_ACTION_MOMENT}` })
+  return (
+    <section className="grid gap-3" aria-label={t('how.title')}>
+      <div className="grid gap-0.5">
+        <h2 className="text-base font-semibold">{t('how.title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('how.description')}</p>
+      </div>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {items.map((item) => (
+          <li key={item.key} className="grid content-start gap-0.5 rounded-md border bg-card px-3 py-2">
+            {item.to ? (
+              <Link to={item.to} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                {t(`how.items.${item.key}.title`)}
+              </Link>
+            ) : (
+              <span className="text-sm font-medium">{t(`how.items.${item.key}.title`)}</span>
+            )}
+            <span className="text-sm text-muted-foreground">{t(`how.items.${item.key}.description`)}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

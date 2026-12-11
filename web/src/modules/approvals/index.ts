@@ -1,4 +1,5 @@
 import { ShieldCheck } from 'lucide-react'
+import { createElement } from 'react'
 import { defineModule } from '@/kernel/modules/define'
 import { ApprovalRequestsPanel } from './components/ApprovalRequestsPanel'
 import { ApprovalsNavBadge } from './components/ApprovalsNavBadge'
@@ -25,6 +26,11 @@ const approvalsModule = defineModule({
     app.slot('quotes.editor.sidebar', {
       key: 'approvals',
       render: QuoteApprovalsCard,
+    })
+    app.slot('ai.record.agentApprovals', {
+      key: 'approvals',
+      render: ({ recordType, recordId, moment, title }) =>
+        createElement(ApprovalRequestsPanel, { recordType, recordId, moment, title, canRequest: false }),
     })
     app.recordSection(DEAL_RECORD_TYPE, {
       key: APPROVALS_TAB_KEY,

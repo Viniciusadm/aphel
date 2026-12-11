@@ -5,7 +5,7 @@ sidebar:
   order: 9.3
 ---
 
-The `ai` module puts a **Copiloto** on records, for example on tickets. It reads the record and what the other modules show about it (notes, tasks, conversations, SLA, dependencies), searches the [knowledge base](/_aphel/docs/using/knowledge-base/) and suggests what to do. It only suggests: nothing is saved or sent without you.
+The `ai` module puts a **Copiloto** on records, for example on tickets. It reads the record and what the other modules show about it (notes, tasks, conversations, SLA, dependencies), searches the [knowledge base](/_aphel/docs/using/knowledge-base/) and suggests what to do. It only suggests: nothing is saved or sent without you. For how the copilot fits with AI fields, approvals and the knowledge base, see [AI in Aphel](/_aphel/docs/using/ai-overview/).
 
 Behind the copilot is an **agent**: a set of instructions, a model and the tools it may use, configured by an administrator for a record type.
 
@@ -20,7 +20,7 @@ The copilot needs a model for the task **Copiloto nos registros** in **Integraç
 
 ## The copilot on a record
 
-Open the record and find the **Copiloto** section. Select **Analisar**. After a few seconds it shows:
+Open the record's **IA** tab. It gathers everything the AI did on the record: the actions of the agent waiting for approval (when there are any), the copilot, and the fields the AI filled (see [AI fields](/_aphel/docs/using/ai-fields/)). In the copilot block, select **Analisar**. After a few seconds it shows:
 
 | Part | What it is |
 | --- | --- |
@@ -39,7 +39,7 @@ The copilot respects your access: it only reads what you can read, and its tools
 
 ### When the copilot is not available
 
-When no active agent applies to the record (its type or its conditions), the AI section shows the general AI assistant instead of the copilot. Other cases show a message:
+When no active agent applies to the record (its type or its conditions), the **IA** tab shows the general AI assistant (summary and next actions) instead of the copilot. Other cases show a message:
 
 | Message | What to do |
 | --- | --- |
@@ -110,11 +110,11 @@ On tickets, the service decides whether the AI helps:
 When a ticket is created, or later classified into a service in **IA autônoma**, the first agent that applies to it starts working about 30 seconds later, once per ticket:
 
 1. It reads the ticket and uses its tools: first looks things up, then acts (sends the second copy, opens a request in the ERP).
-2. **Pedir aprovação** decides which actions wait for a person: **Só antes de mandar mensagem ao cliente** holds only tools that leave the system (such as **Responder o cliente na conversa do registro**), **Antes de cada ação que muda dados** holds every tool that changes data or calls another system, and **Nunca** lets the agent act alone. A held action opens an approval request with the action and its input. The run shows **aguardando aprovação**. Approvers decide in **Aprovações**; this needs a policy for the moment **Ação de agente de IA** on the record type (Settings › Approvals). Without such a policy, or with the approvals module off, the agent does not act and the run fails with `ai_agents_approval_unavailable`.
+2. **Pedir aprovação** decides which actions wait for a person: **Só antes de mandar mensagem ao cliente** holds only tools that leave the system (such as **Responder o cliente na conversa do registro**), **Antes de cada ação que muda dados** holds every tool that changes data or calls another system, and **Nunca** lets the agent act alone. A held action opens an approval request with the action and its input. The run shows **aguardando aprovação**. Approvers decide in the ticket's **IA** tab, in **Ações do agente que pedem aprovação** at the top, or in **Aprovações** with the filter **Tipo › Ação de agente de IA**; this needs a policy for the moment **Ação de agente de IA** on the record type (Settings › Approvals). Without such a policy, or with the approvals module off, the agent does not act and the run fails with `ai_agents_approval_unavailable`.
 3. When the request is approved the action runs and the agent continues; when it is rejected or cancelled the agent is told so and does not try another way.
 4. It stops when it has nothing more to do or reaches **Máximo de rodadas**, and writes a summary and a note for the team.
 
-The result is **resolvido** when the ticket meets **Concluído quando** (or, without conditions, when the agent says the request was fully handled); otherwise it is **com a equipe**: the ticket stays with its team, and the note says what is left. The **IA** tab of the ticket shows the result and every step, including the approvals. The top of the ticket shows where the agent is: **O agente vai analisar em instantes** (a new ticket in autonomous mode, before the run starts), **Agente analisando…**, **Resposta aguardando aprovação** (with a link to **Aprovações**), **Agente atendeu**, **Agente passou para a equipe** or **O agente não terminou**, with the summary or the error; it refreshes by itself while the agent works. Each finished run publishes `ai_agents.run_finished` with `mode` and `outcome` (`resolved` or `handoff`), which automations can use, for example to notify the team on a handoff.
+The result is **resolvido** when the ticket meets **Concluído quando** (or, without conditions, when the agent says the request was fully handled); otherwise it is **com a equipe**: the ticket stays with its team, and the note says what is left. The **IA** tab of the ticket shows the result and every step, including the approvals. The top of the ticket shows where the agent is: **O agente vai analisar em instantes** (a new ticket in autonomous mode, before the run starts), **Agente analisando…**, **Resposta aguardando aprovação** (with **Aprovar aqui**, which opens the pending actions in the **IA** tab), **Agente atendeu**, **Agente passou para a equipe** or **O agente não terminou**, with the summary or the error; it refreshes by itself while the agent works. Each finished run publishes `ai_agents.run_finished` with `mode` and `outcome` (`resolved` or `handoff`), which automations can use, for example to notify the team on a handoff.
 
 When a tool answers that a document is pending (for example the SERPRO plugin's `fiscal_documents.request` for a fiscal situation report, which is ready minutes later) and the run ends with the team, the agent waits for that document. When it reaches the company's document library, the agent runs again on the same ticket and continues the request, for example sending the report to the client. The new run starts from the ticket's current state. While another run of the agent on the ticket is still working or waiting for approval, it tries again every 5 minutes for up to a day. When the document does not arrive within 24 hours, the agent runs once more only to leave a note for the team saying it did not arrive.
 

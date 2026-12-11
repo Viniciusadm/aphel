@@ -1,0 +1,44 @@
+---
+title: AI in Aphel
+description: How AI fields, the copilot and agents, approvals and the knowledge base fit together on tickets and other records, and where each one shows up.
+sidebar:
+  order: 9.05
+---
+
+The AI in Aphel is four parts with different jobs. Each record gathers what they did in a single **IA** tab, and each part that needs a person has its own queue.
+
+| Part | What it does | Where it shows up | What people do |
+| --- | --- | --- | --- |
+| [AI fields](/_aphel/docs/using/ai-fields/) | Classifies and fills fields (service, priority, team, requester) from the text of the record | **Campos preenchidos pela IA** block in the record's **IA** tab; **Classificação da IA** in the main menu | Accept or dismiss uncertain values; approve corrections that become examples |
+| [Copilot and agents](/_aphel/docs/using/ai-agents/) | Reads the record and suggests a reply, what is missing and next steps; in autonomous mode, handles the ticket alone | Copilot block in the **IA** tab; agent status at the top of the record; **Resposta do copiloto** in conversations | Ask for an analysis, use or edit the suggestion |
+| Approval of agent actions | In autonomous mode, holds the actions that change data or talk to the customer until someone approves them | **Ações do agente que pedem aprovação** at the top of the **IA** tab; **Aprovações** with **Tipo › Ação de agente de IA** | Approve or reject each action |
+| [Knowledge base](/_aphel/docs/using/knowledge-base/) | Published articles the copilot, agents and bots look up | **Base de conhecimento** in the main menu | Write, publish and keep articles current |
+
+## On a ticket
+
+1. A message arrives and the triage decides whether it is a request (see [Service desk](/_aphel/docs/using/service-desk/)).
+2. The ticket is created and the **AI fields** fill service, priority and team. Values below the minimum confidence wait in **Classificação da IA**.
+3. The service's **Modo de execução** decides what the copilot does: nothing (**Manual**), suggestions (**Assistido pela IA**) or the whole service (**IA autônoma**).
+4. While it works, the agent searches the **knowledge base** for the procedure.
+5. In autonomous mode, an action that needs approval shows **Resposta aguardando aprovação** at the top of the ticket. **Aprovar aqui** opens the action in the **IA** tab, where an approver decides without leaving the ticket.
+
+## Two queues, two jobs
+
+| Queue | What it holds | Who uses it |
+| --- | --- | --- |
+| **Classificação da IA** | Field values the AI was not sure about, and corrections people made to AI values | Whoever triages tickets, a few times a day |
+| **Aprovações** | Requests of every kind: AI agent actions, quotes, stage changes, publications | Approvers; filter by **Tipo** to see only the actions of agents |
+
+## Settings
+
+Everything is in **Integrações › Inteligência artificial**:
+
+| Tab | What it sets |
+| --- | --- |
+| Visão geral | Status, daily use and the map of the AI parts |
+| Conexão | Providers, models and which model runs each AI task |
+| Campos com IA | Which fields the AI fills, how, and the minimum confidence |
+| Agentes | Copilot and bot agents, their tools and autonomous mode; who approves their actions |
+| Uso e custo | The log of AI calls |
+
+The approval policy for agent actions is set in **Aprovações › Políticas**, at the moment **Ação de agente de IA**.

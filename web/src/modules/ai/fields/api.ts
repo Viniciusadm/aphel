@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/api'
-import type { RecordTabVisibilityProps } from '@/kernel/modules/define'
 import type { components } from '@/modules/ai/api-types'
 
 type Schemas = components['schemas']
@@ -60,9 +59,4 @@ export function useRecordDecisions(recordType: string, recordId: string) {
 
 export function useSuggestions() {
   return useQuery({ queryKey: aiFieldsKeys.suggestions(), queryFn: aiFieldsApi.suggestions })
-}
-
-export function useDecisionsVisible({ recordType, recordId }: RecordTabVisibilityProps): boolean {
-  const decisions = useRecordDecisions(recordType, recordId)
-  return (decisions.data?.length ?? 0) > 0
 }

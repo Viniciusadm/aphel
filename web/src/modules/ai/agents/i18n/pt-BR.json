@@ -39,7 +39,7 @@
     "notConfiguredDescription": "Escolha um modelo para a tarefa \"Copiloto nos registros\" em Configurações › IA › Roteamento.",
     "unavailable": "O copiloto não está disponível para este registro.",
     "replyHint": "Na caixa de resposta da conversa ligada a este registro, use \"Resposta do copiloto\" para trazer esta sugestão.",
-    "waiting": "O agente está esperando uma aprovação para continuar.",
+    "waiting": "O agente está esperando uma aprovação para continuar. Decida em Ações do agente que pedem aprovação, no topo desta aba.",
     "autonomous": "Trabalho do agente",
     "outcomes": {
       "resolved": "resolvido",
@@ -116,7 +116,7 @@
     "label": "Situação do agente",
     "meta": "{{agent}} · {{date}}",
     "details": "Ver o que o agente fez",
-    "openApprovals": "Abrir aprovações",
+    "openApprovals": "Aprovar aqui",
     "phases": {
       "queued": "O agente vai analisar em instantes",
       "running": "Agente analisando…",

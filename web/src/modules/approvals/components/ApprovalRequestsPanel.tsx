@@ -17,11 +17,13 @@ export interface ApprovalRequestsPanelProps {
   recordType: string
   recordId: string
   canRequest?: boolean
+  moment?: string
+  title?: string
 }
 
-export function ApprovalRequestsPanel({ recordType, recordId, canRequest = true }: ApprovalRequestsPanelProps) {
+export function ApprovalRequestsPanel({ recordType, recordId, canRequest = true, moment, title }: ApprovalRequestsPanelProps) {
   const { t } = useTranslation('approvals')
-  const requests = useRecordApprovalRequests(recordType, recordId)
+  const requests = useRecordApprovalRequests(recordType, recordId, moment)
   const [requesting, setRequesting] = useState(false)
 
   let body
@@ -59,9 +61,9 @@ export function ApprovalRequestsPanel({ recordType, recordId, canRequest = true 
   }
 
   return (
-    <section className="grid gap-3" aria-label={t('panel.title')}>
+    <section className="grid gap-3" aria-label={title ?? t('panel.title')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">{t('panel.title')}</h3>
+        <h3 className="text-sm font-semibold">{title ?? t('panel.title')}</h3>
         {canRequest && (
           <Button size="sm" variant="outline" onClick={() => setRequesting(true)}>
             <Plus aria-hidden="true" />

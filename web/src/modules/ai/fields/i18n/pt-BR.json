@@ -1,7 +1,7 @@
 {
   "name": "Campos com IA",
   "description": "Campos preenchidos pela IA a partir do que as pessoas escreveram, com confiança, fila de revisão e aprendizado com as correções.",
-  "nav": "Revisão da IA",
+  "nav": "Classificação da IA",
   "settings": {
     "label": "Campos com IA",
     "description": "Quais campos a IA preenche, como e com que confiança mínima."
@@ -21,7 +21,7 @@
     "identify": "Achar pessoa ou empresa"
   },
   "section": {
-    "title": "Preenchido pela IA",
+    "title": "Campos preenchidos pela IA",
     "confidence": "{{value}}% de confiança",
     "noValue": "A IA não encontrou um valor",
     "accept": "Aceitar",
@@ -31,17 +31,17 @@
     "filled": "A IA analisou o registro",
     "accepted": "Valor aceito",
     "dismissed": "Sugestão dispensada",
-    "help": "Valores abaixo da confiança mínima esperam alguém aceitar. Se você mudar um valor da IA, a correção vira um exemplo para a revisão.",
+    "help": "Valores abaixo da confiança mínima esperam alguém aceitar. Se você mudar um valor da IA, a correção vai para Classificação da IA e, aprovada, vira exemplo.",
     "fillTitle": "Preencher com IA",
     "fillDescription": "Marque os anexos que a IA deve ler junto com o texto do registro (até {{count}}, em PDF ou imagem). Sem nenhum marcado, ela usa só o texto.",
     "fillSubmit": "Preencher",
     "cancel": "Cancelar"
   },
   "review": {
-    "title": "Revisão da IA",
-    "description": "Valores em que a IA não teve certeza e correções que viram exemplos para as próximas classificações.",
-    "suggestions": "Para revisar",
-    "examples": "Exemplos de correção",
+    "title": "Classificação da IA",
+    "description": "Valores que a IA preencheu sem certeza e correções que viram exemplos para as próximas classificações. As correções feitas em Chamados › Triagem também chegam aqui.",
+    "suggestions": "Valores incertos",
+    "examples": "Correções para aprovar",
     "emptySuggestionsTitle": "Nada para revisar",
     "emptySuggestionsDescription": "Quando a IA não tiver certeza de um valor, ele aparece aqui.",
     "open": "Abrir registro",

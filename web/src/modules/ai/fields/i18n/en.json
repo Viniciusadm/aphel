@@ -1,7 +1,7 @@
 {
   "name": "AI fields",
   "description": "Fields filled by AI from what people wrote, with confidence, a review queue and learning from corrections.",
-  "nav": "AI review",
+  "nav": "AI classification",
   "settings": {
     "label": "AI fields",
     "description": "Which fields the AI fills, how and with what minimum confidence."
@@ -21,7 +21,7 @@
     "identify": "Find the person or company"
   },
   "section": {
-    "title": "Filled by AI",
+    "title": "Fields filled by AI",
     "confidence": "{{value}}% confident",
     "noValue": "The AI found no value",
     "accept": "Accept",
@@ -31,17 +31,17 @@
     "filled": "The AI analyzed the record",
     "accepted": "Value accepted",
     "dismissed": "Suggestion dismissed",
-    "help": "Values below the minimum confidence wait for someone to accept them. If you change an AI value, the correction becomes an example for review.",
+    "help": "Values below the minimum confidence wait for someone to accept them. If you change a value the AI filled, the correction goes to AI classification and, once approved, becomes an example.",
     "fillTitle": "Fill with AI",
     "fillDescription": "Check the attachments the AI should read along with the record text (up to {{count}}, PDF or image). With none checked, it uses only the text.",
     "fillSubmit": "Fill",
     "cancel": "Cancel"
   },
   "review": {
-    "title": "AI review",
-    "description": "Values the AI was not sure about and corrections that become examples for the next classifications.",
-    "suggestions": "To review",
-    "examples": "Correction examples",
+    "title": "AI classification",
+    "description": "Values the AI filled without certainty and corrections that become examples for the next classifications. Corrections made in Tickets › Triage also arrive here.",
+    "suggestions": "Uncertain values",
+    "examples": "Corrections to approve",
     "emptySuggestionsTitle": "Nothing to review",
     "emptySuggestionsDescription": "When the AI is not sure about a value, it shows up here.",
     "open": "Open record",

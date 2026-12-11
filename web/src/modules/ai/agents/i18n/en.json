@@ -116,7 +116,7 @@
     "label": "Agent status",
     "meta": "{{agent}} · {{date}}",
     "details": "See what the agent did",
-    "openApprovals": "Open approvals",
+    "openApprovals": "Approve here",
     "phases": {
       "queued": "The agent will look at this shortly",
       "running": "Agent working…",

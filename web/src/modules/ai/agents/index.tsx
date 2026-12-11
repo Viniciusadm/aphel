@@ -3,6 +3,7 @@ import type { ModuleApp } from '@/kernel/modules/define'
 import { lazyComponent } from '@/lib/lazy-component'
 import { RECORD_ASSISTANT_OVERRIDE } from '@/sdk'
 import { USE_PERMISSION } from './api'
+import './slots'
 
 const CopilotAssistant = lazyComponent(async () => (await import('./CopilotAssistant')).CopilotAssistant)
 const CopilotReplyTool = lazyComponent(async () => (await import('./CopilotReplyTool')).CopilotReplyTool)

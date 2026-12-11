@@ -58,4 +58,4 @@ Tips for articles the AI uses well: one subject per article, a title that says w
 
 ## How the AI uses the base
 
-The copilot and the bot agents search the base through the **Busca na base de conhecimento** tool. They get the most relevant passages of published articles and use them in their suggestions. Keep articles short and current: a wrong article becomes a wrong suggestion. See [AI copilot and agents](/_aphel/docs/using/ai-agents/).
+The copilot and the bot agents search the base through the **Busca na base de conhecimento** tool. They get the most relevant passages of published articles and use them in their suggestions. Keep articles short and current: a wrong article becomes a wrong suggestion. See [AI copilot and agents](/_aphel/docs/using/ai-agents/) and [AI in Aphel](/_aphel/docs/using/ai-overview/).

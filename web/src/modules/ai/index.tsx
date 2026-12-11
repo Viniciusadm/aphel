@@ -1,20 +1,17 @@
 import { Sparkles } from 'lucide-react'
 import { defineModule } from '@/kernel/modules/define'
 import { lazyComponent } from '@/lib/lazy-component'
-import { AI_KEY, AI_PATH, USE_PERMISSION, useAiStatus } from './api'
+import { AI_KEY, AI_PATH, USE_PERMISSION } from './api'
+import { useRecordAiVisible } from './visibility'
 import { ComposerTool } from './ComposerTool'
 import { QueryTool } from './QueryTool'
 import { AiSettingsPanel } from './SettingsPanel'
 import { registerAgents } from './agents'
 import { registerFields } from './fields'
 
-const RecordAssistant = lazyComponent(async () => (await import('./RecordAiTab')).RecordAssistant)
+const RecordAiSection = lazyComponent(async () => (await import('./RecordAiSection')).RecordAiSection)
 
 const SETTINGS_PATH = AI_PATH
-
-function useAiConfigured(): boolean {
-  return useAiStatus().data?.configured ?? false
-}
 
 import { AiCard } from './IntegrationCard'
 
@@ -43,9 +40,8 @@ const aiModule = defineModule({
       group: 'insights',
       label: 'tab.label',
       icon: Sparkles,
-      permission: [USE_PERMISSION],
-      useVisible: useAiConfigured,
-      render: RecordAssistant,
+      useVisible: useRecordAiVisible,
+      render: RecordAiSection,
     })
     app.slot('composer.tools', { key: 'compose', permission: [USE_PERMISSION], render: ComposerTool })
     app.slot('record.list.toolbar', { key: 'query', permission: [USE_PERMISSION], render: QueryTool })

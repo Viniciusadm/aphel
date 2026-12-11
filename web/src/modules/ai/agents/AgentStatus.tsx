@@ -7,8 +7,10 @@ import type { RecordSlotProps } from '@/kernel/modules/slots'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, useRecordFormatting } from '@/sdk'
 import { AI_AGENTS_KEY, agentsApi, agentsKeys, type CopilotState } from './api'
+import { AGENT_APPROVALS_ANCHOR } from './slots'
 
 const REFRESH_MS = 5_000
+const WAITING_REFRESH_MS = 30_000
 const QUEUE_WINDOW_MS = 10 * 60_000
 
 type Phase = 'queued' | 'running' | 'waiting' | 'resolved' | 'handoff' | 'failed'
@@ -48,7 +50,8 @@ export function AgentStatus({ recordType, record }: RecordSlotProps) {
     queryFn: () => agentsApi.copilot(recordType, record.id),
     refetchInterval: (query) => {
       const phase = phaseOf(query.state.data, createdAt)
-      return phase === 'queued' || phase === 'running' ? REFRESH_MS : false
+      if (phase === 'queued' || phase === 'running') return REFRESH_MS
+      return phase === 'waiting' ? WAITING_REFRESH_MS : false
     },
   })
   const phase = phaseOf(data, createdAt)
@@ -74,7 +77,7 @@ export function AgentStatus({ recordType, record }: RecordSlotProps) {
         )}
         <span className="ms-auto flex items-center gap-3 text-xs">
           {phase === 'waiting' && (
-            <Link to="/approvals" className="font-medium text-primary underline-offset-4 hover:underline">
+            <Link to={{ search: '?tab=ai.assistant', hash: AGENT_APPROVALS_ANCHOR }} className="font-medium text-primary underline-offset-4 hover:underline">
               {t('status.openApprovals')}
             </Link>
           )}
