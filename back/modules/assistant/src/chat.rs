@@ -71,6 +71,10 @@ fn uuid(payload: &Value, key: &str) -> Option<Uuid> {
         .and_then(|value| Uuid::parse_str(value).ok())
 }
 
+fn is_start_command(body: &str) -> bool {
+    command(body).is_some_and(|command| crate::link::START_COMMANDS.contains(&command.as_str()))
+}
+
 fn command(body: &str) -> Option<String> {
     let first = body.split_whitespace().next()?;
     first
@@ -98,9 +102,13 @@ impl EventConsumer for Consumer {
 
     async fn consume(&self, event: &DomainEvent) -> Result<(), AppError> {
         let payload = &event.payload;
-        if payload.get(HANDLER_KEY).and_then(Value::as_str) != Some(HANDLER)
-            || payload.get("direction").and_then(Value::as_str) == Some("out")
-        {
+        if payload.get("direction").and_then(Value::as_str) == Some("out") {
+            return Ok(());
+        }
+        let handler = payload.get(HANDLER_KEY).and_then(Value::as_str);
+        let unlinked_start = handler.is_none()
+            && text(payload, "excerpt").is_some_and(|body| is_start_command(&body));
+        if handler != Some(HANDLER) && !unlinked_start {
             return Ok(());
         }
         let (Some(conversation_id), Some(channel_id), Some(peer)) = (
@@ -119,6 +127,24 @@ impl EventConsumer for Consumer {
         };
         let scope = AccessScope::system().acting_as(ACTOR, KEY);
         let ctx = self.env.ctx(&scope).await?;
+        if unlinked_start {
+            if !store::channel_enabled(ctx.pool(), incoming.channel_id).await?
+                || store::link_of_peer(ctx.pool(), incoming.channel_id, &incoming.peer)
+                    .await?
+                    .is_some()
+            {
+                return Ok(());
+            }
+            let turn = Turn::new(&self.env, &ctx, incoming).await?;
+            let body = turn.body();
+            let answer = if start_code(&body).is_some() || body.split_whitespace().nth(1).is_some()
+            {
+                turn.texts.invalid_code
+            } else {
+                turn.texts.not_linked
+            };
+            return turn.say(answer).await;
+        }
         Turn::new(&self.env, &ctx, incoming).await?.handle().await
     }
 }
