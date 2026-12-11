@@ -58,6 +58,17 @@ Each service in **Serviços** can list **Tarefas do serviço**, one per line. Wh
 
 Example: `[IA] Conferir empresa, guia e competência`, `Emitir a guia (1 dia)`, `Enviar a guia ao cliente (1 dia)`.
 
+## Teaching the AI a new request
+
+When the AI cannot pick a service for a ticket, the ticket's AI tab shows **A IA não sabe que pedido é este** with the **Ensinar a IA** button; the same button appears on uncertain service values in **Revisão da IA**. Anyone who can edit tickets can use it.
+
+The AI reads the ticket and asks a few short questions, one at a time, with suggested answers: what the request is, which team handles it, what to ask the customer, the steps and their deadlines, what the customer should be told and, last, whether the AI may handle it alone (autonomous, with a person approving each message) or only help the team (assisted). **Já pode criar** ends the questions early. It then shows what it will create:
+
+- a new service with name, description, team, priority, mode, information to ask, service tasks and AI instructions; or, when an existing service already covers the request, a sentence added to that service's AI instructions;
+- a published knowledge base article with what the team and the AI should know, when the knowledge base is enabled.
+
+Typing a change asks for a new proposal. Nothing is saved until **Criar e usar neste chamado**; the service and the article are saved on behalf of the person even without permission to manage services or publish articles, and the ticket takes the service, which creates its tasks and sets its team. The conversation uses the AI task **Ensinar a IA um pedido novo**, on the strong level.
+
 ## Tickets from phone calls
 
 **New, Incoming call** opens the ticket form with the channel already set to phone and only the fields needed while talking: requester, company, subject, description, service and priority. After saving, the ticket opens: use **Log activity** on it to record the call, so the conversation shows on the ticket timeline.

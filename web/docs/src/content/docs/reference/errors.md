@@ -977,7 +977,9 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | --- | --- | --- |
 | `ticket_inbound_invalid` | 422 | A triage action received an invalid category, sender rule or contact; `details.fields` lists what to fix. |
 | `ticket_inbound_not_found` | 404 | The received message or sender rule does not exist. |
+| `ticket_not_found` | 404 | The ticket does not exist or the user cannot see it (teaching the AI from a ticket). |
 | `ticket_not_found_for_customer` | 404 | The customer has no ticket with that number (customer ticket tools of a bot conversation). |
+| `ticket_teach_invalid` | 422 | The proposal to apply from a teaching conversation has no service name. |
 | `ticket_parent_closed` | 422 | Sub-tickets can only be opened from an open ticket; reopen the parent first. |
 | `ticket_parent_locked` | 422 | The parent of a ticket cannot change. |
 | `ticket_portal_invalid_request` | 422 | The request from the customer area needs a short subject and, when given, one of the services customers can request. |

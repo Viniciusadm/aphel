@@ -72146,6 +72146,238 @@
         "x-aphel-module": "tickets"
       }
     },
+    "/api/v1/tickets/{id}/teach": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "One turn of the conversation that teaches the AI a request it could not handle (permission `tickets.update`). Send the lines so far (`assistant` and `user`); the answer is the next question, with suggested answers, or a proposal of the service and knowledge base article to create. Nothing is saved.",
+        "operationId": "tickets_teach_converse",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Ticket id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeachInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The next question or the proposal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_TeachReply"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.update` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown ticket (`ticket_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The AI is not configured (`ai_unavailable`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
+    "/api/v1/tickets/{id}/teach/apply": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "Creates what a teaching conversation proposed (permission `tickets.update`): a new service, or the extra instructions added to an existing one, and the published knowledge base article when it has a title. The ticket then takes that service. The service and the article are saved on behalf of the person even without permission to manage services or publish articles.",
+        "operationId": "tickets_teach_apply",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Ticket id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Proposal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "What was created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_TeachResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.update` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown ticket (`ticket_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The proposal has no service name (`ticket_teach_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
     "/api/v1/timeline": {
       "get": {
         "tags": [
@@ -82010,6 +82242,20 @@
           "role",
           "owner_team_manager"
         ]
+      },
+      "ArticleDraft": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
       },
       "AssignRequest": {
         "type": "object",
@@ -104953,6 +105199,79 @@
                 "items": {
                   "$ref": "#/components/schemas/TagSummary"
                 }
+              }
+            }
+          }
+        }
+      },
+      "Data_TeachReply": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "kind",
+              "message",
+              "options",
+              "knowledge"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "knowledge": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "proposal": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Proposal"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Data_TeachResult": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "service_id",
+              "service_created"
+            ],
+            "properties": {
+              "article_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "service_created": {
+                "type": "boolean"
+              },
+              "service_id": {
+                "type": "string"
               }
             }
           }
@@ -135150,6 +135469,26 @@
           }
         }
       },
+      "Proposal": {
+        "type": "object",
+        "properties": {
+          "article": {
+            "$ref": "#/components/schemas/ArticleDraft"
+          },
+          "existing_service_id": {
+            "type": "string"
+          },
+          "existing_service_name": {
+            "type": "string"
+          },
+          "service": {
+            "$ref": "#/components/schemas/ServiceDraft"
+          },
+          "team_name": {
+            "type": "string"
+          }
+        }
+      },
       "ProposalBlock": {
         "oneOf": [
           {
@@ -141512,6 +141851,41 @@
           }
         }
       },
+      "ServiceDraft": {
+        "type": "object",
+        "properties": {
+          "ai_instructions": {
+            "type": "string"
+          },
+          "default_priority": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "execution_mode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "required_info": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "team_id": {
+            "type": "string"
+          }
+        }
+      },
       "SessionCallRequest": {
         "type": "object",
         "required": [
@@ -143429,6 +143803,89 @@
           }
         },
         "additionalProperties": false
+      },
+      "TeachInput": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeachLine"
+            }
+          }
+        }
+      },
+      "TeachLine": {
+        "type": "object",
+        "required": [
+          "role",
+          "text"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "TeachReply": {
+        "type": "object",
+        "required": [
+          "kind",
+          "message",
+          "options",
+          "knowledge"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "knowledge": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proposal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Proposal"
+              }
+            ]
+          }
+        }
+      },
+      "TeachResult": {
+        "type": "object",
+        "required": [
+          "service_id",
+          "service_created"
+        ],
+        "properties": {
+          "article_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service_created": {
+            "type": "boolean"
+          },
+          "service_id": {
+            "type": "string"
+          }
+        }
       },
       "TeamMemberRequest": {
         "type": "object",

@@ -15,6 +15,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { notifyError, notifySuccess } from '@/components/feedback'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
+import { Slot } from '@/kernel/modules/Slot'
 import { recordDetailHref, useEntityLabel } from '@/sdk'
 import {
   AI_FIELDS_KEY,
@@ -41,14 +42,17 @@ function SuggestionItem({ decision }: { decision: AiDecision }) {
           <Badge tone="neutral">{typeLabel}</Badge>
           <span className="truncate text-sm font-medium">{decision.record_label ?? '—'}</span>
         </span>
-        {href && (
-          <Button asChild size="sm" variant="ghost">
-            <Link to={href}>
-              <ExternalLink aria-hidden="true" />
-              {t('review.open')}
-            </Link>
-          </Button>
-        )}
+        <span className="flex flex-wrap items-center gap-1">
+          <Slot name="ai.review.decision" props={{ recordType: decision.record_type, recordId: decision.record_id, fieldKey: decision.field_key }} />
+          {href && (
+            <Button asChild size="sm" variant="ghost">
+              <Link to={href}>
+                <ExternalLink aria-hidden="true" />
+                {t('review.open')}
+              </Link>
+            </Button>
+          )}
+        </span>
       </div>
       <DecisionLine decision={decision} actions={<SuggestionActions decision={decision} accept={accept} dismiss={dismiss} />} />
     </ItemRow>

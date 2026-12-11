@@ -19,3 +19,15 @@ declare module '@/kernel/modules/filters' {
     'ai.review.tabs': { value: AiReviewTab[]; context: Record<string, never> }
   }
 }
+
+export interface ReviewDecisionSlotProps {
+  recordType: string
+  recordId: string
+  fieldKey: string
+}
+
+declare module '@/kernel/modules/slots' {
+  interface SlotPropsMap {
+    'ai.review.decision': ReviewDecisionSlotProps
+  }
+}

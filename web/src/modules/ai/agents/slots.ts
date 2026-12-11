@@ -43,3 +43,14 @@ declare module '@/kernel/modules/slots' {
     'ai.agent.context': AgentContextSlotProps
   }
 }
+
+export interface RecordTeachSlotProps {
+  recordType: string
+  recordId: string
+}
+
+declare module '@/kernel/modules/slots' {
+  interface SlotPropsMap {
+    'ai.record.teach': RecordTeachSlotProps
+  }
+}

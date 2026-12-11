@@ -10174,6 +10174,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{id}/teach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description One turn of the conversation that teaches the AI a request it could not handle (permission `tickets.update`). Send the lines so far (`assistant` and `user`); the answer is the next question, with suggested answers, or a proposal of the service and knowledge base article to create. Nothing is saved. */
+        post: operations["tickets_teach_converse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{id}/teach/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Creates what a teaching conversation proposed (permission `tickets.update`): a new service, or the extra instructions added to an existing one, and the published knowledge base article when it has a title. The ticket then takes that service. The service and the article are saved on behalf of the person even without permission to manage services or publish articles. */
+        post: operations["tickets_teach_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/timeline": {
         parameters: {
             query?: never;
@@ -11949,6 +11983,11 @@ export interface components {
         };
         /** @enum {string} */
         ApproverKind: "user" | "role" | "owner_team_manager";
+        ArticleDraft: {
+            body?: string;
+            summary?: string;
+            title?: string;
+        };
         AssignRequest: {
             user_id?: string | null;
         };
@@ -17743,6 +17782,22 @@ export interface components {
             data: {
                 changed: boolean;
                 tags: components["schemas"]["TagSummary"][];
+            };
+        };
+        Data_TeachReply: {
+            data: {
+                kind: string;
+                knowledge: boolean;
+                message: string;
+                options: string[];
+                proposal?: null | components["schemas"]["Proposal"];
+            };
+        };
+        Data_TeachResult: {
+            data: {
+                article_id?: string | null;
+                service_created: boolean;
+                service_id: string;
             };
         };
         Data_TeamResponse: {
@@ -25543,6 +25598,13 @@ export interface components {
             /** @example 2026-10-20T13:45:00Z */
             updated_at: string;
         };
+        Proposal: {
+            article?: components["schemas"]["ArticleDraft"];
+            existing_service_id?: string;
+            existing_service_name?: string;
+            service?: components["schemas"]["ServiceDraft"];
+            team_name?: string;
+        };
         ProposalBlock: {
             /** Format: int32 */
             level: number;
@@ -27198,6 +27260,16 @@ export interface components {
             /** Format: int32 */
             wait_days: number;
         };
+        ServiceDraft: {
+            ai_instructions?: string;
+            default_priority?: string;
+            description?: string;
+            execution_mode?: string;
+            name?: string;
+            required_info?: string[];
+            tasks?: string[];
+            team_id?: string;
+        };
         SessionCallRequest: {
             custom_fields?: Record<string, never>;
             direction?: null | components["schemas"]["CallDirection"];
@@ -27729,6 +27801,25 @@ export interface components {
              * @example 70
              */
             warning_percent: number;
+        };
+        TeachInput: {
+            lines?: components["schemas"]["TeachLine"][];
+        };
+        TeachLine: {
+            role: string;
+            text: string;
+        };
+        TeachReply: {
+            kind: string;
+            knowledge: boolean;
+            message: string;
+            options: string[];
+            proposal?: null | components["schemas"]["Proposal"];
+        };
+        TeachResult: {
+            article_id?: string | null;
+            service_created: boolean;
+            service_id: string;
         };
         TeamMemberRequest: {
             is_manager?: boolean;
@@ -79366,6 +79457,165 @@ export interface operations {
                 };
             };
             /** @description Unknown category (`ticket_inbound_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    tickets_teach_converse: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Ticket id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeachInput"];
+            };
+        };
+        responses: {
+            /** @description The next question or the proposal */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_TeachReply"];
+                };
+            };
+            /** @description Missing `tickets.update` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown ticket (`ticket_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The AI is not configured (`ai_unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    tickets_teach_apply: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Ticket id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Proposal"];
+            };
+        };
+        responses: {
+            /** @description What was created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_TeachResult"];
+                };
+            };
+            /** @description Missing `tickets.update` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown ticket (`ticket_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The proposal has no service name (`ticket_teach_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -3,7 +3,7 @@ import { defineModule } from '@/kernel/modules/define'
 import i18n from '@/i18n'
 import { CreateTicketDialog } from './CreateTicketDialog'
 import { PhoneTicketDialog } from './PhoneTicketDialog'
-import { TICKET_RECORD_TYPE, TICKETS_CREATE, TICKETS_PATH, TICKETS_READ } from './resource'
+import { TICKET_RECORD_TYPE, TICKETS_CREATE, TICKETS_PATH, TICKETS_READ, TICKETS_UPDATE } from './resource'
 import { ticketsRoutes } from './routes'
 import { AWAITING_CONTACT, NOT_TICKET, TICKETS_TRIAGE, useTriageCount } from './triage-api'
 import { lazyComponent } from '@/lib/lazy-component'
@@ -27,6 +27,8 @@ import {
   type QueueData,
 } from './widgets'
 
+const TeachCard = lazyComponent(async () => (await import('./TeachDialog')).TeachCard)
+const TeachReviewButton = lazyComponent(async () => (await import('./TeachDialog')).TeachReviewButton)
 const SeparatedMessages = lazyComponent(async () => (await import('./TriageTabs')).SeparatedMessages)
 const RequestsWithoutContact = lazyComponent(async () => (await import('./TriageTabs')).RequestsWithoutContact)
 
@@ -37,6 +39,8 @@ const ticketsModule = defineModule({
     app.ruleError('ticket_parent_closed', () => i18n.t('errors.parentClosed', { ns: 'tickets' }))
     app.ruleError('ticket_parent_locked', () => i18n.t('errors.parentLocked', { ns: 'tickets' }))
     app.routes(ticketsRoutes)
+    app.slot('ai.record.teach', { key: 'tickets.teach', recordTypes: TICKET_RECORD_TYPE, permission: [TICKETS_UPDATE], render: TeachCard })
+    app.slot('ai.review.decision', { key: 'tickets.teach', recordTypes: TICKET_RECORD_TYPE, permission: [TICKETS_UPDATE], render: TeachReviewButton })
     app.slot('ai.agent.context', { key: 'services', recordTypes: TICKET_RECORD_TYPE, render: AgentServicesNote })
     app.slot('ai.settings.inbound', { key: 'tickets', permission: [SETTINGS_MANAGE], render: InboundSettings })
     app.slot('ai.setup.steps', { key: 'tickets.inbound', order: 30, permission: [SETTINGS_MANAGE], render: InboundStep })

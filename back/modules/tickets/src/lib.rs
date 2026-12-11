@@ -8,6 +8,7 @@ mod party_tools;
 mod portal;
 mod service_tasks;
 mod store;
+mod teach;
 mod triage;
 mod triggers;
 mod widgets;
@@ -321,6 +322,7 @@ impl Module for TicketsModule {
             triage::SenderVerdicts,
         ));
         app.contribute(Arc::new(widgets::BRIEF_AI_TASK));
+        app.contribute(Arc::new(teach::AI_TASK));
         let board_widgets: [aphel_sdk::dashboard::DashboardWidget; 4] = [
             Arc::new(widgets::QueueWidget),
             Arc::new(widgets::ByTeamWidget),
@@ -370,6 +372,7 @@ impl Module for TicketsModule {
             "Tickets: triage of received messages before they become tickets",
         )
         .routes(|_| triage::http::router())
+        .routes(|_| teach::router())
         .consumer(|env| call_intake::CallIntake::shared(env.pool.clone(), env.record_types.clone()))
         .consumer(|env| {
             service_tasks::ServiceTasks::shared(env.pool.clone(), env.record_types.clone())

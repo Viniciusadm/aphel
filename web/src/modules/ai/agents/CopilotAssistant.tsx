@@ -151,7 +151,7 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
   if (copilot.reason === 'no_agent' && !copilot.last_run) {
     return (
       <div className="grid gap-4">
-        <WhyPanel checks={copilot.checks} />
+        <WhyPanel checks={copilot.checks} recordType={recordType} recordId={recordId} />
         <Fallback {...props} />
       </div>
     )
@@ -160,7 +160,7 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
     return (
       <div className="grid gap-4">
         <EmptyState icon={Bot} title={t('copilot.manualTitle')} description={t('copilot.manualDescription')} />
-        <WhyPanel checks={copilot.checks} />
+        <WhyPanel checks={copilot.checks} recordType={recordType} recordId={recordId} />
       </div>
     )
   }
@@ -168,7 +168,7 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
     return (
       <div className="grid gap-4">
         <EmptyState icon={Sparkles} title={t('copilot.notConfiguredTitle')} description={t('copilot.notConfiguredDescription')} />
-        <WhyPanel checks={copilot.checks} />
+        <WhyPanel checks={copilot.checks} recordType={recordType} recordId={recordId} />
       </div>
     )
   }
@@ -198,7 +198,7 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
           </Button>
         </div>
       </div>
-      <WhyPanel checks={copilot.checks} />
+      <WhyPanel checks={copilot.checks} recordType={recordType} recordId={recordId} />
       {!copilot.available && <Alert>{t('copilot.unavailable')}</Alert>}
       {run && <RunView run={run} />}
     </section>
