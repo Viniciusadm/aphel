@@ -12,7 +12,6 @@ use aphel_sdk::provisioning::{ProvisionAction, ProvisionOutcome, ProvisionReques
 
 pub(crate) const LINK_KIND: &str = "site.link";
 pub(crate) const HOME_KIND: &str = "site.home";
-pub(crate) const SETTINGS_KIND: &str = "site.settings";
 const SETTINGS_KEY: &str = "site";
 
 pub(crate) struct LinkProvisioner;
@@ -47,14 +46,6 @@ pub(crate) async fn save_settings(
     scope: &aphel_sdk::platform::domain::access::AccessScope,
     settings: crate::settings::SiteSettings,
 ) -> Result<(), AppError> {
-    save_config(scope, settings, None).await
-}
-
-async fn save_config(
-    scope: &aphel_sdk::platform::domain::access::AccessScope,
-    settings: crate::settings::SiteSettings,
-    site_base_path: Option<String>,
-) -> Result<(), AppError> {
     let state = aphel_sdk::runtime()?;
     let state = state.as_ref();
     let value = serde_json::to_value(&settings)
@@ -71,7 +62,7 @@ async fn save_config(
         UpdateOrganizationConfig {
             public_base_url: None,
             app_base_path: None,
-            site_base_path,
+            site_base_path: None,
             site_host: None,
             site_redirect_hosts: None,
             max_upload_mb: None,
@@ -201,127 +192,6 @@ impl Provisioner for HomeProvisioner {
             action: ProvisionAction::Created,
             id: request.key.clone(),
             applied: json!({ "target": wanted }),
-        })
-    }
-}
-
-pub(crate) struct SettingsProvisioner;
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-struct WantedSettings {
-    #[serde(default)]
-    base_path: Option<String>,
-    #[serde(default)]
-    accounts: Option<bool>,
-    #[serde(default)]
-    indexing: Option<bool>,
-    #[serde(default)]
-    tagline: Option<String>,
-}
-
-fn settings_of(request: &ProvisionRequest) -> Result<WantedSettings, AppError> {
-    serde_json::from_value::<WantedSettings>(request.data.clone())
-        .ok()
-        .filter(|wanted| *wanted != WantedSettings::default())
-        .ok_or_else(|| {
-            AppError::validation_code(
-                "plugin_pack_invalid",
-                format!(
-                    "{}: site settings take base_path, accounts, indexing or tagline",
-                    request.key
-                ),
-            )
-        })
-}
-
-fn current_settings(wanted: &WantedSettings) -> Value {
-    let state = aphel_sdk::runtime().ok();
-    let Some(state) = state else {
-        return json!({});
-    };
-    let config = state.as_ref().organization_config.snapshot();
-    let settings = site_settings(&config);
-    let mut current = serde_json::Map::new();
-    if wanted.base_path.is_some() {
-        current.insert(
-            "base_path".to_owned(),
-            json!(config.mounts.site.base_path.clone()),
-        );
-    }
-    if wanted.accounts.is_some() {
-        current.insert("accounts".to_owned(), json!(settings.accounts));
-    }
-    if wanted.indexing.is_some() {
-        current.insert("indexing".to_owned(), json!(settings.indexing));
-    }
-    if wanted.tagline.is_some() {
-        current.insert("tagline".to_owned(), json!(settings.tagline));
-    }
-    Value::Object(current)
-}
-
-async fn apply_settings(ctx: &Ctx<'_>, wanted: &WantedSettings) -> Result<Value, AppError> {
-    let state = aphel_sdk::runtime()?;
-    let mut settings = site_settings(&state.as_ref().organization_config.snapshot());
-    if let Some(accounts) = wanted.accounts {
-        settings.accounts = accounts;
-    }
-    if let Some(indexing) = wanted.indexing {
-        settings.indexing = indexing;
-    }
-    if let Some(tagline) = &wanted.tagline {
-        settings.tagline = crate::settings::filled(Some(tagline)).map(str::to_owned);
-    }
-    save_config(ctx.scope, settings, wanted.base_path.clone()).await?;
-    Ok(current_settings(wanted))
-}
-
-#[async_trait]
-impl Provisioner for SettingsProvisioner {
-    fn kind(&self) -> &'static str {
-        SETTINGS_KIND
-    }
-
-    async fn apply(
-        &self,
-        ctx: &Ctx<'_>,
-        request: &ProvisionRequest,
-    ) -> Result<ProvisionOutcome, AppError> {
-        let wanted = settings_of(request)?;
-        let current = current_settings(&wanted);
-        if let Some(existing) = &request.existing {
-            let previous: serde_json::Map<String, Value> = existing
-                .applied
-                .as_object()
-                .cloned()
-                .unwrap_or_default();
-            let changed = previous
-                .iter()
-                .any(|(key, value)| current.get(key).is_some_and(|now| now != value));
-            if changed {
-                return Ok(ProvisionOutcome {
-                    action: ProvisionAction::UserChanged,
-                    id: existing.id.clone(),
-                    applied: existing.applied.clone(),
-                });
-            }
-            let applied = apply_settings(ctx, &wanted).await?;
-            let action = match applied == current {
-                true => ProvisionAction::Kept,
-                false => ProvisionAction::Updated,
-            };
-            return Ok(ProvisionOutcome {
-                action,
-                id: existing.id.clone(),
-                applied,
-            });
-        }
-        let applied = apply_settings(ctx, &wanted).await?;
-        Ok(ProvisionOutcome {
-            action: ProvisionAction::Created,
-            id: request.key.clone(),
-            applied,
         })
     }
 }
