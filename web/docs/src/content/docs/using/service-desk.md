@@ -67,7 +67,7 @@ The AI reads the ticket and asks a few short questions, one at a time, with sugg
 - a new service with name, description, team, priority, mode, information to ask, service tasks and AI instructions; or, when an existing service already covers the request, a sentence added to that service's AI instructions;
 - a published knowledge base article with what the team and the AI should know, when the knowledge base is enabled.
 
-Typing a change asks for a new proposal. Nothing is saved until **Criar e usar neste chamado**; the service and the article are saved on behalf of the person even without permission to manage services or publish articles, and the ticket takes the service, which creates its tasks and sets its team. The conversation uses the AI task **Ensinar a IA um pedido novo**, on the strong level.
+Typing a change asks for a new proposal. Nothing is saved until **Criar e usar neste chamado**; the service and the article are saved on behalf of the person even without permission to manage services or publish articles, and the ticket takes the service, which creates its tasks and sets its team. When an autonomous agent had worked on the ticket, it picks the request back up about a minute later, searches the knowledge base again and answers the customer when it now has what it needs. The conversation uses the AI task **Ensinar a IA um pedido novo**, on the strong level.
 
 ## Tickets from phone calls
 

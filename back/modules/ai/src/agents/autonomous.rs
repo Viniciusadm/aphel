@@ -47,6 +47,9 @@ const BUSY_RETRY_MINUTES: i64 = 5;
 const BUSY_RETRIES: u32 = 288;
 const ARRIVED: &str = "document_arrived";
 const NOT_ARRIVED: &str = "document_not_arrived";
+const TAUGHT: &str = "taught";
+const RESUMES_CONSUMER: &str = "ai_agents.resumes";
+const RESUME_DELAY_MINUTES: i64 = 1;
 pub(crate) const ACTION_MOMENT: &str = "ai_agent_action";
 const APPROVALS_CONSUMER: &str = "ai_agents.approvals";
 const START_DELAY_SECONDS: i64 = 30;
@@ -317,7 +320,12 @@ async fn follow_up(ctx: &Ctx<'_>, mut payload: FollowUpPayload) -> Result<(), Ap
     else {
         return Ok(());
     };
-    let detail = if payload.event == NOT_ARRIVED {
+    let detail = if payload.event == TAUGHT {
+        "A person on the team has just taught the system what was missing for this record's request: a service and, often, a knowledge base article. \
+Nothing from your earlier runs is in tool_findings: look up the record's state and search the knowledge base again, \
+then continue the request as your instructions say, answering the client when you now have what you need."
+            .to_owned()
+    } else if payload.event == NOT_ARRIVED {
         format!(
             "A document you were waiting for in an earlier run on this record did not reach the library within {WAIT_HOURS} hours. \
 Do not write to the client about it: look up the record's state, add a note for the team saying the document did not arrive, \
@@ -938,4 +946,49 @@ pub(crate) fn consumer() -> Arc<dyn EventConsumer> {
 
 pub(crate) fn follow_ups() -> Arc<dyn EventConsumer> {
     Arc::new(FollowUps)
+}
+
+pub(crate) struct Resumes;
+
+#[async_trait]
+impl EventConsumer for Resumes {
+    fn name(&self) -> &str {
+        RESUMES_CONSUMER
+    }
+
+    fn accepts(&self, event_type: &str) -> bool {
+        event_type == aphel_sdk::ai_agents::RESUME_REQUESTED
+    }
+
+    async fn consume(&self, event: &DomainEvent) -> Result<(), AppError> {
+        let Some(record) = event.record.as_ref() else {
+            return Ok(());
+        };
+        let state = aphel_sdk::runtime()?;
+        let scope = AccessScope::system();
+        let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
+        let record_type = record.record_type.as_str();
+        let Some(last) = store::last_run(ctx.pool(), record_type, record.record_id).await? else {
+            return Ok(());
+        };
+        if last.mode != mode() {
+            return Ok(());
+        }
+        let payload = FollowUpPayload {
+            record_type: record_type.to_owned(),
+            record_id: record.record_id,
+            agent_id: last.agent_id,
+            document: Value::Null,
+            event: TAUGHT.to_owned(),
+            retries: 0,
+        };
+        let mut tx = ctx.begin().await?;
+        enqueue_follow_up(&ctx, &mut tx, &payload, RESUME_DELAY_MINUTES).await?;
+        tx.commit().await?;
+        Ok(())
+    }
+}
+
+pub(crate) fn resumes() -> Arc<dyn EventConsumer> {
+    Arc::new(Resumes)
 }

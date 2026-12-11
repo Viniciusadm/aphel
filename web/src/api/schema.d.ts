@@ -10235,7 +10235,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Creates what a teaching conversation proposed (permission `tickets.update`): a new service, or the extra instructions added to an existing one, and the published knowledge base article when it has a title. The ticket then takes that service. The service and the article are saved on behalf of the person even without permission to manage services or publish articles. */
+        /** @description Creates what a teaching conversation proposed (permission `tickets.update`): a new service, or the extra instructions added to an existing one, and the published knowledge base article when it has a title. The ticket then takes that service, and an autonomous agent that worked on it picks it back up about a minute later. The service and the article are saved on behalf of the person even without permission to manage services or publish articles. */
         post: operations["tickets_teach_apply"];
         delete?: never;
         options?: never;

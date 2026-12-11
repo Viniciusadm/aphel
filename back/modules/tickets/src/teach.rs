@@ -17,8 +17,11 @@ use aphel_sdk::platform::api::state::AppState;
 use aphel_sdk::platform::application::access::Authorizer;
 use aphel_sdk::platform::application::directory::DirectoryUseCases;
 use aphel_sdk::platform::application::fields::PRIORITIES;
-use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
+use aphel_sdk::platform::application::shared::{
+    Actor, DomainEvent, EventPublisher, RecordRef, RecordType,
+};
 use aphel_sdk::platform::domain::access::{AccessScope, Permission};
+use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
 use aphel_sdk::platform::infrastructure::repositories::mysql_directory::MySqlUserDirectory;
 use aphel_sdk::service_catalog::{
     EXECUTION_ASSISTED, EXECUTION_AUTONOMOUS, EXECUTION_MANUAL, SERVICE,
@@ -27,6 +30,8 @@ use aphel_sdk::tickets::{TICKET, UPDATE};
 
 pub(crate) const TAG: &str = "tickets";
 pub(crate) const TASK: &str = "tickets.teach";
+const TAUGHT: &str = "taught";
+
 pub(crate) const AI_TASK: AiTask = AiTask::new(
     TASK,
     AiTier::Strong,
@@ -459,7 +464,7 @@ fn optional(value: &str) -> Option<String> {
     security(("session_cookie" = [])),
     params(("id" = String, Path, description = "Ticket id")),
     request_body = Proposal,
-    description = "Creates what a teaching conversation proposed (permission `tickets.update`): a new service, or the extra instructions added to an existing one, and the published knowledge base article when it has a title. The ticket then takes that service. The service and the article are saved on behalf of the person even without permission to manage services or publish articles.",
+    description = "Creates what a teaching conversation proposed (permission `tickets.update`): a new service, or the extra instructions added to an existing one, and the published knowledge base article when it has a title. The ticket then takes that service, and an autonomous agent that worked on it picks it back up about a minute later. The service and the article are saved on behalf of the person even without permission to manage services or publish articles.",
     responses(
         (status = 200, description = "What was created", body = Data<TeachResult>),
         (status = 403, description = "Missing `tickets.update` (`permission_denied`)", body = ErrorEnvelope),
@@ -582,6 +587,18 @@ async fn apply(
             .await?;
         article_id = Some(id.to_string());
     }
+    MySqlEventPublisher::new()
+        .publish(
+            &mut tx,
+            DomainEvent::new(
+                Actor::from_scope(ctx.scope),
+                aphel_sdk::ai_agents::RESUME_REQUESTED,
+                chrono::Utc::now(),
+            )
+            .with_record(RecordRef::new(RecordType::from_static(TICKET), id))
+            .with_payload(json!({ "reason": TAUGHT })),
+        )
+        .await?;
     tx.commit().await.map_err(AppError::from)?;
     for commit in pending {
         commit.committed(&elevated).await;
