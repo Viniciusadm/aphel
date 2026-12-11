@@ -12,6 +12,7 @@ use aphel_sdk::provisioning::{ProvisionAction, ProvisionOutcome, ProvisionReques
 
 pub(crate) const LINK_KIND: &str = "site.link";
 pub(crate) const HOME_KIND: &str = "site.home";
+pub(crate) const REDIRECT_KIND: &str = "site.redirect";
 const SETTINGS_KEY: &str = "site";
 
 pub(crate) struct LinkProvisioner;
@@ -192,6 +193,83 @@ impl Provisioner for HomeProvisioner {
             action: ProvisionAction::Created,
             id: request.key.clone(),
             applied: json!({ "target": wanted }),
+        })
+    }
+}
+
+pub(crate) struct RedirectProvisioner;
+
+#[derive(serde::Deserialize)]
+struct WantedRedirect {
+    source_path: String,
+    target: String,
+    #[serde(default = "permanent_default")]
+    permanent: bool,
+}
+
+fn permanent_default() -> bool {
+    true
+}
+
+fn redirect_of(request: &ProvisionRequest) -> Result<WantedRedirect, AppError> {
+    serde_json::from_value::<WantedRedirect>(request.data.clone()).map_err(|_| {
+        AppError::validation_code(
+            "plugin_pack_invalid",
+            format!(
+                "{}: a site redirect needs a source_path and a target",
+                request.key
+            ),
+        )
+    })
+}
+
+#[async_trait]
+impl Provisioner for RedirectProvisioner {
+    fn kind(&self) -> &'static str {
+        REDIRECT_KIND
+    }
+
+    async fn apply(
+        &self,
+        ctx: &Ctx<'_>,
+        request: &ProvisionRequest,
+    ) -> Result<ProvisionOutcome, AppError> {
+        let wanted = redirect_of(request)?;
+        let source = crate::redirects::normalize_source(&wanted.source_path)?;
+        let state = aphel_sdk::runtime()?;
+        let state = state.as_ref();
+        let current = crate::redirects::find_path(&state.db()?, &source).await?;
+        if let Some(existing) = &request.existing {
+            let action = match current {
+                Some(_) => ProvisionAction::Kept,
+                None => ProvisionAction::Removed,
+            };
+            return Ok(ProvisionOutcome {
+                action,
+                id: existing.id.clone(),
+                applied: existing.applied.clone(),
+            });
+        }
+        if let Some(current) = current {
+            return Ok(ProvisionOutcome {
+                action: ProvisionAction::Kept,
+                id: request.key.clone(),
+                applied: json!({ "source_path": source, "target": current.target }),
+            });
+        }
+        let (_, source, target) = crate::http::add_path_redirect(
+            state,
+            ctx,
+            &source,
+            &wanted.target,
+            wanted.permanent,
+            None,
+        )
+        .await?;
+        Ok(ProvisionOutcome {
+            action: ProvisionAction::Created,
+            id: request.key.clone(),
+            applied: json!({ "source_path": source, "target": target }),
         })
     }
 }

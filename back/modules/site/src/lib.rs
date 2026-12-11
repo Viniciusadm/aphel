@@ -199,6 +199,9 @@ impl Module for SiteModule {
         app.contribute::<dyn aphel_sdk::provisioning::Provisioner>(Arc::new(
             provision::HomeProvisioner,
         ));
+        app.contribute::<dyn aphel_sdk::provisioning::Provisioner>(Arc::new(
+            provision::RedirectProvisioner,
+        ));
         app.on(
             aphel_kernel::records::RecordSaved,
             INVALIDATION_PRIORITY,

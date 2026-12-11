@@ -587,56 +587,16 @@ async fn create_path_redirect(
     Json(input): Json<CreateSitePathRedirect>,
 ) -> Result<(StatusCode, Json<Data<SitePathRedirectResponse>>), ApiError> {
     require_manage(&tenant.scope)?;
-    let source_path = redirects::normalize_source(&input.source_path)?;
-    let target = redirects::normalize_target(&input.target, &source_path)?;
-    let active = runtime::active(&state).await?;
-    if crate::sitemap::serves_path(&state, &active, &source_path).await? {
-        return Err(AppError::conflict_code(
-            "site_path_redirect_shadowed",
-            "a page already answers at the old address; rename or unpublish it first",
-        )
-        .into());
-    }
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
-    let mut tx = ctx.begin().await?;
-    let exists = store::redirects::lock_path_redirect(&mut tx, &source_path)
-        .await
-        .map_err(AppError::from)?;
-    if exists {
-        return Err(AppError::conflict_code(
-            "site_path_redirect_exists",
-            "the old address already redirects",
-        )
-        .into());
-    }
-    let id =
-        store::redirects::insert_path_redirect(&mut tx, &source_path, &target, input.permanent)
-            .await
-            .map_err(AppError::from)?;
-    publish_mutation(
-        ctx.events(),
-        ctx.audit(),
-        &mut tx,
-        ctx.scope,
-        ctx.now(),
-        RecordMutation {
-            record: RecordRef::organization(),
-            event_type: PATH_REDIRECT_CREATED,
-            payload: json!({
-                "source_path": source_path,
-                "target": target,
-                "permanent": input.permanent,
-            }),
-            changes: vec![FieldChange::new(
-                "site.path_redirect",
-                serde_json::Value::Null,
-                json!(format!("{source_path} -> {target}")),
-            )],
-            ip: client.0.ip,
-        },
+    let (id, source_path, target) = add_path_redirect(
+        &state,
+        &ctx,
+        &input.source_path,
+        &input.target,
+        input.permanent,
+        client.0.ip,
     )
     .await?;
-    tx.commit().await.map_err(AppError::from)?;
     Ok((
         StatusCode::CREATED,
         Json(Data::new(SitePathRedirectResponse {
@@ -1303,4 +1263,61 @@ async fn set_navigation(
         .filter(|home| !home.is_empty());
     crate::provision::save_settings(&tenant.scope, settings.clone()).await?;
     Ok(Json(Data::new(structure_of(&settings))))
+}
+
+pub(crate) async fn add_path_redirect(
+    state: &AppState,
+    ctx: &Ctx<'_>,
+    source: &str,
+    target: &str,
+    permanent: bool,
+    ip: Option<String>,
+) -> Result<(u64, String, String), AppError> {
+    let source_path = redirects::normalize_source(source)?;
+    let target = redirects::normalize_target(target, &source_path)?;
+    let active = runtime::active(state).await?;
+    if crate::sitemap::serves_path(state, &active, &source_path).await? {
+        return Err(AppError::conflict_code(
+            "site_path_redirect_shadowed",
+            "a page already answers at the old address; rename or unpublish it first",
+        ));
+    }
+    let mut tx = ctx.begin().await?;
+    let exists = store::redirects::lock_path_redirect(&mut tx, &source_path)
+        .await
+        .map_err(AppError::from)?;
+    if exists {
+        return Err(AppError::conflict_code(
+            "site_path_redirect_exists",
+            "the old address already redirects",
+        ));
+    }
+    let id = store::redirects::insert_path_redirect(&mut tx, &source_path, &target, permanent)
+        .await
+        .map_err(AppError::from)?;
+    publish_mutation(
+        ctx.events(),
+        ctx.audit(),
+        &mut tx,
+        ctx.scope,
+        ctx.now(),
+        RecordMutation {
+            record: RecordRef::organization(),
+            event_type: PATH_REDIRECT_CREATED,
+            payload: json!({
+                "source_path": source_path,
+                "target": target,
+                "permanent": permanent,
+            }),
+            changes: vec![FieldChange::new(
+                "site.path_redirect",
+                serde_json::Value::Null,
+                json!(format!("{source_path} -> {target}")),
+            )],
+            ip,
+        },
+    )
+    .await?;
+    tx.commit().await.map_err(AppError::from)?;
+    Ok((id, source_path, target))
 }
