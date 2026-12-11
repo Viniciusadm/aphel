@@ -438,7 +438,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | --- | --- | --- |
 | `customer_portal_access_exists` | 409 | The person already reaches this company in the customer area. |
 | `customer_portal_access_not_found` | 404 | The access to the customer area was not found. |
-| `customer_portal_invalid_request` | 422 | The request has an invalid identifier or lacks `company_id` and `person_id`. |
+| `customer_portal_invalid_request` | 422 | The request has an invalid identifier, lacks `company_id` and `person_id`, or chooses no company for a bulk access. |
 | `customer_portal_invalid_role` | 422 | The role is not one of the customer area roles. |
 | `customer_portal_invite_not_sent` | 503 | The invitation email could not be sent; check the SMTP settings. |
 | `customer_portal_no_access` | 403 | The signed-in customer does not reach this company, or their role does not see the section. |

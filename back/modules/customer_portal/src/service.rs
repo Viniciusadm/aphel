@@ -83,7 +83,7 @@ pub(crate) async fn linked_companies(
     Ok(companies)
 }
 
-fn validate_role(ctx: &Ctx<'_>, role: &str) -> Result<String, AppError> {
+pub(crate) fn validate_role(ctx: &Ctx<'_>, role: &str) -> Result<String, AppError> {
     let role = role.trim();
     if roles::catalog(ctx).iter().any(|known| known.key == role) {
         Ok(role.to_owned())

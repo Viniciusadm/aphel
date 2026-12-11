@@ -31,6 +31,16 @@ export interface LinkedCompany {
   has_access: boolean
 }
 
+export interface BulkAccessSummary {
+  queued: boolean
+  companies: number
+  granted: number
+  invited: number
+  already: number
+  without_email: number
+  failed: number
+}
+
 const BASE = '/v1/customer-portal'
 
 export const portalKeys = {
@@ -50,6 +60,8 @@ export const portalApi = {
   change: (id: string, role: string) => api.patch<PortalAccess>(`${BASE}/access/${encodeURIComponent(id)}`, { role }),
   revoke: (id: string) => api.delete<void>(`${BASE}/access/${encodeURIComponent(id)}`),
   invite: (id: string) => api.post<PortalAccess>(`${BASE}/access/${encodeURIComponent(id)}/invite`),
+  bulk: (body: { company_ids: string[]; all_companies: boolean; role: string; invite: boolean }) =>
+    api.post<BulkAccessSummary>(`${BASE}/access/bulk`, body),
 }
 
 export function usePortalRoles() {

@@ -5,7 +5,7 @@
     "title": "Customer area",
     "description": "Who signs in to the customer area on the site and what they see in each company.",
     "companyEmpty": "Nobody from this company reaches the customer area",
-    "companyHint": "To give access, open the page of a person linked to this company.",
+    "companyHint": "To give one person access, open their record; to give every contact access at once, use \"Give access to the contacts\".",
     "personEmpty": "This person does not reach the customer area yet",
     "grant": "Give access",
     "role": "Role",
@@ -40,6 +40,17 @@
     "customer_portal_invalid_role": "Choose one of the roles",
     "customer_portal_person_without_email": "Add the person's email to invite them",
     "customer_portal_invite_not_sent": "The invitation was not sent: check the email settings",
-    "customer_portal_record_not_found": "Person or company not found"
+    "customer_portal_record_not_found": "Person or company not found",
+    "customer_portal_invalid_request": "Choose at least one company"
+  },
+  "bulk": {
+    "open": "Give access to the contacts",
+    "title": "Give the company's contacts access",
+    "description": "Everyone linked to the company who has an email and does not reach the customer area yet gets access with the chosen role. Those who already have access stay as they are.",
+    "everyCompany": "Do the same for every company",
+    "everyCompanyHelp": "Runs in the background and may take a few minutes; the accesses show up on each company as they are ready.",
+    "submit": "Give access",
+    "queued": "The accesses are being given in the background",
+    "done": "{{granted}} access(es) given, {{invited}} invitation(s) sent. Already had access: {{already}}. Without email: {{withoutEmail}}. Failed: {{failed}}."
   }
 }

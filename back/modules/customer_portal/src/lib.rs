@@ -1,3 +1,4 @@
+mod bulk;
 mod http;
 mod roles;
 mod sections;
@@ -114,6 +115,7 @@ impl Module for CustomerPortalModule {
             "Customer area: who reaches which company, with which role",
         )
         .routes(|_| http::router());
+        app.job(bulk::handler);
         app.on(RecordPurged, DEFAULT_PRIORITY, |ctx, args| {
             Box::pin(forget(ctx, args))
         });

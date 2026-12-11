@@ -25,6 +25,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(list_access, grant_access))
         .routes(routes!(change_access, revoke_access))
         .routes(routes!(invite_access))
+        .routes(routes!(bulk_access))
         .routes(routes!(linked_companies))
 }
 
@@ -265,6 +266,24 @@ async fn invite_access(
     let id = Uuid::parse_str(access_id.trim()).map_err(|_| service::not_found())?;
     let row = service::invite(&ctx, id).await?;
     Ok(Json(Data::new(present(&ctx, row).await?)))
+}
+
+#[utoipa::path(post, path = "/customer-portal/access/bulk", tag = TAG, operation_id = "customer_portal_access_bulk",
+    security(("session_cookie" = [])),
+    description = "Gives every person linked to the chosen companies (`company_ids`, or `all_companies`) who has an email and no access yet access to the customer area with `role`, and with `invite` emails each one the invitation. Up to 10 companies run at once and return the counts; more companies or `all_companies` run in the background (`queued`) and finish with the `customer_portal.bulk_access_completed` event. Each access publishes `customer_portal.access_granted`. Needs `customer_portal.manage`.",
+    request_body = crate::bulk::BulkAccessRequest,
+    responses(
+        (status = 200, description = "Counts, or `queued` when it runs in the background", body = Data<crate::bulk::BulkAccessSummary>),
+        (status = 403, description = "Missing permission (`permission_denied`)", body = ErrorEnvelope),
+        (status = 422, description = "No company chosen or invalid id (`customer_portal_invalid_request`), unknown role (`customer_portal_invalid_role`)", body = ErrorEnvelope),
+    ))]
+async fn bulk_access(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    JsonBody(request): JsonBody<crate::bulk::BulkAccessRequest>,
+) -> Result<Json<Data<crate::bulk::BulkAccessSummary>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    Ok(Json(Data::new(crate::bulk::start(&ctx, request).await?)))
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

@@ -15,6 +15,8 @@ Access is given person by person, to a company the person is linked to (the main
 2. Choose **Dar acesso**, the company and the role, and keep **Enviar convite por e-mail agora** on.
 3. The person receives an email with a link to create the password, valid for 7 days. After that, they sign in on the site with their email. A lost link is replaced with **Reenviar convite** or by the person with *Forgot password*.
 
+**Many at once.** On the company's page, **Dar acesso aos contatos** gives every person whose main company is that one, who has an email and does not reach it yet, access with the chosen role, and sends the invitations. Turn on **Fazer o mesmo em todas as empresas** to do it for every company: it runs in the background and ends with the `customer_portal.bulk_access_completed` event, with the counts. Over the API, `POST /api/v1/customer-portal/access/bulk` takes `company_ids` or `all_companies`, `role` and `invite`.
+
 The company's page lists who reaches it, where the role can be changed, the invitation sent again and the access removed. Removing an access keeps the customer account; it just no longer sees that company. Giving access needs the permission `customer_portal.manage` (administrators and managers by default) and sending the invitation needs outgoing email (SMTP).
 
 **Roles.** `admin` sees every section. The other roles come from the installed sections: each section says which roles see it, and a section that names none is seen by everyone with access to the company. A plugin of payroll may declare a `payroll` role, for example, so the person who only handles payroll sees just that section.

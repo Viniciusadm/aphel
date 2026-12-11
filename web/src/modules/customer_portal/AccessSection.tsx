@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { DoorOpen, Mail, Plus, Trash2 } from 'lucide-react'
+import { DoorOpen, Mail, Plus, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
@@ -35,6 +35,7 @@ const KNOWN_ERRORS = [
   'customer_portal_person_without_email',
   'customer_portal_invite_not_sent',
   'customer_portal_record_not_found',
+  'customer_portal_invalid_request',
 ]
 
 function useNotifyKnown() {
@@ -55,8 +56,26 @@ function roleLabel(roles: PortalRole[], key: string, language: string): string {
 
 export function CompanyAccessSection({ recordId, readOnly }: RecordTabRenderProps) {
   const t = useModuleTranslation(CUSTOMER_PORTAL_KEY)
+  const [bulk, setBulk] = useState(false)
   return (
-    <AccessList field="company_id" id={recordId} readOnly={readOnly} empty={t('section.companyEmpty')} hint={t('section.companyHint')} />
+    <>
+      <AccessList
+        field="company_id"
+        id={recordId}
+        readOnly={readOnly}
+        empty={t('section.companyEmpty')}
+        hint={t('section.companyHint')}
+        action={
+          readOnly ? undefined : (
+            <Button size="sm" variant="outline" onClick={() => setBulk(true)}>
+              <Users aria-hidden="true" />
+              {t('bulk.open')}
+            </Button>
+          )
+        }
+      />
+      {bulk && <BulkDialog companyId={recordId} onClose={() => setBulk(false)} />}
+    </>
   )
 }
 
@@ -288,6 +307,75 @@ function GrantDialog({ personId, onClose }: { personId: string; onClose: () => v
             </NativeSelect>
           </Field>
           <ToggleField label={t('grant.invite')} description={t('grant.inviteHelp')} checked={invite} onCheckedChange={setInvite} />
+        </DialogForm>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function BulkDialog({ companyId, onClose }: { companyId: string; onClose: () => void }) {
+  const t = useModuleTranslation(CUSTOMER_PORTAL_KEY)
+  const { i18n } = useTranslation()
+  const roles = usePortalRoles()
+  const invalidate = useInvalidatePortal()
+  const notifyKnown = useNotifyKnown()
+  const [role, setRole] = useState('admin')
+  const [invite, setInvite] = useState(true)
+  const [everyCompany, setEveryCompany] = useState(false)
+  const run = useMutation({
+    mutationFn: () =>
+      portalApi.bulk({ company_ids: everyCompany ? [] : [companyId], all_companies: everyCompany, role, invite }),
+    onSuccess: (summary) => {
+      if (summary.queued) {
+        notifySuccess(t('bulk.queued'))
+      } else {
+        notifySuccess(
+          t('bulk.done', {
+            granted: summary.granted,
+            invited: summary.invited,
+            already: summary.already,
+            withoutEmail: summary.without_email,
+            failed: summary.failed,
+          }),
+        )
+      }
+      void invalidate()
+      onClose()
+    },
+    onError: notifyKnown,
+  })
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogForm
+          title={t('bulk.title')}
+          description={t('bulk.description')}
+          cancelLabel={t('section.cancel')}
+          submitLabel={run.isPending ? t('grant.saving') : t('bulk.submit')}
+          onCancel={onClose}
+          pending={run.isPending}
+          submitDisabled={run.isPending}
+          onSubmit={(event) => {
+            event.preventDefault()
+            run.mutate()
+          }}
+        >
+          <Field id="portal-bulk-role" label={t('section.role')} description={t('grant.roleHelp')}>
+            <NativeSelect id="portal-bulk-role" value={role} onValueChange={setRole}>
+              {(roles.data ?? []).map((item) => (
+                <option key={item.key} value={item.key}>
+                  {roleLabel(roles.data ?? [], item.key, i18n.language)}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <ToggleField label={t('grant.invite')} description={t('grant.inviteHelp')} checked={invite} onCheckedChange={setInvite} />
+          <ToggleField
+            label={t('bulk.everyCompany')}
+            description={t('bulk.everyCompanyHelp')}
+            checked={everyCompany}
+            onCheckedChange={setEveryCompany}
+          />
         </DialogForm>
       </DialogContent>
     </Dialog>

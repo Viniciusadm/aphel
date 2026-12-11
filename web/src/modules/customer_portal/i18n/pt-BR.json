@@ -5,7 +5,7 @@
     "title": "Área do cliente",
     "description": "Quem entra na área do cliente no site e o que vê em cada empresa.",
     "companyEmpty": "Ninguém desta empresa acessa a área do cliente",
-    "companyHint": "Para dar acesso, abra a ficha da pessoa vinculada a esta empresa.",
+    "companyHint": "Para dar acesso a uma pessoa, abra a ficha dela; para dar a todos os contatos de uma vez, use \"Dar acesso aos contatos\".",
     "personEmpty": "Esta pessoa ainda não acessa a área do cliente",
     "grant": "Dar acesso",
     "role": "Papel",
@@ -40,6 +40,17 @@
     "customer_portal_invalid_role": "Escolha um dos papéis",
     "customer_portal_person_without_email": "Cadastre o e-mail da pessoa para convidá-la",
     "customer_portal_invite_not_sent": "O convite não saiu: confira o envio de e-mail nas configurações",
-    "customer_portal_record_not_found": "Pessoa ou empresa não encontrada"
+    "customer_portal_record_not_found": "Pessoa ou empresa não encontrada",
+    "customer_portal_invalid_request": "Escolha ao menos uma empresa"
+  },
+  "bulk": {
+    "open": "Dar acesso aos contatos",
+    "title": "Dar acesso aos contatos da empresa",
+    "description": "Todas as pessoas vinculadas à empresa que têm e-mail e ainda não acessam a área do cliente recebem acesso com o papel escolhido. Quem já tem acesso fica como está.",
+    "everyCompany": "Fazer o mesmo em todas as empresas",
+    "everyCompanyHelp": "Roda em segundo plano e pode levar alguns minutos; os acessos aparecem em cada empresa conforme ficam prontos.",
+    "submit": "Dar acesso",
+    "queued": "Os acessos estão sendo dados em segundo plano",
+    "done": "{{granted}} acesso(s) dado(s), {{invited}} convite(s) enviado(s). Já tinham acesso: {{already}}. Sem e-mail: {{withoutEmail}}. Falhas: {{failed}}."
   }
 }
