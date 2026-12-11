@@ -39,7 +39,7 @@ The page notices the link by itself and shows the account name. **Desvincular** 
 
 - The assistant sees only what the user sees in Aphel: the same record types, rows and fields. Fields marked as sensitive (passwords, access credentials) are never shown or changed through it.
 - It searches records by name and by document (CNPJ or CPF, with or without punctuation), filters by field values and reads a record with every visible field.
-- To change data it sends a summary such as "Folha de ponto: Não → Sim" with **Confirmar** and **Cancelar** buttons. Nothing is saved before **Confirmar**. The change runs with the user's permissions at that moment, through the same validation, field locks and audit as a change made on the screen; the record history shows the user acting through the assistant.
+- To change data it sends a summary such as "Folha de ponto: Não → Sim" with **Confirmar** and **Cancelar** buttons. Nothing is saved before **Confirmar**. The change runs with the user's permissions at that moment, through the same validation, field locks and audit as a change made on the screen, and the record history shows the user as its author. The confirmed change also stays in the private conversation with the assistant.
 - A confirmation is valid for 10 minutes, and a new message cancels the one waiting.
 - Tools that modules and plugins expose to AI are available too: tools that only read run directly, and tools that change something ask for the same confirmation.
 

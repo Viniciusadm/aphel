@@ -288,7 +288,7 @@ impl<'a> Turn<'a> {
         if scope.require(&USE).is_err() {
             return Ok(None);
         }
-        Ok(Some(scope.acting_as(ACTOR, link.id.to_string())))
+        Ok(Some(scope))
     }
 
     async fn answer(
