@@ -286,6 +286,11 @@ fn push_request_filter(builder: &mut QueryBuilder<MySql>, filter: &RequestListFi
     if let Some(status) = filter.status {
         builder.push(" AND r.status = ").push_bind(status.as_str());
     }
+    if let Some(moment) = &filter.moment {
+        builder
+            .push(" AND r.moment = ")
+            .push_bind(moment.as_str().to_owned());
+    }
 }
 
 #[derive(Clone)]

@@ -136,6 +136,8 @@
     },
     "status": "Status",
     "allStatuses": "All statuses",
+    "moment": "Type",
+    "allMoments": "All types",
     "emptyTitle": "Nothing here",
     "empty": {
       "pending_for_me": "No requests are waiting for your decision.",

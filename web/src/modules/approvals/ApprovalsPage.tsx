@@ -11,7 +11,7 @@ import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { ListSkeleton } from '@/sdk/settings'
 import { formatDateTime, NativeSelect, useRecordFormatting } from '@/sdk'
 import { cn } from '@/lib/utils'
-import {useApprovalInbox} from '@/sdk'
+import { useApprovalInbox, useApprovalMoments } from '@/sdk'
 import { ApprovalStatusBadge } from './components/StatusBadge'
 import { NewRequestDialog } from './components/NewRequestDialog'
 import { RequestActions } from './components/RequestActions'
@@ -76,7 +76,17 @@ function ApprovalRequests({ canManage }: { canManage: boolean }) {
   const [box, setBox] = useState<ApprovalBox>('pending_for_me')
   const [status, setStatus] = useState<ApprovalStatus | ''>('pending')
   const [page, setPage] = useState(1)
-  const inbox = useApprovalInbox({ box, status: status || undefined, page })
+  const [params, setParams] = useSearchParams()
+  const moment = params.get('moment') ?? ''
+  const moments = useApprovalMoments()
+  const selectMoment = (next: string) => {
+    const query = new URLSearchParams(params)
+    if (next) query.set('moment', next)
+    else query.delete('moment')
+    setParams(query, { replace: true })
+    setPage(1)
+  }
+  const inbox = useApprovalInbox({ box, status: status || undefined, moment: moment || undefined, page })
 
   let body
   if (inbox.isPending) {
@@ -128,6 +138,27 @@ function ApprovalRequests({ canManage }: { canManage: boolean }) {
                 {APPROVAL_STATUSES.map((item) => (
                   <option key={item} value={item}>
                     {t(`status.${item}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            ),
+          },
+          {
+            key: 'moment',
+            label: t('inbox.moment'),
+            active: moment !== '',
+            showLabel: true,
+            control: (
+              <NativeSelect
+                aria-label={t('inbox.moment')}
+                className="w-full md:w-52"
+                value={moment}
+                onChange={(event) => selectMoment(event.target.value)}
+              >
+                <option value="">{t('inbox.allMoments')}</option>
+                {(moments.data ?? []).map((item) => (
+                  <option key={item.moment} value={item.moment}>
+                    {t(`moments.${momentKey(item.moment)}`, { defaultValue: item.label })}
                   </option>
                 ))}
               </NativeSelect>

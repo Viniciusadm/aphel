@@ -736,7 +736,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Approval requests, newest first. With `record_type` + `record_id`: every request of the record (needs read access to the record). Otherwise by `box`: `pending_for_me` (default; pending requests waiting for a decision of the current user in the current step), `requested_by_me` or `all` (needs `approvals.manage`). `status` narrows the result. */
+        /** @description Approval requests, newest first. With `record_type` + `record_id`: every request of the record (needs read access to the record). Otherwise by `box`: `pending_for_me` (default; pending requests waiting for a decision of the current user in the current step), `requested_by_me` or `all` (needs `approvals.manage`). `status` and `moment` (such as `ai_agent_action`, see `/approval-moments`) narrow the result. */
         get: operations["approval_requests_list"];
         put?: never;
         /** @description Asks for the approvals a record needs at a moment (`on_demand`, `stage_change` with `target_id` = stage, `quote_send`), usually after a 409 `approval_required`. For every active policy of the type and moment whose condition matches the record, opens a request (`approval.requested`, approvers of the first step notified) unless one is already pending or approved and not yet used. `policy_key` restricts the submission to one policy. `outcome` is `not_required` (no policy applies), `pending` or `approved` (every applicable policy already approved: retry the change). Needs edit access to the record. */
@@ -31795,6 +31795,8 @@ export interface operations {
                 /** @example pending_for_me */
                 box?: string;
                 status?: components["schemas"]["ApprovalStatus"];
+                /** @example ai_agent_action */
+                moment?: string;
                 page?: number;
                 per_page?: number;
             };

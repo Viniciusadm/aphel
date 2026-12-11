@@ -62,6 +62,7 @@ fn requests<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
                 record_id: Some(input.record_id),
                 box_name: None,
                 status: input.status.map(Into::into),
+                moment: None,
             },
             input.page.window(),
         )

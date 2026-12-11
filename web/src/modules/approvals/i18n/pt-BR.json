@@ -136,6 +136,8 @@
     },
     "status": "Situação",
     "allStatuses": "Todas as situações",
+    "moment": "Tipo",
+    "allMoments": "Todos os tipos",
     "emptyTitle": "Nada por aqui",
     "empty": {
       "pending_for_me": "Nenhum pedido aguarda a sua decisão.",

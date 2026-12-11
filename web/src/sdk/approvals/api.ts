@@ -20,6 +20,7 @@ const id = encodeURIComponent
 export interface ApprovalInboxFilter {
   box: ApprovalBox
   status?: ApprovalStatus
+  moment?: string
   page: number
 }
 
@@ -31,8 +32,8 @@ export const approvalsKeys = {
   policy: (policyId: string) => [...approvalsKeys.policies(), 'detail', policyId] as const,
   requests: () => [...approvalsKeys.all, 'requests'] as const,
   inbox: (filter: ApprovalInboxFilter) => [...approvalsKeys.requests(), 'inbox', filter] as const,
-  record: (recordType: string, recordId: string) =>
-    [...approvalsKeys.requests(), 'record', recordType, recordId] as const,
+  record: (recordType: string, recordId: string, moment?: string) =>
+    [...approvalsKeys.requests(), 'record', recordType, recordId, moment ?? null] as const,
   request: (requestId: string) => [...approvalsKeys.requests(), 'detail', requestId] as const,
   pendingCount: () => [...approvalsKeys.requests(), 'pending-count'] as const,
   quoteAvailable: () => [...approvalsKeys.all, 'quote-available'] as const,
@@ -60,13 +61,14 @@ export const approvalsApi = {
       query: {
         box: filter.box,
         status: filter.status,
+        moment: filter.moment,
         page: filter.page,
         per_page: APPROVALS_PER_PAGE,
       },
     }),
-  forRecord: (recordType: string, recordId: string) =>
+  forRecord: (recordType: string, recordId: string, moment?: string) =>
     api.get<Page<ApprovalRequest>>('/v1/approval-requests', {
-      query: { record_type: recordType, record_id: recordId, per_page: 100 },
+      query: { record_type: recordType, record_id: recordId, moment, per_page: 100 },
     }),
   pendingCount: () => api.get<ApprovalPendingCount>('/v1/approval-requests/pending-count'),
   getRequest: (requestId: string) => api.get<ApprovalRequest>(`/v1/approval-requests/${id(requestId)}`),
@@ -95,10 +97,10 @@ export function useApprovalInbox(filter: ApprovalInboxFilter) {
   })
 }
 
-export function useRecordApprovalRequests(recordType: string, recordId: string) {
+export function useRecordApprovalRequests(recordType: string, recordId: string, moment?: string) {
   return useQuery({
-    queryKey: approvalsKeys.record(recordType, recordId),
-    queryFn: async () => (await approvalsApi.forRecord(recordType, recordId)).data,
+    queryKey: approvalsKeys.record(recordType, recordId, moment),
+    queryFn: async () => (await approvalsApi.forRecord(recordType, recordId, moment)).data,
     enabled: Boolean(recordType && recordId),
   })
 }

@@ -318,7 +318,7 @@ async fn delete_approval_policy(
     tag = TAG,
     operation_id = "approval_requests_list",
     security(("session_cookie" = [])),
-    description = "Approval requests, newest first. With `record_type` + `record_id`: every request of the record (needs read access to the record). Otherwise by `box`: `pending_for_me` (default; pending requests waiting for a decision of the current user in the current step), `requested_by_me` or `all` (needs `approvals.manage`). `status` narrows the result.",
+    description = "Approval requests, newest first. With `record_type` + `record_id`: every request of the record (needs read access to the record). Otherwise by `box`: `pending_for_me` (default; pending requests waiting for a decision of the current user in the current step), `requested_by_me` or `all` (needs `approvals.manage`). `status` and `moment` (such as `ai_agent_action`, see `/approval-moments`) narrow the result.",
     params(ApprovalRequestListParams, PaginationQuery),
     responses(
         (status = 200, description = "Approval requests", body = Page<ApprovalRequestResponse>),
@@ -865,6 +865,8 @@ pub(crate) struct ApprovalRequestListParams {
     #[param(example = "pending_for_me")]
     pub(crate) box_name: Option<String>,
     pub(crate) status: Option<ApprovalStatusSchema>,
+    #[param(example = "ai_agent_action")]
+    pub(crate) moment: Option<String>,
 }
 
 impl ApprovalRequestListParams {
@@ -874,6 +876,7 @@ impl ApprovalRequestListParams {
             record_id: self.record_id,
             box_name: self.box_name,
             status: self.status.map(Into::into),
+            moment: self.moment,
         }
     }
 }

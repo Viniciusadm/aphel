@@ -802,8 +802,22 @@ pub(crate) async fn list_requests(
     query: RequestListQuery,
     window: ListWindow,
 ) -> Result<Listing<RequestView>, AppError> {
+    let moment = match query
+        .moment
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
+        None => None,
+        Some(value) => Some(
+            ApprovalMoment::parse(value)
+                .filter(|moment| crate::moments::definition(moment).is_some())
+                .ok_or_else(|| invalid("moment", "is not a known approval moment"))?,
+        ),
+    };
     let mut filter = RequestListFilter {
         status: query.status,
+        moment,
         ..RequestListFilter::default()
     };
     match (query.record_type.as_deref(), query.record_id.as_deref()) {

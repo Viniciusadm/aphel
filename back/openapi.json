@@ -4736,7 +4736,7 @@
         "tags": [
           "approvals"
         ],
-        "description": "Approval requests, newest first. With `record_type` + `record_id`: every request of the record (needs read access to the record). Otherwise by `box`: `pending_for_me` (default; pending requests waiting for a decision of the current user in the current step), `requested_by_me` or `all` (needs `approvals.manage`). `status` narrows the result.",
+        "description": "Approval requests, newest first. With `record_type` + `record_id`: every request of the record (needs read access to the record). Otherwise by `box`: `pending_for_me` (default; pending requests waiting for a decision of the current user in the current step), `requested_by_me` or `all` (needs `approvals.manage`). `status` and `moment` (such as `ai_agent_action`, see `/approval-moments`) narrow the result.",
         "operationId": "approval_requests_list",
         "parameters": [
           {
@@ -4771,6 +4771,15 @@
             "schema": {
               "$ref": "#/components/schemas/ApprovalStatus"
             }
+          },
+          {
+            "name": "moment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ai_agent_action"
           },
           {
             "name": "page",

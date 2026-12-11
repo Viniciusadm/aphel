@@ -292,6 +292,7 @@ pub(crate) struct RequestListFilter {
     pub(crate) awaiting: Option<UserId>,
     pub(crate) requested_by: Option<UserId>,
     pub(crate) status: Option<ApprovalStatus>,
+    pub(crate) moment: Option<ApprovalMoment>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -300,6 +301,7 @@ pub(crate) struct RequestListQuery {
     pub(crate) record_id: Option<String>,
     pub(crate) box_name: Option<String>,
     pub(crate) status: Option<ApprovalStatus>,
+    pub(crate) moment: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
