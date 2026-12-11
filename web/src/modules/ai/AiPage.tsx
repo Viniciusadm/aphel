@@ -34,7 +34,6 @@ import { useSlotEntries } from '@/kernel/modules/slots'
 import { MANAGE_PERMISSION as AGENTS_MANAGE_PERMISSION } from './agents/api'
 import { RulesPanel } from './fields/RulesPanel'
 import { MANAGE_PERMISSION as FIELDS_MANAGE_PERMISSION, REVIEW_PATH } from './fields/api'
-import { AGENT_ACTION_MOMENT } from './agents/slots'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { UrlTabs, type UrlTab } from '@/components/ui/url-tabs'
@@ -145,7 +144,7 @@ function HowItWorks() {
     { key: 'agents', to: hasPermission(AGENTS_MANAGE_PERMISSION) ? '?tab=agents' : '' },
   ]
   if (knowledgeActive) items.push({ key: 'knowledge', to: '/knowledge' })
-  if (approvalsActive) items.push({ key: 'approvals', to: `/approvals?moment=${AGENT_ACTION_MOMENT}` })
+  if (approvalsActive) items.push({ key: 'approvals', to: `${REVIEW_PATH}?tab=agent-actions` })
   return (
     <section className="grid gap-3" aria-label={t('how.title')}>
       <div className="grid gap-0.5">

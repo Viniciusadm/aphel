@@ -4,7 +4,7 @@ import type { RecordItem, RecordsPage } from '@/sdk'
 
 export const INBOUND_RECORD_TYPE = 'tickets.inbound'
 export const TICKETS_TRIAGE = 'tickets.triage'
-export const TRIAGE_PATH = '/tickets/triage'
+export const TRIAGE_PATH = '/ai-review?tab=separated'
 export const NOT_TICKET = 'not_ticket'
 export const AWAITING_CONTACT = 'awaiting_contact'
 export type TriageTab = typeof NOT_TICKET | typeof AWAITING_CONTACT

@@ -276,5 +276,12 @@
       "missing": "Agents ask for approval but no one approves on {{types}}. Without it they hand the ticket to the team without acting.",
       "configure": "Choose in the agent"
     }
+  },
+  "agentActions": {
+    "tab": "Agent actions",
+    "help": "What agents want to do and is waiting for your approval. Approve or reject here; the agent resumes where it stopped.",
+    "all": "See all in Approvals",
+    "emptyTitle": "No action waiting for you",
+    "emptyDescription": "When an agent asks for approval to act, it shows up here."
   }
 }

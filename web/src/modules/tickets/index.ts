@@ -1,12 +1,12 @@
-import { Inbox, LifeBuoy, PhoneIncoming, Plus } from 'lucide-react'
+import { LifeBuoy, PhoneIncoming, Plus } from 'lucide-react'
 import { defineModule } from '@/kernel/modules/define'
 import i18n from '@/i18n'
 import { CreateTicketDialog } from './CreateTicketDialog'
 import { PhoneTicketDialog } from './PhoneTicketDialog'
 import { TICKET_RECORD_TYPE, TICKETS_CREATE, TICKETS_PATH, TICKETS_READ } from './resource'
 import { ticketsRoutes } from './routes'
-import { TICKETS_TRIAGE, TRIAGE_PATH } from './triage-api'
-import { TriageNavBadge } from './TriageNavBadge'
+import { AWAITING_CONTACT, NOT_TICKET, TICKETS_TRIAGE, useTriageCount } from './triage-api'
+import { lazyComponent } from '@/lib/lazy-component'
 import { InboundSettings, InboundStep } from './InboundSettings'
 import { SETTINGS_MANAGE } from '@/sdk'
 import { createElement } from 'react'
@@ -25,6 +25,9 @@ import {
   type ByTeamData,
   type QueueData,
 } from './widgets'
+
+const SeparatedMessages = lazyComponent(async () => (await import('./TriageTabs')).SeparatedMessages)
+const RequestsWithoutContact = lazyComponent(async () => (await import('./TriageTabs')).RequestsWithoutContact)
 
 const ticketsModule = defineModule({
   key: 'tickets',
@@ -56,7 +59,27 @@ const ticketsModule = defineModule({
       skeleton: () => createElement(BriefWidgetSkeleton),
     })
     app.nav({ section: 'records', to: TICKETS_PATH, label: 'nav', icon: LifeBuoy, permission: [TICKETS_READ], order: 5 })
-    app.nav({ section: 'records', to: TRIAGE_PATH, label: 'triage.nav', icon: Inbox, permission: [TICKETS_TRIAGE], order: 6, badge: TriageNavBadge })
+    app.filter('ai.review.tabs', (tabs) => [
+      ...tabs,
+      {
+        key: 'no-contact',
+        order: 20,
+        label: { ns: 'tickets', key: 'triage.tabs.awaitingContact' },
+        permission: TICKETS_TRIAGE,
+        actionable: true,
+        Content: RequestsWithoutContact,
+        useCount: () => useTriageCount(AWAITING_CONTACT).data,
+      },
+      {
+        key: 'separated',
+        order: 50,
+        label: { ns: 'tickets', key: 'triage.tabs.notTicket' },
+        permission: TICKETS_TRIAGE,
+        actionable: false,
+        Content: SeparatedMessages,
+        useCount: () => useTriageCount(NOT_TICKET).data,
+      },
+    ])
     app.keybinding({ id: 'tickets.go', label: 'nav', to: TICKETS_PATH, keys: ['g k'], permission: [TICKETS_READ] })
     app.createAction({
       id: 'ticket',

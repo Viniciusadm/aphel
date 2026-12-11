@@ -459,5 +459,17 @@
       "ready": "Every agent can search the base.",
       "missing": "Without the knowledge base search tool: {{agents}}. Articles never reach them."
     }
+  },
+  "review": {
+    "title": "AI review",
+    "description": "Everything the AI left for a person to decide: agent actions waiting for approval, requests without a contact, uncertain values, corrections that become examples and messages sorted out by triage.",
+    "emptyTitle": "Nothing to review",
+    "emptyDescription": "When the AI needs a person, it shows up here.",
+    "pending_one": "{{count}} item waiting for review",
+    "pending_other": "{{count}} items waiting for review",
+    "tabs": {
+      "uncertain": "Uncertain values",
+      "corrections": "Corrections"
+    }
   }
 }

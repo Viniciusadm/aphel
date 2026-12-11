@@ -61,7 +61,7 @@ Changes made by the AI appear in the record history with the AI as the author an
 
 ## The review queue
 
-Open **Revisão da IA** in the main menu. It has two tabs.
+Open **Revisão da IA** in the main menu. Besides the tabs of other modules (agent actions waiting for approval, requests without a contact, messages sorted out by triage), it has two tabs for the AI fields. The menu shows how many items need someone: agent actions for you, requests without a contact and uncertain values.
 
 ### Valores incertos
 
@@ -69,9 +69,9 @@ Values the AI was not sure about, one per line, with the record, the value, the 
 
 A good routine: whoever triages the queue opens it a few times a day, accepts what is right, dismisses what is wrong and fixes the field on the record when the right value is a different one.
 
-### Correções para aprovar
+### Correções
 
-When someone changes a value the AI filled, the correction shows up here as **Pendentes**. Corrections made in **Chamados › Triagem** arrive here too, already approved. Each example shows the **Texto analisado**, what **A IA escolheu** and the **Valor certo**.
+When someone changes a value the AI filled, the correction shows up here as **Pendentes**. Corrections made in the triage tabs arrive here too, already approved. Each example shows the **Texto analisado**, what **A IA escolheu** and the **Valor certo**.
 
 1. Read the text and check the correction makes sense. A correction made by mistake teaches the AI the wrong thing.
 2. Optionally write an **Orientação para a IA**: the rule behind the correction, for example *"segunda via sempre é Financeiro"*. Select **Salvar orientação**.

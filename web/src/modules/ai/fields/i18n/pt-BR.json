@@ -38,8 +38,6 @@
     "cancel": "Cancelar"
   },
   "review": {
-    "title": "Revisão da IA",
-    "description": "Valores que a IA preencheu sem certeza e correções que viram exemplos para as próximas classificações. As correções feitas em Chamados › Triagem também chegam aqui.",
     "suggestions": "Valores incertos",
     "examples": "Correções para aprovar",
     "emptySuggestionsTitle": "Nada para revisar",

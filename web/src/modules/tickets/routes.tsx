@@ -1,6 +1,7 @@
-import type { RouteObject } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 import { Overridable } from '@/kernel/modules/Overridable'
 import './resource'
+import { TRIAGE_PATH } from './triage-api'
 
 export const ticketsRoutes: RouteObject[] = [
   {
@@ -13,13 +14,7 @@ export const ticketsRoutes: RouteObject[] = [
           return { element: <Overridable id="tickets.ListPage" component={TicketsPage} /> }
         },
       },
-      {
-        path: 'triage',
-        lazy: async () => {
-          const { TriagePage } = await import('./TriagePage')
-          return { element: <Overridable id="tickets.TriagePage" component={TriagePage} /> }
-        },
-      },
+      { path: 'triage', element: <Navigate to={TRIAGE_PATH} replace /> },
       {
         path: ':id',
         lazy: async () => {

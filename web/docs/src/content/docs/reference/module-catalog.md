@@ -36,7 +36,7 @@ The kernel is part of every build and cannot be disabled. It owns the host (HTTP
 
 ### Artificial intelligence (`ai`)
 
-Summaries, next-step suggestions, a writing assistant and natural language queries with a configurable AI provider, fields filled by AI with a review queue, and AI agents that help on records or work on them alone. One settings screen, **Integrações › Inteligência artificial**, with the tabs Visão geral, Conexão, Triagem, Agentes and Uso e custo.
+Summaries, next-step suggestions, a writing assistant and natural language queries with a configurable AI provider, fields filled by AI with a review queue, and AI agents that help on records or work on them alone. One settings screen, **Integrações › Inteligência artificial**, with the tabs Visão geral, Conexão, Entrada, Classificação, Agentes and Uso e custo, and one queue, **Revisão da IA**, for everything the AI leaves to a person.
 
 | | |
 | --- | --- |

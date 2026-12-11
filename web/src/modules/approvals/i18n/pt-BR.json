@@ -276,5 +276,12 @@
       "missing": "Agentes pedem aprovação, mas ninguém aprova em {{types}}. Sem isso, eles passam o chamado para a equipe sem agir.",
       "configure": "Escolher no agente"
     }
+  },
+  "agentActions": {
+    "tab": "Ações do agente",
+    "help": "O que os agentes querem fazer e esperam a sua aprovação. Aprove ou recuse aqui; o agente continua de onde parou.",
+    "all": "Ver todas em Aprovações",
+    "emptyTitle": "Nenhuma ação esperando você",
+    "emptyDescription": "Quando um agente pedir aprovação para agir, aparece aqui."
   }
 }

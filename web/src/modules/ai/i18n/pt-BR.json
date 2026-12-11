@@ -459,5 +459,17 @@
       "ready": "Todos os agentes podem buscar na base.",
       "missing": "Sem a ferramenta de buscar na base: {{agents}}. Os artigos não chegam a eles."
     }
+  },
+  "review": {
+    "title": "Revisão da IA",
+    "description": "Tudo o que a IA deixou para uma pessoa decidir: ações do agente esperando aprovação, pedidos sem contato, valores incertos, correções que viram exemplos e mensagens separadas pela triagem.",
+    "emptyTitle": "Nada para revisar",
+    "emptyDescription": "Quando a IA precisar de uma pessoa, aparece aqui.",
+    "pending_one": "{{count}} item esperando revisão",
+    "pending_other": "{{count}} itens esperando revisão",
+    "tabs": {
+      "uncertain": "Valores incertos",
+      "corrections": "Correções"
+    }
   }
 }

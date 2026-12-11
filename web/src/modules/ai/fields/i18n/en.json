@@ -38,8 +38,6 @@
     "cancel": "Cancel"
   },
   "review": {
-    "title": "AI review",
-    "description": "Values the AI filled without certainty and corrections that become examples for the next classifications. Corrections made in Tickets › Triage also arrive here.",
     "suggestions": "Uncertain values",
     "examples": "Corrections to approve",
     "emptySuggestionsTitle": "Nothing to review",

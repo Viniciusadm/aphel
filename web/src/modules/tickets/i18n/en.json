@@ -107,15 +107,10 @@
     }
   },
   "triage": {
-    "nav": "Triage",
-    "title": "Message triage",
-    "description": "Received messages that did not become tickets: the ones that look like spam, offers or unrelated, and requests from people who are not contacts yet. Every correction teaches the AI.",
-    "pending_one": "{{count}} request without a contact",
-    "pending_other": "{{count}} requests without a contact",
     "error": "The triage could not be loaded.",
     "tabs": {
-      "notTicket": "Spam, offers and unrelated",
-      "awaitingContact": "Requests without a contact"
+      "notTicket": "Sorted-out messages",
+      "awaitingContact": "Requests without contact"
     },
     "empty": {
       "notTicket": "Nothing set aside as spam or offers",
@@ -169,6 +164,10 @@
       "add": "Add",
       "empty": "No sender rule yet",
       "remove": "Remove"
+    },
+    "help": {
+      "notTicket": "Messages triage did not turn into tickets: spam, offers and unrelated. If one is a request, open the ticket; the AI learns from the correction.",
+      "awaitingContact": "Requests from senders without a contact. Link an existing contact or create one to open the ticket."
     }
   },
   "inbound": {

@@ -57,6 +57,15 @@ export function useRecordDecisions(recordType: string, recordId: string) {
   })
 }
 
+export function usePendingExamplesCount() {
+  return useQuery({
+    queryKey: aiFieldsKeys.examples('pending', 1),
+    queryFn: () => aiFieldsApi.examples('pending', 1),
+    select: (page) => page.meta.total,
+    refetchInterval: 60_000,
+  })
+}
+
 export function useSuggestions() {
   return useQuery({ queryKey: aiFieldsKeys.suggestions(), queryFn: aiFieldsApi.suggestions })
 }

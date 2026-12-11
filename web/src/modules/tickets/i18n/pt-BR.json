@@ -107,15 +107,10 @@
     }
   },
   "triage": {
-    "nav": "Triagem",
-    "title": "Triagem de mensagens",
-    "description": "Mensagens recebidas que não viraram chamado: as que parecem spam, oferta ou sem relação e os pedidos de quem ainda não tem contato cadastrado. Cada correção ensina a IA.",
-    "pending_one": "{{count}} pedido sem contato",
-    "pending_other": "{{count}} pedidos sem contato",
     "error": "Não foi possível carregar a triagem.",
     "tabs": {
-      "notTicket": "Spam, ofertas e sem relação",
-      "awaitingContact": "Chamados sem contato"
+      "notTicket": "Mensagens separadas",
+      "awaitingContact": "Pedidos sem contato"
     },
     "empty": {
       "notTicket": "Nada separado como spam ou oferta",
@@ -169,6 +164,10 @@
       "add": "Adicionar",
       "empty": "Nenhum remetente cadastrado",
       "remove": "Remover"
+    },
+    "help": {
+      "notTicket": "Mensagens que a triagem não transformou em chamado: spam, ofertas e sem relação. Se alguma for um pedido, abra o chamado; a IA aprende com a correção.",
+      "awaitingContact": "Pedidos de quem não tem contato cadastrado. Ligue a um contato existente ou crie um para abrir o chamado."
     }
   },
   "inbound": {

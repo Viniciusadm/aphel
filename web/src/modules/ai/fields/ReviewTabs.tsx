@@ -2,20 +2,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ClipboardCheck, ExternalLink, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useSession } from '@/app/session/session-context'
 import { isApiError } from '@/api'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Field } from '@/components/ui/field'
-import { Page } from '@/components/ui/page'
-import { PageHeader } from '@/components/ui/page-header'
 import { ItemList, ItemRow } from '@/components/ui/item-list'
 import { Pagination } from '@/components/ui/pagination'
 import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { notifyError, notifySuccess } from '@/components/feedback'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
@@ -23,7 +19,6 @@ import { recordDetailHref, useEntityLabel } from '@/sdk'
 import {
   AI_FIELDS_KEY,
   EXAMPLE_STATUSES,
-  REVIEW_PERMISSION,
   aiFieldsApi,
   aiFieldsKeys,
   useSuggestions,
@@ -60,7 +55,7 @@ function SuggestionItem({ decision }: { decision: AiDecision }) {
   )
 }
 
-function Suggestions() {
+export function Suggestions() {
   const t = useModuleTranslation(AI_FIELDS_KEY)
   const suggestions = useSuggestions()
   if (suggestions.isPending) return <SuggestionsSkeleton />
@@ -161,7 +156,7 @@ function ExampleItem({ example }: { example: AiExample }) {
   )
 }
 
-function Examples() {
+export function Examples() {
   const t = useModuleTranslation(AI_FIELDS_KEY)
   const [status, setStatus] = useState<ExampleStatus>('pending')
   const [page, setPage] = useState(1)
@@ -198,32 +193,5 @@ function Examples() {
         </>
       )}
     </div>
-  )
-}
-
-export function ReviewPage() {
-  const t = useModuleTranslation(AI_FIELDS_KEY)
-  const { hasPermission } = useSession()
-  const canReview = hasPermission(REVIEW_PERMISSION)
-  return (
-    <Page>
-      <PageHeader title={t('review.title')} description={t('review.description')} />
-      {canReview ? (
-        <Tabs defaultValue="suggestions" className="flex flex-col gap-6 max-md:gap-4">
-          <TabsList aria-label={t('review.title')}>
-            <TabsTrigger value="suggestions">{t('review.suggestions')}</TabsTrigger>
-            <TabsTrigger value="examples">{t('review.examples')}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="suggestions">
-            <Suggestions />
-          </TabsContent>
-          <TabsContent value="examples">
-            <Examples />
-          </TabsContent>
-        </Tabs>
-      ) : (
-        <Suggestions />
-      )}
-    </Page>
   )
 }

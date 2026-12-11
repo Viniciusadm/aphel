@@ -19,10 +19,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
-import { Page } from '@/components/ui/page'
-import { PageHeader } from '@/components/ui/page-header'
 import { PageLoader } from '@/components/ui/page-loader'
-import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { RecordFormDialog, formatDateTime, type RecordItem, useRecordFormatting } from '@/sdk'
 import {
@@ -37,10 +34,8 @@ import {
   useReject,
   useSaveSender,
   useSenders,
-  useTriageCount,
   useTriageItems,
 } from './triage-api'
-import { PageAction } from '@/components/ui/page-action'
 
 const CONTACT_RECORD_TYPE = 'people.person'
 const REJECT_CATEGORIES: RejectCategory[] = ['spam', 'promotion', 'unrelated']
@@ -66,35 +61,20 @@ function contactDefaults(record: RecordItem): Record<string, unknown> {
   return defaults
 }
 
-export function TriagePage() {
+function TriageList({ tab }: { tab: TriageTab }) {
   const t = useModuleTranslation('tickets')
-  const [tab, setTab] = useState<TriageTab>(NOT_TICKET)
   const [sendersOpen, setSendersOpen] = useState(false)
-  const notTicket = useTriageCount(NOT_TICKET)
-  const awaiting = useTriageCount(AWAITING_CONTACT)
   const items = useTriageItems(tab)
 
-  const label = (key: string, count?: number) => (count ? `${t(key)} (${count})` : t(key))
-
   return (
-    <Page>
-      <PageHeader
-        title={t('triage.title')}
-        description={t('triage.description')}
-        actions={
-          <PageAction variant="outline" icon={<ShieldCheck aria-hidden="true" />} label={t('triage.senders.open')} onClick={() => setSendersOpen(true)} />
-        }
-      />
-      <SegmentedControl
-        mobile="chips"
-        aria-label={t('triage.title')}
-        value={tab}
-        onValueChange={setTab}
-        options={[
-          { value: NOT_TICKET, label: label('triage.tabs.notTicket', notTicket.data) },
-          { value: AWAITING_CONTACT, label: label('triage.tabs.awaitingContact', awaiting.data) },
-        ]}
-      />
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">{t(tab === NOT_TICKET ? 'triage.help.notTicket' : 'triage.help.awaitingContact')}</p>
+        <Button type="button" size="sm" variant="outline" onClick={() => setSendersOpen(true)}>
+          <ShieldCheck aria-hidden="true" />
+          {t('triage.senders.open')}
+        </Button>
+      </div>
       {items.isPending ? (
         <PageLoader />
       ) : items.isError ? (
@@ -113,8 +93,16 @@ export function TriagePage() {
         </div>
       )}
       <SendersDialog open={sendersOpen} onOpenChange={setSendersOpen} />
-    </Page>
+    </div>
   )
+}
+
+export function SeparatedMessages() {
+  return <TriageList tab={NOT_TICKET} />
+}
+
+export function RequestsWithoutContact() {
+  return <TriageList tab={AWAITING_CONTACT} />
 }
 
 function TriageItem({ record, tab }: { record: RecordItem; tab: TriageTab }) {
