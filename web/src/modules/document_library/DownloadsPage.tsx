@@ -1,6 +1,5 @@
 import { Download } from 'lucide-react'
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { RecordFieldInput } from '@/components/fields/RecordFieldInput'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
@@ -23,19 +22,33 @@ export function DownloadsPage() {
   const t = useModuleTranslation(DOCUMENT_LIBRARY_KEY)
   const formatting = useRecordFormatting()
   const users = useOrganizationUsers()
-  const [recordId, setRecordId] = useState<string | null>(null)
-  const [who, setWho] = useState('')
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
-  const [page, setPage] = useState(1)
+  const [params, setParams] = useSearchParams()
+  const recordId = params.get('company')
+  const who = params.get('who') ?? ''
+  const from = params.get('from') ?? ''
+  const to = params.get('to') ?? ''
+  const page = Math.max(1, Number(params.get('page')) || 1)
+  const setParam = (name: string) => (value: string | null) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (value) next.set(name, value)
+        else next.delete(name)
+        if (name !== 'page') next.delete('page')
+        return next
+      },
+      { replace: true },
+    )
+  const setRecordId = setParam('company')
+  const setWho = setParam('who')
+  const setFrom = setParam('from')
+  const setTo = setParam('to')
+  const setPage = (value: number) => setParam('page')(value > 1 ? String(value) : null)
   const downloads = useDownloads({ recordId, who: who === CUSTOMERS ? '' : who, customersOnly: who === CUSTOMERS, from, to, page })
   const meta = downloads.data?.meta
   const filtered = Boolean(recordId || who || from || to)
   const userName = (id: string) => users.data?.find((user) => user.id === id)?.display_name ?? t('downloads.unknownUser')
-  const change = <T,>(set: (value: T) => void) => (value: T) => {
-    set(value)
-    setPage(1)
-  }
+  const change = <T,>(set: (value: T) => void) => (value: T) => set(value)
 
   return (
     <Page>

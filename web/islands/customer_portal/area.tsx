@@ -35,10 +35,10 @@ function readParam(name: string): string | null {
 
 function writeParams(company: string, section: string | null) {
   const url = new URL(window.location.href)
+  url.search = ''
   url.searchParams.set(COMPANY_PARAM, company)
   if (section) url.searchParams.set(SECTION_PARAM, section)
-  else url.searchParams.delete(SECTION_PARAM)
-  window.history.replaceState(null, '', url)
+  window.history.pushState(null, '', url)
 }
 
 function SectionMount({ company, section, locale }: { company: Company; section: Section; locale: string }) {
@@ -60,6 +60,15 @@ function Area({ locale, account }: { locale: string; account?: string }) {
   const [error, setError] = useState<PortalError | null>(null)
   const [companyId, setCompanyId] = useState<string | null>(readParam(COMPANY_PARAM))
   const [sectionKey, setSectionKey] = useState<string | null>(readParam(SECTION_PARAM))
+
+  useEffect(() => {
+    const restore = () => {
+      setCompanyId(readParam(COMPANY_PARAM))
+      setSectionKey(readParam(SECTION_PARAM))
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
 
   useEffect(() => {
     portalJson<Me>('/me')
