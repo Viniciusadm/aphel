@@ -49,6 +49,7 @@ export interface RecordTeachSlotProps {
   recordId: string
   serviceMissing: boolean
   doubtfulFields: string[]
+  gap: string | null
 }
 
 declare module '@/kernel/modules/slots' {

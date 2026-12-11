@@ -33,7 +33,17 @@ function titleKey(check: CopilotCheck): string {
   return `copilot.why.${check.key}.${check.ok ? 'ok' : 'missing'}`
 }
 
-export function WhyPanel({ checks, recordType, recordId }: { checks: CopilotCheck[]; recordType: string; recordId: string }) {
+export function WhyPanel({
+  checks,
+  recordType,
+  recordId,
+  gap = null,
+}: {
+  checks: CopilotCheck[]
+  recordType: string
+  recordId: string
+  gap?: string | null
+}) {
   const t = useModuleTranslation(AI_AGENTS_KEY)
   const decisions = useRecordDecisions(recordType, recordId)
   if (checks.length === 0) return null
@@ -43,7 +53,7 @@ export function WhyPanel({ checks, recordType, recordId }: { checks: CopilotChec
   return (
     <>
     {serviceCheck && (
-      <Slot name="ai.record.teach" props={{ recordType, recordId, serviceMissing: !serviceCheck.ok, doubtfulFields }} />
+      <Slot name="ai.record.teach" props={{ recordType, recordId, serviceMissing: !serviceCheck.ok, doubtfulFields, gap }} />
     )}
     <details className="rounded-md border bg-card px-3 text-sm" open={blocked}>
       <summary className="cursor-pointer select-none py-2 font-medium">{t(blocked ? 'copilot.why.titleBlocked' : 'copilot.why.title')}</summary>

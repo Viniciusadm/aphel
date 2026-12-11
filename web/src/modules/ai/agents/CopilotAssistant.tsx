@@ -173,6 +173,7 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
     )
   }
   const run = analyze.data ?? copilot.last_run
+  const gap = run?.result?.outcome === 'handoff' ? run.result.note || run.result.summary : null
 
   return (
     <section className="grid gap-4" aria-label={t('copilot.title')} aria-busy={analyze.isPending || undefined}>
@@ -198,7 +199,7 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
           </Button>
         </div>
       </div>
-      <WhyPanel checks={copilot.checks} recordType={recordType} recordId={recordId} />
+      <WhyPanel checks={copilot.checks} recordType={recordType} recordId={recordId} gap={gap} />
       {!copilot.available && <Alert>{t('copilot.unavailable')}</Alert>}
       {run && <RunView run={run} />}
     </section>

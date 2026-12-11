@@ -64,8 +64,8 @@ function replyOf(raw: RawReply): TeachReply {
 }
 
 export const teachApi = {
-  converse: async (ticketId: string, lines: TeachLine[]) =>
-    replyOf(await api.post<RawReply>(`/v1/tickets/${encodeURIComponent(ticketId)}/teach`, { lines })),
+  converse: async (ticketId: string, lines: TeachLine[], gap: string | null) =>
+    replyOf(await api.post<RawReply>(`/v1/tickets/${encodeURIComponent(ticketId)}/teach`, { lines, gap: gap ?? '' })),
   apply: (ticketId: string, proposal: TeachProposal) =>
     api.post<TeachResult>(`/v1/tickets/${encodeURIComponent(ticketId)}/teach/apply`, proposal),
 }

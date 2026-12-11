@@ -144025,6 +144025,9 @@
       "TeachInput": {
         "type": "object",
         "properties": {
+          "gap": {
+            "type": "string"
+          },
           "lines": {
             "type": "array",
             "items": {

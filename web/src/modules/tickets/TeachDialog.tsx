@@ -15,11 +15,27 @@ interface Entry {
   sent: string
 }
 
+function ArticleView({ proposal }: { proposal: TeachProposal }) {
+  const t = useModuleTranslation('tickets')
+  if (!proposal.article.title.trim()) return null
+  return (
+    <section className="grid gap-1 rounded-md border bg-card p-3 text-sm" aria-label={t('teach.article')}>
+      <h4 className="font-semibold">{t('teach.newArticle', { title: proposal.article.title })}</h4>
+      {proposal.article.summary.trim() && <p className="text-muted-foreground">{proposal.article.summary}</p>}
+      <details>
+        <summary className="cursor-pointer select-none text-primary">{t('teach.readArticle')}</summary>
+        <p className="mt-2 whitespace-pre-line">{proposal.article.body}</p>
+      </details>
+    </section>
+  )
+}
+
 function ProposalView({ proposal }: { proposal: TeachProposal }) {
   const t = useModuleTranslation('tickets')
   const service = proposal.service
   if (proposal.existing_service_id) {
     return (
+      <div className="grid gap-3">
       <section className="grid gap-2 rounded-md border bg-card p-3 text-sm" aria-label={t('teach.service')}>
         <h4 className="font-semibold">{t('teach.useExisting', { name: proposal.existing_service_name })}</h4>
         {service.ai_instructions.trim() && (
@@ -29,6 +45,8 @@ function ProposalView({ proposal }: { proposal: TeachProposal }) {
           </p>
         )}
       </section>
+      <ArticleView proposal={proposal} />
+      </div>
     )
   }
   return (
@@ -71,16 +89,7 @@ function ProposalView({ proposal }: { proposal: TeachProposal }) {
           </p>
         )}
       </section>
-      {proposal.article.title.trim() && (
-        <section className="grid gap-1 rounded-md border bg-card p-3 text-sm" aria-label={t('teach.article')}>
-          <h4 className="font-semibold">{t('teach.newArticle', { title: proposal.article.title })}</h4>
-          {proposal.article.summary.trim() && <p className="text-muted-foreground">{proposal.article.summary}</p>}
-          <details>
-            <summary className="cursor-pointer select-none text-primary">{t('teach.readArticle')}</summary>
-            <p className="mt-2 whitespace-pre-line">{proposal.article.body}</p>
-          </details>
-        </section>
-      )}
+      <ArticleView proposal={proposal} />
     </div>
   )
 }
@@ -93,7 +102,11 @@ function DoneView({ result, proposal }: { result: TeachResult; proposal: TeachPr
       <CheckCircle2 className="size-10 text-success" aria-hidden="true" />
       <p className="font-semibold">{t('teach.doneTitle')}</p>
       <ul className="grid gap-1 text-sm">
-        <li>{result.service_created ? t('teach.doneService', { name }) : t('teach.doneExisting', { name })}</li>
+        {result.service_created ? (
+          <li>{t('teach.doneService', { name })}</li>
+        ) : (
+          proposal.service.ai_instructions.trim() && <li>{t('teach.doneExisting', { name })}</li>
+        )}
         {result.article_id && <li>{t('teach.doneArticle', { title: proposal.article.title })}</li>}
         <li>{t('teach.doneTicket', { name })}</li>
       </ul>
@@ -106,7 +119,17 @@ function lineOf(entry: Entry): TeachLine {
   return { role: entry.role, text: entry.sent }
 }
 
-export function TeachDialog({ ticketId, open, onOpenChange }: { ticketId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function TeachDialog({
+  ticketId,
+  open,
+  onOpenChange,
+  gap = null,
+}: {
+  ticketId: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  gap?: string | null
+}) {
   const t = useModuleTranslation('tickets')
   const queryClient = useQueryClient()
   const [entries, setEntries] = useState<Entry[]>([])
@@ -117,7 +140,7 @@ export function TeachDialog({ ticketId, open, onOpenChange }: { ticketId: string
   const bottom = useRef<HTMLDivElement>(null)
 
   const converse = useMutation({
-    mutationFn: (lines: TeachLine[]) => teachApi.converse(ticketId, lines),
+    mutationFn: (lines: TeachLine[]) => teachApi.converse(ticketId, lines, gap),
     onSuccess: (answer) => {
       setReply(answer)
       const sent = answer.proposal ? `${answer.message}\n\n${JSON.stringify(answer.proposal)}` : answer.message
@@ -275,27 +298,30 @@ export function TeachCard({
   recordId,
   serviceMissing,
   doubtfulFields,
+  gap,
 }: {
   recordType: string
   recordId: string
   serviceMissing: boolean
   doubtfulFields: string[]
+  gap: string | null
 }) {
   const t = useModuleTranslation('tickets')
   const [open, setOpen] = useState(false)
   const doubt = doubtfulFields.includes('service_id')
-  if (!serviceMissing && !doubt) return null
+  if (!serviceMissing && !doubt && !gap) return null
+  const reason = serviceMissing ? 'card' : doubt ? 'doubt' : 'gap'
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 bg-primary/5 p-3">
       <div className="grid gap-0.5 text-sm">
-        <p className="font-medium">{t(serviceMissing ? 'teach.cardTitle' : 'teach.doubtTitle')}</p>
-        <p className="text-muted-foreground">{t(serviceMissing ? 'teach.cardDescription' : 'teach.doubtDescription')}</p>
+        <p className="font-medium">{t(`teach.${reason}Title`)}</p>
+        <p className="text-muted-foreground">{t(`teach.${reason}Description`)}</p>
       </div>
       <Button size="sm" onClick={() => setOpen(true)}>
         <GraduationCap aria-hidden="true" />
         {t('teach.open')}
       </Button>
-      <TeachDialog ticketId={recordId} open={open} onOpenChange={setOpen} />
+      <TeachDialog ticketId={recordId} open={open} onOpenChange={setOpen} gap={gap} />
     </div>
   )
 }

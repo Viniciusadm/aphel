@@ -48,15 +48,16 @@ const MAX_ANSWERS: usize = 6;
 const MAX_TOKENS: u32 = 2_500;
 const MODES: [&str; 3] = [EXECUTION_ASSISTED, EXECUTION_AUTONOMOUS, EXECUTION_MANUAL];
 
-const SYSTEM: &str = "You help a person at a service team teach the system how to handle a kind of request it does not know yet. You receive the ticket the system could not handle, the services the team already offers, the teams and whether a knowledge base exists. Talk to the person in the organization's language, in short, plain sentences, never with technical words such as field, record, JSON or prompt.
+const SYSTEM: &str = "You help a person at a service team teach the system how to handle a kind of request it does not know yet. You receive the ticket the system could not handle, the services the team already offers, the teams, whether a knowledge base exists and, in ai_gap, what the AI said it was missing when it gave up, if it said anything. Talk to the person in the organization's language, in short, plain sentences, never with technical words such as field, record, JSON or prompt.
 
-Your goal is a service the system can match next time, and, when a knowledge base exists, one article with what the team and the AI should know to answer.
+Your goal is what the system lacked: a service it can match next time, an answer it could not find, or both. When a knowledge base exists, write one article with what the team and the AI should know to answer.
 
 How to talk:
 - Ask one question per turn, at most one or two sentences, and offer 2 to 4 short answers in options when the answer is a choice. The person can always type something else.
 - Never ask what you can infer from the ticket or from common sense for this kind of business. Cover only what is missing among: what the request is and when it applies, which team handles it, what must be asked of the customer, the steps the team follows and how long they take, what the customer should be told, and finally whether the AI may handle it alone (answers and sends documents, with a person approving each message) or should only help the team (recommended unless the documents the AI would send are stored in the system).
 - After at most four questions, or as soon as you know enough, or when the person asks you to finish, send a proposal. When the person asks for changes to a proposal, send a new complete proposal.
 - The ticket may already carry a service (current_service) that the system picked by mistake: judge only from what the customer asked, never keep it because it is there.
+- When the ticket's current service fits and ai_gap says the AI only lacked information (such as office hours, an address, a price list or a procedure that is not written down), keep that service: propose it with existing_service_id set and empty service.ai_instructions, ask the person only for the missing facts, and put them in the article. Do not ask about teams, steps or modes then.
 - If one of the existing services already covers this request, say so and propose it with existing_service_id set, putting in service.ai_instructions only one or two sentences to add to that service so the system matches it next time; leave the other service fields empty.
 
 Proposal rules:
@@ -129,6 +130,8 @@ pub(crate) struct TeachLine {
 pub(crate) struct TeachInput {
     #[serde(default)]
     lines: Vec<TeachLine>,
+    #[serde(default)]
+    gap: String,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize, ToSchema)]
@@ -254,7 +257,12 @@ fn clean_list(items: Vec<String>) -> Vec<String> {
         .collect()
 }
 
-async fn context(ctx: &Ctx<'_>, ticket: &Value, knowledge: bool) -> Result<Value, AppError> {
+async fn context(
+    ctx: &Ctx<'_>,
+    ticket: &Value,
+    knowledge: bool,
+    gap: &str,
+) -> Result<Value, AppError> {
     let services = match aphel_sdk::service_catalog::catalog(ctx) {
         Some(catalog) => catalog.active(ctx.pool()).await?,
         None => Vec::new(),
@@ -272,6 +280,7 @@ async fn context(ctx: &Ctx<'_>, ticket: &Value, knowledge: bool) -> Result<Value
             "channel": text(ticket, "channel"),
             "current_service": current,
         },
+        "ai_gap": gap,
         "existing_services": services.iter().map(|service| json!({
             "id": service.id.to_string(),
             "name": service.name,
@@ -358,7 +367,14 @@ async fn converse(
         .collect();
     let answers = lines.iter().filter(|line| line.role == "user").count();
     let mut messages = vec![AiMessage::user(
-        context(&ctx, &ticket, knowledge).await?.to_string(),
+        context(
+            &ctx,
+            &ticket,
+            knowledge,
+            &truncate(input.gap.trim(), MAX_LINE_CHARS),
+        )
+        .await?
+        .to_string(),
     )];
     for line in &lines {
         let body = truncate(line.text.trim(), MAX_LINE_CHARS);

@@ -221,6 +221,8 @@
     "cardDescription": "Responda algumas perguntas e a IA cria o serviço e o artigo para acertar da próxima vez.",
     "doubtTitle": "A IA não tem certeza do serviço deste pedido",
     "doubtDescription": "O serviço do chamado pode não ser o certo. Responda algumas perguntas e a IA cria ou ajusta o serviço e o artigo para acertar da próxima vez.",
+    "gapTitle": "A IA não soube responder este pedido",
+    "gapDescription": "Conte o que ela precisa saber e ela cria o artigo na base de conhecimento para responder sozinha da próxima vez.",
     "title": "Ensinar a IA",
     "description": "A IA faz poucas perguntas e, no fim, mostra o que vai criar. Nada é salvo até você confirmar.",
     "reading": "Lendo o chamado…",

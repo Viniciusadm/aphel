@@ -27859,6 +27859,7 @@ export interface components {
             warning_percent: number;
         };
         TeachInput: {
+            gap?: string;
             lines?: components["schemas"]["TeachLine"][];
         };
         TeachLine: {
