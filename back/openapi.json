@@ -87851,6 +87851,29 @@
         },
         "additionalProperties": false
       },
+      "CopilotCheck": {
+        "type": "object",
+        "required": [
+          "key",
+          "ok"
+        ],
+        "properties": {
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Segunda via de boleto"
+          },
+          "key": {
+            "type": "string",
+            "example": "service"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      },
       "CopilotOutput": {
         "type": "object",
         "required": [
@@ -87885,7 +87908,8 @@
         "required": [
           "available",
           "mode",
-          "agents"
+          "agents",
+          "checks"
         ],
         "properties": {
           "agents": {
@@ -87896,6 +87920,12 @@
           },
           "available": {
             "type": "boolean"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopilotCheck"
+            }
           },
           "last_run": {
             "oneOf": [
@@ -93962,7 +93992,8 @@
             "required": [
               "available",
               "mode",
-              "agents"
+              "agents",
+              "checks"
             ],
             "properties": {
               "agents": {
@@ -93973,6 +94004,12 @@
               },
               "available": {
                 "type": "boolean"
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CopilotCheck"
+                }
               },
               "last_run": {
                 "oneOf": [

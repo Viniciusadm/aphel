@@ -20,7 +20,7 @@ The copilot needs a model for the task **Copiloto nos registros** in **Integraç
 
 ## The copilot on a record
 
-Open the record's **IA** tab. It gathers everything the AI did on the record: the actions of the agent waiting for approval (when there are any), the copilot, and the fields the AI filled (see [AI fields](/_aphel/docs/using/ai-fields/)). In the copilot block, select **Analisar**. After a few seconds it shows:
+Open the record's **IA** tab. **Por que a IA está (ou não está) agindo aqui** lists what decides it on this record: the service and its mode (on tickets), the agent that applies, the models of the copilot and autonomous tasks and, for an agent that asks for approval, whether someone approves. It opens by itself when something is missing. In the agent dialog, on tickets, **Quando este agente age em chamados** lists the autonomous and assisted services. It gathers everything the AI did on the record: the actions of the agent waiting for approval (when there are any), the copilot, and the fields the AI filled (see [AI fields](/_aphel/docs/using/ai-fields/)). In the copilot block, select **Analisar**. After a few seconds it shows:
 
 | Part | What it is |
 | --- | --- |

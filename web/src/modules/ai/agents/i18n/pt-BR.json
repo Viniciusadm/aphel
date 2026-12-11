@@ -48,6 +48,45 @@
     "introAutonomous": "Neste serviço o agente trabalha sozinho e pode agir com as ferramentas permitidas; ações que mudam dados podem esperar aprovação. Você também pode pedir uma análise.",
     "stepErrors": {
       "no_approver": "Ninguém está definido para aprovar ações do agente. Escolha quem aprova no agente."
+    },
+    "why": {
+      "title": "Por que a IA está agindo aqui",
+      "titleBlocked": "Por que a IA não está agindo aqui",
+      "fix": "Resolver",
+      "service": {
+        "ok": "Serviço: {{name}}",
+        "okHelp": "O serviço do chamado decide o modo da IA.",
+        "missing": "Chamado sem serviço",
+        "missingHelp": "Sem serviço, a IA só sugere quando alguém pede. Escolha o serviço no chamado ou deixe a classificação preencher."
+      },
+      "mode": {
+        "manual": "Modo do serviço: manual",
+        "manualHelp": "Neste serviço a IA não age. Mude o modo em Serviços para assistido ou autônomo.",
+        "assisted": "Modo do serviço: assistido",
+        "assistedHelp": "A IA sugere quando alguém pede uma análise; nada é feito sem uma pessoa.",
+        "autonomous": "Modo do serviço: autônomo",
+        "autonomousHelp": "O agente trabalha sozinho logo depois que o chamado é criado ou classificado."
+      },
+      "agent": {
+        "ok": "Agente: {{name}}",
+        "missing": "Nenhum agente se aplica",
+        "missingHelp": "Crie um agente para este tipo de registro ou revise as condições dos agentes."
+      },
+      "model": {
+        "ok": "Modelo do copiloto escolhido",
+        "missing": "Copiloto sem modelo",
+        "missingHelp": "Escolha um modelo para a tarefa Copiloto nos registros, em Conexão."
+      },
+      "autonomous_model": {
+        "ok": "Modelo do trabalho autônomo escolhido",
+        "missing": "Trabalho autônomo sem modelo",
+        "missingHelp": "Sem modelo para a tarefa autônoma, o agente não começa sozinho."
+      },
+      "approver": {
+        "ok": "Alguém aprova as ações de {{name}}",
+        "missing": "Ninguém aprova as ações de {{name}}",
+        "missingHelp": "O agente pede aprovação antes de agir; sem quem aprove, ele passa o chamado para a equipe sem agir. Escolha quem aprova no agente."
+      }
     }
   },
   "agents": {

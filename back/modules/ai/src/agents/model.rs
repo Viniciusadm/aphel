@@ -258,6 +258,16 @@ pub(crate) struct CopilotState {
     pub(crate) reason: Option<String>,
     pub(crate) agents: Vec<AgentChoice>,
     pub(crate) last_run: Option<RunResponse>,
+    pub(crate) checks: Vec<CopilotCheck>,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct CopilotCheck {
+    #[schema(example = "service")]
+    pub(crate) key: String,
+    pub(crate) ok: bool,
+    #[schema(example = "Segunda via de boleto")]
+    pub(crate) detail: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

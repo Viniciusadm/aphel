@@ -206,5 +206,13 @@
       "configure": "Set up",
       "review": "View"
     }
+  },
+  "agentNote": {
+    "title": "When this agent acts on tickets",
+    "autonomous": "On its own (autonomous services): {{names}}.",
+    "assisted": "Only when someone asks (assisted services): {{names}}.",
+    "none": "none",
+    "help": "Manual services and tickets without a service never get the agent on its own. The mode is chosen on each service.",
+    "open": "Open services"
   }
 }

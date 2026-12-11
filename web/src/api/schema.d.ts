@@ -13390,6 +13390,13 @@ export interface components {
             /** @example Onboarding - Acme */
             title?: string | null;
         };
+        CopilotCheck: {
+            /** @example Segunda via de boleto */
+            detail?: string | null;
+            /** @example service */
+            key: string;
+            ok: boolean;
+        };
         CopilotOutput: {
             missing_information: components["schemas"]["MissingItem"][];
             next_steps: components["schemas"]["NextStep"][];
@@ -13399,6 +13406,7 @@ export interface components {
         CopilotState: {
             agents: components["schemas"]["AgentChoice"][];
             available: boolean;
+            checks: components["schemas"]["CopilotCheck"][];
             last_run?: null | components["schemas"]["RunResponse"];
             /** @example assisted */
             mode: string;
@@ -14948,6 +14956,7 @@ export interface components {
             data: {
                 agents: components["schemas"]["AgentChoice"][];
                 available: boolean;
+                checks: components["schemas"]["CopilotCheck"][];
                 last_run?: null | components["schemas"]["RunResponse"];
                 /** @example assisted */
                 mode: string;

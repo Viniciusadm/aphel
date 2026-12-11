@@ -48,6 +48,45 @@
     "introAutonomous": "In this service the agent works alone and may act with the allowed tools; actions that change data may wait for approval. You can also ask for an analysis.",
     "stepErrors": {
       "no_approver": "No one is set to approve agent actions. Choose who approves in the agent."
+    },
+    "why": {
+      "title": "Why the AI acts here",
+      "titleBlocked": "Why the AI is not acting here",
+      "fix": "Fix",
+      "service": {
+        "ok": "Service: {{name}}",
+        "okHelp": "The ticket's service sets the AI mode.",
+        "missing": "Ticket without a service",
+        "missingHelp": "Without a service, the AI only suggests when someone asks. Pick the service on the ticket or let classification fill it."
+      },
+      "mode": {
+        "manual": "Service mode: manual",
+        "manualHelp": "The AI does not act on this service. Change the mode in Services to assisted or autonomous.",
+        "assisted": "Service mode: assisted",
+        "assistedHelp": "The AI suggests when someone asks for an analysis; nothing is done without a person.",
+        "autonomous": "Service mode: autonomous",
+        "autonomousHelp": "The agent works alone right after the ticket is created or classified."
+      },
+      "agent": {
+        "ok": "Agent: {{name}}",
+        "missing": "No agent applies",
+        "missingHelp": "Create an agent for this record type or review the agents' conditions."
+      },
+      "model": {
+        "ok": "Copilot model chosen",
+        "missing": "Copilot without a model",
+        "missingHelp": "Choose a model for the Copilot on records task, in Connection."
+      },
+      "autonomous_model": {
+        "ok": "Autonomous work model chosen",
+        "missing": "Autonomous work without a model",
+        "missingHelp": "Without a model for the autonomous task, the agent does not start on its own."
+      },
+      "approver": {
+        "ok": "Someone approves the actions of {{name}}",
+        "missing": "No one approves the actions of {{name}}",
+        "missingHelp": "The agent asks for approval before acting; without an approver it hands the ticket to the team without acting. Choose who approves in the agent."
+      }
     }
   },
   "agents": {

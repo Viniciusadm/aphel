@@ -47,6 +47,15 @@ pub trait AgentModeSource: Send + Sync {
         record_type: &str,
         record: &Value,
     ) -> Result<Option<AgentMode>, AppError>;
+
+    async fn origin(
+        &self,
+        _ctx: &Ctx<'_>,
+        _record_type: &str,
+        _record: &Value,
+    ) -> Result<Option<String>, AppError> {
+        Ok(None)
+    }
 }
 
 pub const CONVERSATION_RECORD: &str = "messaging.conversation";

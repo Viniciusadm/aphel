@@ -8,6 +8,7 @@ export type AgentInput = Schemas['AgentInput']
 export type AgentTool = Schemas['ToolInfo']
 export type CopilotState = Schemas['CopilotState']
 export type CopilotRun = Schemas['RunResponse']
+export type CopilotCheck = Schemas['CopilotCheck']
 export type CopilotStep = Schemas['StepResponse']
 
 export const AI_AGENTS_KEY = 'ai_agents'

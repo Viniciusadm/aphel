@@ -257,4 +257,22 @@ impl aphel_sdk::ai_agents::AgentModeSource for ServiceMode {
             .await?
             .and_then(|service| aphel_sdk::ai_agents::AgentMode::parse(&service.execution_mode)))
     }
+
+    async fn origin(
+        &self,
+        ctx: &Ctx<'_>,
+        _record_type: &str,
+        record: &Value,
+    ) -> Result<Option<String>, AppError> {
+        let (Some(id), Some(catalog)) = (
+            uuid_of(record, "service_id"),
+            aphel_sdk::service_catalog::catalog(ctx),
+        ) else {
+            return Ok(None);
+        };
+        Ok(catalog
+            .find(ctx.pool(), id)
+            .await?
+            .map(|service| service.name))
+    }
 }

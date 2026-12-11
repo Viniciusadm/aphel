@@ -2,15 +2,16 @@ use chrono::Utc;
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
-use crate::agents::ASSIST_TASK;
+use crate::agents::autonomous::ACTION_MOMENT;
 use crate::agents::engine::{self, Recorder};
 use crate::agents::model::{
-    Agent, AgentChoice, AutonomousOutput, CopilotOutput, CopilotState, RUN_DONE, RUN_FAILED,
-    RUN_RUNNING, Run, RunResponse, StepResponse,
+    Agent, AgentChoice, AutonomousOutput, CopilotCheck, CopilotOutput, CopilotState, RUN_DONE,
+    RUN_FAILED, RUN_RUNNING, Run, RunResponse, StepResponse,
 };
 use crate::agents::service::{self, conditions_of, tier_of};
 use crate::agents::store;
 use crate::agents::tools::{self, Toolbox};
+use crate::agents::{ASSIST_TASK, AUTONOMOUS_TASK};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_kernel::records::{RecordMutation, publish_mutation};
@@ -118,6 +119,7 @@ pub(crate) async fn state(
     } else {
         None
     };
+    let checks = checks(ctx, record_type, &values, mode, &agents).await?;
     let last_run = match store::last_run(ctx.pool(), record_type, id).await? {
         Some(run) => Some(response(ctx, run).await?),
         None => None,
@@ -134,7 +136,68 @@ pub(crate) async fn state(
             })
             .collect(),
         last_run,
+        checks,
     })
+}
+
+fn check(key: &str, ok: bool, detail: Option<String>) -> CopilotCheck {
+    CopilotCheck {
+        key: key.to_owned(),
+        ok,
+        detail,
+    }
+}
+
+async fn checks(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+    values: &Value,
+    mode: AgentMode,
+    agents: &[Agent],
+) -> Result<Vec<CopilotCheck>, AppError> {
+    let mut checks = Vec::new();
+    if let Some(source) = ctx
+        .app()
+        .contributions::<dyn AgentModeSource>()
+        .into_iter()
+        .find(|source| source.applies_to(record_type))
+    {
+        let origin = source.origin(ctx, record_type, values).await?;
+        checks.push(check("service", origin.is_some(), origin));
+    }
+    checks.push(check(
+        "mode",
+        mode != AgentMode::Manual,
+        Some(mode.as_str().to_owned()),
+    ));
+    if mode == AgentMode::Manual {
+        return Ok(checks);
+    }
+    let first = agents.first();
+    checks.push(check(
+        "agent",
+        first.is_some(),
+        first.map(|agent| agent.name.clone()),
+    ));
+    checks.push(check("model", routed(ctx, ASSIST_TASK).await, None));
+    if mode == AgentMode::Autonomous {
+        checks.push(check(
+            "autonomous_model",
+            routed(ctx, AUTONOMOUS_TASK).await,
+            None,
+        ));
+        if let Some(agent) = first.filter(|agent| agent.requires_approval) {
+            let covered = aphel_sdk::approvals::approval_gate(ctx).is_some()
+                && aphel_sdk::approvals::approval_provider_required(
+                    ctx,
+                    record_type,
+                    &aphel_sdk::approvals::ApprovalMoment::from_static(ACTION_MOMENT),
+                )
+                .await?;
+            checks.push(check("approver", covered, Some(agent.name.clone())));
+        }
+    }
+    Ok(checks)
 }
 
 pub(crate) async fn response(ctx: &Ctx<'_>, run: Run) -> Result<RunResponse, AppError> {

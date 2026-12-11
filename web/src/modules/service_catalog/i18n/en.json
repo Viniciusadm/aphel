@@ -15,7 +15,7 @@
   "dialog": {
     "createTitle": "New service",
     "editTitle": "Edit service",
-    "description": "Required information: one per line. The instructions for the AI guide automatic service and the assistant."
+    "description": "Required information: one per line. Execution mode: manual (the AI does not act), assisted (the AI suggests when someone asks) or autonomous (the agent handles it alone). Instructions for the AI: short rules for every ticket of this service, such as \"always ask for the tax ID\"; long explanations or ones that serve several services go in a knowledge base article."
   },
   "setup": {
     "title": "Services say when the AI acts",

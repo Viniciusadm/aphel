@@ -15,7 +15,7 @@
   "dialog": {
     "createTitle": "Novo serviço",
     "editTitle": "Editar serviço",
-    "description": "Informações necessárias: uma por linha. As instruções para a IA orientam o atendimento automático e o assistente."
+    "description": "Informações necessárias: uma por linha. Modo de execução: manual (a IA não age), assistido (a IA sugere quando alguém pede) ou autônomo (o agente atende sozinho). Instruções para a IA: regras curtas que valem para todo chamado deste serviço, como \"sempre peça o CNPJ\"; explicações longas ou que servem a vários serviços vão em um artigo da base de conhecimento."
   },
   "setup": {
     "title": "Serviços dizem quando a IA age",

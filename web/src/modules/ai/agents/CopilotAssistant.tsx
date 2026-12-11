@@ -13,6 +13,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, useRecordFormatting, type RecordAssistantProps } from '@/sdk'
+import { WhyPanel } from './WhyPanel'
 import { AI_AGENTS_KEY, USE_PERMISSION, agentsApi, agentsKeys, useCopilot, type CopilotRun } from './api'
 
 function CopyButton({ text }: { text: string }) {
@@ -147,12 +148,29 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
   if (state.isPending) return <Skeleton className="h-32 w-full" />
   if (state.isError) return <ErrorState onRetry={() => void state.refetch()} />
   const copilot = state.data
-  if (copilot.reason === 'no_agent' && !copilot.last_run) return <Fallback {...props} />
+  if (copilot.reason === 'no_agent' && !copilot.last_run) {
+    return (
+      <div className="grid gap-4">
+        <WhyPanel checks={copilot.checks} />
+        <Fallback {...props} />
+      </div>
+    )
+  }
   if (copilot.reason === 'manual_mode') {
-    return <EmptyState icon={Bot} title={t('copilot.manualTitle')} description={t('copilot.manualDescription')} />
+    return (
+      <div className="grid gap-4">
+        <EmptyState icon={Bot} title={t('copilot.manualTitle')} description={t('copilot.manualDescription')} />
+        <WhyPanel checks={copilot.checks} />
+      </div>
+    )
   }
   if (copilot.reason === 'ai_not_configured') {
-    return <EmptyState icon={Sparkles} title={t('copilot.notConfiguredTitle')} description={t('copilot.notConfiguredDescription')} />
+    return (
+      <div className="grid gap-4">
+        <EmptyState icon={Sparkles} title={t('copilot.notConfiguredTitle')} description={t('copilot.notConfiguredDescription')} />
+        <WhyPanel checks={copilot.checks} />
+      </div>
+    )
   }
   const run = analyze.data ?? copilot.last_run
 
@@ -180,6 +198,7 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
           </Button>
         </div>
       </div>
+      <WhyPanel checks={copilot.checks} />
       {!copilot.available && <Alert>{t('copilot.unavailable')}</Alert>}
       {run && <RunView run={run} />}
     </section>

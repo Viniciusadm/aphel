@@ -33,3 +33,13 @@ declare module '@/kernel/modules/slots' {
     'ai.agent.approver': AgentApproverSlotProps
   }
 }
+
+export interface AgentContextSlotProps {
+  recordType: string
+}
+
+declare module '@/kernel/modules/slots' {
+  interface SlotPropsMap {
+    'ai.agent.context': AgentContextSlotProps
+  }
+}

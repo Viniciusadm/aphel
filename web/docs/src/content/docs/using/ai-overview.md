@@ -20,7 +20,8 @@ The AI in Aphel is four parts with different jobs. Each record gathers what they
 2. The ticket is created and the **AI fields** fill service, priority and team. Values below the minimum confidence wait in **Revisão da IA › Valores incertos**.
 3. The service's **Modo de execução** decides what the copilot does: nothing (**Manual**), suggestions (**Assistido pela IA**) or the whole service (**IA autônoma**).
 4. While it works, the agent searches the **knowledge base** for the procedure.
-5. In autonomous mode, an action that needs approval shows **Resposta aguardando aprovação** at the top of the ticket. **Aprovar aqui** opens the action in the **IA** tab, where an approver decides without leaving the ticket.
+5. The **IA** tab of the ticket opens with **Por que a IA está (ou não está) agindo aqui**: the service, its mode, the agent that applies, whether the copilot and autonomous tasks have a model, and whether someone approves the agent's actions. Each missing piece links to where it is fixed.
+6. In autonomous mode, an action that needs approval shows **Resposta aguardando aprovação** at the top of the ticket. **Aprovar aqui** opens the action in the **IA** tab, where an approver decides without leaving the ticket.
 
 ## One queue for people
 

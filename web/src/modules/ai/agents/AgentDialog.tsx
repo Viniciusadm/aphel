@@ -160,6 +160,7 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
               )}
             </Field>
           </div>
+          {recordType && <Slot name="ai.agent.context" props={{ recordType }} />}
           <ToggleField type="switch" label={t('agents.enabled')} checked={draft.enabled} onCheckedChange={(checked) => set('enabled', checked)} />
           <Field label={t('agents.instructions')} description={t('agents.instructionsHelp')}>
             {(control) => (

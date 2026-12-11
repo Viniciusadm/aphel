@@ -8,6 +8,7 @@ import { ticketsRoutes } from './routes'
 import { AWAITING_CONTACT, NOT_TICKET, TICKETS_TRIAGE, useTriageCount } from './triage-api'
 import { lazyComponent } from '@/lib/lazy-component'
 import { InboundSettings, InboundStep } from './InboundSettings'
+import { AgentServicesNote } from './AgentServicesNote'
 import { SETTINGS_MANAGE } from '@/sdk'
 import { createElement } from 'react'
 import { TicketPendingSections, type TicketPendingData } from './dashboard/PendingSections'
@@ -36,6 +37,7 @@ const ticketsModule = defineModule({
     app.ruleError('ticket_parent_closed', () => i18n.t('errors.parentClosed', { ns: 'tickets' }))
     app.ruleError('ticket_parent_locked', () => i18n.t('errors.parentLocked', { ns: 'tickets' }))
     app.routes(ticketsRoutes)
+    app.slot('ai.agent.context', { key: 'services', recordTypes: TICKET_RECORD_TYPE, render: AgentServicesNote })
     app.slot('ai.settings.inbound', { key: 'tickets', permission: [SETTINGS_MANAGE], render: InboundSettings })
     app.slot('ai.setup.steps', { key: 'tickets.inbound', order: 30, permission: [SETTINGS_MANAGE], render: InboundStep })
     app.slot('dashboard.source', { key: 'tickets.pending', render: ({ collection, source, data }) => collection === 'pending' && source === 'tickets.pending' ? createElement(TicketPendingSections, { data: data as TicketPendingData }) : null })

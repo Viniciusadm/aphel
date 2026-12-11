@@ -472,6 +472,13 @@ export interface components {
             /** @example Busca na base de conhecimento */
             tool_label?: string | null;
         };
+        CopilotCheck: {
+            /** @example Segunda via de boleto */
+            detail?: string | null;
+            /** @example service */
+            key: string;
+            ok: boolean;
+        };
         RunResponse: {
             agent_id: string;
             /** @example Copiloto de atendimento */
@@ -520,6 +527,7 @@ export interface components {
         CopilotState: {
             agents: components["schemas"]["AgentChoice"][];
             available: boolean;
+            checks: components["schemas"]["CopilotCheck"][];
             last_run?: null | components["schemas"]["RunResponse"];
             /** @example assisted */
             mode: string;
@@ -1330,6 +1338,7 @@ export interface components {
             data: {
                 agents: components["schemas"]["AgentChoice"][];
                 available: boolean;
+                checks: components["schemas"]["CopilotCheck"][];
                 last_run?: null | components["schemas"]["RunResponse"];
                 /** @example assisted */
                 mode: string;

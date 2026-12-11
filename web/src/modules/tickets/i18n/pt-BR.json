@@ -206,5 +206,13 @@
       "configure": "Configurar",
       "review": "Ver"
     }
+  },
+  "agentNote": {
+    "title": "Quando este agente age em chamados",
+    "autonomous": "Sozinho (serviços autônomos): {{names}}.",
+    "assisted": "Só quando alguém pede (serviços assistidos): {{names}}.",
+    "none": "nenhum",
+    "help": "Serviços em modo manual e chamados sem serviço não usam o agente sozinho. O modo é escolhido em cada serviço.",
+    "open": "Abrir serviços"
   }
 }
