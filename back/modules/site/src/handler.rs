@@ -1223,6 +1223,7 @@ async fn site_context(
                 .images
                 .logo_file_id
                 .as_ref()
+                .or(organization.images.icon_file_id.as_ref())
                 .map(|file| format!("/_aphel/site{LOGO_PATH}?v={file}")),
             "account": accounts.then(|| account::urls(prefix, &account::paths(&locale))),
         }),

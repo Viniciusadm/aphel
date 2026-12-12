@@ -3,6 +3,8 @@
 <script type="module" src="/_aphel/site/account.js"></script>{% endblock %}
 {% block content %}
 <section class="account" data-show-password="{{ texts.show_password }}" data-hide-password="{{ texts.hide_password }}">
+{% set account_logo = site.appearance.logo or site.logo_url %}
+{% if view != "home" %}<a class="account-brand" href="{{ site.home }}">{% if account_logo %}<img src="{{ account_logo }}" alt="">{% endif %}<span>{{ site.appearance.name or site.name }}</span></a>{% endif %}
 {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
@@ -16,14 +18,15 @@
   <a class="forgot" href="{{ urls.password }}">{{ texts.forgot_link }}</a>
   <button type="submit">{{ texts.login_submit }}</button>
 </form>
-<p class="divider">{{ texts.or }}</p>
-<p>{{ texts.link_title }}</p>
+<details class="account-alt"{% if site.appearance.account_link == "expanded" %} open{% endif %}>
+<summary>{{ texts.link_title }}</summary>
 <form method="post" action="{{ urls.login }}" class="stack">
   <input type="hidden" name="mode" value="link">
   <input type="hidden" name="next" value="{{ next }}">
   <label>{{ texts.email }}<input type="email" name="email" autocomplete="email" required></label>
   <button type="submit" class="secondary">{{ texts.link_submit }}</button>
 </form>
+</details>
 <p class="switch">{{ texts.no_account }} <a href="{{ urls.signup }}{% if next %}?next={{ next | urlencode }}{% endif %}">{{ texts.signup_link }}</a></p>
 
 {% elif view == "signup" %}

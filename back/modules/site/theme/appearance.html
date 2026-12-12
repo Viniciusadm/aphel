@@ -7,6 +7,10 @@ h1,h2,h3,h4,h5,h6{text-wrap:balance}
 header.site{background:color-mix(in srgb,var(--bg) 88%,transparent);{% if a.sticky_header %}position:sticky;top:0;z-index:20;{% endif %}}
 header.site .wrap{min-height:4.25rem}
 .brand .dark-logo{display:none}
+{% if a.account_style == 'plain' %}.account{background:transparent;border-color:transparent;box-shadow:none}{% endif %}
+{% if a.islands_navigation == 'top' %}@media(min-width:880px){.ap-layout{grid-template-columns:minmax(0,1fr)}.ap-nav{position:static;flex-direction:row;overflow-x:auto}.ap-nav-item{width:auto}}{% endif %}
+{% if a.islands_header == 'plain' %}.ap-hero{background:var(--site-color-surface)}{% endif %}
+{% if a.islands_summary == false %}.ap-stats{display:none}{% endif %}
 {% if mode == 'dark' %}.brand .light-logo{display:none}.brand .dark-logo{display:block}{% elif mode == 'system' %}@media(prefers-color-scheme:dark){.brand .light-logo{display:none}.brand .dark-logo{display:block}}{% endif %}
 </style>
 {% if a.icon %}<link rel="icon" href="{{ a.icon }}">{% endif %}

@@ -20,8 +20,11 @@ These screens need the **Site** and **Publication** modules and the `site.appear
 - **Fonts** — upload `.woff2` (or `.woff`) files, one per weight and style, and pick them as heading or text font. They are served by your own site.
 - **Additional CSS** — for people who know CSS; applies to every page.
 - **Shape and width** — card corners and shadow, text width and site width.
+- **Sign-in and customer area** — the sign-in page in a card or with no frame, the email-link sign-in collapsed or open, the customer area menu on the side or on top, its header with the accent color or plain, and whether its summaries (totals and counts) show.
 
-*Apply appearance* publishes; on **Site → Header and footer** the same two buttons also save the header and footer, so there is nothing else to save first. The site name, logo and icon are under **Identity**; without a name the site uses the organization name. *Back to the theme colors and fonts* drops your overrides. Installing a **theme plugin** (Editorial, Revista, Minimal, Estúdio or one exported from another site) and choosing it in *Theme* changes styles, templates, header and footer at once; your own changes stay on top.
+The sign-in pages and the customer area follow the same colors, fonts, corners and shadow, including your own extra colors `success`, `warning` and `danger` when you add them to the palette. For more, **Additional CSS** can aim at their stable classes: `.account` and `.account-brand` on the sign-in pages, and on the customer area `.ap-hero`, `.ap-nav`, `.ap-nav-item`, `.ap-panel`, `.ap-stat`, `.ap-list`, `.ap-item`, `.ap-badge`, `.ap-button` and the other `ap-` classes listed in [Customer area](/_aphel/docs/admin/customer-area/).
+
+*Apply appearance* publishes; on **Site → Header and footer** the same two buttons also save the header and footer, so there is nothing else to save first. The site name, logo and icon are under **Identity**; without a name the site uses the organization name, and without a logo it uses the organization logo or, failing that, its icon. *Back to the theme colors and fonts* drops your overrides. Installing a **theme plugin** (Editorial, Revista, Minimal, Estúdio or one exported from another site) and choosing it in *Theme* changes styles, templates, header and footer at once; your own changes stay on top.
 
 ## Create and publish pages
 

@@ -263,7 +263,12 @@
       "tagline": "Tagline",
       "theme": "Theme",
       "variation": "Ready-made theme",
-      "styles": "Styles"
+      "styles": "Styles",
+      "account_style": "Sign-in style",
+      "account_link": "Sign in with an email link",
+      "islands_navigation": "Customer area menu",
+      "islands_header": "Customer area header",
+      "islands_summary": "Show summaries (totals and counts)"
     },
     "options": {
       "light": "Light",
@@ -301,12 +306,18 @@
       "humanist": "Humanist",
       "geometric": "Geometric",
       "transitional": "Reading serif",
-      "old_style": "Classic serif"
+      "old_style": "Classic serif",
+      "card": "In a card",
+      "plain": "No frame",
+      "collapsed": "Collapsed",
+      "expanded": "Open",
+      "tinted": "With the accent color"
     },
     "groups": {
       "identity": "Identity",
       "frame": "Header and footer",
-      "styles": "Styles"
+      "styles": "Styles",
+      "pages": "Sign-in and customer area"
     },
     "presets": {
       "editorial": "Editorial",

@@ -52,6 +52,20 @@ pub fn appearance_properties() -> Vec<AppearanceProperty> {
         ),
         property("theme", "identity", "theme", "".into()),
     ];
+    let choice = |key: &str, options: &[&str]| AppearanceProperty {
+        key: key.into(),
+        group: "pages".into(),
+        kind: "select".into(),
+        default: options[0].into(),
+        options: options.iter().map(|option| (*option).to_owned()).collect(),
+    };
+    properties.extend([
+        choice("account_style", &["card", "plain"]),
+        choice("account_link", &["collapsed", "expanded"]),
+        choice("islands_navigation", &["side", "top"]),
+        choice("islands_header", &["tinted", "plain"]),
+        property("islands_summary", "pages", "boolean", true.into()),
+    ]);
     for key in ["header", "footer", "translations"] {
         properties.push(property(key, "frame", "frame", Value::Null));
     }

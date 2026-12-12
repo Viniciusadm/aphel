@@ -35,8 +35,12 @@ fn with_headers(
 
 async fn load_logo(state: &AppState) -> Result<Option<Response>, AppError> {
     let organization = MySqlOrganizationRepository::new(state.db()?).find().await?;
-    let Some(file_id) = organization.and_then(|organization| organization.images.logo_file_id)
-    else {
+    let Some(file_id) = organization.and_then(|organization| {
+        organization
+            .images
+            .logo_file_id
+            .or(organization.images.icon_file_id)
+    }) else {
         return Ok(None);
     };
     let scope = AccessScope::system().acting_as("site", "public");

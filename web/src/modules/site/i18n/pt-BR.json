@@ -263,7 +263,12 @@
       "tagline": "Texto de apoio",
       "theme": "Tema",
       "variation": "Tema pronto",
-      "styles": "Estilos"
+      "styles": "Estilos",
+      "account_style": "Estilo do login",
+      "account_link": "Entrar por link de e-mail",
+      "islands_navigation": "Menu da área do cliente",
+      "islands_header": "Topo da área do cliente",
+      "islands_summary": "Mostrar resumos (totais e contagens)"
     },
     "options": {
       "light": "Clara",
@@ -301,12 +306,18 @@
       "humanist": "Humanista",
       "geometric": "Geométrica",
       "transitional": "Serifa de leitura",
-      "old_style": "Serifa clássica"
+      "old_style": "Serifa clássica",
+      "card": "Em cartão",
+      "plain": "Sem moldura",
+      "collapsed": "Recolhido",
+      "expanded": "Aberto",
+      "tinted": "Com a cor de destaque"
     },
     "groups": {
       "identity": "Identidade",
       "frame": "Cabeçalho e rodapé",
-      "styles": "Estilos"
+      "styles": "Estilos",
+      "pages": "Login e área do cliente"
     },
     "presets": {
       "editorial": "Editorial",
