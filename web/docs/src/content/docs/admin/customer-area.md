@@ -75,9 +75,14 @@ name = "requests"
 label = { "pt-BR" = "Solicitações", en = "Requests" }
 island = "my_plugin:requests"
 order = 40
+icon = "inbox"
 roles = [{ key = "requests", label = { "pt-BR" = "Solicitações", en = "Requests" } }]
 ```
 
+`icon` picks the section's icon in the area menu: `file`, `folder`, `inbox`, `message`, `wallet`, `receipt`, `users`, `calendar`, `chart`, `briefcase`, `shield`, `clipboard` or `home`. Without it, the section shows a folder.
+
 The island calls the plugin's own site routes, which receive the signed-in customer in `request.customer`. Before answering, the route checks the access with the operation `customer_portal.access` (`{ customer_id, company_id }`, with `request.customer.id`; `person_id` is also accepted), which answers the person's `role` in that company, the `sections` the role sees and the `person_id`, or `403 customer_portal_no_access`.
 
-**From a native module**, contribute `aphel_sdk::customer_portal::PortalSection`: `info()` gives the key, label, roles, order and the island, and `handle()` answers the island's calls to `/_aphel/site/api/customer_portal/sections/<key>/<company_id>/<path>`, which the area only forwards after checking the customer's access and role. The island of a native module lives in `web/islands/<module>/<name>.tsx`; the web build emits it as `islands/<module>/<name>.js`, and the module publishes it through a site content source that answers with `aphel_sdk::platform::api::core_island`. These islands use their own small styles on top of the site theme colors and keep their texts in a `texts.json` next to them (pt-BR and en).
+**From a native module**, contribute `aphel_sdk::customer_portal::PortalSection`: `info()` gives the key, label, roles, order and the island, and `handle()` answers the island's calls to `/_aphel/site/api/customer_portal/sections/<key>/<company_id>/<path>`, which the area only forwards after checking the customer's access and role. The island of a native module lives in `web/islands/<module>/<name>.tsx`; the web build emits it as `islands/<module>/<name>.js`, and the module publishes it through a site content source that answers with `aphel_sdk::platform::api::core_island`. `info()` may also name an `icon` from the list above. These islands keep their texts in a `texts.json` next to them (pt-BR and en).
+
+**Look.** The area loads a small style kit built on the site theme colors (`--site-color-*`), so sections from modules and plugins look alike without bringing their own CSS. Use its classes: `ap-panel` and `ap-card` for boxes, `ap-stats`/`ap-stat`/`ap-stat-value` (with `data-tone`) for figures, `ap-list` with `ap-item`, `ap-item-main`, `ap-tile`, `ap-item-title`, `ap-item-meta` and `ap-item-actions` for rows, `ap-table-wrap` with `ap-table` and `ap-num` for tables, `ap-badge` (`data-tone` `success`, `warning`, `danger` or `accent`), `ap-button` (`data-variant` `outline` or `ghost`, `data-size="sm"`), `ap-icon-button`, `ap-tabs`/`ap-tab`, `ap-chips`/`ap-chip` (`aria-pressed`), `ap-field`, `ap-input`, `ap-select`, `ap-textarea`, `ap-check`, `ap-notice` (`data-tone`), `ap-empty`, `ap-details`, `ap-muted`, `ap-row`, `ap-inline` and `ap-group`.

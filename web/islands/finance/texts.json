@@ -11,7 +11,19 @@
     "overdue": "Atrasado",
     "pay": "Pagar",
     "copy": "Copiar código",
-    "copied": "Código copiado"
+    "copied": "Código copiado",
+    "toPay": "A pagar",
+    "paidList": "Pagas",
+    "stats": {
+      "open": "Em aberto",
+      "overdue": "Atrasado",
+      "paid": "Pago este ano"
+    },
+    "emptyHint": "Quando o escritório lançar uma cobrança, ela aparece aqui.",
+    "allPaid": "Tudo em dia. Nenhuma cobrança em aberto.",
+    "dueToday": "vence hoje",
+    "daysLate": "{{days}} dias de atraso",
+    "oneDayLate": "1 dia de atraso"
   },
   "en": {
     "loading": "Loading…",
@@ -25,6 +37,18 @@
     "overdue": "Overdue",
     "pay": "Pay",
     "copy": "Copy code",
-    "copied": "Code copied"
+    "copied": "Code copied",
+    "toPay": "To pay",
+    "paidList": "Paid",
+    "stats": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "paid": "Paid this year"
+    },
+    "emptyHint": "Charges from the firm show up here.",
+    "allPaid": "All settled. No open charge.",
+    "dueToday": "due today",
+    "daysLate": "{{days}} days late",
+    "oneDayLate": "1 day late"
   }
 }

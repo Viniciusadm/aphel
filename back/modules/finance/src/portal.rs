@@ -33,6 +33,7 @@ impl PortalSection for ReceivablesSection {
             }],
             island: format!("{}:receivables", crate::KEY),
             order: 30,
+            icon: Some("wallet".to_owned()),
         }
     }
 

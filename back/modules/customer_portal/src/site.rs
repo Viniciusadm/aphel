@@ -123,6 +123,7 @@ pub(crate) struct SectionEntry {
     pub(crate) island: String,
     pub(crate) roles: Vec<String>,
     pub(crate) order: i64,
+    pub(crate) icon: Option<String>,
     pub(crate) native: bool,
 }
 
@@ -137,6 +138,7 @@ pub(crate) fn section_entries(ctx: &Ctx<'_>) -> Vec<SectionEntry> {
                 island: info.island,
                 roles: info.roles.into_iter().map(|role| role.key).collect(),
                 order: i64::from(info.order),
+                icon: info.icon,
                 native: true,
             }
         })
@@ -167,6 +169,7 @@ pub(crate) fn section_entries(ctx: &Ctx<'_>) -> Vec<SectionEntry> {
                 .filter_map(|role| role.get("key").and_then(Value::as_str).map(str::to_owned))
                 .collect(),
             order: data.get("order").and_then(Value::as_i64).unwrap_or(100),
+            icon: data.get("icon").and_then(Value::as_str).map(str::to_owned),
             native: false,
         });
     }
@@ -194,7 +197,7 @@ async fn me(ctx: &Ctx<'_>, customer: &SiteCustomer, person: Uuid) -> Result<Valu
         let visible: Vec<Value> = entries
             .iter()
             .filter(|entry| allowed(entry, &access.role))
-            .map(|entry| json!({ "key": entry.key, "label": entry.label, "island": entry.island }))
+            .map(|entry| json!({ "key": entry.key, "label": entry.label, "island": entry.island, "icon": entry.icon }))
             .collect();
         companies.push(json!({
             "id": access.company_id,

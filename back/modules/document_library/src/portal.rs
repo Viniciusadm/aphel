@@ -296,6 +296,7 @@ impl PortalSection for DocumentsSection {
             roles: Vec::new(),
             island: format!("{}:documents", crate::KEY),
             order: 10,
+            icon: Some("file".to_owned()),
         }
     }
 

@@ -21,6 +21,7 @@ pub struct PortalSectionInfo {
     pub roles: Vec<PortalRoleDeclaration>,
     pub island: String,
     pub order: i32,
+    pub icon: Option<String>,
 }
 
 #[derive(Debug, Clone)]

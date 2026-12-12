@@ -18,7 +18,11 @@
     "resolved": "Concluído",
     "canceled": "Cancelado",
     "createdAt": "aberto em {{date}}",
-    "replies": "Respostas recebidas ({{count}})"
+    "replies": "Respostas recebidas ({{count}})",
+    "intro": "Peça documentos, tire dúvidas ou solicite serviços ao escritório.",
+    "emptyHint": "Abra um pedido e acompanhe a resposta do escritório por aqui.",
+    "firm": "Escritório",
+    "subjectHint": "Ex.: Segunda via da guia do Simples"
   },
   "en": {
     "loading": "Loading…",
@@ -39,6 +43,10 @@
     "resolved": "Done",
     "canceled": "Canceled",
     "createdAt": "opened on {{date}}",
-    "replies": "Replies ({{count}})"
+    "replies": "Replies ({{count}})",
+    "intro": "Ask the firm for documents, questions or services.",
+    "emptyHint": "Open a request and follow the firm's answer here.",
+    "firm": "Firm",
+    "subjectHint": "E.g. A copy of this month's tax slip"
   }
 }

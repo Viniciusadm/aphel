@@ -12,8 +12,6 @@
     "issuedOn": "emitido em {{date}}",
     "period": "competência {{date}}",
     "download": "Baixar",
-    "allTypes": "Todos os documentos",
-    "filter": "Mostrar",
     "downloadSelected": "Baixar marcados ({{count}})",
     "select": "Marcar {{name}}",
     "request": "Pedir",
@@ -22,7 +20,21 @@
     "send": "Enviar pedido",
     "cancel": "Cancelar",
     "sending": "Enviando…",
-    "requested": "Pedido {{number}} aberto. O escritório vai responder por aqui."
+    "requested": "Pedido {{number}} aberto. O escritório vai responder por aqui.",
+    "all": "Todos",
+    "search": "Buscar documento",
+    "stats": {
+      "valid": "Em dia",
+      "expired": "Vencidos",
+      "missing": "Ainda não enviados"
+    },
+    "missing": "{{count}} ainda não enviados",
+    "missingOne": "1 ainda não enviado",
+    "noMatch": "Nenhum documento encontrado com esse filtro.",
+    "emptyHint": "Assim que o escritório enviar, os documentos aparecem aqui.",
+    "requestAgain": "Pedir atualizado",
+    "clearSelection": "Limpar seleção",
+    "requestHint": "O pedido vai para o escritório e você acompanha a resposta em Pedidos."
   },
   "en": {
     "loading": "Loading…",
@@ -37,8 +49,6 @@
     "issuedOn": "issued on {{date}}",
     "period": "period {{date}}",
     "download": "Download",
-    "allTypes": "Every document",
-    "filter": "Show",
     "downloadSelected": "Download selected ({{count}})",
     "select": "Select {{name}}",
     "request": "Request",
@@ -47,6 +57,20 @@
     "send": "Send request",
     "cancel": "Cancel",
     "sending": "Sending…",
-    "requested": "Request {{number}} opened. The firm will answer here."
+    "requested": "Request {{number}} opened. The firm will answer here.",
+    "all": "All",
+    "search": "Search documents",
+    "stats": {
+      "valid": "Up to date",
+      "expired": "Expired",
+      "missing": "Not sent yet"
+    },
+    "missing": "{{count}} not sent yet",
+    "missingOne": "1 not sent yet",
+    "noMatch": "No document matches this filter.",
+    "emptyHint": "Documents show up here as soon as the firm sends them.",
+    "requestAgain": "Request an updated one",
+    "clearSelection": "Clear selection",
+    "requestHint": "The request goes to the firm and you follow the answer in Requests."
   }
 }

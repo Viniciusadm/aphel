@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import texts from './texts.json'
 import { PortalError, ensureStyles, format, label, pick, portalJson } from '../_shared/portal'
+import { Empty, Icon, Loading, Notice } from '../_shared/ui'
 
 interface Section {
   key: string
   label: Record<string, string>
   island: string
+  icon?: string | null
 }
 
 interface Company {
@@ -39,6 +41,14 @@ function writeParams(company: string, section: string | null) {
   url.searchParams.set(COMPANY_PARAM, company)
   if (section) url.searchParams.set(SECTION_PARAM, section)
   window.history.pushState(null, '', url)
+}
+
+function initials(name: string): string {
+  const words = name
+    .replace(/\b(ltda|me|epp|eireli|s\/?a|sa)\b\.?/gi, '')
+    .split(/\s+/)
+    .filter((word) => word.length > 2 || /^[A-Z0-9]/.test(word))
+  return ((words[0]?.[0] ?? '') + (words[1]?.[0] ?? '')).toUpperCase() || name.slice(0, 2).toUpperCase()
 }
 
 function SectionMount({ company, section, locale }: { company: Company; section: Section; locale: string }) {
@@ -79,22 +89,22 @@ function Area({ locale, account }: { locale: string; account?: string }) {
   if (error) {
     const noAccess = error.code === 'customer_portal_no_access'
     return (
-      <div className="ap-notice ap-error" role="alert">
+      <Notice tone="warning">
         <p>{noAccess ? t.noAccess : t.failed}</p>
         {account && (
           <p>
             <a href={account}>{t.account}</a>
           </p>
         )}
-      </div>
+      </Notice>
     )
   }
-  if (!me) return <p className="ap-muted">{t.loading}</p>
+  if (!me) return <Loading />
   if (me.companies.length === 0) {
     return (
-      <div className="ap-notice">
-        <p>{t.noAccess}</p>
-      </div>
+      <Empty icon="briefcase" title={t.noAccess}>
+        {account && <a href={account}>{t.account}</a>}
+      </Empty>
     )
   }
   const company = me.companies.find((item) => item.id === companyId) ?? me.companies[0]
@@ -109,13 +119,19 @@ function Area({ locale, account }: { locale: string; account?: string }) {
     writeParams(company.id, key)
   }
   return (
-    <div className="ap-group">
-      <div className="ap-row">
-        <div>
-          <h1>{t.title}</h1>
-          <p className="ap-muted">{format(t.greeting, { name: me.customer.name || me.customer.email })}</p>
+    <>
+      <header className="ap-hero">
+        <div className="ap-hero-main">
+          <span className="ap-avatar" aria-hidden="true">
+            {initials(company.name)}
+          </span>
+          <div className="ap-stack">
+            <span className="ap-eyebrow">{t.title}</span>
+            <h1>{company.name}</h1>
+            <span className="ap-muted">{format(t.greeting, { name: me.customer.name || me.customer.email })}</span>
+          </div>
         </div>
-        {me.companies.length > 1 ? (
+        {me.companies.length > 1 && (
           <label className="ap-field">
             <span>{t.company}</span>
             <select className="ap-select" value={company.id} onChange={(event) => chooseCompany(event.target.value)}>
@@ -126,40 +142,35 @@ function Area({ locale, account }: { locale: string; account?: string }) {
               ))}
             </select>
           </label>
-        ) : (
-          <p>
-            <strong>{company.name}</strong>
-          </p>
         )}
-      </div>
-      {company.sections.length === 0 ? (
-        <div className="ap-notice">
-          <p>{t.noSections}</p>
-        </div>
+      </header>
+      {company.sections.length === 0 || !section ? (
+        <Empty icon="folder" title={t.noSections} />
       ) : (
-        <>
-          <div className="ap-tabs" role="tablist" aria-label={t.sections}>
+        <div className="ap-layout">
+          <nav className="ap-nav" aria-label={t.sections}>
             {company.sections.map((item) => (
               <button
                 key={item.key}
                 type="button"
-                role="tab"
-                className="ap-tab"
-                aria-selected={section?.key === item.key}
+                className="ap-nav-item"
+                aria-current={section.key === item.key ? 'page' : undefined}
                 onClick={() => chooseSection(item.key)}
               >
+                <Icon name={item.icon || 'folder'} />
                 {label(item.label, locale, item.key)}
               </button>
             ))}
-          </div>
-          {section && (
-            <div role="tabpanel">
-              <SectionMount key={`${company.id}:${section.key}`} company={company} section={section} locale={locale} />
+          </nav>
+          <section className="ap-panel" aria-label={label(section.label, locale, section.key)}>
+            <div className="ap-panel-head">
+              <h2>{label(section.label, locale, section.key)}</h2>
             </div>
-          )}
-        </>
+            <SectionMount key={`${company.id}:${section.key}`} company={company} section={section} locale={locale} />
+          </section>
+        </div>
       )}
-    </div>
+    </>
   )
 }
 

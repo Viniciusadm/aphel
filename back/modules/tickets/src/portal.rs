@@ -188,6 +188,7 @@ impl PortalSection for RequestsSection {
             roles: Vec::new(),
             island: format!("{}:requests", aphel_sdk::tickets::KEY),
             order: 20,
+            icon: Some("message".to_owned()),
         }
     }
 

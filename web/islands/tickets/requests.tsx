@@ -10,6 +10,7 @@ import {
   sectionPath,
 } from '../_shared/portal'
 import texts from './texts.json'
+import { Dialog, Empty, Icon, Loading, Notice } from '../_shared/ui'
 
 interface Ticket {
   number: number
@@ -52,8 +53,8 @@ function Requests(props: PortalSectionProps) {
 
   useEffect(load, [load])
 
-  if (failed) return <p className="ap-notice ap-error">{t.failed}</p>
-  if (!listing) return <p className="ap-muted">{t.loading}</p>
+  if (failed) return <Notice tone="warning">{t.failed}</Notice>
+  if (!listing) return <Loading />
   const service = listing.services.find((item) => item.id === serviceId)
 
   const send = async () => {
@@ -83,24 +84,33 @@ function Requests(props: PortalSectionProps) {
 
   const canSend = !sending && (subject.trim() !== '' || Boolean(service))
 
+  const close = () => setCreating(false)
+
   return (
     <div className="ap-group">
-      {message && (
-        <p className="ap-notice" role="status">
-          {message}
-        </p>
-      )}
       <div className="ap-row">
-        <span />
-        {!creating && (
-          <button type="button" className="ap-button" onClick={() => setCreating(true)}>
-            {t.new}
-          </button>
-        )}
+        <p className="ap-muted">{t.intro}</p>
+        <button type="button" className="ap-button" onClick={() => setCreating(true)}>
+          <Icon name="plus" />
+          {t.new}
+        </button>
       </div>
+      {message && <Notice tone="success">{message}</Notice>}
       {creating && (
-        <div className="ap-card ap-group">
-          <h3>{t.new}</h3>
+        <Dialog
+          title={t.new}
+          onClose={close}
+          actions={
+            <>
+              <button type="button" className="ap-button" data-variant="outline" onClick={close}>
+                {t.cancel}
+              </button>
+              <button type="button" className="ap-button" disabled={!canSend} onClick={() => void send()}>
+                {sending ? t.sending : t.send}
+              </button>
+            </>
+          }
+        >
           {listing.services.length > 0 && (
             <label className="ap-field">
               <span>{t.service}</span>
@@ -120,54 +130,60 @@ function Requests(props: PortalSectionProps) {
           )}
           <label className="ap-field">
             <span>{t.subject}</span>
-            <input className="ap-input" value={subject} maxLength={200} onChange={(event) => setSubject(event.target.value)} />
+            <input className="ap-input" value={subject} maxLength={200} placeholder={service?.name || t.subjectHint} onChange={(event) => setSubject(event.target.value)} />
           </label>
           <label className="ap-field">
             <span>{t.description}</span>
             <textarea className="ap-textarea" value={description} maxLength={4000} onChange={(event) => setDescription(event.target.value)} />
           </label>
-          <div className="ap-row">
-            <button type="button" className="ap-button" data-variant="outline" onClick={() => setCreating(false)}>
-              {t.cancel}
-            </button>
-            <button type="button" className="ap-button" disabled={!canSend} onClick={() => void send()}>
-              {sending ? t.sending : t.send}
-            </button>
-          </div>
-        </div>
+        </Dialog>
       )}
       {listing.tickets.length === 0 ? (
-        <p className="ap-notice">{t.empty}</p>
+        <Empty icon="message" title={t.empty}>
+          <span>{t.emptyHint}</span>
+        </Empty>
       ) : (
         <ul className="ap-list">
-          {listing.tickets.map((ticket) => (
-            <li key={ticket.number} className="ap-item">
-              <div>
-                <strong>{ticket.subject}</strong>
-                <div className="ap-muted">
-                  {format(t.number, { number: ticket.number })}
-                  {ticket.service ? ` · ${ticket.service}` : ''}
-                  {ticket.created_at ? ` · ${format(t.createdAt, { date: formatDate(ticket.created_at, props.locale) })}` : ''}
+          {listing.tickets.map((ticket) => {
+            const tone = ticket.situation === 'resolved' ? 'success' : ticket.situation === 'canceled' ? undefined : 'accent'
+            return (
+              <li key={ticket.number} className="ap-item">
+                <div className="ap-item-main" style={{ alignItems: 'flex-start' }}>
+                  <span className="ap-tile" data-tone={tone}>
+                    <Icon name={ticket.situation === 'resolved' ? 'check' : 'message'} />
+                  </span>
+                  <div className="ap-stack">
+                    <span className="ap-item-title">{ticket.subject}</span>
+                    <span className="ap-item-meta">
+                      {format(t.number, { number: ticket.number })}
+                      {ticket.service ? ` · ${ticket.service}` : ''}
+                      {ticket.created_at ? ` · ${format(t.createdAt, { date: formatDate(ticket.created_at, props.locale) })}` : ''}
+                    </span>
+                    {ticket.replies && ticket.replies.length > 0 && (
+                      <details className="ap-details">
+                        <summary>{format(t.replies, { count: ticket.replies.length })}</summary>
+                        <div className="ap-group" style={{ gap: '.5rem', marginTop: '.5rem' }}>
+                          {ticket.replies.map((reply) => (
+                            <div key={reply.at} className="ap-notice" style={{ display: 'grid', gap: '.25rem' }}>
+                              <span className="ap-muted">
+                                {t.firm} · {formatDate(reply.at, props.locale)}
+                              </span>
+                              <div className="ap-reply">{reply.body}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                  </div>
                 </div>
-                {ticket.replies && ticket.replies.length > 0 && (
-                  <details>
-                    <summary>{format(t.replies, { count: ticket.replies.length })}</summary>
-                    <ul className="ap-list">
-                      {ticket.replies.map((reply) => (
-                        <li key={reply.at}>
-                          <div className="ap-muted">{formatDate(reply.at, props.locale)}</div>
-                          <div className="ap-reply">{reply.body}</div>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </div>
-              <span className="ap-badge" data-tone={ticket.situation === 'resolved' ? 'success' : undefined}>
-                {ticket.stage || (ticket.situation ? t[ticket.situation] : '')}
-              </span>
-            </li>
-          ))}
+                <div className="ap-item-actions">
+                  <span className="ap-badge" data-tone={tone}>
+                    {ticket.stage || (ticket.situation ? t[ticket.situation] : '')}
+                  </span>
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>
