@@ -459,9 +459,10 @@ pub(crate) async fn delivered_to(
 ) -> Result<Vec<(String, chrono::DateTime<chrono::Utc>)>, AppError> {
     let rows = sqlx::query(
         "SELECT m.body, m.created_at FROM messaging_messages m \
-         JOIN messaging_conversations c ON c.id = m.conversation_id \
          JOIN messaging_conversation_links l ON l.conversation_id = m.conversation_id \
-         WHERE l.record_type = ? AND l.record_id = ? AND c.contact_id = ? AND m.direction = 'out' \
+         JOIN messaging_conversation_links p ON p.conversation_id = m.conversation_id \
+         AND p.record_type = 'people.person' \
+         WHERE l.record_type = ? AND l.record_id = ? AND p.record_id = ? AND m.direction = 'out' \
          AND m.status IN ('sent', 'delivered', 'read') AND m.message_type NOT IN ('auto_reply', 'bounce') \
          AND m.created_at >= ? ORDER BY m.created_at DESC LIMIT 20",
     )
