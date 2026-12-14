@@ -125,3 +125,13 @@ export { PaginationSummary, type PaginationSummaryProps } from '@/components/ui/
 export { WorkspaceOptions, type WorkspaceOptionsProps } from '@/components/ui/workspace-options'
 
 export { ConnectionCard, type ConnectionCardProps, type ConnectionState } from '@/components/ui/connection-card'
+
+export { CheckboxList, type CheckboxListOption, type CheckboxListProps } from '@/components/ui/checkbox-list'
+export { Combobox, type ComboboxOption, type ComboboxProps } from '@/components/ui/combobox'
+export { RadioGroup, type RadioGroupOption, type RadioGroupProps } from '@/components/ui/radio-group'
+export { Slider, type SliderProps } from '@/components/ui/slider'
+export { FileDrop, type FileDropProps, type FileDropRejection } from '@/components/ui/file-drop'
+export { SortableList, type SortableListProps } from '@/components/ui/sortable-list'
+export { moveItem } from '@/components/ui/move-item'
+export { Chart, type ChartDatum, type ChartProps, type ChartSeries } from '@/components/ui/chart'
+export { chartColor, type ChartTone } from '@/components/ui/chart-color'

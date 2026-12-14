@@ -17,7 +17,7 @@ export { RecordTypeSelect } from '@/features/settings/components/RecordTypeSelec
 export { RequirePermission } from '@/features/settings/components/RequirePermission'
 export { NumericSettingsPanel } from '@/features/settings/general/NumericSettingsPanel'
 export { ChoiceSelect, FormField } from '@/features/settings/fields/components/FormControls'
-export { SortableList } from '@/features/settings/fields/components/SortableList'
+export { SortableList } from '@/components/ui/sortable-list'
 export { FormRow } from '@/features/settings/organization/components/FormRow'
 export { NativeSelect as SettingsNativeSelect } from '@/features/settings/organization/components/NativeSelect'
 export { SettingsCard, WIDE_FIELD } from '@/features/settings/components/SettingsCard'

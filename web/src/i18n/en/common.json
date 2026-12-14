@@ -42,5 +42,25 @@
     "perPage": "Items per page",
     "previousShort": "Previous",
     "nextShort": "Next"
+  },
+  "ui": {
+    "searchPlaceholder": "Search…",
+    "searchOptions": "Search options",
+    "loading": "Loading…",
+    "noResults": "No results found.",
+    "reorder": {
+      "handle": "Reorder: {{label}}",
+      "instructions": "To reorder, press space or Enter to pick up the item, use the arrow keys to move it and press space or Enter again to drop it. Escape cancels.",
+      "picked": "Picked up {{label}}.",
+      "over": "{{label}} moved to position {{position}} of {{total}}.",
+      "dropped": "{{label}} dropped at position {{position}} of {{total}}.",
+      "cancelled": "Reordering cancelled. {{label}} returned to its original position."
+    },
+    "fileDrop": {
+      "prompt": "Drag files here or",
+      "choose": "choose from your computer",
+      "tooLarge": "{{name}} is over the {{limit}} limit.",
+      "wrongType": "{{name}} is not a type accepted here."
+    }
   }
 }

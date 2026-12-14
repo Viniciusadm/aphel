@@ -34,6 +34,21 @@ const portugueseLabels: UiLabels = {
   moreActions: 'Mais ações',
   filters: 'Filtros',
   shortcuts: 'Atalhos',
+  searchPlaceholder: 'Buscar…',
+  searchOptions: 'Buscar opções',
+  loading: 'Carregando…',
+  noResults: 'Nenhum resultado encontrado.',
+  reorderHandle: (label) => `Reordenar: ${label}`,
+  reorderInstructions:
+    'Para reordenar, pressione espaço ou Enter para pegar o item, use as setas para movê-lo e pressione espaço ou Enter de novo para soltar. Esc cancela.',
+  reorderPicked: (label) => `${label} selecionado.`,
+  reorderOver: (label, position, total) => `${label} movido para a posição ${position} de ${total}.`,
+  reorderDropped: (label, position, total) => `${label} solto na posição ${position} de ${total}.`,
+  reorderCancelled: (label) => `Reordenação cancelada. ${label} voltou à posição original.`,
+  fileDropPrompt: 'Arraste os arquivos para cá ou',
+  fileDropChoose: 'escolha no computador',
+  fileDropTooLarge: (name, limit) => `${name} passa do limite de ${limit}.`,
+  fileDropWrongType: (name) => `${name} não é de um tipo aceito aqui.`,
 }
 
 const englishLabels: UiLabels = {
@@ -70,6 +85,21 @@ const englishLabels: UiLabels = {
   moreActions: 'More actions',
   filters: 'Filters',
   shortcuts: 'Shortcuts',
+  searchPlaceholder: 'Search…',
+  searchOptions: 'Search options',
+  loading: 'Loading…',
+  noResults: 'No results found.',
+  reorderHandle: (label) => `Reorder: ${label}`,
+  reorderInstructions:
+    'To reorder, press space or Enter to pick up the item, use the arrow keys to move it and press space or Enter again to drop it. Escape cancels.',
+  reorderPicked: (label) => `Picked up ${label}.`,
+  reorderOver: (label, position, total) => `${label} moved to position ${position} of ${total}.`,
+  reorderDropped: (label, position, total) => `${label} dropped at position ${position} of ${total}.`,
+  reorderCancelled: (label) => `Reordering cancelled. ${label} returned to its original position.`,
+  fileDropPrompt: 'Drag files here or',
+  fileDropChoose: 'choose from your computer',
+  fileDropTooLarge: (name, limit) => `${name} is over the ${limit} limit.`,
+  fileDropWrongType: (name) => `${name} is not a type accepted here.`,
 }
 
 export function defaultUiLabels(): UiLabels {

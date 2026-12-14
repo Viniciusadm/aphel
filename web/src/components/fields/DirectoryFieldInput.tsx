@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 
-import { SearchablePicker } from './SearchablePicker'
+import { Combobox } from '@/components/ui/combobox'
 import type { FieldInputBaseProps } from './types'
 
 export interface DirectoryEntry {
@@ -36,7 +36,7 @@ export function DirectoryFieldInput({
 
   return (
     <div className="flex min-w-0 items-center gap-1">
-      <SearchablePicker
+      <Combobox
         id={props.id}
         open={open}
         onOpenChange={setOpen}
@@ -60,7 +60,7 @@ export function DirectoryFieldInput({
         ) : (
           <span className="text-muted-foreground">{t('input.placeholder')}</span>
         )}
-      </SearchablePicker>
+      </Combobox>
       {clearable && props.value && !props.disabled && (
         <Button variant="ghost" size="icon" aria-label={t('input.clear')} onClick={() => props.onChange(null)}>
           <X />

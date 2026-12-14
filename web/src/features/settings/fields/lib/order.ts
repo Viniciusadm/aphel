@@ -1,7 +1,7 @@
-import { arrayMove } from '@dnd-kit/sortable'
+import { moveItem } from '@/components/ui/move-item'
 
 export function moveId(ids: string[], from: number, to: number): string[] {
-  return arrayMove(ids, from, to)
+  return moveItem(ids, from, to)
 }
 
 export function mergeVisibleOrder<T extends { id: string }>(items: T[], visibleOrder: string[]): string[] {

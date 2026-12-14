@@ -9,7 +9,7 @@ import { recordsKeys } from '@/features/records/api'
 
 import { getRecordResource, recordPath, recordTitle } from '@/features/records/resources'
 import type { Page, RecordItem } from '@/features/records/types'
-import { SearchablePicker } from './SearchablePicker'
+import { Combobox } from '@/components/ui/combobox'
 import type { FieldInputBaseProps } from './types'
 
 export const RECORD_SEARCH_PAGE_SIZE = 20
@@ -77,7 +77,7 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
 
   return (
     <div className="flex min-w-0 items-center gap-1">
-      <SearchablePicker
+      <Combobox
         id={props.id}
         open={open}
         onOpenChange={setOpen}
@@ -106,7 +106,7 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
         ) : (
           <span className="text-muted-foreground">{t('input.placeholder')}</span>
         )}
-      </SearchablePicker>
+      </Combobox>
       {clearable && selectedId && !props.disabled && (
         <Button variant="ghost" size="icon" aria-label={t('input.clear')} onClick={() => props.onChange(null)}>
           <X />

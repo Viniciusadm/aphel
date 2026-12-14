@@ -31,10 +31,6 @@
   "input": {
     "none": "None",
     "placeholder": "Select…",
-    "search": "Search…",
-    "searchLabel": "Search options",
-    "noResults": "No results found.",
-    "loading": "Loading…",
     "inactiveOption": "{{label}} (inactive)",
     "country": "Country",
     "countryOf": "{{field}} country",

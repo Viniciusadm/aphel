@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FieldOption } from '@/features/records/types'
 import { OptionLabel } from './OptionLabel'
-import { SearchablePicker } from './SearchablePicker'
+import { Combobox } from '@/components/ui/combobox'
 import type { FieldInputBaseProps } from './types'
 
 export interface MultiSelectFieldInputProps extends FieldInputBaseProps<string[]> {
@@ -27,7 +27,7 @@ export function MultiSelectFieldInput({ options, ...props }: MultiSelectFieldInp
   }
 
   return (
-    <SearchablePicker
+    <Combobox
       id={props.id}
       multiple
       open={open}
@@ -62,6 +62,6 @@ export function MultiSelectFieldInput({ options, ...props }: MultiSelectFieldInp
           )
         })
       )}
-    </SearchablePicker>
+    </Combobox>
   )
 }

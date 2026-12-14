@@ -62,7 +62,13 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `Field` | Label, description and error around a control. Props: `label`, `id?`, `description?`, `error?`, `required?`, `hideLabel?`, `labelAction?`, `inline?`, `className?`, `children` (nodes or a function receiving `{ id, 'aria-describedby', 'aria-invalid' }`). |
 | `FieldError` | Error text. |
 | `SelectField` | Native select. Props: `value`, `onValueChange`, `options: { value, label }[]`, `emptyLabel?`, `allowEmpty?`. |
-| `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel`, `SelectSeparator` | Radix select. |
+| `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel`, `SelectSeparator` | Radix select. Not for new code: use `NativeSelect`, `SelectField` or `Combobox`. |
+| `Combobox` | Searchable choice in a popover, single or multiple. Props: `options: { value, label, content? }[]`, `selected: string[]`, `onSelect(value)`, `search`, `onSearchChange`, `open`, `onOpenChange`, `children` (what the closed control shows), `multiple?`, `loading?`, `errorMessage?`, `disabled?`, `invalid?`. Filtering is yours: pass the options that match `search`, local or from the API. |
+| `CheckboxList` | A list of options with checkboxes. Props: `options: { value, label, description?, depth?, disabled? }[]` (`depth` indents, for hierarchies), `value: string[]`, `onValueChange`, `legend?`, `description?`, `empty?`, `bordered?`, `disabled?`. |
+| `RadioGroup` | One choice among a few options shown at once. Props: `options: { value, label, description?, disabled? }[]`, `value`, `onValueChange`, `legend?`, `description?`, `orientation?: 'vertical' \| 'horizontal'`, `name?`, `required?`, `invalid?`. |
+| `Slider` | A range input. Props: `value`, `onValueChange`, `min?`, `max?`, `step?`, plus input props such as `aria-label`. |
+| `FileDrop` | Drop zone with a button to choose files. Props: `onFiles(files)`, `onReject?(rejections)` (each with `reason: 'too-large' \| 'wrong-type'` and a ready message), `accept?`, `multiple?`, `maxSize?` (bytes), `busy?`, `disabled?`, `compact?`, `hint?`, `children?` (replaces the prompt). |
+| `SortableList` | A list reordered by dragging a handle or with the keyboard, with screen reader announcements. Props: `items`, `getId`, `getLabel`, `onReorder(ids, from, to)`, `renderItem(item, handle, index)` (place `handle` in the row), `disabled?`, `label?`. `moveItem(items, from, to)` moves an entry. |
 | `SearchInput` | Props: `value`, `onValueChange`, `wrapperClassName?`, `clearLabel?`. |
 | `ToggleField` | Checkbox or switch with label. Props: `label`, `checked`, `onCheckedChange`, `type?: 'checkbox' \| 'switch'`, `description?`, `error?`, `disabled?`. |
 | `OptionGroup` | Single (`value`, `onValueChange`, `clearable?`) or multiple (`multiple`, `value: string[]`) choice. `options: { value, label, icon?, disabled? }[]`. |
@@ -97,6 +103,7 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `Avatar` | Props: `name`, `size?: 'sm' \| 'md' \| 'lg' \| 'xl'`. |
 | `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` | |
 | `Pagination`, `PaginationSummary`, `PageSizeSelect` | `Pagination` props: `page`, `perPage`, `total`, `onPageChange`. |
+| `Chart` | Bar, line or pie chart with the theme's colors, tooltip and legend. Props: `kind: 'bar' \| 'line' \| 'pie'`, `data`, `categoryKey`, `series: { key, label, tone?, faded?, dashed?, showValues? }[]`, `label` (read by screen readers), `layout?: 'columns' \| 'rows'` (rows: horizontal bars), `height?`, `legend?`, `categoryWidth?`, `formatValue?`, `formatAxis?`. `tone` is `primary`, `muted`, `success`, `warning`, `destructive` or a palette index; without it series take the palette (`--chart-1` to `--chart-8`) in order. |
 
 ### Utilities and labels
 

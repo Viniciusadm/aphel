@@ -42,5 +42,25 @@
     "perPage": "Itens por página",
     "previousShort": "Anterior",
     "nextShort": "Próxima"
+  },
+  "ui": {
+    "searchPlaceholder": "Buscar…",
+    "searchOptions": "Buscar opções",
+    "loading": "Carregando…",
+    "noResults": "Nenhum resultado encontrado.",
+    "reorder": {
+      "handle": "Reordenar: {{label}}",
+      "instructions": "Para reordenar, pressione espaço ou Enter para pegar o item, use as setas para movê-lo e pressione espaço ou Enter de novo para soltar. Esc cancela.",
+      "picked": "{{label}} selecionado.",
+      "over": "{{label}} movido para a posição {{position}} de {{total}}.",
+      "dropped": "{{label}} solto na posição {{position}} de {{total}}.",
+      "cancelled": "Reordenação cancelada. {{label}} voltou à posição original."
+    },
+    "fileDrop": {
+      "prompt": "Arraste os arquivos para cá ou",
+      "choose": "escolha no computador",
+      "tooLarge": "{{name}} passa do limite de {{limit}}.",
+      "wrongType": "{{name}} não é de um tipo aceito aqui."
+    }
   }
 }

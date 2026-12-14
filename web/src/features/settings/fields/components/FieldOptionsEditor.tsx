@@ -21,7 +21,7 @@ import { LABEL_MAX_LENGTH } from '../lib/field-types'
 import { HEX_COLOR_PATTERN } from '../lib/form'
 import { errorMessageKey, violationMessageKey, type FieldsMessageKey } from '../lib/errors'
 import { ColorInput, FieldMessage, FormAlert } from './FormControls'
-import { SortableList } from './SortableList'
+import { SortableList } from '@/components/ui/sortable-list'
 import { describedBy } from '../lib/aria'
 
 interface OptionErrors {

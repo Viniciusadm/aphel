@@ -59,3 +59,11 @@ Generated from `back/modules/wasm_runtime/tokens.json` by `make modules`. Do not
 | `--sidebar-accent` | color | color | `oklch(0.93 0.012 264)` | `oklch(0.27 0.016 264)` |
 | `--sidebar-accent-foreground` | color | color | `oklch(0.21 0.02 264)` | `oklch(0.97 0.005 264)` |
 | `--sidebar-border` | color | color | `oklch(0.91 0.008 264)` | `oklch(0.28 0.014 264)` |
+| `--chart-1` | color | color | `#2a78d6` | `#3987e5` |
+| `--chart-2` | color | color | `#eb6834` | `#d95926` |
+| `--chart-3` | color | color | `#1baf7a` | `#199e70` |
+| `--chart-4` | color | color | `#eda100` | `#c98500` |
+| `--chart-5` | color | color | `#e87ba4` | `#d55181` |
+| `--chart-6` | color | color | `#008300` | `#008300` |
+| `--chart-7` | color | color | `#6250d6` | `#9085e9` |
+| `--chart-8` | color | color | `#e34948` | `#e66767` |

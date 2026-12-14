@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import type { FieldFormContext, FieldFormValues } from '../lib/form'
 import { optionValuesFromLabels } from '../lib/identifiers'
 import { ColorInput, FieldMessage } from './FormControls'
-import { SortableList } from './SortableList'
+import { SortableList } from '@/components/ui/sortable-list'
 import { describedBy } from '../lib/aria'
 
 interface DraftOptionsEditorProps {

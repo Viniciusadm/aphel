@@ -31,6 +31,20 @@ export interface UiLabels {
   moreActions?: string
   filters?: string
   shortcuts?: string
+  searchPlaceholder?: string
+  searchOptions?: string
+  loading?: string
+  noResults?: string
+  reorderHandle?: (label: string) => string
+  reorderInstructions?: string
+  reorderPicked?: (label: string) => string
+  reorderOver?: (label: string, position: number, total: number) => string
+  reorderDropped?: (label: string, position: number, total: number) => string
+  reorderCancelled?: (label: string) => string
+  fileDropPrompt?: string
+  fileDropChoose?: string
+  fileDropTooLarge?: (name: string, limit: string) => string
+  fileDropWrongType?: (name: string) => string
 }
 
 export const UiLabelsContext = createContext<UiLabels | null>(null)

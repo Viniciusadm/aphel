@@ -9,7 +9,6 @@ export { NumberFieldInput, type NumberFieldInputProps } from './NumberFieldInput
 export { PhoneFieldInput } from './LazyPhoneFieldInput'
 export type { PhoneFieldInputProps } from './PhoneFieldInput'
 export { RecordFieldInput, type RecordFieldInputProps } from './RecordFieldInput'
-export { SearchablePicker, type PickerOption, type SearchablePickerProps } from './SearchablePicker'
 export { SelectFieldInput, type SelectFieldInputProps } from './SelectFieldInput'
 export { TextFieldInput, type TextFieldInputProps } from './TextFieldInput'
 export { UserFieldInput, type UserFieldInputProps } from './UserFieldInput'
