@@ -94,5 +94,9 @@
       "new": "New recurring billing",
       "emptyTitle": "No recurring billing"
     }
+  },
+  "permissions": {
+    "finance.read": "See finance",
+    "finance.manage": "Manage finance"
   }
 }

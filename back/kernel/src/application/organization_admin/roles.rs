@@ -33,12 +33,22 @@ where
     pub fn permission_catalog(
         &self,
         scope: &AccessScope,
-    ) -> Result<Vec<PermissionDefinition>, AppError> {
+    ) -> Result<Vec<CatalogPermission>, AppError> {
         require_any(
             scope,
             &[Permission::SETTINGS_MANAGE, Permission::USERS_MANAGE],
         )?;
-        Ok(organization_catalog(scope))
+        let catalog = crate::modules::app().catalog();
+        Ok(organization_catalog(scope)
+            .into_iter()
+            .filter_map(|definition| {
+                let module = catalog.permission_owner(&definition.permission);
+                if module.is_some_and(|module| !scope.module_enabled(module)) {
+                    return None;
+                }
+                Some(CatalogPermission { definition, module })
+            })
+            .collect())
     }
 
     pub async fn list_roles(
@@ -309,6 +319,12 @@ fn fold_accent(character: char) -> char {
         'ñ' | 'Ñ' => 'n',
         other => other,
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CatalogPermission {
+    pub definition: PermissionDefinition,
+    pub module: Option<&'static str>,
 }
 
 pub fn organization_catalog(scope: &AccessScope) -> Vec<PermissionDefinition> {

@@ -316,5 +316,9 @@
     "ip": "IP",
     "empty": "No download for this filter",
     "none": "No document has been downloaded yet"
+  },
+  "permissions": {
+    "document_library.upload": "Upload documents",
+    "document_library.manage": "Configure the document library"
   }
 }

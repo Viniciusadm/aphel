@@ -268,5 +268,8 @@
     "doneArticle": "Artigo “{{title}}” publicado",
     "doneTicket": "Este chamado agora é do serviço “{{name}}”",
     "doneNext": "Se o agente atende este chamado sozinho, ele retoma o pedido em instantes com o que você ensinou. Nos próximos pedidos parecidos, a IA já sabe o que fazer."
+  },
+  "permissions": {
+    "tickets.triage": "Triar chamados"
   }
 }

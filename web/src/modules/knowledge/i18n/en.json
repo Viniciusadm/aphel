@@ -73,5 +73,12 @@
     "missing": "No published article. Write the procedures the team repeats; the AI only searches published ones.",
     "configure": "Write",
     "review": "View"
+  },
+  "permissions": {
+    "knowledge.article.read": "See articles",
+    "knowledge.article.create": "Create articles",
+    "knowledge.article.update": "Edit articles",
+    "knowledge.article.delete": "Delete articles",
+    "knowledge.publish": "Publish articles"
   }
 }

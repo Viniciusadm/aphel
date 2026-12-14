@@ -94,5 +94,9 @@
       "new": "Nova cobrança recorrente",
       "emptyTitle": "Nenhuma cobrança recorrente"
     }
+  },
+  "permissions": {
+    "finance.read": "Ver o financeiro",
+    "finance.manage": "Gerenciar o financeiro"
   }
 }

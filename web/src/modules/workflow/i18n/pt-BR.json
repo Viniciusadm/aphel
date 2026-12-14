@@ -250,5 +250,8 @@
     "open": "Em andamento",
     "done": "Concluída",
     "canceled": "Cancelada"
+  },
+  "permissions": {
+    "workflow.read": "Ver funis e etapas"
   }
 }

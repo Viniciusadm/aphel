@@ -355,5 +355,10 @@
     "links": "Vínculos",
     "nobody": "Ninguém",
     "unknownUser": "Usuário removido"
+  },
+  "permissions": {
+    "messaging.view": "Ver conversas",
+    "messaging.reply": "Responder conversas",
+    "messaging.manage_channels": "Gerenciar canais de mensagem"
   }
 }

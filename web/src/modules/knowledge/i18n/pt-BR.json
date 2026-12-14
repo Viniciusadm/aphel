@@ -73,5 +73,12 @@
     "missing": "Nenhum artigo publicado. Escreva os procedimentos que a equipe repete; a IA só consulta os publicados.",
     "configure": "Escrever",
     "review": "Ver"
+  },
+  "permissions": {
+    "knowledge.article.read": "Ver artigos",
+    "knowledge.article.create": "Criar artigos",
+    "knowledge.article.update": "Editar artigos",
+    "knowledge.article.delete": "Excluir artigos",
+    "knowledge.publish": "Publicar artigos"
   }
 }

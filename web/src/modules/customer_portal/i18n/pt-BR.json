@@ -52,5 +52,8 @@
     "submit": "Dar acesso",
     "queued": "Os acessos estão sendo dados em segundo plano",
     "done": "{{granted}} acesso(s) dado(s), {{invited}} convite(s) enviado(s). Já tinham acesso: {{already}}. Sem e-mail: {{withoutEmail}}. Falhas: {{failed}}."
+  },
+  "permissions": {
+    "customer_portal.manage": "Configurar a área do cliente"
   }
 }

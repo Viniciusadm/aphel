@@ -316,5 +316,9 @@
     "ip": "IP",
     "empty": "Nenhum download neste filtro",
     "none": "Nenhum documento foi baixado ainda"
+  },
+  "permissions": {
+    "document_library.upload": "Enviar documentos",
+    "document_library.manage": "Configurar a biblioteca de documentos"
   }
 }

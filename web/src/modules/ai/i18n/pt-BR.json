@@ -316,7 +316,11 @@
   },
   "permissions": {
     "ai.use": "Usar o assistente de IA",
-    "ai.view_usage": "Ver o uso e o registro de chamadas da IA"
+    "ai.view_usage": "Ver o uso e o registro de chamadas da IA",
+    "ai_fields.review": "Revisar sugestões de campos feitas pela IA",
+    "ai_fields.manage": "Configurar campos preenchidos pela IA",
+    "ai_agents.use": "Usar agentes de IA",
+    "ai_agents.manage": "Configurar agentes de IA"
   },
   "how": {
     "title": "Como a IA funciona",

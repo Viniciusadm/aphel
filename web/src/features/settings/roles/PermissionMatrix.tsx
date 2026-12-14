@@ -1,9 +1,8 @@
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PermissionDefinition, RecordScope } from '../api'
-import { moduleLabel, permissionLabel } from '../lib/permissions'
 import { useCustomObjectsAdmin } from '@/modules/objects/ui/api'
-import { useLabelText } from '../lib/use-label-text'
+import { usePermissionText } from '../lib/use-permission-text'
 import { MATRIX_SCOPES, groupCatalog, type MatrixValue } from './matrix'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
@@ -16,7 +15,7 @@ interface PermissionMatrixProps {
 
 export function PermissionMatrix({ catalog, value, readOnly = false, onChange }: PermissionMatrixProps) {
   const { t } = useTranslation('settings')
-  const labelText = useLabelText()
+  const text = usePermissionText()
   const objects = useCustomObjectsAdmin()
   const internal = new Set((objects.data ?? []).filter((object) => object.is_internal).map((object) => object.record_type))
   const groups = groupCatalog(catalog).filter((group) => !internal.has(group.module))
@@ -44,18 +43,16 @@ export function PermissionMatrix({ catalog, value, readOnly = false, onChange }:
           <Fragment key={group.module}>
             <TableRow className="bg-muted/20">
               <TableHead scope="colgroup" colSpan={5} className="text-left text-xs font-semibold tracking-wide uppercase">
-                {labelText(moduleLabel(group.module))}
+                {text.area(group.module)}
               </TableHead>
             </TableRow>
             {group.definitions.map((definition) => {
-              const rowLabel = `${labelText(moduleLabel(group.module))} · ${labelText(
-                permissionLabel(definition.permission, definition.record_scoped, definition.label),
-              )}`
+              const rowLabel = `${text.area(group.module)} · ${text.permission(definition)}`
               const current = value[definition.permission] ?? null
               return (
                 <TableRow key={definition.permission}>
                   <TableHead scope="row" className="text-left font-normal">
-                    {labelText(permissionLabel(definition.permission, definition.record_scoped, definition.label))}
+                    {text.permission(definition)}
                   {definition.description?.trim() && <div className="mt-1 text-xs text-muted-foreground">{definition.description}</div>}
                   </TableHead>
                   {[null, ...MATRIX_SCOPES].map((scope) => {

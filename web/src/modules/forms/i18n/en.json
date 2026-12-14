@@ -309,5 +309,8 @@
       "label": "Show the organization logo",
       "help": "The logo appears at the top of the form page when the organization has one"
     }
+  },
+  "permissions": {
+    "forms.manage": "Manage capture forms"
   }
 }

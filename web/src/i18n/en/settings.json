@@ -197,7 +197,7 @@
   },
   "roles": {
     "title": "Roles",
-    "description": "Define what each role can do and in which scope.",
+    "description": "Set what each role can do and how far it sees.",
     "create": "New role",
     "empty": "No roles yet.",
     "system": "System",
@@ -211,7 +211,7 @@
     "editor": {
       "createTitle": "New role",
       "editTitle": "Edit role",
-      "description": "For each permission, choose how far the role can see records.",
+      "description": "Say how far the role sees and what it can do in each area.",
       "name": "Name",
       "key": "Key",
       "keyHint": "Optional. Generated from the name when empty.",
@@ -238,6 +238,40 @@
       "none": "No access to records",
       "ownMostly": "Mostly sees their own records",
       "teamMostly": "Mostly sees the team's records"
+    },
+    "simple": {
+      "startFrom": "Start from",
+      "startFromHint": "Copies the permissions of an existing role for you to adjust.",
+      "startBlank": "Blank",
+      "scopeQuestion": "Which records do people with this role see?",
+      "scopes": {
+        "own": {
+          "title": "Only their own",
+          "description": "Records the person created or owns."
+        },
+        "team": {
+          "title": "Their team's",
+          "description": "Their own and those of the people in their teams, sub-teams included."
+        },
+        "organization": {
+          "title": "The whole company's",
+          "description": "Any record, from anyone."
+        }
+      },
+      "scopeExceptions_one": "{{count}} permission uses another reach. See Advanced settings.",
+      "scopeExceptions_other": "{{count}} permissions use another reach. See Advanced settings.",
+      "areasTitle": "What they can do in each area",
+      "levels": {
+        "none": "No access",
+        "view": "View",
+        "edit": "View and edit",
+        "manage": "View, edit and manage",
+        "custom": "Custom"
+      },
+      "levelsHint": "Manage includes deleting and exporting. \"Custom\" shows when the area was adjusted in Advanced settings.",
+      "administrationTitle": "Administration",
+      "advanced": "Advanced settings",
+      "backToSimple": "Back to the simple view"
     }
   },
   "permissions": {

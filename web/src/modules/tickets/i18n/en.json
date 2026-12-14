@@ -268,5 +268,8 @@
     "doneArticle": "Article “{{title}}” published",
     "doneTicket": "This ticket now uses the service “{{name}}”",
     "doneNext": "If the agent handles this ticket on its own, it picks the request back up in a moment with what you taught. Next time a similar request arrives, the AI already knows what to do."
+  },
+  "permissions": {
+    "tickets.triage": "Triage tickets"
   }
 }

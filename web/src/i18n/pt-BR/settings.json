@@ -197,7 +197,7 @@
   },
   "roles": {
     "title": "Papéis",
-    "description": "Defina o que cada papel pode fazer e em qual escopo.",
+    "description": "Defina o que cada papel pode fazer e até onde ele enxerga.",
     "create": "Novo papel",
     "empty": "Nenhum papel cadastrado.",
     "system": "Sistema",
@@ -211,7 +211,7 @@
     "editor": {
       "createTitle": "Novo papel",
       "editTitle": "Editar papel",
-      "description": "Marque, para cada permissão, até onde o papel enxerga os registros.",
+      "description": "Diga até onde o papel enxerga e o que ele pode fazer em cada área.",
       "name": "Nome",
       "key": "Chave",
       "keyHint": "Opcional. Gerada a partir do nome quando vazia.",
@@ -238,6 +238,40 @@
       "none": "Sem acesso a registros",
       "ownMostly": "Vê principalmente os próprios registros",
       "teamMostly": "Vê principalmente os registros da equipe"
+    },
+    "simple": {
+      "startFrom": "Começar a partir de",
+      "startFromHint": "Copia as permissões de um papel existente para você ajustar.",
+      "startBlank": "Do zero",
+      "scopeQuestion": "Quais registros quem tem este papel enxerga?",
+      "scopes": {
+        "own": {
+          "title": "Só os próprios",
+          "description": "Os registros que a pessoa criou ou dos quais é dona."
+        },
+        "team": {
+          "title": "Os da equipe",
+          "description": "Os próprios e os das pessoas das equipes dela, incluindo subequipes."
+        },
+        "organization": {
+          "title": "Todos da empresa",
+          "description": "Qualquer registro, de qualquer pessoa."
+        }
+      },
+      "scopeExceptions_one": "{{count}} permissão usa outro alcance. Veja em Ajustes avançados.",
+      "scopeExceptions_other": "{{count}} permissões usam outro alcance. Veja em Ajustes avançados.",
+      "areasTitle": "O que pode fazer em cada área",
+      "levels": {
+        "none": "Nenhum acesso",
+        "view": "Ver",
+        "edit": "Ver e editar",
+        "manage": "Ver, editar e gerenciar",
+        "custom": "Personalizado"
+      },
+      "levelsHint": "Gerenciar inclui excluir e exportar. \"Personalizado\" aparece quando a área foi ajustada em Ajustes avançados.",
+      "administrationTitle": "Administração",
+      "advanced": "Ajustes avançados",
+      "backToSimple": "Voltar ao modo simples"
     }
   },
   "permissions": {

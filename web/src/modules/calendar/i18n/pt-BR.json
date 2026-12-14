@@ -63,5 +63,8 @@
   "navigation": "Calendário",
   "sources": {
     "booking": "Agendamento"
+  },
+  "permissions": {
+    "calendar.read": "Ver a agenda"
   }
 }

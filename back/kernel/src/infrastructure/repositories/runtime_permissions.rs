@@ -25,10 +25,9 @@ pub async fn active_runtime_permissions(
             Permission::parse(key)
                 .ok()
                 .map(|permission| PermissionDefinition {
-                    permission,
-                    record_scoped: true,
                     label,
                     description,
+                    ..PermissionDefinition::record(permission)
                 })
         })
         .collect())

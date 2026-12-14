@@ -46,5 +46,9 @@
     "help": "Dê a permissão \"Usar o assistente pelo Telegram\" aos papéis que podem usar. As instruções sobre a organização ficam em Integrações → Módulos → Assistente.",
     "disconnectTitle": "Desconectar o bot?",
     "disconnectDescription": "O bot para de responder. Os vínculos das pessoas ficam guardados e voltam a valer quando um bot for conectado de novo."
+  },
+  "permissions": {
+    "assistant.use": "Usar o assistente",
+    "assistant.manage": "Configurar o assistente"
   }
 }

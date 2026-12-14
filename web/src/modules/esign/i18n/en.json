@@ -144,5 +144,9 @@
     "recipientsHelp": "Up to 10 addresses, separated by commas.",
     "confirm": "Send",
     "sent": "E-mail sent"
+  },
+  "permissions": {
+    "esign.send": "Send documents for signature",
+    "esign.view": "See signatures"
   }
 }

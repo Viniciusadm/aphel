@@ -58,10 +58,38 @@ impl fmt::Display for Permission {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum PermissionLevel {
+    View,
+    Edit,
+    Manage,
+}
+
+impl PermissionLevel {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::View => "view",
+            Self::Edit => "edit",
+            Self::Manage => "manage",
+        }
+    }
+
+    pub fn infer(permission: &Permission) -> Self {
+        let action = permission.as_str().rsplit('.').next().unwrap_or_default();
+        match action {
+            "read" | "view" | "list" => Self::View,
+            "delete" | "export" | "admin" => Self::Manage,
+            action if action == "manage" || action.starts_with("manage_") => Self::Manage,
+            _ => Self::Edit,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PermissionDefinition {
     pub permission: Permission,
     pub record_scoped: bool,
+    pub level: PermissionLevel,
     pub label: Option<String>,
     pub description: Option<String>,
 }
@@ -78,21 +106,11 @@ pub fn builtin_permission_catalog() -> Vec<PermissionDefinition> {
 
     record
         .into_iter()
-        .map(|permission| PermissionDefinition {
-            permission,
-            record_scoped: true,
-            label: None,
-            description: None,
-        })
+        .map(PermissionDefinition::record)
         .chain(
             administrative
                 .into_iter()
-                .map(|permission| PermissionDefinition {
-                    permission,
-                    record_scoped: false,
-                    label: None,
-                    description: None,
-                }),
+                .map(PermissionDefinition::administrative),
         )
         .collect()
 }
@@ -100,6 +118,7 @@ pub fn builtin_permission_catalog() -> Vec<PermissionDefinition> {
 impl PermissionDefinition {
     pub fn record(permission: Permission) -> Self {
         Self {
+            level: PermissionLevel::infer(&permission),
             permission,
             record_scoped: true,
             label: None,
@@ -109,11 +128,17 @@ impl PermissionDefinition {
 
     pub fn administrative(permission: Permission) -> Self {
         Self {
+            level: PermissionLevel::infer(&permission),
             permission,
             record_scoped: false,
             label: None,
             description: None,
         }
+    }
+
+    pub fn with_level(mut self, level: PermissionLevel) -> Self {
+        self.level = level;
+        self
     }
 }
 

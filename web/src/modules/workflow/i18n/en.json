@@ -250,5 +250,8 @@
     "open": "In progress",
     "done": "Done",
     "canceled": "Canceled"
+  },
+  "permissions": {
+    "workflow.read": "See pipelines and stages"
   }
 }

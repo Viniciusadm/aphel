@@ -190,5 +190,8 @@
     "noBoardsHelp": "Escolha esta tela em um painel, em Painéis › Editar.",
     "forget": "Desparear esta tela",
     "chooseBoard": "Painel exibido"
+  },
+  "permissions": {
+    "dashboard.manage_boards": "Gerenciar os painéis da empresa"
   }
 }

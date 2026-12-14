@@ -85,5 +85,8 @@
   },
   "placeholders": {
     "rate": "0.00"
+  },
+  "permissions": {
+    "money.read": "See currencies and rates"
   }
 }

@@ -283,5 +283,8 @@
     "all": "Ver todas em Aprovações",
     "emptyTitle": "Nenhuma ação esperando você",
     "emptyDescription": "Quando um agente pedir aprovação para agir, aparece aqui."
+  },
+  "permissions": {
+    "approvals.manage": "Configurar regras de aprovação"
   }
 }

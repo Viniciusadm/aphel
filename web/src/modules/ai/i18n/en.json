@@ -316,7 +316,11 @@
   },
   "permissions": {
     "ai.use": "Use the AI assistant",
-    "ai.view_usage": "View AI usage and the call log"
+    "ai.view_usage": "View AI usage and the call log",
+    "ai_fields.review": "Review field suggestions made by AI",
+    "ai_fields.manage": "Configure fields filled by AI",
+    "ai_agents.use": "Use AI agents",
+    "ai_agents.manage": "Configure AI agents"
   },
   "how": {
     "title": "How the AI works",

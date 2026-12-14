@@ -144,5 +144,9 @@
     "recipientsHelp": "Até 10 endereços, separados por vírgula.",
     "confirm": "Enviar",
     "sent": "E-mail enviado"
+  },
+  "permissions": {
+    "esign.send": "Enviar documentos para assinatura",
+    "esign.view": "Ver assinaturas"
   }
 }

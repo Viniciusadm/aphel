@@ -50,5 +50,8 @@
         "help": "Cadastre exatamente este endereço no provedor ao criar o aplicativo; é dele que saem o Client ID e o Client secret abaixo. Ele usa o endereço público da organização (Configurações › Geral): confira se está certo antes de cadastrar."
       }
     }
+  },
+  "permissions": {
+    "google.calendar_sync": "Sincronizar a agenda com o Google"
   }
 }

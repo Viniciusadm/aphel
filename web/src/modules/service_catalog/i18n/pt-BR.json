@@ -23,5 +23,8 @@
     "counts": "{{autonomous}} autônomo(s), {{assisted}} assistido(s) e {{manual}} manual(is). Em manual a IA não age.",
     "configure": "Configurar",
     "review": "Ver"
+  },
+  "permissions": {
+    "service_catalog.manage": "Gerenciar o catálogo de serviços"
   }
 }

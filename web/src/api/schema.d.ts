@@ -19017,6 +19017,9 @@ export interface components {
             data: {
                 description?: string | null;
                 label?: string | null;
+                level: components["schemas"]["PermissionLevelDto"];
+                /** @example people */
+                module?: string | null;
                 /** @example people.read */
                 permission: string;
                 record_scoped: boolean;
@@ -25167,6 +25170,9 @@ export interface components {
         PermissionDefinitionResponse: {
             description?: string | null;
             label?: string | null;
+            level: components["schemas"]["PermissionLevelDto"];
+            /** @example people */
+            module?: string | null;
             /** @example people.read */
             permission: string;
             record_scoped: boolean;
@@ -25186,6 +25192,8 @@ export interface components {
             permission: string;
             scope: components["schemas"]["RecordScopeDto"];
         };
+        /** @enum {string} */
+        PermissionLevelDto: "view" | "edit" | "manage";
         PipelineRemovalRequest: {
             stage_mapping?: {
                 [key: string]: string;

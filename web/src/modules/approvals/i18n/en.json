@@ -283,5 +283,8 @@
     "all": "See all in Approvals",
     "emptyTitle": "No action waiting for you",
     "emptyDescription": "When an agent asks for approval to act, it shows up here."
+  },
+  "permissions": {
+    "approvals.manage": "Configure approval rules"
   }
 }

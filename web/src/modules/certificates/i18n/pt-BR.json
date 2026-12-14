@@ -72,5 +72,10 @@
     "certificate_record_without_document": "Cadastre o documento do registro primeiro",
     "certificate_identity_unavailable": "Instale o plugin que lê o titular dos certificados",
     "certificate_expired": "O certificado já venceu"
+  },
+  "permissions": {
+    "certificates.view": "Ver certificados digitais",
+    "certificates.manage": "Gerenciar certificados digitais",
+    "certificates.use": "Usar certificados digitais para assinar"
   }
 }

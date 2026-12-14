@@ -114,5 +114,9 @@
     "caption": "Ex.: Evento de lançamento, São Paulo",
     "credit": "Ex.: Foto: Maria Silva",
     "folder": "Ex.: Campanhas 2026"
+  },
+  "permissions": {
+    "media.assets.read": "Ver a biblioteca de mídia",
+    "media.assets.manage": "Gerenciar a biblioteca de mídia"
   }
 }

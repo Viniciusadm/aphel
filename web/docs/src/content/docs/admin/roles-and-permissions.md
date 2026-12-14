@@ -9,7 +9,7 @@ Access in Aphel is a set of **permissions** granted to **roles**. Each member ha
 
 ## Permissions
 
-A permission is a dotted key such as `people.read` or `settings.manage`. Modules add their own permissions to the catalog when they are enabled. The Roles screen (and `GET /api/v1/permissions`) lists every permission available in the installation. The full list is in the [permissions catalog](/_aphel/docs/reference/permissions-catalog/).
+A permission is a dotted key such as `people.read` or `settings.manage`. Modules add their own permissions to the catalog when they are enabled. The Roles screen (and `GET /api/v1/permissions`) lists the permissions of the enabled modules, each with its owning `module` and a `level`: `view`, `edit` or `manage`. A role keeps grants of a disabled module and they apply again when the module is enabled. The full list is in the [permissions catalog](/_aphel/docs/reference/permissions-catalog/).
 
 There are two kinds:
 
@@ -64,7 +64,12 @@ The administrator role can only be a main role. Approval steps assigned to a rol
 
 ## Custom roles
 
-Create a role with a name, an optional key (lowercase letters, digits and underscores, up to 64 characters) and a list of permissions with scopes. Keys must be unique, and keys starting with `platform_` are reserved. Administrative permissions take no scope. Changes to a role's permissions are recorded as security events.
+Create a role with a name and, optionally, start from the permissions of an existing role. The editor asks two things:
+
+- **Which records the role sees**: only their own, their team's or the whole company's. Changing it moves the permissions that used the previous reach; permissions set to another reach on purpose (for example reading products across the company) stay as they are.
+- **What it can do in each area**, one area per module: no access, view, view and edit, or view, edit and manage. Manage includes deleting and exporting. An area shows Custom when its permissions do not match one level.
+
+Administrative permissions with a sentence of their own, such as managing users, are checkboxes. Advanced settings show the key (lowercase letters, digits and underscores, up to 64 characters, generated from the name when empty) and the full matrix of permissions and scopes. Keys must be unique, and keys starting with `platform_` are reserved. Administrative permissions take no scope. Changes to a role's permissions are recorded as security events.
 
 ## Field-level permissions
 

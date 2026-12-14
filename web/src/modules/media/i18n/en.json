@@ -114,5 +114,9 @@
     "caption": "E.g. Launch event, São Paulo",
     "credit": "E.g. Photo: Maria Silva",
     "folder": "E.g. 2026 campaigns"
+  },
+  "permissions": {
+    "media.assets.read": "See the media library",
+    "media.assets.manage": "Manage the media library"
   }
 }

@@ -716,5 +716,16 @@
       "benefitText": "Explain the advantage in a few words.",
       "campaignCall": "Don't miss it: the offer ends soon."
     }
+  },
+  "permissions": {
+    "site.appearance.edit": "Edit the site appearance",
+    "site.design.edit": "Edit the site design",
+    "site.page.read": "See pages",
+    "site.page.create": "Create pages",
+    "site.page.update": "Edit pages",
+    "site.page.delete": "Delete pages",
+    "site.page.publish": "Publish pages",
+    "site.customers.read": "See site customers",
+    "site.customers.invite": "Invite customers to the site"
   }
 }

@@ -93,5 +93,8 @@
     "quantity": "1",
     "unitPrice": "0,00",
     "discount": "0"
+  },
+  "permissions": {
+    "line_items.read": "Ver itens e totais"
   }
 }

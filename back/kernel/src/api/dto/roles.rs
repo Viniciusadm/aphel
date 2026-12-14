@@ -5,24 +5,48 @@ use utoipa::ToSchema;
 use crate::api::dto::auth::{PermissionGrantDto, RecordScopeDto};
 use crate::api::dto::members::timestamp;
 use crate::application::organization_admin::{
-    CreateRoleCommand, GrantInput, RoleView, UpdateRoleCommand,
+    CatalogPermission, CreateRoleCommand, GrantInput, RoleView, UpdateRoleCommand,
 };
-use crate::domain::access::{PermissionDefinition, permission_catalog};
+use crate::domain::access::{PermissionLevel, permission_catalog};
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct PermissionDefinitionResponse {
     #[schema(example = "people.read")]
     pub permission: String,
     pub record_scoped: bool,
+    pub level: PermissionLevelDto,
+    #[schema(example = "people")]
+    pub module: Option<String>,
     pub label: Option<String>,
     pub description: Option<String>,
 }
 
-impl From<PermissionDefinition> for PermissionDefinitionResponse {
-    fn from(definition: PermissionDefinition) -> Self {
+#[derive(Debug, Clone, Copy, Serialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum PermissionLevelDto {
+    View,
+    Edit,
+    Manage,
+}
+
+impl From<PermissionLevel> for PermissionLevelDto {
+    fn from(level: PermissionLevel) -> Self {
+        match level {
+            PermissionLevel::View => Self::View,
+            PermissionLevel::Edit => Self::Edit,
+            PermissionLevel::Manage => Self::Manage,
+        }
+    }
+}
+
+impl From<CatalogPermission> for PermissionDefinitionResponse {
+    fn from(entry: CatalogPermission) -> Self {
+        let definition = entry.definition;
         Self {
+            module: entry.module.map(str::to_owned),
             permission: definition.permission.as_str().to_owned(),
             record_scoped: definition.record_scoped,
+            level: definition.level.into(),
             label: definition.label,
             description: definition.description,
         }

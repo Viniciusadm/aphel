@@ -110065,7 +110065,8 @@
               "type": "object",
               "required": [
                 "permission",
-                "record_scoped"
+                "record_scoped",
+                "level"
               ],
               "properties": {
                 "description": {
@@ -110079,6 +110080,16 @@
                     "string",
                     "null"
                   ]
+                },
+                "level": {
+                  "$ref": "#/components/schemas/PermissionLevelDto"
+                },
+                "module": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "people"
                 },
                 "permission": {
                   "type": "string",
@@ -133853,7 +133864,8 @@
         "type": "object",
         "required": [
           "permission",
-          "record_scoped"
+          "record_scoped",
+          "level"
         ],
         "properties": {
           "description": {
@@ -133867,6 +133879,16 @@
               "string",
               "null"
             ]
+          },
+          "level": {
+            "$ref": "#/components/schemas/PermissionLevelDto"
+          },
+          "module": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "people"
           },
           "permission": {
             "type": "string",
@@ -133929,6 +133951,14 @@
             "$ref": "#/components/schemas/RecordScopeDto"
           }
         }
+      },
+      "PermissionLevelDto": {
+        "type": "string",
+        "enum": [
+          "view",
+          "edit",
+          "manage"
+        ]
       },
       "PipelineRemovalRequest": {
         "type": "object",

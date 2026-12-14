@@ -79,7 +79,6 @@ function RolesSection() {
               <div className="grid gap-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{role.name}</span>
-                  <code className="text-xs text-muted-foreground">{role.key}</code>
                   {role.is_system && <Badge variant="secondary">{t('roles.system')}</Badge>}
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -114,7 +113,12 @@ function RolesSection() {
         </ul>
       )}
       {editing && catalog.data && (
-        <RoleEditorDialog role={editing.role} catalog={catalog.data} onClose={() => setEditing(null)} />
+        <RoleEditorDialog
+          role={editing.role}
+          roles={roles.data ?? []}
+          catalog={catalog.data}
+          onClose={() => setEditing(null)}
+        />
       )}
       {deleting && (
         <ConfirmDialog

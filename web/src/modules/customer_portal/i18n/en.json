@@ -52,5 +52,8 @@
     "submit": "Give access",
     "queued": "The accesses are being given in the background",
     "done": "{{granted}} access(es) given, {{invited}} invitation(s) sent. Already had access: {{already}}. Without email: {{withoutEmail}}. Failed: {{failed}}."
+  },
+  "permissions": {
+    "customer_portal.manage": "Configure the customer area"
   }
 }

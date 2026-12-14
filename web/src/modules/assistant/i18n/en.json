@@ -46,5 +46,9 @@
     "help": "Grant \"Use the assistant on Telegram\" to the roles that may use it. Instructions about the organization are in Integrations → Modules → Assistant.",
     "disconnectTitle": "Disconnect the bot?",
     "disconnectDescription": "The bot stops answering. People's links are kept and work again when a bot is connected."
+  },
+  "permissions": {
+    "assistant.use": "Use the assistant",
+    "assistant.manage": "Configure the assistant"
   }
 }

@@ -13,7 +13,7 @@ export interface MatrixGroup {
 export function groupCatalog(catalog: PermissionDefinition[]): MatrixGroup[] {
   const groups: MatrixGroup[] = []
   for (const definition of catalog) {
-    const module = permissionModule(definition.permission, definition.record_scoped)
+    const module = permissionModule(definition)
     let group = groups.find((item) => item.module === module)
     if (!group) {
       group = { module, definitions: [] }

@@ -63,5 +63,8 @@
   "navigation": "Calendar",
   "sources": {
     "booking": "Booking"
+  },
+  "permissions": {
+    "calendar.read": "See the calendar"
   }
 }

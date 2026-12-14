@@ -46,14 +46,18 @@ const administrativeLabels: Record<string, SettingsKey> = {
 
 export const ADMINISTRATION_MODULE = 'administration'
 
+export function hasAdministrativeLabel(permission: string): boolean {
+  return permission in administrativeLabels
+}
+
 export interface PermissionLabel {
   key?: SettingsKey
   fallback: string
 }
 
-export function permissionModule(permission: string, recordScoped: boolean): string {
-  if (!recordScoped) return ADMINISTRATION_MODULE
-  return permission.split('.')[0] ?? permission
+export function permissionModule(definition: { permission: string; record_scoped: boolean; module?: string | null }): string {
+  if (!definition.record_scoped) return ADMINISTRATION_MODULE
+  return definition.module ?? definition.permission.split('.')[0] ?? definition.permission
 }
 
 export function moduleLabel(module: string): PermissionLabel {

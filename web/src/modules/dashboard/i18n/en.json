@@ -190,5 +190,8 @@
     "noBoardsHelp": "Pick this screen on a board, in Boards › Edit.",
     "forget": "Unpair this screen",
     "chooseBoard": "Board shown"
+  },
+  "permissions": {
+    "dashboard.manage_boards": "Manage the company boards"
   }
 }

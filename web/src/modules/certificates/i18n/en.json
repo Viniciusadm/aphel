@@ -72,5 +72,10 @@
     "certificate_record_without_document": "Add the record's document first",
     "certificate_identity_unavailable": "Install the plugin that reads certificate holders",
     "certificate_expired": "The certificate has expired"
+  },
+  "permissions": {
+    "certificates.view": "See digital certificates",
+    "certificates.manage": "Manage digital certificates",
+    "certificates.use": "Use digital certificates to sign"
   }
 }

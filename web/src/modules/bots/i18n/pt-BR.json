@@ -115,5 +115,9 @@
     "note": "Resumo: {{note}}",
     "stepsCount": "Passos: {{count}}",
     "openConversation": "Abrir conversa"
+  },
+  "permissions": {
+    "bots.read": "Ver bots",
+    "bots.manage": "Gerenciar bots"
   }
 }

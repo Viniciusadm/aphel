@@ -309,5 +309,8 @@
       "label": "Mostrar o logo da organização",
       "help": "O logo aparece no topo da página do formulário quando a organização tem um"
     }
+  },
+  "permissions": {
+    "forms.manage": "Gerenciar formulários de captura"
   }
 }
