@@ -129,6 +129,35 @@ export { ConnectionCard, type ConnectionCardProps, type ConnectionState } from '
 export { CheckboxList, type CheckboxListOption, type CheckboxListProps } from '@/components/ui/checkbox-list'
 export { Combobox, type ComboboxOption, type ComboboxProps } from '@/components/ui/combobox'
 export { Board, BoardCard, BoardColumn, type BoardCardProps, type BoardColumnProps, type BoardProps } from '@/components/ui/board'
+export {
+  RICH_CONTENT_CLASS,
+  RichEditorContent,
+  RichEditorFrame,
+  RichNode,
+  RichNodeView,
+  RichToolbar,
+  mergeRichAttributes,
+  normalizeRichLink,
+  parseRichHtml,
+  richExtensions,
+  richNodeView,
+  useRichEditor,
+  type RichActionKey,
+  type RichDocument,
+  type RichEditor,
+  type RichFeatures,
+  type RichNodeViewProps,
+  type RichToolbarProps,
+  type UseRichEditorOptions,
+} from '@/components/ui/rich-editor'
+export {
+  SortableZone,
+  SortableZones,
+  useSortableItem,
+  useSortableZone,
+  type SortableZonesAnnouncements,
+  type SortableZonesProps,
+} from '@/components/ui/sortable-zones'
 export { TokenPicker, type TokenPickerItem, type TokenPickerProps } from '@/components/ui/token-picker'
 export { Radio, RadioGroup, type RadioGroupOption, type RadioGroupProps } from '@/components/ui/radio-group'
 export { Slider, type SliderProps } from '@/components/ui/slider'

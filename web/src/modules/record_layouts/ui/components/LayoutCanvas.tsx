@@ -1,18 +1,6 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCorners,
-  useDroppable,
-  useSensor,
-  useSensors,
-  type Announcements,
-  type DragEndEvent,
-  type UniqueIdentifier,
-} from '@dnd-kit/core'
-import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { SortableZone, SortableZones, useSortableZone } from '@/components/ui/sortable-zones'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -56,14 +44,9 @@ export function LayoutCanvas({ layout, candidates, context, onChange, onEditRule
   const activeTab = layout.tabs.find((tab) => tab.id === activeTabId) ?? layout.tabs[0]
   const byKey = new Map(candidates.map((field) => [field.key, field]))
   const available = unplacedFields(layout, candidates)
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
 
-  const labelOf = (id: UniqueIdentifier) => byKey.get(String(id))?.label ?? String(id)
-  const targetOf = (id: UniqueIdentifier) => {
-    const value = String(id)
+  const labelOf = (id: string) => byKey.get(id)?.label ?? id
+  const targetOf = (value: string) => {
     if (value === PALETTE_ID || available.some((field) => field.key === value)) return t('reorder.palette')
     const column = parseColumnId(value)
     const location = column ? { sectionId: column.sectionId, column: column.column } : locate(layout, value)
@@ -71,18 +54,14 @@ export function LayoutCanvas({ layout, candidates, context, onChange, onEditRule
     const section = layout.tabs.flatMap((tab) => tab.sections).find((item) => item.id === location.sectionId)
     return t('reorder.column', { number: location.column + 1, section: section?.label || t('sections.namePlaceholder') })
   }
-  const announcements: Announcements = {
-    onDragStart: ({ active }) => t('reorder.picked', { label: labelOf(active.id) }),
-    onDragOver: ({ active, over }) => (over ? t('reorder.over', { label: labelOf(active.id), target: targetOf(over.id) }) : undefined),
-    onDragEnd: ({ active, over }) => (over ? t('reorder.dropped', { label: labelOf(active.id), target: targetOf(over.id) }) : undefined),
-    onDragCancel: ({ active }) => t('reorder.cancelled', { label: labelOf(active.id) }),
+  const announcements = {
+    picked: (label: string) => t('reorder.picked', { label }),
+    over: (label: string, target: string) => t('reorder.over', { label, target }),
+    dropped: (label: string, target: string) => t('reorder.dropped', { label, target }),
+    cancelled: (label: string) => t('reorder.cancelled', { label }),
   }
 
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over) return
-    const key = String(active.id)
-    const overId = String(over.id)
-    if (key === overId) return
+  const handleMove = (key: string, overId: string) => {
     const field = byKey.get(key)
     if (overId === PALETTE_ID || available.some((item) => item.key === overId)) {
       if (field && !isLocked(field, context)) onChange(removeField(layout, key))
@@ -98,12 +77,7 @@ export function LayoutCanvas({ layout, candidates, context, onChange, onEditRule
   }
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCorners}
-      onDragEnd={handleDragEnd}
-      accessibility={{ announcements }}
-    >
+    <SortableZones onMove={handleMove} itemLabel={labelOf} targetLabel={targetOf} announcements={announcements}>
       <div className="grid min-w-0 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <Palette fields={available} />
         <div className="grid min-w-0 content-start gap-4">
@@ -196,7 +170,7 @@ export function LayoutCanvas({ layout, candidates, context, onChange, onEditRule
           )}
         </div>
       </div>
-    </DndContext>
+    </SortableZones>
   )
 }
 
@@ -210,10 +184,10 @@ function IconButton({ label, onClick, disabled, children }: { label: string; onC
 
 function Palette({ fields }: { fields: FieldDefinition[] }) {
   const { t } = useTranslation('layouts')
-  const { setNodeRef, isOver } = useDroppable({ id: PALETTE_ID })
+  const { ref, isOver } = useSortableZone(PALETTE_ID)
   return (
     <section
-      ref={setNodeRef}
+      ref={ref}
       aria-labelledby="layout-palette-title"
       className={cn('grid min-w-0 content-start gap-2 rounded-lg border bg-muted/40 p-3', isOver && 'ring-2 ring-ring')}
     >
@@ -221,17 +195,17 @@ function Palette({ fields }: { fields: FieldDefinition[] }) {
         {t('palette.title')}
       </h3>
       <p className="text-xs text-muted-foreground">{t('palette.hint')}</p>
-      <SortableContext id={PALETTE_ID} items={fields.map((field) => field.key)} strategy={verticalListSortingStrategy}>
+      <SortableZone id={PALETTE_ID} items={fields.map((field) => field.key)}>
         {fields.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('palette.empty')}</p>
         ) : (
           <ul className="grid gap-1.5" aria-label={t('palette.title')}>
             {fields.map((field) => (
-              <FieldChip key={field.key} field={field} container={PALETTE_ID} />
+              <FieldChip key={field.key} field={field} />
             ))}
           </ul>
         )}
-      </SortableContext>
+      </SortableZone>
     </section>
   )
 }
@@ -307,7 +281,6 @@ function SectionEditor({ section, first, last, removable, layout, byKey, availab
                   key={rule.key}
                   field={field}
                   rule={rule}
-                  container={columnId(section.id, index)}
                   locked={isLocked(field, context)}
                   onRules={() => onEditRules(rule.key)}
                   onMoveUp={position > 0 ? () => onChange(shiftField(layout, rule.key, -1)) : undefined}
@@ -334,15 +307,15 @@ interface ColumnEditorProps {
 
 function ColumnEditor({ id, label, fieldKeys: keys, available, onAdd, children }: ColumnEditorProps) {
   const { t } = useTranslation('layouts')
-  const { setNodeRef, isOver } = useDroppable({ id })
+  const { ref, isOver } = useSortableZone(id)
   return (
     <div
-      ref={setNodeRef}
+      ref={ref}
       data-column={id}
       className={cn('grid min-w-0 content-start gap-2 rounded-md border border-dashed p-2', isOver && 'border-ring bg-accent/40')}
     >
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <SortableContext id={id} items={keys} strategy={verticalListSortingStrategy}>
+      <SortableZone id={id} items={keys}>
         {keys.length === 0 ? (
           <p className="py-3 text-center text-xs text-muted-foreground">{t('sections.emptyColumn')}</p>
         ) : (
@@ -350,7 +323,7 @@ function ColumnEditor({ id, label, fieldKeys: keys, available, onAdd, children }
             {children}
           </ul>
         )}
-      </SortableContext>
+      </SortableZone>
       {available.length > 0 && (
         <NativeSelect
           aria-label={`${t('fields.add')} — ${label}`}

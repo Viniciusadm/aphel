@@ -1,5 +1,4 @@
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
+import { useSortableItem } from '@/components/ui/sortable-zones'
 import { ArrowDown, ArrowUp, Eye, GripVertical, Lock, SlidersHorizontal, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -10,7 +9,6 @@ import { cn } from '@/lib/utils'
 export interface FieldChipProps {
   field: FieldDefinition
   rule?: LayoutField
-  container: string
   locked?: boolean
   onMoveUp?: () => void
   onMoveDown?: () => void
@@ -18,34 +16,32 @@ export interface FieldChipProps {
   onRules?: () => void
 }
 
-export function FieldChip({ field, rule, container, locked = false, onMoveUp, onMoveDown, onRemove, onRules }: FieldChipProps) {
+export function FieldChip({ field, rule, locked = false, onMoveUp, onMoveDown, onRemove, onRules }: FieldChipProps) {
   const { t } = useTranslation('layouts')
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
-    id: field.key,
-    data: { container },
-  })
+  const { ref, style, isDragging, handleRef, handleProps } = useSortableItem(field.key)
   const placed = Boolean(rule)
 
   return (
     <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      ref={ref}
+      style={style}
       data-field={field.key}
       className={cn(
         'flex min-w-0 items-center gap-1 rounded-md border bg-background px-1.5 py-1 text-sm shadow-xs',
         isDragging && 'relative z-10 opacity-80 ring-2 ring-ring',
       )}
     >
-      <button
+      <Button
         type="button"
-        ref={setActivatorNodeRef}
-        className="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing"
+        variant="ghost"
+        size="icon"
+        ref={handleRef}
+        className="size-7 shrink-0 cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
         aria-label={t('fields.drag', { field: field.label })}
-        {...attributes}
-        {...listeners}
+        {...handleProps}
       >
         <GripVertical className="size-4" aria-hidden="true" />
-      </button>
+      </Button>
       <span className="min-w-0 flex-1 truncate" title={field.label}>
         {field.label}
       </span>
