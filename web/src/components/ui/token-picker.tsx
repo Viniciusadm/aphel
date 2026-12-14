@@ -37,9 +37,9 @@ export function TokenPicker({
 }: TokenPickerProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const term = search.trim().toLocaleLowerCase()
+  const term = fold(search.trim())
   const options: ComboboxOption[] = items
-    .filter((item) => !term || item.label.toLocaleLowerCase().includes(term) || item.key.toLocaleLowerCase().includes(term))
+    .filter((item) => !term || fold(item.label).includes(term) || fold(item.key).includes(term))
     .map((item) => ({
       value: item.key,
       label: item.label,
@@ -80,4 +80,8 @@ export function TokenPicker({
       }
     />
   )
+}
+
+function fold(text: string) {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase()
 }

@@ -347,21 +347,6 @@
     "queued": "E-mail na fila para envio.",
     "scheduled": "E-mail agendado para {{date}}.",
     "editor": {
-      "toolbar": "Formatação",
-      "bold": "Negrito",
-      "italic": "Itálico",
-      "underline": "Sublinhado",
-      "strike": "Tachado",
-      "bulletList": "Lista com marcadores",
-      "orderedList": "Lista numerada",
-      "blockquote": "Citação",
-      "link": "Inserir link",
-      "unlink": "Remover link",
-      "linkUrl": "Endereço do link",
-      "applyLink": "Aplicar",
-      "cancelLink": "Cancelar",
-      "undo": "Desfazer",
-      "redo": "Refazer",
       "loading": "Carregando editor…"
     }
   },

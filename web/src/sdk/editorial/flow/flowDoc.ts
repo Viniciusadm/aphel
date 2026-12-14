@@ -1,7 +1,9 @@
-import type { JSONContent } from '@tiptap/react'
+import type { RichDocument as JSONContent, RichFeatures } from '@/components/ui/rich-editor'
 
 import { newBlock, type Block, type CodeBlock, type QuoteBlock, type SpacerBlock, type TextBlock } from '../../blocks/blocks'
 import { docToMarkdown, markdownToHtml } from '../../blocks/richtext'
+
+export const FLOW_FEATURES: RichFeatures = { headings: [2, 3], code: true, codeBlock: true, horizontalRule: true }
 
 const TEXT_RUN_LIMIT = 15000
 const SOURCE_MARK = '— '

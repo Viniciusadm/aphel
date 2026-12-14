@@ -1,5 +1,5 @@
 import { micromark } from 'micromark'
-import type { JSONContent } from '@tiptap/react'
+import type { RichDocument as JSONContent } from '@/components/ui/rich-editor'
 
 const UNSUPPORTED = /^\s*\|.*\|\s*$|^\s*\[\^|<\/?[a-z][^>]*>|^\s*~~~|\n\s*\n\s*\n/im
 

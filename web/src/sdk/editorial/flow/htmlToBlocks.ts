@@ -1,10 +1,9 @@
-import { Editor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
+import { parseRichHtml } from '@/components/ui/rich-editor'
 
 import { newBlock, type Block, type ImageBlock, type VideoBlock } from '../../blocks/blocks'
 import { videoOf } from '../../blocks/validation'
 import { BlockCard } from './BlockCard'
-import { docToBlocks } from './flowDoc'
+import { FLOW_FEATURES, docToBlocks } from './flowDoc'
 
 export interface HtmlImport {
   blocks: Block[]
@@ -57,11 +56,6 @@ export function htmlToBlocks(html: string, files: Map<string, string>): HtmlImpo
     if (replacement) frame.replaceWith(parsed.createRange().createContextualFragment(replacement))
     else frame.remove()
   }
-  const editor = new Editor({
-    extensions: [StarterKit.configure({ underline: false, strike: false, heading: { levels: [2, 3] } }), BlockCard],
-    content: parsed.body.innerHTML,
-  })
-  const blocks = docToBlocks(editor.getJSON())
-  editor.destroy()
+  const blocks = docToBlocks(parseRichHtml(parsed.body.innerHTML, FLOW_FEATURES, [BlockCard]))
   return { blocks, missingImages: missing }
 }

@@ -1,6 +1,3 @@
-import { EditorContent, useEditor, type Editor } from '@tiptap/react'
-import { Placeholder } from '@tiptap/extensions'
-import StarterKit from '@tiptap/starter-kit'
 import { Eye, EyeOff, Maximize2, Minimize2, Plus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { Button } from '@/components/ui/button'
@@ -15,11 +12,12 @@ import { cn } from '@/lib/utils'
 import { BlockForm } from '../../blocks/BlockForm'
 import { BLOCK_ICONS } from '../../blocks/blockIcons'
 import { IMAGE_TYPES, MAX_BLOCKS, blockProblems, newBlock, type Block, type BlockType } from '../../blocks/blocks'
-import { RichToolbar } from '../../blocks/richToolbar'
+import { RichEditorContent, RichToolbar, useRichEditor, type RichEditor as Editor } from '@/components/ui/rich-editor'
+import { BLOCK_RICH_ACTIONS } from '../../blocks/richActions'
 import type { DocumentBodyProps } from '../document'
 import { useEditorialTranslation } from '../translation'
 import { BlockCard } from './BlockCard'
-import { blocksToHtml, docToBlocks, wordCount } from './flowDoc'
+import { FLOW_FEATURES, blocksToHtml, docToBlocks, wordCount } from './flowDoc'
 
 const EMIT_DELAY_MS = 250
 const WORDS_PER_MINUTE = 200
@@ -113,16 +111,15 @@ export function FlowBody({ record, recordType, title, blocks, disabled, translat
     [],
   )
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ underline: false, strike: false, heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: true, defaultProtocol: 'https' } }),
-      Placeholder.configure({ placeholder: t('flow.placeholder') }),
-      cardExtension,
-    ],
+  const editor = useRichEditor({
+    label: t('flow.bodyLabel'),
+    placeholder: t('flow.placeholder'),
+    features: FLOW_FEATURES,
+    extensions: [cardExtension],
+    contentClassName: 'flow-prose',
     content: blocksToHtml(blocks),
     editable: !disabled,
     editorProps: {
-      attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': t('flow.bodyLabel'), class: 'flow-prose' },
       handleKeyDown: (_view, event) => {
         if (menu === null || visible.length === 0) return false
         if (event.key === 'ArrowDown') {
@@ -268,7 +265,7 @@ export function FlowBody({ record, recordType, title, blocks, disabled, translat
   return (
     <div className="flow" data-focus={focus || undefined}>
       <div className="flow-bar">
-        <RichToolbar editor={editor} disabled={disabled}>
+        <RichToolbar editor={editor} actions={BLOCK_RICH_ACTIONS} allowRelativeLinks disabled={disabled}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="sm" disabled={disabled} className="ml-1">
@@ -317,7 +314,7 @@ export function FlowBody({ record, recordType, title, blocks, disabled, translat
             }
           }}
         />
-        <EditorContent editor={editor} />
+        <RichEditorContent editor={editor} />
         {menu && visible.length > 0 && (
           <ul className="flow-menu" role="listbox" style={{ top: menu.top, left: menu.left }} aria-label={t('flow.insert')}>
             {visible.map((item, index) => {

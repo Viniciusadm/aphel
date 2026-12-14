@@ -347,21 +347,6 @@
     "queued": "Email queued for delivery.",
     "scheduled": "Email scheduled for {{date}}.",
     "editor": {
-      "toolbar": "Formatting",
-      "bold": "Bold",
-      "italic": "Italic",
-      "underline": "Underline",
-      "strike": "Strikethrough",
-      "bulletList": "Bulleted list",
-      "orderedList": "Numbered list",
-      "blockquote": "Quote",
-      "link": "Insert link",
-      "unlink": "Remove link",
-      "linkUrl": "Link address",
-      "applyLink": "Apply",
-      "cancelLink": "Cancel",
-      "undo": "Undo",
-      "redo": "Redo",
       "loading": "Loading editor…"
     }
   },

@@ -42,6 +42,13 @@ export interface UiLabels {
   reorderDropped?: (label: string, position: number, total: number) => string
   reorderCancelled?: (label: string) => string
   boardInstructions?: string
+  richToolbar?: string
+  richAction?: (action: RichActionLabelKey) => string
+  richLink?: string
+  richUnlink?: string
+  richLinkUrl?: string
+  richApply?: string
+  richCancel?: string
   boardPicked?: (item: string) => string
   boardOver?: (item: string, column: string) => string
   boardDropped?: (item: string, column: string) => string
@@ -51,6 +58,20 @@ export interface UiLabels {
   fileDropTooLarge?: (name: string, limit: string) => string
   fileDropWrongType?: (name: string) => string
 }
+
+export type RichActionLabelKey =
+  | 'bold'
+  | 'italic'
+  | 'underline'
+  | 'strike'
+  | 'heading2'
+  | 'heading3'
+  | 'bulletList'
+  | 'orderedList'
+  | 'blockquote'
+  | 'code'
+  | 'undo'
+  | 'redo'
 
 export const UiLabelsContext = createContext<UiLabels | null>(null)
 

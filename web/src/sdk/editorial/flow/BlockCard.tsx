@@ -1,5 +1,11 @@
 import { createElement } from 'react'
-import { Node, NodeViewWrapper, ReactNodeViewRenderer, mergeAttributes, type NodeViewProps } from '@tiptap/react'
+import {
+  RichNode as Node,
+  RichNodeView as NodeViewWrapper,
+  richNodeView as ReactNodeViewRenderer,
+  mergeRichAttributes as mergeAttributes,
+  type RichNodeViewProps as NodeViewProps,
+} from '@/components/ui/rich-editor'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { fileDownloadUrl } from '@/features/files'
