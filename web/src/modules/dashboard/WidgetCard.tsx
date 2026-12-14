@@ -1,7 +1,5 @@
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Settings2, X } from 'lucide-react'
-import { useState } from 'react'
+import { Settings2, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -17,7 +15,7 @@ import { WidgetSettingsForm } from './WidgetSettingsForm'
 import { widgetRenderer } from './widgets/registry'
 import { NativeSelect } from '@/components/ui/native-select'
 
-const SIZE_CLASSES: Record<WidgetSize, string> = {
+export const WIDGET_SIZE_CLASSES: Record<WidgetSize, string> = {
   small: 'md:col-span-1 xl:col-span-1',
   medium: 'md:col-span-2 xl:col-span-2',
   large: 'md:col-span-2 xl:col-span-4',
@@ -33,6 +31,7 @@ export interface WidgetCardProps {
   subject: DashboardSubject | null
   compare: boolean
   editing: boolean
+  handle?: ReactNode
   loading?: boolean
   onRemove: () => void
   onResize: (size: WidgetSize) => void
@@ -105,6 +104,7 @@ export function WidgetCard({
   subject,
   compare,
   editing,
+  handle,
   loading = false,
   onRemove,
   onResize,
@@ -113,10 +113,6 @@ export function WidgetCard({
   const { t } = useTranslation('dashboard')
   const formatting = useRecordFormatting()
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
-    id: widget.id,
-    disabled: !editing,
-  })
   const settingsFields = widgetRenderer(widget.key)?.settings
   const headingId = `widget-${widget.id}-title`
   const periodLabel =
@@ -127,27 +123,9 @@ export function WidgetCard({
         : null
 
   return (
-    <Card
-      ref={setNodeRef}
-      role="region"
-      aria-labelledby={headingId}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn('min-w-0 gap-4 py-4', SIZE_CLASSES[widget.size], isDragging && 'z-10 opacity-80 shadow-lg')}
-    >
+    <Card role="region" aria-labelledby={headingId} className={cn('h-full min-w-0 gap-4 py-4', WIDGET_SIZE_CLASSES[widget.size])}>
       <CardHeader className="flex items-start gap-2 px-4">
-        {editing && (
-          <Button
-            ref={setActivatorNodeRef}
-            variant="ghost"
-            size="icon"
-            className="size-8 shrink-0 cursor-grab touch-none"
-            aria-label={t('actions.move', { title })}
-            {...attributes}
-            {...listeners}
-          >
-            <GripVertical className="size-4" aria-hidden />
-          </Button>
-        )}
+        {editing && handle}
         <div className="grid min-w-0 flex-1 gap-1">
           <CardTitle id={headingId} className="truncate text-base">
             {title}

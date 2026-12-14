@@ -30,13 +30,7 @@
     "hide": "Ocultar {{label}}",
     "show": "Exibir {{label}}",
     "reset": "Restaurar padrão",
-    "noHidden": "Todas as colunas estão exibidas.",
-    "handle": "Arrastar para reordenar {{label}}",
-    "instructions": "Pressione espaço ou Enter para pegar a coluna, use as setas para mover e espaço ou Enter para soltar. Esc cancela.",
-    "picked": "Coluna {{label}} selecionada.",
-    "over": "Coluna {{label}} na posição {{position}} de {{total}}.",
-    "dropped": "Coluna {{label}} solta na posição {{position}} de {{total}}.",
-    "cancelled": "Reordenação de {{label}} cancelada."
+    "noHidden": "Todas as colunas estão exibidas."
   },
   "density": {
     "label": "Densidade",

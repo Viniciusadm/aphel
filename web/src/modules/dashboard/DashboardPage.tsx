@@ -1,17 +1,6 @@
 import { moduleWidgetTitleKey } from '@/kernel/modules/contributions'
 import { useModuleState } from '@/kernel/modules/registry'
 import { Slot } from '@/kernel/modules/Slot'
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  TouchSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core'
-import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { LayoutDashboard, Plus, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -32,7 +21,10 @@ import { PeriodSelector } from './PeriodSelector'
 import { CompareToggle, SubjectSelector } from './SubjectSelector'
 import type {DashboardLayout, DashboardSubject, LayoutPeriod, LayoutWidget, WidgetDescriptor, WidgetSettings, WidgetSize} from '@/sdk'
 import { useLayoutEditor } from './useLayoutEditor'
-import { WidgetCard } from './WidgetCard'
+import { cn } from '@/lib/utils'
+import { SortableList } from '@/components/ui/sortable-list'
+import { moveItem } from '@/components/ui/move-item'
+import { WIDGET_SIZE_CLASSES, WidgetCard } from './WidgetCard'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { WorkspaceOptions } from '@/components/ui/workspace-options'
@@ -77,11 +69,6 @@ export function DashboardPage() {
   const modules = useModuleState()
   const [confirmReset, setConfirmReset] = useState(false)
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
 
   const descriptors = useMemo(
     () => new Map<string, WidgetDescriptor>((catalog.data ?? []).map((descriptor) => [descriptor.key, descriptor])),
@@ -136,13 +123,6 @@ export function DashboardPage() {
       ],
     })
 
-  const onDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return
-    const from = widgets.findIndex((widget) => widget.id === active.id)
-    const to = widgets.findIndex((widget) => widget.id === over.id)
-    if (from < 0 || to < 0) return
-    save({ widgets: arrayMove(widgets, from, to) })
-  }
 
   const present = new Set(widgets.map((widget) => widget.key))
   const addable = (catalog.data ?? []).filter((descriptor) => !present.has(descriptor.key))
@@ -242,27 +222,32 @@ export function DashboardPage() {
           }
         />
       ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={widgets.map((widget) => widget.id)} strategy={rectSortingStrategy}>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {widgets.map((widget) => (
-                <WidgetCard
-                  key={widget.id}
-                  widget={widget}
-                  title={titleOf(widget.key)}
-                  usesPeriod={descriptors.get(widget.key)?.uses_period ?? true}
-                  period={period}
-                  subject={subject}
-                  compare={compare}
-                  editing={editing}
-                  onRemove={() => save({ widgets: widgets.filter((item) => item.id !== widget.id) })}
-                  onResize={(size: WidgetSize) => changeWidget(widget.id, { size })}
-                  onSettingsChange={(settings: WidgetSettings) => changeWidget(widget.id, { settings })}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
+        <SortableList
+          items={widgets}
+          layout="grid"
+          disabled={!editing}
+          getId={(widget) => widget.id}
+          getLabel={(widget) => titleOf(widget.key)}
+          onReorder={(_, from, to) => save({ widgets: moveItem(widgets, from, to) })}
+          className="grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
+          itemClassName={(widget) => cn('min-w-0', WIDGET_SIZE_CLASSES[widget.size])}
+          draggingClassName="rounded-xl"
+          renderItem={(widget, handle) => (
+            <WidgetCard
+              widget={widget}
+              title={titleOf(widget.key)}
+              usesPeriod={descriptors.get(widget.key)?.uses_period ?? true}
+              period={period}
+              subject={subject}
+              compare={compare}
+              editing={editing}
+              handle={handle}
+              onRemove={() => save({ widgets: widgets.filter((item) => item.id !== widget.id) })}
+              onResize={(size: WidgetSize) => changeWidget(widget.id, { size })}
+              onSettingsChange={(settings: WidgetSettings) => changeWidget(widget.id, { settings })}
+            />
+          )}
+        />
       )}
 
       <ConfirmDialog

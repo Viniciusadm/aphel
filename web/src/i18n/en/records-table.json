@@ -30,13 +30,7 @@
     "hide": "Hide {{label}}",
     "show": "Show {{label}}",
     "reset": "Reset to default",
-    "noHidden": "All columns are shown.",
-    "handle": "Drag to reorder {{label}}",
-    "instructions": "Press Space or Enter to pick up the column, use the arrow keys to move it, and press Space or Enter to drop it. Esc cancels.",
-    "picked": "Column {{label}} picked up.",
-    "over": "Column {{label}} at position {{position}} of {{total}}.",
-    "dropped": "Column {{label}} dropped at position {{position}} of {{total}}.",
-    "cancelled": "Reordering of {{label}} cancelled."
+    "noHidden": "All columns are shown."
   },
   "density": {
     "label": "Density",

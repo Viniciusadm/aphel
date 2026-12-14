@@ -31,7 +31,6 @@
     "addWidget": "Adicionar widget",
     "noMoreWidgets": "Todos os widgets disponíveis já estão no painel",
     "remove": "Remover {{title}}",
-    "move": "Mover {{title}}",
     "settings": "Configurar {{title}}",
     "size": "Tamanho de {{title}}",
     "reset": "Restaurar padrão",

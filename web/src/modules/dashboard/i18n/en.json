@@ -31,7 +31,6 @@
     "addWidget": "Add widget",
     "noMoreWidgets": "Every available widget is already on the dashboard",
     "remove": "Remove {{title}}",
-    "move": "Move {{title}}",
     "settings": "Configure {{title}}",
     "size": "Size of {{title}}",
     "reset": "Restore default",

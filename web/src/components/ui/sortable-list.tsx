@@ -7,10 +7,12 @@ import {
   useSensors,
   type Announcements,
   type DragEndEvent,
+  type KeyboardCoordinateGetter,
   type UniqueIdentifier,
 } from '@dnd-kit/core'
 import {
   SortableContext,
+  rectSortingStrategy,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
@@ -32,6 +34,10 @@ export interface SortableListProps<T> {
   disabled?: boolean
   label?: string
   className?: string
+  layout?: 'list' | 'grid'
+  itemClassName?: string | ((item: T) => string | undefined)
+  draggingClassName?: string
+  handleClassName?: string
 }
 
 export function SortableList<T>({
@@ -43,12 +49,16 @@ export function SortableList<T>({
   disabled = false,
   label,
   className,
+  layout = 'list',
+  itemClassName,
+  draggingClassName,
+  handleClassName,
 }: SortableListProps<T>) {
   const labels = useUiLabels()
   const text = withFallback(labels)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, { coordinateGetter: layout === 'grid' ? orderedKeyboardCoordinates : sortableKeyboardCoordinates }),
   )
   const ids = items.map(getId)
   const labelOf = (id: UniqueIdentifier) => {
@@ -79,10 +89,18 @@ export function SortableList<T>({
       onDragEnd={handleDragEnd}
       accessibility={{ announcements, screenReaderInstructions: { draggable: text.instructions } }}
     >
-      <SortableContext items={ids} strategy={verticalListSortingStrategy} disabled={disabled}>
+      <SortableContext items={ids} strategy={layout === 'grid' ? rectSortingStrategy : verticalListSortingStrategy} disabled={disabled}>
         <ul className={cn('grid gap-2', className)} aria-label={label}>
           {items.map((item, index) => (
-            <SortableItem key={ids[index]} id={ids[index] ?? ''} handleLabel={text.handle(getLabel(item))} disabled={disabled}>
+            <SortableItem
+              key={ids[index]}
+              id={ids[index] ?? ''}
+              handleLabel={text.handle(getLabel(item))}
+              disabled={disabled}
+              className={typeof itemClassName === 'function' ? itemClassName(item) : itemClassName}
+              draggingClassName={draggingClassName}
+              handleClassName={handleClassName}
+            >
               {(handle) => renderItem(item, handle, index)}
             </SortableItem>
           ))}
@@ -92,14 +110,40 @@ export function SortableList<T>({
   )
 }
 
+const PREVIOUS_KEYS = ['ArrowLeft', 'ArrowUp']
+const NEXT_KEYS = ['ArrowRight', 'ArrowDown']
+
+const orderedKeyboardCoordinates: KeyboardCoordinateGetter = (event, { context }) => {
+  const step = PREVIOUS_KEYS.includes(event.code) ? -1 : NEXT_KEYS.includes(event.code) ? 1 : 0
+  if (step === 0) return undefined
+  event.preventDefault()
+  const { active, over, collisionRect, droppableRects, droppableContainers } = context
+  if (!active || !collisionRect) return undefined
+  const order = droppableContainers
+    .getEnabled()
+    .map((container) => ({ id: container.id, rect: droppableRects.get(container.id) }))
+    .filter((entry): entry is { id: UniqueIdentifier; rect: NonNullable<typeof entry.rect> } => Boolean(entry.rect))
+    .sort((left, right) => left.rect.top - right.rect.top || left.rect.left - right.rect.left)
+  const current = order.findIndex((entry) => entry.id === (over?.id ?? active.id))
+  const target = order[current + step]
+  if (current < 0 || !target) return undefined
+  return {
+    x: target.rect.left + (target.rect.width - collisionRect.width) / 2,
+    y: target.rect.top + (target.rect.height - collisionRect.height) / 2,
+  }
+}
+
 interface SortableItemProps {
   id: string
   handleLabel: string
   disabled: boolean
+  className?: string
+  draggingClassName?: string
+  handleClassName?: string
   children: (handle: ReactNode) => ReactNode
 }
 
-function SortableItem({ id, handleLabel, disabled, children }: SortableItemProps) {
+function SortableItem({ id, handleLabel, disabled, className, draggingClassName, handleClassName, children }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id,
     disabled,
@@ -108,7 +152,10 @@ function SortableItem({ id, handleLabel, disabled, children }: SortableItemProps
     <button
       type="button"
       ref={setActivatorNodeRef}
-      className="flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
+      className={cn(
+        'flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50',
+        handleClassName,
+      )}
       disabled={disabled}
       {...attributes}
       {...listeners}
@@ -121,7 +168,7 @@ function SortableItem({ id, handleLabel, disabled, children }: SortableItemProps
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn('relative', isDragging && 'z-10 opacity-90 shadow-lg')}
+      className={cn('relative', className, isDragging && cn('z-10 opacity-90 shadow-lg', draggingClassName))}
     >
       {children(handle)}
     </li>

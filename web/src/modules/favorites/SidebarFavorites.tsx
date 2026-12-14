@@ -1,23 +1,4 @@
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type Announcements,
-  type DragEndEvent,
-  type UniqueIdentifier,
-} from '@dnd-kit/core'
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, GripVertical, MoreHorizontal, StarOff } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, MoreHorizontal, StarOff } from 'lucide-react'
 import { createElement, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
@@ -28,6 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { SortableList } from '@/components/ui/sortable-list'
+import { moveItem } from '@/components/ui/move-item'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { readStorage, writeStorage } from '@/lib/storage'
 import { cn } from '@/lib/utils'
@@ -82,6 +65,7 @@ function CollapsedFavorites({ favorites, onNavigate }: { favorites: Favorite[]; 
 
 interface FavoriteRowProps {
   favorite: Favorite
+  handle: ReactNode
   index: number
   total: number
   onMove: (from: number, to: number) => void
@@ -89,14 +73,11 @@ interface FavoriteRowProps {
   onNavigate?: () => void
 }
 
-function FavoriteRow({ favorite, index, total, onMove, onRemove, onNavigate }: FavoriteRowProps) {
+function FavoriteRow({ favorite, handle, index, total, onMove, onRemove, onNavigate }: FavoriteRowProps) {
   const { t } = useTranslation('favorites')
   const labelOf = useFavoriteLabel()
   const label = labelOf(favorite)
   const href = favoriteHref(favorite)
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
-    id: favorite.id,
-  })
 
   const content: ReactNode = (
     <>
@@ -106,21 +87,8 @@ function FavoriteRow({ favorite, index, total, onMove, onRemove, onNavigate }: F
   )
 
   return (
-    <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn('group/favorite relative flex items-center gap-0.5', isDragging && 'z-10 rounded-md bg-sidebar opacity-90 shadow-lg')}
-    >
-      <button
-        type="button"
-        ref={setActivatorNodeRef}
-        className="flex h-8 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity outline-none group-focus-within/favorite:opacity-100 group-hover/favorite:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing max-md:opacity-100"
-        {...attributes}
-        {...listeners}
-        aria-label={t('reorder.handle', { label })}
-      >
-        <GripVertical className="size-3.5" aria-hidden />
-      </button>
+    <>
+      {handle}
       {href ? (
         <NavLink
           to={href}
@@ -168,7 +136,7 @@ function FavoriteRow({ favorite, index, total, onMove, onRemove, onNavigate }: F
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </li>
+    </>
   )
 }
 
@@ -179,40 +147,15 @@ export function SidebarFavorites({ collapsed = false, onNavigate }: SidebarFavor
   const [open, setOpen] = useState(() => readStorage(SECTION_OPEN_KEY) !== 'false')
   const labelOf = useFavoriteLabel()
   const listId = useId()
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
 
   const items = favorites.data ?? []
   if (collapsed) return <CollapsedFavorites favorites={items} onNavigate={onNavigate} />
   if (!favorites.isSuccess || items.length === 0) return null
 
   const ids = items.map((favorite) => favorite.id)
-  const labelById = (id: UniqueIdentifier) => {
-    const favorite = items.find((item) => item.id === String(id))
-    return favorite ? labelOf(favorite) : String(id)
-  }
-  const positionOf = (id: UniqueIdentifier) => ids.indexOf(String(id)) + 1
-  const announcements: Announcements = {
-    onDragStart: ({ active }) => t('reorder.picked', { label: labelById(active.id) }),
-    onDragOver: ({ active, over }) =>
-      over ? t('reorder.over', { label: labelById(active.id), position: positionOf(over.id), total: ids.length }) : undefined,
-    onDragEnd: ({ active, over }) =>
-      over
-        ? t('reorder.dropped', { label: labelById(active.id), position: positionOf(over.id), total: ids.length })
-        : undefined,
-    onDragCancel: ({ active }) => t('reorder.cancelled', { label: labelById(active.id) }),
-  }
-
   const move = (from: number, to: number) => {
     if (from === to || to < 0 || to >= ids.length) return
-    reorder.mutate(arrayMove(ids, from, to))
-  }
-
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return
-    move(ids.indexOf(String(active.id)), ids.indexOf(String(over.id)))
+    reorder.mutate(moveItem(ids, from, to))
   }
 
   const toggleOpen = () => {
@@ -239,28 +182,27 @@ export function SidebarFavorites({ collapsed = false, onNavigate }: SidebarFavor
       </button>
       {open && (
         <div id={listId} className="mt-1">
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-            accessibility={{ announcements, screenReaderInstructions: { draggable: t('reorder.instructions') } }}
-          >
-            <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-              <ul className="flex flex-col gap-0.5">
-                {items.map((favorite, index) => (
-                  <FavoriteRow
-                    key={favorite.id}
-                    favorite={favorite}
-                    index={index}
-                    total={items.length}
-                    onMove={move}
-                    onRemove={(item) => remove.mutate(item)}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </ul>
-            </SortableContext>
-          </DndContext>
+          <SortableList
+            items={items}
+            getId={(favorite) => favorite.id}
+            getLabel={labelOf}
+            onReorder={(order) => reorder.mutate(order)}
+            className="flex flex-col gap-0.5"
+            itemClassName="group/favorite flex items-center gap-0.5"
+            draggingClassName="rounded-md bg-sidebar"
+            handleClassName="h-8 w-4 rounded opacity-0 transition-opacity group-focus-within/favorite:opacity-100 group-hover/favorite:opacity-100 focus-visible:opacity-100 hover:bg-transparent max-md:opacity-100 [&_svg]:size-3.5"
+            renderItem={(favorite, handle, index) => (
+              <FavoriteRow
+                favorite={favorite}
+                handle={handle}
+                index={index}
+                total={items.length}
+                onMove={move}
+                onRemove={(item) => remove.mutate(item)}
+                onNavigate={onNavigate}
+              />
+            )}
+          />
         </div>
       )}
     </section>

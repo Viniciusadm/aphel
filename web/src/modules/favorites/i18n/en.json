@@ -13,14 +13,6 @@
     "collapse": "Collapse favorites",
     "expand": "Expand favorites"
   },
-  "reorder": {
-    "handle": "Reorder {{label}}",
-    "instructions": "Press space or Enter to pick up the favorite, use the arrow keys to move it and space or Enter again to drop it. Esc cancels.",
-    "picked": "Picked up {{label}}.",
-    "over": "{{label}} is at position {{position}} of {{total}}.",
-    "dropped": "{{label}} dropped at position {{position}} of {{total}}.",
-    "cancelled": "Reordering of {{label}} cancelled."
-  },
   "button": {
     "add": "Add to favorites",
     "remove": "Remove from favorites",

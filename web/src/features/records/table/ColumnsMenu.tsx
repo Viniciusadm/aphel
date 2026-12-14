@@ -1,27 +1,9 @@
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type Announcements,
-  type DragEndEvent,
-  type UniqueIdentifier,
-} from '@dnd-kit/core'
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { Columns3, EyeOff, GripVertical, Plus } from 'lucide-react'
+import { Columns3, EyeOff, Plus } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { cn } from '@/lib/utils'
+import { SortableList } from '@/components/ui/sortable-list'
 import { activeFields } from '../fields'
 import type { FieldDefinition, FieldSchema } from '../types'
 import { moveKey, resolveColumnFields } from './columns'
@@ -77,15 +59,16 @@ export function ColumnsMenu({ schema, columns, onChange, onReset, titleField, la
             <ul className="grid gap-0.5">
               {hidden.map((field) => (
                 <li key={field.key}>
-                  <button
-                    type="button"
-                    className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent"
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start gap-2 px-2 text-sm font-normal"
                     aria-label={t('columns.show', { label: field.label })}
                     onClick={() => onChange([...keys, field.key])}
                   >
                     <Plus className="size-4 text-muted-foreground" aria-hidden />
                     <span className="truncate">{field.label}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -104,95 +87,34 @@ interface SortableColumnsProps {
 
 function SortableColumns({ fields, onReorder, onHide }: SortableColumnsProps) {
   const { t } = useTranslation('records-table')
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
-  const ids = fields.map((field) => field.key)
-  const labelOf = (id: UniqueIdentifier) => fields.find((field) => field.key === String(id))?.label ?? String(id)
-  const positionOf = (id: UniqueIdentifier) => ids.indexOf(String(id)) + 1
-
-  const announcements: Announcements = {
-    onDragStart: ({ active }) => t('columns.picked', { label: labelOf(active.id) }),
-    onDragOver: ({ active, over }) =>
-      over ? t('columns.over', { label: labelOf(active.id), position: positionOf(over.id), total: ids.length }) : undefined,
-    onDragEnd: ({ active, over }) =>
-      over
-        ? t('columns.dropped', { label: labelOf(active.id), position: positionOf(over.id), total: ids.length })
-        : undefined,
-    onDragCancel: ({ active }) => t('columns.cancelled', { label: labelOf(active.id) }),
-  }
-
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return
-    const from = ids.indexOf(String(active.id))
-    const to = ids.indexOf(String(over.id))
-    if (from >= 0 && to >= 0) onReorder(from, to)
-  }
-
+  const canHide = fields.length > 1
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
-      accessibility={{ announcements, screenReaderInstructions: { draggable: t('columns.instructions') } }}
-    >
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <ul className="grid gap-0.5" aria-label={t('columns.visible')}>
-          {fields.map((field) => (
-            <SortableColumn
-              key={field.key}
-              field={field}
-              canHide={fields.length > 1}
-              onHide={() => onHide(field.key)}
-            />
-          ))}
-        </ul>
-      </SortableContext>
-    </DndContext>
-  )
-}
-
-interface SortableColumnProps {
-  field: FieldDefinition
-  canHide: boolean
-  onHide: () => void
-}
-
-function SortableColumn({ field, canHide, onHide }: SortableColumnProps) {
-  const { t } = useTranslation('records-table')
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
-    id: field.key,
-  })
-  return (
-    <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn(
-        'flex items-center gap-1 rounded-sm bg-popover pr-1 text-sm',
-        isDragging && 'relative z-10 shadow-md',
+    <SortableList
+      items={fields}
+      getId={(field) => field.key}
+      getLabel={(field) => field.label}
+      onReorder={(_, from, to) => onReorder(from, to)}
+      label={t('columns.visible')}
+      className="gap-0.5"
+      itemClassName="flex items-center gap-1 rounded-sm bg-popover pr-1 text-sm"
+      draggingClassName="shadow-md"
+      handleClassName="size-7 rounded-sm"
+      renderItem={(field, handle) => (
+        <>
+          {handle}
+          <span className="min-w-0 flex-1 truncate">{field.label}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            disabled={!canHide}
+            className="size-7 text-muted-foreground"
+            aria-label={t('columns.hide', { label: field.label })}
+            onClick={() => onHide(field.key)}
+          >
+            <EyeOff className="size-4" aria-hidden />
+          </Button>
+        </>
       )}
-    >
-      <button
-        type="button"
-        ref={setActivatorNodeRef}
-        className="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
-        {...attributes}
-        {...listeners}
-        aria-label={t('columns.handle', { label: field.label })}
-      >
-        <GripVertical className="size-4" aria-hidden />
-      </button>
-      <span className="min-w-0 flex-1 truncate">{field.label}</span>
-      <button
-        type="button"
-        disabled={!canHide}
-        className="flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
-        aria-label={t('columns.hide', { label: field.label })}
-        onClick={onHide}
-      >
-        <EyeOff className="size-4" aria-hidden />
-      </button>
-    </li>
+    />
   )
 }
