@@ -42,6 +42,9 @@ export interface ChartProps {
   categoryWidth?: number
   formatValue?: (value: number) => string
   formatAxis?: (value: number) => string
+  renderTooltip?: (datum: ChartDatum) => ReactNode
+  integer?: boolean
+  hideValueAxis?: boolean
   className?: string
 }
 
@@ -55,20 +58,26 @@ interface TooltipEntry {
   payload?: { fill?: string }
 }
 
+const TOOLTIP_BOX = 'max-w-64 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md'
+
 function ChartTooltip({
   active,
   payload,
   label,
   formatValue,
+  render,
 }: {
   active?: boolean
-  payload?: TooltipEntry[]
+  payload?: (TooltipEntry & { payload?: ChartDatum })[]
   label?: ReactNode
   formatValue?: (value: number) => string
+  render?: (datum: ChartDatum) => ReactNode
 }) {
   if (!active || !payload || payload.length === 0) return null
+  const datum = payload[0]?.payload
+  if (render && datum) return <div className={TOOLTIP_BOX}>{render(datum)}</div>
   return (
-    <div className="max-w-64 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+    <div className={TOOLTIP_BOX}>
       {label !== undefined && label !== '' && <p className="mb-1 font-medium">{label}</p>}
       <ul className="grid gap-0.5">
         {payload.map((item, index) => {
@@ -104,10 +113,13 @@ export function Chart({
   categoryWidth = 110,
   formatValue,
   formatAxis,
+  renderTooltip,
+  integer = false,
+  hideValueAxis = false,
   className,
 }: ChartProps) {
   const showLegend = legend ?? (kind === 'pie' || series.length > 1)
-  const tooltip = <Tooltip cursor={{ fill: 'var(--muted)' }} content={<ChartTooltip formatValue={formatValue} />} />
+  const tooltip = <Tooltip cursor={{ fill: 'var(--muted)' }} content={<ChartTooltip formatValue={formatValue} render={renderTooltip} />} />
   const legendNode = showLegend ? <Legend wrapperStyle={{ fontSize: 12 }} /> : null
   const valueLabel = formatValue ? (value: unknown) => (typeof value === 'number' ? formatValue(value) : String(value ?? '')) : undefined
 
@@ -119,7 +131,7 @@ export function Chart({
         <PieChart>
           {tooltip}
           {legendNode}
-          <Pie data={data} dataKey={first.key} nameKey={categoryKey} innerRadius="55%" outerRadius="80%" paddingAngle={1}>
+          <Pie data={data} dataKey={first.key} nameKey={categoryKey} innerRadius="55%" outerRadius="80%" paddingAngle={1} isAnimationActive={false} stroke="var(--background)" strokeWidth={2}>
             {data.map((datum, index) => (
               <Cell key={String(datum[categoryKey] ?? index)} fill={chartColor(undefined, index)} />
             ))}
@@ -134,10 +146,27 @@ export function Chart({
       <XAxis dataKey={categoryKey} tickLine={false} axisLine={false} tick={AXIS_TICK} />
     )
     const valueAxis = rows ? (
-      <XAxis type="number" hide />
+      <XAxis
+        type="number"
+        hide={hideValueAxis}
+        allowDecimals={!integer}
+        tickLine={false}
+        axisLine={false}
+        tick={AXIS_TICK}
+        tickFormatter={formatAxis}
+      />
     ) : (
-      <YAxis width={56} tickLine={false} axisLine={false} tick={AXIS_TICK} tickFormatter={formatAxis} />
+      <YAxis
+        width={56}
+        hide={hideValueAxis}
+        allowDecimals={!integer}
+        tickLine={false}
+        axisLine={false}
+        tick={AXIS_TICK}
+        tickFormatter={formatAxis}
+      />
     )
+    const labelled = series.some((item) => item.showValues)
     if (kind === 'line') {
       return (
         <LineChart data={data} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
@@ -168,7 +197,7 @@ export function Chart({
       <BarChart
         data={data}
         layout={rows ? 'vertical' : 'horizontal'}
-        margin={{ top: 8, right: rows ? 32 : 8, bottom: 4, left: rows ? 4 : 0 }}
+        margin={{ top: 8, right: rows ? (labelled ? 96 : 16) : 8, bottom: 4, left: rows ? 4 : 0 }}
         barCategoryGap={rows ? 6 : '20%'}
         barGap={2}
       >

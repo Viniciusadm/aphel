@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Chart, type ChartDatum } from '@/components/ui/chart'
 import { formatCurrency, formatNumber, useRecordFormatting } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import type { DealsBySourceData } from './by-source-types'
@@ -11,23 +11,15 @@ interface SourceBar {
   amount: string | null
 }
 
-interface TooltipProps {
-  active?: boolean
-  payload?: { payload: SourceBar }[]
-  currency: string
-}
-
-function SourceTooltip({ active, payload, currency }: TooltipProps) {
+function SourceTooltip({ bar, currency }: { bar: SourceBar; currency: string }) {
   const t = useModuleTranslation('deals')
   const formatting = useRecordFormatting()
-  const bar = active ? payload?.[0]?.payload : undefined
-  if (!bar) return null
   return (
-    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+    <>
       <p className="font-medium">{bar.label}</p>
       <p>{t('dealsBySource.deals', { count: bar.count })}</p>
       {bar.amount !== null && <p className="text-muted-foreground">{formatCurrency(bar.amount, formatting, currency)}</p>}
-    </div>
+    </>
   )
 }
 
@@ -50,30 +42,18 @@ export function DealsBySourceWidget({ data }: { data: DealsBySourceData }) {
   const height = Math.max(140, bars.length * 32 + 24)
   return (
     <figure className="grid gap-3">
-      <div role="img" aria-label={chartLabel} style={{ height }} className="w-full min-w-0">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={bars} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 4 }} barCategoryGap={6}>
-            <CartesianGrid horizontal={false} stroke="var(--border)" />
-            <XAxis
-              type="number"
-              allowDecimals={false}
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
-            />
-            <YAxis
-              type="category"
-              dataKey="label"
-              width={110}
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
-            />
-            <Tooltip cursor={{ fill: 'var(--muted)' }} content={<SourceTooltip currency={data.currency} />} />
-            <Bar dataKey="count" name={t('dealsBySource.count')} fill="var(--primary)" radius={[0, 4, 4, 0]} maxBarSize={22} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      <Chart
+        kind="bar"
+        layout="rows"
+        label={chartLabel}
+        height={height}
+        data={bars as unknown as ChartDatum[]}
+        categoryKey="label"
+        categoryWidth={110}
+        integer
+        series={[{ key: 'count', label: t('dealsBySource.count'), tone: 'primary' }]}
+        renderTooltip={(datum) => <SourceTooltip bar={datum as unknown as SourceBar} currency={data.currency} />}
+      />
       <figcaption className="sr-only">{chartLabel}</figcaption>
       <Table>
         <TableHeader>

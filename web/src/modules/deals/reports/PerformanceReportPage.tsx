@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 import { Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bar, BarChart, LabelList, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Chart, type ChartDatum } from '@/components/ui/chart'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Page } from '@/components/ui/page'
@@ -116,33 +116,23 @@ function PerformanceChart({ report }: { report: PerformanceReport }) {
   const height = Math.max(180, points.length * (comparing ? 52 : 40) + 48)
   const formatValue = (value: number) => (byAmount ? format.money(value) : format.count(value))
   return (
-    <div role="img" aria-label={label} style={{ height }} className="w-full min-w-0">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={points} layout="vertical" margin={{ top: 4, right: 96, bottom: 4, left: 4 }} barCategoryGap={8}>
-          <XAxis type="number" hide allowDecimals={false} />
-          <YAxis type="category" dataKey="name" width={110} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} />
-          <Tooltip
-            cursor={{ fill: 'var(--muted)' }}
-            formatter={(value) => formatValue(Number(value))}
-            contentStyle={{ background: 'var(--popover)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }}
-          />
-          {comparing && <Legend wrapperStyle={{ fontSize: 12 }} />}
-          <Bar dataKey="value" name={t('performance.chart.current')} fill="var(--primary)" radius={[0, 4, 4, 0]} maxBarSize={22}>
-            <LabelList dataKey="value" position="right" fill="var(--foreground)" fontSize={12} formatter={(value: unknown) => formatValue(Number(value))} />
-          </Bar>
-          {comparing && (
-            <Bar
-              dataKey="previous"
-              name={t('performance.chart.previous')}
-              fill="var(--muted-foreground)"
-              fillOpacity={0.45}
-              radius={[0, 4, 4, 0]}
-              maxBarSize={22}
-            />
-          )}
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <Chart
+      kind="bar"
+      layout="rows"
+      label={label}
+      height={height}
+      data={points as unknown as ChartDatum[]}
+      categoryKey="name"
+      categoryWidth={110}
+      integer
+      hideValueAxis
+      legend={comparing}
+      formatValue={formatValue}
+      series={[
+        { key: 'value', label: t('performance.chart.current'), tone: 'primary', showValues: true },
+        ...(comparing ? [{ key: 'previous', label: t('performance.chart.previous'), tone: 'muted' as const, faded: true }] : []),
+      ]}
+    />
   )
 }
 

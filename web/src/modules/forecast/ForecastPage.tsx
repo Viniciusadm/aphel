@@ -2,7 +2,7 @@ import { LineChart as LineChartIcon, Settings2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Chart, type ChartDatum } from '@/components/ui/chart'
 import { isApiError } from '@/api'
 import { useSession } from '@/app/session/session-context'
 import { Button } from '@/components/ui/button'
@@ -185,38 +185,20 @@ function ForecastChart({ report }: { report: ForecastReport }) {
   return (
     <figure className="grid min-w-0 gap-2 rounded-lg border bg-card p-3">
       <figcaption className="text-sm font-medium">{t('chart.title')}</figcaption>
-      <div role="img" aria-label={t('chart.label')} className="h-72 w-full min-w-0">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} />
-            <YAxis
-              width={48}
-              tickLine={false}
-              axisLine={false}
-              tickFormatter={compact}
-              tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
-            />
-            <Tooltip
-              cursor={{ fill: 'var(--muted)' }}
-              formatter={(value) => formatCurrency(Number(value), formatting, report.currency)}
-              contentStyle={{
-                background: 'var(--popover)',
-                border: '1px solid var(--border)',
-                borderRadius: 6,
-                color: 'var(--popover-foreground)',
-                fontSize: 12,
-              }}
-            />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="open" name={t('chart.open')} fill="var(--muted-foreground)" fillOpacity={0.35} radius={[4, 4, 0, 0]} maxBarSize={28} />
-            <Bar dataKey="forecast" name={t('chart.forecast')} fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={28} />
-            {showWon && (
-              <Bar dataKey="won" name={t('chart.won')} fill="var(--success)" radius={[4, 4, 0, 0]} maxBarSize={28} />
-            )}
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      <Chart
+        kind="bar"
+        label={t('chart.label')}
+        data={rows as unknown as ChartDatum[]}
+        categoryKey="label"
+        legend
+        formatAxis={compact}
+        formatValue={(value) => formatCurrency(value, formatting, report.currency)}
+        series={[
+          { key: 'open', label: t('chart.open'), tone: 'muted', faded: true },
+          { key: 'forecast', label: t('chart.forecast'), tone: 'primary' },
+          ...(showWon ? [{ key: 'won', label: t('chart.won'), tone: 'success' as const }] : []),
+        ]}
+      />
     </figure>
   )
 }

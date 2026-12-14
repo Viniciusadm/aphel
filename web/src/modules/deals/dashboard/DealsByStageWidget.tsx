@@ -1,25 +1,17 @@
 import { useTranslation } from 'react-i18next'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Chart, type ChartDatum } from '@/components/ui/chart'
 import { formatCurrency, formatNumber, useRecordFormatting } from '@/sdk'
 import type { DealsByStageData, StageBar } from './types'
 
-interface TooltipProps {
-  active?: boolean
-  payload?: { payload: StageBar }[]
-  currency: string
-}
-
-function StageTooltip({ active, payload, currency }: TooltipProps) {
+function StageTooltip({ stage, currency }: { stage: StageBar; currency: string }) {
   const { t } = useTranslation('deals', { keyPrefix: 'dashboard' })
   const formatting = useRecordFormatting()
-  const stage = active ? payload?.[0]?.payload : undefined
-  if (!stage) return null
   return (
-    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+    <>
       <p className="font-medium">{stage.name}</p>
       <p>{t('widgets.deals_by_stage.deals', { count: stage.count })}</p>
       <p className="text-muted-foreground">{stage.amount !== undefined ? formatCurrency(stage.amount, formatting, currency) : t('states.noData')}</p>
-    </div>
+    </>
   )
 }
 
@@ -33,30 +25,18 @@ export function DealsByStageWidget({ data }: { data: DealsByStageData }) {
   const height = Math.max(160, data.stages.length * 40 + 32)
   return (
     <figure className="grid gap-2">
-      <div role="img" aria-label={label} style={{ height }} className="w-full min-w-0">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data.stages} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 4 }} barCategoryGap={8}>
-            <CartesianGrid horizontal={false} stroke="var(--border)" />
-            <XAxis
-              type="number"
-              allowDecimals={false}
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
-            />
-            <YAxis
-              type="category"
-              dataKey="name"
-              width={120}
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
-            />
-            <Tooltip cursor={{ fill: 'var(--muted)' }} content={<StageTooltip currency={data.currency} />} />
-            <Bar dataKey="count" name={t('widgets.deals_by_stage.count')} fill="var(--primary)" radius={[0, 4, 4, 0]} maxBarSize={24} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      <Chart
+        kind="bar"
+        layout="rows"
+        label={label}
+        height={height}
+        data={data.stages as unknown as ChartDatum[]}
+        categoryKey="name"
+        categoryWidth={120}
+        integer
+        series={[{ key: 'count', label: t('widgets.deals_by_stage.count'), tone: 'primary' }]}
+        renderTooltip={(datum) => <StageTooltip stage={datum as unknown as StageBar} currency={data.currency} />}
+      />
       <div className="sr-only">
         <table>
           <caption>{label}</caption>

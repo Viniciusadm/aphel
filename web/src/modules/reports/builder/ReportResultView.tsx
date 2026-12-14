@@ -1,22 +1,7 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
-import { useTheme } from '@/app/theme/theme-context'
+import { Chart, type ChartDatum, type ChartSeries as LibrarySeries } from '@/components/ui/chart'
 import { type AggregateResult, decimalValue, type RecordFormatting, useRecordFormatting, variation } from '@/sdk'
 import { cn } from '@/lib/utils'
 import type { ReportVisualization } from './api'
@@ -30,8 +15,6 @@ import {
 } from './format'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
-const LIGHT_SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948']
-const DARK_SERIES = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767']
 const MAX_SERIES = 7
 const PREVIOUS_SUFFIX = '__previous'
 const OTHER_KEY = '__other'
@@ -41,7 +24,7 @@ type MetricColumn = AggregateResult['metrics'][number]
 interface ChartSeries {
   key: string
   label: string
-  color: string
+  tone: number
   previous: boolean
 }
 
@@ -67,11 +50,6 @@ function useGroupLabels(): GroupLabels {
   )
 }
 
-function useSeriesColors(): string[] {
-  const { resolvedTheme } = useTheme()
-  return resolvedTheme === 'dark' ? DARK_SERIES : LIGHT_SERIES
-}
-
 function chartMetricIndex(result: AggregateResult, chartMetric?: string | null): number {
   const index = chartMetric ? result.metrics.findIndex((metric) => metric.key === chartMetric) : -1
   return index >= 0 ? index : 0
@@ -80,7 +58,6 @@ function chartMetricIndex(result: AggregateResult, chartMetric?: string | null):
 function buildChart(
   result: AggregateResult,
   metricIndex: number,
-  colors: string[],
   formatting: RecordFormatting,
   labels: GroupLabels,
   previousLabel: string,
@@ -96,8 +73,8 @@ function buildChart(
   if (!xColumn) {
     const current = decimalValue(result.totals.values[metricIndex])
     const previous = decimalValue(result.totals.previous?.[metricIndex])
-    const series: ChartSeries[] = [{ key: 'value', label: metricName, color: colors[0], previous: false }]
-    if (compare) series.push({ key: `value${PREVIOUS_SUFFIX}`, label: previousLabel, color: colors[0], previous: true })
+    const series: ChartSeries[] = [{ key: 'value', label: metricName, tone: 0, previous: false }]
+    if (compare) series.push({ key: `value${PREVIOUS_SUFFIX}`, label: previousLabel, tone: 0, previous: true })
     return { metric, series, data: [{ label: totalLabel, value: current, [`value${PREVIOUS_SUFFIX}`]: previous }] }
   }
   const order: string[] = []
@@ -145,43 +122,12 @@ function buildChart(
   }
   const series: ChartSeries[] = []
   kept.forEach(([key, entry], index) => {
-    const color = colors[index % colors.length]
-    series.push({ key, label: entry.label, color, previous: false })
+    series.push({ key, label: entry.label, tone: index, previous: false })
     if (compare) {
-      series.push({ key: `${key}${PREVIOUS_SUFFIX}`, label: `${entry.label} · ${previousLabel}`, color, previous: true })
+      series.push({ key: `${key}${PREVIOUS_SUFFIX}`, label: `${entry.label} · ${previousLabel}`, tone: index, previous: true })
     }
   })
   return { metric, series, data: order.map((x) => points.get(x) as Record<string, string | number | null>) }
-}
-
-function ChartTooltip({
-  active,
-  payload,
-  label,
-  metric,
-  formatting,
-}: {
-  active?: boolean
-  payload?: { name?: string; value?: number | null; color?: string }[]
-  label?: string
-  metric: MetricColumn
-  formatting: RecordFormatting
-}) {
-  if (!active || !payload || payload.length === 0) return null
-  return (
-    <div className="max-w-64 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
-      {label && <p className="mb-1 font-medium">{label}</p>}
-      <ul className="grid gap-0.5">
-        {payload.map((item) => (
-          <li key={item.name} className="flex items-center gap-2">
-            <span className="size-2 shrink-0 rounded-full" style={{ background: item.color }} aria-hidden />
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">{item.name}</span>
-            <span className="font-medium tabular-nums">{metricValueLabel(metric, item.value, formatting)}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
 }
 
 function compactNumber(value: number, formatting: RecordFormatting, currency: boolean) {
@@ -203,79 +149,32 @@ function CartesianReport({
   height: number
   formatting: RecordFormatting
 }) {
+  const { t } = useTranslation('reports')
   const currency = isCurrencyMetric(model.metric)
-  const axisTick = { fill: 'var(--muted-foreground)', fontSize: 12 }
-  const common = {
-    data: model.data,
-    margin: { top: 8, right: 8, bottom: 4, left: 0 },
-  }
-  const xAxis = <XAxis dataKey="label" tickLine={false} axisLine={false} tick={axisTick} minTickGap={8} />
-  const yAxis = (
-    <YAxis
-      tickLine={false}
-      axisLine={false}
-      tick={axisTick}
-      width={64}
-      tickFormatter={(value: number) => compactNumber(value, formatting, currency)}
-    />
-  )
-  const tooltip = <Tooltip content={<ChartTooltip metric={model.metric} formatting={formatting} />} />
-  const legend = model.series.length > 1 ? <Legend wrapperStyle={{ fontSize: 12 }} /> : null
+  const series: LibrarySeries[] = model.series.map((item) => ({
+    key: item.key,
+    label: item.label,
+    tone: item.tone,
+    faded: item.previous,
+    dashed: kind === 'line' && item.previous,
+  }))
   return (
-    <div style={{ height }} className="w-full min-w-0">
-      <ResponsiveContainer width="100%" height="100%">
-        {kind === 'bar' ? (
-          <BarChart {...common} barCategoryGap="20%" barGap={2}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            {xAxis}
-            {yAxis}
-            <Tooltip cursor={{ fill: 'var(--muted)' }} content={<ChartTooltip metric={model.metric} formatting={formatting} />} />
-            {legend}
-            {model.series.map((series) => (
-              <Bar
-                key={series.key}
-                dataKey={series.key}
-                name={series.label}
-                fill={series.color}
-                fillOpacity={series.previous ? 0.35 : 1}
-                radius={[4, 4, 0, 0]}
-                maxBarSize={32}
-              />
-            ))}
-          </BarChart>
-        ) : (
-          <LineChart {...common}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            {xAxis}
-            {yAxis}
-            {tooltip}
-            {legend}
-            {model.series.map((series) => (
-              <Line
-                key={series.key}
-                type="monotone"
-                dataKey={series.key}
-                name={series.label}
-                stroke={series.color}
-                strokeWidth={2}
-                strokeDasharray={series.previous ? '5 4' : undefined}
-                strokeOpacity={series.previous ? 0.6 : 1}
-                dot={{ r: 3 }}
-                activeDot={{ r: 5 }}
-                connectNulls
-              />
-            ))}
-          </LineChart>
-        )}
-      </ResponsiveContainer>
-    </div>
+    <Chart
+      kind={kind}
+      label={metricLabel(model.metric, t)}
+      height={height}
+      data={model.data as ChartDatum[]}
+      categoryKey="label"
+      series={series}
+      formatAxis={(value) => compactNumber(value, formatting, currency)}
+      formatValue={(value) => metricValueLabel(model.metric, value, formatting)}
+    />
   )
 }
 
 function PieReport({
   result,
   metricIndex,
-  colors,
   height,
   formatting,
   labels,
@@ -283,12 +182,12 @@ function PieReport({
 }: {
   result: AggregateResult
   metricIndex: number
-  colors: string[]
   height: number
   formatting: RecordFormatting
   labels: GroupLabels
   otherLabel: string
 }) {
+  const { t } = useTranslation('reports')
   const metric = result.metrics[metricIndex]
   const column = result.groups[0]
   const slices = useMemo(() => {
@@ -307,32 +206,15 @@ function PieReport({
   }, [column, metric, result.rows, metricIndex, formatting, labels, otherLabel])
   if (!metric) return null
   return (
-    <div style={{ height }} className="w-full min-w-0">
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Tooltip
-            content={({ active, payload }) => (
-              <ChartTooltip
-                active={active}
-                metric={metric}
-                formatting={formatting}
-                payload={payload?.map((item) => ({
-                  name: String(item.name),
-                  value: typeof item.value === 'number' ? item.value : null,
-                  color: (item.payload as { fill?: string } | undefined)?.fill,
-                }))}
-              />
-            )}
-          />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Pie data={slices} dataKey="value" nameKey="name" innerRadius="45%" outerRadius="80%" paddingAngle={1} isAnimationActive={false} stroke="var(--background)" strokeWidth={2}>
-            {slices.map((slice, index) => (
-              <Cell key={slice.name} fill={colors[index % colors.length]} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ResponsiveContainer>
-    </div>
+    <Chart
+      kind="pie"
+      label={metricLabel(metric, t)}
+      height={height}
+      data={slices}
+      categoryKey="name"
+      series={[{ key: 'value', label: metricLabel(metric, t) }]}
+      formatValue={(value) => metricValueLabel(metric, value, formatting)}
+    />
   )
 }
 
@@ -491,7 +373,6 @@ export function ReportResultView({ result, visualization, chartMetric, compact =
   const { t: tReports } = useTranslation('reports')
   const formatting = useRecordFormatting()
   const labels = useGroupLabels()
-  const colors = useSeriesColors()
   const metricIndex = chartMetricIndex(result, chartMetric)
   const height = compact ? 240 : 320
   const chart = useMemo(
@@ -499,7 +380,6 @@ export function ReportResultView({ result, visualization, chartMetric, compact =
       buildChart(
         result,
         metricIndex,
-        colors,
         formatting,
         labels,
         tReports('comparison.previous'),
@@ -507,7 +387,7 @@ export function ReportResultView({ result, visualization, chartMetric, compact =
         t('result.total'),
         result.metrics[metricIndex] ? metricLabel(result.metrics[metricIndex], tReports) : '',
       ),
-    [result, metricIndex, colors, formatting, labels, tReports, t],
+    [result, metricIndex, formatting, labels, tReports, t],
   )
 
   if (visualization === 'number') {
@@ -524,7 +404,6 @@ export function ReportResultView({ result, visualization, chartMetric, compact =
           <PieReport
             result={result}
             metricIndex={metricIndex}
-            colors={colors}
             height={height}
             formatting={formatting}
             labels={labels}

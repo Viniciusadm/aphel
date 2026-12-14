@@ -1,6 +1,6 @@
 import { Filter } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Bar, BarChart, LabelList, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Chart, type ChartDatum } from '@/components/ui/chart'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Page } from '@/components/ui/page'
@@ -103,18 +103,16 @@ interface FunnelPoint {
   previous?: number
 }
 
-function FunnelTooltip({ active, payload }: { active?: boolean; payload?: { payload: FunnelPoint }[] }) {
+function FunnelTooltip({ point }: { point: FunnelPoint }) {
   const { t } = useTranslation('deals', { keyPrefix: 'reports' })
-  const point = active ? payload?.[0]?.payload : undefined
-  if (!point) return null
   return (
-    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+    <>
       <p className="font-medium">{point.name}</p>
       <p>{t('conversion.funnel.deals', { count: point.reached })}</p>
       {point.previous !== undefined && (
         <p className="text-muted-foreground">{t('conversion.funnel.previousDeals', { count: point.previous })}</p>
       )}
-    </div>
+    </>
   )
 }
 
@@ -122,29 +120,23 @@ function FunnelChart({ points, comparing }: { points: FunnelPoint[]; comparing: 
   const { t } = useTranslation('deals', { keyPrefix: 'reports' })
   const height = Math.max(180, points.length * (comparing ? 52 : 40) + 48)
   return (
-    <div role="img" aria-label={t('conversion.funnel.chartLabel')} style={{ height }} className="w-full min-w-0">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={points} layout="vertical" margin={{ top: 4, right: 32, bottom: 4, left: 4 }} barCategoryGap={8}>
-          <XAxis type="number" hide allowDecimals={false} />
-          <YAxis type="category" dataKey="name" width={110} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} />
-          <Tooltip cursor={{ fill: 'var(--muted)' }} content={<FunnelTooltip />} />
-          {comparing && <Legend wrapperStyle={{ fontSize: 12 }} />}
-          <Bar dataKey="reached" name={t('conversion.funnel.current')} fill="var(--primary)" radius={[0, 4, 4, 0]} maxBarSize={22}>
-            <LabelList dataKey="reached" position="right" fill="var(--foreground)" fontSize={12} />
-          </Bar>
-          {comparing && (
-            <Bar
-              dataKey="previous"
-              name={t('conversion.funnel.previous')}
-              fill="var(--muted-foreground)"
-              fillOpacity={0.45}
-              radius={[0, 4, 4, 0]}
-              maxBarSize={22}
-            />
-          )}
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <Chart
+      kind="bar"
+      layout="rows"
+      label={t('conversion.funnel.chartLabel')}
+      height={height}
+      data={points as unknown as ChartDatum[]}
+      categoryKey="name"
+      categoryWidth={110}
+      integer
+      hideValueAxis
+      legend={comparing}
+      series={[
+        { key: 'reached', label: t('conversion.funnel.current'), tone: 'primary', showValues: true },
+        ...(comparing ? [{ key: 'previous', label: t('conversion.funnel.previous'), tone: 'muted' as const, faded: true }] : []),
+      ]}
+      renderTooltip={(datum) => <FunnelTooltip point={datum as unknown as FunnelPoint} />}
+    />
   )
 }
 
