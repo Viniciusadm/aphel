@@ -61,6 +61,13 @@
       "choose": "escolha no computador",
       "tooLarge": "{{name}} passa do limite de {{limit}}.",
       "wrongType": "{{name}} não é de um tipo aceito aqui."
+    },
+    "board": {
+      "instructions": "Para mover um cartão, pressione espaço ou Enter, use as setas para escolher a coluna e pressione espaço ou Enter de novo. Esc cancela.",
+      "picked": "{{item}} selecionado.",
+      "over": "{{item}} sobre a coluna {{column}}.",
+      "dropped": "{{item}} solto na coluna {{column}}.",
+      "cancelled": "Movimento cancelado. {{item}} voltou à coluna original."
     }
   }
 }

@@ -128,6 +128,7 @@ export { ConnectionCard, type ConnectionCardProps, type ConnectionState } from '
 
 export { CheckboxList, type CheckboxListOption, type CheckboxListProps } from '@/components/ui/checkbox-list'
 export { Combobox, type ComboboxOption, type ComboboxProps } from '@/components/ui/combobox'
+export { Board, BoardCard, BoardColumn, type BoardCardProps, type BoardColumnProps, type BoardProps } from '@/components/ui/board'
 export { TokenPicker, type TokenPickerItem, type TokenPickerProps } from '@/components/ui/token-picker'
 export { Radio, RadioGroup, type RadioGroupOption, type RadioGroupProps } from '@/components/ui/radio-group'
 export { Slider, type SliderProps } from '@/components/ui/slider'

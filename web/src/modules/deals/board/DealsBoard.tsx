@@ -1,5 +1,5 @@
-import { DndContext, DragOverlay, closestCorners, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
-import { type PipelineStage, activePipelines, formatCurrency, recordsKeys, useBoardSensors, useIsMobile, usePipelines, useRecordFormatting } from '@/sdk'
+import { Board as BoardView } from '@/components/ui/board'
+import { type PipelineStage, activePipelines, formatCurrency, recordsKeys, useIsMobile, usePipelines, useRecordFormatting } from '@/sdk'
 import { Button } from '@/components/ui/button'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { KanbanSquare } from 'lucide-react'
@@ -51,7 +51,6 @@ export function DealsBoard({ request, canMove }: DealsBoardProps) {
   const move = useMoveDeal(boardKey)
   const { mutateAsync } = move
   const [movingPipeline, setMovingPipeline] = useState<Deal | null>(null)
-  const [activeId, setActiveId] = useState<string | null>(null)
   const [loadingStage, setLoadingStage] = useState<string | null>(null)
 
   const columns = board.data?.columns
@@ -111,8 +110,6 @@ export function DealsBoard({ request, canMove }: DealsBoardProps) {
   )
   const { start } = flow
 
-  const sensors = useBoardSensors()
-
   const requestMove = useCallback(
     (dealId: string, stageId: string) => {
       const current = queryClient.getQueryData<Board>(boardKey)
@@ -162,15 +159,6 @@ export function DealsBoard({ request, canMove }: DealsBoardProps) {
     [queryClient, boardKey, request],
   )
 
-  const handleDragStart = useCallback((event: DragStartEvent) => setActiveId(String(event.active.id)), [])
-  const handleDragEnd = useCallback(
-    (event: DragEndEvent) => {
-      setActiveId(null)
-      if (event.over) requestMove(String(event.active.id), String(event.over.id))
-    },
-    [requestMove],
-  )
-  const handleDragCancel = useCallback(() => setActiveId(null), [])
 
   const confirmPipelineMove = (deal: Deal, choice: PipelineMoveChoice) => {
     setMovingPipeline(null)
@@ -192,8 +180,6 @@ export function DealsBoard({ request, canMove }: DealsBoardProps) {
     return <EmptyState icon={KanbanSquare} title={t('board.noStages')} description={t('board.noStagesDescription')} />
   }
 
-  const active = activeId && board.data ? locateDeal(board.data, activeId)?.deal : undefined
-
   return (
     <>
       {mobile && <div className="flex justify-end"><Button variant="ghost" size="sm" aria-pressed={mobileBoard} onClick={() => setMobileBoard((current) => !current)}>{mobileBoard ? t('board.groupedList') : t('list.board')}</Button></div>}
@@ -202,41 +188,31 @@ export function DealsBoard({ request, canMove }: DealsBoardProps) {
           <span className="grid min-w-0 gap-0.5"><span>{column.stage.name}</span>{column.total_amount != null && <span className="text-xs font-normal text-muted-foreground">{formatCurrency(column.total_amount, formatting)}</span>}</span><span className="tabular-nums">{column.count}</span>
         </Button>)}
       </nav>}
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-        onDragCancel={handleDragCancel}
-        accessibility={{
-          screenReaderInstructions: { draggable: t('board.dragInstructions') },
+      <BoardView
+        label={t('board.label', { pipeline: board.data.pipeline.name })}
+        className={mobile && !mobileBoard ? 'grid overflow-visible pb-0' : undefined}
+        onMove={(dealId, stageId) => requestMove(dealId, stageId)}
+        renderOverlay={(dealId) => {
+          const deal = board.data ? locateDeal(board.data, dealId)?.deal : undefined
+          return deal ? <DealCardContent deal={deal} formatting={formatting} overlay /> : null
         }}
       >
-        <div
-          role="region"
-          aria-label={t('board.label', { pipeline: board.data.pipeline.name })}
-          className={mobile && !mobileBoard ? "grid min-w-0 gap-3" : "scroll-smooth-thin flex min-h-0 flex-1 gap-3 overflow-x-auto overscroll-x-contain pb-3"}
-        >
-          {(mobile && !mobileBoard && mobileStage && columns.some((column) => column.stage.id === mobileStage) ? columns.filter((column) => column.stage.id === mobileStage) : columns).map((column) => (
-            <BoardColumnView
-              key={column.stage.id}
-              column={column}
-              stages={stages}
-              formatting={formatting}
-              draggable={canMove}
-              disableDrag={mobile}
-              compact={mobile && !mobileBoard}
-              loadingMore={loadingStage === column.stage.id}
-              onMove={requestMove}
-              onMovePipeline={canMovePipeline ? requestPipelineMove : undefined}
-              onLoadMore={loadMore}
-            />
-          ))}
-        </div>
-        <DragOverlay dropAnimation={null}>
-          {active ? <DealCardContent deal={active} formatting={formatting} overlay /> : null}
-        </DragOverlay>
-      </DndContext>
+        {(mobile && !mobileBoard && mobileStage && columns.some((column) => column.stage.id === mobileStage) ? columns.filter((column) => column.stage.id === mobileStage) : columns).map((column) => (
+          <BoardColumnView
+            key={column.stage.id}
+            column={column}
+            stages={stages}
+            formatting={formatting}
+            draggable={canMove}
+            disableDrag={mobile}
+            compact={mobile && !mobileBoard}
+            loadingMore={loadingStage === column.stage.id}
+            onMove={requestMove}
+            onMovePipeline={canMovePipeline ? requestPipelineMove : undefined}
+            onLoadMore={loadMore}
+          />
+        ))}
+      </BoardView>
       {flow.dialogs}
       <MovePipelineDialog
         open={movingPipeline !== null}

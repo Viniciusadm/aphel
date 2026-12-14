@@ -41,6 +41,11 @@ export interface UiLabels {
   reorderOver?: (label: string, position: number, total: number) => string
   reorderDropped?: (label: string, position: number, total: number) => string
   reorderCancelled?: (label: string) => string
+  boardInstructions?: string
+  boardPicked?: (item: string) => string
+  boardOver?: (item: string, column: string) => string
+  boardDropped?: (item: string, column: string) => string
+  boardCancelled?: (item: string) => string
   fileDropPrompt?: string
   fileDropChoose?: string
   fileDropTooLarge?: (name: string, limit: string) => string

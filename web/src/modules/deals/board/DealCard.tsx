@@ -1,4 +1,4 @@
-import { useDraggable } from '@dnd-kit/core'
+import { BoardCard } from '@/components/ui/board'
 import { Building2, Clock, EllipsisVertical, Shuffle, User } from 'lucide-react'
 import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -152,21 +152,8 @@ export const DealCard = memo(function DealCard({
   onMove,
   onMovePipeline,
 }: DealCardProps) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: deal.id,
-    data: { stageId: deal.stage_id },
-    disabled: !draggable || disableDrag,
-  })
-  const { role: _role, tabIndex: _tabIndex, 'aria-describedby': _describedBy, ...dragAttributes } = attributes
-
   return (
-    <li
-      ref={setNodeRef}
-      className={cn('list-none touch-manipulation', isDragging && 'opacity-40')}
-      data-deal-id={deal.id}
-      {...dragAttributes}
-      {...listeners}
-    >
+    <BoardCard id={deal.id} label={deal.title} disabled={!draggable || disableDrag} data-deal-id={deal.id}>
       <DealCardContent
         deal={deal}
         compact={compact}
@@ -175,6 +162,6 @@ export const DealCard = memo(function DealCard({
         onMove={draggable ? onMove : undefined}
         onMovePipeline={draggable ? onMovePipeline : undefined}
       />
-    </li>
+    </BoardCard>
   )
 })

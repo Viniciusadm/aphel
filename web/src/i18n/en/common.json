@@ -61,6 +61,13 @@
       "choose": "choose from your computer",
       "tooLarge": "{{name}} is over the {{limit}} limit.",
       "wrongType": "{{name}} is not a type accepted here."
+    },
+    "board": {
+      "instructions": "To move a card, press space or Enter, use the arrow keys to choose the column and press space or Enter again. Escape cancels.",
+      "picked": "Picked up {{item}}.",
+      "over": "{{item}} is over the {{column}} column.",
+      "dropped": "{{item}} dropped in the {{column}} column.",
+      "cancelled": "Move cancelled. {{item}} returned to its original column."
     }
   }
 }

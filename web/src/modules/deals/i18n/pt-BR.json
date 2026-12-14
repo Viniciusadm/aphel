@@ -24,7 +24,6 @@
     "loadError": "Não foi possível carregar o Kanban.",
     "noStages": "O funil não tem etapas ativas",
     "noStagesDescription": "Ative ou crie etapas nas configurações de funis.",
-    "dragInstructions": "Para mover uma oportunidade, pressione espaço ou enter, use as setas para escolher a etapa e pressione espaço ou enter de novo. Esc cancela.",
     "count_one": "{{count}} oportunidade",
     "count_other": "{{count}} oportunidades",
     "totalLabel": "Valor total da etapa",

@@ -1,13 +1,4 @@
-import {
-  DndContext,
-  DragOverlay,
-  useDraggable,
-  useDroppable,
-  type DragEndEvent,
-  type DragStartEvent,
-} from '@dnd-kit/core'
 import { useIsMobile } from '@/lib/use-media-query'
-import { useBoardSensors } from '@/features/mobile/lib/board-sensors'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { EllipsisVertical } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -15,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { api } from '@/api'
 import { notifyError } from '@/components/feedback'
-import { Badge } from '@/components/ui/badge'
+import { Board, BoardCard, BoardColumn } from '@/components/ui/board'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -66,7 +57,6 @@ export function KanbanBoard({ recordType, field, search, canEdit, columnOptions 
   const { t } = useTranslation('objects')
   const resource = requireRecordResource(recordType)
   const queryClient = useQueryClient()
-  const [active, setActive] = useState<RecordItem | null>(null)
   const columns = useMemo<KanbanColumnDefinition[]>(
     () => [
       ...(columnOptions
@@ -94,46 +84,30 @@ export function KanbanBoard({ recordType, field, search, canEdit, columnOptions 
     move.mutate({ record, value })
   }
 
-  const sensors = useBoardSensors()
-
-  const handleDragStart = (event: DragStartEvent) => {
-    setActive((event.active.data.current?.record as RecordItem | undefined) ?? null)
-  }
-
-  const handleDragEnd = ({ active: dragged, over }: DragEndEvent) => {
-    setActive(null)
-    const record = dragged.data.current?.record as RecordItem | undefined
-    if (!record || !over) return
-    const target = columns.find((column) => column.id === String(over.id))
-    if (target) moveRecord(record, target.value)
-  }
-
   return (
-    <DndContext
-      sensors={sensors}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-      onDragCancel={() => setActive(null)}
+    <Board
+      busy={move.isPending}
+      className="grid overflow-visible md:flex md:overflow-x-auto"
+      onMove={(_, columnId, data) => {
+        const target = columns.find((column) => column.id === columnId)
+        if (target && data) moveRecord(data as RecordItem, target.value)
+      }}
+      renderOverlay={(_, data) => (data ? <KanbanCardContent resource={resource} record={data as RecordItem} overlay /> : null)}
     >
-      <div className="scroll-smooth-thin grid min-w-0 flex-1 gap-3 pb-3 md:flex md:overflow-x-auto md:overscroll-x-contain" aria-busy={move.isPending}>
-        {columns.map((column) => (
-          <KanbanColumn
-            key={column.id}
-            recordType={recordType}
-            resource={resource}
-            field={field}
-            column={column}
-            columns={columns}
-            search={search}
-            canEdit={canEdit}
-            onMove={moveRecord}
-          />
-        ))}
-      </div>
-      <DragOverlay dropAnimation={null}>
-        {active ? <KanbanCardContent resource={resource} record={active} overlay /> : null}
-      </DragOverlay>
-    </DndContext>
+      {columns.map((column) => (
+        <KanbanColumn
+          key={column.id}
+          recordType={recordType}
+          resource={resource}
+          field={field}
+          column={column}
+          columns={columns}
+          search={search}
+          canEdit={canEdit}
+          onMove={moveRecord}
+        />
+      ))}
+    </Board>
   )
 }
 
@@ -151,7 +125,6 @@ interface KanbanColumnProps {
 function KanbanColumn({ recordType, resource, field, column, columns, search, canEdit, onMove }: KanbanColumnProps) {
   const { t } = useTranslation('objects')
   const [limit, setLimit] = useState(COLUMN_PAGE_SIZE)
-  const { setNodeRef, isOver } = useDroppable({ id: column.id })
   const params = recordListParams({
     page: 1,
     perPage: Math.min(limit, MAX_COLUMN_SIZE),
@@ -163,55 +136,19 @@ function KanbanColumn({ recordType, resource, field, column, columns, search, ca
     queryFn: ({ signal }) => api.get<Page<RecordItem>>(resource.basePath, { query: params, signal }),
     placeholderData: keepPreviousData,
   })
-  const headingId = `kanban-column-${field.key}-${column.id}`
   const items = records.data?.data ?? []
   const total = records.data?.meta.total ?? 0
   const targets = columns.filter((candidate) => candidate.id !== column.id)
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className={cn(
-        'flex w-full shrink-0 flex-col rounded-lg border bg-muted/40 transition-colors md:w-72',
-        isOver && 'border-primary bg-primary/5',
-      )}
-    >
-      <header className="flex items-center gap-2 border-b px-3 py-2">
-        <span
-          className="size-2 shrink-0 rounded-full bg-muted-foreground"
-          style={column.color ? { backgroundColor: column.color } : undefined}
-          aria-hidden
-        />
-        <h2 id={headingId} className="min-w-0 flex-1 truncate text-sm font-semibold">
-          {column.label}
-        </h2>
-        <Badge variant="secondary" aria-label={t('kanban.count', { count: total })}>
-          {total}
-        </Badge>
-      </header>
-      <ul ref={setNodeRef} className="scroll-smooth-thin flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2">
-        {records.isPending ? (
-          <>
-            <Skeleton className="h-14 w-full" />
-            <Skeleton className="h-14 w-full" />
-          </>
-        ) : records.isError ? (
-          <li className="list-none text-xs text-destructive">{t('kanban.loadError')}</li>
-        ) : (
-          items.map((record) => (
-            <KanbanCard
-              key={record.id}
-              resource={resource}
-              record={record}
-              targets={targets}
-              canEdit={canEdit}
-              onMove={onMove}
-            />
-          ))
-        )}
-      </ul>
-      {items.length < total && limit < MAX_COLUMN_SIZE && (
-        <div className="border-t p-2">
+    <BoardColumn
+      id={column.id}
+      title={column.label}
+      count={total}
+      countLabel={t('kanban.count', { count: total })}
+      accentColor={column.color}
+      footer={
+        items.length < total && limit < MAX_COLUMN_SIZE ? (
           <Button
             variant="ghost"
             size="sm"
@@ -221,9 +158,22 @@ function KanbanColumn({ recordType, resource, field, column, columns, search, ca
           >
             {t('kanban.loadMore')}
           </Button>
-        </div>
+        ) : undefined
+      }
+    >
+      {records.isPending ? (
+        <>
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full" />
+        </>
+      ) : records.isError ? (
+        <li className="list-none text-xs text-destructive">{t('kanban.loadError')}</li>
+      ) : (
+        items.map((record) => (
+          <KanbanCard key={record.id} resource={resource} record={record} targets={targets} canEdit={canEdit} onMove={onMove} />
+        ))
       )}
-    </section>
+    </BoardColumn>
   )
 }
 
@@ -237,27 +187,15 @@ interface KanbanCardProps {
 
 function KanbanCard({ resource, record, targets, canEdit, onMove }: KanbanCardProps) {
   const mobile = useIsMobile()
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: record.id,
-    data: { record },
-    disabled: !canEdit || mobile,
-  })
-  const { role: _role, tabIndex: _tabIndex, 'aria-describedby': _describedBy, ...dragAttributes } = attributes
-
   return (
-    <li
-      ref={setNodeRef}
-      className={cn('list-none touch-manipulation', isDragging && 'opacity-40')}
-      {...dragAttributes}
-      {...listeners}
-    >
+    <BoardCard id={record.id} label={recordTitle(resource, record)} data={record} disabled={!canEdit || mobile}>
       <KanbanCardContent
         resource={resource}
         record={record}
         targets={canEdit ? targets : undefined}
         onMove={canEdit ? onMove : undefined}
       />
-    </li>
+    </BoardCard>
   )
 }
 

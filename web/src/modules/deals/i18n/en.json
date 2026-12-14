@@ -24,7 +24,6 @@
     "loadError": "The Kanban could not be loaded.",
     "noStages": "The pipeline has no active stages",
     "noStagesDescription": "Activate or create stages in the pipeline settings.",
-    "dragInstructions": "To move a deal, press space or enter, use the arrow keys to choose the stage and press space or enter again. Escape cancels.",
     "count_one": "{{count}} deal",
     "count_other": "{{count}} deals",
     "totalLabel": "Total amount of the stage",
