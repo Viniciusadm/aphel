@@ -60,10 +60,10 @@ export function permissionModule(definition: { permission: string; record_scoped
   return definition.module ?? definition.permission.split('.')[0] ?? definition.permission
 }
 
-export function moduleLabel(module: string): PermissionLabel {
+export function moduleLabel(module: string, area?: string | null): PermissionLabel {
   if (module === ADMINISTRATION_MODULE) return { key: 'permissions.modules.administration', fallback: module }
   const key = `permissions.modules.${module}`
-  return { key: i18n.exists(key, { ns: 'settings' }) ? (key as SettingsKey) : undefined, fallback: module }
+  return { key: i18n.exists(key, { ns: 'settings' }) ? (key as SettingsKey) : undefined, fallback: area?.trim() || module }
 }
 
 export function permissionLabel(permission: string, recordScoped: boolean, label?: string | null): PermissionLabel {

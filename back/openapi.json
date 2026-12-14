@@ -110079,6 +110079,13 @@
                 "level"
               ],
               "properties": {
+                "area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "Sistema de folha"
+                },
                 "description": {
                   "type": [
                     "string",
@@ -133878,6 +133885,13 @@
           "level"
         ],
         "properties": {
+          "area": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Sistema de folha"
+          },
           "description": {
             "type": [
               "string",

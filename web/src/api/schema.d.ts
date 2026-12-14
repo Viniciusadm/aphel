@@ -19015,6 +19015,8 @@ export interface components {
         };
         Data_Vec_PermissionDefinitionResponse: {
             data: {
+                /** @example Sistema de folha */
+                area?: string | null;
                 description?: string | null;
                 label?: string | null;
                 level: components["schemas"]["PermissionLevelDto"];
@@ -25168,6 +25170,8 @@ export interface components {
             previous?: null | components["schemas"]["PerformanceMetricsResponse"];
         };
         PermissionDefinitionResponse: {
+            /** @example Sistema de folha */
+            area?: string | null;
             description?: string | null;
             label?: string | null;
             level: components["schemas"]["PermissionLevelDto"];
@@ -38557,7 +38561,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Validation of the package (`valid`, `issues` with paths such as `sections.fields.0.type`) and, when valid, the installation plan: one item per field, pipeline, stage, lost reason, activity type, tag, layout, view and dashboard with `create`, `update`, `unchanged` or `skip_conflict`, the changes and the `fingerprint` to send to apply. Sections that belong to a disabled module are not validated, planned or applied; they are listed in `skipped_sections`. References to fields of a disabled module (`<record_type>.<field>`, e.g. a layout field, a view column or sort, a stage required field) are removed before validating and listed in `skipped_fields`; a view whose filter uses one is left out. Nothing is written */
+            /** @description Validation of the package (`valid`, `issues` with paths such as `sections.fields.0.type`) and, when valid, the installation plan: one item per field, pipeline, stage, lost reason, activity type, tag, layout, view and dashboard with `create`, `update`, `unchanged` or `skip_conflict`, the changes and the `fingerprint` to send to apply. Sections that belong to a disabled module are not validated, planned or applied; they are listed in `skipped_sections`. References to fields of a disabled module (`<record_type>.<field>`, e.g. a layout field, a view column or sort, a stage required field) are removed before validating and listed in `skipped_fields`; a view whose filter uses one is left out. The same goes for references to items a disabled module would provide: an SLA policy calendar without `business_calendar` (`sla_policies.<key>.calendar.<calendar>`) and an AI agent tool that is not available (`ai_agents.<key>.tools.<tool>`). Nothing is written */
             200: {
                 headers: {
                     [name: string]: unknown;

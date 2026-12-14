@@ -92,6 +92,7 @@ pub struct PermissionDefinition {
     pub level: PermissionLevel,
     pub label: Option<String>,
     pub description: Option<String>,
+    pub area: Option<String>,
 }
 
 pub fn builtin_permission_catalog() -> Vec<PermissionDefinition> {
@@ -123,6 +124,7 @@ impl PermissionDefinition {
             record_scoped: true,
             label: None,
             description: None,
+            area: None,
         }
     }
 
@@ -133,6 +135,7 @@ impl PermissionDefinition {
             record_scoped: false,
             label: None,
             description: None,
+            area: None,
         }
     }
 

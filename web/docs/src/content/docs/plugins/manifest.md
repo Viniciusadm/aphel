@@ -166,6 +166,8 @@ See [Settings and secrets](/_aphel/docs/plugins/settings-and-secrets/).
 | `permissions[].label` | string | yes | | 1 to 120 characters. |
 | `permissions[].description` | string | no | none | |
 | `permissions[].grant_to` | array of strings | no | `[]` | Role keys that receive the permission with organization scope when the plugin is installed or its grants are reapplied. Each must be a lowercase key of at most 64 characters. A role that does not exist is skipped. |
+| `permissions[].area` | string | no | the key prefix | Name of the group the permission appears in on the role editor (for example `"Sistema de folha"` for `payroll_source.read`). Give every permission with the same prefix the same area, so the editor never shows a technical prefix. |
+| `permissions[].replaces` | array of strings | no | `[]` | Permissions this one renames. When an upgrade registers it for the first time, every role that held one of them receives it with the same scope, before the old ones are removed. |
 | `role_presets[].key` | string | yes | | Unique lowercase role key, at most 64 characters, not `admin`. |
 | `role_presets[].label` | string | yes | | 1 to 140 characters. Becomes the role name. |
 | `role_presets[].description` | string | no | none | |

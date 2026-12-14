@@ -9,24 +9,29 @@ pub struct RuntimeGrant<'a> {
     pub roles: &'a [String],
     pub label: &'a str,
     pub description: Option<&'a str>,
+    pub area: Option<&'a str>,
+    pub replaces: &'a [String],
 }
+
+type RuntimePermissionRow = (String, Option<String>, Option<String>, Option<String>);
 
 pub async fn active_runtime_permissions(
     pool: &MySqlPool,
 ) -> Result<Vec<PermissionDefinition>, AppError> {
-    let keys: Vec<(String, Option<String>, Option<String>)> = sqlx::query_as(
-        "SELECT permission, label, description FROM runtime_permissions WHERE is_active ORDER BY permission",
+    let keys: Vec<RuntimePermissionRow> = sqlx::query_as(
+        "SELECT permission, label, description, area FROM runtime_permissions WHERE is_active ORDER BY permission",
     )
     .fetch_all(pool)
     .await?;
     Ok(keys
         .into_iter()
-        .filter_map(|(key, label, description)| {
+        .filter_map(|(key, label, description, area)| {
             Permission::parse(key)
                 .ok()
                 .map(|permission| PermissionDefinition {
                     label,
                     description,
+                    area,
                     ..PermissionDefinition::record(permission)
                 })
         })
@@ -44,6 +49,24 @@ pub async fn replace_runtime_permissions(
             .bind(owner)
             .fetch_all(&mut **tx)
             .await?;
+    for grant in grants {
+        if previous
+            .iter()
+            .any(|permission| permission == grant.permission.as_str())
+        {
+            continue;
+        }
+        for replaced in grant.replaces {
+            sqlx::query(
+                "INSERT IGNORE INTO role_permissions (role_id, permission, scope) \
+                 SELECT role_id, ?, scope FROM role_permissions WHERE permission = ?",
+            )
+            .bind(grant.permission.as_str())
+            .bind(replaced)
+            .execute(&mut **tx)
+            .await?;
+        }
+    }
     for permission in previous.iter().filter(|permission| {
         !grants
             .iter()
@@ -74,13 +97,14 @@ pub async fn replace_runtime_permissions(
             ));
         }
         sqlx::query(
-            "INSERT INTO runtime_permissions (permission, owner, is_active, label, description) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO runtime_permissions (permission, owner, is_active, label, description, area) VALUES (?, ?, ?, ?, ?, ?)",
         )
         .bind(grant.permission.as_str())
         .bind(owner)
         .bind(active)
         .bind(grant.label)
         .bind(grant.description)
+        .bind(grant.area)
         .execute(&mut **tx)
         .await?;
         let newly_registered = !previous

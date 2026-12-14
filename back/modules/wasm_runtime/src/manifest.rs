@@ -470,6 +470,10 @@ pub struct PermissionSpec {
     pub description: Option<String>,
     #[serde(default)]
     pub grant_to: Vec<String>,
+    #[serde(default)]
+    pub area: Option<String>,
+    #[serde(default)]
+    pub replaces: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

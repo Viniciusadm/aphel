@@ -44,11 +44,11 @@ export function PermissionMatrix({ catalog, value, readOnly = false, onChange }:
           <Fragment key={group.module}>
             <TableRow className="bg-muted/20">
               <TableHead scope="colgroup" colSpan={5} className="text-left text-xs font-semibold tracking-wide uppercase">
-                {text.area(group.module)}
+                {text.area(group.module, group.definitions)}
               </TableHead>
             </TableRow>
             {group.definitions.map((definition) => {
-              const rowLabel = `${text.area(group.module)} · ${text.permission(definition)}`
+              const rowLabel = `${text.area(group.module, group.definitions)} · ${text.permission(definition)}`
               const current = value[definition.permission] ?? null
               return (
                 <TableRow key={definition.permission}>

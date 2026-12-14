@@ -31,7 +31,7 @@ export function RoleAccessEditor({ catalog, value, onChange }: RoleAccessEditorP
   const internal = new Set((objects.data ?? []).filter((object) => object.is_internal).map((object) => object.record_type))
   const areas = accessAreas(catalog)
     .filter((area) => !internal.has(area.module))
-    .map((area) => ({ ...area, name: text.area(area.module) }))
+    .map((area) => ({ ...area, name: text.area(area.module, area.definitions) }))
     .sort((left, right) => left.name.localeCompare(right.name))
   const administrative = administrativeDefinitions(catalog)
   const [scope, setScope] = useState<RecordScope>(() => dominantScope(value, catalog))

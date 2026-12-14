@@ -547,6 +547,12 @@ async fn sync_permissions(
             roles,
             label: &declared.label,
             description: declared.description.as_deref(),
+            area: declared
+                .area
+                .as_deref()
+                .map(str::trim)
+                .filter(|area| !area.is_empty()),
+            replaces: &declared.replaces,
         })
         .collect();
     replace_runtime_permissions(tx, &permissions_owner(&manifest.key), &grants, active).await

@@ -10,7 +10,8 @@ export function usePermissionText() {
   const translate = t as unknown as Translate
   const labelText = useLabelText()
   return {
-    area: (module: string) => labelText(moduleLabel(module)),
+    area: (module: string, definitions: PermissionDefinition[] = []) =>
+      labelText(moduleLabel(module, definitions.find((definition) => definition.area?.trim())?.area)),
     permission: (definition: PermissionDefinition) => {
       if (definition.module) {
         const own = translate(`permissions.${definition.permission}`, { ns: definition.module, defaultValue: '' })

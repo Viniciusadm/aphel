@@ -19,6 +19,8 @@ pub struct PermissionDefinitionResponse {
     pub module: Option<String>,
     pub label: Option<String>,
     pub description: Option<String>,
+    #[schema(example = "Sistema de folha")]
+    pub area: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, ToSchema)]
@@ -49,6 +51,7 @@ impl From<CatalogPermission> for PermissionDefinitionResponse {
             level: definition.level.into(),
             label: definition.label,
             description: definition.description,
+            area: definition.area,
         }
     }
 }

@@ -66,6 +66,8 @@ Rules:
 
 - The key must start with `<plugin key>.`, contain only lowercase letters, digits and underscores in dot-separated segments (at most 100 characters), and must not exist in Aphel already. A key that is already registered fails the install with `409 permission_already_registered`.
 - `label` has 1 to 120 characters.
+- `area` names the group the permission appears in on the role editor; without it the editor shows the key prefix.
+- `replaces` lists the old keys when a permission is renamed: roles that held them receive the new one on the upgrade, so custom roles keep their access.
 - `grant_to` lists role keys. When the plugin is installed or its grants are reapplied, those roles receive the permission with organization scope. Roles that do not exist are skipped. Do not list `admin`: it already holds everything.
 
 Declared permissions are stored in the permission catalog with the owner `plugin:<key>`. They are active only while the plugin is enabled, appear in the role editor with your label and description, and are removed when the plugin is uninstalled.
