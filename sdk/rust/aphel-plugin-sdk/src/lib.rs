@@ -531,6 +531,12 @@ impl Ctx {
         adapter::can(permission)
     }
 
+    pub fn define_field(&self, record_type: &str, field: impl Serialize) -> Result<Value> {
+        let field = serde_json::to_value(field)
+            .map_err(|error| PluginError::new("invalid_input", error.to_string()))?;
+        adapter::define_field(record_type, &field)
+    }
+
     pub fn has_contract(&self, contract: &str) -> bool {
         adapter::contract_available(contract)
     }

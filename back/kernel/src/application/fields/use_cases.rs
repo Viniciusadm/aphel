@@ -191,6 +191,46 @@ where
         command: CreateFieldCommand,
     ) -> Result<FieldView, AppError> {
         scope.require(&Permission::SETTINGS_MANAGE)?;
+        self.insert_custom_field(scope, record_type, command).await
+    }
+
+    pub async fn define_plugin_field(
+        &self,
+        scope: &AccessScope,
+        plugin: &str,
+        record_type: &str,
+        command: CreateFieldCommand,
+    ) -> Result<FieldView, AppError> {
+        let (definition, _) = self.load_fields(record_type).await?;
+        let permission = definition
+            .update_permission
+            .clone()
+            .or_else(|| definition.action_permission("update"))
+            .ok_or_else(|| {
+                AppError::forbidden_code(
+                    "field_definition_forbidden",
+                    format!("fields of {record_type} cannot be defined by plugins"),
+                )
+            })?;
+        scope.require(&permission)?;
+        if !command.key.trim().starts_with(&format!("{plugin}_")) {
+            return Err(AppError::invalid_fields(
+                "invalid field",
+                vec![FieldViolation::new(
+                    "key",
+                    format!("must start with {plugin}_"),
+                )],
+            ));
+        }
+        self.insert_custom_field(scope, record_type, command).await
+    }
+
+    async fn insert_custom_field(
+        &self,
+        scope: &AccessScope,
+        record_type: &str,
+        command: CreateFieldCommand,
+    ) -> Result<FieldView, AppError> {
         let (definition, fields) = self.load_fields(record_type).await?;
         let mut violations = Vec::new();
 

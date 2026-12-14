@@ -636,6 +636,84 @@ fn raw_body(
     Ok(())
 }
 
+async fn define(
+    scope: &AccessScope,
+    plugin: &str,
+    record_type: &str,
+    field_json: &str,
+) -> Result<String, AppError> {
+    let input = parse(field_json)?;
+    let text = |key: &str| {
+        input
+            .get(key)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let options = input
+        .get("options")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(
+            |option| aphel_sdk::platform::application::fields::FieldOptionInput {
+                value: option
+                    .get("value")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+                label: option
+                    .get("label")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                color: option
+                    .get("color")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+            },
+        )
+        .collect();
+    let command = aphel_sdk::platform::application::fields::CreateFieldCommand {
+        key: text("key"),
+        label: text("label"),
+        field_type: text("field_type"),
+        is_required: false,
+        is_unique: false,
+        is_searchable: input
+            .get("searchable")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        is_personal: false,
+        is_sensitive: false,
+        config: input
+            .get("config")
+            .cloned()
+            .unwrap_or_else(|| serde_json::json!({})),
+        options,
+        ip: None,
+    };
+    let runtime = aphel_sdk::runtime()?;
+    let view = aphel_sdk::platform::application::fields::FieldUseCases::new(
+        aphel_sdk::platform::infrastructure::fields::MySqlFieldPorts::new(
+            runtime.db()?,
+            runtime.registry().await?,
+            runtime.events().clone(),
+            runtime.audit().clone(),
+        ),
+    )
+    .define_plugin_field(scope, plugin, record_type, command)
+    .await?;
+    let field = &view.definition;
+    Ok(serde_json::json!({
+        "id": field.id,
+        "key": field.key.as_str(),
+        "label": field.label,
+        "field_type": field.field_type.as_str(),
+        "options": field.options.iter().map(|option| serde_json::json!({ "value": option.value, "label": option.label })).collect::<Vec<_>>(),
+    })
+    .to_string())
+}
+
 async fn organization() -> Result<String, AppError> {
     use aphel_sdk::platform::application::organization_profile::OrganizationRepository;
     let pool = runtime_pool()?;
@@ -876,6 +954,19 @@ impl Host for CallState {
         aphel_sdk::platform::domain::access::Permission::parse(permission)
             .ok()
             .is_some_and(|permission| self.scope.permissions().scope_for(&permission).is_some())
+    }
+
+    async fn define_field(
+        &mut self,
+        record_type: String,
+        field_json: String,
+    ) -> HostResult<String> {
+        if let Err(error) = writable(self) {
+            return answer(Err(error));
+        }
+        let scope = self.scope.clone();
+        let plugin = self.plugin.key.clone();
+        answer(define(&scope, &plugin, &record_type, &field_json).await)
     }
 
     async fn contract_available(&mut self, contract: String) -> bool {

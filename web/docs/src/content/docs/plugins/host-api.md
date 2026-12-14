@@ -26,7 +26,7 @@ The three restrictions below apply to the functions marked in the **Effect** col
 | Operation provided by the plugin, effect `write` or `external`; contribution | Yes | Yes | |
 | Operation provided by the plugin, effect `read`; dashboard widget | No | No | `403 plugin_read_only` |
 
-The functions guarded by this table are `create-record`, `update-record`, `delete-record`, `update-record-if`, `apply-records`, `upload-file`, `detach-file`, `kv-set`, `kv-delete`, `kv-increment`, `kv-set-if-absent`, `next-number`, `http-fetch`, `send-certificate`, `notify` and `emit`. `invoke` of a writing operation follows the same table.
+The functions guarded by this table are `create-record`, `update-record`, `delete-record`, `update-record-if`, `apply-records`, `upload-file`, `detach-file`, `kv-set`, `kv-delete`, `kv-increment`, `kv-set-if-absent`, `next-number`, `http-fetch`, `send-certificate`, `notify`, `emit` and `define-field`. `invoke` of a writing operation follows the same table.
 
 ## Records
 
@@ -212,6 +212,10 @@ Calls an operation offered by a built-in module or another plugin. List the oper
 | `409 plugin_effect_required` | A writing operation was called in a retryable handler: defer it with `kind: "invoke"`. |
 | `503 plugin_operation_timeout` | The operation did not finish within the time left in the call. |
 | `403 plugin_query_authority_changed`, `409 plugin_query_outcome_unknown` | Replay protection of external queries, below. |
+
+`define-field(record-type, field-json) -> string` (JavaScript `ctx.defineField`, Rust `ctx.define_field`)
+
+Creates a custom field of the plugin on a record type it may write, so the people who use the plugin can add fields without a new version or an administrator. The input is `{ key, label, field_type, options?: [{ value?, label, color? }], config?, searchable? }`; the key must start with `<plugin key>_`. The actor needs the record type's update permission (`settings.manage` is not needed). The field is an ordinary custom field: it shows in **Settings › Fields**, keeps its values when the plugin is reinstalled or removed and is never touched by the reconciliation of `[[fields]]`. Answers `{ id, key, label, field_type, options }`. Errors: `409 field_key_taken`, `422 validation_error`, `403 field_definition_forbidden`, and `409 plugin_write_in_hook` / `plugin_read_only` like the other writes. Effect: yes.
 
 `contract-available(contract) -> bool` (JavaScript `ctx.hasContract`, Rust `ctx.has_contract`)
 

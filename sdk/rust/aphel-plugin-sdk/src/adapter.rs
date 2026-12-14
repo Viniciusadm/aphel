@@ -365,6 +365,10 @@ pub(crate) fn emit(
     )?)
 }
 
+pub(crate) fn define_field(record_type: &str, field: &Value) -> Result<Value, PluginError> {
+    Ok(value(&host::define_field(record_type, &field.to_string())?))
+}
+
 pub(crate) fn invoke(operation: &str, input: &Value) -> Result<Value, PluginError> {
     Ok(value(&host::invoke(operation, &input.to_string())?))
 }

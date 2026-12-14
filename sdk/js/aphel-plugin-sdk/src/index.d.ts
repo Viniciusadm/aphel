@@ -270,6 +270,7 @@ export interface Ctx {
   notify(notification: Notification): void
   emit(name: string, record: RecordRef | null | undefined, payload?: JsonObject): void
   invoke<T extends Json = Json>(operation: string, input?: JsonObject): T
+  defineField(recordType: string, field: JsonObject): JsonObject
   contributions(point: string): Contribution[]
   callContribution<T extends Json = Json>(point: string, contribution: Pick<Contribution, 'plugin' | 'name'>, input?: JsonObject): T
   runHook<T extends JsonObject = JsonObject>(key: string, record: RecordRef | null | undefined, values?: JsonObject): T

@@ -206,6 +206,7 @@ interface host {
 
   invoke: func(operation: string, input-json: string) -> result<string, plugin-error>;
   contract-available: func(contract: string) -> bool;
+  define-field: func(record-type: string, field-json: string) -> result<string, plugin-error>;
   run-hook: func(key: string, record-type: option<string>, record-id: option<string>, values-json: string) -> result<string, plugin-error>;
   contributions: func(point: string) -> result<list<contribution>, plugin-error>;
   call-contribution: func(point: string, plugin: string, name: string, input-json: string) -> result<string, plugin-error>;

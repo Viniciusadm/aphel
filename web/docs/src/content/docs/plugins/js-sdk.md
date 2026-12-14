@@ -131,6 +131,7 @@ Response helpers: `ok(body)` (200), `created(body)` (201) and `respond(status, b
 | `ctx.settings()`, `ctx.setting(key)` | `settings-json` |
 | `ctx.secret(key)` | `secret`, returns `null` when unset |
 | `ctx.can(permission)`, `ctx.permissions()` | `can`, `permissions` |
+| `ctx.defineField(recordType, field)` | `define-field` |
 | `ctx.hasContract(contract)` | `contract-available` |
 | `ctx.uploadFile(type, id, filename, body)`, `ctx.readFile(id)`, `ctx.respondBytes(contentType, filename, body)` | `upload-file`, `read-file` (returns `{ file, body }`), `respond-bytes` |
 | `ctx.setAuditReason(reason)` | `set-audit-reason` |

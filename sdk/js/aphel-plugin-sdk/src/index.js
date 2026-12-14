@@ -308,6 +308,9 @@ export const ctx = Object.freeze({
   invoke(operation, input) {
     return JSON.parse(call(() => host.invoke(operation, JSON.stringify(input ?? {}))))
   },
+  defineField(recordType, field) {
+    return JSON.parse(call(() => host.defineField(recordType, JSON.stringify(field ?? {}))))
+  },
   contributions(point) {
     return call(() => host.contributions(point)).map((item) => ({
       plugin: item.plugin,
