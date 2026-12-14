@@ -473,13 +473,12 @@ async fn report_entities(
             ctx.scope.filter_for(&definition.read_permission).is_some()
                 && aphel_sdk::records::enabled(&ctx, &definition.record_type)
         })
-        .map(|definition| ReportEntityResponse {
-            record_type: definition.record_type.as_str().into(),
-            labels: definition
-                .capabilities
-                .plural_labels_value()
-                .unwrap_or_else(|| definition.record_type.as_str().to_owned().into())
-                .0,
+        .filter_map(|definition| {
+            let labels = definition.capabilities.plural_labels_value()?.0;
+            Some(ReportEntityResponse {
+                record_type: definition.record_type.as_str().into(),
+                labels,
+            })
         })
         .collect::<Vec<_>>();
     entities.sort_by(|left, right| left.record_type.cmp(&right.record_type));
