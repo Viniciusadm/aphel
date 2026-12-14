@@ -30,9 +30,27 @@ struct RequestId {
 fn send<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
     Box::pin(async move {
         ctx.scope.require(&SEND)?;
+        let self_signing = input.get("signed_by").and_then(Value::as_str) == Some("provider");
+        let mut input = input;
+        if let Some(fields) = input.as_object_mut() {
+            fields.remove("signed_by");
+        }
         let request: CreateEsignRequest = operation_input(input)?;
-        let (row, signers) = service::send(ctx, ctx.scope, request.into_input()?).await?;
+        let mut request = request.into_input()?;
+        request.self_signing = self_signing;
+        let (row, signers) = service::send(ctx, ctx.scope, request).await?;
         operation_output(present(row, signers))
+    })
+}
+
+fn providers<'a>(ctx: &'a Ctx<'_>, _input: Value) -> OperationFuture<'a> {
+    Box::pin(async move {
+        crate::http::require_viewer(ctx.scope)?;
+        let items: Vec<Value> = provider::providers(ctx)
+            .into_iter()
+            .map(|provider| json!({ "key": provider.key, "label": provider.label, "self_signing": provider.self_signing }))
+            .collect();
+        operation_output(json!({ "items": items }))
     })
 }
 
@@ -164,10 +182,18 @@ fn notice<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
 const OP_ESIGN_SEND: OperationKey<Value, Value> = operation!("esign.send");
 const OP_ESIGN_CANCEL: OperationKey<Value, Value> = operation!("esign.cancel");
 const OP_ESIGN_GET: OperationKey<Value, Value> = operation!("esign.get");
+const OP_ESIGN_PROVIDERS: OperationKey<Value, Value> = operation!("esign.providers");
 const OP_ESIGN_NOTICE: OperationKey<Value, Value> = operation!("esign.notice");
 
 pub(crate) fn register(app: &mut aphel_kernel::modules::AppBuilder) {
-    app.operation(OP_ESIGN_SEND, OperationSpec::write("Queue a PDF attached to a record for electronic signature (needs esign.send and read access to the record): { record_type, record_id, file_id, signers: [{ name, email, contact_id? }], message?, provider?, ordered?, related_type?, related_id? }").durable(), send);
+    app.operation(OP_ESIGN_SEND, OperationSpec::write("Queue a PDF attached to a record for electronic signature (needs esign.send and read access to the record): { record_type, record_id, file_id, signers: [{ name, email, contact_id? }], message?, provider?, signed_by?: \"provider\" (pick a provider that signs with its own certificates instead of naming one), ordered?, related_type?, related_id? }").durable(), send);
+    app.operation(
+        OP_ESIGN_PROVIDERS,
+        OperationSpec::read(
+            "Installed signature providers (needs esign.view or esign.send): -> { items: [{ key, label, self_signing }] }; self_signing providers sign with their own certificates and pick the signers",
+        ),
+        providers,
+    );
     app.operation(
         OP_ESIGN_GET,
         OperationSpec::read(

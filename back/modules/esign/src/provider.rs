@@ -226,11 +226,25 @@ pub(crate) fn find(ctx: &Ctx<'_>, key: &str) -> Result<Provider, AppError> {
         })
 }
 
-pub(crate) fn choose(ctx: &Ctx<'_>, requested: Option<&str>) -> Result<Provider, AppError> {
+pub(crate) fn choose(
+    ctx: &Ctx<'_>,
+    requested: Option<&str>,
+    self_signing: bool,
+) -> Result<Provider, AppError> {
     if let Some(key) = requested.map(str::trim).filter(|key| !key.is_empty()) {
         return find(ctx, key);
     }
     let mut available = providers(ctx);
+    if self_signing {
+        available.retain(|provider| provider.self_signing);
+        if available.is_empty() {
+            return Err(AppError::unavailable_code(
+                NOT_CONFIGURED,
+                "nenhum provedor que assina com o certificado instalado",
+            ));
+        }
+        return Ok(available.remove(0));
+    }
     match available.len() {
         0 => Err(AppError::unavailable_code(
             NOT_CONFIGURED,

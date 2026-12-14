@@ -70,6 +70,7 @@ pub(crate) struct SendInput {
     pub(crate) signers: Vec<SignerInput>,
     pub(crate) message: Option<String>,
     pub(crate) provider: Option<String>,
+    pub(crate) self_signing: bool,
     pub(crate) ordered: bool,
 }
 
@@ -361,7 +362,7 @@ pub(crate) async fn send(
     scope: &AccessScope,
     input: SendInput,
 ) -> Result<(RequestRow, Vec<SignerRow>), AppError> {
-    let provider = provider::choose(ctx, input.provider.as_deref())?;
+    let provider = provider::choose(ctx, input.provider.as_deref(), input.self_signing)?;
     let (mut signers, message) = validate(&input, provider.self_signing)?;
     load_target(ctx, scope, &input.record).await?;
     if provider.self_signing {
@@ -919,7 +920,7 @@ pub(crate) async fn check(
     record: &RecordRef,
     provider: Option<&str>,
 ) -> Result<Vec<String>, AppError> {
-    let provider = provider::choose(ctx, provider)?;
+    let provider = provider::choose(ctx, provider, false)?;
     load_target(ctx, scope, record).await?;
     if !provider.self_signing {
         return Ok(Vec::new());

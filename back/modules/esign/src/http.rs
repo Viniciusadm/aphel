@@ -240,6 +240,7 @@ impl CreateEsignRequest {
             signers,
             message: self.message,
             provider: self.provider,
+            self_signing: false,
             ordered: self.ordered,
         })
     }
