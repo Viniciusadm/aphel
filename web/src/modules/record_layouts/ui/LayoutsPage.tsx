@@ -1,6 +1,6 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Eye, Loader2, RotateCcw } from 'lucide-react'
+import { Eye, RotateCcw } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router'
@@ -18,6 +18,7 @@ import { fieldAtPath, layoutCandidates, layoutsEqual, normalizeForSave, setField
 import { PageHeader } from '@/components/ui/page-header'
 import { Alert } from '@/components/ui/alert'
 import { Page } from '@/components/ui/page'
+import { Spinner } from '@/components/ui/spinner'
 
 function parseContext(value: string | null): LayoutContext {
   return LAYOUT_CONTEXTS.includes(value as LayoutContext) ? (value as LayoutContext) : 'create'
@@ -161,7 +162,7 @@ function LayoutWorkspace({ recordType, context, schema, saved }: LayoutWorkspace
             </Button>
           )}
           <Button type="button" onClick={() => void submit()} disabled={save.isPending || (!dirty && Boolean(saved))}>
-            {save.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
+            {save.isPending && <Spinner />}
             {save.isPending ? t('actions.saving') : t('actions.save')}
           </Button>
         </div>

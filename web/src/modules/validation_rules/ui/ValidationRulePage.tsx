@@ -1,4 +1,4 @@
-import { Loader2, ListChecks } from 'lucide-react'
+import { ListChecks } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -45,6 +45,7 @@ import {
   type ValidationRulePreviewRequest,
   type ValidationRuleTiming,
 } from '@/modules/validation_rules/ui/types'
+import { Spinner } from '@/components/ui/spinner'
 
 const NAME_MAX_LENGTH = 120
 const MESSAGE_MAX_LENGTH = 500
@@ -220,7 +221,7 @@ function RuleEditor({ recordType, rule }: { recordType: string; rule: Validation
   if (!recordId) testResult = <span className="text-muted-foreground">{t('test.pick')}</span>
   else if (recordMissing) testResult = <span className="text-destructive">{t('test.recordNotFound')}</span>
   else if (validating && !preview.data)
-    testResult = <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
+    testResult = <Spinner className="size-4 text-muted-foreground" />
   else if (preview.data?.fails === true) testResult = <span className="font-medium text-destructive">{t('test.fails')}</span>
   else if (preview.data?.fails === false) testResult = <span className="font-medium text-success">{t('test.passes')}</span>
   else testResult = <span className="text-muted-foreground">{t('test.notEvaluated')}</span>

@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { isValidAddress, normalizeAddress } from '../lib/format'
 import type { EmailAddress } from '../types'
 import { Field } from '@/components/ui/field'
+import { InlineInput } from '@/components/ui/inline-input'
 
 interface AddressFieldProps {
   label: string
@@ -74,7 +75,7 @@ export function AddressField({ label, value, onChange, suggestions, autoFocus }:
             </button>
           </span>
         ))}
-        <input
+        <InlineInput
           id={id}
           type="email"
           multiple

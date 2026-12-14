@@ -1,5 +1,5 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
-import { Loader2, Plus, Trash2, X } from 'lucide-react'
+import { Plus, Trash2, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notifyError } from '@/components/feedback'
@@ -21,6 +21,7 @@ import { useSession } from '@/app/session/session-context'
 import { fieldViolations, isApiError } from '@/api'
 import { PERIOD_PRESETS, deviceActive, useDashboardSubjects, useDevices, useWidgetCatalog, type PeriodPreset, type WidgetSize } from '@/sdk'
 import { boardsApi, newId, type Board, type BoardPage, type BoardRequest } from './api'
+import { Spinner } from '@/components/ui/spinner'
 
 const SIZES: WidgetSize[] = ['small', 'medium', 'large']
 const SETTINGS_MANAGE = 'settings.manage'
@@ -282,7 +283,7 @@ function BoardForm({ board, onCancel, onSaved }: { board: Board | null; onCancel
           {t('actions.cancel')}
         </Button>
         <Button type="submit" disabled={saving}>
-          {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {saving && <Spinner />}
           {t('actions.save')}
         </Button>
       </DialogFooter>

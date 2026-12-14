@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { consoleApi, consoleKeys } from '../api'
 import { formatAge, formatDateTime } from '../format'
+import { Spinner } from '@/components/ui/spinner'
 
 function Metric({ label, value, alert }: { label: string; value: number; alert?: boolean }) {
   return (
@@ -32,7 +33,7 @@ export function TenantHealthCard({ slug, active }: { slug: string; active: boole
         <CardTitle>{t('health.title')}</CardTitle>
         {active && (
           <Button variant="ghost" size="sm" onClick={() => void health.refetch()} disabled={health.isFetching}>
-            <RefreshCw className={cn('size-4', health.isFetching && 'animate-spin')} aria-hidden />
+            {health.isFetching ? <Spinner /> : <RefreshCw className="size-4" aria-hidden />}
             {t('health.refresh')}
           </Button>
         )}

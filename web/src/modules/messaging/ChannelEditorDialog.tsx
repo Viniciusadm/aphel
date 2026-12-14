@@ -1,7 +1,7 @@
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { NativeSelect } from '@/components/ui/native-select'
-import { ExternalLink, Loader2 } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { isApiError } from '@/api'
 import { notifyError } from '@/components/feedback'
@@ -23,6 +23,7 @@ import { useRecordFormatting } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { MESSAGING_KEY, messagingApi, type Channel, type ChannelBody, type ChannelKind, type ChannelDefinition, useChannelProviders, channelText } from './api'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 interface Editing {
   kind: ChannelKind
@@ -358,7 +359,7 @@ function ChannelForm({
           {t('actions.cancel')}
         </Button>
         <Button type="submit" disabled={saving}>
-          {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {saving && <Spinner />}
           {t('actions.save')}
         </Button>
       </DialogFooter>

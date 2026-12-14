@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useQueryClient } from '@tanstack/react-query'
-import { Loader2, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notifyError, notifySuccess } from '@/components/feedback'
@@ -21,6 +21,7 @@ import { MESSAGING_KEY, messagingApi, messagingKeys, type Conversation, type Lin
 import { errorText } from './errors'
 import { LinkedRecordLabel } from './shared'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 interface LinkDialogProps {
   conversation: Conversation
@@ -155,7 +156,7 @@ function LinkForm({ conversation, onDone }: { conversation: Conversation; onDone
           {t('actions.cancel')}
         </Button>
         <Button type="submit" disabled={saving}>
-          {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {saving && <Spinner />}
           {t('actions.save')}
         </Button>
       </DialogFooter>

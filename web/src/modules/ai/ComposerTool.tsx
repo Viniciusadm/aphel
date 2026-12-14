@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Loader2, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,6 +18,7 @@ import { AI_KEY, aiApi, featureReady, useAiStatus } from './api'
 import { AiErrorMessage, AiFooter } from './AiNotice'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
+import { Spinner } from '@/components/ui/spinner'
 
 const SHORTCUTS = ['improve', 'formal', 'friendly', 'shorter', 'grammar', 'summarize', 'reply'] as const
 const DRAFT_SHORTCUTS = new Set<string>(['improve', 'formal', 'friendly', 'shorter', 'grammar', 'summarize'])
@@ -165,7 +166,7 @@ function ComposerDialog({ context, subject, value, onChange, onOpenChange }: Com
             </>
           ) : (
             <Button type="button" disabled={compose.isPending || !instruction.trim()} onClick={() => run(instruction)}>
-              {compose.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
+              {compose.isPending ? <Spinner /> : <Sparkles aria-hidden="true" />}
               {t('compose.generate')}
             </Button>
           )}

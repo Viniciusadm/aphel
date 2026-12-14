@@ -15,6 +15,7 @@ import type { ListLayout } from '../calendar/layout'
 import { ColumnsMenu } from './ColumnsMenu'
 import { SearchBox } from './SearchBox'
 import { MAX_SORTS } from './query'
+import { Field } from '@/components/ui/field'
 
 export interface MobileListOptions {
   filter: FilterNode | null
@@ -84,19 +85,19 @@ export function MobileRecordToolbar({ recordType, schema: baseSchema, titleField
             <FilterBuilder schema={schema} value={conditions} onChange={setConditions} extensions={extensions} allowRelated />
             <p className="text-xs text-muted-foreground">{t('filters.incomplete')}</p>
             <Slot name="record.list.toolbar" props={{ recordType, filter: serializeFilter(conditions, schema), applyFilter: (filter) => setConditions(toDraft(filter)) }} />
-            {allowArchived && <label className="grid gap-2 text-sm"><span>{t('archived.label')}</span><NativeSelect value={draft.archived} onValueChange={(value) => setDraft((current) => ({ ...current, archived: value as ArchivedMode }))}>
+            {allowArchived && <Field label={t('archived.label')}>{(control) => <NativeSelect {...control} value={draft.archived} onValueChange={(value) => setDraft((current) => ({ ...current, archived: value as ArchivedMode }))}>
               <option value="exclude">{t('archived.exclude')}</option><option value="include">{t('archived.include')}</option><option value="only">{t('archived.only')}</option>
-            </NativeSelect></label>}
+            </NativeSelect>}</Field>}
           </section>
           <details className="min-w-0 border-t pt-4">
             <summary className="min-h-11 cursor-pointer text-sm font-semibold">{t('table.sortOptions')}{draft.sort.length > 0 ? ` (${draft.sort.length})` : ''}</summary>
             <div className="grid gap-3 pt-3">
               {draft.sort.map((item, index) => <div key={index} className="grid gap-2 rounded-lg border p-3">
-                <label className="grid gap-1 text-sm"><span>{t('mobileControls.sortField', { number: index + 1 })}</span><NativeSelect value={item.field} onValueChange={(field) => changeSort(index, { field })}>
+                <Field label={t('mobileControls.sortField', { number: index + 1 })}>{(control) => <NativeSelect {...control} value={item.field} onValueChange={(field) => changeSort(index, { field })}>
                   {!sortable.some((field) => field.key === item.field) && <option value={item.field}>{item.field}</option>}
                   {sortable.filter((field) => field.key === item.field || !draft.sort.some((sort) => sort.field === field.key)).map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
-                </NativeSelect></label>
-                <div className="flex items-end gap-2"><label className="grid flex-1 gap-1 text-sm"><span>{t('mobileControls.direction')}</span><NativeSelect value={item.direction ?? 'asc'} onValueChange={(direction) => changeSort(index, { direction: direction as 'asc' | 'desc' })}><option value="asc">{t('table.sortAscending')}</option><option value="desc">{t('table.sortDescending')}</option></NativeSelect></label>
+                </NativeSelect>}</Field>
+                <div className="flex items-end gap-2"><Field label={t('mobileControls.direction')} className="flex-1">{(control) => <NativeSelect {...control} value={item.direction ?? 'asc'} onValueChange={(direction) => changeSort(index, { direction: direction as 'asc' | 'desc' })}><option value="asc">{t('table.sortAscending')}</option><option value="desc">{t('table.sortDescending')}</option></NativeSelect>}</Field>
                   <Button variant="ghost" aria-label={t('mobileControls.removeSort', { number: index + 1 })} onClick={() => setDraft((current) => ({ ...current, sort: current.sort.filter((_, position) => position !== index) }))}><X aria-hidden /></Button></div>
               </div>)}
               {draft.sort.length < MAX_SORTS && sortable.some((field) => !draft.sort.some((sort) => sort.field === field.key)) && <Button variant="outline" onClick={() => {
@@ -108,8 +109,8 @@ export function MobileRecordToolbar({ recordType, schema: baseSchema, titleField
           <details className="min-w-0 border-t pt-4">
             <summary className="min-h-11 cursor-pointer text-sm font-semibold">{t('display.title')}</summary>
             <div className="grid gap-4 pt-3">
-              {(dateFields.length > 0 || listLayout) && <label className="grid gap-2 text-sm"><span>{calendar('layout.label')}</span><NativeSelect value={draft.layout} onValueChange={(layout) => setDraft((current) => ({ ...current, layout: layout as ListLayout }))}>{listLayout && <option value="list">{calendar('layout.list')}</option>}<option value="table">{calendar('layout.table')}</option>{dateFields.length > 0 && <option value="calendar">{calendar('layout.calendar')}</option>}</NativeSelect></label>}
-              {draft.layout === 'calendar' && dateFields.length > 0 && <label className="grid gap-2 text-sm"><span>{calendar('layout.field')}</span><NativeSelect value={draft.calendarField} onValueChange={(calendarField) => setDraft((current) => ({ ...current, calendarField }))}>{dateFields.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}</NativeSelect></label>}
+              {(dateFields.length > 0 || listLayout) && <Field label={calendar('layout.label')}>{(control) => <NativeSelect {...control} value={draft.layout} onValueChange={(layout) => setDraft((current) => ({ ...current, layout: layout as ListLayout }))}>{listLayout && <option value="list">{calendar('layout.list')}</option>}<option value="table">{calendar('layout.table')}</option>{dateFields.length > 0 && <option value="calendar">{calendar('layout.calendar')}</option>}</NativeSelect>}</Field>}
+              {draft.layout === 'calendar' && dateFields.length > 0 && <Field label={calendar('layout.field')}>{(control) => <NativeSelect {...control} value={draft.calendarField} onValueChange={(calendarField) => setDraft((current) => ({ ...current, calendarField }))}>{dateFields.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}</NativeSelect>}</Field>}
               {draft.layout !== 'calendar' && <PageSizeSelect value={draft.perPage} onChange={(perPage) => setDraft((current) => ({ ...current, perPage }))} />}
               {draft.layout !== 'calendar' && <ColumnsMenu label={t('mobileControls.cardFields')} schema={schema} columns={draft.columns} titleField={titleField} onChange={(columns) => setDraft((current) => ({ ...current, columns }))} onReset={() => setDraft((current) => ({ ...current, columns: resetColumns }))} />}
             </div>

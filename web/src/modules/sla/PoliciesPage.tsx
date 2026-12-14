@@ -3,7 +3,7 @@ import { Plus, Timer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ConfirmDialog } from '@/components/feedback'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { PageHeader } from '@/components/ui/page-header'
@@ -13,6 +13,7 @@ import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { useStagedRecordTypes } from '@/sdk'
 import { slaApi, slaKeys, useSlaPolicies, type SlaPolicy } from './api'
 import { PolicyDialog } from './PolicyDialog'
+import { ItemButton, ItemList, ItemRow } from '@/components/ui/item-list'
 
 function duration(minutes: number, t: ReturnType<typeof useModuleTranslation>): string {
   const hours = Math.floor(minutes / 60)
@@ -59,10 +60,10 @@ export function PoliciesPage() {
       ) : policies.data.length === 0 ? (
         <EmptyState icon={Timer} title={t('policies.emptyTitle')} description={t('policies.emptyDescription')} action={newButton} />
       ) : (
-        <ul className="grid gap-2">
+        <ItemList>
           {policies.data.map((policy) => (
-            <li key={policy.id} className="flex flex-wrap items-center gap-3 rounded-md border bg-card px-3 py-2">
-              <button type="button" className="grid min-w-0 flex-1 gap-0.5 text-left" onClick={() => setEditing({ policy })}>
+            <ItemRow key={policy.id} className="gap-3 py-2">
+              <ItemButton onClick={() => setEditing({ policy })}>
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">{policy.name}</span>
                   <Badge variant="outline">{typeLabel(policy.record_type)}</Badge>
@@ -71,13 +72,13 @@ export function PoliciesPage() {
                 <span className="text-xs text-muted-foreground">
                   {policy.targets.map((target) => `${t(`metrics.${target.metric}`, { defaultValue: target.metric })}: ${duration(target.minutes, t)}`).join(' · ')}
                 </span>
-              </button>
+              </ItemButton>
               <Button size="icon" variant="ghost" aria-label={t('policies.delete')} onClick={() => setDeleting(policy)}>
                 <Trash2 aria-hidden="true" />
               </Button>
-            </li>
+            </ItemRow>
           ))}
-        </ul>
+        </ItemList>
       )}
       {editing && <PolicyDialog policy={editing.policy} onClose={() => setEditing(null)} />}
       <ConfirmDialog

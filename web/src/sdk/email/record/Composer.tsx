@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useMutation } from '@tanstack/react-query'
-import { CalendarClock, Loader2, Paperclip, Send, X } from 'lucide-react'
+import { CalendarClock, Paperclip, Send, X } from 'lucide-react'
 import { Suspense, lazy, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UnsavedChangesDialog, notifySuccess } from '@/components/feedback'
@@ -30,6 +30,7 @@ import { htmlToText } from './html-text'
 import type { RichEmailEditorHandle } from './RichEmailEditor'
 import { useRecipientSuggestions } from './suggestions'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 const RichEmailEditor = lazy(() => import('./RichEmailEditor'))
 
@@ -553,7 +554,7 @@ function ComposerForm({ record, mailboxes, reply, onDirtyChange, onCancel, onSen
         </Button>
         <Button type="submit" disabled={send.isPending || uploading}>
           {send.isPending ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
+            <Spinner />
           ) : scheduled ? (
             <CalendarClock aria-hidden="true" />
           ) : (

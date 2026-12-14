@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ArrowLeft, Download, Laptop, Monitor, Plus, Redo2, RotateCcw, Send, Smartphone, Tablet, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ConfirmDialog } from '@/components/feedback'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -37,6 +37,7 @@ import { BlockOutline } from './BlockOutline'
 import { DesignCanvas, type CanvasDevice } from './DesignCanvas'
 import { MenuEditor } from './MenuEditor'
 import { designApi, designKeys, parseContent, parseMenu, type DesignCatalog, type DesignContent, type DesignKind, type DesignRecord, type MenuItem, type SiteTarget, type TemplateEntry } from './designApi'
+import { InlineInput } from '@/components/ui/inline-input'
 
 interface DesignEntry {
   target: string
@@ -465,7 +466,7 @@ function DesignWorkspace({ entry, record: initialRecord, defaultPath, onRecordsC
           <label className="site-editor-path">
             <Laptop aria-hidden size={14} />
             <span className="sr-only">{t('siteEditor.path')}</span>
-            <input value={path} onChange={(event) => setPath(event.target.value)} spellCheck={false} />
+            <InlineInput value={path} onChange={(event) => setPath(event.target.value)} spellCheck={false} />
           </label>
           {record && (
             <Button type="button" variant="ghost" disabled={busy} onClick={() => setResetting(true)}>

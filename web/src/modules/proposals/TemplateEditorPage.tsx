@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { AlertCircle, CheckCircle2, FileQuestion, Loader2 } from 'lucide-react'
+import { AlertCircle, CheckCircle2, FileQuestion } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { isApiError } from '@/api'
@@ -24,6 +24,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
+import { Spinner } from '@/components/ui/spinner'
 
 const DEBOUNCE_MS = 450
 const SYNTAX_SAMPLES = [
@@ -229,7 +230,7 @@ function EditorForm({ template }: { template: ProposalTemplate | null }) {
         title={template ? t('editor.editTitle') : t('editor.createTitle')}
         actions={
           <Button type="submit" form={formId} disabled={!canSave}>
-            {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+            {saving && <Spinner />}
             {saving ? t('editor.saving') : t('editor.save')}
           </Button>
         }
@@ -367,7 +368,7 @@ function IssuesPanel({ id, issues, checking, empty, onFocusIssue }: IssuesPanelP
   if (checking && issues.length === 0) {
     return (
       <p id={id} className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
-        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+        <Spinner className="size-3.5" />
         {t('editor.checking')}
       </p>
     )

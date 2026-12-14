@@ -7,10 +7,10 @@ import { notifyError } from './notify'
 
 export type { ConfirmDialogVariant }
 
-export interface ConfirmDialogProps extends Omit<UiConfirmDialogProps, 'onError'> {
+export interface ConfirmDialogProps extends UiConfirmDialogProps {
   notifyOnError?: boolean
 }
 
-export function ConfirmDialog({ notifyOnError = true, ...props }: ConfirmDialogProps) {
-  return <UiConfirmDialog {...props} onError={notifyOnError ? (error) => void notifyError(error) : undefined} />
+export function ConfirmDialog({ notifyOnError = true, onError, ...props }: ConfirmDialogProps) {
+  return <UiConfirmDialog {...props} onError={onError ?? (notifyOnError ? (error) => void notifyError(error) : undefined)} />
 }

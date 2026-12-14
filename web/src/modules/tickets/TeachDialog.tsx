@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, GraduationCap, Loader2, Send } from 'lucide-react'
+import { CheckCircle2, GraduationCap, Send } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { notifyError } from '@/components/feedback'
 import { Alert } from '@/components/ui/alert'
@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from '@/components/ui/textarea'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { teachApi, type TeachLine, type TeachProposal, type TeachReply, type TeachResult } from './teach-api'
+import { Spinner } from '@/components/ui/spinner'
 
 interface Entry {
   role: 'assistant' | 'user'
@@ -229,7 +230,7 @@ export function TeachDialog({
             ))}
             {converse.isPending && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <Spinner className="size-4" />
                 {t(entries.length === 0 ? 'teach.reading' : 'teach.thinking')}
               </p>
             )}
@@ -281,7 +282,7 @@ export function TeachDialog({
                 )}
                 {proposal && (
                   <Button disabled={busy} onClick={() => apply.mutate(proposal)}>
-                    {apply.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
+                    {apply.isPending ? <Spinner /> : <CheckCircle2 aria-hidden="true" />}
                     {t(proposal.existing_service_id ? 'teach.applyExisting' : 'teach.apply')}
                   </Button>
                 )}

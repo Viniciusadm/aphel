@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Input } from '@/components/ui/input'
+import { ColorPicker } from './color-picker'
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
 
@@ -17,7 +18,7 @@ export function HexColorInput({ value, label, disabled, fallback = '#000000', pl
   }
   return (
     <span className="flex min-w-0 items-center gap-1.5">
-      <input type="color" className="size-8 shrink-0 cursor-pointer rounded-md border border-border bg-transparent p-0.5 disabled:cursor-not-allowed" aria-label={label} value={HEX.test(value) ? expand(value) : fallback} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
+      <ColorPicker className="size-8 border-border bg-transparent p-0.5" aria-label={label} value={HEX.test(value) ? expand(value) : fallback} fallback={fallback} disabled={disabled} onValueChange={onChange} />
       <Input
         aria-label={label}
         className="h-8 min-w-0 px-2 font-mono text-xs"

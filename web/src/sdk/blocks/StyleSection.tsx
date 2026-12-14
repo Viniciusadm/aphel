@@ -7,6 +7,7 @@ import { Paintbrush } from 'lucide-react'
 
 import { useSiteStyles, type PaletteToken } from './api'
 import { isContainer, type Block, type BlockStyle, type SpaceStep, type StyleDevice } from './blocks'
+import { ColorPicker } from '@/components/ui/color-picker'
 
 type Translate = ReturnType<typeof useModuleTranslation>
 
@@ -68,7 +69,7 @@ function ColorChoice({ label, value, palette, onChange, disabled, t }: { label: 
           ))}
           <label className="blocks-swatch blocks-swatch-custom" title={t('style.custom')}>
             <span className="sr-only">{t('style.custom')}</span>
-            <input type="color" value={custom ?? '#888888'} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
+            <ColorPicker className="absolute inset-0 size-full border-0 p-0 opacity-0" value={custom} fallback="#888888" disabled={disabled} onValueChange={onChange} />
           </label>
         </div>
       )}

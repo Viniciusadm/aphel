@@ -14,6 +14,7 @@ import { moveItem } from './order'
 import { PipelineFormDialog } from './PipelineFormDialog'
 import { PipelineRemovalDialog } from './PipelineRemovalDialog'
 import { TeamsField } from './TeamsField'
+import { ItemButton } from '@/components/ui/item-list'
 
 function useInvalidatePipelines() {
   const queryClient = useQueryClient()
@@ -161,9 +162,8 @@ export function PipelinesSection({ recordType, workflow, selectedId, onSelect }:
                   <ArrowDown aria-hidden="true" />
                 </Button>
               </div>
-              <button
-                type="button"
-                className="grid min-w-32 flex-1 gap-0.5 text-left"
+              <ItemButton
+                className="min-w-32"
                 aria-pressed={pipeline.id === selectedId}
                 aria-label={t('list.select', { name: pipeline.name })}
                 onClick={() => onSelect(pipeline.id)}
@@ -172,7 +172,7 @@ export function PipelinesSection({ recordType, workflow, selectedId, onSelect }:
                 <span className="text-xs text-muted-foreground">
                   {t('list.stages', { count: pipeline.stages.length })}
                 </span>
-              </button>
+              </ItemButton>
               {pipeline.is_default && <Badge variant="secondary">{t('badges.default')}</Badge>}
               {!pipeline.is_active && <Badge variant="outline">{t('badges.inactive')}</Badge>}
               {pipeline.team_ids.length > 0 && (

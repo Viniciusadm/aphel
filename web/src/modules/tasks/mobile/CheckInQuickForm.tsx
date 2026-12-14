@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useQueryClient } from '@tanstack/react-query'
-import { LoaderCircle, MapPin, MapPinOff, RefreshCw } from 'lucide-react'
+import { MapPin, MapPinOff, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notifyError } from '@/components/feedback/notify'
@@ -10,6 +10,7 @@ import {activitiesKeys, useActivityTypes} from '@/sdk'
 import { type CapturedLocation, captureLocation, DictationField, FormActions, FormBody, type LocationFailure, mapUrl, type PickedRecord, type QuickFormProps, RecordPicker, recordsKeys, useOutboxFeedback } from '@/sdk'
 import { CHECK_IN_TYPE_KEYS, pickActivityType, submitActivity } from './api'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 type LocationState =
   | { status: 'idle' }
@@ -26,7 +27,7 @@ function LocationStatus({ state, onRetry, onSkip }: { state: LocationState; onRe
   if (state.status === 'capturing') {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-        <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+        <Spinner className="size-4" />
         {t('checkIn.capturing')}
       </p>
     )

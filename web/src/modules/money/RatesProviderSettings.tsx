@@ -11,6 +11,7 @@ import {currencyErrorKey} from '@/sdk'
 import type {CurrencySettings, RatesProviderKey} from '@/sdk'
 import { Field } from '@/components/ui/field'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Spinner } from '@/components/ui/spinner'
 
 const PROVIDERS: RatesProviderKey[] = ['manual', 'frankfurter']
 const URL_PATTERN = /^https?:\/\/\S+$/i
@@ -84,7 +85,7 @@ export function RatesProviderSettings({ settings }: { settings: CurrencySettings
             <div className="flex flex-wrap gap-2">
               {configured && (
                 <Button type="button" variant="outline" disabled={syncing || dirty} onClick={() => void sync()}>
-                  <RefreshCw aria-hidden="true" className={syncing ? 'animate-spin' : undefined} />
+                  {syncing ? <Spinner /> : <RefreshCw aria-hidden="true" />}
                   {t('provider.syncNow')}
                 </Button>
               )}

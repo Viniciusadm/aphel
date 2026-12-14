@@ -1,5 +1,5 @@
 import { PaginationSummary } from '@/components/ui/pagination-summary'
-import { ArrowLeftRight, CopyCheck, Loader2, RefreshCw } from 'lucide-react'
+import { ArrowLeftRight, CopyCheck, RefreshCw } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -34,6 +34,8 @@ import { mergePagePath } from './paths'
 import { ruleLabelKey, useDuplicateTypeLabel } from './lib/labels'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { Spinner } from '@/components/ui/spinner'
+import { Field } from '@/components/ui/field'
 
 export function DuplicatesPage() {
   const { t } = useTranslation('duplicates')
@@ -109,7 +111,7 @@ function DuplicatesQueue({ types }: { types: DuplicateTypeInfo[] }) {
           actions={
             canManage && (
               <Button size="sm" variant="outline" disabled={scan.isPending || scanning} onClick={requestScan}>
-                {scanning ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
+                {scanning ? <Spinner /> : <RefreshCw aria-hidden="true" />}
                 {scanning ? t('queue.scanning') : t('queue.scan')}
               </Button>
             )
@@ -117,9 +119,7 @@ function DuplicatesQueue({ types }: { types: DuplicateTypeInfo[] }) {
         />
         <ScanLine status={scanStatus.data ?? null} loading={scanStatus.isPending} />
         <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
-          <label className="grid min-w-0 gap-1 text-sm">
-            <span className="text-muted-foreground">{t('queue.typeLabel')}</span>
-            <NativeSelect
+          <Field label={t('queue.typeLabel')} className="min-w-0">{(control) => <NativeSelect {...control}
               value={recordType}
               onChange={(event) => update({ type: event.target.value as DuplicateRecordType })}
             >
@@ -128,18 +128,14 @@ function DuplicatesQueue({ types }: { types: DuplicateTypeInfo[] }) {
                   {typeLabel(type)}
                 </option>
               ))}
-            </NativeSelect>
-          </label>
-          <label className="grid min-w-0 gap-1 text-sm">
-            <span className="text-muted-foreground">{t('queue.statusLabel')}</span>
-            <NativeSelect value={status} onChange={(event) => update({ status: event.target.value })}>
+            </NativeSelect>}</Field>
+          <Field label={t('queue.statusLabel')} className="min-w-0">{(control) => <NativeSelect {...control} value={status} onChange={(event) => update({ status: event.target.value })}>
               {CANDIDATE_STATUSES.map((value) => (
                 <option key={value} value={value}>
                   {t(`queue.status.${value}`)}
                 </option>
               ))}
-            </NativeSelect>
-          </label>
+            </NativeSelect>}</Field>
         </div>
         {candidates.isPending ? (
           <ListSkeleton />
@@ -265,7 +261,7 @@ function ScanLine({ status, loading }: { status: DuplicateScanStatus | null; loa
   if (isScanActive(status)) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+        <Spinner className="size-3.5" />
         {t('queue.scanRunning')}
       </p>
     )

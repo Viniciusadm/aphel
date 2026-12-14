@@ -1,6 +1,7 @@
-import { FileText, Image, Loader2, Mic, Video } from 'lucide-react'
+import { FileText, Image, Mic, Video } from 'lucide-react'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { MESSAGING_KEY, attachmentUrl, type Attachment } from './api'
+import { Spinner } from '@/components/ui/spinner'
 
 const ICONS = { image: Image, sticker: Image, audio: Mic, voice: Mic, video: Video } as const
 
@@ -41,7 +42,7 @@ function AttachmentView({ attachment }: { attachment: Attachment }) {
       ) : (
         <span className="flex min-w-0 items-center gap-2 text-sm">
           {attachment.status === 'pending' ? (
-            <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
+            <Spinner className="size-4 shrink-0 text-muted-foreground" />
           ) : (
             <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           )}

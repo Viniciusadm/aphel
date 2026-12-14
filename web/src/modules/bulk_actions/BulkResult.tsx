@@ -1,9 +1,10 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
-import { CheckCircle2, Loader2, TriangleAlert } from 'lucide-react'
+import { CheckCircle2, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { RecordValue } from '@/sdk'
 import { isFinished, useBulkItems, useBulkOperation, type BulkOperation } from './api'
+import { Spinner } from '@/components/ui/spinner'
 
 export interface BulkResultProps {
   operation: BulkOperation
@@ -25,7 +26,7 @@ export function BulkResult({ operation: initial, recordType }: BulkResultProps) 
       {!finished ? (
         <div className="grid gap-2">
           <p className="flex items-center gap-2 text-sm">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <Spinner className="size-4" />
             {t(operation.status === 'queued' ? 'result.queued' : 'result.running', {
               processed: operation.processed,
               total: operation.total,

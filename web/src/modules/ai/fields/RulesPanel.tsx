@@ -17,6 +17,7 @@ import { ToggleField } from '@/components/ui/toggle-field'
 import { notifyError, notifySuccess } from '@/components/feedback'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { AI_FIELDS_KEY, aiFieldsApi, aiFieldsKeys, type AiRule } from './api'
+import { ItemButton, ItemList, ItemRow } from '@/components/ui/item-list'
 
 interface Draft {
   recordType: string
@@ -180,10 +181,10 @@ export function RulesPanel() {
       ) : rules.data.length === 0 ? (
         <EmptyState icon={Sparkles} title={t('rules.emptyTitle')} description={t('rules.emptyDescription')} action={newButton} />
       ) : (
-        <ul className="grid gap-2">
+        <ItemList>
           {rules.data.map((rule) => (
-            <li key={`${rule.record_type}:${rule.field_key}`} className="flex flex-wrap items-center gap-3 rounded-md border bg-card px-3 py-2">
-              <button type="button" className="grid min-w-0 flex-1 gap-0.5 text-left" onClick={() => setEditing({ rule })}>
+            <ItemRow key={`${rule.record_type}:${rule.field_key}`} className="gap-3 py-2">
+              <ItemButton onClick={() => setEditing({ rule })}>
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">{rule.field_label}</span>
                   <Badge variant="outline">{rule.record_label}</Badge>
@@ -192,16 +193,16 @@ export function RulesPanel() {
                   <span className="text-xs text-muted-foreground">{rule.customized ? t('rules.custom') : t('rules.default')}</span>
                 </span>
                 <span className="text-xs text-muted-foreground">{t('rules.threshold', { value: rule.threshold })}</span>
-              </button>
+              </ItemButton>
               {rule.customized && (
                 <Button size="sm" variant="ghost" disabled={reset.isPending} onClick={() => reset.mutate(rule)}>
                   <RotateCcw aria-hidden="true" />
                   {rule.has_default ? t('rules.reset') : t('rules.remove')}
                 </Button>
               )}
-            </li>
+            </ItemRow>
           ))}
-        </ul>
+        </ItemList>
       )}
       {editing && <RuleDialog rule={editing.rule} onClose={() => setEditing(null)} />}
     </section>

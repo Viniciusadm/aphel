@@ -1,6 +1,5 @@
 import { TimelineFilters } from './TimelineFilters'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { LoaderCircle } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -12,6 +11,7 @@ import { useRecordFormatting } from '../formatting'
 import { filterTimelineItems, groupTimelineByDay, timelineDayLabel, type TimelineDayLabel } from './grouping'
 import { TimelineEntry } from './TimelineEntry'
 import type { TimelineFetchPage, TimelineKindOption } from './types'
+import { Spinner } from '@/components/ui/spinner'
 
 export interface TimelineProps {
   queryKey: readonly unknown[]
@@ -130,7 +130,7 @@ export function Timeline({ queryKey, fetchPage, kindOptions: fixedOptions = EMPT
       {!limit && hasNextPage && (
         <div ref={sentinelRef} className="flex justify-center">
           <Button variant="outline" size="sm" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>
-            {isFetchingNextPage && <LoaderCircle className="animate-spin" aria-hidden="true" />}
+            {isFetchingNextPage && <Spinner />}
             {isFetchingNextPage ? t('timeline.loadingMore') : t('timeline.loadMore')}
           </Button>
         </div>

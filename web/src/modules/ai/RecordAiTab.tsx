@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { CalendarPlus, Check, Lightbulb, Loader2, RefreshCw, Sparkles } from 'lucide-react'
+import { CalendarPlus, Check, Lightbulb, RefreshCw, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useSession } from '@/app/session/session-context'
 import { notifyError, notifySuccess } from '@/components/feedback'
@@ -16,6 +16,7 @@ import { useInvalidateActivitiesForRecord } from './tasks'
 import { AI_KEY, aiApi, featureReady, useAiStatus, type AiActionSuggestion } from './api'
 import { AiErrorMessage, AiFooter } from './AiNotice'
 import { Sources } from './Sources'
+import { Spinner } from '@/components/ui/spinner'
 
 const TASK_TYPE_KEY = 'task'
 const DEFAULT_TASK_HOUR = 9
@@ -77,7 +78,7 @@ function SummarySection({ recordType, recordId }: SectionProps) {
         </div>
         <Button size="sm" variant={summary.data ? 'outline' : 'default'} disabled={summary.isPending} onClick={() => summary.mutate()}>
           {summary.isPending ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
+            <Spinner />
           ) : summary.data ? (
             <RefreshCw aria-hidden="true" />
           ) : (
@@ -126,7 +127,7 @@ function NextActionsSection({ recordType, recordId }: SectionProps) {
             actions.mutate()
           }}
         >
-          {actions.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Lightbulb aria-hidden="true" />}
+          {actions.isPending ? <Spinner /> : <Lightbulb aria-hidden="true" />}
           {t(actions.data ? 'actions.regenerate' : 'actions.generate')}
         </Button>
       </div>
@@ -213,7 +214,7 @@ function SuggestionRow({ suggestion, recordType, recordId, created, onCreated }:
           onClick={() => create.mutate()}
         >
           {create.isPending ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
+            <Spinner />
           ) : created ? (
             <Check aria-hidden="true" />
           ) : (

@@ -1,11 +1,12 @@
 import { PageTitle } from '@/components/ui/page-title'
-import { ArrowLeft, LoaderCircle } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card'
 import { useSetupFrame } from './context'
 import { Alert } from '@/components/ui/alert'
+import { Spinner } from '@/components/ui/spinner'
 
 export interface SetupAction {
   label: string
@@ -78,7 +79,7 @@ export function SetupStepFrame({ title, description, error, notice, primary, sec
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
               {secondary && (
                 <Button type="button" variant="outline" onClick={secondary.onClick} disabled={busy || secondary.disabled}>
-                  {secondary.busy && <LoaderCircle className="animate-spin" aria-hidden />}
+                  {secondary.busy && <Spinner />}
                   {secondary.busy && secondary.busyLabel ? secondary.busyLabel : secondary.label}
                 </Button>
               )}
@@ -88,7 +89,7 @@ export function SetupStepFrame({ title, description, error, notice, primary, sec
                   onClick={form ? undefined : primary.onClick}
                   disabled={busy || primary.disabled}
                 >
-                  {primary.busy && <LoaderCircle className="animate-spin" aria-hidden />}
+                  {primary.busy && <Spinner />}
                   {primary.busy && primary.busyLabel ? primary.busyLabel : primary.label}
                 </Button>
               )}

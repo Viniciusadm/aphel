@@ -15,6 +15,8 @@ import { fieldConfig, valueFieldType } from '../fields'
 import type { FieldDefinition, OperandKind } from '../types'
 import { CURRENT_USER_VALUE, MAX_LIST_VALUES, MAX_RELATIVE_DAYS } from './model'
 import { NativeSelect } from './NativeSelect'
+import { InlineInput } from '@/components/ui/inline-input'
+import { Label } from '@/components/ui/label'
 
 export interface ValueInputProps {
   field: FieldDefinition
@@ -248,9 +250,9 @@ function ChoiceList({ field, values, label, onChange }: ListInputProps) {
               checked={selected.has(choice.value)}
               onCheckedChange={(checked) => toggle(choice.value, checked === true)}
             />
-            <label htmlFor={id} className="min-w-0 truncate">
+            <Label htmlFor={id} className="block min-w-0 truncate font-normal leading-normal">
               {choice.label}
-            </label>
+            </Label>
           </span>
         )
       })}
@@ -351,7 +353,7 @@ function TagListInput({ field, values, label, onChange }: ListInputProps) {
           </button>
         </span>
       ))}
-      <input
+      <InlineInput
         aria-label={label}
         inputMode={numeric ? 'decimal' : undefined}
         placeholder={values.length === 0 ? t('filters.listPlaceholder') : undefined}

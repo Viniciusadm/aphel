@@ -1,7 +1,7 @@
-import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
 import type {MailboxStatus} from '@/sdk'
+import { Spinner } from '@/components/ui/spinner'
 
 const VARIANTS: Record<MailboxStatus, BadgeTone> = {
   active: 'success',
@@ -14,7 +14,7 @@ export function MailboxStatusBadge({ status }: { status: MailboxStatus }) {
   const { t } = useTranslation('email')
   return (
     <Badge tone={VARIANTS[status]}>
-      {status === 'syncing' && <Loader2 className="size-3 animate-spin" aria-hidden="true" />}
+      {status === 'syncing' && <Spinner className="size-3" />}
       {t(`mailboxStatus.${status}`)}
     </Badge>
   )

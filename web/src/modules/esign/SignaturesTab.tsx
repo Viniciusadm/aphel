@@ -1,7 +1,7 @@
 import { DialogForm } from '@/components/ui/dialog-form'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, FileSignature, Loader2, Mail, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Download, FileSignature, Mail, Plus, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { api, isApiError } from '@/api'
 import type { components } from '@/modules/esign/api-types'
@@ -27,6 +27,7 @@ import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
 import { EmailSignedDialog } from './EmailSignedDialog'
 import { REQUEST_TONES, SIGNER_TONES } from './status'
+import { Spinner } from '@/components/ui/spinner'
 
 type Deal = components['schemas']['DealResponse']
 type Contact = components['schemas']['ContactResponse']
@@ -345,7 +346,7 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
           title={t('dialog.title')}
           description={t('dialog.description')}
           cancelLabel={t('dialog.close')}
-          submitLabel={<>{pending && <Loader2 className="animate-spin" aria-hidden="true" />}
+          submitLabel={<>{pending && <Spinner />}
             {pending ? t('dialog.sending') : t('dialog.confirm')}</>}
           onCancel={() => close(false)}
           noValidate

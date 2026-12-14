@@ -1,6 +1,6 @@
-import { LoaderCircle } from 'lucide-react'
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { Spinner } from '@/components/ui/spinner'
 
 interface SubmitButtonProps extends Omit<ButtonProps, 'type'> {
   pending: boolean
@@ -17,7 +17,7 @@ export function SubmitButton({ pending, pendingLabel, children, className, disab
       aria-busy={pending || undefined}
       {...props}
     >
-      {pending && <LoaderCircle className="animate-spin" aria-hidden />}
+      {pending && <Spinner />}
       {pending ? pendingLabel : children}
     </Button>
   )

@@ -1,5 +1,5 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
-import { Download, FileDown, LoaderCircle } from 'lucide-react'
+import { Download, FileDown } from 'lucide-react'
 import { type ArchivedMode, fileDownloadUrl, sortToParam, useRecordTypeName } from '@/sdk'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,7 @@ import { useExportJob, useRequestExport, type ExportFormat } from './api'
 import { orderedColumns, useCurrentListConfig } from './exportColumns'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { ToggleField } from '@/components/ui/toggle-field'
+import { Spinner } from '@/components/ui/spinner'
 
 const FORMATS: ExportFormat[] = ['csv', 'xlsx']
 const ID_COLUMN = 'id'
@@ -93,7 +94,7 @@ function ExportDialogContent({ recordType, archived, onClose }: ExportDialogCont
         <div className="grid gap-3" role="status" aria-live="polite">
           {!finished && (
             <p className="flex items-center gap-2 text-sm">
-              <LoaderCircle className="size-4 animate-spin" aria-hidden />
+              <Spinner className="size-4" />
               {t('processing')}
             </p>
           )}

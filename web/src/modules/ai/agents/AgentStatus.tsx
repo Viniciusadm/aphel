@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Bot, CheckCircle2, CircleAlert, Clock, Loader2, Users } from 'lucide-react'
+import { Bot, CheckCircle2, CircleAlert, Clock, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
@@ -8,6 +8,7 @@ import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, useRecordFormatting } from '@/sdk'
 import { AI_AGENTS_KEY, agentsApi, agentsKeys, type CopilotState } from './api'
 import { AGENT_APPROVALS_ANCHOR } from './slots'
+import { Spinner } from '@/components/ui/spinner'
 
 const REFRESH_MS = 5_000
 const WAITING_REFRESH_MS = 30_000
@@ -17,7 +18,7 @@ type Phase = 'queued' | 'running' | 'waiting' | 'resolved' | 'handoff' | 'failed
 
 const PHASES: Record<Phase, { tone: BadgeTone; icon: ReactNode }> = {
   queued: { tone: 'neutral', icon: <Clock aria-hidden="true" /> },
-  running: { tone: 'primary', icon: <Loader2 aria-hidden="true" className="animate-spin" /> },
+  running: { tone: 'primary', icon: <Spinner /> },
   waiting: { tone: 'warning', icon: <Clock aria-hidden="true" /> },
   resolved: { tone: 'success', icon: <CheckCircle2 aria-hidden="true" /> },
   handoff: { tone: 'warning', icon: <Users aria-hidden="true" /> },

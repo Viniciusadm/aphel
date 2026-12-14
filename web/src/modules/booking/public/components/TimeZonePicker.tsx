@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { TimeZoneInput } from '@/components/fields/TimeZoneInput'
 import { isValidTimeZone } from '@/lib/working-hours'
 import { timeZoneLabel } from '../lib/time'
+import { Label } from '@/components/ui/label'
 
 interface TimeZonePickerProps {
   value: string
@@ -48,9 +49,9 @@ export function TimeZonePicker({ value, onChange }: TimeZonePickerProps) {
         setEditing(false)
       }}
     >
-      <label htmlFor={inputId} className="sr-only">
+      <Label htmlFor={inputId} className="sr-only">
         {t('timezone.label')}
-      </label>
+      </Label>
       <TimeZoneInput
         id={inputId}
         className="h-8 w-56"

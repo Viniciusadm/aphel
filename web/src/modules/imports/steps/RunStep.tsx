@@ -1,8 +1,8 @@
-import { LoaderCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type {ImportJob} from '@/sdk'
 import { processedRows } from '../mapping'
+import { Spinner } from '@/components/ui/spinner'
 
 export interface RunStepProps {
   job: ImportJob
@@ -17,7 +17,7 @@ export function RunStep({ job }: RunStepProps) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <LoaderCircle className="size-5 animate-spin" aria-hidden />
+          <Spinner className="size-5" />
           {t('run.title')}
         </CardTitle>
         <CardDescription>

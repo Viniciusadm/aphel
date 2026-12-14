@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query'
-import { Loader2 } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UnsavedChangesDialog, notifyError, notifySuccess } from '@/components/feedback'
@@ -23,6 +22,7 @@ import type {EmailTemplate, EmailTemplateInput, TemplateScope} from '@/sdk'
 import {PreviewPane} from '@/sdk'
 import {VariablePicker} from '@/sdk'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 interface TemplateEditorDialogProps {
   open: boolean
@@ -264,7 +264,7 @@ function TemplateForm({ scope, template, onDirtyChange, onCancel, onSaved }: Tem
           {t('actions.cancel')}
         </Button>
         <Button type="submit" disabled={!valid || save.isPending}>
-          {save.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {save.isPending && <Spinner />}
           {t('actions.save')}
         </Button>
       </DialogFooter>

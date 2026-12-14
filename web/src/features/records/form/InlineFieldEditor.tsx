@@ -1,5 +1,5 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
-import { Check, Loader2, Pencil, X } from 'lucide-react'
+import { Check, Pencil, X } from 'lucide-react'
 import { useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckboxFieldInput } from '@/components/fields/CheckboxFieldInput'
@@ -11,6 +11,7 @@ import type { FieldDefinition } from '../types'
 import { fieldErrorMessage } from './lib/errors'
 import { issueMessage, validateFieldValue } from './lib/validation'
 import { normalizeSubmitValue, valuesEqual } from './lib/values'
+import { Spinner } from '@/components/ui/spinner'
 
 export interface InlineFieldEditorProps {
   field: FieldDefinition
@@ -80,7 +81,7 @@ export function InlineFieldEditor({ field, value, onSave, readOnly = false, know
             aria-describedby={error ? errorId : undefined}
             onChange={(next) => void save(next)}
           />
-          {saving && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label={t('inline.saving')} />}
+          {saving && <Spinner className="size-4 text-muted-foreground" aria-label={t('inline.saving')} aria-hidden={false} role="status" />}
         </div>
         {errorMessage}
       </div>
@@ -161,7 +162,7 @@ export function InlineFieldEditor({ field, value, onSave, readOnly = false, know
           disabled={saving}
           onClick={() => void commit()}
         >
-          {saving ? <Loader2 className="animate-spin" /> : <Check />}
+          {saving ? <Spinner /> : <Check />}
         </Button>
         <Button variant="ghost" size="icon" className="size-11 md:size-9" aria-label={t('inline.cancel')} disabled={saving} onClick={cancel}>
           <X />

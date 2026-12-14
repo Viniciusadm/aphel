@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Bot, Copy, Loader2, Sparkles } from 'lucide-react'
+import { Bot, Copy, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useSession } from '@/app/session/session-context'
 import { notifyError, notifySuccess } from '@/components/feedback'
@@ -15,6 +15,7 @@ import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, useRecordFormatting, type RecordAssistantProps } from '@/sdk'
 import { WhyPanel } from './WhyPanel'
 import { AI_AGENTS_KEY, USE_PERMISSION, agentsApi, agentsKeys, useCopilot, type CopilotRun } from './api'
+import { Spinner } from '@/components/ui/spinner'
 
 function CopyButton({ text }: { text: string }) {
   const t = useModuleTranslation(AI_AGENTS_KEY)
@@ -194,7 +195,7 @@ export function CopilotAssistant({ fallback: Fallback, ...props }: RecordAssista
             </Field>
           )}
           <Button size="sm" disabled={!copilot.available || analyze.isPending} onClick={() => analyze.mutate()}>
-            {analyze.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
+            {analyze.isPending ? <Spinner /> : <Sparkles aria-hidden="true" />}
             {analyze.isPending ? t('copilot.analyzing') : run ? t('copilot.reanalyze') : t('copilot.analyze')}
           </Button>
         </div>

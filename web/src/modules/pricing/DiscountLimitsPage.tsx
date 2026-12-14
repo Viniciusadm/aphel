@@ -14,6 +14,7 @@ import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { RequirePermission, SETTINGS_MANAGE } from '@/sdk'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Label } from '@/components/ui/label'
 
 const PERCENT_PATTERN = /^\d{1,3}([.,]\d{1,2})?$/
 
@@ -120,9 +121,9 @@ function DiscountLimitsForm({ limits }: { limits: DiscountLimit[] }) {
               return (
                 <TableRow key={limit.role_id} className="align-top">
                   <TableCell>
-                    <label htmlFor={inputId} className="font-medium">
+                    <Label htmlFor={inputId}>
                       {limit.role_name}
-                    </label>
+                    </Label>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">

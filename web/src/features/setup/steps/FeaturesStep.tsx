@@ -1,5 +1,4 @@
 import { DialogForm } from '@/components/ui/dialog-form'
-import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, isApiError } from '@/api'
@@ -23,6 +22,8 @@ import {
 } from '../lib/modules'
 import { Alert } from '@/components/ui/alert'
 import { SearchInput } from '@/components/ui/search-input'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Field } from '@/components/ui/field'
 
 interface FeaturesStepProps {
   catalog: InstallerCatalog
@@ -228,13 +229,7 @@ function FeatureCard({
       )}
     >
       <label className={cn('flex items-start gap-3', !disabled && 'cursor-pointer')}>
-        <input
-          type="checkbox"
-          className="mt-0.5 size-4 shrink-0 accent-primary"
-          checked={checked}
-          disabled={disabled}
-          onChange={onToggle}
-        />
+        <Checkbox className="mt-0.5" checked={checked} disabled={disabled} onCheckedChange={() => onToggle()} />
         <span className="grid min-w-0 gap-0.5">
           <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
             {text.name}
@@ -395,24 +390,24 @@ function ConfigurationFields({
                   ? 'url'
                   : 'text'
         return (
-          <div key={field.key} className="grid gap-1.5">
-            <label htmlFor={id} className="text-sm font-medium">
-              {lookup(`settings.${field.key}.label`, field.label)}
-              {field.required ? ' *' : ''}
-            </label>
-            {field.type === 'boolean' ? (
-              <input
-                id={id}
-                type="checkbox"
-                className="size-4 accent-primary"
+          <Field
+            key={field.key}
+            id={id}
+            label={lookup(`settings.${field.key}.label`, field.label)}
+            required={field.required}
+            description={help || undefined}
+            error={invalid ? t('features.invalidField') : undefined}
+          >
+            {(control) => field.type === 'boolean' ? (
+              <Checkbox
+                {...control}
                 checked={values[field.key] === true}
-                onChange={(event) => onChange(field.key, event.target.checked)}
+                onCheckedChange={(checked) => onChange(field.key, checked === true)}
               />
             ) : field.type === 'select' ? (
               <NativeSelect
-                id={id}
+                {...control}
                 required={field.required}
-                aria-invalid={invalid || undefined}
                 value={String(values[field.key] ?? '')}
                 onChange={(event) => onChange(field.key, event.target.value)}
               >
@@ -425,7 +420,7 @@ function ConfigurationFields({
               </NativeSelect>
             ) : (
               <Input placeholder={t('placeholders.value')}
-                id={id}
+                {...control}
                 type={inputType}
                 required={field.required}
                 autoComplete={field.type === 'secret' ? 'new-password' : 'off'}
@@ -433,8 +428,6 @@ function ConfigurationFields({
                 max={field.max ?? undefined}
                 step="any"
                 maxLength={field.type === 'secret' ? 4096 : field.type === 'long_text' ? 20000 : 500}
-                aria-invalid={invalid || undefined}
-                aria-describedby={help ? `${id}-help` : undefined}
                 value={String(values[field.key] ?? '')}
                 onChange={(event) =>
                   onChange(
@@ -444,17 +437,7 @@ function ConfigurationFields({
                 }
               />
             )}
-            {help && (
-              <p id={`${id}-help`} className="text-xs text-muted-foreground">
-                {help}
-              </p>
-            )}
-            {invalid && (
-              <SharedFieldError>
-                {t('features.invalidField')}
-              </SharedFieldError>
-            )}
-          </div>
+          </Field>
         )
       })}
     </div>

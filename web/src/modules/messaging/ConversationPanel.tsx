@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, ArrowLeft, Bot, Check, CheckCheck, Clock, Loader2, PanelRightClose, PanelRightOpen, Send } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Bot, Check, CheckCheck, Clock, PanelRightClose, PanelRightOpen, Send } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSession } from '@/app/session/session-context'
 import { notifyError } from '@/components/feedback'
@@ -36,6 +36,7 @@ import { ConversationPanelSkeleton } from './ConversationPanelSkeleton'
 import { ChannelIcon, StatusBadge } from './shared'
 import { Field } from '@/components/ui/field'
 import { linkify } from '@/components/markdown/parse'
+import { Spinner } from '@/components/ui/spinner'
 
 const DETAILS_STORAGE_KEY = 'messaging.details.open'
 const WIDE_QUERY = '(min-width: 80rem)'
@@ -485,7 +486,7 @@ function Composer({ conversation }: { conversation: Conversation }) {
             </span>
           )}
           <Button type="submit" size="sm" disabled={sending || !value.trim()}>
-            {sending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Send aria-hidden="true" />}
+            {sending ? <Spinner /> : <Send aria-hidden="true" />}
             {t('composer.send')}
           </Button>
         </div>

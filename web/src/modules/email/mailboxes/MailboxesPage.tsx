@@ -24,6 +24,7 @@ import { MailboxDialog, type MailboxDialogMode } from './MailboxDialog'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { Alert } from '@/components/ui/alert'
+import { Spinner } from '@/components/ui/spinner'
 
 
 function useOAuthReturn() {
@@ -288,7 +289,7 @@ function MailboxCard({ mailbox, onEdit, onRemove }: MailboxCardProps) {
           onClick={() => void sync()}
           disabled={busy !== null || mailbox.status === 'syncing'}
         >
-          <RefreshCw aria-hidden="true" className={busy === 'sync' ? 'animate-spin' : undefined} />
+          {busy === 'sync' ? <Spinner /> : <RefreshCw aria-hidden="true" />}
           {t('mailboxes.syncNow')}
         </Button>
         <Button variant="outline" size="sm" onClick={onEdit}>

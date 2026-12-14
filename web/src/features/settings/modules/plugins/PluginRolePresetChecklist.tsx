@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Checkbox } from '@/components/ui/checkbox'
 import type { PluginConsent } from './types'
+import { Label } from '@/components/ui/label'
 
 interface PluginRolePresetChecklistProps {
   consent: Pick<PluginConsent, 'role_presets' | 'grants'>
@@ -34,14 +35,14 @@ export function PluginRolePresetChecklist({ consent, selected, onChange, descrip
                 )
               }
             />
-            <label htmlFor={id} className="grid gap-0.5 text-sm">
+            <Label htmlFor={id} className="grid gap-0.5 font-normal leading-normal">
               <span className="font-medium">{preset.label}</span>
               <span className="text-xs text-muted-foreground">
                 {existing
                   ? t('plugins.presetExists')
                   : (preset.description ?? t('plugins.presetPermissions', { count: preset.permissions.length }))}
               </span>
-            </label>
+            </Label>
           </div>
         )
       })}

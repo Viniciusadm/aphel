@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Check, Loader2, Sparkles, X } from 'lucide-react'
+import { Check, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,7 @@ import { recordsKeys, useAttachments } from '@/sdk'
 const AI_FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif']
 const MAX_FILES = 5
 import { AI_FIELDS_KEY, aiFieldsApi, aiFieldsKeys, useRecordDecisions, type AiDecision } from './api'
+import { Spinner } from '@/components/ui/spinner'
 
 export const STATUS_VARIANT: Record<string, 'secondary' | 'warning' | 'success' | 'outline'> = {
   applied: 'success',
@@ -133,7 +134,7 @@ export function DecisionsSection({ recordType, recordId, readOnly }: RecordTabRe
             disabled={fill.isPending}
             onClick={() => (readable.length > 0 ? setChoosing(true) : fill.mutate([]))}
           >
-            {fill.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
+            {fill.isPending ? <Spinner /> : <Sparkles aria-hidden="true" />}
             {fill.isPending ? t('section.filling') : t('section.fill')}
           </Button>
         )}

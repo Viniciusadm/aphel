@@ -9,6 +9,7 @@ import { describedBy } from '../lib/aria'
 import { asFieldsMessageKey } from '../lib/errors'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
+import { ColorPicker } from '@/components/ui/color-picker'
 
 interface FieldMessageProps {
   id: string
@@ -173,13 +174,13 @@ export function ColorInput({
   const trimmed = value.trim()
   return (
     <div className="flex items-center gap-2">
-      <input
-        type="color"
+      <ColorPicker
         aria-label={pickerLabel}
-        value={HEX_COLOR_PATTERN.test(trimmed) ? trimmed.toLowerCase() : FALLBACK_COLOR}
+        value={HEX_COLOR_PATTERN.test(trimmed) ? trimmed : null}
+        fallback={FALLBACK_COLOR}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-9 w-10 shrink-0 cursor-pointer rounded-md border border-input bg-background p-1 disabled:cursor-not-allowed disabled:opacity-50"
+        onValueChange={onChange}
+        className="w-10"
       />
       <Input
         id={id}

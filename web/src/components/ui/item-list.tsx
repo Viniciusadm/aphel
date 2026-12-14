@@ -14,3 +14,17 @@ export function ItemRow({ className, ...props }: ComponentProps<'li'>) {
     />
   )
 }
+
+export function ItemButton({ className, type = 'button', ...props }: ComponentProps<'button'>) {
+  return (
+    <button
+      type={type}
+      data-slot="item-button"
+      className={cn(
+        'grid min-w-0 flex-1 gap-0.5 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+        className,
+      )}
+      {...props}
+    />
+  )
+}

@@ -1,7 +1,8 @@
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { FormulaCatalog, FormulaPreview } from './api'
 import { formulaErrorMessage } from './messages'
+import { Spinner } from '@/components/ui/spinner'
 
 interface FormulaStatusProps {
   id: string
@@ -20,7 +21,7 @@ export function FormulaStatus({ id, preview, expression, validating, failed, cat
   if (validating) {
     status = (
       <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        <Spinner className="size-4" />
         {t('editor.validating')}
       </span>
     )

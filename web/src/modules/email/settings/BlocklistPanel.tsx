@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Ban, Loader2, Plus, Trash2 } from 'lucide-react'
+import { Ban, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
@@ -15,6 +15,7 @@ import {emailApi, emailKeys, useBlocklist} from '@/sdk'
 import {isValidAddress} from '@/sdk'
 import {BLOCKLIST_KINDS, type BlocklistEntry, type BlocklistKind} from '@/sdk'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 const DOMAIN_PATTERN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i
 
@@ -95,7 +96,7 @@ export function BlocklistPanel() {
           />}
         </Field>
         <Button type="submit" disabled={add.isPending}>
-          {add.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Plus aria-hidden="true" />}
+          {add.isPending ? <Spinner /> : <Plus aria-hidden="true" />}
           {t('blocklist.add')}
         </Button>
         {submitted && !valid && (

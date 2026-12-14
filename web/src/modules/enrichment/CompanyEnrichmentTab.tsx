@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, Loader2, Search } from 'lucide-react'
+import { ArrowRight, Building2, Search } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { isApiError } from '@/api'
 import { useSession } from '@/app/session/session-context'
@@ -24,6 +24,7 @@ import {
 import { formatStoredTextMask, normalizeCnpj } from '@/lib/text-mask'
 import { MaskedInput } from '@/components/ui/masked-input'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 const KNOWN_ERRORS = [
   'enrichment_cnpj_missing',
@@ -146,7 +147,7 @@ export function CompanyEnrichmentTab({ recordId, readOnly }: RecordTabRenderProp
               className="sm:max-w-xs"
             />
             <Button type="submit" disabled={!valid || searching}>
-              {searching ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Search aria-hidden="true" />}
+              {searching ? <Spinner /> : <Search aria-hidden="true" />}
               {searching ? t('company.searching') : t('company.search')}
             </Button>
           </div>
@@ -209,7 +210,7 @@ export function CompanyEnrichmentTab({ recordId, readOnly }: RecordTabRenderProp
             </Button>
             {canApply && (
               <Button disabled={selected.size === 0 || applying} onClick={() => void apply()}>
-                {applying && <Loader2 className="animate-spin" aria-hidden="true" />}
+                {applying && <Spinner />}
                 {t('lookup.apply', { count: selected.size })}
               </Button>
             )}

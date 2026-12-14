@@ -28,6 +28,7 @@ const WEB_DIRECT_UI_PACKAGES: [&str; 5] = [
 ];
 const WEB_CONFIRM_DIALOG_FROM_UI: &str = "@/components/ui/confirm-dialog";
 const WEB_CONFIRM_DIALOG_WRAPPER: &str = "components/feedback/";
+const WEB_UI_EXPORTS: &str = "sdk/ui.ts";
 
 const GENERIC_RECORD_TYPES: [&str; 5] = ["FILE", "MEMBER", "ROLE", "TEAM", "ORGANIZATION"];
 const CORE_PERMISSION_AREAS: [&str; 6] =
@@ -690,6 +691,7 @@ fn web_component_metrics(back: &Path) -> Result<Vec<Metric>, Failure> {
             }
         }
         if !path.starts_with(WEB_CONFIRM_DIALOG_WRAPPER)
+            && path != WEB_UI_EXPORTS
             && import_specifiers(&text)
                 .iter()
                 .any(|specifier| specifier == WEB_CONFIRM_DIALOG_FROM_UI)

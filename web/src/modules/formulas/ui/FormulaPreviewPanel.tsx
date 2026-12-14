@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { RecordFieldInput } from '@/components/fields'
@@ -6,6 +5,7 @@ import { useRecordFormatting } from '@/sdk'
 import type { FormulaPreview } from '@/sdk'
 import { formatFormulaValue, type FormulaFormatOptions } from '@/modules/formulas/ui/format'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 interface FormulaPreviewPanelProps {
   recordType: string
@@ -37,7 +37,7 @@ export function FormulaPreviewPanel({
   } else if (isApiError(error) && error.code === 'record_not_found') {
     result = <span className="text-destructive">{t('preview.recordNotFound')}</span>
   } else if (loading && !preview) {
-    result = <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label={t('editor.validating')} />
+    result = <Spinner className="size-4 text-muted-foreground" aria-label={t('editor.validating')} aria-hidden={false} role="status" />
   } else if (!preview || !preview.valid || !preview.evaluated) {
     result = <span className="text-muted-foreground">{t('preview.notEvaluated')}</span>
   } else {
@@ -73,7 +73,7 @@ export function FormulaPreviewPanel({
           <p className="text-sm leading-none font-medium">{t('preview.value')}</p>
           <div className="flex min-h-9 min-w-0 items-center gap-2 rounded-md border bg-muted/40 px-3 py-1.5 text-sm" aria-live="polite">
             {result}
-            {loading && preview && <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />}
+            {loading && preview && <Spinner className="size-3.5 shrink-0 text-muted-foreground" />}
           </div>
         </div>
       </div>

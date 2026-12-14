@@ -32,6 +32,7 @@ import { NativeSelect } from './NativeSelect'
 import { describeNode, operatorLabel } from './summary'
 import { useSummaryContext } from './useSummaryContext'
 import { ValueInput } from './ValueInput'
+import { Field } from '@/components/ui/field'
 
 export interface FilterBuilderProps {
   schema: FieldSchema
@@ -119,17 +120,14 @@ function GroupEditor({ group, depth, context, onRemove }: GroupEditorProps) {
       className={cn('grid gap-2', nested && 'rounded-md border bg-muted/40 p-2 sm:p-3')}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span>{t('filters.logic')}</span>
-          <NativeSelect
+        <Field label={t('filters.logic')} inline>{(control) => <NativeSelect {...control}
             className="w-auto"
             value={group.op}
             onChange={(event) => setOp(event.target.value as LogicalOperator)}
           >
             <option value="and">{t('filters.logicAnd')}</option>
             <option value="or">{t('filters.logicOr')}</option>
-          </NativeSelect>
-        </label>
+          </NativeSelect>}</Field>
         {onRemove && (
           <Button variant="ghost" size="sm" onClick={onRemove}>
             <Trash2 aria-hidden />

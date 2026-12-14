@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Loader2, MessageSquareText, Sparkles } from 'lucide-react'
+import { MessageSquareText, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
@@ -18,6 +18,7 @@ import type { SlotProps } from '@/kernel/modules/slots'
 import { AI_KEY, aiApi, featureReady, useAiStatus } from './api'
 import { AiErrorMessage, AiFooter } from './AiNotice'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 const MAX_QUESTION = 500
 
@@ -94,7 +95,7 @@ function QueryDialog({ recordType, filter, applyFilter, onOpenChange }: QueryDia
             </>}
           </Field>
           <Button type="submit" variant={query.data ? 'outline' : 'default'} disabled={query.isPending || !question.trim()}>
-            {query.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <MessageSquareText aria-hidden="true" />}
+            {query.isPending ? <Spinner /> : <MessageSquareText aria-hidden="true" />}
             {t('query.generate')}
           </Button>
         </form>

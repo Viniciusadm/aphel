@@ -13,6 +13,7 @@ import { stageGuidanceApi, stageGuidanceKeys, useRecordChecklist } from './api'
 import type { RecordChecklist, RecordChecklistItem } from './types'
 
 import { stageField } from '../traits'
+import { Label } from '@/components/ui/label'
 
 export interface RecordStageGuidancePanelProps {
   recordType: string
@@ -106,12 +107,12 @@ function ChecklistView({ data, readOnly, pending, onToggle }: ChecklistViewProps
                   className="mt-0.5"
                 />
                 <div className="grid min-w-0 gap-1">
-                  <label htmlFor={checkboxId} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
+                  <Label htmlFor={checkboxId} className="min-w-0 flex-wrap font-normal leading-normal">
                     <span className={item.done ? 'break-words text-muted-foreground line-through' : 'break-words'}>
                       {item.label}
                     </span>
                     {item.required && <Badge variant="outline">{t('panel.required')}</Badge>}
-                  </label>
+                  </Label>
                   {item.done && when && (
                     <p className="text-xs text-muted-foreground">
                       {item.done_by?.display_name

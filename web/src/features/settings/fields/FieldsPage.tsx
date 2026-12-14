@@ -20,6 +20,7 @@ import { mergeVisibleOrder, moveId } from './lib/order'
 import { useRecordTypeLabel } from './lib/useRecordTypeLabel'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 export function FieldsPage() {
   const { recordType = '' } = useParams()
@@ -123,15 +124,12 @@ function FieldsSection({ recordType }: { recordType: string }) {
         }
       />
       {fields.isSuccess && all.length > 0 && (
-        <label className="flex w-fit items-center gap-2 text-sm text-muted-foreground">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            checked={showInactive}
-            onChange={(event) => setShowInactive(event.target.checked)}
-          />
-          {t('list.showInactive')}
-        </label>
+        <ToggleField
+          className="w-fit text-muted-foreground"
+          label={t('list.showInactive')}
+          checked={showInactive}
+          onCheckedChange={setShowInactive}
+        />
       )}
       {fields.isPending ? (
         <ListSkeleton rows={5} />

@@ -1,7 +1,7 @@
 import { DialogForm } from '@/components/ui/dialog-form'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, FileText, Loader2, Plus } from 'lucide-react'
+import { Download, FileText, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { isApiError } from '@/api'
 import { useSession } from '@/app/session/session-context'
@@ -20,6 +20,7 @@ import type { RecordTabRenderProps } from '@/kernel/modules/define'
 import {GENERATE_PERMISSION, PROPOSALS_KEY, proposalsApi, proposalsKeys, useInvalidateProposals, useProposalDocuments, useProposalTemplates, type ProposalDocument} from '@/sdk'
 import { ProposalDocumentView } from './ProposalDocumentView'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 const KNOWN_ERRORS = [
   'proposal_template_required',
@@ -169,7 +170,7 @@ function GenerateDialog({ dealId, open, onOpenChange }: GenerateDialogProps) {
           title={t('deal.dialogTitle')}
           description={t('deal.dialogDescription')}
           cancelLabel={t('deal.cancel')}
-          submitLabel={<>{pending && <Loader2 className="animate-spin" aria-hidden="true" />}
+          submitLabel={<>{pending && <Spinner />}
             {pending ? t('deal.generating') : t('deal.confirm')}</>}
           onCancel={() => close(false)}
           noValidate

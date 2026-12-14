@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { useSession } from '@/app/session/session-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ConfirmDialog } from '@/components/feedback'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -15,6 +15,7 @@ import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, useRecordFormatting } from '@/sdk'
 import { BOTS_KEY, MANAGE_PERMISSION, botsApi, botsKeys, useBotFlows, type BotFlow, type BotSession } from './api'
 import { FlowDialog } from './FlowDialog'
+import { ItemButton, ItemList, ItemRow } from '@/components/ui/item-list'
 
 const STATUS_VARIANT: Record<string, 'secondary' | 'success' | 'warning' | 'outline'> = {
   active: 'warning',
@@ -55,10 +56,10 @@ function Flows() {
       ) : flows.data.length === 0 ? (
         <EmptyState icon={Bot} title={t('flows.emptyTitle')} description={t('flows.emptyDescription')} action={newButton} />
       ) : (
-        <ul className="grid gap-2">
+        <ItemList>
           {flows.data.map((flow) => (
-            <li key={flow.id} className="flex flex-wrap items-center gap-3 rounded-md border bg-card px-3 py-2">
-              <button type="button" className="grid min-w-0 flex-1 gap-0.5 text-left" onClick={() => setEditing({ flow })}>
+            <ItemRow key={flow.id} className="gap-3 py-2">
+              <ItemButton onClick={() => setEditing({ flow })}>
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">{flow.name}</span>
                   {!flow.enabled && <Badge variant="secondary">{t('flows.off')}</Badge>}
@@ -67,13 +68,13 @@ function Flows() {
                   {flow.channel_ids.length === 0 ? t('flows.allChannels') : t('flows.channels', { count: flow.channel_ids.length })} ·{' '}
                   {t('flows.menus', { count: flow.definition.menus.length })}
                 </span>
-              </button>
+              </ItemButton>
               <Button size="icon" variant="ghost" aria-label={t('flows.delete')} onClick={() => setDeleting(flow)}>
                 <Trash2 aria-hidden="true" />
               </Button>
-            </li>
+            </ItemRow>
           ))}
-        </ul>
+        </ItemList>
       )}
       {editing && <FlowDialog flow={editing.flow} onClose={() => setEditing(null)} />}
       <ConfirmDialog

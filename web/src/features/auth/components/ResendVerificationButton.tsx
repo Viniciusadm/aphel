@@ -1,11 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
-import { LoaderCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast-store'
 import { resendVerification } from '../api'
 import { RATE_LIMITED_CODE, generalErrorMessage } from '../lib/api-errors'
+import { Spinner } from '@/components/ui/spinner'
 
 export function ResendVerificationButton({ variant = 'outline', size = 'sm', ...props }: Omit<ButtonProps, 'onClick'>) {
   const { t } = useTranslation('auth')
@@ -30,7 +30,7 @@ export function ResendVerificationButton({ variant = 'outline', size = 'sm', ...
       onClick={() => mutation.mutate()}
       {...props}
     >
-      {mutation.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
+      {mutation.isPending && <Spinner />}
       {mutation.isPending ? t('emailVerification.resending') : t('emailVerification.resend')}
     </Button>
   )

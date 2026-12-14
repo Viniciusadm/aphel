@@ -1,5 +1,4 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
-import { Loader2 } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UnsavedChangesDialog, notifySuccess } from '@/components/feedback'
@@ -31,6 +30,7 @@ import {
 } from '../lib/mailbox-form'
 import {MAIL_SECURITIES, type MailSecurity, type Mailbox, type UpdateMailboxRequest} from '@/sdk'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 export type MailboxDialogMode = { kind: 'create'; provider: string; providerLabel: string } | { kind: 'edit'; mailbox: Mailbox }
 
@@ -286,7 +286,7 @@ function MailboxForm({ mode, onDirtyChange, onCancel, onDone }: MailboxFormProps
           {t('actions.cancel')}
         </Button>
         <Button type="submit" disabled={saving}>
-          {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {saving && <Spinner />}
           {editing ? t('actions.save') : t('mailboxes.connect')}
         </Button>
       </DialogFooter>

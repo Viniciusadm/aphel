@@ -40,6 +40,7 @@ import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { SelectField } from '@/components/ui/select-field'
+import { ColorPicker } from '@/components/ui/color-picker'
 
 const TERM_ERRORS = ['tag_has_children', 'tag_in_use', 'tag_slug_taken'] as const
 
@@ -328,13 +329,7 @@ function TagForm({ editing, onClose, onSaved }: TagFormProps) {
         </Field>
         <Field id={`${formId}-color`} label={t('settings.color')}>
           <div className="flex items-center gap-2">
-            <input
-              id={`${formId}-color`}
-              type="color"
-              className="h-9 w-12 shrink-0 cursor-pointer rounded-md border border-input bg-background p-1"
-              value={HEX_COLOR.test(color) ? color : DEFAULT_TAG_COLOR}
-              onChange={(event) => setColor(event.target.value)}
-            />
+            <ColorPicker id={`${formId}-color`} value={color} fallback={DEFAULT_TAG_COLOR} onValueChange={setColor} />
             <Input placeholder={t('placeholders.colorHex')} aria-label={t('settings.colorHex')} value={color} onChange={(event) => setColor(event.target.value)} />
           </div>
         </Field>

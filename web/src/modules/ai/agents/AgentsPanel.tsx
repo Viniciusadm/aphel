@@ -3,7 +3,7 @@ import { Bot, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ConfirmDialog } from '@/components/feedback'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -11,6 +11,7 @@ import { notifyError, notifySuccess } from '@/components/feedback'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { AI_AGENTS_KEY, agentsApi, agentsKeys, useAgents, type Agent } from './api'
 import { AgentDialog } from './AgentDialog'
+import { ItemButton, ItemList, ItemRow } from '@/components/ui/item-list'
 
 export function AgentsPanel() {
   const t = useModuleTranslation(AI_AGENTS_KEY)
@@ -50,10 +51,10 @@ export function AgentsPanel() {
       ) : agents.data.length === 0 ? (
         <EmptyState icon={Bot} title={t('agents.emptyTitle')} description={t('agents.emptyDescription')} action={newButton} />
       ) : (
-        <ul className="grid gap-2">
+        <ItemList>
           {agents.data.map((agent) => (
-            <li key={agent.id} className="flex flex-wrap items-center gap-3 rounded-md border bg-card px-3 py-2">
-              <button type="button" className="grid min-w-0 flex-1 gap-0.5 text-left" onClick={() => setEditing({ agent })}>
+            <ItemRow key={agent.id} className="gap-3 py-2">
+              <ItemButton onClick={() => setEditing({ agent })}>
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">{agent.name}</span>
                   <Badge variant="outline">{agent.record_label}</Badge>
@@ -63,13 +64,13 @@ export function AgentsPanel() {
                   {t(`agents.tiers.${agent.tier}`, { defaultValue: agent.tier })} ·{' '}
                   {agent.tools.length > 0 ? t('agents.tools', { count: agent.tools.length }) : t('agents.noTools')}
                 </span>
-              </button>
+              </ItemButton>
               <Button size="icon" variant="ghost" aria-label={t('agents.delete')} onClick={() => setDeleting(agent)}>
                 <Trash2 aria-hidden="true" />
               </Button>
-            </li>
+            </ItemRow>
           ))}
-        </ul>
+        </ItemList>
       )}
       {editing && <AgentDialog agent={editing.agent} onClose={() => setEditing(null)} />}
       <ConfirmDialog

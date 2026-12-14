@@ -34,6 +34,7 @@ import { LOCALES, currencyLabel, currencyOptions, timezoneOptions } from './lib/
 import { PageHeader } from '@/components/ui/page-header'
 import { SettingsCard, WIDE_FIELD } from '../components/SettingsCard'
 import { Page } from '@/components/ui/page'
+import { ColorPicker } from '@/components/ui/color-picker'
 
 const DEFAULT_PICKER_COLOR = '#4f46e5'
 
@@ -316,12 +317,11 @@ function OrganizationForm({ organization }: { organization: OrganizationSettings
         >
           {(describedBy) => (
             <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="color"
+              <ColorPicker
                 aria-label={t('fields.primaryColorPicker')}
-                className="h-9 w-12 cursor-pointer rounded-md border border-input bg-background p-1"
-                value={previewColor ?? DEFAULT_PICKER_COLOR}
-                onChange={(event) => setValue('primaryColor', event.target.value, { shouldDirty: true, shouldValidate: true })}
+                value={previewColor}
+                fallback={DEFAULT_PICKER_COLOR}
+                onValueChange={(next) => setValue('primaryColor', next, { shouldDirty: true, shouldValidate: true })}
               />
               <Input
                 id="organization-primary-color"

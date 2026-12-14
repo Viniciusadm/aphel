@@ -1,5 +1,4 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
-import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -8,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { useFormulaCatalog, type FormulaCatalog, type FormulaFunction } from './api'
 import { functionDescription } from './messages'
 import { SearchInput } from '@/components/ui/search-input'
+import { Spinner } from '@/components/ui/spinner'
 
 export interface FormulaSnippet {
   text: string
@@ -64,7 +64,7 @@ export function FormulaCatalogPanel({ recordType, onInsert }: FormulaCatalogPane
       </div>
       {catalog.isPending ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <Spinner className="size-4" />
           {t('catalog.loading')}
         </p>
       ) : catalog.isError ? (

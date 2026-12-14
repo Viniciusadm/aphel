@@ -1,5 +1,5 @@
 import { useIsModuleActive } from '@/kernel/modules/registry'
-import { ArrowLeft, CornerDownLeft, Keyboard, Loader2, Search, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, CornerDownLeft, Keyboard, Search, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -19,6 +19,8 @@ import { useCommandPalette } from './context'
 import type { CreateAction } from './create-actions'
 import { matchesQuery } from './matching'
 import type { CommandGroup, PaletteCommand, PaletteMode } from './types'
+import { Spinner } from '@/components/ui/spinner'
+import { InlineInput } from '@/components/ui/inline-input'
 
 const SEARCH_DEBOUNCE_MS = 200
 const SEARCH_LIMIT = 5
@@ -310,11 +312,11 @@ function PaletteBody({ mode, onModeChange, contextCommands, createActions }: Pal
             <ArrowLeft className="size-4" aria-hidden />
           </button>
         ) : searching ? (
-          <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />
+          <Spinner className="size-4 shrink-0 text-muted-foreground" />
         ) : (
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         )}
-        <input
+        <InlineInput
           autoFocus
           value={query}
           onChange={(event) => {

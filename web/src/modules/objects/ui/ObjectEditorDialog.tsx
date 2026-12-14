@@ -21,6 +21,7 @@ import { OBJECT_KEY_MAX_LENGTH, OBJECT_KEY_PATTERN, objectsAdminApi, type Custom
 import { objectKeyFromLabel } from '@/modules/objects/ui/keys'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
+import { ColorPicker } from '@/components/ui/color-picker'
 
 const LABEL_MAX_LENGTH = 100
 const TITLE_FIELD_TYPES = ['text', 'email', 'phone', 'url']
@@ -256,12 +257,11 @@ function ObjectForm({ object, onClose, onSaved }: ObjectFormProps) {
                 onClick={() => setColor(swatch)}
               />
             ))}
-            <input
-              type="color"
+            <ColorPicker
               aria-label={t('editor.customColor')}
-              className="h-8 w-10 cursor-pointer rounded-md border border-input bg-background p-1"
+              className="h-8 w-10"
               value={color}
-              onChange={(event) => setColor(event.target.value)}
+              onValueChange={setColor}
             />
           </div>
         </fieldset>

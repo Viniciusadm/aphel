@@ -18,6 +18,7 @@ import { useStepSummary } from '../editor/summary'
 import { useAutomationLabels } from '../lib/labels'
 import { RUN_STATUSES, type Automation, type AutomationCatalog, type AutomationRunDetails, type RunStatus, type StepSpec } from '../types'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 export interface RunsPanelProps {
   automation: Automation
@@ -122,7 +123,7 @@ export function RunsPanel({ automation, catalog, schema, draftSteps }: RunsPanel
           />}
         </Field>
         <Button type="button" variant="outline" size="icon" aria-label={t('runs.refresh')} onClick={() => void runs.refetch()}>
-          <RefreshCw aria-hidden="true" className={runs.isFetching ? 'animate-spin' : undefined} />
+          {runs.isFetching ? <Spinner /> : <RefreshCw aria-hidden="true" />}
         </Button>
       </div>
       {body}

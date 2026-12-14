@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Field } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 import { OptionCard } from '@/components/ui/option-card'
 import { ToggleField } from '@/components/ui/toggle-field'
@@ -72,12 +73,11 @@ export function RoleAccessEditor({ catalog, value, onChange }: RoleAccessEditorP
             const current = areaLevel(area, value)
             const id = `role-area-${area.module}`
             return (
-              <li key={area.module} className="flex items-center justify-between gap-3 px-3 py-2">
-                <label htmlFor={id} className="text-sm">
-                  {name}
-                </label>
+              <li key={area.module} className="px-3 py-2">
+                <Field id={id} label={name} inline className="flex-nowrap justify-between gap-3 [&_label]:font-normal">
+                  {(control) => (
                 <NativeSelect
-                  id={id}
+                  {...control}
                   className="w-48"
                   value={current}
                   onValueChange={(next) => onChange(applyAreaLevel(area, value, next as 'none' | PermissionLevel, scope))}
@@ -94,6 +94,8 @@ export function RoleAccessEditor({ catalog, value, onChange }: RoleAccessEditorP
                     </option>
                   )}
                 </NativeSelect>
+                  )}
+                </Field>
               </li>
             )
           })}

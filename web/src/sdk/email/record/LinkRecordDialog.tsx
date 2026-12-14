@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notifyError, notifySuccess } from '@/components/feedback'
@@ -17,6 +16,7 @@ import { emailApi, useInvalidateThreads } from '../api'
 import { useEmailRecordTypes } from '../lib/record-types'
 import type { EmailThread } from '../types'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 interface LinkRecordDialogProps {
   thread: EmailThread
@@ -106,7 +106,7 @@ function LinkForm({ thread, onDone }: { thread: EmailThread; onDone: () => void 
           {t('actions.cancel')}
         </Button>
         <Button type="submit" disabled={!recordId || alreadyLinked || saving}>
-          {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {saving && <Spinner />}
           {t('links.submit')}
         </Button>
       </DialogFooter>

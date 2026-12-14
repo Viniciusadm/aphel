@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, type ReactNode } from 'react'
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +24,7 @@ import {
 } from './lib/values'
 import { layoutRuleStates, recordRuleValues, useConditionContext } from './use-form-rules'
 import { Alert } from '@/components/ui/alert'
+import { Spinner } from '@/components/ui/spinner'
 
 export type RecordFormMode = 'create' | 'edit'
 
@@ -278,7 +278,7 @@ export function RecordForm({
             </Button>
           )}
           <Button type="submit" disabled={busy || formFields.length === 0 || (mode === 'edit' && !isDirty)}>
-            {isSubmitting && <Loader2 className="animate-spin" aria-hidden="true" />}
+            {isSubmitting && <Spinner />}
             {label}
           </Button>
         </DialogFooter>

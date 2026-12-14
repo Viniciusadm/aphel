@@ -1,7 +1,7 @@
 import { api } from '@/api'
 import { errorMessage } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ConfirmDialog } from '@/components/feedback'
 import { Field } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast-store'
 import { fileDownloadUrl, uploadFile, useAttachments } from '@/features/files'

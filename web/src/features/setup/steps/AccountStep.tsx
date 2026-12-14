@@ -1,4 +1,3 @@
-import { LoaderCircle } from 'lucide-react'
 import type { UseFormReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -6,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { FormRow } from '@/features/settings/organization/components/FormRow'
 import { SetupStepFrame } from '@/kernel/setup'
 import type { SetupValues } from '../lib/form'
+import { Spinner } from '@/components/ui/spinner'
 
 export interface SummaryLine {
   key: string
@@ -81,7 +81,7 @@ export function AccountStep({ form, summary, error, submitting, onSubmit }: Acco
       </fieldset>
       {submitting && (
         <p role="status" className="flex items-center gap-2 rounded-md border bg-muted/30 p-3 text-sm">
-          <LoaderCircle className="size-4 shrink-0 animate-spin text-primary" aria-hidden />
+          <Spinner className="size-4 shrink-0 text-primary" />
           {t('account.submitting')}
         </p>
       )}

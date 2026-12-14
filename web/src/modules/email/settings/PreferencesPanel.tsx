@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Loader2 } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UnsavedChangesGuard, notifyError, notifySuccess } from '@/components/feedback'
@@ -12,6 +11,7 @@ import {emailApi, emailKeys, useCaptureSettings, useTrackingSettings} from '@/sd
 import { MAX_HISTORY_DAYS, validHistoryDays } from '../lib/mailbox-form'
 import type {CaptureSettings, TrackingSettings} from '@/sdk'
 import { Field } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 
 export function PreferencesPanel() {
   return (
@@ -112,7 +112,7 @@ function TrackingForm({ initial }: { initial: TrackingSettings }) {
       <p className="text-xs text-muted-foreground">{t('tracking.privacyNote')}</p>
       <div className="flex justify-end">
         <Button type="submit" disabled={!dirty || saving} className="w-full sm:w-auto">
-          {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {saving && <Spinner />}
           {t('actions.save')}
         </Button>
       </div>
@@ -210,7 +210,7 @@ function CaptureForm({ initial }: { initial: CaptureSettings }) {
       </Field>
       <div className="flex justify-end">
         <Button type="submit" disabled={!dirty || saving || !historyValid} className="w-full sm:w-auto">
-          {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {saving && <Spinner />}
           {t('actions.save')}
         </Button>
       </div>

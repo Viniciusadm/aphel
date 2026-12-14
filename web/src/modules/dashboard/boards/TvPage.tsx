@@ -1,5 +1,5 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
-import { Loader2, MonitorSmartphone } from 'lucide-react'
+import { MonitorSmartphone } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
@@ -13,6 +13,7 @@ import { devicesApi } from '@/sdk'
 import { PublicModulesSync } from '@/kernel/modules/ModulesSync'
 import { useBoards } from './api'
 import { BoardDisplay } from './BoardDisplay'
+import { Spinner } from '@/components/ui/spinner'
 
 const SAVED_BOARD = 'aphel.tv.board'
 const REFRESH_LIST_MS = 5 * 60 * 1000
@@ -71,7 +72,7 @@ function PairForm({ onPaired }: { onPaired: () => void }) {
           )}
         </Field>
         <Button type="submit" disabled={pairing || code.replace('-', '').length < 8}>
-          {pairing && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {pairing && <Spinner />}
           {t('tv.pair')}
         </Button>
       </form>
@@ -93,7 +94,7 @@ function TvScreen() {
   const boards = useBoards({ refreshMs: REFRESH_LIST_MS })
   const [chosen, setChosen] = useState<string | null>(() => localStorage.getItem(SAVED_BOARD))
 
-  if (boards.isPending) return <main className="grid min-h-dvh place-items-center"><Loader2 className="size-8 animate-spin" aria-label={t('tv.loading')} /></main>
+  if (boards.isPending) return <main className="grid min-h-dvh place-items-center"><Spinner className="size-8" aria-label={t('tv.loading')} aria-hidden={false} role="status" /></main>
   if (boards.isError) {
     if (isApiError(boards.error) && boards.error.status === 401) return <PairForm onPaired={() => void boards.refetch()} />
     return <ErrorState onRetry={() => void boards.refetch()} />

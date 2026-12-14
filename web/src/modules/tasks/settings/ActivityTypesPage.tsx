@@ -27,6 +27,7 @@ import { ACTIVITY_ICON_NAMES, DEFAULT_ACTIVITY_COLOR } from '../lib/icons'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { Field } from '@/components/ui/field'
+import { ColorPicker } from '@/components/ui/color-picker'
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
 
@@ -274,13 +275,7 @@ function ActivityTypeForm({ editing, onClose, onSaved }: ActivityTypeFormProps) 
           </Field>
           <Field id={`${formId}-color`} label={t('types.color')}>
             <div className="flex items-center gap-2">
-              <input
-                id={`${formId}-color`}
-                type="color"
-                className="h-9 w-12 shrink-0 cursor-pointer rounded-md border border-input bg-background p-1"
-                value={HEX_COLOR.test(color) ? color : DEFAULT_ACTIVITY_COLOR}
-                onChange={(event) => setColor(event.target.value)}
-              />
+              <ColorPicker id={`${formId}-color`} value={color} fallback={DEFAULT_ACTIVITY_COLOR} onValueChange={setColor} />
               <Input placeholder={t('placeholders.colorHex')} aria-label={t('types.colorHex')} value={color} onChange={(event) => setColor(event.target.value)} />
             </div>
           </Field>
