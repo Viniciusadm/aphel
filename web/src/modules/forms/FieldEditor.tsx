@@ -8,8 +8,8 @@ import { NativeSelect } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { FORMS_KEY, FIELD_KINDS, FULL_NAME_TARGET, type LeadFormOptions } from './api'
 import { slugify, type LeadFormValues } from './form'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 interface FieldEditorProps {
   index: number
@@ -120,16 +120,13 @@ export function FieldEditor({ index, total, targets, onMove, onRemove }: FieldEd
           </Field>
         )}
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <Controller
-          control={control}
-          name={`fields.${index}.required`}
-          render={({ field }) => (
-            <Checkbox checked={field.value === true} onCheckedChange={(checked) => field.onChange(checked === true)} />
-          )}
-        />
-        {t('editor.required')}
-      </label>
+      <Controller
+        control={control}
+        name={`fields.${index}.required`}
+        render={({ field }) => (
+          <ToggleField label={t('editor.required')} checked={field.value === true} onCheckedChange={field.onChange} />
+        )}
+      />
       {errors?.required && <SharedFieldError>{message(errors.required.message)}</SharedFieldError>}
     </li>
   )

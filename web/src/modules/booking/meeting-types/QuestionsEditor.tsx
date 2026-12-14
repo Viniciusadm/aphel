@@ -3,13 +3,13 @@ import { Plus, Trash2 } from 'lucide-react'
 import { Controller, useFieldArray, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { useContactFields } from '../api'
 import { FieldMessage } from '../lib/FieldMessage'
 import { QUESTION_KINDS } from '../types'
 import { MAX_QUESTIONS, NO_CONTACT_FIELD, emptyQuestion, type MeetingTypeFormValues } from './form'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 interface QuestionsEditorProps {
   control: Control<MeetingTypeFormValues>
@@ -90,10 +90,7 @@ export function QuestionsEditor({ control, register, errors }: QuestionsEditorPr
                   control={control}
                   name={`questions.${index}.required`}
                   render={({ field: input }) => (
-                    <label className="flex h-9 items-center gap-2 text-sm">
-                      <Checkbox checked={input.value} onCheckedChange={(checked) => input.onChange(checked === true)} />
-                      {t('meetingTypes.form.required')}
-                    </label>
+                    <ToggleField className="h-9" label={t('meetingTypes.form.required')} checked={input.value} onCheckedChange={(checked) => input.onChange(checked === true)} />
                   )}
                 />
               </div>

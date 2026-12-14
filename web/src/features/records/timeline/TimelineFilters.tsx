@@ -2,10 +2,12 @@ import { ListFilter } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useIsMobile } from '@/lib/use-media-query'
 import type { TimelineKindOption } from './types'
+import { CheckboxList } from '@/components/ui/checkbox-list'
+
+const ALL_TYPES = '__all__'
 
 export function TimelineFilters({ options, value, onChange }: {
   options: TimelineKindOption[]
@@ -37,16 +39,13 @@ export function TimelineFilters({ options, value, onChange }: {
             <DialogTitle>{t('timeline.filterLabel')}</DialogTitle>
             <DialogDescription>{t('timeline.filterDescription')}</DialogDescription>
           </div>
-          <fieldset className="grid gap-1">
-            <legend className="sr-only">{t('timeline.filterLabel')}</legend>
-            <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-muted">
-              <Checkbox checked={draft.length === 0} onCheckedChange={() => setDraft([])} />{t('timeline.allTypes')}
-            </label>
-            {options.map((option) => <label key={option.kind} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-muted">
-              <Checkbox checked={draft.includes(option.kind)} onCheckedChange={(checked) => setDraft((current) => checked ? [...current.filter((kind) => kind !== option.kind), option.kind] : current.filter((kind) => kind !== option.kind))} />
-              <span className="text-sm">{option.label}</span>
-            </label>)}
-          </fieldset>
+          <CheckboxList
+            bordered={false}
+            listClassName="[&_li>div]:min-h-12 [&_li>div]:items-center [&_li>div]:hover:bg-muted"
+            options={[{ value: ALL_TYPES, label: t('timeline.allTypes') }, ...options.map((option) => ({ value: option.kind, label: option.label }))]}
+            value={draft.length === 0 ? [ALL_TYPES] : draft}
+            onValueChange={(next) => setDraft(next.includes(ALL_TYPES) && draft.length > 0 ? [] : next.filter((kind) => kind !== ALL_TYPES))}
+          />
           <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
             <Button variant="outline" onClick={() => setOpen(false)}>{common('actions.cancel')}</Button>
             <Button onClick={() => { onChange(draft); setOpen(false) }}>{t('timeline.applyFilters')}</Button>

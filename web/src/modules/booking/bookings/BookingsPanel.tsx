@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,6 +17,7 @@ import { CancelBookingDialog } from './CancelBookingDialog'
 import { Field } from '@/components/ui/field'
 import { Pagination } from '@/components/ui/pagination'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 const ALL = 'all'
 
@@ -112,13 +112,7 @@ export function BookingsPanel() {
               ))}
             </NativeSelect>}
         </Field>
-        <label className="flex h-9 items-center gap-2 text-sm">
-          <Checkbox
-            checked={filters.upcoming}
-            onCheckedChange={(checked) => update({ upcoming: checked === true })}
-          />
-          {t('bookings.upcomingOnly')}
-        </label>
+        <ToggleField className="h-9" label={t('bookings.upcomingOnly')} checked={filters.upcoming} onCheckedChange={(checked) => update({ upcoming: checked === true })} />
       </div>
       {meta && <PaginationSummary page={filters.page} perPage={meta.per_page} total={meta.total} />}
       {bookings.isPending ? (

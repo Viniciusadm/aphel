@@ -28,6 +28,7 @@ import { useFilters } from '@/kernel/modules/filters'
 import { useSlotEntries } from '@/kernel/modules/slots'
 import { resolveColumnFields } from './columns'
 import { MAX_SORTS } from './query'
+import { Label } from '@/components/ui/label'
 
 const features = tableFeatures({ rowSortingFeature, rowSelectionFeature })
 type Features = typeof features
@@ -196,7 +197,7 @@ export function RecordTable({
         }}>{field.label}{current && <span>{current.direction === 'asc' ? '↑' : '↓'} {sort.findIndex((item) => item.field === field.key) + 1}</span>}</button>
       })}</div>
     </details>}
-    {selectable && (table.getIsSomePageRowsSelected() || table.getIsAllPageRowsSelected()) && <label className="flex min-h-11 items-center gap-3 text-sm"><Checkbox checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? 'indeterminate' : false} disabled={isLoading || !rows.length} onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)} />{t('table.selectPage')}</label>}
+    {selectable && (table.getIsSomePageRowsSelected() || table.getIsAllPageRowsSelected()) && <Label className="min-h-11 gap-3 font-normal"><Checkbox checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? 'indeterminate' : false} disabled={isLoading || !rows.length} onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)} />{t('table.selectPage')}</Label>}
     {isLoading ? Array.from({ length: 3 }, (_, index) => <Skeleton key={index} className="h-40 w-full" />) : rows.map((row) => <DisplayRecordProvider key={row.id} value={{ recordType, recordId: row.original.id, title: resource ? recordTitle(resource, row.original) : row.original.id }}><article className={cn('grid min-w-0 gap-2 border-b bg-card px-3 py-3', row.getIsSelected() && 'border-primary bg-accent/40', rowClassName?.(row.original))}>
       <div className="flex min-w-0 items-start gap-3">
         {selectable && <Checkbox aria-label={t('table.selectRow', { title: resource ? recordTitle(resource, row.original) : row.original.id })} checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(value === true)} />}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { CheckboxList } from '@/components/ui/checkbox-list'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DialogForm } from '@/components/ui/dialog-form'
 import { Field } from '@/components/ui/field'
@@ -61,10 +61,6 @@ export function AccessDialog({ member, roles, onClose }: AccessDialogProps) {
   const options = teamOptions(teams.data ?? [])
   const unchanged =
     roleId === member.role.id && sameSet(effectiveAdditional, initialAdditional) && sameSet(teamIds, initialTeams)
-
-  const toggle = (setter: (update: (current: string[]) => string[]) => void, id: string, checked: boolean) => {
-    setter((current) => (checked ? [...current.filter((value) => value !== id), id] : current.filter((value) => value !== id)))
-  }
 
   const mainRole = roles.find((role) => role.id === roleId)
   const heldRoles = roles.filter((role) => role.id === roleId || effectiveAdditional.includes(role.id))
@@ -142,52 +138,28 @@ export function AccessDialog({ member, roles, onClose }: AccessDialogProps) {
             )}
           </Field>
           {showAdditional ? (
-            <fieldset className="grid gap-2">
-              <legend className="text-sm font-medium">{t('users.accessDialog.additional')}</legend>
-              <p className="text-sm text-muted-foreground">{t('users.accessDialog.additionalHint')}</p>
-              {additionalOptions.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('users.accessDialog.noAdditional')}</p>
-              ) : (
-                <ul className="grid max-h-40 gap-1 overflow-y-auto rounded-lg border p-2">
-                  {additionalOptions.map((role) => (
-                    <li key={role.id}>
-                      <label className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm">
-                        <Checkbox
-                          checked={effectiveAdditional.includes(role.id)}
-                          onCheckedChange={(checked) => toggle(setAdditional, role.id, checked === true)}
-                        />
-                        {role.name}
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </fieldset>
+            <CheckboxList
+              legend={t('users.accessDialog.additional')}
+              description={t('users.accessDialog.additionalHint')}
+              empty={t('users.accessDialog.noAdditional')}
+              listClassName="max-h-40 overflow-y-auto"
+              options={additionalOptions.map((role) => ({ value: role.id, label: role.name }))}
+              value={effectiveAdditional}
+              onValueChange={setAdditional}
+            />
           ) : (
             <Button type="button" variant="link" className="h-auto justify-self-start p-0" onClick={() => setShowAdditional(true)}>
               {t('users.accessDialog.addRole')}
             </Button>
           )}
-          <fieldset className="grid gap-2">
-            <legend className="text-sm font-medium">{t('users.accessDialog.teams')}</legend>
-            {options.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t('users.accessDialog.noTeams')}</p>
-            ) : (
-              <ul className="grid max-h-56 gap-1 overflow-y-auto rounded-lg border p-2">
-                {options.map(({ team, depth }) => (
-                  <li key={team.id} style={{ paddingInlineStart: `${depth * 1.25}rem` }}>
-                    <label className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm">
-                      <Checkbox
-                        checked={teamIds.includes(team.id)}
-                        onCheckedChange={(checked) => toggle(setTeamIds, team.id, checked === true)}
-                      />
-                      {team.name}
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </fieldset>
+          <CheckboxList
+            legend={t('users.accessDialog.teams')}
+            empty={t('users.accessDialog.noTeams')}
+            listClassName="max-h-56 overflow-y-auto"
+            options={options.map(({ team, depth }) => ({ value: team.id, label: team.name, depth }))}
+            value={teamIds}
+            onValueChange={setTeamIds}
+          />
         </DialogForm>
       </DialogContent>
     </Dialog>

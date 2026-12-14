@@ -24,6 +24,7 @@ import {
   type FieldDefinition,
 } from '@/sdk'
 import { METRICS, slaApi, slaKeys, type Metric, type SlaPolicy } from './api'
+import { CheckboxList } from '@/components/ui/checkbox-list'
 
 const RULE_TYPES = new Set(['select', 'team', 'record', 'user'])
 
@@ -87,14 +88,7 @@ function RuleValues({ field, values, onChange }: { field: FieldDefinition; value
         : null
   if (choices) {
     return (
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
-        {choices.map((choice) => (
-          <label key={choice.value} className="flex items-center gap-2 text-sm">
-            <Checkbox checked={values.includes(choice.value)} onCheckedChange={(checked) => toggle(choice.value, checked === true)} />
-            {choice.label}
-          </label>
-        ))}
-      </div>
+      <CheckboxList bordered={false} listClassName="flex flex-wrap gap-x-4 gap-y-1" options={choices} value={values} onValueChange={onChange} />
     )
   }
   return (

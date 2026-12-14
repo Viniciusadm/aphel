@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -41,6 +40,7 @@ import { SetupHints } from './SetupHints'
 import { useModuleText } from './text'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 interface ModuleSettingsDialogProps {
   module: ModuleInfo
@@ -187,15 +187,13 @@ export function ModuleSettingsDialog({ module, initialViolations, enableAfterSav
                     control={control}
                     name={field.key}
                     render={({ field: control }) => (
-                      <label htmlFor={inputId} className="flex items-center gap-2 text-sm">
-                        <Checkbox
-                          id={inputId}
-                          checked={control.value === true}
-                          aria-describedby={describedBy}
-                          onCheckedChange={(checked) => control.onChange(checked === true)}
-                        />
-                        {label}
-                      </label>
+                      <ToggleField
+                        id={inputId}
+                        label={label}
+                        checked={control.value === true}
+                        onCheckedChange={control.onChange}
+                        controlProps={{ 'aria-describedby': describedBy }}
+                      />
                     )}
                   />
                   {footer}
@@ -261,10 +259,7 @@ export function ModuleSettingsDialog({ module, initialViolations, enableAfterSav
                 )}
                 {secretConfigured && <p className="text-xs text-muted-foreground">{t('settings.secretConfigured')}</p>}
                 {secretConfigured && !field.required && (
-                  <label className="flex items-center gap-2 text-xs">
-                    <Checkbox checked={clearing} onCheckedChange={(checked) => toggleClear(field.key, checked === true)} />
-                    {t('settings.clearSecret')}
-                  </label>
+                  <ToggleField className="text-xs" label={t('settings.clearSecret')} checked={clearing} onCheckedChange={(checked) => toggleClear(field.key, checked === true)} />
                 )}
                 {footer}
               </Field>

@@ -19,6 +19,7 @@ import { useOfflineQuery } from '@/pwa/offline/cache'
 import { TODAY_TASK_GROUPS, todayQueries, useTodayRange } from './api'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { Label } from '@/components/ui/label'
 
 function RecordReference({ activity }: { activity: Activity }) {
   if (!activity.record) return null
@@ -52,7 +53,7 @@ function CompleteToggle({ activity }: { activity: Activity }) {
   const done = activity.status === 'done'
   if (activity.status === 'canceled') return null
   return (
-    <label className="-m-2 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+    <Label className="-m-2 size-11 shrink-0 cursor-pointer justify-center">
       <Checkbox
         checked={done}
         disabled={toggle.isPending}
@@ -61,7 +62,7 @@ function CompleteToggle({ activity }: { activity: Activity }) {
           toggle.mutate({ id: activity.id, done: !done }, { onError: (error) => notifyError(error) })
         }
       />
-    </label>
+    </Label>
   )
 }
 

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast-store'
@@ -153,25 +152,11 @@ function RuleCard({
         <span className="text-sm font-medium">{t('settings.rules.from')}</span>
         <p className="text-xs text-muted-foreground">{t('settings.rules.fromDescription')}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <label className="inline-flex items-center gap-2 text-sm">
-            <Checkbox
-              checked={rule.from_empty}
-              disabled={!rule.enabled}
-              onCheckedChange={(checked) => onChange({ from_empty: checked === true })}
-            />
-            {t('settings.rules.noStage')}
-          </label>
+          <ToggleField label={t('settings.rules.noStage')} checked={rule.from_empty} disabled={!rule.enabled} onCheckedChange={(checked) => onChange({ from_empty: checked === true })} />
           {stages
             .filter((stage) => stage.value !== rule.target_stage)
             .map((stage) => (
-              <label key={stage.value} className="inline-flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={rule.from_stages.includes(stage.value)}
-                  disabled={!rule.enabled}
-                  onCheckedChange={(checked) => toggleFrom(stage.value, checked === true)}
-                />
-                {stage.label}
-              </label>
+              <ToggleField key={stage.value} label={stage.label} checked={rule.from_stages.includes(stage.value)} disabled={!rule.enabled} onCheckedChange={(checked) => toggleFrom(stage.value, checked === true)} />
             ))}
         </div>
       </div>

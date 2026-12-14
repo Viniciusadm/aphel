@@ -23,7 +23,7 @@ import { errorMessageKey, violationMessageKey, type FieldsMessageKey } from '../
 import { ColorInput, FieldMessage, FormAlert } from './FormControls'
 import { SortableList } from '@/components/ui/sortable-list'
 import { describedBy } from '../lib/aria'
-import { Checkbox } from '@/components/ui/checkbox'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 interface OptionErrors {
   label?: FieldsMessageKey
@@ -215,15 +215,14 @@ function OptionRow({ recordType, fieldId, fieldVersion, option, position, handle
           />
           <FieldMessage id={`${colorId}-error`} message={errors.color} />
         </div>
-        <label className="flex h-9 items-center gap-2 text-sm">
-          <Checkbox
-            checked={option.is_active}
-            disabled={update.isPending}
-            aria-label={t('options.activeLabel', { label: option.label })}
-            onCheckedChange={(checked) => void toggleActive(checked === true)}
-          />
-          <span aria-hidden>{t('options.active')}</span>
-        </label>
+        <ToggleField
+          className="h-9 items-center"
+          label={t('options.active')}
+          checked={option.is_active}
+          disabled={update.isPending}
+          onCheckedChange={(checked) => void toggleActive(checked)}
+          controlProps={{ 'aria-label': t('options.activeLabel', { label: option.label }) }}
+        />
         <Button
           type="button"
           variant="ghost"

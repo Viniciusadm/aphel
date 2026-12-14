@@ -5,7 +5,6 @@ import { momentKey } from '@/sdk'
 import { ConfirmDialog, PageLoader } from '@/components/feedback'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { toast } from '@/components/ui/toast-store'
@@ -16,6 +15,7 @@ import { useRecordTypeName } from '@/sdk'
 import type {ApprovalPolicy} from '@/sdk'
 import { PolicyEditorDialog } from './PolicyEditorDialog'
 import { PageHeader } from '@/components/ui/page-header'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 interface EditorState {
   policy: ApprovalPolicy | null
@@ -185,15 +185,7 @@ function PolicyRow({ policy, first, last, busy, onMoveUp, onMoveDown, onToggle, 
         </span>
       </div>
       <div className="flex items-center gap-1">
-        <label className="mr-2 flex items-center gap-2 text-xs text-muted-foreground">
-          <Checkbox
-            checked={policy.is_active}
-            disabled={busy}
-            aria-label={t('settings.toggle', { name: policy.name })}
-            onCheckedChange={onToggle}
-          />
-          {t('settings.active')}
-        </label>
+        <ToggleField className="mr-2 text-xs text-muted-foreground" label={t('settings.active')} checked={policy.is_active} disabled={busy} onCheckedChange={onToggle} controlProps={{ 'aria-label': t('settings.toggle', { name: policy.name }) }} />
         <Button
           type="button"
           size="icon"

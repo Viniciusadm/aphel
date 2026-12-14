@@ -6,13 +6,13 @@ import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { notifySuccess } from '@/components/feedback/notify'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { stageGuidanceApi, stageGuidanceKeys, useStageGuidance } from './api'
 import type { StageGuidance } from './types'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 const GUIDANCE_MAX_LENGTH = 20000
 const LABEL_MAX_LENGTH = 200
@@ -169,13 +169,7 @@ function GuidanceForm({ stageId, guidance }: { stageId: string; guidance: StageG
                     <Trash2 aria-hidden="true" />
                   </Button>
                 </div>
-                <label className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={item.required}
-                    onCheckedChange={(value) => update(item.uid, { required: value === true })}
-                  />
-                  {t('editor.required')}
-                </label>
+                <ToggleField label={t('editor.required')} checked={item.required} onCheckedChange={(value) => update(item.uid, { required: value === true })} />
               </li>
             )
           })}

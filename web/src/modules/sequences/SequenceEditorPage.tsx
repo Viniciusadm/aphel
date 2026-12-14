@@ -9,7 +9,6 @@ import { isApiError } from '@/api'
 import { useSession } from '@/app/session/session-context'
 import { UnsavedChangesGuard, notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
@@ -42,6 +41,7 @@ import type { Sequence, SequenceStepKind } from './types'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 const VARIABLE_EXAMPLE = '{{contact.first_name}}'
 const VARIABLE_EXAMPLES = '{{contact.first_name}}, {{company.name}}, {{user.display_name}}'
@@ -152,13 +152,12 @@ function SequenceForm({ sequence }: { sequence: Sequence | null }) {
             control={control}
             name="isActive"
             render={({ field }) => (
-              <label className="flex items-start gap-2 text-sm">
-                <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
-                <span className="grid gap-0.5">
-                  <span className="font-medium">{t('editor.active')}</span>
-                  <span className="text-muted-foreground">{t('editor.activeHint')}</span>
-                </span>
-              </label>
+              <ToggleField
+                label={t('editor.active')}
+                description={t('editor.activeHint')}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
             )}
           />
           <div className="grid gap-4 sm:grid-cols-2">

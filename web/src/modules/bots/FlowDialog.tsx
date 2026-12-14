@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { isApiError } from '@/api'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DialogForm } from '@/components/ui/dialog-form'
 import { Field } from '@/components/ui/field'
@@ -28,6 +27,7 @@ import {
   type BotMenuOption,
   type BotProfile,
 } from './api'
+import { CheckboxList } from '@/components/ui/checkbox-list'
 
 const CONTACT = 'people.person'
 const ACTIONS = ['menu', 'message', 'agent', 'handoff'] as const
@@ -284,21 +284,15 @@ export function FlowDialog({ flow, onClose }: { flow: BotFlow | null; onClose: (
                 </Field>
               </div>
               <ToggleField type="switch" label={t('editor.enabled')} checked={enabled} onCheckedChange={setEnabled} />
-              <fieldset className="grid gap-1">
-                <legend className="mb-1 text-sm font-medium">{t('editor.channels')}</legend>
-                <p className="text-xs text-muted-foreground">{t('editor.channelsHelp')}</p>
-                <div className="flex flex-wrap gap-x-4 gap-y-1">
-                  {(channels.data ?? []).map((channel) => (
-                    <label key={channel.id} className="flex items-center gap-2 text-sm">
-                      <Checkbox
-                        checked={channelIds.includes(channel.id)}
-                        onCheckedChange={(checked) => setChannelIds(checked === true ? [...channelIds, channel.id] : channelIds.filter((id) => id !== channel.id))}
-                      />
-                      {channel.name}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <CheckboxList
+                legend={t('editor.channels')}
+                description={t('editor.channelsHelp')}
+                bordered={false}
+                listClassName="flex flex-wrap gap-x-4 gap-y-1"
+                options={(channels.data ?? []).map((channel) => ({ value: channel.id, label: channel.name }))}
+                value={channelIds}
+                onValueChange={setChannelIds}
+              />
               <Field label={t('editor.greeting')} description={t('editor.greetingHelp')}>
                 {(control) => <Textarea {...control} rows={2} maxLength={1000} value={definition.greeting ?? ''} onChange={(event) => set('greeting', event.target.value || null)} />}
               </Field>

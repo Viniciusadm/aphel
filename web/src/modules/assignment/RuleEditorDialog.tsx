@@ -11,7 +11,6 @@ import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { UnsavedChangesGuard, notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -40,6 +39,7 @@ import { useLeadDistributionText, type LeadDistributionKey } from './text'
 import { Page } from '@/components/ui/page'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
+import { CheckboxList } from '@/components/ui/checkbox-list'
 
 
 interface RuleEditorDialogProps {
@@ -134,10 +134,7 @@ function MembersEditor({ control, errors, users, weighted }: MembersEditorProps)
                   control={control}
                   name={`members.${index}.away`}
                   render={({ field: input }) => (
-                    <label className="flex h-9 items-center gap-2 text-sm">
-                      <Checkbox checked={input.value} onCheckedChange={(checked) => input.onChange(checked === true)} />
-                      {t('editor.away')}
-                    </label>
+                    <ToggleField className="h-9" label={t('editor.away')} checked={input.value} onCheckedChange={(checked) => input.onChange(checked === true)} />
                   )}
                 />
                 <Button
@@ -318,28 +315,13 @@ function RoutingEditor({ control, errors, users, recordType }: RoutingEditorProp
                   control={control}
                   name={`routes.${index}.userIds`}
                   render={({ field: input }) => (
-                    <fieldset className="grid gap-1">
-                      <legend className="mb-1 text-sm">{t('editor.routeUsers')}</legend>
-                      <ul className="grid max-h-36 gap-1 overflow-y-auto rounded-md border p-2 sm:grid-cols-2">
-                        {users.map((user) => (
-                          <li key={user.id}>
-                            <label className="flex items-center gap-2 text-sm">
-                              <Checkbox
-                                checked={input.value.includes(user.id)}
-                                onCheckedChange={(checked) =>
-                                  input.onChange(
-                                    checked === true
-                                      ? [...input.value, user.id]
-                                      : input.value.filter((id) => id !== user.id),
-                                  )
-                                }
-                              />
-                              <span className="truncate">{user.display_name}</span>
-                            </label>
-                          </li>
-                        ))}
-                      </ul>
-                    </fieldset>
+                    <CheckboxList
+                      legend={t('editor.routeUsers')}
+                      listClassName="max-h-36 overflow-y-auto sm:grid-cols-2"
+                      options={users.map((user) => ({ value: user.id, label: user.display_name }))}
+                      value={input.value}
+                      onValueChange={input.onChange}
+                    />
                   )}
                 />
               </li>
@@ -507,10 +489,7 @@ export function RuleEditorDialog({ rule, onClose, presentation = 'dialog' }: Rul
               control={control}
               name="isActive"
               render={({ field }) => (
-                <label className="flex items-center gap-2 text-sm">
-                  <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
-                  {t('editor.isActive')}
-                </label>
+                <ToggleField label={t('editor.isActive')} checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
               )}
             />
           </div>
@@ -525,10 +504,7 @@ export function RuleEditorDialog({ rule, onClose, presentation = 'dialog' }: Rul
               control={control}
               name="routingEnabled"
               render={({ field }) => (
-                <label className="flex items-center gap-2 text-sm font-medium">
-                  <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
-                  {t('editor.routing')}
-                </label>
+                <ToggleField label={t('editor.routing')} checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
               )}
             />
             <p className="text-sm text-muted-foreground">{t('editor.routingHint')}</p>

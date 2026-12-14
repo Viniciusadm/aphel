@@ -3,7 +3,6 @@ import { Check, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DialogForm } from '@/components/ui/dialog-form'
 import { ErrorState } from '@/components/ui/error-state'
@@ -18,6 +17,7 @@ const AI_FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp
 const MAX_FILES = 5
 import { AI_FIELDS_KEY, aiFieldsApi, aiFieldsKeys, useRecordDecisions, type AiDecision } from './api'
 import { Spinner } from '@/components/ui/spinner'
+import { CheckboxList } from '@/components/ui/checkbox-list'
 
 export const STATUS_VARIANT: Record<string, 'secondary' | 'warning' | 'success' | 'outline'> = {
   applied: 'success',
@@ -175,8 +175,6 @@ function FillDialog({
 }) {
   const t = useModuleTranslation(AI_FIELDS_KEY)
   const [selected, setSelected] = useState<string[]>([])
-  const toggle = (id: string, checked: boolean) =>
-    setSelected((current) => (checked ? [...current, id] : current.filter((item) => item !== id)))
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
@@ -193,23 +191,16 @@ function FillDialog({
           pending={pending}
           submitDisabled={pending}
         >
-          <ul className="grid gap-2">
-            {files.map((file) => {
-              const checked = selected.includes(file.id)
-              return (
-                <li key={file.id}>
-                  <label className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                      checked={checked}
-                      disabled={!checked && selected.length >= MAX_FILES}
-                      onCheckedChange={(value) => toggle(file.id, value === true)}
-                    />
-                    <span className="truncate">{file.name}</span>
-                  </label>
-                </li>
-              )
-            })}
-          </ul>
+          <CheckboxList
+            bordered={false}
+            options={files.map((file) => ({
+              value: file.id,
+              label: file.name,
+              disabled: !selected.includes(file.id) && selected.length >= MAX_FILES,
+            }))}
+            value={selected}
+            onValueChange={setSelected}
+          />
         </DialogForm>
       </DialogContent>
     </Dialog>

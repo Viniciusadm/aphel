@@ -5,7 +5,6 @@ import { Controller, useForm, useWatch, type Control } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { notifySuccess } from '@/components/feedback'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -33,6 +32,7 @@ import {
 import { QuestionsEditor } from './QuestionsEditor'
 import { Field } from '@/components/ui/field'
 import { publicUrl } from '@/sdk/app-base'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 interface MeetingTypeDialogProps {
   meetingType: MeetingTypeResponse | null
@@ -228,20 +228,14 @@ export function MeetingTypeDialog({ meetingType, onClose }: MeetingTypeDialogPro
               control={control}
               name="spamProtection"
               render={({ field }) => (
-                <label className="flex items-center gap-2 text-sm">
-                  <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
-                  {t('meetingTypes.form.spamProtection')}
-                </label>
+                <ToggleField label={t('meetingTypes.form.spamProtection')} checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
               )}
             />
             <Controller
               control={control}
               name="isActive"
               render={({ field }) => (
-                <label className="flex items-center gap-2 text-sm">
-                  <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
-                  {t('meetingTypes.form.active')}
-                </label>
+                <ToggleField label={t('meetingTypes.form.active')} checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
               )}
             />
           </div>

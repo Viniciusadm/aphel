@@ -31,6 +31,7 @@ import { FormPreview } from './FormPreview'
 import { Alert } from '@/components/ui/alert'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 interface ServerFieldError {
   field: string
@@ -160,16 +161,13 @@ function EditorBody({ form, onCancel, onSaved }: EditorBodyProps) {
                   <p className="text-xs text-muted-foreground">{t('editor.actingUserHelp')}</p>
                   </>}
                 </Field>
-                <label className="flex items-center gap-2 text-sm">
-                  <Controller
-          control={control}
-          name="is_active"
-          render={({ field }) => (
-            <Checkbox checked={field.value === true} onCheckedChange={(checked) => field.onChange(checked === true)} />
-          )}
-        />
-                  {t('editor.isActive')}
-                </label>
+                <Controller
+                  control={control}
+                  name="is_active"
+                  render={({ field }) => (
+                    <ToggleField label={t('editor.isActive')} checked={field.value === true} onCheckedChange={field.onChange} />
+                  )}
+                />
               </section>
 
               <section className="grid gap-3" aria-labelledby={`${formId}-fields`}>

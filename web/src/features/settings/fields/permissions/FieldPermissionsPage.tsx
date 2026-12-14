@@ -27,8 +27,8 @@ import { applyToColumn, cellKey, changedCells, draftEntries, isConfigurable, mat
 import { PageHeader } from '@/components/ui/page-header'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { NativeSelect } from '@/components/ui/native-select'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Page } from '@/components/ui/page'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 export function FieldPermissionsPage() {
   const { recordType = '' } = useParams()
@@ -159,10 +159,7 @@ function MatrixEditor({ recordType, recordTypeLabel, matrix, onReload }: MatrixE
         </div>
       )}
       {configurableRoles.length === 0 && <p className="text-sm text-muted-foreground">{t('noRoles')}</p>}
-      <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Checkbox checked={showInactive} onCheckedChange={(checked) => setShowInactive(checked === true)} />
-        {t('showInactive')}
-      </label>
+      <ToggleField className="text-muted-foreground" label={t('showInactive')} checked={showInactive} onCheckedChange={(checked) => setShowInactive(checked === true)} />
       {fields.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (

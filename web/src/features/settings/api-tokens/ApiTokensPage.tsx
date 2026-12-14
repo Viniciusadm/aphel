@@ -6,7 +6,6 @@ import { useSession } from '@/app/session/session-context'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -39,6 +38,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 const EXPIRATION_OPTIONS = ['30', '90', '365', 'never'] as const
 type ExpirationOption = (typeof EXPIRATION_OPTIONS)[number]
@@ -73,13 +73,7 @@ export function ApiTokensPage() {
         }
       />
       {canSeeAll && (
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={owner === 'all'}
-            onCheckedChange={(checked) => setOwner(checked === true ? 'all' : 'mine')}
-          />
-          {t('showAll')}
-        </label>
+        <ToggleField label={t('showAll')} checked={owner === 'all'} onCheckedChange={(checked) => setOwner(checked === true ? 'all' : 'mine')} />
       )}
       {tokens.isPending ? (
         <div className="grid gap-2" aria-busy="true">
@@ -286,14 +280,7 @@ function CreateTokenForm({ onCancel, onCreated }: CreateTokenFormProps) {
                   <div className="flex gap-4">
                     {[group.read, group.write].map((scope) =>
                       scope ? (
-                        <label key={scope.scope} className="flex items-center gap-1.5 text-sm">
-                          <Checkbox
-                            checked={selected.includes(scope.scope)}
-                            aria-label={scope.scope}
-                            onCheckedChange={(checked) => toggle(scope.scope, checked === true)}
-                          />
-                          {t(`access.${scope.access as 'read' | 'write'}`)}
-                        </label>
+                        <ToggleField key={scope.scope} label={t(`access.${scope.access as 'read' | 'write'}`)} checked={selected.includes(scope.scope)} onCheckedChange={(checked) => toggle(scope.scope, checked === true)} controlProps={{ 'aria-label': scope.scope }} />
                       ) : null,
                     )}
                   </div>

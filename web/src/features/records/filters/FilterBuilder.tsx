@@ -2,7 +2,6 @@ import { FolderPlus, Link2, Plus, Trash2, X } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
 import { useFieldSchema } from '../api'
 import { useAggregateSchema, type AggregateRelation } from '../aggregates'
@@ -33,6 +32,7 @@ import { describeNode, operatorLabel } from './summary'
 import { useSummaryContext } from './useSummaryContext'
 import { ValueInput } from './ValueInput'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 export interface FilterBuilderProps {
   schema: FieldSchema
@@ -308,10 +308,7 @@ function RelatedEditor({ node, context, onRemove }: RelatedEditorProps) {
             ),
           )}
         </NativeSelect>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={node.none} onCheckedChange={(checked) => replace({ ...node, none: checked === true })} />
-          {t('filters.relatedNone')}
-        </label>
+        <ToggleField label={t('filters.relatedNone')} checked={node.none} onCheckedChange={(checked) => replace({ ...node, none: checked === true })} />
         <Button variant="ghost" size="sm" className="ml-auto" onClick={onRemove}>
           <Trash2 aria-hidden />
           {t('filters.removeRelated')}

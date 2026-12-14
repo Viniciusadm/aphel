@@ -7,7 +7,6 @@ import { api, isApiError } from '@/api'
 import type { components } from '@/modules/esign/api-types'
 import { useSession } from '@/app/session/session-context'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -28,6 +27,7 @@ import { ToggleField } from '@/components/ui/toggle-field'
 import { EmailSignedDialog } from './EmailSignedDialog'
 import { REQUEST_TONES, SIGNER_TONES } from './status'
 import { Spinner } from '@/components/ui/spinner'
+import { CheckboxList } from '@/components/ui/checkbox-list'
 
 type Deal = components['schemas']['DealResponse']
 type Contact = components['schemas']['ContactResponse']
@@ -275,7 +275,6 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
     retry: false,
     staleTime: 0,
   })
-  const toggleFile = (id: string, checked: boolean) => setFileIds(checked ? [...chosen, id] : chosen.filter((value) => value !== id))
   const contactSuggestion =
     contact.data?.email && !signers.some((signer) => signer.contact_id === contact.data?.id) ? contact.data : null
 
@@ -383,18 +382,14 @@ function SendDialog({ recordType, recordId, providers, open, onOpenChange }: Sen
             ) : pdfs.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('dialog.noPdf')}</p>
             ) : (
-              <div className="grid max-h-48 gap-2 overflow-y-auto">
-                {pdfs.map((attachment) => (
-                  <label key={attachment.id} className="flex min-w-0 items-center gap-2 text-sm">
-                    <Checkbox
-                      checked={chosen.includes(attachment.file.id)}
-                      disabled={pending}
-                      onCheckedChange={(checked) => toggleFile(attachment.file.id, checked === true)}
-                    />
-                    <span className="truncate">{attachment.file.original_name}</span>
-                  </label>
-                ))}
-              </div>
+              <CheckboxList
+                bordered={false}
+                listClassName="max-h-48 overflow-y-auto"
+                disabled={pending}
+                options={pdfs.map((attachment) => ({ value: attachment.file.id, label: attachment.file.original_name }))}
+                value={chosen}
+                onValueChange={setFileIds}
+              />
             )}
           </fieldset>
           {selfSigning && check.isError && (
