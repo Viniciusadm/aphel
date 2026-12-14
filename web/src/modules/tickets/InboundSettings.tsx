@@ -14,8 +14,10 @@ import { ToggleField } from '@/components/ui/toggle-field'
 import { modulesApi, modulesKeys } from '@/kernel/modules/api'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { useIsModuleActive } from '@/kernel/modules/registry'
+import { Slot } from '@/kernel/modules/Slot'
 import { SettingsCard, WIDE_FIELD } from '@/sdk'
 import { TRIAGE_PATH } from './triage-api'
+import { TICKET_RECORD_TYPE } from './resource'
 
 const MODULE = 'tickets'
 const MAX_REOPEN_DAYS = 90
@@ -26,6 +28,7 @@ interface InboundValues {
   automatic_senders: string
   reopen_days: string
   create_from_calls: boolean
+  assignment_rule_id: string | null
 }
 
 const inboundKeys = [...modulesKeys.all, 'detail', MODULE] as const
@@ -41,6 +44,7 @@ function valuesOf(settings: Record<string, unknown>): InboundValues {
     automatic_senders: typeof settings.automatic_senders === 'string' ? settings.automatic_senders : '',
     reopen_days: settings.reopen_days == null ? '7' : String(settings.reopen_days),
     create_from_calls: settings.create_from_calls !== false,
+    assignment_rule_id: typeof settings.assignment_rule_id === 'string' && settings.assignment_rule_id ? settings.assignment_rule_id : null,
   }
 }
 
@@ -55,6 +59,7 @@ function InboundForm({ initial }: { initial: InboundValues }) {
   const t = useModuleTranslation(MODULE)
   const queryClient = useQueryClient()
   const telephony = useIsModuleActive('telephony')
+  const assignment = useIsModuleActive('assignment')
   const [values, setValues] = useState(initial)
   const [error, setError] = useState<string | null>(null)
   const set = <K extends keyof InboundValues>(key: K, value: InboundValues[K]) => setValues((current) => ({ ...current, [key]: value }))
@@ -68,6 +73,7 @@ function InboundForm({ initial }: { initial: InboundValues }) {
         automatic_senders: values.automatic_senders.trim() || null,
         reopen_days: days,
         create_from_calls: values.create_from_calls,
+        assignment_rule_id: values.assignment_rule_id,
       })
     },
     onSuccess: () => {
@@ -119,6 +125,27 @@ function InboundForm({ initial }: { initial: InboundValues }) {
           />
         )}
       </SettingsCard>
+      {assignment && (
+        <SettingsCard title={t('inbound.distribution.title')} description={t('inbound.distribution.description')} disabled={save.isPending}>
+          <div className={`${WIDE_FIELD} grid gap-2`}>
+            <Slot
+              name="assignment.ruleSelect"
+              props={{
+                recordType: TICKET_RECORD_TYPE,
+                value: values.assignment_rule_id,
+                onChange: (ruleId) => set('assignment_rule_id', ruleId),
+                disabled: save.isPending,
+              }}
+            />
+            <p className="text-sm text-muted-foreground">
+              {t('inbound.distribution.rules')}{' '}
+              <Link to="/settings/assignment" className="text-primary underline-offset-4 hover:underline">
+                {t('inbound.distribution.open')}
+              </Link>
+            </p>
+          </div>
+        </SettingsCard>
+      )}
       <SettingsCard title={t('inbound.triage.title')} description={t('inbound.triage.description')} disabled={save.isPending}>
         <ToggleField
           type="switch"

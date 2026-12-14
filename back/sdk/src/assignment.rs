@@ -10,11 +10,29 @@ pub struct AssignedCreate<'a> {
     pub source: &'a str,
     pub idempotency_key: String,
 }
+const WORKLOAD_OPEN_WHILE_EMPTY: &str = "assignment.workload_open_while_empty";
 pub trait AssignmentTraits {
     fn workload(self, mapping: WorkloadMapping) -> Self;
     fn workload_mapping(&self) -> Result<Option<WorkloadMapping>, AppError>;
+    fn workload_open_while_empty(self, fields: &[&str]) -> Self;
+    fn workload_open_fields(&self) -> Vec<String>;
 }
 impl AssignmentTraits for EntityTraits {
+    fn workload_open_while_empty(self, fields: &[&str]) -> Self {
+        self.with_trait_data(WORKLOAD_OPEN_WHILE_EMPTY, serde_json::json!(fields))
+    }
+    fn workload_open_fields(&self) -> Vec<String> {
+        self.trait_data(WORKLOAD_OPEN_WHILE_EMPTY)
+            .and_then(serde_json::Value::as_array)
+            .map(|fields| {
+                fields
+                    .iter()
+                    .filter_map(serde_json::Value::as_str)
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
     fn workload(self, mapping: WorkloadMapping) -> Self {
         self.with_trait_data(
             WORKLOAD.key(),
@@ -69,6 +87,22 @@ pub trait AssignmentSelector: Send + Sync {
         ctx: &crate::Ctx<'_>,
         request: AssignedCreate<'_>,
     ) -> Result<Option<crate::platform::application::shared::RecordRef>, AppError>;
+
+    async fn assign_record(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        request: AssignedRecord<'_>,
+    ) -> Result<Option<aphel_kernel::domain::UserId>, AppError>;
+}
+
+pub struct AssignedRecord<'a> {
+    pub rule: &'a str,
+    pub record: crate::platform::application::shared::RecordRef,
+    pub values: &'a serde_json::Map<String, serde_json::Value>,
+    pub owner_field: &'a str,
+    pub source: &'a str,
+    pub idempotency_key: String,
+    pub keep: Option<&'a aphel_kernel::domain::UserId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

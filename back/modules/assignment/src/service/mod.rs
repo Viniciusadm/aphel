@@ -23,6 +23,7 @@ use aphel_sdk::platform::application::organization_admin::{ListWindow, Listing};
 use aphel_sdk::platform::application::shared::{RecordRef, RecordType, ensure_version};
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::{AccessScope, Permission};
+use aphel_sdk::platform::domain::fields::FieldType;
 
 mod distribution;
 
@@ -234,10 +235,11 @@ fn parse_routing(input: &RoutingInput, violations: &mut Vec<FieldViolation>) -> 
         violations.push(FieldViolation::new("routing.field", "is required"));
     }
     let fallback = input.fallback.unwrap_or(RoutingFallback::Members);
-    if input.routes.is_empty() || input.routes.len() > MAX_ROUTES {
+    let min_routes = usize::from(fallback != RoutingFallback::FieldTeam);
+    if input.routes.len() < min_routes || input.routes.len() > MAX_ROUTES {
         violations.push(FieldViolation::new(
             "routing.routes",
-            format!("must have between 1 and {MAX_ROUTES} routes"),
+            format!("must have between {min_routes} and {MAX_ROUTES} routes"),
         ));
         return None;
     }
@@ -657,6 +659,15 @@ async fn apply_command(
             "is not a field of this record type",
         ));
     }
+    if let (Some(_), Some(routing)) = (&target, &rule.routing)
+        && routing.fallback == RoutingFallback::FieldTeam
+        && !is_team_field(ctx, &rule.record_type, &routing.field)
+    {
+        violations.push(FieldViolation::new(
+            "routing.fallback",
+            "the members of the record's team can only be used when the routing field is a team",
+        ));
+    }
     let needs_members = rule
         .routing
         .as_ref()
@@ -676,6 +687,14 @@ async fn apply_command(
             violations,
         ))
     }
+}
+
+fn is_team_field(ctx: &Ctx<'_>, record_type: &str, field: &str) -> bool {
+    ctx.registry().require(record_type).is_ok_and(|definition| {
+        definition.system_fields.iter().any(|system| {
+            system.key.as_str() == field && system.field_type.base_type() == FieldType::Team
+        })
+    })
 }
 
 async fn validate_target(

@@ -45,7 +45,7 @@ export const ruleFormSchema = z
     members: z.array(memberSchema),
     routingEnabled: z.boolean(),
     routingField: z.string(),
-    fallback: z.enum(['members', 'none']),
+    fallback: z.enum(['members', 'none', 'field_team']),
     routes: z.array(routeSchema),
   })
   .superRefine((values, context) => {
@@ -67,7 +67,7 @@ export const ruleFormSchema = z
       if (!values.routingField) {
         context.addIssue({ code: 'custom', message: 'validation.routingField', path: ['routingField'] })
       }
-      if (values.routes.length === 0) {
+      if (values.routes.length === 0 && values.fallback !== 'field_team') {
         context.addIssue({ code: 'custom', message: 'validation.routesRequired', path: ['routes'] })
       }
     }

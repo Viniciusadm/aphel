@@ -121875,14 +121875,16 @@
           "import",
           "booking",
           "lead_form",
-          "plugin"
+          "plugin",
+          "setting"
         ]
       },
       "LeadDistributionFallback": {
         "type": "string",
         "enum": [
           "members",
-          "none"
+          "none",
+          "field_team"
         ]
       },
       "LeadDistributionMemberRequest": {
@@ -122274,6 +122276,7 @@
           "members",
           "route",
           "fallback",
+          "field_team",
           "unassigned"
         ]
       },

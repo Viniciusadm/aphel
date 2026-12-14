@@ -67,6 +67,44 @@ impl AssignmentSelector for NativeAssignmentSelector {
         }
     }
 
+    async fn assign_record(
+        &self,
+        ctx: &Ctx<'_>,
+        request: aphel_sdk::assignment::AssignedRecord<'_>,
+    ) -> Result<Option<UserId>, AppError> {
+        let source = crate::domain::AssignmentSource::parse(request.source)
+            .ok_or_else(|| AppError::Validation("invalid assignment source".into()))?;
+        if let Some(current) = request.keep
+            && crate::service::is_eligible(ctx, request.rule, request.values, current).await?
+        {
+            return Ok(Some(current.clone()));
+        }
+        let writer = crate::service::AutomationOwner {
+            ctx,
+            scope: ctx.scope,
+            record: &request.record,
+            field: request.owner_field,
+        };
+        let result = crate::service::assign(
+            ctx,
+            crate::service::AssignRequest {
+                rule_id: request.rule,
+                record_type: request.record.record_type.as_str(),
+                record: Some(request.record.clone()),
+                values: request.values,
+                source,
+                idempotency_key: Some(request.idempotency_key),
+            },
+            &writer,
+        )
+        .await;
+        match result {
+            Ok(outcome) => Ok(outcome.user_id().cloned()),
+            Err(AppError::Coded { code, .. }) if code == crate::service::RULE_NOT_FOUND => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
     async fn create_assigned(
         &self,
         ctx: &Ctx<'_>,

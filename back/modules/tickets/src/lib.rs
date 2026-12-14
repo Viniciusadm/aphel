@@ -2,6 +2,7 @@ mod agent_tools;
 mod ai_context;
 mod call_intake;
 mod conversation;
+mod distribution;
 mod hooks;
 mod identify;
 mod intake;
@@ -16,6 +17,7 @@ mod triggers;
 mod widgets;
 
 use aphel_contract_automation::AutomationBuilder;
+use aphel_sdk::assignment::AssignmentTraits;
 use std::sync::Arc;
 
 use aphel_contract_crm::CrmRecordTypes;
@@ -123,6 +125,8 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
                     .primary_type()
                     .localized_labels(labels("Tickets"))
                     .singular_labels(labels("Ticket"))
+                    .owner_assigned_later()
+                    .workload_open_while_empty(&["resolved_at", "closed_at"])
                     .related_record("requester_id", RecordType::CONTACT)
                     .related_record("organization_id", RecordType::COMPANY)
                     .free_text_fields(&["description"]),
@@ -284,7 +288,16 @@ impl Module for TicketsModule {
                 .help("Um início de endereço por linha, como noreply ou nao.responda: e-mails de endereços que começam assim são separados como ofertas na triagem, sem passar pela IA")
                 .default_value(serde_json::json!(triage::DEFAULT_AUTOMATIC)),
             )
+            .setting(
+                SettingField::new(
+                    distribution::SETTING_ASSIGNMENT_RULE,
+                    "Regra de distribuição",
+                    SettingKind::Text,
+                )
+                .help("Regra que escolhe o responsável dos chamados que chegam sem um, e de novo quando o chamado muda de equipe; sem regra, o chamado fica na fila da equipe"),
+            )
             .optional("ai")
+            .optional("assignment")
             .owned_tables(&[
                 TABLE,
                 "ticket_sequence",
@@ -380,6 +393,9 @@ impl Module for TicketsModule {
         .consumer(|env| call_intake::CallIntake::shared(env.pool.clone(), env.record_types.clone()))
         .consumer(|env| {
             service_tasks::ServiceTasks::shared(env.pool.clone(), env.record_types.clone())
+        })
+        .consumer(|env| {
+            distribution::Distribution::shared(env.pool.clone(), env.record_types.clone())
         })
         .triggers(triggers::ticket_triggers());
         app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(Arc::new(

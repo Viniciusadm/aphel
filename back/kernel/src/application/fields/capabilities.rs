@@ -31,6 +31,7 @@ pub const WEB_PATH_TRAIT: &str = "ui.web_path";
 pub const PLURAL_LABELS_TRAIT: &str = "ui.plural_labels";
 pub const SINGULAR_LABELS_TRAIT: &str = "ui.singular_labels";
 pub const PRIMARY_TYPE_TRAIT: &str = "ui.primary_type";
+pub const OWNER_ASSIGNED_LATER_TRAIT: &str = "records.owner_assigned_later";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EntityTraits {
@@ -92,6 +93,10 @@ impl EntityTraits {
 
     pub fn primary_type(self) -> Self {
         self.with_trait(PRIMARY_TYPE_TRAIT)
+    }
+
+    pub fn owner_assigned_later(self) -> Self {
+        self.with_trait(OWNER_ASSIGNED_LATER_TRAIT)
     }
 
     pub fn bulk_fields(mut self, fields: &[&str]) -> Self {

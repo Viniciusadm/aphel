@@ -28,7 +28,7 @@
     "security": "Account security",
     "securityLog": "Security events",
     "privacy": "Privacy",
-    "leadDistribution": "Lead distribution",
+    "leadDistribution": "Assignment rules",
     "forecast": "Revenue forecast",
     "dealTeamRoles": "Sales team functions",
     "products": "Products and items",
@@ -471,7 +471,7 @@
       "description": "Shared templates, blocklist, tracking and contact capture for the whole organization."
     },
     "leadDistribution": {
-      "description": "Rules to distribute new leads across the team."
+      "description": "Rules that pick the owner of new records, such as tickets and leads."
     },
     "integrations": {
       "description": "Connect email, calendar and other services."

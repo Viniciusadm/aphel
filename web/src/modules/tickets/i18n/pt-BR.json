@@ -205,6 +205,12 @@
       "noTriage": "Ligado, sem triagem: toda mensagem nova abre chamado.",
       "configure": "Configurar",
       "review": "Ver"
+    },
+    "distribution": {
+      "title": "Responsável pelos chamados",
+      "description": "Quem fica responsável pelos chamados que chegam sem responsável, e de novo quando um chamado muda de equipe.",
+      "rules": "Sem regra, o chamado fica sem responsável, na fila da equipe. Crie e ajuste as regras, inclusive ausências de quem está de férias, em",
+      "open": "Distribuição de responsáveis"
     }
   },
   "agentNote": {

@@ -12,8 +12,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { useSimulation, type DistributionRule } from './api'
+import { useDistributionTeams, useSimulation, type DistributionRule } from './api'
 import { Field } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
+import { useFields } from '@/sdk'
 
 const DEFAULT_COUNT = 10
 const MAX_COUNT = 50
@@ -29,6 +31,11 @@ export function SimulationDialog({ rule, onClose }: SimulationDialogProps) {
   const [count, setCount] = useState(DEFAULT_COUNT)
   const [value, setValue] = useState('')
   const routingField = rule.routing?.field
+  const fields = useFields(rule.record_type)
+  const teams = useDistributionTeams()
+  const field = (fields.data ?? []).find((candidate) => candidate.key === routingField)
+  const fieldLabel = field?.label ?? ''
+  const teamField = field?.field_type === 'team'
   const { mutate } = simulation
 
   useEffect(() => {
@@ -68,8 +75,22 @@ export function SimulationDialog({ rule, onClose }: SimulationDialogProps) {
               onChange={(event) => setCount(event.target.valueAsNumber)}
             />}
           </Field>
-          {routingField && (
-            <Field label={t('simulation.value', { field: routingField })} className="min-w-40 flex-1">
+          {routingField && teamField && (
+            <Field label={t('simulation.value', { field: fieldLabel })} className="min-w-40 flex-1">
+              {(control) => (
+                <NativeSelect {...control} value={value} onValueChange={setValue}>
+                  <option value="">{t('simulation.anyTeam')}</option>
+                  {(teams.data ?? []).map((team) => (
+                    <option key={team.id} value={team.id}>
+                      {team.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </Field>
+          )}
+          {routingField && !teamField && fields.isSuccess && (
+            <Field label={t('simulation.value', { field: fieldLabel })} className="min-w-40 flex-1">
               {(control) => <Input
                 {...control}
                 placeholder={t('simulation.valuePlaceholder')}
@@ -89,7 +110,9 @@ export function SimulationDialog({ rule, onClose }: SimulationDialogProps) {
                 ? t('simulation.selection.route', { index: (result.route_index ?? 0) + 1 })
                 : t(`simulation.selection.${result.selection}`)}
             </p>
-            {result.selection === 'unassigned' ? (
+            {result.selection === 'unassigned' && rule.routing?.fallback === 'field_team' ? (
+              <p className="text-sm">{t('simulation.chooseTeam')}</p>
+            ) : result.selection === 'unassigned' ? (
               <p className="text-sm">{t('simulation.unassigned')}</p>
             ) : result.recipients.length === 0 ? (
               <p className="text-sm">{t('simulation.nobody')}</p>

@@ -40,15 +40,17 @@ impl DistributionStrategy {
 pub(crate) enum RoutingFallback {
     Members,
     Unassigned,
+    FieldTeam,
 }
 
 impl RoutingFallback {
-    pub(crate) const ALL: [Self; 2] = [Self::Members, Self::Unassigned];
+    pub(crate) const ALL: [Self; 3] = [Self::Members, Self::Unassigned, Self::FieldTeam];
 
     pub(crate) fn as_str(&self) -> &'static str {
         match self {
             Self::Members => "members",
             Self::Unassigned => "none",
+            Self::FieldTeam => "field_team",
         }
     }
 
@@ -115,6 +117,7 @@ pub enum RouteSelection {
     Members,
     Route(usize),
     Fallback,
+    FieldTeam,
     Unassigned,
 }
 
@@ -131,6 +134,7 @@ impl RouteSelection {
             Self::Members => "members",
             Self::Route(_) => "route",
             Self::Fallback => "fallback",
+            Self::FieldTeam => "field_team",
             Self::Unassigned => "unassigned",
         }
     }
@@ -153,6 +157,8 @@ pub(crate) fn select_route(routing: Option<&Routing>, record_values: &[String]) 
         None => match routing.fallback {
             RoutingFallback::Members => RouteSelection::Fallback,
             RoutingFallback::Unassigned => RouteSelection::Unassigned,
+            RoutingFallback::FieldTeam if record_values.is_empty() => RouteSelection::Unassigned,
+            RoutingFallback::FieldTeam => RouteSelection::FieldTeam,
         },
     }
 }
@@ -283,16 +289,18 @@ pub enum AssignmentSource {
     Booking,
     LeadForm,
     Plugin,
+    Setting,
 }
 
 impl AssignmentSource {
-    pub(crate) const ALL: [Self; 6] = [
+    pub(crate) const ALL: [Self; 7] = [
         Self::Automation,
         Self::IncomingWebhook,
         Self::Import,
         Self::Booking,
         Self::LeadForm,
         Self::Plugin,
+        Self::Setting,
     ];
 
     pub(crate) fn parse(value: &str) -> Option<Self> {
@@ -309,6 +317,7 @@ impl AssignmentSource {
             Self::Booking => "booking",
             Self::LeadForm => "lead_form",
             Self::Plugin => "plugin",
+            Self::Setting => "setting",
         }
     }
 }

@@ -274,6 +274,9 @@ impl GenericRecordHandler {
         values.extend(input.clone());
         if mode == WriteMode::Create
             && !ctx.scope.is_system()
+            && !definition
+                .capabilities
+                .has_trait(crate::application::fields::capabilities::OWNER_ASSIGNED_LATER_TRAIT)
             && let Some(owner) = &definition.owner_column
             && let Some(field) = definition
                 .system_fields

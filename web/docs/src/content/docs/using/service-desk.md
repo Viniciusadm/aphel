@@ -48,6 +48,17 @@ Email auto-replies and bounces never open or reopen tickets. The **Open tickets 
 
 The **Conversations** section of the ticket lists its conversations, and the agent replies from the inbox. The first reply a person sends in a linked conversation fills **First response** and stops the first-response SLA clock; notices sent by automations don't count.
 
+## Ticket assignee
+
+Tickets that arrive without an assignee get one from a distribution rule (see [Lead distribution](/_aphel/docs/using/leads/#lead-distribution)). Choose the rule in the **Responsável pelos chamados** card of the `tickets` module settings (**Integrações › Inteligência artificial › Entrada**). It needs the `assignment` module and the `assignment.manage` permission.
+
+- The rule runs for every ticket created without an assignee: from messages, triage (also when someone converts a message by hand), phone calls, the customer portal, AI agents and the **New ticket** form left without an assignee. Whoever creates or converts the ticket is recorded in **Created by** and does not become the assignee.
+- When a ticket moves to another team, the rule runs again. The current assignee stays when they can still receive tickets under the rule (for example, a member of the new team); otherwise someone else is chosen. Changing the team and the assignee in the same edit keeps the assignee you chose.
+- Resolved and closed tickets are not distributed.
+- Without a rule, or when the rule finds nobody, the ticket stays unassigned in its team's queue.
+
+The usual rule distributes by team: record type **Tickets**, routing by **Responsible team**, and **Distribute among the members of the record's team** when no route matches, with no routes. Each ticket then goes to someone on its own team, and people who join or leave a team start or stop receiving tickets without changing the rule. With **Least loaded**, the count is of the tickets each person has that are not resolved or closed, and a tie goes to whoever waited longest.
+
 ## Service tasks
 
 Each service in **Serviços** can list **Tarefas do serviço**, one per line. When a ticket gets the service, on creation or when the AI classifies it, those tasks are created linked to the ticket, without an owner (they stay with the team) or with the ticket owner when it has one. Later, when the ticket gets an owner, the tasks without an owner follow it.

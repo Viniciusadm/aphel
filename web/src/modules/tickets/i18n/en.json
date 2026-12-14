@@ -205,6 +205,12 @@
       "noTriage": "On, without triage: every new message opens a ticket.",
       "configure": "Set up",
       "review": "View"
+    },
+    "distribution": {
+      "title": "Ticket assignee",
+      "description": "Who becomes responsible for tickets that arrive without an assignee, and again when a ticket moves to another team.",
+      "rules": "Without a rule, the ticket stays unassigned, in the team's queue. Create and adjust the rules, including absences of people on vacation, in",
+      "open": "Assignment rules"
     }
   },
   "agentNote": {

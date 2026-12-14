@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
-import { ASSIGNMENT_MANAGE, ListSkeleton, RequirePermission } from '@/sdk'
+import { ASSIGNMENT_MANAGE, ListSkeleton, RequirePermission, useFields } from '@/sdk'
 import { leadDistributionApi, useDistributionMutation, useDistributionRules, type DistributionRule } from './api'
 import { AssignmentHistoryDialog } from './AssignmentHistoryDialog'
 import { SimulationDialog } from './SimulationDialog'
@@ -115,7 +115,7 @@ function LeadDistributionSection() {
                     <div className="font-medium">{rule.name}</div>
                     {rule.routing && (
                       <div className="text-xs text-muted-foreground">
-                        {t('routed', { field: rule.routing.field })}
+                        <RoutedBy recordType={rule.record_type} field={rule.routing.field} />
                       </div>
                     )}
                   </TableCell>
@@ -196,4 +196,12 @@ function LeadDistributionSection() {
       )}
     </Page>
   )
+}
+
+function RoutedBy({ recordType, field }: { recordType: string; field: string }) {
+  const { t } = useTranslation('assignment')
+  const fields = useFields(recordType)
+  const label = (fields.data ?? []).find((candidate) => candidate.key === field)?.label
+  if (!label) return null
+  return <>{t('routed', { field: label })}</>
 }

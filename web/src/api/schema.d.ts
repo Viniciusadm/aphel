@@ -22082,9 +22082,9 @@ export interface components {
             user_name?: string | null;
         };
         /** @enum {string} */
-        LeadDistributionAssignmentSource: "automation" | "incoming_webhook" | "import" | "booking" | "lead_form" | "plugin";
+        LeadDistributionAssignmentSource: "automation" | "incoming_webhook" | "import" | "booking" | "lead_form" | "plugin" | "setting";
         /** @enum {string} */
-        LeadDistributionFallback: "members" | "none";
+        LeadDistributionFallback: "members" | "none" | "field_team";
         LeadDistributionMemberRequest: {
             away?: boolean;
             /** @example 2026-10-21T00:00:00Z */
@@ -22178,7 +22178,7 @@ export interface components {
             updated_at: string;
         };
         /** @enum {string} */
-        LeadDistributionSelection: "members" | "route" | "fallback" | "unassigned";
+        LeadDistributionSelection: "members" | "route" | "fallback" | "field_team" | "unassigned";
         LeadDistributionSimulateRequest: {
             /** @example 10 */
             count?: number | null;

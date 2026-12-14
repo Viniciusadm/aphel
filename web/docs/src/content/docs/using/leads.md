@@ -105,7 +105,7 @@ Automations can react when a score crosses into another band; see [Automations](
 
 ## Lead distribution
 
-Distribution rules pick the owner of new records automatically. Administrators with `assignment.manage` create them in **Settings > Lead distribution**. A rule is used by an automation's **Assign by rule** action and by other places that create records, such as incoming webhooks, imports, lead forms and bookings. The history records which of these sources triggered each assignment.
+Distribution rules pick the owner of new records automatically. Administrators with `assignment.manage` create them in **Settings > Assignment rules**. A rule is used by an automation's **Assign by rule** action and by other places that create records, such as incoming webhooks, imports, lead forms, bookings and the ticket assignee setting (see [Service desk](/_aphel/docs/using/service-desk/#ticket-assignee)). The history records which of these sources triggered each assignment.
 
 A rule has a record type, a list of members, a strategy and, optionally, routing.
 
@@ -116,7 +116,8 @@ A rule has a record type, a list of members, a strategy and, optionally, routing
 | Least loaded | Whoever has the fewest active records of this type. |
 
 - **Away**: mark a member as away, optionally between two dates. Without dates, they stay away until you uncheck it. Suspended users and users outside the organization are skipped.
-- **Routing by field**: send records to a team or specific users according to the value of a field, such as region or source. The first matching route wins, and values are compared ignoring upper and lower case. When no route matches, the rule either distributes among its members or leaves the record without an owner.
+- **Routing by field**: send records to a team or specific users according to the value of a field, such as region or source. The first matching route wins, and values are compared ignoring upper and lower case. When no route matches, the rule distributes among its members, leaves the record without an owner or, when the routing field is a team, distributes among the members of the record's team. In that last case no route is needed, a team without members leaves the record without an owner, and the rule's members only mark absences and weights.
+- **Least loaded** counts the active records of each member: for tickets, those not resolved or closed. Ties go to whoever waited longest.
 - **Simulate** shows who would receive the next records without saving anything. **History** lists who received each record.
 
 A rule can have up to 200 members and 50 routes. Deleting a rule erases its rotation state and history, and automations that still use it stop assigning.

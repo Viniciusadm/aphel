@@ -54,6 +54,8 @@ pub(crate) enum LeadDistributionFallbackSchema {
     Members,
     #[serde(rename = "none")]
     None,
+    #[serde(rename = "field_team")]
+    FieldTeam,
 }
 
 impl From<RoutingFallback> for LeadDistributionFallbackSchema {
@@ -61,6 +63,7 @@ impl From<RoutingFallback> for LeadDistributionFallbackSchema {
         match fallback {
             RoutingFallback::Members => Self::Members,
             RoutingFallback::Unassigned => Self::None,
+            RoutingFallback::FieldTeam => Self::FieldTeam,
         }
     }
 }
@@ -70,6 +73,7 @@ impl From<LeadDistributionFallbackSchema> for RoutingFallback {
         match fallback {
             LeadDistributionFallbackSchema::Members => Self::Members,
             LeadDistributionFallbackSchema::None => Self::Unassigned,
+            LeadDistributionFallbackSchema::FieldTeam => Self::FieldTeam,
         }
     }
 }
@@ -81,6 +85,7 @@ pub(crate) enum LeadDistributionSelectionSchema {
     Members,
     Route,
     Fallback,
+    FieldTeam,
     Unassigned,
 }
 
@@ -90,6 +95,7 @@ impl From<RouteSelection> for LeadDistributionSelectionSchema {
             RouteSelection::Members => Self::Members,
             RouteSelection::Route(_) => Self::Route,
             RouteSelection::Fallback => Self::Fallback,
+            RouteSelection::FieldTeam => Self::FieldTeam,
             RouteSelection::Unassigned => Self::Unassigned,
         }
     }
@@ -139,6 +145,7 @@ pub(crate) enum LeadDistributionAssignmentSourceSchema {
     Booking,
     LeadForm,
     Plugin,
+    Setting,
 }
 
 impl From<AssignmentSource> for LeadDistributionAssignmentSourceSchema {
@@ -150,6 +157,7 @@ impl From<AssignmentSource> for LeadDistributionAssignmentSourceSchema {
             AssignmentSource::Booking => Self::Booking,
             AssignmentSource::LeadForm => Self::LeadForm,
             AssignmentSource::Plugin => Self::Plugin,
+            AssignmentSource::Setting => Self::Setting,
         }
     }
 }
@@ -163,6 +171,7 @@ impl From<LeadDistributionAssignmentSourceSchema> for AssignmentSource {
             LeadDistributionAssignmentSourceSchema::Booking => Self::Booking,
             LeadDistributionAssignmentSourceSchema::LeadForm => Self::LeadForm,
             LeadDistributionAssignmentSourceSchema::Plugin => Self::Plugin,
+            LeadDistributionAssignmentSourceSchema::Setting => Self::Setting,
         }
     }
 }

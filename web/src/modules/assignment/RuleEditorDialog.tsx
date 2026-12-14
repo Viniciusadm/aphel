@@ -73,16 +73,17 @@ interface MembersEditorProps {
   errors: FieldErrors<RuleFormValues>
   users: UserOption[]
   weighted: boolean
+  byTeam: boolean
 }
 
-function MembersEditor({ control, errors, users, weighted }: MembersEditorProps) {
+function MembersEditor({ control, errors, users, weighted, byTeam }: MembersEditorProps) {
   const { t } = useTranslation('assignment')
   const members = useFieldArray({ control, name: 'members' })
   const values = useWatch({ control, name: 'members' })
   return (
     <fieldset className="grid gap-3">
-      <legend className="text-sm font-medium">{t('editor.members')}</legend>
-      <p className="text-sm text-muted-foreground">{t('editor.membersHint')}</p>
+      <legend className="text-sm font-medium">{t(byTeam ? 'editor.membersByTeam' : 'editor.members')}</legend>
+      <p className="text-sm text-muted-foreground">{t(byTeam ? 'editor.membersByTeamHint' : 'editor.membersHint')}</p>
       {members.fields.length === 0 && <p className="text-sm text-muted-foreground">{t('editor.noMembers')}</p>}
       <ul className="grid gap-2">
         {members.fields.map((field, index) => {
@@ -205,6 +206,9 @@ function RoutingEditor({ control, errors, users, recordType }: RoutingEditorProp
   const fields = useFields(recordType)
   const teams = useDistributionTeams()
   const fieldOptions = (fields.data ?? []).filter((field) => field.is_active && field.field_type !== 'user')
+  const routingField = useWatch({ control, name: 'routingField' })
+  const fallback = useWatch({ control, name: 'fallback' })
+  const teamField = fieldOptions.find((field) => field.key === routingField)?.field_type === 'team'
   return (
     <div className="grid gap-4">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -227,17 +231,25 @@ function RoutingEditor({ control, errors, users, recordType }: RoutingEditorProp
           </>}
         </Field>
         <Field label={t('editor.fallback')}>
-          {(fieldControl) => <Controller
+          {(fieldControl) => <><Controller
             control={control}
             name="fallback"
             render={({ field: input }) => (
               <NativeSelect value={input.value} onValueChange={input.onChange} id={fieldControl.id}>
                   <option value="members">{t('editor.fallbacks.members')}</option>
                   <option value="none">{t('editor.fallbacks.none')}</option>
+                  {(teamField || input.value === 'field_team') && (
+                    <option value="field_team">{t('editor.fallbacks.field_team')}</option>
+                  )}
                 </NativeSelect>
             )}
-          />}
+          />
+          <FieldMessage id="routing-fallback-error" message={errors.fallback?.message} />
+          </>}
         </Field>
+        {fallback === 'field_team' && (
+          <p className="text-sm text-muted-foreground sm:col-span-2">{t('editor.fallbackHints.field_team')}</p>
+        )}
       </div>
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">{t('editor.routes')}</legend>
@@ -345,6 +357,7 @@ const serverFieldPaths: Record<string, keyof RuleFormValues> = {
   strategy: 'strategy',
   members: 'members',
   'routing.field': 'routingField',
+  'routing.fallback': 'fallback',
   'routing.routes': 'routes',
 }
 
@@ -371,6 +384,7 @@ export function RuleEditorDialog({ rule, onClose, presentation = 'dialog' }: Rul
   const strategy = useWatch({ control, name: 'strategy' })
   const recordType = useWatch({ control, name: 'recordType' })
   const routingEnabled = useWatch({ control, name: 'routingEnabled' })
+  const fallback = useWatch({ control, name: 'fallback' })
 
   const language = i18n.resolvedLanguage ?? i18n.language
   const recordTypes = useMemo(
@@ -498,6 +512,7 @@ export function RuleEditorDialog({ rule, onClose, presentation = 'dialog' }: Rul
             errors={errors}
             users={users.data ?? []}
             weighted={strategy === 'weighted'}
+            byTeam={routingEnabled && fallback === 'field_team'}
           />
           <section className="grid gap-3 rounded-lg border p-4">
             <Controller

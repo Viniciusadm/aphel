@@ -1,7 +1,7 @@
 {
-  "name": "Atribuição de responsáveis",
-  "title": "Atribuição de responsáveis",
-  "description": "Regras que escolhem o responsável de novos registros por rodízio, peso, menor carga ou pelo valor de um campo. Use-as em automações (ação \"Distribuir pela regra\"), webhooks de entrada e importações.",
+  "name": "Distribuição de responsáveis",
+  "title": "Distribuição de responsáveis",
+  "description": "Regras que escolhem o responsável de novos registros por rodízio, peso, menor carga, pelo valor de um campo ou entre os membros da equipe do registro. Use-as nas configurações de Chamados, em automações (ação \"Distribuir pela regra\"), webhooks de entrada e importações.",
   "create": "Nova regra",
   "empty": "Nenhuma regra de distribuição ainda.",
   "emptyDescription": "Crie uma regra para atribuir registros à sua equipe automaticamente.",
@@ -73,7 +73,8 @@
     "fallback": "Sem rota correspondente",
     "fallbacks": {
       "members": "Distribuir entre os membros da regra",
-      "none": "Deixar sem responsável"
+      "none": "Deixar sem responsável",
+      "field_team": "Distribuir entre os membros da equipe do registro"
     },
     "routes": "Rotas",
     "addRoute": "Adicionar rota",
@@ -87,7 +88,12 @@
     "notFound": "Regra não encontrada",
     "selectRecordType": "Escolha uma entidade",
     "routeQueue": "Só colocar na fila da equipe",
-    "routeQueueHelp": "Define a equipe responsável e deixa o registro sem responsável, para alguém da equipe pegar."
+    "routeQueueHelp": "Define a equipe responsável e deixa o registro sem responsável, para alguém da equipe pegar.",
+    "fallbackHints": {
+      "field_team": "Cada registro vai para alguém da própria equipe dele. Quem entra ou sai da equipe passa a receber ou deixa de receber sem mexer na regra. Equipe sem membros: o registro fica sem responsável, na fila da equipe."
+    },
+    "membersByTeam": "Ausências e pesos",
+    "membersByTeamHint": "Os registros vão para os membros da equipe. Adicione alguém aqui só para marcar uma ausência (férias, afastamento) ou, no rodízio por peso, mudar o peso dessa pessoa."
   },
   "validation": {
     "nameRequired": "Informe o nome.",
@@ -96,7 +102,7 @@
     "recordTypeRequired": "Escolha o tipo de registro.",
     "memberRequired": "Escolha o usuário.",
     "memberRepeated": "Este usuário já está na lista.",
-    "membersRequired": "Adicione ao menos um membro (ou use rotas sem distribuição de reserva).",
+    "membersRequired": "Adicione ao menos um membro (ou use rotas que não distribuem entre os membros da regra).",
     "weight": "O peso vai de 1 a 100.",
     "awayPeriod": "O fim da ausência deve ser depois do início.",
     "routingField": "Escolha o campo do roteamento.",
@@ -120,14 +126,17 @@
       "members": "Usando os membros da regra.",
       "route": "Usando a rota {{index}}.",
       "fallback": "Nenhuma rota casou; usando os membros da regra.",
-      "unassigned": "Sem responsável."
+      "unassigned": "Sem responsável.",
+      "field_team": "Usando os membros da equipe escolhida."
     },
     "skipped": "Pulados",
     "reasons": {
       "away": "ausente",
       "inactive": "inativo"
     },
-    "inactiveRule": "A regra está inativa: a simulação mostra o que aconteceria se estivesse ativa."
+    "inactiveRule": "A regra está inativa: a simulação mostra o que aconteceria se estivesse ativa.",
+    "anyTeam": "Escolha a equipe",
+    "chooseTeam": "Ninguém receberia: escolha uma equipe que tenha membros."
   },
   "confirmDelete": {
     "title": "Excluir a regra \"{{name}}\"?",
@@ -166,7 +175,8 @@
       "lead_form": "Formulário de captura",
       "import": "Importação",
       "booking": "Agendamento",
-      "plugin": "Plugin"
+      "plugin": "Plugin",
+      "setting": "Configuração do módulo"
     }
   },
   "ruleSelect": {

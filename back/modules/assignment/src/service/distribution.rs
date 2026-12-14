@@ -231,11 +231,21 @@ pub async fn resolve_pool(
     values: &Map<String, Value>,
     at: DateTime<Utc>,
 ) -> Result<Pool, AppError> {
-    let selection = select_route(
-        rule.routing.as_ref(),
-        &routing_values(rule.routing.as_ref(), values),
-    );
+    let routed = routing_values(rule.routing.as_ref(), values);
+    let mut selection = select_route(rule.routing.as_ref(), &routed);
     let mut user_ids: Vec<UserId> = match selection {
+        RouteSelection::FieldTeam => {
+            let mut ids = Vec::new();
+            for value in &routed {
+                if let Ok(team_id) = TeamId::new(value.clone()) {
+                    ids.extend(store.team_members(&team_id).await?);
+                }
+            }
+            if ids.is_empty() {
+                selection = RouteSelection::Unassigned;
+            }
+            ids
+        }
         RouteSelection::Members | RouteSelection::Fallback => rule
             .members
             .iter()
@@ -335,6 +345,13 @@ pub async fn workload_counts(
             mapping.state_field,
             FilterOperator::In,
             serde_json::json!(mapping.active_states),
+        ));
+    }
+    for open_field in definition.capabilities.workload_open_fields() {
+        conditions.push(Filter::condition(
+            open_field,
+            FilterOperator::IsEmpty,
+            Value::Null,
         ));
     }
     let mut query = AggregateQuery::new(&rule.record_type)
@@ -455,6 +472,20 @@ pub async fn check(ctx: &Ctx<'_>, rule_id: &str) -> Result<Option<RuleStatus>, A
             record_type: rule.record_type,
             is_active: rule.is_active,
         }))
+}
+
+pub(crate) async fn is_eligible(
+    ctx: &Ctx<'_>,
+    rule_id: &str,
+    values: &Map<String, Value>,
+    user_id: &UserId,
+) -> Result<bool, AppError> {
+    let store = DistributionStore::of(ctx);
+    let Some(rule) = store.find(parse_rule_id(rule_id)?).await? else {
+        return Ok(false);
+    };
+    let pool = resolve_pool(&store, &rule, values, ctx.now()).await?;
+    Ok(pool.members.iter().any(|member| &member.user_id == user_id))
 }
 
 pub(crate) async fn preview(
@@ -728,11 +759,11 @@ fn recipient(recipient: Option<Recipient>) -> (Option<String>, Option<String>) {
     }
 }
 
-struct AutomationOwner<'a> {
-    ctx: &'a Ctx<'a>,
-    scope: &'a AccessScope,
-    record: &'a RecordRef,
-    field: &'a str,
+pub(crate) struct AutomationOwner<'a> {
+    pub(crate) ctx: &'a Ctx<'a>,
+    pub(crate) scope: &'a AccessScope,
+    pub(crate) record: &'a RecordRef,
+    pub(crate) field: &'a str,
 }
 
 #[async_trait]

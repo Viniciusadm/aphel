@@ -97,14 +97,14 @@ export interface components {
         /** @enum {string} */
         LeadDistributionSkipReason: "away" | "inactive";
         /** @enum {string} */
-        LeadDistributionSelection: "members" | "route" | "fallback" | "unassigned";
+        LeadDistributionSelection: "members" | "route" | "fallback" | "field_team" | "unassigned";
         LeadDistributionRecipientResponse: {
             name: string;
             position: number;
             user_id: string;
         };
         /** @enum {string} */
-        LeadDistributionFallback: "members" | "none";
+        LeadDistributionFallback: "members" | "none" | "field_team";
         /** @enum {string} */
         LeadDistributionStrategy: "round_robin" | "weighted" | "least_loaded";
         LeadDistributionRouteResponse: {
@@ -312,7 +312,7 @@ export interface components {
             meta: components["schemas"]["PageMeta"];
         };
         /** @enum {string} */
-        LeadDistributionAssignmentSource: "automation" | "incoming_webhook" | "import" | "booking" | "lead_form" | "plugin";
+        LeadDistributionAssignmentSource: "automation" | "incoming_webhook" | "import" | "booking" | "lead_form" | "plugin" | "setting";
         LeadDistributionAssignmentResponse: {
             /** @example 2026-10-21T13:45:00Z */
             created_at: string;

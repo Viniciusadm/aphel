@@ -8,9 +8,8 @@ const leadDistributionModule = defineModule({
   key: 'assignment',
   translations: { 'pt-BR': () => import('./i18n/pt-BR.json'), en: () => import('./i18n/en.json') },
   register(app) {
-    app.settingsGroup('organization', { key: 'sales', label: 'groups.sales', order: 20 })
     app.settings('organization', {
-      group: 'sales',
+      group: 'organization',
       path: 'assignment',
       label: 'settings:tabs.leadDistribution',
       description: 'settings:items.leadDistribution.description',

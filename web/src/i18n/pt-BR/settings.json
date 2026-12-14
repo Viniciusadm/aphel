@@ -28,7 +28,7 @@
     "security": "Segurança da conta",
     "securityLog": "Eventos de segurança",
     "privacy": "Privacidade",
-    "leadDistribution": "Distribuição de leads",
+    "leadDistribution": "Distribuição de responsáveis",
     "forecast": "Previsão de receita",
     "dealTeamRoles": "Funções na equipe de vendas",
     "products": "Produtos e itens",
@@ -471,7 +471,7 @@
       "description": "Modelos compartilhados, lista de bloqueio, rastreio e captura de contatos para toda a organização."
     },
     "leadDistribution": {
-      "description": "Regras para distribuir novos leads entre a equipe."
+      "description": "Regras que escolhem o responsável de novos registros, como chamados e leads."
     },
     "integrations": {
       "description": "Veja e configure tudo o que está conectado ao {{appName}}."

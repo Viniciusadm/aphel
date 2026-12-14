@@ -1,7 +1,7 @@
 {
-  "name": "Assignment",
-  "title": "Assignment",
-  "description": "Rules that pick the owner of new records by round robin, weight, least load or the value of a field. Use them in automations (\"Assign by rule\" action), incoming webhooks and imports.",
+  "name": "Assignment rules",
+  "title": "Assignment rules",
+  "description": "Rules that pick the owner of new records by round robin, weight, least load, the value of a field or among the members of the record's team. Use them in the Tickets settings, in automations (\"Assign by rule\" action), incoming webhooks and imports.",
   "create": "New rule",
   "empty": "No distribution rules yet.",
   "emptyDescription": "Create a rule to assign records to your team automatically.",
@@ -73,7 +73,8 @@
     "fallback": "When no route matches",
     "fallbacks": {
       "members": "Distribute among the rule members",
-      "none": "Leave without owner"
+      "none": "Leave without owner",
+      "field_team": "Distribute among the members of the record's team"
     },
     "routes": "Routes",
     "addRoute": "Add route",
@@ -87,7 +88,12 @@
     "notFound": "Rule not found",
     "selectRecordType": "Choose an entity",
     "routeQueue": "Only queue it for the team",
-    "routeQueueHelp": "Sets the responsible team and leaves the record without an assignee for someone in the team to pick up."
+    "routeQueueHelp": "Sets the responsible team and leaves the record without an assignee for someone in the team to pick up.",
+    "fallbackHints": {
+      "field_team": "Each record goes to someone on its own team. People who join or leave the team start or stop receiving records without changing the rule. A team without members leaves the record unassigned, in the team's queue."
+    },
+    "membersByTeam": "Absences and weights",
+    "membersByTeamHint": "Records go to the team's members. Add someone here only to mark an absence (vacation, leave) or, in weighted rotation, to change that person's weight."
   },
   "validation": {
     "nameRequired": "Enter the name.",
@@ -96,7 +102,7 @@
     "recordTypeRequired": "Choose the record type.",
     "memberRequired": "Choose the user.",
     "memberRepeated": "This user is already in the list.",
-    "membersRequired": "Add at least one member (or use routes without fallback distribution).",
+    "membersRequired": "Add at least one member (or use routes that don't distribute among the rule's members).",
     "weight": "Weight goes from 1 to 100.",
     "awayPeriod": "The end of the absence must be after its start.",
     "routingField": "Choose the routing field.",
@@ -120,14 +126,17 @@
       "members": "Using the rule members.",
       "route": "Using route {{index}}.",
       "fallback": "No route matched; using the rule members.",
-      "unassigned": "No owner."
+      "unassigned": "No owner.",
+      "field_team": "Using the members of the chosen team."
     },
     "skipped": "Skipped",
     "reasons": {
       "away": "away",
       "inactive": "inactive"
     },
-    "inactiveRule": "The rule is inactive: the simulation shows what would happen if it were active."
+    "inactiveRule": "The rule is inactive: the simulation shows what would happen if it were active.",
+    "anyTeam": "Choose the team",
+    "chooseTeam": "Nobody would receive it: choose a team that has members."
   },
   "confirmDelete": {
     "title": "Delete the rule \"{{name}}\"?",
@@ -166,7 +175,8 @@
       "lead_form": "Lead form",
       "import": "Import",
       "booking": "Booking",
-      "plugin": "Plugin"
+      "plugin": "Plugin",
+      "setting": "Module setting"
     }
   },
   "ruleSelect": {
