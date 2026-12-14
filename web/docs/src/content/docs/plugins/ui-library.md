@@ -100,7 +100,7 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `EmptyState` | Props: `title?`, `description?`, `icon?`, `action?`. |
 | `ErrorState` | Props: `title?`, `description?`, `onRetry?`. |
 | `PageLoader` | Props: `label?`, `fullScreen?`. |
-| `QueryState` | Renders loading, error and empty states for a query. Props: `query`, `children(data)`, `empty?`, `isEmpty?`, `skeletonClassName?`. |
+| `QueryState` | Renders loading, error and empty states for a query. Props: `query`, `children(data)`, `empty?`, `isEmpty?`, `skeletonClassName?`, `error?(error)` (returns `{ title?, description? }` to explain a known error in plain words, or `undefined` for the default). |
 
 ### Data display
 
