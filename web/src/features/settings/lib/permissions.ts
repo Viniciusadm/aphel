@@ -55,9 +55,15 @@ export interface PermissionLabel {
   fallback: string
 }
 
+export function permissionArea(permission: string): string {
+  const parts = permission.split('.')
+  if (parts[0] === 'custom' && parts.length >= 3) return parts.slice(0, 2).join('.')
+  return parts[0] || permission
+}
+
 export function permissionModule(definition: { permission: string; record_scoped: boolean; module?: string | null }): string {
   if (!definition.record_scoped) return ADMINISTRATION_MODULE
-  return definition.module ?? definition.permission.split('.')[0] ?? definition.permission
+  return definition.module ?? permissionArea(definition.permission)
 }
 
 export function moduleLabel(module: string, area?: string | null): PermissionLabel {

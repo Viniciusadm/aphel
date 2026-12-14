@@ -1,5 +1,5 @@
 import type { PermissionDefinition, PermissionLevel, RecordScope } from '../api'
-import { hasAdministrativeLabel } from '../lib/permissions'
+import { hasAdministrativeLabel, permissionArea } from '../lib/permissions'
 import type { MatrixGroup, MatrixValue } from './matrix'
 
 export type AreaLevel = 'none' | PermissionLevel | 'custom'
@@ -20,7 +20,7 @@ export function accessAreas(catalog: PermissionDefinition[]): Area[] {
   const areas: Area[] = []
   for (const definition of catalog) {
     if (isStandalone(definition)) continue
-    const module = definition.module ?? definition.permission.split('.')[0] ?? definition.permission
+    const module = definition.module ?? permissionArea(definition.permission)
     let area = areas.find((item) => item.module === module)
     if (!area) {
       area = { module, definitions: [], levels: [] }
