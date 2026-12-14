@@ -81,7 +81,38 @@ roles = [{ key = "requests", label = { "pt-BR" = "Solicitações", en = "Request
 
 `icon` picks the section's icon in the area menu: `file`, `folder`, `inbox`, `message`, `wallet`, `receipt`, `users`, `calendar`, `chart`, `briefcase`, `shield`, `clipboard` or `home`. Without it, the section shows a folder.
 
-The island calls the plugin's own site routes, which receive the signed-in customer in `request.customer`. Before answering, the route checks the access with the operation `customer_portal.access` (`{ customer_id, company_id }`, with `request.customer.id`; `person_id` is also accepted), which answers the person's `role` in that company, the `sections` the role sees and the `person_id`, or `403 customer_portal_no_access`.
+The island calls the plugin's own site routes, which receive the signed-in customer in `request.customer`. Before answering, the route checks the access with the operation `customer_portal.access` (`{ customer_id, company_id }`, with `request.customer.id`; `person_id` is also accepted), which answers the person's `role` in that company, the `sections` the role sees, the `slots` those sections reserve and the `person_id`, or `403 customer_portal_no_access`.
+
+### Places for other plugins
+
+A section may reserve places that another plugin fills, named after a contract, so the section never depends on that plugin. Declare them in the section and render `PortalSlot` where they go:
+
+```toml
+[contribute.data]
+island = "my_plugin:requests"
+slots = ["payroll_source.employee_picker"]
+```
+
+```tsx
+import { PortalSlot } from '@aphel/portal-ui'
+
+<PortalSlot slots={props.slots} name="payroll_source.employee_picker" props={{ company_id: props.company_id, locale: props.locale }} onChange={setEmployee} fallback={<ManualEmployee />} />
+```
+
+The area passes `slots` (each place and the islands that fill it) to every section. Without a provider the fallback is shown. The providing plugin contributes the island:
+
+```toml
+[[contribute]]
+point = "customer_portal.slot"
+name = "employee_picker"
+
+[contribute.data]
+slot = "payroll_source.employee_picker"
+island = "provider:employee_picker"
+order = 10
+```
+
+Its island receives the props, calls its own site routes and answers with `emitSlot(element, detail)`; the section gets `detail` in `onChange`. Its routes check the access with `customer_portal.access`, which also returns the `slots` the customer's sections reserve: refuse when the place is not among them.
 
 **From a native module**, contribute `aphel_sdk::customer_portal::PortalSection`: `info()` gives the key, label, roles, order and the island, and `handle()` answers the island's calls to `/_aphel/site/api/customer_portal/sections/<key>/<company_id>/<path>`, which the area only forwards after checking the customer's access and role. The island of a native module lives in `web/islands/<module>/<name>.tsx`; the web build emits it as `islands/<module>/<name>.js`, and the module publishes it through a site content source that answers with `aphel_sdk::platform::api::core_island`. `info()` may also name an `icon` from the list above. These islands keep their texts in a `texts.json` next to them (pt-BR and en).
 

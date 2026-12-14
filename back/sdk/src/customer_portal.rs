@@ -1,5 +1,6 @@
 pub const KEY: &str = "customer_portal";
 pub const SECTION_POINT: &str = "customer_portal.section";
+pub const SLOT_POINT: &str = "customer_portal.slot";
 pub const ADMIN_ROLE: &str = "admin";
 pub const ACCESS_OPERATION: &str = "customer_portal.access";
 

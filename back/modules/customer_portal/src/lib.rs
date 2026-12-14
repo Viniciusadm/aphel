@@ -81,12 +81,20 @@ fn access<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
         let row = store::find_pair(ctx.pool(), person, company)
             .await?
             .ok_or_else(denied)?;
-        let sections: Vec<String> = site::section_entries(ctx)
+        let visible: Vec<site::SectionEntry> = site::section_entries(ctx)
             .into_iter()
             .filter(|entry| site::allowed(entry, &row.role))
-            .map(|entry| entry.key)
             .collect();
-        operation_output(json!({ "role": row.role, "sections": sections, "person_id": person }))
+        let mut slots: Vec<String> = visible
+            .iter()
+            .flat_map(|entry| entry.slots.clone())
+            .collect();
+        slots.sort();
+        slots.dedup();
+        let sections: Vec<String> = visible.into_iter().map(|entry| entry.key).collect();
+        operation_output(
+            json!({ "role": row.role, "sections": sections, "slots": slots, "person_id": person }),
+        )
     })
 }
 
@@ -131,7 +139,7 @@ impl Module for CustomerPortalModule {
         app.operation(
             OP_ACCESS,
             OperationSpec::read(
-                "Check that a person reaches a company in the customer area, for plugin sections serving a signed-in customer: { customer_id (request.customer.id) or person_id, company_id } -> { role, sections: [section keys the role sees], person_id }, or 403 customer_portal_no_access",
+                "Check that a person reaches a company in the customer area, for plugin sections serving a signed-in customer: { customer_id (request.customer.id) or person_id, company_id } -> { role, sections: [section keys the role sees], slots: [customer_portal.slot names those sections reserve], person_id }, or 403 customer_portal_no_access",
             ),
             access,
         );

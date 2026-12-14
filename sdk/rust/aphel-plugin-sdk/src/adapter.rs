@@ -178,6 +178,10 @@ pub(crate) fn can(permission: &str) -> bool {
     host::can(permission)
 }
 
+pub(crate) fn contract_available(contract: &str) -> bool {
+    host::contract_available(contract)
+}
+
 pub(crate) fn permissions() -> Vec<String> {
     host::permissions()
 }

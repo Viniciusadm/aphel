@@ -226,6 +226,10 @@ export const ctx = Object.freeze({
   },
   can(permission) {
     return host.can(permission)
+  }
+
+  hasContract(contract) {
+    return host.contractAvailable(contract)
   },
   permissions() {
     return host.permissions()

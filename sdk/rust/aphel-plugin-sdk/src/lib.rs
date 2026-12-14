@@ -531,6 +531,10 @@ impl Ctx {
         adapter::can(permission)
     }
 
+    pub fn has_contract(&self, contract: &str) -> bool {
+        adapter::contract_available(contract)
+    }
+
     pub fn permissions(&self) -> Vec<String> {
         adapter::permissions()
     }

@@ -213,6 +213,10 @@ Calls an operation offered by a built-in module or another plugin. List the oper
 | `503 plugin_operation_timeout` | The operation did not finish within the time left in the call. |
 | `403 plugin_query_authority_changed`, `409 plugin_query_outcome_unknown` | Replay protection of external queries, below. |
 
+`contract-available(contract) -> bool` (JavaScript `ctx.hasContract`, Rust `ctx.has_contract`)
+
+Whether an enabled module or plugin provides the contract (`payroll_source@1`, or `payroll_source` for any version). Use it to change behaviour when an optional provider is missing, never to hide a screen: screens that need another plugin's data are placed by that plugin (see [Extending plugins](/_aphel/docs/plugins/extending-plugins/#screens-that-need-another-plugins-data)).
+
 ## Plugin contribution points
 
 `contributions(point) -> list<contribution>` (JavaScript `ctx.contributions(point)`, Rust `ctx.contributions(point)`)

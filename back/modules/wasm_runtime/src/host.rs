@@ -878,6 +878,18 @@ impl Host for CallState {
             .is_some_and(|permission| self.scope.permissions().scope_for(&permission).is_some())
     }
 
+    async fn contract_available(&mut self, contract: String) -> bool {
+        let Ok(pool) = runtime_pool() else {
+            return false;
+        };
+        let Ok(snapshot) = crate::registry::current(&pool).await else {
+            return false;
+        };
+        crate::schema::enabled_contracts(aphel_sdk::platform::modules::app(), &snapshot, None)
+            .iter()
+            .any(|provided| crate::schema::contract_matches(provided, contract.trim()))
+    }
+
     async fn permissions(&mut self) -> Vec<String> {
         effective_permissions(&self.scope)
     }

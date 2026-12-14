@@ -21,6 +21,7 @@ interface Company {
 interface Me {
   customer: { name: string; email: string }
   companies: Company[]
+  slots?: Record<string, string[]>
 }
 
 interface Props {
@@ -51,7 +52,7 @@ function initials(name: string): string {
   return ((words[0]?.[0] ?? '') + (words[1]?.[0] ?? '')).toUpperCase() || name.slice(0, 2).toUpperCase()
 }
 
-function SectionMount({ company, section, locale }: { company: Company; section: Section; locale: string }) {
+function SectionMount({ company, section, locale, slots }: { company: Company; section: Section; locale: string; slots: Record<string, string[]> }) {
   useEffect(() => {
     document.dispatchEvent(new Event('aphel:islands'))
   }, [company.id, section.key])
@@ -59,7 +60,7 @@ function SectionMount({ company, section, locale }: { company: Company; section:
     <div
       key={`${company.id}:${section.key}`}
       data-island={section.island}
-      data-props={JSON.stringify({ company_id: company.id, role: company.role, locale, section: section.key })}
+      data-props={JSON.stringify({ company_id: company.id, role: company.role, locale, section: section.key, slots })}
     />
   )
 }
@@ -157,7 +158,7 @@ function Area({ locale, account }: { locale: string; account?: string }) {
             <div className="ap-panel-head">
               <h2>{label(section.label, locale, section.key)}</h2>
             </div>
-            <SectionMount key={`${company.id}:${section.key}`} company={company} section={section} locale={locale} />
+            <SectionMount key={`${company.id}:${section.key}`} company={company} section={section} locale={locale} slots={me.slots ?? {}} />
           </section>
         </div>
       )}

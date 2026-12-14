@@ -24,3 +24,5 @@ export {
   type TabsProps,
 } from './ui'
 export { ensureStyles, format, formatDate, label, pick } from './portal'
+export { PortalSlot, type PortalSlotProps } from './slot'
+export { SLOT_EVENT, emitSlot, hasSlot, type PortalSlots } from './slot-events'

@@ -154,6 +154,7 @@ Constants: `hooks::{SAVING, VALIDATING, SAVED, DELETING, ARCHIVING, COMMITTED, D
 | `ctx.settings()`, `ctx.setting::<T>(key)` | `settings-json` |
 | `ctx.secret(key)` -> `Option<String>` | `secret` |
 | `ctx.can(permission)` -> `bool`, `ctx.permissions()` -> `Vec<String>` | not fallible |
+| `ctx.has_contract(contract)` -> `bool` | not fallible; whether an enabled provider of the contract exists |
 | `ctx.upload_file(...)`, `ctx.read_file(id)` -> `(Value, Vec<u8>)`, `ctx.respond_bytes(content_type, filename, body)` | file functions |
 | `ctx.set_audit_reason(Option<&str>)` | `set-audit-reason` |
 | `ctx.organization()`, `ctx.list_users(query)`, `ctx.list_roles()`, `ctx.list_teams()` | directory |

@@ -52,6 +52,39 @@ fn pack_entity(pack: &[PluginManifest], target: &str) -> bool {
     })
 }
 
+pub fn enabled_contracts(
+    app: &aphel_kernel::modules::App,
+    snapshot: &crate::registry::Snapshot,
+    except: Option<&str>,
+) -> Vec<String> {
+    let mut provided: Vec<String> = app
+        .modules()
+        .iter()
+        .filter(|loaded| app.is_enabled(loaded.key()))
+        .flat_map(|loaded| loaded.manifest.provides.contracts.clone())
+        .collect();
+    provided.extend(
+        app.all_contributions::<aphel_sdk::ContractDescriptor>()
+            .into_iter()
+            .filter(|(provider, _)| app.is_enabled(provider))
+            .map(|(_, descriptor)| descriptor.contract.requirement()),
+    );
+    for plugin in &snapshot.plugins {
+        if Some(plugin.key.as_str()) != except {
+            provided.extend(plugin.manifest.provides.contracts.clone());
+        }
+    }
+    provided
+}
+
+pub fn contract_matches(provided: &str, wanted: &str) -> bool {
+    provided == wanted
+        || (!wanted.contains('@')
+            && provided
+                .strip_prefix(wanted)
+                .is_some_and(|rest| rest.starts_with('@')))
+}
+
 pub async fn validate_dependencies_with(
     state: &AppState,
     manifest: &PluginManifest,
@@ -59,26 +92,8 @@ pub async fn validate_dependencies_with(
     pending_modules: &[String],
 ) -> Result<(), AppError> {
     let registry = state.registry().await?;
-    let mut provided: Vec<String> = state
-        .app
-        .modules()
-        .iter()
-        .filter(|loaded| state.app.is_enabled(loaded.key()))
-        .flat_map(|loaded| loaded.manifest.provides.contracts.clone())
-        .collect();
-    provided.extend(
-        state
-            .app
-            .all_contributions::<aphel_sdk::ContractDescriptor>()
-            .into_iter()
-            .filter(|(provider, _)| state.app.is_enabled(provider))
-            .map(|(_, descriptor)| descriptor.contract.requirement()),
-    );
-    for other in &crate::registry::current(&state.db()?).await?.plugins {
-        if other.key != manifest.key {
-            provided.extend(other.manifest.provides.contracts.clone());
-        }
-    }
+    let snapshot = crate::registry::current(&state.db()?).await?;
+    let mut provided = enabled_contracts(&state.app, &snapshot, Some(&manifest.key));
     for other in pack {
         if other.key != manifest.key {
             provided.extend(other.provides.contracts.clone());

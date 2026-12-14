@@ -102,6 +102,19 @@ The added fields are stored as custom fields of the record, so the extended plug
 
 The extended plugin declares `[[slots]]` and renders `<Slot>` where other plugins may add components; the extending plugin registers with `app.slot`. Typing and the warning for undeclared slots are in [Slots your plugin offers](/_aphel/docs/plugins/web-screens/#slots-your-plugin-offers).
 
+## Screens that need another plugin's data
+
+**Whoever has the data places the screen.** A screen must never break, show an error or sit empty because another plugin is missing, and a plugin never names another plugin in texts, routes, columns or settings.
+
+- A screen that only shows the provider's data belongs to the provider: it registers its own record section (`app.recordSection`), page or menu. Example: the employees of a company come from the payroll system, so the payroll system's plugin adds the "Funcionários" section to the company, not the payroll office plugin.
+- A consumer screen that needs the provider's data reserves a place named after the **contract** (`payroll_source.employee_picker`, never the provider's key) and keeps working without it:
+  - admin web: `useContractComponent(key, Fallback)` renders the provider's component or the consumer's fallback (a manual field); `useContractProviders(key)` lists them all, for an option that only exists with a provider. The provider calls `app.provideComponent(key, Component)`;
+  - customer area: `<PortalSlot>` from `@aphel/portal-ui`, see [Customer area](/_aphel/docs/admin/customer-area/#places-for-other-plugins);
+  - backend: `ctx.has_contract("payroll_source@1")` (JavaScript `ctx.hasContract`) tells whether an enabled module or plugin provides the contract, to change behaviour (accept an entry without a registration, skip a lookup). It is never used to hide a screen.
+- Declare the contract in `[uses] optional` (or `required` when the plugin has no use without it) and the operations in `optional_operations`.
+- The contract's operations, components, slots and types live in a shared folder (`plugins/contracts/<name>`) that both sides include; neither side imports the other's code.
+- A plugin never calls another plugin's HTTP routes (`/v1/p/<other>`); it calls the contract's operations.
+
 ## Keeping extensions working
 
 - Declare the contract you depend on in `uses.required` so the extending plugin is refused when the extended one is missing (`plugin_contract_unavailable`).

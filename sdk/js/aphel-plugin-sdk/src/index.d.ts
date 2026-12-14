@@ -265,6 +265,7 @@ export interface Ctx {
   setting<T extends Json = Json>(key: string): T | null
   secret(key: string): string | null
   can(permission: string): boolean
+  hasContract(contract: string): boolean
   permissions(): string[]
   notify(notification: Notification): void
   emit(name: string, record: RecordRef | null | undefined, payload?: JsonObject): void

@@ -12,7 +12,9 @@ use aphel_contract_site::{
 };
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
-use aphel_sdk::customer_portal::{ADMIN_ROLE, KEY, PortalCall, PortalReply, SECTION_POINT};
+use aphel_sdk::customer_portal::{
+    ADMIN_ROLE, KEY, PortalCall, PortalReply, SECTION_POINT, SLOT_POINT,
+};
 use aphel_sdk::platform::api::state::AppState;
 use aphel_sdk::platform::domain::access::AccessScope;
 
@@ -125,6 +127,7 @@ pub(crate) struct SectionEntry {
     pub(crate) order: i64,
     pub(crate) icon: Option<String>,
     pub(crate) native: bool,
+    pub(crate) slots: Vec<String>,
 }
 
 pub(crate) fn section_entries(ctx: &Ctx<'_>) -> Vec<SectionEntry> {
@@ -140,6 +143,7 @@ pub(crate) fn section_entries(ctx: &Ctx<'_>) -> Vec<SectionEntry> {
                 order: i64::from(info.order),
                 icon: info.icon,
                 native: true,
+                slots: Vec::new(),
             }
         })
         .collect();
@@ -171,10 +175,54 @@ pub(crate) fn section_entries(ctx: &Ctx<'_>) -> Vec<SectionEntry> {
             order: data.get("order").and_then(Value::as_i64).unwrap_or(100),
             icon: data.get("icon").and_then(Value::as_str).map(str::to_owned),
             native: false,
+            slots: data
+                .get("slots")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect(),
         });
     }
     entries.sort_by(|left, right| left.order.cmp(&right.order).then(left.key.cmp(&right.key)));
     entries
+}
+
+pub(crate) fn slot_providers(ctx: &Ctx<'_>) -> Value {
+    let mut slots: BTreeMap<String, Vec<(i64, String)>> = BTreeMap::new();
+    for contribution in ctx.app().runtime_contributions(SLOT_POINT) {
+        let data = &contribution.data;
+        let (Some(slot), Some(island)) = (
+            data.get("slot").and_then(Value::as_str),
+            data.get("island")
+                .and_then(Value::as_str)
+                .filter(|island| island.contains(':')),
+        ) else {
+            continue;
+        };
+        slots.entry(slot.to_owned()).or_default().push((
+            data.get("order").and_then(Value::as_i64).unwrap_or(100),
+            island.to_owned(),
+        ));
+    }
+    Value::Object(
+        slots
+            .into_iter()
+            .map(|(slot, mut islands)| {
+                islands.sort();
+                (
+                    slot,
+                    json!(
+                        islands
+                            .into_iter()
+                            .map(|(_, island)| island)
+                            .collect::<Vec<_>>()
+                    ),
+                )
+            })
+            .collect(),
+    )
 }
 
 pub(crate) fn allowed(entry: &SectionEntry, role: &str) -> bool {
@@ -215,6 +263,7 @@ async fn me(ctx: &Ctx<'_>, customer: &SiteCustomer, person: Uuid) -> Result<Valu
     Ok(json!({
         "customer": { "name": customer.name, "email": customer.email },
         "companies": companies,
+        "slots": slot_providers(ctx),
     }))
 }
 
