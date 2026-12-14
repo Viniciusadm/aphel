@@ -14,7 +14,7 @@ use aphel_sdk::configuration::sections::common::check_key;
 use aphel_sdk::configuration::{
     ApplyContext, ConfigKeyClient, ConfigKeyRepository, ConfigPackage, ConfigReferenceKind,
     ConfigSection, ConfigurationReferences, Decisions, PackageIssue, PlanAction, PlanChange,
-    PlanItem, assign_keys, parse_section,
+    PlanItem, UnavailableFields, assign_keys, parse_section,
 };
 use aphel_sdk::platform::application::fields::RecordTypeRegistry;
 use aphel_sdk::platform::database::Db;
@@ -201,6 +201,15 @@ impl ConfigSection<Tx> for AgentsSection {
         AGENTS_SECTION
     }
 
+    fn prune(&self, content: &mut Value, _unavailable: &UnavailableFields) -> Vec<String> {
+        let available: Vec<&'static str> = aphel_sdk::platform::modules::app()
+            .ai_tools()
+            .iter()
+            .map(|entry| entry.key)
+            .collect();
+        prune_tools(content, &available)
+    }
+
     async fn export(&self, _scope: &AccessScope) -> Result<Option<Value>, AppError> {
         let agents: Vec<PackageAgent> = keyed(&self.pool)
             .await?
@@ -350,4 +359,26 @@ impl ConfigurationReferences for AgentReferences {
             .map(|(agent, key)| (agent.id, key))
             .collect())
     }
+}
+
+fn prune_tools(content: &mut Value, available: &[&str]) -> Vec<String> {
+    let mut removed = Vec::new();
+    for agent in content.as_array_mut().into_iter().flatten() {
+        let key = agent
+            .get("key")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        let Some(tools) = agent.get_mut("tools").and_then(Value::as_array_mut) else {
+            continue;
+        };
+        tools.retain(|tool| match tool.as_str() {
+            Some(tool) if !available.contains(&tool) => {
+                removed.push(format!("{AGENTS_SECTION}.{key}.tools.{tool}"));
+                false
+            }
+            _ => true,
+        });
+    }
+    removed
 }

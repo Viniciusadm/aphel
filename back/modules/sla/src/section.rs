@@ -15,7 +15,7 @@ use aphel_sdk::configuration::sections::common::{check_key, diff};
 use aphel_sdk::configuration::{
     ApplyContext, ConfigKeyClient, ConfigKeyRepository, ConfigPackage, ConfigReferenceKind,
     ConfigSection, Decisions, KeyedItem, PackageIssue, PlanAction, PlanChange, PlanItem,
-    assign_keys, package_reference_keys, parse_section, reference_keys,
+    UnavailableFields, assign_keys, package_reference_keys, parse_section, reference_keys,
 };
 use aphel_sdk::platform::application::fields::{EntityDefinition, RecordTypeRegistry};
 use aphel_sdk::platform::application::shared::RecordType;
@@ -30,6 +30,7 @@ use aphel_sdk::workflow::WorkflowTraits;
 pub(crate) const POLICIES_SECTION: &str = "sla_policies";
 pub(crate) const POLICY_KIND: ConfigReferenceKind = ConfigReferenceKind::new("sla.policy");
 const CALENDAR_KIND: ConfigReferenceKind = ConfigReferenceKind::new("business_calendar.calendar");
+const CALENDAR_MODULE: &str = "business_calendar";
 const STAGE_KIND: ConfigReferenceKind = ConfigReferenceKind::new(PIPELINE_STAGE);
 const TEAM_KIND: ConfigReferenceKind = ConfigReferenceKind::new("teams.team");
 const RECORD_KINDS: [ConfigReferenceKind; 5] = [
@@ -405,6 +406,13 @@ impl ConfigSection<Tx> for PoliciesSection {
         POLICIES_SECTION
     }
 
+    fn prune(&self, content: &mut Value, _unavailable: &UnavailableFields) -> Vec<String> {
+        if aphel_sdk::platform::modules::app().is_enabled(CALENDAR_MODULE) {
+            return Vec::new();
+        }
+        prune_calendars(content)
+    }
+
     async fn export(&self, _scope: &AccessScope) -> Result<Option<Value>, AppError> {
         let index = self.index().await?;
         let policies: Vec<PackagePolicy> = self
@@ -657,4 +665,27 @@ impl ConfigSection<Tx> for PoliciesSection {
         }
         Ok(())
     }
+}
+
+fn prune_calendars(content: &mut Value) -> Vec<String> {
+    let mut removed = Vec::new();
+    for policy in content.as_array_mut().into_iter().flatten() {
+        let key = policy
+            .get("key")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        let Some(entry) = policy.as_object_mut() else {
+            continue;
+        };
+        if let Some(calendar) = entry
+            .get("calendar")
+            .and_then(Value::as_str)
+            .filter(|calendar| !calendar.trim().is_empty())
+        {
+            removed.push(format!("{POLICIES_SECTION}.{key}.calendar.{calendar}"));
+            entry.insert("calendar".to_owned(), Value::Null);
+        }
+    }
+    removed
 }

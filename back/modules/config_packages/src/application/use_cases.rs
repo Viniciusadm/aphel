@@ -439,9 +439,6 @@ where
     fn prune(&self, package: &mut ConfigPackage) -> Vec<String> {
         let registry = self.ports.sections();
         let unavailable = registry.unavailable_fields();
-        if unavailable.is_empty() {
-            return Vec::new();
-        }
         let mut removed = BTreeSet::new();
         for section in registry.sections() {
             if !registry.is_available(section.key()) {
