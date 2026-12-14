@@ -107,13 +107,12 @@ The extended plugin declares `[[slots]]` and renders `<Slot>` where other plugin
 **Whoever has the data places the screen.** A screen must never break, show an error or sit empty because another plugin is missing, and a plugin never names another plugin in texts, routes, columns or settings.
 
 - A screen that only shows the provider's data belongs to the provider: it registers its own record section (`app.recordSection`), page or menu. Example: the employees of a company come from the payroll system, so the payroll system's plugin adds the "Funcionários" section to the company, not the payroll office plugin.
-- A consumer screen that needs the provider's data reserves a place named after the **contract** (`payroll_source.employee_picker`, never the provider's key) and keeps working without it:
-  - admin web: `useContractComponent(key, Fallback)` renders the provider's component or the consumer's fallback (a manual field); `useContractProviders(key)` lists them all, for an option that only exists with a provider. The provider calls `app.provideComponent(key, Component)`;
+- A screen of plugin A that needs plugin B's data inside it (a field, an option, a block) declares a place of its **own**, under its own key, and keeps working without anyone filling it. Plugin B **extends** A: it declares `[uses] optional = ["a@1"]` and fills A's places. A never names B; B knows A, as any extension knows what it extends. Example: `br_payroll` declares `br_payroll.employee_picker` and a backend point `br_payroll.payroll_system`; the payroll system's plugin fills both, and without it the entry form asks for the name by hand.
+  - admin web: `useContractComponent(key, Fallback)` renders the extension's component or A's fallback (a manual field); `useHasContractComponent(key)` tells whether an option exists at all. The extension calls `app.provideComponent(key, Component)`. A keeps the prop types of its places in a `.d.ts` that extensions include;
   - customer area: `<PortalSlot>` from `@aphel/portal-ui`, see [Customer area](/_aphel/docs/admin/customer-area/#places-for-other-plugins);
-  - backend: `ctx.has_contract("payroll_source@1")` (JavaScript `ctx.hasContract`) tells whether an enabled module or plugin provides the contract, to change behaviour (accept an entry without a registration, skip a lookup). It is never used to hide a screen.
-- Declare the contract in `[uses] optional` (or `required` when the plugin has no use without it) and the operations in `optional_operations`.
-- The contract's operations, components, slots and types live in a shared folder (`plugins/contracts/<name>`) that both sides include; neither side imports the other's code.
-- A plugin never calls another plugin's HTTP routes (`/v1/p/<other>`); it calls the contract's operations.
+  - backend: a point A declares (`[[points]]`) that the extension contributes to; A lists it with `ctx.contributions(point)` (empty means nobody extends it) and calls it with `ctx.call_contribution`. `ctx.has_contract` (JavaScript `ctx.hasContract`) answers the same question for a capability that several unrelated plugins can provide (`person_lookup@1`). Neither is used to hide A's own screens.
+- A capability that any plugin may provide, with no single plugin to extend (looking up a person by CPF, charging on a card terminal), is a neutral contract with its own operations: the consumer declares it in `[uses] optional` and the operations in `optional_operations`.
+- A plugin never calls another plugin's HTTP routes (`/v1/p/<other>`); it uses points, contributions or contract operations.
 
 ## Keeping extensions working
 

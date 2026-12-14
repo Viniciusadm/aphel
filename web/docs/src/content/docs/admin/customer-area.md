@@ -85,18 +85,18 @@ The island calls the plugin's own site routes, which receive the signed-in custo
 
 ### Places for other plugins
 
-A section may reserve places that another plugin fills, named after a contract, so the section never depends on that plugin. Declare them in the section and render `PortalSlot` where they go:
+A section may reserve places, under its own key, that a plugin extending it fills, so the section never depends on that plugin. Declare them in the section and render `PortalSlot` where they go:
 
 ```toml
 [contribute.data]
 island = "my_plugin:requests"
-slots = ["payroll_source.employee_picker"]
+slots = ["my_plugin.employee_picker"]
 ```
 
 ```tsx
 import { PortalSlot } from '@aphel/portal-ui'
 
-<PortalSlot slots={props.slots} name="payroll_source.employee_picker" props={{ company_id: props.company_id, locale: props.locale }} onChange={setEmployee} fallback={<ManualEmployee />} />
+<PortalSlot slots={props.slots} name="my_plugin.employee_picker" props={{ company_id: props.company_id, locale: props.locale }} onChange={setEmployee} fallback={<ManualEmployee />} />
 ```
 
 The area passes `slots` (each place and the islands that fill it) to every section. Without a provider the fallback is shown. The providing plugin contributes the island:
@@ -107,7 +107,7 @@ point = "customer_portal.slot"
 name = "employee_picker"
 
 [contribute.data]
-slot = "payroll_source.employee_picker"
+slot = "my_plugin.employee_picker"
 island = "provider:employee_picker"
 order = 10
 ```
