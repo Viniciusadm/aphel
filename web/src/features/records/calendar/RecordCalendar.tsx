@@ -310,7 +310,7 @@ export function RecordCalendar({
             <ChevronRight aria-hidden />
           </Button>
         </div>
-        <h2 className="text-base font-semibold capitalize" aria-live="polite">
+        <h2 className="text-base font-semibold first-letter:uppercase" aria-live="polite">
           {mode === 'month'
             ? formatMonthTitle(monthKey, formatting.locale)
             : `${formatShortDay(from, formatting.locale)} – ${formatShortDay(addDays(to, -1), formatting.locale)}`}

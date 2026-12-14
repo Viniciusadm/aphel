@@ -110,3 +110,5 @@ export {
   type DevicePairing,
   type PairedDevice,
 } from './devices'
+export { MonthGrid, type DayCellProps, type MonthGridProps } from '@/features/records/calendar/MonthGrid'
+export { addMonths, formatMonthTitle, groupByDay, startOfMonth, todayKey, zonedDayKey } from './calendar/dates'

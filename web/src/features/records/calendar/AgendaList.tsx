@@ -36,7 +36,7 @@ export function AgendaList<T>({
           <div className="flex items-center justify-between gap-2">
             <h3
               id={`agenda-${key}`}
-              className={cn('text-sm font-semibold capitalize', key === todayKey ? 'text-primary' : 'text-muted-foreground')}
+              className={cn('text-sm font-semibold first-letter:uppercase', key === todayKey ? 'text-primary' : 'text-muted-foreground')}
             >
               {formatDayTitle(key, locale)}
               {key === todayKey && <span className="ml-2 font-normal normal-case">({t('nav.today')})</span>}
