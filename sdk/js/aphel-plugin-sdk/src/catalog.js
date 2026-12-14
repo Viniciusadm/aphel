@@ -36,6 +36,7 @@ export const operations = Object.freeze({
   ESIGN_CANCEL: 'esign.cancel',
   ESIGN_GET: 'esign.get',
   ESIGN_NOTICE: 'esign.notice',
+  ESIGN_PROVIDERS: 'esign.providers',
   ESIGN_SEND: 'esign.send',
   EXPORTS_REQUEST: 'exports.request',
   FAVORITES_ADD: 'favorites.add',

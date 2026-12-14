@@ -36,6 +36,7 @@ pub mod operations {
     pub const ESIGN_CANCEL: &str = "esign.cancel";
     pub const ESIGN_GET: &str = "esign.get";
     pub const ESIGN_NOTICE: &str = "esign.notice";
+    pub const ESIGN_PROVIDERS: &str = "esign.providers";
     pub const ESIGN_SEND: &str = "esign.send";
     pub const EXPORTS_REQUEST: &str = "exports.request";
     pub const FAVORITES_ADD: &str = "favorites.add";

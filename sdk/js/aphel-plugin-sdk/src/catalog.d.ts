@@ -36,6 +36,7 @@ export declare const operations: {
   readonly ESIGN_CANCEL: 'esign.cancel'
   readonly ESIGN_GET: 'esign.get'
   readonly ESIGN_NOTICE: 'esign.notice'
+  readonly ESIGN_PROVIDERS: 'esign.providers'
   readonly ESIGN_SEND: 'esign.send'
   readonly EXPORTS_REQUEST: 'exports.request'
   readonly FAVORITES_ADD: 'favorites.add'
