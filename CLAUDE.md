@@ -53,7 +53,7 @@ Runtime plugins built for real customers live outside this repository (`../plugi
 - Follow existing patterns and layering; read the neighbouring code before adding a new shape.
 - Generated files are committed and regenerated, never edited by hand: `back/app/Cargo.toml`, `back/app/src/modules.rs`, `web/src/modules.generated.ts` and `@modules/<key>` aliases (`make modules`), `web/src/api/schema.d.ts`, module `api-types.d.ts` and `web/src/console/api-types.d.ts` (`make api-types`), `web/src/i18n/i18next.d.ts` (`npm run i18n:types`), `back/openapi.json` and `back/console-openapi.json` (`aphel openapi [--console]`), `docs/modules/hooks.md`, `docs/plugins/host-catalog.md`.
 - **Schema policy:** no installation exists, so schemas are rewritten for fresh installs. No adoption of old migrations, legacy aliases, checksum exceptions or compatibility shims. Normal migration bookkeeping stays.
-- **Architecture ratchet:** `cargo run -p xtask -- arch check` (part of `make lint`) compares counts with `back/xtask/arch-baseline.json` and fails when one rises; when a count falls, run `arch baseline` and commit it. `--details` lists the findings. Counts include kernel domain words, public kernel modules, plugin paths into the kernel, cross-plugin SQL and foreign keys, SQL outside the data layer and in HTTP handlers, unscoped spawns and mutable statics.
+- **Architecture ratchet:** `cargo run -p xtask -- arch check` (part of `make lint`) compares counts with `back/xtask/arch-baseline.json` and fails when one rises; when a count falls, run `arch baseline` and commit it. `--details` lists the findings. Counts include kernel domain words, public kernel modules, plugin paths into the kernel, cross-plugin SQL and foreign keys, SQL outside the data layer and in HTTP handlers, unscoped spawns, mutable statics and, on the web, raw controls, hand-made spinners, raw labels, direct UI package imports, ConfirmDialog bypasses and Radix-based components.
 - Public documentation goes to `web/docs/src/content/docs`; error codes are listed in `reference/errors.md`, settings in `admin/configuration.md`, commands in `admin/cli.md`.
 
 ## Platform rules
@@ -156,6 +156,20 @@ The optional module `site` serves plugin pages at `organization_settings.mounts.
 - API calls only through `web/src/api` (it unwraps `{ data }` envelopes; pages with `meta` stay whole) with generated types.
 - Texts only through i18n: module namespace = key (`web/src/modules/<key>/i18n/<locale>.json`), kernel namespaces in `web/src/i18n/<locale>/<namespace>.json`.
 - UI components in `web/src/components/ui` take no i18n, session or API; colors, radii, heights and shadows come from tokens (`web/src/sdk/tokens.css`). Forms use `Field`/`ToggleField`, never a bare label and input; structured values (CPF, CNPJ, CEP, phone, fiscal codes) use masked inputs. Dialogs, toasts and error boundaries come from `web/src/components/feedback`.
+- **One component library.** Screens in the app, modules and plugins are built from `web/src/components/ui` (plugins import it as `@aphel/ui`; `@aphel/web-sdk` is for the rest of the platform). Raw `button`, `input`, `select`, `textarea`, `table` and `label` elements, `animate-spin`, and imports of `@dnd-kit`, `recharts`, `@tiptap` or Radix live only inside the library. When a screen needs something the library lacks, the component is added to the library (generic, tokens, exported in `web/src/sdk/ui.ts`), never built inside the module. Public pages (site, customer area) use the islands library in `web/islands/_shared`.
+- **Radix is on its way out.** No new component is built on Radix; new ones use native elements or library components. Public props and types are the library's own, never derived from Radix types; `asChild` stays supported.
+- **One choice per need:**
+
+  | Need | Use | Not for new code |
+  | --- | --- | --- |
+  | Choose one value | `NativeSelect` (or `SelectField` with an options array); a searchable combobox when there are many items | `Select` (Radix) |
+  | Error message | `Alert` | |
+  | Neutral information | `Notice` | `Alert` with color overrides |
+  | Tabs | `UrlTabs` / `TabsNav` (tab kept in the URL) | `Tabs` (Radix), unless the tab cannot live in the URL |
+  | Screen title | `PageHeader`; `PageTitle` only on pages without the app header (public, error, setup) | |
+  | Section title | `SectionTitle` | |
+  | Confirmation | `ConfirmDialog` from `components/feedback` | `components/ui/confirm-dialog` |
+  | Loading indicator | `Spinner`, `PageLoader`, `Skeleton` | `Loader2` + `animate-spin` |
 - Screens are designed for the person doing the job every day: grouped by task, keyboard-first, plain errors that say how to fix them, no technical identifiers in front of people.
 - On phones (below 768px) a screen top is at most three lines: the title with its actions as icons (`PageAction`), the search with a Filtros button, and an optional line of shortcut chips (`FilterBar`, `SegmentedControl mobile="chips"`); every other filter or option goes into a bottom sheet. The description is hidden.
 - The console (`web/src/console`) starts instead of the app when the shell carries `<meta name="aphel-surface" content="console">`; it loads no plugins or modules.

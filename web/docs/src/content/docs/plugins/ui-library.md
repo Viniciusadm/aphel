@@ -11,6 +11,24 @@ sidebar:
 import { Button, Card, CardContent, Page, PageHeader } from '@aphel/ui'
 ```
 
+Prefer `@aphel/ui` for components and `@aphel/web-sdk` for the rest of the platform (hooks, records, module registration); this keeps a screen's imports easy to read.
+
+## Choosing components
+
+Build screens only from this library: no raw `button`, `input`, `select`, `textarea` or `table` elements, no hand-made spinners. When there is more than one option, use:
+
+| Need | Use | Not for new code |
+| --- | --- | --- |
+| Choose one value | `NativeSelect`, or `SelectField` with an options array | `Select` |
+| Error message | `Alert` | |
+| Neutral information | `Notice` | `Alert` with other colors |
+| Tabs | `UrlTabs` or `TabsNav` (the tab stays in the URL) | `Tabs`, unless the tab cannot live in the URL |
+| Screen title | `PageHeader` | `PageTitle` on app screens |
+| Confirmation | `ConfirmDialog` | |
+| Loading | `Spinner`, `PageLoader`, `Skeleton` | an icon with `animate-spin` |
+
+Components marked "not for new code" keep working and stay exported.
+
 The components do not depend on i18n, the session or the API. Their colors, radii, heights and shadows come from design tokens (CSS custom properties), so a plugin screen built with them follows the chosen [interface plugin](/_aphel/docs/plugins/ui-plugins/) and the organization brand color automatically.
 
 ## Components

@@ -17,6 +17,17 @@ const WEB_PLUGIN_ROOT: &str = "modules";
 const WEB_SHELL_ROOTS: [&str; 6] = ["app", "features", "kernel", "components", "lib", "pwa"];
 const WEB_KERNEL_PLUGIN: &str = "kernel";
 const WEB_PLATFORM_PLUGINS: [&str; 2] = [WEB_KERNEL_PLUGIN, "wasm_runtime"];
+const WEB_UI_LIBRARY: &str = "components/ui";
+const WEB_RAW_CONTROLS: [&str; 5] = ["button", "input", "select", "textarea", "table"];
+const WEB_DIRECT_UI_PACKAGES: [&str; 5] = [
+    "@dnd-kit/",
+    "recharts",
+    "@tiptap/",
+    "radix-ui",
+    "@radix-ui/",
+];
+const WEB_CONFIRM_DIALOG_FROM_UI: &str = "@/components/ui/confirm-dialog";
+const WEB_CONFIRM_DIALOG_WRAPPER: &str = "components/feedback/";
 
 const GENERIC_RECORD_TYPES: [&str; 5] = ["FILE", "MEMBER", "ROLE", "TEAM", "ORGANIZATION"];
 const CORE_PERMISSION_AREAS: [&str; 6] =
@@ -94,6 +105,7 @@ pub fn run(mode: Mode, details: bool) -> Result<bool, Failure> {
     let back = back_dir();
     let mut metrics = backend_metrics(&back)?;
     metrics.extend(web_metrics(&back)?);
+    metrics.extend(web_component_metrics(&back)?);
     let baseline_path = back.join(BASELINE_FILE);
 
     if mode == Mode::WriteBaseline {
@@ -634,6 +646,132 @@ fn web_metrics(back: &Path) -> Result<Vec<Metric>, Failure> {
             conflicts,
         ),
     ])
+}
+
+fn web_component_metrics(back: &Path) -> Result<Vec<Metric>, Failure> {
+    let web = back.join(WEB_SOURCE);
+    let library = web.join(WEB_UI_LIBRARY);
+    let mut raw_controls = Vec::new();
+    let mut spinners = Vec::new();
+    let mut labels = Vec::new();
+    let mut direct_packages = Vec::new();
+    let mut confirm_bypass = Vec::new();
+    let mut radix_components = Vec::new();
+    for file in web_files(&web) {
+        let text = fs::read_to_string(&file)?;
+        let path = relative(&web, &file);
+        let packages = package_imports(&text);
+        if file.starts_with(&library) {
+            if packages
+                .iter()
+                .any(|package| package == "radix-ui" || package.starts_with("@radix-ui/"))
+            {
+                radix_components.push(path);
+            }
+            continue;
+        }
+        for tag in WEB_RAW_CONTROLS {
+            for _ in 0..count_jsx_tags(&text, tag) {
+                raw_controls.push(format!("{path}: <{tag}>"));
+            }
+        }
+        for _ in 0..text.matches("animate-spin").count() {
+            spinners.push(path.clone());
+        }
+        for _ in 0..count_jsx_tags(&text, "label") {
+            labels.push(path.clone());
+        }
+        for package in &packages {
+            if WEB_DIRECT_UI_PACKAGES
+                .iter()
+                .any(|prefix| package.starts_with(prefix))
+            {
+                direct_packages.push(format!("{path}: {package}"));
+            }
+        }
+        if !path.starts_with(WEB_CONFIRM_DIALOG_WRAPPER)
+            && import_specifiers(&text)
+                .iter()
+                .any(|specifier| specifier == WEB_CONFIRM_DIALOG_FROM_UI)
+        {
+            confirm_bypass.push(path);
+        }
+    }
+    Ok(vec![
+        Metric::new(
+            "web_raw_controls",
+            "raw button, input, select, textarea and table elements outside components/ui",
+            raw_controls,
+        ),
+        Metric::new(
+            "web_hand_spinners",
+            "animate-spin outside components/ui instead of Spinner",
+            spinners,
+        ),
+        Metric::new(
+            "web_raw_labels",
+            "raw label elements outside components/ui instead of Field, ToggleField or a list component",
+            labels,
+        ),
+        Metric::new(
+            "web_direct_ui_packages",
+            "imports of dnd-kit, recharts, tiptap or Radix outside components/ui",
+            direct_packages,
+        ),
+        Metric::new(
+            "web_confirm_dialog_bypass",
+            "ConfirmDialog imported from components/ui instead of components/feedback",
+            confirm_bypass,
+        ),
+        Metric::new(
+            "web_radix_components",
+            "components/ui files that import Radix",
+            radix_components,
+        ),
+    ])
+}
+
+fn count_jsx_tags(text: &str, tag: &str) -> usize {
+    let opening = format!("<{tag}");
+    text.match_indices(&opening)
+        .filter(|(index, _)| {
+            text[index + opening.len()..]
+                .chars()
+                .next()
+                .is_some_and(|next| next.is_whitespace() || next == '>' || next == '/')
+        })
+        .count()
+}
+
+fn package_imports(text: &str) -> Vec<String> {
+    let mut packages = Vec::new();
+    for line in text.lines() {
+        let trimmed = line.trim();
+        let Some(position) = trimmed.find("from ") else {
+            continue;
+        };
+        if !(trimmed.starts_with("import ")
+            || trimmed.starts_with("} from ")
+            || trimmed.starts_with("export "))
+        {
+            continue;
+        }
+        let rest = &trimmed[position + 5..];
+        let Some(quote) = rest
+            .chars()
+            .next()
+            .filter(|quote| *quote == '\'' || *quote == '"')
+        else {
+            continue;
+        };
+        if let Some(specifier) = rest[1..].split(quote).next()
+            && !specifier.starts_with('.')
+            && !specifier.starts_with("@/")
+        {
+            packages.push(specifier.to_owned());
+        }
+    }
+    packages
 }
 
 fn discover_plugins(back: &Path) -> Result<Vec<Plugin>, Failure> {
