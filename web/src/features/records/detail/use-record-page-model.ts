@@ -5,7 +5,8 @@ import { useModuleRecordTabs } from '@/kernel/modules/contributions'
 import type { RecordTabRenderProps } from '@/kernel/modules/define'
 import { useFilters } from '@/kernel/modules/filters'
 import { isModuleActive, useModuleState, usePermissionCheck } from '@/kernel/modules/registry'
-import { activeFields, findField, getFieldValue } from '../fields'
+import { activeFields, fieldConfig, findField, getFieldValue } from '../fields'
+import { recordCode } from '../display/record-name'
 import { resolveLayout, resolvedFields } from '../form/lib/layout'
 import { useConditionContext, layoutRuleStates, recordRuleValues } from '../form/use-form-rules'
 import { savedLayout, useFormLayout } from '../form/layout-api'
@@ -129,6 +130,7 @@ export function useRecordPageModel({
     record,
     schema,
     title: recordTitle(resource, record),
+    code: recordCode(record, schema.fields.find((field) => field.is_active && fieldConfig(field).title_code === true)?.key),
     subtitle: resource.subtitleField ? rawValue(record, schema, resource.subtitleField) : null,
     reference: referenceLabel(resource.referenceField ? rawValue(record, schema, resource.referenceField).value : null),
     owner: rawValue(record, schema, ownerField),

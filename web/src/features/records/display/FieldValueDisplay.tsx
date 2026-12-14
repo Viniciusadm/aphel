@@ -16,6 +16,8 @@ import { useRecordFormatting } from '../formatting'
 import { getRecordResource, recordPath, recordTitle } from '../resources'
 import type { FieldDefinition, FieldOption, RecordItem } from '../types'
 import { formatFieldText, isEmptyValue } from './values'
+import { RecordName } from './RecordName'
+import { recordCode, useTitleCodeField } from './record-name'
 
 export interface FieldValueDisplayProps {
   field: FieldDefinition
@@ -90,6 +92,7 @@ function UnavailableRecord({ recordType, recordId }: { recordType: string; recor
 
 export function RecordValue({ recordType, recordId }: { recordType: string; recordId: string }) {
   const resource = getRecordResource(recordType)
+  const codeKey = useTitleCodeField(recordType)
   const query = useQuery({
     queryKey: [...recordsKeys.detail(recordType, recordId)],
     queryFn: () => api.get<RecordItem>(recordPath(resource!, recordId)),
@@ -100,11 +103,12 @@ export function RecordValue({ recordType, recordId }: { recordType: string; reco
   if (resource && query.isPending) return <Skeleton className="h-4 w-24" aria-hidden="true" />
   if (query.isError) return <UnavailableRecord recordType={recordType} recordId={recordId} />
   const label = resource && query.data ? recordTitle(resource, query.data) : recordId
+  const code = recordCode(query.data, codeKey)
   const href = resource?.detailPath?.(recordId)
-  if (!href) return <span className="truncate">{label}</span>
+  if (!href) return <RecordName title={label} code={code} />
   return (
-    <Link to={href} className="truncate text-primary underline-offset-4 hover:underline">
-      {label}
+    <Link to={href} className="min-w-0 truncate text-primary underline-offset-4 hover:underline">
+      <RecordName title={label} code={code} />
     </Link>
   )
 }

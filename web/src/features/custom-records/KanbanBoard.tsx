@@ -20,6 +20,9 @@ import { recordsKeys } from '@/features/records/api'
 
 import { getFieldValue, toRecordPayload } from '@/features/records/fields'
 import { recordPath, recordTitle, requireRecordResource, type RecordResource } from '@/features/records/resources'
+import { RecordName } from '@/features/records/display/RecordName'
+import { recordCode, useTitleCodeField } from '@/features/records/display/record-name'
+import { RecordContext } from '@/features/records/display/RecordContext'
 import { recordListParams } from '@/features/records/table/query'
 import type { FieldDefinition, FilterNode, Page, RecordItem } from '@/features/records/types'
 import { cn } from '@/lib/utils'
@@ -210,6 +213,7 @@ interface KanbanCardContentProps {
 function KanbanCardContent({ resource, record, targets, onMove, overlay = false }: KanbanCardContentProps) {
   const { t } = useTranslation('objects')
   const title = recordTitle(resource, record)
+  const codeKey = useTitleCodeField(resource.recordType)
   const href = resource.detailPath?.(record.id)
 
   return (
@@ -219,17 +223,22 @@ function KanbanCardContent({ resource, record, targets, onMove, overlay = false 
         overlay && 'rotate-1 shadow-lg ring-2 ring-primary/40',
       )}
     >
-      {href ? (
-        <Link
-          to={href}
-          className="min-w-0 font-medium break-words hover:underline"
-          onPointerDown={(event) => event.stopPropagation()}
-        >
-          {title}
-        </Link>
-      ) : (
-        <span className="min-w-0 font-medium break-words">{title}</span>
-      )}
+      <div className="grid min-w-0 gap-1">
+        {href ? (
+          <Link
+            to={href}
+            className="min-w-0 font-medium break-words hover:underline"
+            onPointerDown={(event) => event.stopPropagation()}
+          >
+            <RecordName title={title} code={recordCode(record, codeKey)} className="whitespace-normal" />
+          </Link>
+        ) : (
+          <RecordName title={title} code={recordCode(record, codeKey)} className="font-medium" />
+        )}
+        <span onPointerDown={(event) => event.stopPropagation()} className="min-w-0">
+          <RecordContext resource={resource} record={record} />
+        </span>
+      </div>
       {onMove && targets && targets.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

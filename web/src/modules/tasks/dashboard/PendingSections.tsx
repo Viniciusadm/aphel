@@ -5,6 +5,7 @@ import { formatDateTime, useRecordFormatting } from '@/sdk'
 import { RecordLinkText } from '@/kernel/widgets/shared'
 import { BucketSection } from '@/kernel/widgets/BucketSection'
 import type { TaskPendingData, PendingActivityItem } from './types'
+import { CompanyChip } from '../components/CompanyChip'
 export function TaskPendingSections({ data }: { data: TaskPendingData }) {
   const { t } = useTranslation('tasks', { keyPrefix: 'dashboard' })
   const formatting = useRecordFormatting()
@@ -13,9 +14,10 @@ export function TaskPendingSections({ data }: { data: TaskPendingData }) {
       <Link to={`/tasks/${encodeURIComponent(item.id)}`} className="line-clamp-2 font-medium break-words hover:underline">
         {item.title || item.id}
       </Link>
+      {item.company && <CompanyChip company={item.company} className="text-xs" />}
       <p className="text-xs text-muted-foreground break-words">
         {item.due_at && t('widgets.pending_center.dueAt', { date: formatDateTime(item.due_at, formatting) })}
-        {item.record && (
+        {item.record && item.record.record_id !== item.company?.id && (
           <>
             {' · '}
             <RecordLinkText record={item.record} fallback={item.record.record_type} />

@@ -16,6 +16,8 @@ import { recordDetailApi } from '../detail/api'
 import { getFieldValue, isReadOnlyField, toRecordPayload } from '../fields'
 import { useRecordFormatting } from '../formatting'
 import { recordTitle, type RecordResource } from '../resources'
+import { RecordName } from '../display/RecordName'
+import { recordCode, useTitleCodeField } from '../display/record-name'
 import { recordListParams } from '../table/query'
 import type { ArchivedMode, FieldDefinition, FilterNode, Page, RecordItem } from '../types'
 import { AgendaList } from './AgendaList'
@@ -129,6 +131,7 @@ export function RecordCalendar({
 }: RecordCalendarProps) {
   const { t } = useTranslation('records-calendar')
   const formatting = useRecordFormatting()
+  const codeKey = useTitleCodeField(resource.recordType)
   const navigate = useNavigate()
   const small = useMediaQuery(SMALL_SCREEN_QUERY)
   const queryClient = useQueryClient()
@@ -240,7 +243,7 @@ export function RecordCalendar({
         )}
       >
         {minutes !== null && <span className="shrink-0 tabular-nums text-muted-foreground">{formatMinutes(minutes, formatting.locale)}</span>}
-        <span className="truncate">{title}</span>
+        <RecordName title={title} code={recordCode(record, codeKey)} />
       </UnstyledButton>
     )
   }

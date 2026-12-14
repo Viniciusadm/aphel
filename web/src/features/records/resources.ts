@@ -16,6 +16,7 @@ export interface RecordResource {
   summaryFields?: string[]
   subtitleField?: string
   referenceField?: string
+  contextField?: string
   defaultColumns?: string[]
   detailPath?: (id: string) => string
   listItem?: ComponentType<{ record: RecordItem }>

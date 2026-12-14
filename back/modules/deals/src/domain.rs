@@ -224,6 +224,7 @@ pub(crate) fn normalize_amount(value: Decimal) -> Option<Decimal> {
 pub(crate) struct NamedRef {
     pub(crate) id: Uuid,
     pub(crate) name: String,
+    pub(crate) code: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

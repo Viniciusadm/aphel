@@ -639,6 +639,8 @@ pub(crate) struct DealStageResponse {
 pub(crate) struct DealNamedResponse {
     pub(crate) id: String,
     pub(crate) name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) code: Option<String>,
 }
 
 impl From<NamedRef> for DealNamedResponse {
@@ -646,6 +648,7 @@ impl From<NamedRef> for DealNamedResponse {
         Self {
             id: value.id.to_string(),
             name: value.name,
+            code: value.code,
         }
     }
 }

@@ -11252,6 +11252,11 @@ export interface components {
             transcript_status?: string | null;
             updated_at: string;
         };
+        ActivityCompanyResponse: {
+            code?: string | null;
+            id: string;
+            name?: string | null;
+        };
         ActivityItemResponse: {
             actor?: null | components["schemas"]["ActivityActorResponse"];
             /** @example deals.deal.updated */
@@ -11336,6 +11341,7 @@ export interface components {
         ActivityResponse: {
             activity_type: components["schemas"]["ActivityTypeSummaryResponse"];
             activity_type_id: string;
+            company?: null | components["schemas"]["ActivityCompanyResponse"];
             completed_at?: string | null;
             created_at: string;
             created_by?: string | null;
@@ -13203,6 +13209,7 @@ export interface components {
             truncated: boolean;
         };
         CompanyReferenceResponse: {
+            code?: string | null;
             domain?: string | null;
             id: string;
             name: string;
@@ -14278,6 +14285,7 @@ export interface components {
             data: {
                 activity_type: components["schemas"]["ActivityTypeSummaryResponse"];
                 activity_type_id: string;
+                company?: null | components["schemas"]["ActivityCompanyResponse"];
                 completed_at?: string | null;
                 created_at: string;
                 created_by?: string | null;
@@ -19980,6 +19988,7 @@ export interface components {
             name: string;
         };
         DealNamedResponse: {
+            code?: string | null;
             id: string;
             name: string;
         };
@@ -23489,6 +23498,7 @@ export interface components {
             data: {
                 activity_type: components["schemas"]["ActivityTypeSummaryResponse"];
                 activity_type_id: string;
+                company?: null | components["schemas"]["ActivityCompanyResponse"];
                 completed_at?: string | null;
                 created_at: string;
                 created_by?: string | null;

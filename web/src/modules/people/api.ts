@@ -5,7 +5,7 @@ import { type RecordsPage as Page, recordsKeys } from '@/sdk'
 import { type ContactCompanyRole } from '@/sdk'
 
 export interface ContactCompanyLink {
-  company: { id: string; name: string; domain?: string | null }
+  company: { id: string; name: string; domain?: string | null; code?: string | null }
   role: ContactCompanyRole | string | null
   is_primary: boolean
   link_id: string | null

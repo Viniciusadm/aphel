@@ -111,8 +111,17 @@ impl ActivityFieldVisibility {
     }
 }
 
-fn activity_json(activity: &PendingActivity, visibility: ActivityFieldVisibility) -> Value {
+fn activity_json(
+    activity: &PendingActivity,
+    company: Option<&crate::domain::ActivityCompany>,
+    visibility: ActivityFieldVisibility,
+) -> Value {
     json!({
+        "company": company.map(|company| json!({
+            "id": company.id.to_string(),
+            "name": company.title,
+            "code": company.code,
+        })),
         "id": activity.id.to_string(),
         "title": visibility.title.then_some(activity.title.as_str()),
         "priority": visibility.priority.then_some(activity.priority.as_str()),
@@ -158,13 +167,34 @@ async fn activity_bucket<P: DashboardPorts>(
         )
         .await?
     };
+    let companies = companies_of(context.scope, &items).await?;
     Ok(json!({
         "count": total,
         "items": items
             .iter()
-            .map(|activity| activity_json(activity, visibility))
+            .map(|activity| activity_json(activity, companies.get(&activity.id), visibility))
             .collect::<Vec<_>>(),
     }))
+}
+
+async fn companies_of(
+    scope: &AccessScope,
+    items: &[PendingActivity],
+) -> Result<std::collections::HashMap<uuid::Uuid, crate::domain::ActivityCompany>, AppError> {
+    if items.is_empty() {
+        return Ok(std::collections::HashMap::new());
+    }
+    let Ok(runtime) = aphel_sdk::runtime() else {
+        return Ok(std::collections::HashMap::new());
+    };
+    let ctx = runtime.ctx(scope).await?;
+    let ids: Vec<uuid::Uuid> = items.iter().map(|activity| activity.id).collect();
+    Ok(crate::store::ActivityStore::of(&ctx)
+        .find_many(&ids)
+        .await?
+        .into_iter()
+        .filter_map(|task| task.company.map(|company| (task.id, company)))
+        .collect())
 }
 
 pub(crate) struct TaskPendingSource;

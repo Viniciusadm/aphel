@@ -48,6 +48,7 @@
     "reopenedToast": "“{{title}}” reopened"
   },
   "row": {
+    "company": "Company",
     "complete": "Complete “{{title}}”",
     "reopen": "Reopen “{{title}}”",
     "due": "Due: {{date}}",

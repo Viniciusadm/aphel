@@ -23,6 +23,9 @@ import { FieldValueDisplay } from '../display/FieldValueDisplay'
 import { DisplayRecordProvider } from '../display/display-record'
 import { getFieldValue } from '../fields'
 import { recordTitle, type RecordResource } from '../resources'
+import { RecordName } from '../display/RecordName'
+import { recordCode, useTitleCodeField } from '../display/record-name'
+import { RecordContext } from '../display/RecordContext'
 import type { FieldDefinition, FieldSchema, RecordItem, SortSpec, TableDensity } from '../types'
 import { useFilters } from '@/kernel/modules/filters'
 import { useSlotEntries } from '@/kernel/modules/slots'
@@ -112,6 +115,7 @@ export function RecordTable({
   const rowActions = useSlotEntries('record.list.rowActions', recordType)
   const hasRowActions = rowActions.length > 0
   const titleKey = resource?.titleField ?? fields[0]?.key
+  const codeKey = useTitleCodeField(recordType)
   const bodyRef = useRef<HTMLTableSectionElement>(null)
   const cachedWidths = useMemo(() => (isLoading ? readCachedColumnWidths(recordType) : {}), [isLoading, recordType])
 
@@ -127,6 +131,7 @@ export function RecordTable({
           record={row.original}
           resource={resource}
           isTitle={field.key === titleKey}
+          code={field.key === titleKey ? recordCode(row.original, codeKey) : undefined}
           addon={field.key === titleKey ? titleAddon?.(row.original) : undefined}
         />
       ),
@@ -136,7 +141,7 @@ export function RecordTable({
       : dataColumns
     if (!selectable) return withActions
     return [{ id: SELECT_COLUMN_ID, header: '', enableSorting: false }, ...withActions]
-  }, [fields, onSortChange, resource, selectable, titleKey, titleAddon, hasRowActions])
+  }, [fields, onSortChange, resource, selectable, titleKey, codeKey, titleAddon, hasRowActions])
 
   const sorting = useMemo(() => toSorting(sort), [sort])
   const rowSelection = useMemo<RowSelectionState>(
@@ -203,7 +208,7 @@ export function RecordTable({
     {isLoading ? Array.from({ length: 3 }, (_, index) => <Skeleton key={index} className="h-40 w-full" />) : rows.map((row) => <DisplayRecordProvider key={row.id} value={{ recordType, recordId: row.original.id, title: resource ? recordTitle(resource, row.original) : row.original.id }}><article className={cn('grid min-w-0 gap-2 border-b bg-card px-3 py-3', row.getIsSelected() && 'border-primary bg-accent/40', rowClassName?.(row.original))}>
       <div className="flex min-w-0 items-start gap-3">
         {selectable && <Checkbox aria-label={t('table.selectRow', { title: resource ? recordTitle(resource, row.original) : row.original.id })} checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(value === true)} />}
-        <div className="min-w-0 flex-1">{resource?.detailPath ? <Link state={{ returnTo: `${location.pathname}${location.search}` }} to={resource.detailPath(row.original.id)} className="block min-h-6 text-sm font-semibold break-words">{recordTitle(resource, row.original)}</Link> : <UnstyledButton className="text-left text-sm font-semibold" onClick={() => openRecord(row.original)}>{resource ? recordTitle(resource, row.original) : row.original.id}</UnstyledButton>}{titleAddon?.(row.original)}</div>
+        <div className="min-w-0 flex-1">{resource?.detailPath ? <Link state={{ returnTo: `${location.pathname}${location.search}` }} to={resource.detailPath(row.original.id)} className="block min-h-6 text-sm font-semibold break-words"><RecordName title={recordTitle(resource, row.original)} code={recordCode(row.original, codeKey)} className="whitespace-normal" /></Link> : <UnstyledButton className="text-left text-sm font-semibold" onClick={() => openRecord(row.original)}><RecordName title={resource ? recordTitle(resource, row.original) : row.original.id} code={recordCode(row.original, codeKey)} /></UnstyledButton>}{resource && <RecordContext resource={resource} record={row.original} />}{titleAddon?.(row.original)}</div>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2">{fields.filter((field) => field.key !== titleKey).slice(0, 3).map((field) => <div key={field.key} className="grid min-w-0 gap-1"><dt className="text-xs text-muted-foreground">{field.label}</dt><dd className="min-w-0 text-sm break-words [&_a]:inline-block [&_a]:max-w-full [&_a]:align-bottom"><FieldValueDisplay field={field} value={getFieldValue(row.original, field)} /></dd></div>)}</dl>
       {fields.filter((field) => field.key !== titleKey).length > 3 && <details><summary className="min-h-11 cursor-pointer text-sm font-medium text-primary">{t('table.moreFields')}</summary><dl className="grid gap-3 pt-2">{fields.filter((field) => field.key !== titleKey).slice(3).map((field) => <div key={field.key} className="grid gap-1"><dt className="text-xs text-muted-foreground">{field.label}</dt><dd className="min-w-0 text-sm break-words"><FieldValueDisplay field={field} value={getFieldValue(row.original, field)} /></dd></div>)}</dl></details>}
@@ -393,10 +398,11 @@ interface RecordCellProps {
   record: RecordItem
   resource?: RecordResource
   isTitle: boolean
+  code?: string
   addon?: ReactNode
 }
 
-function RecordCell({ field, record, resource, isTitle, addon }: RecordCellProps): ReactNode {
+function RecordCell({ field, record, resource, isTitle, code, addon }: RecordCellProps): ReactNode {
   const value = getFieldValue(record, field)
   const location = useLocation()
   if (isTitle && resource) {
@@ -404,10 +410,10 @@ function RecordCell({ field, record, resource, isTitle, addon }: RecordCellProps
     const href = resource.detailPath?.(record.id)
     const label = href ? (
       <Link to={href} state={{ returnTo: `${location.pathname}${location.search}` }} className="block truncate font-medium text-foreground underline-offset-4 hover:underline">
-        {title}
+        <RecordName title={title} code={code} />
       </Link>
     ) : (
-      <span className="block truncate font-medium">{title}</span>
+      <RecordName title={title} code={code} className="font-medium" />
     )
     if (!addon) return label
     return (

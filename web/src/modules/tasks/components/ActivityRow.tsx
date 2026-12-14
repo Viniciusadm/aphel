@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ActivityMapLink, formatDateTime, getRecordResource, useRecordFormatting } from '@/sdk'
+import { CompanyChip } from './CompanyChip'
 import { activityResource } from '../resource'
 import { cn } from '@/lib/utils'
 import type {Activity} from '@/sdk'
@@ -16,6 +17,7 @@ export interface ActivityRowProps {
   onToggle?: (activity: Activity, done: boolean) => void
   pending?: boolean
   showRecord?: boolean
+  hideCompanyId?: string
   now?: Date
   actions?: ReactNode
 }
@@ -32,13 +34,15 @@ function LinkedRecord({ recordType, recordId, title }: { recordType: string; rec
   )
 }
 
-export function ActivityRow({ activity, onToggle, pending = false, showRecord = false, now, actions }: ActivityRowProps) {
+export function ActivityRow({ activity, onToggle, pending = false, showRecord = false, hideCompanyId, now, actions }: ActivityRowProps) {
   const { t } = useTranslation('tasks')
   const formatting = useRecordFormatting()
   const done = activity.status === 'done'
   const canceled = activity.status === 'canceled'
   const due = done || canceled ? 'none' : dueState(activity.due_at, formatting.timezone, now)
   const detail = activityResource.detailPath?.(activity.id)
+  const company = activity.company && activity.company.id !== hideCompanyId ? activity.company : null
+  const recordIsCompany = Boolean(company && activity.record?.record_id === company.id)
 
   return (
     <li
@@ -82,6 +86,7 @@ export function ActivityRow({ activity, onToggle, pending = false, showRecord = 
           )}
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          {company && <CompanyChip company={company} />}
           <span>{activity.activity_type.name}</span>
           {done && activity.completed_at && (
             <span className="inline-flex items-center gap-1">
@@ -109,7 +114,7 @@ export function ActivityRow({ activity, onToggle, pending = false, showRecord = 
               {activity.owner.display_name}
             </span>
           )}
-          {showRecord && activity.record && (
+          {showRecord && activity.record && !recordIsCompany && (
             <LinkedRecord
               recordType={activity.record.record_type}
               recordId={activity.record.record_id}

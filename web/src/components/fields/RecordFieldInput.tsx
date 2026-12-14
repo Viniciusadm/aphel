@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { recordsKeys } from '@/features/records/api'
 
-import { getRecordResource, recordPath, recordTitle } from '@/features/records/resources'
+import { getRecordResource, recordPath, recordTitle, type RecordResource } from '@/features/records/resources'
+import { RecordName } from '@/features/records/display/RecordName'
+import { recordCode, recordNameText, useTitleCodeField } from '@/features/records/display/record-name'
 import type { Page, RecordItem } from '@/features/records/types'
 import { Combobox } from '@/components/ui/combobox'
 import type { FieldInputBaseProps } from './types'
@@ -37,6 +39,8 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
   const [picked, setPicked] = useState<Record<string, string>>({})
   const term = useDebounced(search.trim(), RECORD_SEARCH_DEBOUNCE_MS)
   const recordType = resource?.recordType ?? ''
+  const codeKey = useTitleCodeField(resource?.recordType)
+  const label = (target: RecordResource, record: RecordItem) => recordNameText(recordTitle(target, record), recordCode(record, codeKey))
 
   const results = useQuery({
     queryKey: [...recordsKeys.lookup(recordType), term],
@@ -71,6 +75,7 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
   }
 
   const items = results.data?.data ?? []
+  const selectedCode = current.data ? recordCode(current.data, codeKey) : undefined
   const selectedLabel = selectedId
     ? (picked[selectedId] ?? (current.data ? recordTitle(resource, current.data) : selectedId))
     : null
@@ -86,10 +91,10 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
         selected={selectedId ? [selectedId] : []}
         onSelect={(value) => {
           const record = items.find((item) => item.id === value)
-          if (record) setPicked((previous) => ({ ...previous, [value]: recordTitle(resource, record) }))
+          if (record) setPicked((previous) => ({ ...previous, [value]: label(resource, record) }))
           props.onChange(value)
         }}
-        options={items.map((item) => ({ value: item.id, label: recordTitle(resource, item) }))}
+        options={items.map((item) => ({ value: item.id, label: label(resource, item) }))}
         loading={results.isPending && results.fetchStatus !== 'idle'}
         errorMessage={results.isError ? t('input.loadError') : undefined}
         disabled={props.disabled}
@@ -102,7 +107,7 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
         aria-label={props['aria-label']}
       >
         {selectedLabel ? (
-          <span className="truncate">{selectedLabel}</span>
+          <RecordName title={selectedLabel} code={selectedId && picked[selectedId] ? undefined : selectedCode} />
         ) : (
           <span className="text-muted-foreground">{t('input.placeholder')}</span>
         )}

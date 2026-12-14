@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useToggleActivity, type Activity, type InboxItem } from '@/sdk'
 import { activityResource } from '../resource'
 import { ActivityTypeIcon } from '../components/ActivityTypeIcon'
+import { CompanyChip } from '../components/CompanyChip'
 import { eventStart } from '@/sdk/calendar/events'
 import { formatDayTitle, formatMinutes, todayKey } from '@/sdk/calendar/dates'
 import { ActivityMapLink, formatDateTime, getRecordResource, useRecordFormatting } from '@/sdk'
@@ -22,6 +23,7 @@ import { Page } from '@/components/ui/page'
 import { Label } from '@/components/ui/label'
 
 function RecordReference({ activity }: { activity: Activity }) {
+  if (activity.company) return <CompanyChip company={activity.company} className="text-xs" />
   if (!activity.record) return null
   const href = getRecordResource(activity.record.record_type)?.detailPath?.(activity.record.record_id)
   const label = activity.record.title ?? ''

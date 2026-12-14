@@ -1097,7 +1097,8 @@ fn resolve_search(
         custom_field_ids: Vec::new(),
     };
     for field in fields.active() {
-        if !field.definition.is_searchable || !field.definition.field_type.is_textual() {
+        let searchable = field.definition.is_searchable || field.definition.config.title_code;
+        if !searchable || !field.definition.field_type.is_textual() {
             continue;
         }
         match &field.system {

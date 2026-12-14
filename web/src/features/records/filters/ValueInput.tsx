@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { RecordName } from '../display/RecordName'
+import { recordCode, useTitleCodeField } from '../display/record-name'
 import { X } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -269,7 +271,8 @@ function RecordChipLabel({ recordType, id }: { recordType: string; id: string })
     enabled: Boolean(resource),
     staleTime: 60_000,
   })
-  return <span className="truncate">{resource && record.data ? recordTitle(resource, record.data) : id}</span>
+  const codeKey = useTitleCodeField(recordType)
+  return <RecordName title={resource && record.data ? recordTitle(resource, record.data) : id} code={recordCode(record.data, codeKey)} />
 }
 
 function RecordListInput({ field, values, label, onChange }: ListInputProps) {

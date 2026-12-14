@@ -344,6 +344,13 @@ pub struct ActivityTypeSummary {
 pub use aphel_sdk::timeline::LinkedRecord;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ActivityCompany {
+    pub id: Uuid,
+    pub title: Option<String>,
+    pub code: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ActivityView {
     pub id: Uuid,
     pub title: String,
@@ -356,6 +363,7 @@ pub struct ActivityView {
     pub created_by: Option<UserReference>,
     pub record: Option<LinkedRecord>,
     pub links: Vec<LinkedRecord>,
+    pub company: Option<ActivityCompany>,
     pub duration_minutes: Option<u32>,
     pub description: Option<String>,
     pub location: Option<ActivityLocation>,

@@ -123,6 +123,7 @@ pub fn activity_from_row(row: &MySqlRow) -> Result<ActivityView, AppError> {
         created_by: user_reference(row, "created_by", "created_by_name")?,
         record: linked_record(row, "record_type", "record_id", "record_title")?,
         links: Vec::new(),
+        company: None,
         duration_minutes: row.try_get("duration_minutes")?,
         description: row.try_get("description")?,
         location: location_from_row(row)?,
@@ -446,6 +447,7 @@ impl<'a> ActivityStore<'a> {
                 .collect(),
         )
         .await?;
+        crate::company::hydrate_companies(&self.ctx, &mut tasks).await?;
         Ok(tasks)
     }
 

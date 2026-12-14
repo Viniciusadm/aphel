@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { type PipelineStage, type RecordFormatting, formatCurrency } from '@/sdk'
+import { type PipelineStage, type RecordFormatting, RecordName, formatCurrency } from '@/sdk'
 import { useFilters } from '@/kernel/modules/filters'
 import { Slot } from '@/kernel/modules/Slot'
 import { cn } from '@/lib/utils'
@@ -47,6 +47,7 @@ export const DealCardContent = memo(function DealCardContent({
   const toneContext = useMemo(() => ({ deal }), [deal])
   const tone = useFilters('deals.tone', 'default', toneContext)
   const relation = deal.company?.name ?? deal.contact?.name
+  const relationCode = deal.company ? deal.company.code : undefined
   const RelationIcon = deal.company ? Building2 : User
   const targets = stages?.filter((stage) => stage.id !== deal.stage_id) ?? []
 
@@ -107,7 +108,7 @@ export const DealCardContent = memo(function DealCardContent({
       {relation && (
         <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
           <RelationIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{relation}</span>
+          <RecordName title={relation} code={relationCode} />
         </span>
       )}
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">

@@ -85,6 +85,8 @@ pub struct FieldDef {
     pub published_by: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub translatable: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub title_code: bool,
     #[serde(skip)]
     pub translation_of: Option<String>,
     #[serde(default)]
@@ -214,6 +216,7 @@ impl FieldDef {
         put("currency", self.currency.clone().map(Value::String));
         put("default_value", self.default.clone());
         put("target_record_type", self.target.clone().map(Value::String));
+        put("title_code", self.title_code.then_some(Value::Bool(true)));
         crate::application::fields::config_from_json(&Value::Object(object))
     }
 }

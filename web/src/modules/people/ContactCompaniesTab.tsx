@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
-import { NativeSelect } from '@/sdk'
+import { NativeSelect, RecordName } from '@/sdk'
 import { useContactCompanies, useContactCompanyMutations, type ContactCompanyLink } from './api'
 import { CONTACT_COMPANY_ROLES } from '@/sdk'
 import { Field } from '@/components/ui/field'
@@ -52,7 +52,7 @@ export function ContactCompaniesTab({ contactId, readOnly = false }: ContactComp
             >
               <div className="grid min-w-0 gap-0.5">
                 <Link to={`/organizations/${encodeURIComponent(link.company.id)}`} className="truncate font-medium hover:underline">
-                  {link.company.name}
+                  <RecordName title={link.company.name} code={link.company.code} />
                 </Link>
                 <span className="text-xs text-muted-foreground">
                   {[link.company.domain, link.is_primary ? null : roleLabel(link.role)].filter(Boolean).join(' · ')}

@@ -1932,18 +1932,21 @@ async fn hydrate_records(ctx: &Ctx<'_>, records: &mut [DealRecord]) -> Result<()
             people.get(&id).map(|label| crate::domain::NamedRef {
                 id,
                 name: label.title.clone().unwrap_or_else(|| id.to_string()),
+                code: label.code.clone(),
             })
         });
         record.company = record.deal.company_id.and_then(|id| {
             organizations.get(&id).map(|label| crate::domain::NamedRef {
                 id,
                 name: label.title.clone().unwrap_or_else(|| id.to_string()),
+                code: label.code.clone(),
             })
         });
         record.lost_reason = record.deal.lost_reason_id.and_then(|id| {
             reasons.get(&id).map(|name| crate::domain::NamedRef {
                 id,
                 name: name.clone(),
+                code: None,
             })
         });
     }

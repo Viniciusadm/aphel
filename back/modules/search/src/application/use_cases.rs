@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use crate::application::document::{
     Display, IndexEntry, IndexedField, build_document, compose_display, indexed_fields,
-    system_columns,
+    system_columns, title_code_key,
 };
 use crate::application::ports::{
     IndexCandidate, IndexHeader, IndexQuery, SearchIndexRepository, SearchPorts, SearchSource,
@@ -299,13 +299,17 @@ where
             .into_iter()
             .map(|header| (header.record_id, header))
             .collect();
+        let indexed = indexed_fields(fields);
+        let code_key = title_code_key(&indexed);
         let exposes_hidden = |key: Option<&String>| key.is_some_and(|key| fields.is_hidden(key));
+        let code_hidden = code_key.is_some_and(|key| fields.is_hidden(key));
         let restricted: Vec<Uuid> = ids
             .iter()
             .copied()
             .filter(|id| {
                 headers.get(id).is_none_or(|header| {
                     header.title_field.is_none()
+                        || code_hidden
                         || exposes_hidden(header.title_field.as_ref())
                         || exposes_hidden(header.subtitle_field.as_ref())
                 })
@@ -324,7 +328,7 @@ where
             }
             for (record_id, mut list) in entries {
                 list.sort_by_key(|entry| entry.position);
-                recomputed.insert(record_id, compose_display(&list));
+                recomputed.insert(record_id, compose_display(&list, code_key));
             }
         }
         Ok(page

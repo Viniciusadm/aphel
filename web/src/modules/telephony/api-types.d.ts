@@ -320,6 +320,7 @@ export interface components {
         ActivityResponse: {
             activity_type: components["schemas"]["ActivityTypeSummaryResponse"];
             activity_type_id: string;
+            company?: null | components["schemas"]["ActivityCompanyResponse"];
             completed_at?: string | null;
             created_at: string;
             created_by?: string | null;
@@ -413,6 +414,11 @@ export interface components {
             record_id: string;
             record_type: string;
             title?: string | null;
+        };
+        ActivityCompanyResponse: {
+            code?: string | null;
+            id: string;
+            name?: string | null;
         };
         ActivityTypeSummaryResponse: {
             color?: string | null;

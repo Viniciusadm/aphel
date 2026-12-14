@@ -809,6 +809,13 @@ impl From<ActivityRecord> for ActivityResponse {
             owner: activity.owner.map(Into::into),
             record: activity.record.map(Into::into),
             links: activity.links.into_iter().map(Into::into).collect(),
+            company: activity.company.map(|company| {
+                aphel_sdk::tasks::dto::ActivityCompanyResponse {
+                    id: company.id.to_string(),
+                    name: company.title,
+                    code: company.code,
+                }
+            }),
         }
     }
 }

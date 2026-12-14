@@ -495,7 +495,7 @@ async fn organization_names<P: DashboardPorts>(
     .await?;
     Ok(labels
         .into_iter()
-        .filter_map(|(id, label)| label.title.map(|title| (id, title)))
+        .filter_map(|(id, label)| label.display().map(|name| (id, name)))
         .collect())
 }
 
@@ -712,6 +712,7 @@ impl aphel_sdk::dashboard::DashboardSource for TicketPendingSource {
         });
         ids.truncate(settings.limit);
         let rows = store::board_rows(context.ports.pool(), &ids).await?;
+        let organizations = organization_names(context, &rows).await?;
         let workflow =
             WorkflowReader::new(context.ports.pool().clone(), context.ports.services()).ok();
         let mut items = Vec::with_capacity(ids.len());
@@ -732,6 +733,8 @@ impl aphel_sdk::dashboard::DashboardSource for TicketPendingSource {
                 "subject": row.subject,
                 "priority": row.priority,
                 "stage": stage,
+                "organization_id": row.organization_id.map(|id| id.to_string()),
+                "organization": row.organization_id.and_then(|id| organizations.get(&id).cloned()),
                 "level": clock.map(|clock| clock.level.clone()),
                 "due_at": clock.map(|clock| clock.due_at),
                 "paused": clock.is_some_and(|clock| clock.paused),

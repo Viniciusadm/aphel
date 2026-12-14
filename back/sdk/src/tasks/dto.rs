@@ -110,6 +110,14 @@ pub struct ActivityResponse {
     pub owner: Option<UserReferenceResponse>,
     pub record: Option<LinkedRecordResponse>,
     pub links: Vec<LinkedRecordResponse>,
+    pub company: Option<ActivityCompanyResponse>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ActivityCompanyResponse {
+    pub id: String,
+    pub name: Option<String>,
+    pub code: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

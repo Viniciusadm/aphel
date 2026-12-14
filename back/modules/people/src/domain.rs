@@ -132,6 +132,7 @@ pub(crate) struct CompanyReference {
     pub(crate) id: Uuid,
     pub(crate) name: String,
     pub(crate) domain: Option<String>,
+    pub(crate) code: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

@@ -7,6 +7,7 @@ export interface PendingActivityItem {
   due_at: string | null
   owner: UserRef | null
   record: RecordRef | null
+  company?: { id: string; name?: string | null; code?: string | null } | null
 }
 
 interface Bucket<T> { count: number; items: T[] }

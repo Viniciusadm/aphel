@@ -1,6 +1,7 @@
 use async_trait::async_trait;
 use serde_json::Value;
 
+use aphel_contract_crm::CrmRecordTypes;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::dependencies::DEPENDENCY_RESOLVED;
@@ -10,6 +11,7 @@ use aphel_sdk::notifications::{
 };
 use aphel_sdk::platform::application::mail::MailLocale;
 use aphel_sdk::platform::application::shared::{DomainEvent, RecordRef, RecordType};
+use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::tickets::TICKET;
 
 pub(crate) const TICKET_ASSIGNED: NotificationKind =
@@ -89,12 +91,44 @@ impl NotificationSource for TicketNotifications {
         let Some(recipient) = recipient else {
             return Ok(Vec::new());
         };
+        let title = match company_title(context, &recipient, &record).await? {
+            Some(company) => format!("{} — {company}", summary.title),
+            None => summary.title,
+        };
         Ok(vec![
-            NotificationIntent::new(recipient, kind, summary.title, event_dedupe(event, kind))
+            NotificationIntent::new(recipient, kind, title, event_dedupe(event, kind))
                 .with_record(Some(record))
                 .with_body(body),
         ])
     }
+}
+
+async fn company_title(
+    context: &NotificationSourceContext<'_>,
+    recipient: &UserId,
+    ticket: &RecordRef,
+) -> Result<Option<String>, AppError> {
+    let Ok(runtime) = aphel_sdk::runtime() else {
+        return Ok(None);
+    };
+    let scope = AccessScope::system();
+    let ctx = runtime.ctx(&scope).await?;
+    let Some(company) = ctx
+        .load_record(TICKET, ticket.record_id)
+        .await?
+        .and_then(|values| {
+            values
+                .get("organization_id")
+                .and_then(Value::as_str)
+                .and_then(|id| uuid::Uuid::parse_str(id).ok())
+        })
+    else {
+        return Ok(None);
+    };
+    context
+        .directory
+        .visible_title(recipient, &RecordRef::new(RecordType::COMPANY, company))
+        .await
 }
 
 pub(crate) struct TicketNotificationTexts;

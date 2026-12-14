@@ -13,6 +13,7 @@ import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export interface RecordMobileViewProps {
   title: string
+  code?: string
   reference?: string
   titleAccessory?: ReactNode
   headerSlot?: ReactNode
@@ -57,6 +58,7 @@ function BottomSheet({
 
 export function RecordMobileView({
   title,
+  code,
   reference,
   titleAccessory,
   headerSlot,
@@ -96,7 +98,7 @@ export function RecordMobileView({
             <ChevronLeft aria-hidden="true" />
           </Button>
           <div className="grid min-w-0">
-            <span className="truncate text-xs text-muted-foreground">{title}</span>
+            <span className="truncate text-xs text-muted-foreground">{code ? `${code} · ${title}` : title}</span>
             <h1 className="truncate text-lg font-semibold">{activeTab.label}</h1>
           </div>
         </div>
@@ -130,7 +132,7 @@ export function RecordMobileView({
       </div>
       <header className="-mt-2 grid min-w-0 gap-1">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <h1 className="line-clamp-3 min-w-0 text-lg leading-snug font-semibold break-words">{reference && <span className="me-1.5 font-normal text-muted-foreground tabular-nums">{reference}</span>}{title}</h1>
+          <h1 className="line-clamp-3 min-w-0 text-lg leading-snug font-semibold break-words">{reference && <span className="me-1.5 font-normal text-muted-foreground tabular-nums">{reference}</span>}{code && <span className="me-1.5 tabular-nums">{code} ·</span>}{title}</h1>
           {titleAccessory}
         </div>
         {(subtitle || owner) && (

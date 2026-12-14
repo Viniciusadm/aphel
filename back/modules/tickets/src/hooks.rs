@@ -13,6 +13,7 @@ use aphel_sdk::platform::application::fields::builtin::PRIORITY_NORMAL;
 use aphel_sdk::platform::application::shared::{
     Actor, DomainEvent, EventPublisher, RecordRef, RecordType,
 };
+use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::platform::infrastructure::audit::MySqlAuditLog;
 use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
 use aphel_sdk::tickets::{
@@ -46,7 +47,11 @@ pub(crate) async fn prepare(
         return Ok(saving);
     }
     if saving.draft.mode == WriteMode::Update {
+        let saving = company_from_new_requester(ctx, saving).await?;
         return team_from_new_service(ctx, saving).await;
+    }
+    if absent(&saving.draft.values, "organization_id") {
+        fill_company(ctx.pool, &mut saving).await?;
     }
     let number = store::next_number(ctx.tx).await?;
     let service = match uuid_in(&saving.draft.values, "service_id") {
@@ -87,6 +92,50 @@ pub(crate) async fn prepare(
     if let Some(root) = root {
         values.insert("root_id".to_owned(), json!(root));
     }
+    Ok(saving)
+}
+
+async fn fill_company(
+    pool: &aphel_sdk::platform::database::Db,
+    saving: &mut SavingRecord,
+) -> Result<(), AppError> {
+    let Some(requester) = uuid_in(&saving.draft.values, "requester_id") else {
+        return Ok(());
+    };
+    let scope = AccessScope::system();
+    let reader = Ctx::from_parts(
+        &scope,
+        pool.clone(),
+        saving.registry.clone(),
+        Arc::new(MySqlEventPublisher::new()),
+        Arc::new(MySqlAuditLog::new()),
+    );
+    if let Some(company) =
+        crate::intake::company_of(&reader, Some(requester.to_string().as_str())).await?
+    {
+        saving
+            .draft
+            .values
+            .insert("organization_id".to_owned(), json!(company));
+    }
+    Ok(())
+}
+
+async fn company_from_new_requester(
+    ctx: &mut HookCtx<'_>,
+    mut saving: SavingRecord,
+) -> Result<SavingRecord, AppError> {
+    let values = &saving.draft.values;
+    if uuid_in(values, "requester_id").is_none() || !absent(values, "organization_id") {
+        return Ok(saving);
+    }
+    if store::organization_of(ctx.tx, saving.draft.record.record_id)
+        .await?
+        .is_some()
+    {
+        return Ok(saving);
+    }
+    fill_company(ctx.pool, &mut saving).await?;
     Ok(saving)
 }
 

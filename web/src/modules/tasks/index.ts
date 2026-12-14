@@ -1,4 +1,5 @@
 import { TasksDashboardEventLabel } from './dashboard/EventLabel'
+import { CompanyChip } from './components/CompanyChip'
 import { TaskPendingSections } from './dashboard/PendingSections'
 import type { TaskPendingData } from './dashboard/types'
 import { lazyComponent } from '@/lib/lazy-component'
@@ -14,7 +15,7 @@ import { ActivityQuickForm } from './mobile/ActivityQuickForm'
 import { CheckInQuickForm } from './mobile/CheckInQuickForm'
 import { withActivitiesTab } from './record-tabs'
 import { ACTIVITY_TYPE_REFERENCE_OPTIONS } from './reference-options'
-import {ACTIVITY_RECORD_TYPE} from '@/sdk'
+import { ACTIVITY_RECORD_TYPE, type Activity } from '@/sdk'
 import { activitiesRoutes, activityTypesSettingsRoute } from './routes'
 import {ACTIVITY_TIMELINE_RENDERERS} from '@/sdk'
 
@@ -40,6 +41,7 @@ const activitiesModule = defineModule({
       ],
     })
     app.slot('calendar.create', { key: 'tasks', permission: 'tasks.create', render: CalendarCreateDialog })
+    app.slot('record.detail.title', { key: 'tasks.company', recordTypes: [ACTIVITY_RECORD_TYPE], render: ({ record }) => { const company = (record as unknown as Activity).company; return company ? createElement(CompanyChip, { company, className: 'text-sm' }) : null } })
     app.routes(activitiesRoutes)
     app.nav({ section: 'work', to: '/tasks', label: 'nav.tasks', icon: CheckSquare, permission: TASKS_READ, order: 80 })
     app.keybinding({ id: 'tasks.go', label: 'nav.tasks', to: '/tasks', keys: ['g t'], permission: TASKS_READ })

@@ -79931,6 +79931,29 @@
           }
         }
       },
+      "ActivityCompanyResponse": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ActivityItemResponse": {
         "type": "object",
         "required": [
@@ -80193,6 +80216,16 @@
           },
           "activity_type_id": {
             "type": "string"
+          },
+          "company": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ActivityCompanyResponse"
+              }
+            ]
           },
           "completed_at": {
             "type": [
@@ -87487,6 +87520,12 @@
           "name"
         ],
         "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "domain": {
             "type": [
               "string",
@@ -91593,6 +91632,16 @@
               },
               "activity_type_id": {
                 "type": "string"
+              },
+              "company": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ActivityCompanyResponse"
+                  }
+                ]
               },
               "completed_at": {
                 "type": [
@@ -113944,6 +113993,12 @@
           "name"
         ],
         "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "type": "string"
           },
@@ -127257,6 +127312,16 @@
                 },
                 "activity_type_id": {
                   "type": "string"
+                },
+                "company": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActivityCompanyResponse"
+                    }
+                  ]
                 },
                 "completed_at": {
                   "type": [

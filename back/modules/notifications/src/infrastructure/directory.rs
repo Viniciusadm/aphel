@@ -93,7 +93,11 @@ impl NotificationDirectory for MySqlNotificationDirectory {
             record,
         )
         .await?
-        .map(|label| label.title.unwrap_or_else(|| record.record_id.to_string())))
+        .map(|label| {
+            label
+                .display()
+                .unwrap_or_else(|| record.record_id.to_string())
+        }))
     }
 
     async fn recipient(&self, user_id: &UserId) -> Result<Option<Recipient>, AppError> {

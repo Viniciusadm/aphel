@@ -182,6 +182,7 @@ export interface components {
             id: string;
         };
         CompanyReferenceResponse: {
+            code?: string | null;
             domain?: string | null;
             id: string;
             name: string;
@@ -259,6 +260,7 @@ export interface components {
             id: string;
         };
         DealNamedResponse: {
+            code?: string | null;
             id: string;
             name: string;
         };

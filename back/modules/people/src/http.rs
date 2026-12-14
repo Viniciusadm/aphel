@@ -640,6 +640,8 @@ pub(crate) struct CompanyReferenceResponse {
     pub(crate) id: String,
     pub(crate) name: String,
     pub(crate) domain: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) code: Option<String>,
 }
 
 impl From<CompanyReference> for CompanyReferenceResponse {
@@ -648,6 +650,7 @@ impl From<CompanyReference> for CompanyReferenceResponse {
             id: company.id.to_string(),
             name: company.name,
             domain: company.domain,
+            code: company.code,
         }
     }
 }

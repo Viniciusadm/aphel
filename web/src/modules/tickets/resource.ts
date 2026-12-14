@@ -2,6 +2,7 @@ import { LifeBuoy } from 'lucide-react'
 import { registerRecordResource } from '@/sdk'
 
 export const TICKET_RECORD_TYPE = 'tickets.ticket'
+export const COMPANY_RECORD_TYPE = 'organizations.organization'
 export const TICKETS_PATH = '/tickets'
 export const TICKETS_CREATE = 'tickets.create'
 export const TICKETS_UPDATE = 'tickets.update'
@@ -17,6 +18,7 @@ export const ticketResource = registerRecordResource({
   basePath: `/v1/entities/${TICKET_RECORD_TYPE}/records`,
   titleField: 'subject',
   referenceField: 'number',
+  contextField: 'organization_id',
   summaryFields: [
     'number',
     'stage_id',
@@ -30,7 +32,7 @@ export const ticketResource = registerRecordResource({
     'parent_id',
     'created_at',
   ],
-  defaultColumns: ['number', 'subject', 'stage_id', 'priority', 'team_id', 'owner_id', 'service_id', 'requester_id', 'created_at'],
+  defaultColumns: ['number', 'subject', 'organization_id', 'stage_id', 'priority', 'team_id', 'owner_id', 'service_id', 'requester_id', 'created_at'],
   detailPath: (id) => `${TICKETS_PATH}/${encodeURIComponent(id)}`,
 })
 

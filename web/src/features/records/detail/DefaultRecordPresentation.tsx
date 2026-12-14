@@ -12,6 +12,7 @@ import type { FieldDefinition } from '../types'
 import { RecordFieldsPanel } from './RecordFieldsPanel'
 import { RecordHeader } from './RecordHeader'
 import { RecordMobileView } from './mobile/RecordMobileView'
+import { RecordName } from '../display/RecordName'
 import { RecordPageShell } from './RecordPageShell'
 import { RecordOverview } from './RecordOverview'
 import { RecordTabs } from './RecordTabs'
@@ -33,7 +34,7 @@ export function DefaultRecordPresentation({ model, defaultTab, className }: Defa
   const { t: ts } = useTranslation('sharing')
   const [sharing, setSharing] = useState(false)
   const {
-    recordType, record, title, reference, subtitle, owner, fields, viewLayout,
+    recordType, record, title, code, reference, subtitle, owner, fields, viewLayout,
     visibleFields: visibleSummaryFields, summaryFieldKeys, readOnly, readOnlyFieldKeys,
     back: contextualBack, edit, saveField, tabs: resolvedTabs, slotProps, actions, primaryAction: customPrimary,
   } = model
@@ -80,6 +81,7 @@ export function DefaultRecordPresentation({ model, defaultTab, className }: Defa
       <RecordMobileView
         className={className}
         title={title}
+        code={code}
         reference={reference}
         titleAccessory={<Slot name="record.detail.title" props={slotProps} />}
         headerSlot={<Slot name="record.detail.header" props={slotProps} />}
@@ -136,7 +138,7 @@ export function DefaultRecordPresentation({ model, defaultTab, className }: Defa
       header={
         <>
         <RecordHeader
-          title={title}
+          title={code ? <RecordName title={title} code={code} /> : title}
           reference={reference}
           titleAccessory={<Slot name="record.detail.title" props={slotProps} />}
           back={contextualBack}

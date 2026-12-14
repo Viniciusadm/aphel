@@ -97,7 +97,10 @@ fn first_line(text: &str) -> String {
     subject
 }
 
-async fn company_of(ctx: &Ctx<'_>, requester: Option<&str>) -> Result<Option<String>, AppError> {
+pub(crate) async fn company_of(
+    ctx: &Ctx<'_>,
+    requester: Option<&str>,
+) -> Result<Option<String>, AppError> {
     let Some(id) = requester.and_then(|id| Uuid::parse_str(id).ok()) else {
         return Ok(None);
     };

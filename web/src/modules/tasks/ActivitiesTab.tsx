@@ -100,6 +100,7 @@ export function ActivitiesTab({ recordType, recordId, readOnly = false, summary 
                   activity={activity}
                   onToggle={canUpdate ? onToggle : undefined}
                   pending={pendingId === activity.id}
+                  hideCompanyId={recordId}
                 />
               ))}
             </ul>
@@ -126,6 +127,7 @@ export function ActivitiesTab({ recordType, recordId, readOnly = false, summary 
                       activity={activity}
                       onToggle={canUpdate ? onToggle : undefined}
                       pending={pendingId === activity.id}
+                      hideCompanyId={recordId}
                     />
                   ))}
                 </ul>

@@ -9,6 +9,8 @@ import { ACTIVITY_RECORD_TYPE, ACTIVITY_TYPE_RECORD_TYPE, TASKS_PATH } from '@/s
 
 export { ACTIVITY_RECORD_TYPE, ACTIVITY_TYPE_RECORD_TYPE, TASKS_PATH }
 
+export const COMPANY_RECORD_TYPE = 'organizations.organization'
+
 export const activityResource = registerRecordResource({
   icon: CheckSquare,
   recordType: ACTIVITY_RECORD_TYPE,

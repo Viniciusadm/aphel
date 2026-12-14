@@ -37,6 +37,7 @@ export interface FieldConfig {
   default_value?: unknown
   expression?: string | null
   result_type?: string | null
+  title_code?: boolean | null
 }
 
 export type CustomFieldValues = Record<string, unknown>

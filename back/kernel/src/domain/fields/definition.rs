@@ -39,6 +39,7 @@ pub struct FieldConfig {
     pub target_record_type: Option<String>,
     pub default_value: Option<RawValue>,
     pub formula: Option<FormulaSettings>,
+    pub title_code: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,6 +56,7 @@ pub enum ConfigProperty {
     DefaultValue,
     Expression,
     ResultType,
+    TitleCode,
 }
 
 impl ConfigProperty {
@@ -72,6 +74,7 @@ impl ConfigProperty {
             Self::DefaultValue => "default_value",
             Self::Expression => "expression",
             Self::ResultType => "result_type",
+            Self::TitleCode => "title_code",
         }
     }
 
@@ -91,6 +94,7 @@ impl ConfigProperty {
             Self::Expression | Self::ResultType => {
                 matches!(field_type, Number | Currency | Date | Text | Checkbox)
             }
+            Self::TitleCode => matches!(field_type, Text | Number),
         }
     }
 }
@@ -131,6 +135,7 @@ impl FieldConfig {
             (self.default_value.is_some(), ConfigProperty::DefaultValue),
             (self.formula.is_some(), ConfigProperty::Expression),
             (self.formula.is_some(), ConfigProperty::ResultType),
+            (self.title_code, ConfigProperty::TitleCode),
         ]
         .into_iter()
         .filter_map(|(present, property)| present.then_some(property))

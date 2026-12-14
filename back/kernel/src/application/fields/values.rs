@@ -139,6 +139,10 @@ pub fn config_from_json(value: &Value) -> Result<FieldConfig, Vec<ConfigError>> 
             "target_record_type" => {
                 config.target_record_type = string_property(property, value, &mut errors)
             }
+            "title_code" => match value.as_bool() {
+                Some(flag) => config.title_code = flag,
+                None => errors.push(ConfigError::new(property, "must be true or false")),
+            },
             "default_value" => match raw_from_json(value) {
                 Some(raw) => config.default_value = Some(raw),
                 None => errors.push(ConfigError::new(property, "must not be an object")),
@@ -193,6 +197,7 @@ pub fn config_to_json(config: &FieldConfig) -> Value {
                 config.target_record_type.clone().map(Value::String)
             }
             ConfigProperty::DefaultValue => config.default_value.as_ref().map(raw_to_json),
+            ConfigProperty::TitleCode => Some(Value::Bool(true)),
             ConfigProperty::Expression => config
                 .formula
                 .as_ref()

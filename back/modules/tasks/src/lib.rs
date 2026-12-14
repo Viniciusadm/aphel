@@ -9,6 +9,7 @@ use aphel_sdk::privacy::PrivacyTraits;
 mod timeline;
 use aphel_sdk::assignment::AssignmentTraits;
 mod calendar_source;
+mod company;
 use aphel_contract_automation::AutomationBuilder;
 pub(crate) mod automation;
 pub mod domain;

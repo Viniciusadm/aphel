@@ -67,7 +67,11 @@ fn optional_instant(row: &MySqlRow, column: &str) -> Result<Option<DateTime<Utc>
 }
 
 fn named(id: Option<Uuid>, name: Option<String>) -> Option<NamedRef> {
-    id.zip(name).map(|(id, name)| NamedRef { id, name })
+    id.zip(name).map(|(id, name)| NamedRef {
+        id,
+        name,
+        code: None,
+    })
 }
 
 fn deal_from_row(row: &MySqlRow) -> Result<DealRecord, AppError> {

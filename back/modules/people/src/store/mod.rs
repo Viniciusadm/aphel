@@ -4,6 +4,7 @@ pub(crate) mod merge_references;
 pub(crate) mod primary_organizations;
 
 use aphel_contract_crm::CrmRecordTypes;
+use aphel_sdk::platform::application::query::RecordQueryPorts as _;
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
@@ -83,6 +84,7 @@ fn company_link_from_row(row: &MySqlRow) -> Result<ContactCompanyLink, AppError>
                 .try_get::<Option<String>, _>("company_name")?
                 .unwrap_or_default(),
             domain: row.try_get("company_domain")?,
+            code: None,
         },
         role: role_column(row)?,
         is_primary: is_primary != 0,
@@ -242,8 +244,24 @@ impl<'a> ContactStore<'a> {
                             .get("domain")
                             .and_then(serde_json::Value::as_str)
                             .map(str::to_owned),
+                        code: None,
                     },
                 );
+            }
+            let query = self.ctx.query();
+            let labels = aphel_sdk::records::visible_record_labels(
+                self.ctx.pool(),
+                self.ctx.registry(),
+                query.definitions(),
+                self.ctx.scope,
+                &RecordType::COMPANY,
+                batch,
+            )
+            .await?;
+            for (id, label) in labels {
+                if let Some(reference) = references.get_mut(&id) {
+                    reference.code = label.code;
+                }
             }
         }
         Ok(references)

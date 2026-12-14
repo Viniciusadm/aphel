@@ -21,6 +21,7 @@ pub struct IndexedField {
     pub field_type: FieldType,
     pub position: i32,
     pub title_candidate: bool,
+    pub title_code: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,7 +69,20 @@ pub fn is_text_like(field_type: FieldType) -> bool {
     )
 }
 
+fn is_title_code(field: &ResolvedField) -> bool {
+    field.definition.config.title_code
+        && field.definition.is_active
+        && !field.definition.is_sensitive
+        && matches!(
+            field.definition.field_type.base_type(),
+            FieldType::Text | FieldType::Number
+        )
+}
+
 fn is_indexable(field: &ResolvedField) -> bool {
+    if is_title_code(field) {
+        return true;
+    }
     let searchable = match &field.system {
         Some(system) => system.searchable && !system.sensitive,
         None => field.definition.is_searchable,
@@ -95,7 +109,9 @@ pub fn indexed_fields(fields: &FieldSet) -> Vec<IndexedField> {
             column: Some(system.column.clone()),
             field_type: system.field_type,
             position: i32::try_from(position).unwrap_or(i32::MAX),
-            title_candidate: system.field_type.base_type() == FieldType::Text,
+            title_candidate: system.field_type.base_type() == FieldType::Text
+                && !is_title_code(field),
+            title_code: is_title_code(field),
         });
     }
     let offset = i32::try_from(definition.system_fields.len()).unwrap_or(i32::MAX);
@@ -110,6 +126,7 @@ pub fn indexed_fields(fields: &FieldSet) -> Vec<IndexedField> {
             field_type: field.definition.field_type,
             position: offset.saturating_add(field.definition.position.max(0)),
             title_candidate: false,
+            title_code: is_title_code(field),
         });
     }
     indexed
@@ -146,7 +163,7 @@ fn entry(field: &IndexedField, raw: &str) -> Option<IndexEntry> {
     if content.is_empty() {
         return None;
     }
-    let weight = if field.title_candidate {
+    let weight = if field.title_candidate || field.title_code {
         TITLE_WEIGHT
     } else if field.column.is_some() {
         SYSTEM_WEIGHT
@@ -190,7 +207,7 @@ pub fn build_document(
     IndexDocument {
         record: RecordRef::new(definition.record_type.clone(), row.id),
         owner_id: row.owner_id.clone(),
-        display: compose_display(&entries),
+        display: compose_display(&entries, title_code_key(fields)),
         entries,
     }
 }
@@ -210,10 +227,20 @@ fn content_entry(key: &str, text: &str, position: i32) -> Option<IndexEntry> {
     })
 }
 
-pub fn compose_display(entries: &[IndexEntry]) -> Display {
+pub fn title_code_key(fields: &[IndexedField]) -> Option<&str> {
+    fields
+        .iter()
+        .find(|field| field.title_code)
+        .map(|field| field.key.as_str())
+}
+
+pub fn compose_display(entries: &[IndexEntry], code_key: Option<&str>) -> Display {
+    let code = code_key.and_then(|key| entries.iter().find(|entry| entry.field_key == key));
     let entries: Vec<&IndexEntry> = entries
         .iter()
-        .filter(|entry| !is_content_key(&entry.field_key))
+        .filter(|entry| {
+            !is_content_key(&entry.field_key) && Some(entry.field_key.as_str()) != code_key
+        })
         .collect();
     let title = entries
         .iter()
@@ -226,8 +253,12 @@ pub fn compose_display(entries: &[IndexEntry]) -> Display {
     let subtitle = entries.iter().find(|entry| {
         entry.field_key != title.field_key && !folded_title.contains(&entry.value.to_lowercase())
     });
+    let title_text = match code {
+        Some(code) => format!("{} · {}", code.value, title.value),
+        None => title.value.clone(),
+    };
     Display {
-        title: Some(truncate(&title.value, MAX_TITLE_LENGTH)),
+        title: Some(truncate(&title_text, MAX_TITLE_LENGTH)),
         title_field: Some(title.field_key.clone()),
         subtitle: subtitle.map(|entry| truncate(&entry.value, MAX_TITLE_LENGTH)),
         subtitle_field: subtitle.map(|entry| entry.field_key.clone()),

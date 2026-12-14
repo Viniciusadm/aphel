@@ -617,6 +617,7 @@ export interface components {
             id: string;
         };
         DealNamedResponse: {
+            code?: string | null;
             id: string;
             name: string;
         };
