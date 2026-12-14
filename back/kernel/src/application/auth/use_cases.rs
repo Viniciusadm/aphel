@@ -324,7 +324,7 @@ where
             .users()
             .find_by_email(&email.trim().to_ascii_lowercase())
             .await?
-            .filter(|user| user.is_active() && user.has_password())
+            .filter(|user| user.is_active())
         else {
             return Ok(());
         };

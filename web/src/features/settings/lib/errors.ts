@@ -24,6 +24,7 @@ const codeMessages: Record<string, SettingsMessageKey> = {
   version_conflict: 'errors.versionConflict',
   email_taken: 'errors.emailTaken',
   admin_member_protected: 'errors.adminMemberProtected',
+  mail_delivery_failed: 'errors.mailDeliveryFailed',
 }
 
 const fieldMessages: Record<string, SettingsMessageKey> = {

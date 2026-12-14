@@ -419,7 +419,7 @@ async fn resend_invitation(
     path = "/members/{user_id}/password-reset",
     tag = TAG,
     operation_id = "members_password_reset",
-    description = "Starts a password reset for an active member (permission `users.manage`): previous reset links are invalidated and the email is sent. When no outgoing email is configured, nothing is emailed (`emailed = false`) and `link` carries the reset link for the administrator to hand over. Members without a password (single sign-on only) or not active get neither.",
+    description = "Starts a password reset for an active member (permission `users.manage`): previous reset links are invalidated and the email is sent; a member who has no password yet uses the link to set one. When no outgoing email is configured, nothing is emailed (`emailed = false`) and `link` carries the reset link for the administrator to hand over. Members who are not active get neither. When the mail server refuses the message the call fails with `503 mail_delivery_failed`.",
     security(("session_cookie" = [])),
     params(("user_id" = String, Path, description = "User id of the member")),
     responses(
@@ -427,6 +427,7 @@ async fn resend_invitation(
         (status = 401, description = "Missing or invalid session", body = ErrorEnvelope),
         (status = 403, description = "Missing `users.manage` (`permission_denied`)", body = ErrorEnvelope),
         (status = 404, description = "Member not found (`member_not_found`)", body = ErrorEnvelope),
+        (status = 503, description = "The mail server refused the message (`mail_delivery_failed`)", body = ErrorEnvelope),
     )
 )]
 async fn password_reset_link(
@@ -449,8 +450,11 @@ async fn password_reset_link(
             .app_base_url
             .app_link("/reset-password?token="),
     );
+    if let Some(error) = capture.delivery_error() {
+        return Err(error.into());
+    }
     Ok(Json(Data::new(PasswordResetLinkResponse {
-        emailed: link.is_none() && capture.undelivered().is_empty(),
+        emailed: capture.sent() > 0,
         link,
     })))
 }

@@ -78,7 +78,8 @@
     "invalidMembers": "Algum membro selecionado não pertence mais à organização.",
     "versionConflict": "Este registro foi alterado por outra pessoa desde que você o abriu. Atualize a página e refaça a alteração.",
     "emailTaken": "Este e-mail já é usado por outro usuário.",
-    "adminMemberProtected": "Só um administrador pode alterar o e-mail de outro administrador."
+    "adminMemberProtected": "Só um administrador pode alterar o e-mail de outro administrador.",
+    "mailDeliveryFailed": "O servidor de e-mail recusou o envio. Confira usuário, senha e porta em Configurações › E-mail do sistema (no Gmail, use uma senha de app)."
   },
   "validation": {
     "email": "Informe um e-mail válido.",
@@ -137,7 +138,7 @@
       "suspended": "Membro desativado.",
       "reactivated": "Membro reativado.",
       "resetEmailed": "Link de redefinição enviado para {{email}}.",
-      "resetUnavailable": "Este membro entra só por login único e não tem senha para redefinir.",
+      "resetUnavailable": "Nada foi enviado: este membro não está ativo.",
       "emailChanged": "E-mail alterado. Enviamos a confirmação para {{email}}.",
       "emailChangedInvited": "E-mail alterado. O convite foi reenviado para {{email}}.",
       "emailChangedVerified": "E-mail alterado e confirmado.",

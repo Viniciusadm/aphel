@@ -6,6 +6,7 @@ use crate::application::mail::{EmailAttachment, EmailMessage, Mailer, SharedMail
 use crate::errors::AppError;
 
 pub const MAIL_NOT_CONFIGURED: &str = "mail_not_configured";
+pub const MAIL_DELIVERY_FAILED: &str = "mail_delivery_failed";
 
 pub fn is_mail_not_configured(error: &AppError) -> bool {
     matches!(error, AppError::Coded { code, .. } if *code == MAIL_NOT_CONFIGURED)
@@ -15,6 +16,8 @@ pub fn is_mail_not_configured(error: &AppError) -> bool {
 pub struct UndeliveredMailCapture {
     inner: SharedMailer,
     undelivered: Arc<Mutex<Vec<EmailMessage>>>,
+    sent: Arc<Mutex<usize>>,
+    failures: Arc<Mutex<Vec<String>>>,
 }
 
 impl UndeliveredMailCapture {
@@ -22,6 +25,8 @@ impl UndeliveredMailCapture {
         Self {
             inner,
             undelivered: Arc::new(Mutex::new(Vec::new())),
+            sent: Arc::new(Mutex::new(0)),
+            failures: Arc::new(Mutex::new(Vec::new())),
         }
     }
 
@@ -34,6 +39,46 @@ impl UndeliveredMailCapture {
             .lock()
             .map(|messages| messages.clone())
             .unwrap_or_default()
+    }
+
+    pub fn sent(&self) -> usize {
+        self.sent.lock().map(|sent| *sent).unwrap_or_default()
+    }
+
+    pub fn failures(&self) -> Vec<String> {
+        self.failures
+            .lock()
+            .map(|failures| failures.clone())
+            .unwrap_or_default()
+    }
+
+    pub fn delivery_error(&self) -> Option<AppError> {
+        let failures = self.failures();
+        let first = failures.first()?;
+        Some(AppError::unavailable_code(
+            MAIL_DELIVERY_FAILED,
+            format!("the mail server refused the message: {first}"),
+        ))
+    }
+
+    fn record(&self, message: EmailMessage, result: &Result<(), AppError>) {
+        match result {
+            Ok(()) => {
+                if let Ok(mut sent) = self.sent.lock() {
+                    *sent += 1;
+                }
+            }
+            Err(error) if is_mail_not_configured(error) => {
+                if let Ok(mut undelivered) = self.undelivered.lock() {
+                    undelivered.push(message);
+                }
+            }
+            Err(error) => {
+                if let Ok(mut failures) = self.failures.lock() {
+                    failures.push(error.to_string());
+                }
+            }
+        }
     }
 
     pub fn undelivered_link(&self, prefix: &str) -> Option<String> {
@@ -55,15 +100,9 @@ pub fn find_link(text: &str, prefix: &str) -> Option<String> {
 #[async_trait]
 impl Mailer for UndeliveredMailCapture {
     async fn send(&self, message: EmailMessage) -> Result<(), AppError> {
-        match self.inner.send(message.clone()).await {
-            Err(error) if is_mail_not_configured(&error) => {
-                if let Ok(mut undelivered) = self.undelivered.lock() {
-                    undelivered.push(message);
-                }
-                Err(error)
-            }
-            other => other,
-        }
+        let result = self.inner.send(message.clone()).await;
+        self.record(message, &result);
+        result
     }
 
     async fn send_with_attachments(
@@ -71,18 +110,11 @@ impl Mailer for UndeliveredMailCapture {
         message: EmailMessage,
         attachments: Vec<EmailAttachment>,
     ) -> Result<(), AppError> {
-        match self
+        let result = self
             .inner
             .send_with_attachments(message.clone(), attachments)
-            .await
-        {
-            Err(error) if is_mail_not_configured(&error) => {
-                if let Ok(mut undelivered) = self.undelivered.lock() {
-                    undelivered.push(message);
-                }
-                Err(error)
-            }
-            other => other,
-        }
+            .await;
+        self.record(message, &result);
+        result
     }
 }

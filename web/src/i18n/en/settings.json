@@ -78,7 +78,8 @@
     "invalidMembers": "A selected member no longer belongs to the organization.",
     "versionConflict": "This record was changed by someone else since you opened it. Reload the page and apply your change again.",
     "emailTaken": "Another user already uses this email.",
-    "adminMemberProtected": "Only an administrator can change the email of another administrator."
+    "adminMemberProtected": "Only an administrator can change the email of another administrator.",
+    "mailDeliveryFailed": "The mail server refused the message. Check the username, password and port in Settings › System email (for Gmail, use an app password)."
   },
   "validation": {
     "email": "Enter a valid email.",
@@ -137,7 +138,7 @@
       "suspended": "Member deactivated.",
       "reactivated": "Member reactivated.",
       "resetEmailed": "Reset link sent to {{email}}.",
-      "resetUnavailable": "This member signs in only through single sign-on and has no password to reset.",
+      "resetUnavailable": "Nothing was sent: this member is not active.",
       "emailChanged": "Email changed. A confirmation was sent to {{email}}.",
       "emailChangedInvited": "Email changed. The invitation was sent again to {{email}}.",
       "emailChangedVerified": "Email changed and confirmed.",

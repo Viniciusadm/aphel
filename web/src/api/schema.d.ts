@@ -5568,7 +5568,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Starts a password reset for an active member (permission `users.manage`): previous reset links are invalidated and the email is sent. When no outgoing email is configured, nothing is emailed (`emailed = false`) and `link` carries the reset link for the administrator to hand over. Members without a password (single sign-on only) or not active get neither. */
+        /** @description Starts a password reset for an active member (permission `users.manage`): previous reset links are invalidated and the email is sent; a member who has no password yet uses the link to set one. When no outgoing email is configured, nothing is emailed (`emailed = false`) and `link` carries the reset link for the administrator to hand over. Members who are not active get neither. When the mail server refuses the message the call fails with `503 mail_delivery_failed`. */
         post: operations["members_password_reset"];
         delete?: never;
         options?: never;
@@ -56117,6 +56117,15 @@ export interface operations {
             };
             /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The mail server refused the message (`mail_delivery_failed`) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

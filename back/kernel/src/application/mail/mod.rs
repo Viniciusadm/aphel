@@ -6,7 +6,10 @@ pub(crate) mod ports;
 pub mod templates;
 
 pub use brand::MailBrand;
-pub use capture::{MAIL_NOT_CONFIGURED, UndeliveredMailCapture, find_link, is_mail_not_configured};
+pub use capture::{
+    MAIL_DELIVERY_FAILED, MAIL_NOT_CONFIGURED, UndeliveredMailCapture, find_link,
+    is_mail_not_configured,
+};
 pub use locale::MailLocale;
 pub use ports::*;
 
