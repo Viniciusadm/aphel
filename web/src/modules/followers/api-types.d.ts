@@ -73,6 +73,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        FollowSettingsResponse: {
+            auto_follow_owned: boolean;
+        };
         FollowedRecordResponse: {
             followed_at: string;
             /** @example owner */
@@ -151,9 +154,6 @@ export interface components {
             data: {
                 auto_follow_owned: boolean;
             };
-        };
-        FollowSettingsResponse: {
-            auto_follow_owned: boolean;
         };
     };
     responses: never;

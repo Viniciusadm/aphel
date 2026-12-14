@@ -36,6 +36,7 @@ import {
   useSenders,
   useTriageItems,
 } from './triage-api'
+import { IdentifyDialog, IdentifyTrigger } from './IdentifyDialog'
 
 const CONTACT_RECORD_TYPE = 'people.person'
 const REJECT_CATEGORIES: RejectCategory[] = ['spam', 'promotion', 'unrelated']
@@ -64,6 +65,7 @@ function contactDefaults(record: RecordItem): Record<string, unknown> {
 function TriageList({ tab }: { tab: TriageTab }) {
   const t = useModuleTranslation('tickets')
   const [sendersOpen, setSendersOpen] = useState(false)
+  const [identifying, setIdentifying] = useState<string | null>(null)
   const items = useTriageItems(tab)
 
   return (
@@ -88,11 +90,21 @@ function TriageList({ tab }: { tab: TriageTab }) {
       ) : (
         <div className="grid gap-3">
           {items.data.data.map((record) => (
-            <TriageItem key={record.id} record={record} tab={tab} />
+            <TriageItem key={record.id} record={record} tab={tab} onIdentify={() => setIdentifying(record.id)} />
           ))}
         </div>
       )}
       <SendersDialog open={sendersOpen} onOpenChange={setSendersOpen} />
+      {identifying && (
+        <IdentifyDialog
+          subject="inbound"
+          id={identifying}
+          open
+          onOpenChange={(next) => {
+            if (!next) setIdentifying(null)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -105,7 +117,7 @@ export function RequestsWithoutContact() {
   return <TriageList tab={AWAITING_CONTACT} />
 }
 
-function TriageItem({ record, tab }: { record: RecordItem; tab: TriageTab }) {
+function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: TriageTab; onIdentify: () => void }) {
   const t = useModuleTranslation('tickets')
   const { hasPermission } = useSession()
   const formatting = useRecordFormatting()
@@ -164,6 +176,7 @@ function TriageItem({ record, tab }: { record: RecordItem; tab: TriageTab }) {
         )}
         {tab === AWAITING_CONTACT && (
           <div className="flex flex-wrap items-center gap-2">
+            <IdentifyTrigger onClick={onIdentify} disabled={busy} />
             <div className="min-w-64 flex-1">
               <RecordFieldInput
                 targetRecordType={CONTACT_RECORD_TYPE}
@@ -172,7 +185,7 @@ function TriageItem({ record, tab }: { record: RecordItem; tab: TriageTab }) {
                 aria-label={t('triage.actions.pickContact')}
               />
             </div>
-            <Button size="sm" disabled={!contactId || busy} onClick={() => openTicket(contactId)}>
+            <Button size="sm" variant="outline" disabled={!contactId || busy} onClick={() => openTicket(contactId)}>
               <Ticket aria-hidden="true" />
               {t('triage.actions.openTicket')}
             </Button>

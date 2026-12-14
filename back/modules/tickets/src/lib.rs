@@ -1,7 +1,9 @@
 mod agent_tools;
 mod ai_context;
 mod call_intake;
+mod conversation;
 mod hooks;
+mod identify;
 mod intake;
 mod notifications;
 mod party_tools;
@@ -323,6 +325,7 @@ impl Module for TicketsModule {
         ));
         app.contribute(Arc::new(widgets::BRIEF_AI_TASK));
         app.contribute(Arc::new(teach::AI_TASK));
+        app.contribute(Arc::new(identify::AI_TASK));
         let board_widgets: [aphel_sdk::dashboard::DashboardWidget; 4] = [
             Arc::new(widgets::QueueWidget),
             Arc::new(widgets::ByTeamWidget),
@@ -373,6 +376,7 @@ impl Module for TicketsModule {
         )
         .routes(|_| triage::http::router())
         .routes(|_| teach::router())
+        .routes(|_| identify::router())
         .consumer(|env| call_intake::CallIntake::shared(env.pool.clone(), env.record_types.clone()))
         .consumer(|env| {
             service_tasks::ServiceTasks::shared(env.pool.clone(), env.record_types.clone())

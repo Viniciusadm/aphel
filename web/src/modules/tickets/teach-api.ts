@@ -1,8 +1,8 @@
 import { api } from '@/api'
 import type { components } from '@/api/schema'
+import type { ConversationLine } from './AiConversation'
 
 type Schemas = components['schemas']
-export type TeachLine = Schemas['TeachLine']
 export type TeachResult = Schemas['TeachResult']
 type RawProposal = Schemas['Proposal']
 type RawReply = Schemas['TeachReply']
@@ -64,7 +64,7 @@ function replyOf(raw: RawReply): TeachReply {
 }
 
 export const teachApi = {
-  converse: async (ticketId: string, lines: TeachLine[], gap: string | null) =>
+  converse: async (ticketId: string, lines: ConversationLine[], gap: string | null) =>
     replyOf(await api.post<RawReply>(`/v1/tickets/${encodeURIComponent(ticketId)}/teach`, { lines, gap: gap ?? '' })),
   apply: (ticketId: string, proposal: TeachProposal) =>
     api.post<TeachResult>(`/v1/tickets/${encodeURIComponent(ticketId)}/teach/apply`, proposal),

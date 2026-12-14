@@ -36,7 +36,7 @@ A new message that does not belong to a ticket first becomes a received message 
 A request from a known contact opens the ticket right away. Nothing creates companies or contacts: a request from an unknown sender waits in **Revisão da IA** in the main menu, in two tabs:
 
 - **Mensagens separadas** (spam, offers and unrelated): **It is a request** turns the message into a request.
-- **Pedidos sem contato**: pick the contact who wrote, or add one, and the ticket opens. Adding a contact elsewhere with the sender's email or phone number also opens the waiting tickets.
+- **Pedidos sem contato**: **Identificar com a IA** finds out who wrote and from which company (see below), or pick the contact who wrote, or add one, and the ticket opens. Adding a contact elsewhere with the sender's email or phone number also opens the waiting tickets.
 
 Both tabs can block the sender or its domain and dismiss the message; **Remetentes bloqueados e liberados** at the top of each tab lists the sender rules. The old address `/tickets/triage` opens **Mensagens separadas**. Each correction is saved as an approved example the AI learns from. The page needs the `tickets.triage` permission. The **Separar as mensagens antes de abrir chamado** setting, in **Integrações › Inteligência artificial › Entrada** (also in the `tickets` module settings), turns the triage off, and the messages then open tickets directly.
 
@@ -68,6 +68,14 @@ The AI reads the ticket and asks a few short questions, one at a time, with sugg
 - a published knowledge base article with what the team and the AI should know, when the knowledge base is enabled.
 
 Typing a change asks for a new proposal. Nothing is saved until **Criar e usar neste chamado**; the service and the article are saved on behalf of the person even without permission to manage services or publish articles, and the ticket takes the service, which creates its tasks and sets its team. When an autonomous agent had worked on the ticket, it picks the request back up about a minute later, searches the knowledge base again and answers the customer when it now has what it needs. The conversation uses the AI task **Ensinar a IA um pedido novo**, on the strong level.
+
+## Identifying the contact and company
+
+A request from an unknown sender, in **Pedidos sem contato**, has the **Identificar com a IA** button; a ticket without a company shows **Não sabemos de qual empresa é este chamado** (or **Não sabemos quem pediu este chamado** when it has no requester) at the top, with the same button. The first needs the `tickets.triage` permission, the second `tickets.update`.
+
+The AI reads the message, its signature and the sender, and looks for contacts and companies already on file with the same email or phone, a company whose domain is the sender's email domain (webmail such as gmail.com is ignored), a CNPJ written in the message, or the names the person mentions. It asks at most three short questions, with suggested answers, and proposes one contact and one company: existing ones, new ones, or no company for a private person. A contact that already has a company keeps it.
+
+Typing a change asks for a new proposal. Nothing is saved until the confirmation: the new company and contact are saved on behalf of the person even without permission to create them, an existing contact without a company gets the chosen one (an existing company is never replaced), and then the received message opens its ticket, or the ticket takes the requester and the company. Later messages from that address arrive linked to the contact. The conversation uses the AI task **Identificar contato e empresa de um pedido**, on the strong level.
 
 ## Tickets from phone calls
 

@@ -36,6 +36,45 @@ impl PartyTraits for EntityTraits {
             .unwrap_or_default()
     }
 }
+pub const PERSONAL_EMAIL_DOMAINS: &[&str] = &[
+    "gmail.com",
+    "googlemail.com",
+    "outlook.com",
+    "outlook.com.br",
+    "hotmail.com",
+    "hotmail.com.br",
+    "live.com",
+    "msn.com",
+    "yahoo.com",
+    "yahoo.com.br",
+    "ymail.com",
+    "icloud.com",
+    "me.com",
+    "mac.com",
+    "aol.com",
+    "uol.com.br",
+    "bol.com.br",
+    "terra.com.br",
+    "ig.com.br",
+    "globo.com",
+    "globomail.com",
+    "r7.com",
+    "zipmail.com.br",
+    "protonmail.com",
+    "proton.me",
+    "pm.me",
+    "gmx.com",
+    "gmx.net",
+    "mail.com",
+    "zoho.com",
+    "yandex.com",
+    "tutanota.com",
+];
+
+pub fn is_personal_email_domain(domain: &str) -> bool {
+    PERSONAL_EMAIL_DOMAINS.contains(&domain.trim().to_lowercase().as_str())
+}
+
 fn labels(key: &str) -> LocalizedLabels {
     LocalizedLabels::from_catalog(include_str!("../../locales/party.json"), key)
 }

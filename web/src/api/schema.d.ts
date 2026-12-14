@@ -10226,6 +10226,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/triage/{id}/identify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description One turn of the conversation that finds out who sent a request waiting for a contact and which company they speak for (permission `tickets.triage`). Send the lines so far (`assistant` and `user`); the answer is the next question, with suggested answers, or a proposal of the contact and company to use or create. Nothing is saved. */
+        post: operations["tickets_triage_identify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/triage/{id}/identify/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Saves what an identification conversation proposed for a request waiting for a contact (permission `tickets.triage`): the new company and the new contact, or the company given to an existing contact that had none, then opens the ticket. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact's company is never replaced. */
+        post: operations["tickets_triage_identify_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/triage/{id}/reject": {
         parameters: {
             query?: never;
@@ -10237,6 +10271,40 @@ export interface paths {
         put?: never;
         /** @description Marks a received message as not being a request: `spam`, `promotion` or `unrelated` (permission `tickets.triage`). The correction teaches the AI that classifies received messages. */
         post: operations["tickets_triage_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{id}/identify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description One turn of the conversation that finds out who asked for a ticket and which company they speak for (permission `tickets.update`). Send the lines so far (`assistant` and `user`); the answer is the next question, with suggested answers, or a proposal of the contact and company to use or create. Nothing is saved. */
+        post: operations["tickets_identify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{id}/identify/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Saves what an identification conversation proposed for a ticket (permission `tickets.update`): the new company and the new contact, or the company given to an existing contact that had none, and sets the ticket's requester and company. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact's company is never replaced. */
+        post: operations["tickets_identify_apply"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13076,6 +13144,15 @@ export interface components {
             link_id?: string | null;
             role?: null | components["schemas"]["ContactCompanyRole"];
         };
+        CompanyDraft: {
+            cnpj?: string;
+            domain?: string;
+            existing_id?: string;
+            existing_name?: string;
+            mode?: string;
+            name?: string;
+            phone?: string;
+        };
         CompanyGroupTotalsResponse: {
             /** Format: int64 */
             companies_count: number;
@@ -13327,6 +13404,14 @@ export interface components {
         };
         /** @enum {string} */
         ContactCompanyRole: "decision_maker" | "buyer" | "influencer" | "user" | "other";
+        ContactDraft: {
+            email?: string;
+            existing_id?: string;
+            existing_name?: string;
+            first_name?: string;
+            last_name?: string;
+            phone?: string;
+        };
         ContactRequest: {
             address_city?: string | null;
             address_complement?: string | null;
@@ -13446,6 +13531,13 @@ export interface components {
             messages: components["schemas"]["MessageItem"][];
             /** Format: int64 */
             total_messages: number;
+        };
+        ConversationInput: {
+            lines?: components["schemas"]["ConversationLine"][];
+        };
+        ConversationLine: {
+            role: string;
+            text: string;
         };
         /** @enum {string} */
         ConversationStatus: "open" | "pending" | "resolved";
@@ -15873,6 +15965,24 @@ export interface components {
                 operations: components["schemas"]["HostOperationResponse"][];
                 points: components["schemas"]["PointCatalogEntry"][];
                 slots: components["schemas"]["SlotCatalogEntry"][];
+            };
+        };
+        Data_IdentifyReply: {
+            data: {
+                companies: boolean;
+                kind: string;
+                message: string;
+                options: string[];
+                proposal?: null | components["schemas"]["IdentifyProposal"];
+            };
+        };
+        Data_IdentifyResult: {
+            data: {
+                company_created: boolean;
+                company_id?: string | null;
+                contact_created: boolean;
+                contact_id: string;
+                ticket_id?: string | null;
             };
         };
         Data_ImportJobResponse: {
@@ -21408,6 +21518,24 @@ export interface components {
             key: string;
             module: string;
             writes: boolean;
+        };
+        IdentifyProposal: {
+            company?: components["schemas"]["CompanyDraft"];
+            contact?: components["schemas"]["ContactDraft"];
+        };
+        IdentifyReply: {
+            companies: boolean;
+            kind: string;
+            message: string;
+            options: string[];
+            proposal?: null | components["schemas"]["IdentifyProposal"];
+        };
+        IdentifyResult: {
+            company_created: boolean;
+            company_id?: string | null;
+            contact_created: boolean;
+            contact_id: string;
+            ticket_id?: string | null;
         };
         ImportJobResponse: {
             created_at: string;
@@ -27955,11 +28083,7 @@ export interface components {
         };
         TeachInput: {
             gap?: string;
-            lines?: components["schemas"]["TeachLine"][];
-        };
-        TeachLine: {
-            role: string;
-            text: string;
+            lines?: components["schemas"]["ConversationLine"][];
         };
         TeachReply: {
             kind: string;
@@ -79873,6 +79997,165 @@ export interface operations {
             };
         };
     };
+    tickets_triage_identify: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Received message id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationInput"];
+            };
+        };
+        responses: {
+            /** @description The next question or the proposal */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_IdentifyReply"];
+                };
+            };
+            /** @description Missing `tickets.triage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown received message (`ticket_inbound_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The message is not waiting for a contact (`ticket_identify_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The AI is not configured (`ai_unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    tickets_triage_identify_apply: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Received message id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentifyProposal"];
+            };
+        };
+        responses: {
+            /** @description What was saved and the ticket opened */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_IdentifyResult"];
+                };
+            };
+            /** @description Missing `tickets.triage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown received message (`ticket_inbound_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The message is not waiting for a contact, or the contact has no name (`ticket_identify_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     tickets_triage_reject: {
         parameters: {
             query?: never;
@@ -79929,6 +80212,165 @@ export interface operations {
                 };
             };
             /** @description Unknown category (`ticket_inbound_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    tickets_identify: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Ticket id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationInput"];
+            };
+        };
+        responses: {
+            /** @description The next question or the proposal */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_IdentifyReply"];
+                };
+            };
+            /** @description Missing `tickets.update` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown ticket (`ticket_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The AI is not configured (`ai_unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    tickets_identify_apply: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Ticket id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentifyProposal"];
+            };
+        };
+        responses: {
+            /** @description What was saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_IdentifyResult"];
+                };
+            };
+            /** @description Missing `tickets.update` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown ticket (`ticket_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The contact has no name (`ticket_identify_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;

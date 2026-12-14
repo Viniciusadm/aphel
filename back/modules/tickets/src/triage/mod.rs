@@ -1,6 +1,6 @@
 pub(crate) mod digest;
 pub(crate) mod http;
-mod split;
+pub(crate) mod split;
 mod store;
 
 use std::sync::Arc;

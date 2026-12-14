@@ -89,9 +89,11 @@ mod record_includes;
 mod record_labels;
 
 mod record_access;
+mod record_creation;
 
 pub mod records {
     pub use crate::record_access::{RecordAccess, accessible_record};
+    pub use crate::record_creation::{RecordCreationGuard, creation_reserved_by};
     pub use crate::record_includes::{RecordIncludeSource, RecordIncludes, record_includes};
     pub use crate::record_labels::{
         VisibleRecordLabel, visible_record_ids, visible_record_label, visible_record_labels,

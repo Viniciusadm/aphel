@@ -977,9 +977,10 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
+| `ticket_identify_invalid` | 422 | Identifying the contact and company of a request: the received message is no longer waiting for a contact, or the proposed new contact has no name, email or phone. |
 | `ticket_inbound_invalid` | 422 | A triage action received an invalid category, sender rule or contact; `details.fields` lists what to fix. |
 | `ticket_inbound_not_found` | 404 | The received message or sender rule does not exist. |
-| `ticket_not_found` | 404 | The ticket does not exist or the user cannot see it (teaching the AI from a ticket). |
+| `ticket_not_found` | 404 | The ticket does not exist or the user cannot see it (teaching the AI or identifying the contact from a ticket). |
 | `ticket_not_found_for_customer` | 404 | The customer has no ticket with that number (customer ticket tools of a bot conversation). |
 | `ticket_teach_invalid` | 422 | The proposal to apply from a teaching conversation has no service name. |
 | `ticket_parent_closed` | 422 | Sub-tickets can only be opened from an open ticket; reopen the parent first. |

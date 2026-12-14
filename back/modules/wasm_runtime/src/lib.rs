@@ -150,6 +150,9 @@ impl Module for WasmRuntimeModule {
         })
         .public_routes(|_| http::public_router().merge(ui_http::public_router()))
         .app_routes(|_| http::app_mount_router());
+        app.contribute::<dyn aphel_sdk::records::RecordCreationGuard>(Arc::new(
+            managed::CreationGuard,
+        ));
         app.contribute::<dyn aphel_sdk::platform::modules::toggle_guard::ModuleToggleGuard>(
             Arc::new(modules::PluginModuleGuard),
         );

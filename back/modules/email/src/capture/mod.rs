@@ -15,43 +15,8 @@ pub(crate) const EMAIL_BLOCK_EXISTS: &str = "email_block_exists";
 pub(crate) const EMAIL_BLOCK_RECORD_TYPE: RecordType = RecordType::from_static("email.email_block");
 pub(crate) const MAX_BLOCK_REASON_LENGTH: usize = 500;
 
-pub(crate) const PERSONAL_DOMAINS: &[&str] = &[
-    "gmail.com",
-    "googlemail.com",
-    "outlook.com",
-    "outlook.com.br",
-    "hotmail.com",
-    "hotmail.com.br",
-    "live.com",
-    "msn.com",
-    "yahoo.com",
-    "yahoo.com.br",
-    "ymail.com",
-    "icloud.com",
-    "me.com",
-    "mac.com",
-    "aol.com",
-    "uol.com.br",
-    "bol.com.br",
-    "terra.com.br",
-    "ig.com.br",
-    "globo.com",
-    "globomail.com",
-    "r7.com",
-    "zipmail.com.br",
-    "protonmail.com",
-    "proton.me",
-    "pm.me",
-    "gmx.com",
-    "gmx.net",
-    "mail.com",
-    "zoho.com",
-    "yandex.com",
-    "tutanota.com",
-];
-
 pub(crate) fn is_personal_domain(domain: &str) -> bool {
-    PERSONAL_DOMAINS.contains(&domain.trim().to_lowercase().as_str())
+    aphel_sdk::party::is_personal_email_domain(domain)
 }
 
 pub(crate) fn normalize_domain(value: &str) -> Result<String, &'static str> {

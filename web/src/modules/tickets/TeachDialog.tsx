@@ -1,20 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, GraduationCap, Send } from 'lucide-react'
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { notifyError } from '@/components/feedback'
-import { Alert } from '@/components/ui/alert'
+import { GraduationCap } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Textarea } from '@/components/ui/textarea'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
-import { teachApi, type TeachLine, type TeachProposal, type TeachReply, type TeachResult } from './teach-api'
-import { Spinner } from '@/components/ui/spinner'
-
-interface Entry {
-  role: 'assistant' | 'user'
-  text: string
-  sent: string
-}
+import { AiConversationDialog, DoneSummary } from './AiConversation'
+import { teachApi, type TeachProposal, type TeachResult } from './teach-api'
 
 function ArticleView({ proposal }: { proposal: TeachProposal }) {
   const t = useModuleTranslation('tickets')
@@ -99,25 +88,18 @@ function DoneView({ result, proposal }: { result: TeachResult; proposal: TeachPr
   const t = useModuleTranslation('tickets')
   const name = proposal.existing_service_id ? proposal.existing_service_name : proposal.service.name
   return (
-    <div className="grid justify-items-center gap-3 py-4 text-center">
-      <CheckCircle2 className="size-10 text-success" aria-hidden="true" />
-      <p className="font-semibold">{t('teach.doneTitle')}</p>
-      <ul className="grid gap-1 text-sm">
-        {result.service_created ? (
-          <li>{t('teach.doneService', { name })}</li>
-        ) : (
-          proposal.service.ai_instructions.trim() && <li>{t('teach.doneExisting', { name })}</li>
-        )}
-        {result.article_id && <li>{t('teach.doneArticle', { title: proposal.article.title })}</li>}
-        <li>{t('teach.doneTicket', { name })}</li>
-      </ul>
-      <p className="max-w-prose text-sm text-muted-foreground">{t('teach.doneNext')}</p>
-    </div>
+    <DoneSummary
+      title={t('teach.doneTitle')}
+      items={[
+        result.service_created
+          ? t('teach.doneService', { name })
+          : proposal.service.ai_instructions.trim() && t('teach.doneExisting', { name }),
+        result.article_id && t('teach.doneArticle', { title: proposal.article.title }),
+        t('teach.doneTicket', { name }),
+      ]}
+      note={t('teach.doneNext')}
+    />
   )
-}
-
-function lineOf(entry: Entry): TeachLine {
-  return { role: entry.role, text: entry.sent }
 }
 
 export function TeachDialog({
@@ -132,166 +114,20 @@ export function TeachDialog({
   gap?: string | null
 }) {
   const t = useModuleTranslation('tickets')
-  const queryClient = useQueryClient()
-  const [entries, setEntries] = useState<Entry[]>([])
-  const [reply, setReply] = useState<TeachReply | null>(null)
-  const [draft, setDraft] = useState('')
-  const [result, setResult] = useState<TeachResult | null>(null)
-  const started = useRef(false)
-  const bottom = useRef<HTMLDivElement>(null)
-
-  const converse = useMutation({
-    mutationFn: (lines: TeachLine[]) => teachApi.converse(ticketId, lines, gap),
-    onSuccess: (answer) => {
-      setReply(answer)
-      const sent = answer.proposal ? `${answer.message}\n\n${JSON.stringify(answer.proposal)}` : answer.message
-      setEntries((current) => [...current, { role: 'assistant', text: answer.message, sent }])
-    },
-    onError: (error) => notifyError(error),
-  })
-  const apply = useMutation({
-    mutationFn: (proposal: TeachProposal) => teachApi.apply(ticketId, proposal),
-    onSuccess: (done) => {
-      setResult(done)
-      void queryClient.invalidateQueries()
-    },
-    onError: (error) => notifyError(error),
-  })
-
-  useEffect(() => {
-    if (!open || started.current) return
-    started.current = true
-    converse.mutate([])
-  }, [open, converse])
-
-  useEffect(() => {
-    bottom.current?.scrollIntoView({ block: 'end' })
-  }, [entries, converse.isPending])
-
-  function send(text: string) {
-    const answer = text.trim()
-    if (!answer || converse.isPending) return
-    const next: Entry[] = [...entries, { role: 'user', text: answer, sent: answer }]
-    setEntries(next)
-    setDraft('')
-    setReply(null)
-    converse.mutate(next.map(lineOf))
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault()
-      send(draft)
-    }
-  }
-
-  function reset(next: boolean) {
-    onOpenChange(next)
-    if (!next) {
-      started.current = false
-      setEntries([])
-      setReply(null)
-      setDraft('')
-      setResult(null)
-      converse.reset()
-      apply.reset()
-    }
-  }
-
-  const proposal = reply?.proposal ?? null
-  const busy = converse.isPending || apply.isPending
-
   return (
-    <Dialog open={open} onOpenChange={reset}>
-      <DialogContent size="xl" aria-busy={busy || undefined}>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <GraduationCap className="size-5" aria-hidden="true" />
-            {t('teach.title')}
-          </DialogTitle>
-          <DialogDescription>{t('teach.description')}</DialogDescription>
-        </DialogHeader>
-        {result && proposal ? (
-          <DoneView result={result} proposal={proposal} />
-        ) : (
-          <div className="grid gap-3" aria-live="polite">
-            {entries.map((entry, index) => (
-              <div key={index} className={entry.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
-                <p
-                  className={
-                    entry.role === 'user'
-                      ? 'max-w-[85%] whitespace-pre-line rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground'
-                      : 'max-w-[85%] whitespace-pre-line rounded-lg bg-muted px-3 py-2 text-sm'
-                  }
-                >
-                  {entry.text}
-                </p>
-              </div>
-            ))}
-            {converse.isPending && (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Spinner className="size-4" />
-                {t(entries.length === 0 ? 'teach.reading' : 'teach.thinking')}
-              </p>
-            )}
-            {converse.isError && !converse.isPending && (
-              <Alert className="flex flex-wrap items-center justify-between gap-2">
-                <span>{t('teach.failed')}</span>
-                <Button size="sm" variant="outline" onClick={() => converse.mutate(entries.map(lineOf))}>
-                  {t('teach.retry')}
-                </Button>
-              </Alert>
-            )}
-            {proposal && <ProposalView proposal={proposal} />}
-            {reply && !proposal && reply.options.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {reply.options.map((option) => (
-                  <Button key={option} size="sm" variant="outline" disabled={busy} onClick={() => send(option)}>
-                    {option}
-                  </Button>
-                ))}
-              </div>
-            )}
-            <div ref={bottom} />
-          </div>
-        )}
-        <DialogFooter className="flex-col items-stretch sm:flex-col sm:items-stretch">
-          {result ? (
-            <Button onClick={() => reset(false)}>{t('teach.close')}</Button>
-          ) : (
-            <>
-              <div className="flex items-end gap-2">
-                <Textarea
-                  value={draft}
-                  rows={2}
-                  disabled={busy || entries.length === 0}
-                  placeholder={t(proposal ? 'teach.changePlaceholder' : 'teach.answerPlaceholder')}
-                  aria-label={t(proposal ? 'teach.changePlaceholder' : 'teach.answerPlaceholder')}
-                  onChange={(event) => setDraft(event.target.value)}
-                  onKeyDown={onKeyDown}
-                />
-                <Button size="icon" variant="outline" aria-label={t('teach.send')} disabled={busy || !draft.trim()} onClick={() => send(draft)}>
-                  <Send aria-hidden="true" />
-                </Button>
-              </div>
-              <div className="flex flex-wrap justify-end gap-2">
-                {!proposal && entries.length > 1 && (
-                  <Button variant="ghost" disabled={busy} onClick={() => send(t('teach.finishNow'))}>
-                    {t('teach.finish')}
-                  </Button>
-                )}
-                {proposal && (
-                  <Button disabled={busy} onClick={() => apply.mutate(proposal)}>
-                    {apply.isPending ? <Spinner /> : <CheckCircle2 aria-hidden="true" />}
-                    {t(proposal.existing_service_id ? 'teach.applyExisting' : 'teach.apply')}
-                  </Button>
-                )}
-              </div>
-            </>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <AiConversationDialog<TeachProposal, TeachResult>
+      open={open}
+      onOpenChange={onOpenChange}
+      icon={GraduationCap}
+      title={t('teach.title')}
+      description={t('teach.description')}
+      reading={t('teach.reading')}
+      converse={(lines) => teachApi.converse(ticketId, lines, gap)}
+      apply={(proposal) => teachApi.apply(ticketId, proposal)}
+      applyLabel={(proposal) => t(proposal.existing_service_id ? 'teach.applyExisting' : 'teach.apply')}
+      renderProposal={(proposal) => <ProposalView proposal={proposal} />}
+      renderDone={(result, proposal) => <DoneView result={result} proposal={proposal} />}
+    />
   )
 }
 

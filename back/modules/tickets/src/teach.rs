@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
-use aphel_sdk::ai::{AiCallOptions, AiMessage, AiRequest, AiTask, AiTier, truncate};
+use aphel_sdk::ai::{AiTask, AiTier, truncate};
 use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope};
 use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{AuthContext, JsonBody};
@@ -28,6 +28,11 @@ use aphel_sdk::service_catalog::{
 };
 use aphel_sdk::tickets::{TICKET, UPDATE};
 
+use crate::conversation::{
+    self, ConversationLine, KIND_PROPOSAL, KIND_QUESTION, MAX_LINE_CHARS, Turn, clean_list,
+    optional, string_list, text,
+};
+
 pub(crate) const TAG: &str = "tickets";
 pub(crate) const TASK: &str = "tickets.teach";
 const TAUGHT: &str = "taught";
@@ -44,10 +49,6 @@ const ACTOR: &str = "ai_teach";
 const PUBLISH_REASON: &str = "Written with the AI from a ticket";
 const NOT_FOUND: &str = "ticket_not_found";
 const INVALID: &str = "ticket_teach_invalid";
-const KIND_QUESTION: &str = "question";
-const KIND_PROPOSAL: &str = "proposal";
-const MAX_LINES: usize = 30;
-const MAX_LINE_CHARS: usize = 2_000;
 const MAX_DESCRIPTION_CHARS: usize = 4_000;
 const MAX_ANSWERS: usize = 6;
 const MAX_TOKENS: u32 = 2_500;
@@ -91,15 +92,6 @@ async fn load_ticket(ctx: &Ctx<'_>, id: Uuid) -> Result<Value, AppError> {
         .ok_or_else(|| AppError::not_found_code(NOT_FOUND, "ticket not found"))
 }
 
-fn text(values: &Value, key: &str) -> String {
-    values
-        .get(key)
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .unwrap_or_default()
-        .to_owned()
-}
-
 fn knowledge_enabled(ctx: &Ctx<'_>) -> bool {
     ctx.app().is_enabled(KNOWLEDGE)
         && ctx.registry().require(ARTICLE).is_ok()
@@ -125,16 +117,10 @@ async fn teams(ctx: &Ctx<'_>) -> Result<Vec<Team>, AppError> {
     )
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
-pub(crate) struct TeachLine {
-    role: String,
-    text: String,
-}
-
 #[derive(Debug, Deserialize, ToSchema)]
 pub(crate) struct TeachInput {
     #[serde(default)]
-    lines: Vec<TeachLine>,
+    lines: Vec<ConversationLine>,
     #[serde(default)]
     gap: String,
 }
@@ -205,10 +191,6 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(apply))
 }
 
-fn string_list() -> Value {
-    json!({ "type": "array", "items": { "type": "string" } })
-}
-
 fn schema() -> Value {
     json!({
         "type": "object",
@@ -246,20 +228,6 @@ fn schema() -> Value {
         "required": ["kind", "message", "options", "existing_service_id", "service", "article"],
         "additionalProperties": false
     })
-}
-
-fn parse_json(text: &str) -> Option<Value> {
-    let start = text.find('{')?;
-    let end = text.rfind('}')?;
-    serde_json::from_str(text.get(start..=end)?).ok()
-}
-
-fn clean_list(items: Vec<String>) -> Vec<String> {
-    items
-        .into_iter()
-        .map(|item| item.trim().to_owned())
-        .filter(|item| !item.is_empty())
-        .collect()
 }
 
 async fn context(
@@ -360,68 +328,30 @@ async fn converse(
     let id = ticket_id(&id)?;
     let ticket = load_ticket(&ctx, id).await?;
     let knowledge = knowledge_enabled(&ctx);
-    let gateway = aphel_sdk::ai::gateway(&ctx)?;
-    let lines: Vec<TeachLine> = input
-        .lines
-        .into_iter()
-        .rev()
-        .take(MAX_LINES)
-        .collect::<Vec<_>>()
-        .into_iter()
-        .rev()
-        .collect();
-    let answers = lines.iter().filter(|line| line.role == "user").count();
-    let mut messages = vec![AiMessage::user(
-        context(
-            &ctx,
-            &ticket,
-            knowledge,
-            &truncate(input.gap.trim(), MAX_LINE_CHARS),
-        )
-        .await?
-        .to_string(),
-    )];
-    for line in &lines {
-        let body = truncate(line.text.trim(), MAX_LINE_CHARS);
-        if body.is_empty() {
-            continue;
-        }
-        messages.push(if line.role == "assistant" {
-            AiMessage::assistant(body)
-        } else {
-            AiMessage::user(body)
-        });
-    }
-    if answers >= MAX_ANSWERS {
-        messages.push(AiMessage::user(
-            "Send the proposal now with what you know.".to_owned(),
-        ));
-    }
-    let request = AiRequest::new(SYSTEM, messages, MAX_TOKENS)
-        .temperature(0.2)
-        .structured("teach", schema());
-    let outcome = gateway
-        .complete(
-            &ctx,
-            AiCallOptions::task(TASK).about(TICKET, id.to_string()),
-            request,
-        )
-        .await?;
-    let output = outcome
-        .response
-        .output
-        .or_else(|| parse_json(&outcome.response.text))
-        .ok_or_else(|| {
-            AppError::unavailable_code(
-                aphel_sdk::ai::AI_UNAVAILABLE,
-                "the AI did not answer in the expected shape",
-            )
-        })?;
-    let kind = if text(&output, "kind") == KIND_PROPOSAL {
-        KIND_PROPOSAL
-    } else {
-        KIND_QUESTION
-    };
+    let context = context(
+        &ctx,
+        &ticket,
+        knowledge,
+        &truncate(input.gap.trim(), MAX_LINE_CHARS),
+    )
+    .await?;
+    let output = conversation::ask(
+        &ctx,
+        Turn {
+            task: TASK,
+            about_type: TICKET,
+            about_id: id.to_string(),
+            system: SYSTEM,
+            schema_name: "teach",
+            schema: schema(),
+            max_tokens: MAX_TOKENS,
+            max_answers: MAX_ANSWERS,
+            lines: &input.lines,
+        },
+        context,
+    )
+    .await?;
+    let kind = conversation::kind(&output);
     let mut proposal = None;
     if kind == KIND_PROPOSAL {
         let mut drafted = proposal_of(&ctx, &output).await?;
@@ -430,17 +360,7 @@ async fn converse(
         }
         proposal = Some(drafted);
     }
-    let options = output
-        .get("options")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .map(str::trim)
-        .filter(|option| !option.is_empty())
-        .take(4)
-        .map(str::to_owned)
-        .collect();
+    let options = conversation::options(&output);
     Ok(Json(Data::new(TeachReply {
         kind: kind.to_owned(),
         message: text(&output, "message"),
@@ -453,11 +373,6 @@ async fn converse(
 fn joined(items: &[String]) -> Option<String> {
     let items = clean_list(items.to_vec());
     (!items.is_empty()).then(|| items.join("\n"))
-}
-
-fn optional(value: &str) -> Option<String> {
-    let value = value.trim();
-    (!value.is_empty()).then(|| value.to_owned())
 }
 
 #[utoipa::path(post, path = "/tickets/{id}/teach/apply", tag = TAG, operation_id = "tickets_teach_apply",

@@ -262,3 +262,26 @@ pub(crate) async fn removing(
     }
     Ok(())
 }
+
+pub(crate) struct CreationGuard;
+
+#[async_trait::async_trait]
+impl aphel_sdk::records::RecordCreationGuard for CreationGuard {
+    async fn reserved_by(
+        &self,
+        ctx: &aphel_sdk::Ctx<'_>,
+        record_type: &str,
+    ) -> Result<Option<String>, AppError> {
+        if ctx.scope.is_system() {
+            return Ok(None);
+        }
+        let snapshot = registry::current(ctx.pool()).await?;
+        Ok(specs(&snapshot, record_type)
+            .find(|(owner, _, spec)| {
+                !exempt(ctx.scope, owner)
+                    && spec.when_field.is_none()
+                    && spec.create == ManagedAction::Owner
+            })
+            .map(|(_, name, _)| name.to_owned()))
+    }
+}

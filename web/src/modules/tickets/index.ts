@@ -29,6 +29,7 @@ import {
 
 const TeachCard = lazyComponent(async () => (await import('./TeachDialog')).TeachCard)
 const TeachReviewButton = lazyComponent(async () => (await import('./TeachDialog')).TeachReviewButton)
+const IdentifyCard = lazyComponent(async () => (await import('./IdentifyDialog')).IdentifyCard)
 const SeparatedMessages = lazyComponent(async () => (await import('./TriageTabs')).SeparatedMessages)
 const RequestsWithoutContact = lazyComponent(async () => (await import('./TriageTabs')).RequestsWithoutContact)
 
@@ -40,6 +41,7 @@ const ticketsModule = defineModule({
     app.ruleError('ticket_parent_locked', () => i18n.t('errors.parentLocked', { ns: 'tickets' }))
     app.routes(ticketsRoutes)
     app.slot('ai.record.teach', { key: 'tickets.teach', recordTypes: TICKET_RECORD_TYPE, permission: [TICKETS_UPDATE], render: TeachCard })
+    app.slot('record.detail.header', { key: 'tickets.identify', recordTypes: TICKET_RECORD_TYPE, permission: [TICKETS_UPDATE], render: IdentifyCard })
     app.slot('ai.review.decision', { key: 'tickets.teach', recordTypes: TICKET_RECORD_TYPE, permission: [TICKETS_UPDATE], render: TeachReviewButton })
     app.slot('ai.agent.context', { key: 'services', recordTypes: TICKET_RECORD_TYPE, render: AgentServicesNote })
     app.slot('ai.settings.inbound', { key: 'tickets', permission: [SETTINGS_MANAGE], render: InboundSettings })

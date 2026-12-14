@@ -167,7 +167,7 @@
     },
     "help": {
       "notTicket": "Mensagens que a triagem não transformou em chamado: spam, ofertas e sem relação. Se alguma for um pedido, abra o chamado; a IA aprende com a correção.",
-      "awaitingContact": "Pedidos de quem não tem contato cadastrado. Ligue a um contato existente ou crie um para abrir o chamado."
+      "awaitingContact": "Pedidos de quem não tem contato cadastrado. Use Identificar com a IA para descobrir quem escreveu e de qual empresa, ou ligue a um contato existente."
     }
   },
   "inbound": {
@@ -226,17 +226,8 @@
     "title": "Ensinar a IA",
     "description": "A IA faz poucas perguntas e, no fim, mostra o que vai criar. Nada é salvo até você confirmar.",
     "reading": "Lendo o chamado…",
-    "thinking": "Pensando…",
-    "failed": "A IA não respondeu.",
-    "retry": "Tentar de novo",
-    "answerPlaceholder": "Escreva sua resposta",
-    "changePlaceholder": "Quer mudar algo? Escreva aqui",
-    "send": "Enviar",
-    "finish": "Já pode criar",
-    "finishNow": "Já sabe o suficiente, pode montar a proposta.",
     "apply": "Criar e usar neste chamado",
     "applyExisting": "Atualizar e usar neste chamado",
-    "close": "Fechar",
     "service": "Serviço",
     "article": "Artigo",
     "newService": "Novo serviço: {{name}}",
@@ -268,6 +259,46 @@
     "doneArticle": "Artigo “{{title}}” publicado",
     "doneTicket": "Este chamado agora é do serviço “{{name}}”",
     "doneNext": "Se o agente atende este chamado sozinho, ele retoma o pedido em instantes com o que você ensinou. Nos próximos pedidos parecidos, a IA já sabe o que fazer."
+  },
+  "conversation": {
+    "thinking": "Pensando…",
+    "failed": "A IA não respondeu.",
+    "retry": "Tentar de novo",
+    "answerPlaceholder": "Escreva sua resposta",
+    "changePlaceholder": "Quer mudar algo? Escreva aqui",
+    "send": "Enviar",
+    "finish": "Já pode criar",
+    "finishNow": "Já sabe o suficiente, pode montar a proposta.",
+    "close": "Fechar"
+  },
+  "identify": {
+    "open": "Identificar com a IA",
+    "title": "Identificar contato e empresa",
+    "description": "A IA lê a mensagem, procura nos cadastros e faz poucas perguntas para saber quem escreveu e de qual empresa. Nada é salvo até você confirmar.",
+    "readingMessage": "Lendo a mensagem…",
+    "readingTicket": "Lendo o chamado…",
+    "cardTitle": "Não sabemos de qual empresa é este chamado",
+    "cardNoContactTitle": "Não sabemos quem pediu este chamado",
+    "cardDescription": "Responda algumas perguntas e a IA liga o chamado ao contato e à empresa certos.",
+    "contact": "Contato",
+    "company": "Empresa",
+    "useExisting": "Usar {{name}}, já cadastrado",
+    "newContact": "Novo contato: {{name}}",
+    "newCompany": "Nova empresa: {{name}}",
+    "noCompany": "Sem empresa (pessoa física)",
+    "email": "E-mail",
+    "phone": "Telefone",
+    "cnpj": "CNPJ",
+    "domain": "Domínio",
+    "applyInbound": "Confirmar e abrir o chamado",
+    "applyTicket": "Confirmar neste chamado",
+    "doneTitle": "Pronto, contato e empresa definidos",
+    "doneContact": "Contato: {{name}}",
+    "doneContactCreated": "Contato “{{name}}” cadastrado",
+    "doneCompany": "Empresa: {{name}}",
+    "doneCompanyCreated": "Empresa “{{name}}” cadastrada",
+    "openTicket": "Abrir o chamado",
+    "doneNext": "As próximas mensagens deste remetente já chegam ligadas ao contato e à empresa."
   },
   "permissions": {
     "tickets.triage": "Triar chamados"
