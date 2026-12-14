@@ -168,3 +168,5 @@ export { SortableList, type SortableListProps } from '@/components/ui/sortable-l
 export { moveItem } from '@/components/ui/move-item'
 export { Chart, type ChartDatum, type ChartProps, type ChartSeries } from '@/components/ui/chart'
 export { chartColor, type ChartTone } from '@/components/ui/chart-color'
+export { InfiniteCollection, LoadMore, type InfiniteCollectionProps, type LoadMoreProps } from '@/components/ui/infinite-list'
+export { useIncrementalItems, type UseIncrementalItemsOptions } from '@/components/ui/use-incremental-items'

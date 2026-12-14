@@ -51,6 +51,9 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `MasterDetail` | Props: `items: { id, label, actions? }[]`, `selected`, `onSelect`, `header?`, `detail`. |
 | `ItemList`, `ItemRow` | A simple bordered list. |
 | `CollectionView` | Searchable and filterable list. Props: `items`, `emptyTitle`, `searchLabel?`, `getSearchText?`, `filterLabel?`, `allLabel?`, `filters?`, `getFilterValue?`, `children(items)`. |
+| `InfiniteCollection` | List that grows as the person scrolls, for items already in memory, with an "x of y" count. Props: `items`, `emptyTitle`, `step?` (default 50), `resetKey?` (start over when filters change), `children(items)`. |
+| `LoadMore` | End of a growing list: calls `onLoadMore` when it scrolls into view (`auto`, default on) and shows a button for keyboards. Props: `hasMore`, `onLoadMore`, `loading?`. Pair it with `useInfiniteQuery` for server pages. |
+| `useIncrementalItems` | Hook behind `InfiniteCollection`: `useIncrementalItems(items, { step?, resetKey? })` returns `{ visible, hasMore, showMore, total }`. |
 | `AreaNavigation`, `SidebarLink`, `WorkspaceOptions` | Navigation helpers used by settings screens. `WorkspaceOptions` (`label`, `count?`, `compact?`) opens its content in a bottom sheet on phones and a side panel on wide screens; `compact` makes the trigger an icon button on phones. |
 
 ### Forms and inputs

@@ -48,6 +48,8 @@
     "searchOptions": "Search options",
     "loading": "Loading…",
     "noResults": "No results found.",
+    "loadMore": "Show more",
+    "infiniteSummary": "{{shown}} of {{total}}",
     "reorder": {
       "handle": "Reorder: {{label}}",
       "instructions": "To reorder, press space or Enter to pick up the item, use the arrow keys to move it and press space or Enter again to drop it. Escape cancels.",

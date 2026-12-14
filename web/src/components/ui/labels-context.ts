@@ -35,6 +35,8 @@ export interface UiLabels {
   searchOptions?: string
   loading?: string
   noResults?: string
+  loadMore?: string
+  infiniteSummary?: (shown: string, total: string) => string
   reorderHandle?: (label: string) => string
   reorderInstructions?: string
   reorderPicked?: (label: string) => string

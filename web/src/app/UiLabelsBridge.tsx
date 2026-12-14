@@ -51,6 +51,8 @@ export function UiLabelsBridge({ children }: { children: ReactNode }) {
       searchOptions: common('ui.searchOptions'),
       loading: common('ui.loading'),
       noResults: common('ui.noResults'),
+      loadMore: common('ui.loadMore'),
+      infiniteSummary: (shown, total) => common('ui.infiniteSummary', { shown, total }),
       reorderHandle: (label) => common('ui.reorder.handle', { label }),
       reorderInstructions: common('ui.reorder.instructions'),
       reorderPicked: (label) => common('ui.reorder.picked', { label }),
