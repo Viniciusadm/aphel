@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use crate::link::{hash_code, start_code};
 use crate::store::{self, Line, Link, PENDING_CANCELLED, PENDING_DONE, Pending};
-use crate::telegram::{self, Telegram, Update};
+use crate::telegram::{self, Audio, MAX_AUDIO_BYTES, Telegram, Update};
 use crate::texts::{Texts, texts};
 use crate::tools::{self, Outcome, Toolbox};
 use crate::values::Members;
@@ -35,6 +35,8 @@ const CANCEL_PREFIX: &str = "assistant:no:";
 const NEW_COMMANDS: &[&str] = &["/novo", "/new", "/reset"];
 const LEAVE_COMMANDS: &[&str] = &["/sair", "/logout", "/desvincular", "/unlink"];
 const HELP_COMMANDS: &[&str] = &["/ajuda", "/help"];
+const MAX_AUDIO_MINUTES: u64 = 5;
+const AUDIO_MARK: &str = "[audio]";
 
 const SYSTEM_PROMPT: &str = "You are the Aphel assistant, talking with {user} through a chat app. Aphel is the business system of the organization; the user works there and asks you to look up or change its data. Today is {today}.
 
@@ -44,7 +46,8 @@ Rules:
 - You see and change only what the user can see and change in Aphel. When a tool refuses, explain the reason in plain words.
 - Field keys, ids and tool names are for you only: talk about fields by their labels and records by their titles.
 - To change data call update_record (or the tool for that action) once, with every change for that record. The user confirms with buttons before anything is saved, so do not ask for confirmation yourself and do not say it is done.
-- Fields with sensitive data (passwords, access credentials) are never shown or changed here: tell the user to open Aphel.";
+- Fields with sensitive data (passwords, access credentials) are never shown or changed here: tell the user to open Aphel.
+- Messages that start with [audio] were transcribed from voice notes, so names and numbers may be misheard: when a name matches nothing, search for similar spellings, and ask when still unsure. Never mention the mark.";
 
 pub(crate) struct UpdateJob {
     env: WorkerEnv,
@@ -93,6 +96,11 @@ impl JobHandler for UpdateJob {
         .handle()
         .await
     }
+}
+
+enum Heard {
+    Text(String),
+    Answered,
 }
 
 struct Turn<'a> {
@@ -191,14 +199,96 @@ impl Turn<'_> {
             }
             return Ok(());
         }
+        let body = match &self.update.audio {
+            Some(audio) => match self.transcribe(&ctx, &link, audio).await? {
+                Heard::Text(text) if body.is_empty() => text,
+                Heard::Text(text) => format!("{body}\n{text}"),
+                Heard::Answered => return Ok(()),
+            },
+            None => body,
+        };
         if body.is_empty() {
-            return self.say(self.texts.text_only).await;
+            return self.say(self.no_media_text(&ctx).await).await;
         }
+        let body = if self.update.audio.is_some() {
+            format!("{AUDIO_MARK} {body}")
+        } else {
+            body
+        };
         store::cancel_pending(pool, link.id).await?;
         store::add_line(pool, link.id, true, &body, now).await?;
         self.telegram.typing(&self.update.chat_id).await;
         let lines = store::recent_lines(pool, link.id, link.context_from, TRANSCRIPT_LINES).await?;
         self.converse(&ctx, &link, &members, &toolbox, &lines).await
+    }
+
+    async fn transcribes(ctx: &Ctx<'_>) -> bool {
+        match aphel_sdk::ai::gateway(ctx) {
+            Ok(gateway) => gateway
+                .is_routed(ctx, aphel_sdk::ai::TRANSCRIBE_TASK)
+                .await
+                .unwrap_or(false),
+            Err(_) => false,
+        }
+    }
+
+    async fn no_media_text(&self, ctx: &Ctx<'_>) -> &'static str {
+        if Self::transcribes(ctx).await {
+            self.texts.text_or_audio_only
+        } else {
+            self.texts.text_only
+        }
+    }
+
+    async fn transcribe(
+        &self,
+        ctx: &Ctx<'_>,
+        link: &Link,
+        audio: &Audio,
+    ) -> Result<Heard, AppError> {
+        if !Self::transcribes(ctx).await {
+            self.say(self.texts.text_only).await?;
+            return Ok(Heard::Answered);
+        }
+        if audio.seconds > MAX_AUDIO_MINUTES * 60 || audio.size > MAX_AUDIO_BYTES {
+            self.say(
+                &self
+                    .texts
+                    .audio_too_long
+                    .replace("{minutes}", &MAX_AUDIO_MINUTES.to_string()),
+            )
+            .await?;
+            return Ok(Heard::Answered);
+        }
+        self.telegram.typing(&self.update.chat_id).await;
+        let heard = match self.telegram.download(&audio.file_id).await {
+            Ok(bytes) => {
+                aphel_sdk::transcription::transcribe(
+                    ctx,
+                    aphel_sdk::transcription::options().correlated(link.id.to_string()),
+                    aphel_sdk::transcription::StoredAudio {
+                        bytes,
+                        mime_type: audio.mime_type.clone(),
+                        file_name: audio.file_name.clone(),
+                        language: aphel_sdk::transcription::language(&self.locale),
+                    },
+                )
+                .await
+            }
+            Err(error) => Err(error),
+        };
+        match heard {
+            Ok(text) if !text.trim().is_empty() => Ok(Heard::Text(text)),
+            Ok(_) => {
+                self.say(self.texts.audio_failed).await?;
+                Ok(Heard::Answered)
+            }
+            Err(error) => {
+                tracing::warn!(%error, "assistant could not transcribe a voice message");
+                self.say(self.texts.audio_failed).await?;
+                Ok(Heard::Answered)
+            }
+        }
     }
 
     async fn user_scope(&self, link: &Link) -> Result<Option<AccessScope>, AppError> {

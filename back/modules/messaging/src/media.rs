@@ -154,6 +154,7 @@ async fn transcribe(
             bytes,
             mime_type: mime_type.to_owned(),
             file_name: filename.to_owned(),
+            language: None,
         },
     )
     .await

@@ -8,6 +8,7 @@ use aphel_kernel::errors::AppError;
 const API: &str = "https://api.telegram.org";
 const UNREACHABLE: &str = "assistant_telegram_unreachable";
 const REFUSED: &str = "assistant_telegram_refused";
+pub(crate) const MAX_AUDIO_BYTES: u64 = 20 * 1024 * 1024;
 
 fn client() -> Result<&'static reqwest::Client, AppError> {
     static CLIENT: OnceLock<Option<reqwest::Client>> = OnceLock::new();
@@ -120,6 +121,36 @@ impl<'a> Telegram<'a> {
         self.call("sendMessage", body).await.map(|_| ())
     }
 
+    pub(crate) async fn download(&self, file_id: &str) -> Result<Vec<u8>, AppError> {
+        let file = self.call("getFile", json!({ "file_id": file_id })).await?;
+        let path = file
+            .get("file_path")
+            .and_then(Value::as_str)
+            .filter(|path| !path.is_empty())
+            .ok_or_else(|| AppError::validation_code(REFUSED, "Telegram did not give the file"))?;
+        let response = client()?
+            .get(format!("{API}/file/bot{}/{path}", self.token))
+            .send()
+            .await
+            .map_err(|_| AppError::unavailable_code(UNREACHABLE, "Telegram did not answer"))?;
+        if !response.status().is_success() {
+            return Err(AppError::unavailable_code(
+                UNREACHABLE,
+                "Telegram did not send the file",
+            ));
+        }
+        if response
+            .content_length()
+            .is_some_and(|size| size > MAX_AUDIO_BYTES)
+        {
+            return Err(AppError::validation_code(REFUSED, "the file is too large"));
+        }
+        let bytes = response.bytes().await.map_err(|_| {
+            AppError::unavailable_code(UNREACHABLE, "Telegram did not send the file")
+        })?;
+        Ok(bytes.to_vec())
+    }
+
     pub(crate) async fn typing(&self, chat_id: &str) {
         let _ = self
             .call(
@@ -160,11 +191,60 @@ pub(crate) struct Callback {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Audio {
+    pub(crate) file_id: String,
+    pub(crate) mime_type: String,
+    pub(crate) file_name: String,
+    pub(crate) seconds: u64,
+    pub(crate) size: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Update {
     pub(crate) chat_id: String,
     pub(crate) chat_name: Option<String>,
     pub(crate) text: String,
+    pub(crate) audio: Option<Audio>,
     pub(crate) callback: Option<Callback>,
+}
+
+fn extension(mime_type: &str) -> &'static str {
+    match mime_type {
+        "audio/mpeg" => "mp3",
+        "audio/mp4" | "audio/aac" | "audio/x-m4a" => "m4a",
+        "audio/wav" | "audio/x-wav" => "wav",
+        "audio/webm" => "webm",
+        "audio/flac" => "flac",
+        _ => "ogg",
+    }
+}
+
+fn read_audio(message: &Value) -> Option<Audio> {
+    let (item, voice) = match message.get("voice") {
+        Some(item) => (item, true),
+        None => (message.get("audio")?, false),
+    };
+    let file_id = item.get("file_id").and_then(Value::as_str)?.to_owned();
+    let mime_type = item
+        .get("mime_type")
+        .and_then(Value::as_str)
+        .filter(|mime| !voice && mime.starts_with("audio/"))
+        .unwrap_or("audio/ogg")
+        .to_owned();
+    let file_name = item
+        .get("file_name")
+        .and_then(Value::as_str)
+        .filter(|name| !name.trim().is_empty())
+        .map(str::to_owned)
+        .unwrap_or_else(|| format!("voice.{}", extension(&mime_type)));
+    let number = |key: &str| item.get(key).and_then(Value::as_u64).unwrap_or(0);
+    Some(Audio {
+        file_id,
+        mime_type,
+        file_name,
+        seconds: number("duration"),
+        size: number("file_size"),
+    })
 }
 
 fn id_text(value: Option<&Value>) -> Option<String> {
@@ -202,6 +282,7 @@ pub(crate) fn read_update(update: &Value) -> Option<Update> {
             chat_id: private_chat(message)?,
             chat_name: person_name(callback.get("from")),
             text: String::new(),
+            audio: None,
             callback: Some(Callback {
                 id: id_text(callback.get("id"))?,
                 data: callback
@@ -225,6 +306,7 @@ pub(crate) fn read_update(update: &Value) -> Option<Update> {
         chat_id: private_chat(message)?,
         chat_name: person_name(message.get("from")),
         text,
+        audio: read_audio(message),
         callback: None,
     })
 }

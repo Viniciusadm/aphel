@@ -44,7 +44,8 @@ The page notices the link by itself and shows the account name. **Desvincular** 
 - To change data it sends a summary such as "Folha de ponto: Não → Sim" with **Confirmar** and **Cancelar** buttons. Nothing is saved before **Confirmar**. The change runs with the user's permissions at that moment, through the same validation, field locks and audit as a change made on the screen, and the record history shows the user as its author.
 - A confirmation is valid for 10 minutes, and a new message cancels the one waiting.
 - Tools that modules and plugins expose to AI are available too: tools that only read run directly, and tools that change something ask for the same confirmation.
-- Only text messages are understood; photos, audio and files get a short reply saying so.
+- Voice notes and audio files are understood when the AI task **Transcrição de áudio** has a model (in **Integrações › Assistente de IA**, an OpenAI-compatible provider with a transcription model such as `whisper-1`). The audio is transcribed in the organization's language and answered like a typed message; a caption sent with it goes along. Audio longer than 5 minutes or larger than 20 MB gets a reply asking for a shorter one, and the file itself is never stored: only the transcribed text stays in the conversation. Without a transcription model, audio gets the same short reply as before.
+- Photos, files and stickers get a short reply saying which messages are understood (text, plus audio when transcription is set up). A caption sent with a photo is read as text.
 
 Commands:
 

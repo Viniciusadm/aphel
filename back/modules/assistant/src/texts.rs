@@ -21,6 +21,9 @@ pub(crate) struct Texts {
     pub(crate) run_tool: &'static str,
     pub(crate) ask_confirmation: &'static str,
     pub(crate) text_only: &'static str,
+    pub(crate) text_or_audio_only: &'static str,
+    pub(crate) audio_failed: &'static str,
+    pub(crate) audio_too_long: &'static str,
 }
 
 const PT: Texts = Texts {
@@ -46,6 +49,9 @@ const PT: Texts = Texts {
     run_tool: "Executar \"{tool}\":",
     ask_confirmation: "Confirma?",
     text_only: "Por enquanto eu só entendo mensagens de texto.",
+    text_or_audio_only: "Eu entendo mensagens de texto e de áudio.",
+    audio_failed: "Não consegui entender o áudio. Tente de novo ou escreva a mensagem.",
+    audio_too_long: "Esse áudio é longo demais. Mande um de até {minutes} minutos ou escreva a mensagem.",
 };
 
 const EN: Texts = Texts {
@@ -71,6 +77,9 @@ const EN: Texts = Texts {
     run_tool: "Run \"{tool}\":",
     ask_confirmation: "Confirm?",
     text_only: "For now I only understand text messages.",
+    text_or_audio_only: "I understand text and voice messages.",
+    audio_failed: "I could not understand the audio. Try again or type the message.",
+    audio_too_long: "That audio is too long. Send one of up to {minutes} minutes or type the message.",
 };
 
 pub(crate) fn texts(locale: &str) -> &'static Texts {

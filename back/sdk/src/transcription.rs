@@ -7,6 +7,12 @@ pub struct StoredAudio {
     pub bytes: Vec<u8>,
     pub mime_type: String,
     pub file_name: String,
+    pub language: Option<String>,
+}
+
+pub fn language(locale: &str) -> Option<String> {
+    let code = locale.split(['-', '_']).next()?.trim().to_ascii_lowercase();
+    (code.len() == 2 && code.chars().all(|letter| letter.is_ascii_lowercase())).then_some(code)
 }
 
 pub fn options() -> AiCallOptions {
@@ -22,6 +28,7 @@ pub async fn read_file(ctx: &Ctx<'_>, file_id: Uuid) -> Result<StoredAudio, AppE
         bytes,
         mime_type: file.mime_type,
         file_name: file.original_name,
+        language: None,
     })
 }
 
@@ -38,7 +45,7 @@ pub async fn transcribe(
                 bytes: audio.bytes,
                 mime_type: audio.mime_type,
                 file_name: audio.file_name,
-                language: None,
+                language: audio.language,
             },
         )
         .await?;
