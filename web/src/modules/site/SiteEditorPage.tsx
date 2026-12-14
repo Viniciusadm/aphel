@@ -38,6 +38,7 @@ import { DesignCanvas, type CanvasDevice } from './DesignCanvas'
 import { MenuEditor } from './MenuEditor'
 import { designApi, designKeys, parseContent, parseMenu, type DesignCatalog, type DesignContent, type DesignKind, type DesignRecord, type MenuItem, type SiteTarget, type TemplateEntry } from './designApi'
 import { InlineInput } from '@/components/ui/inline-input'
+import { SidebarLink } from '@/components/ui/sidebar-link'
 
 interface DesignEntry {
   target: string
@@ -146,10 +147,12 @@ export function SiteEditorPage() {
                   const record = records.data.find((item) => item.target === entry.target)
                   return (
                     <li key={entry.target}>
-                      <button type="button" aria-current={selected?.target === entry.target || undefined} onClick={() => setCurrent(entry.target)}>
-                        <span>{entry.label}</span>
-                        {record && <small data-state={record.publication_state}>{t(`siteEditor.state_${record.publication_state === 'published' ? 'custom' : 'draft'}`)}</small>}
-                      </button>
+                      <SidebarLink asChild className="justify-between">
+                        <button type="button" aria-current={selected?.target === entry.target ? 'page' : undefined} onClick={() => setCurrent(entry.target)}>
+                          <span className="truncate">{entry.label}</span>
+                          {record && <small data-state={record.publication_state}>{t(`siteEditor.state_${record.publication_state === 'published' ? 'custom' : 'draft'}`)}</small>}
+                        </button>
+                      </SidebarLink>
                     </li>
                   )
                 })}

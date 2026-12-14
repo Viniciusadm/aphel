@@ -581,7 +581,8 @@
       "series": "Série",
       "author": "Autor",
       "page": "Página",
-      "archive": "Arquivo"
+      "archive": "Arquivo",
+      "area": "Área do cliente"
     },
     "saveAsPattern": "Salvar como padrão",
     "patternName": "Nome do padrão",
