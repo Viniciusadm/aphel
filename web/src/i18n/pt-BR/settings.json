@@ -76,7 +76,9 @@
     "invalidMemberStatus": "O status deste membro mudou. Atualize a página.",
     "invalidPermissions": "Há permissões inválidas na matriz.",
     "invalidMembers": "Algum membro selecionado não pertence mais à organização.",
-    "versionConflict": "Este registro foi alterado por outra pessoa desde que você o abriu. Atualize a página e refaça a alteração."
+    "versionConflict": "Este registro foi alterado por outra pessoa desde que você o abriu. Atualize a página e refaça a alteração.",
+    "emailTaken": "Este e-mail já é usado por outro usuário.",
+    "adminMemberProtected": "Só um administrador pode alterar o e-mail de outro administrador."
   },
   "validation": {
     "email": "Informe um e-mail válido.",
@@ -110,7 +112,8 @@
       "cancelInvitation": "Cancelar convite",
       "suspend": "Desativar",
       "reactivate": "Reativar",
-      "resetPassword": "Gerar redefinição de senha"
+      "resetPassword": "Gerar redefinição de senha",
+      "changeEmail": "Alterar e-mail"
     },
     "inviteDialog": {
       "title": "Convidar usuário",
@@ -143,7 +146,9 @@
       "suspended": "Membro desativado.",
       "reactivated": "Membro reativado.",
       "resetEmailed": "Link de redefinição enviado para {{email}}.",
-      "resetUnavailable": "Este membro entra só por login único e não tem senha para redefinir."
+      "resetUnavailable": "Este membro entra só por login único e não tem senha para redefinir.",
+      "emailChanged": "E-mail alterado. Enviamos a confirmação para {{email}}.",
+      "emailChangedInvited": "E-mail alterado. O convite foi reenviado para {{email}}."
     },
     "linkDialog": {
       "invitationTitle": "Convite criado para {{email}}",
@@ -152,9 +157,19 @@
       "resetDescription": "Não há e-mail de envio configurado. Copie o link e entregue à pessoa; ele vale por 1 hora.",
       "label": "Link",
       "hint": "Qualquer pessoa com este link consegue usá-lo. Entregue por um canal confiável.",
-      "close": "Fechar"
+      "close": "Fechar",
+      "verifyTitle": "Confirmação do e-mail de {{name}}",
+      "verifyDescription": "Não há e-mail de envio configurado, então a confirmação não foi enviada. Copie o link e entregue à pessoa."
     },
-    "additionalRoles": "+ {{roles}}"
+    "additionalRoles": "+ {{roles}}",
+    "emailDialog": {
+      "title": "Alterar e-mail",
+      "description": "Novo e-mail de {{name}}. A pessoa passa a entrar com ele.",
+      "email": "Novo e-mail",
+      "activeHint": "O endereço antigo recebe um aviso da troca e o novo recebe um link para confirmar. Links de senha enviados antes deixam de valer.",
+      "invitedHint": "O convite anterior deixa de valer e um novo é enviado para este endereço.",
+      "submit": "Alterar e-mail"
+    }
   },
   "roles": {
     "title": "Papéis",

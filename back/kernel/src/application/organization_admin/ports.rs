@@ -126,6 +126,13 @@ pub trait MemberRepository: Send + Sync {
         user_id: &UserId,
         at: DateTime<Utc>,
     ) -> Result<bool, AppError>;
+    async fn change_email(
+        &self,
+        tx: &mut Self::Tx,
+        user_id: &UserId,
+        email: &Email,
+        at: DateTime<Utc>,
+    ) -> Result<(), AppError>;
     async fn change_role(
         &self,
         tx: &mut Self::Tx,

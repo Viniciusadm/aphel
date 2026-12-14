@@ -5526,6 +5526,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/members/{user_id}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Changes the email of a member (permission `users.manage`); only an administrator can change the email of another administrator. Links still pending (invitation, password reset, email verification) stop working. An active member keeps the sessions, the address counts as unverified and a verification email goes to the new address, while the previous address gets a security notice. A pending invitation is sent again to the new address. When no outgoing email is configured, `link` carries the verification or invitation link for the administrator to hand over. */
+        put: operations["members_change_email"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members/{user_id}/invitation": {
         parameters: {
             query?: never;
@@ -12864,6 +12881,10 @@ export interface components {
         ChangeMemberAdditionalRolesRequest: {
             role_ids: string[];
         };
+        ChangeMemberEmailRequest: {
+            /** @example bia@example.com */
+            email: string;
+        };
         ChangeMemberRoleRequest: {
             role_id: string;
         };
@@ -16324,6 +16345,12 @@ export interface components {
                 slug: string;
                 spam_protection: boolean;
                 updated_at: string;
+            };
+        };
+        Data_MemberEmailChangeResponse: {
+            data: components["schemas"]["MemberResponse"] & {
+                /** @example https://app.example.com/verify-email?token=... */
+                link?: string | null;
             };
         };
         Data_MemberResponse: {
@@ -22692,6 +22719,10 @@ export interface components {
             spam_protection: boolean;
             updated_at: string;
         };
+        MemberEmailChangeResponse: components["schemas"]["MemberResponse"] & {
+            /** @example https://app.example.com/verify-email?token=... */
+            link?: string | null;
+        };
         MemberResponse: {
             additional_roles: components["schemas"]["RoleReferenceResponse"][];
             /** Format: date-time */
@@ -27127,7 +27158,7 @@ export interface components {
             query: string;
         };
         /** @enum {string} */
-        SecurityEventKindDto: "login_succeeded" | "login_failed" | "login_locked" | "two_factor_enabled" | "two_factor_disabled" | "two_factor_challenge_failed" | "recovery_code_used" | "recovery_codes_regenerated" | "password_changed" | "session_revoked" | "api_token_created" | "api_token_revoked" | "permission_changed";
+        SecurityEventKindDto: "login_succeeded" | "login_failed" | "login_locked" | "two_factor_enabled" | "two_factor_disabled" | "two_factor_challenge_failed" | "recovery_code_used" | "recovery_codes_regenerated" | "password_changed" | "session_revoked" | "api_token_created" | "api_token_revoked" | "permission_changed" | "email_changed";
         SecurityEventResponse: {
             device: components["schemas"]["DeviceResponse"];
             id: string;
@@ -55815,6 +55846,90 @@ export interface operations {
                 };
             };
             /** @description Unknown role or the administrator role in `role_ids` (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    members_change_email: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description `updated_at` of the member as last read; when it changed since, answers 409 `version_conflict` */
+                "If-Match"?: string | null;
+            };
+            path: {
+                /** @description User id of the member */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeMemberEmailRequest"];
+            };
+        };
+        responses: {
+            /** @description Email changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_MemberEmailChangeResponse"];
+                };
+            };
+            /** @description Missing or invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `users.manage` (`permission_denied`) or the member is an administrator and the caller is not (`admin_member_protected`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Member not found (`member_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Another user has this email (`email_taken`) or the member changed since `If-Match` (`version_conflict`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid email (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;

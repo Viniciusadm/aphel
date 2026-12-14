@@ -79,7 +79,8 @@
     "session_revoked": "Sessão encerrada",
     "api_token_created": "Token de API criado",
     "api_token_revoked": "Token de API revogado",
-    "permission_changed": "Permissão alterada"
+    "permission_changed": "Permissão alterada",
+    "email_changed": "E-mail alterado"
   },
   "log": {
     "title": "Eventos de segurança",
@@ -129,7 +130,8 @@
       "recordShareUpdated": "Compartilhamento com {{name}} alterado para {{access}}",
       "recordUnshared": "Compartilhamento com {{name}} removido",
       "shareAccessRead": "leitura",
-      "shareAccessEdit": "edição"
+      "shareAccessEdit": "edição",
+      "emailChanged": "E-mail alterado de {{from}} para {{to}}"
     }
   }
 }

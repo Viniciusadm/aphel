@@ -246,6 +246,42 @@ pub fn security_password_changed(
     )
 }
 
+pub fn security_email_changed(
+    to: &str,
+    display_name: &str,
+    new_email: &str,
+    details: &SecurityNoticeDetails,
+    link: &str,
+    locale: MailLocale,
+    brand: &MailBrand,
+) -> EmailMessage {
+    let opening = match locale {
+        MailLocale::PtBr => format!(
+            "O email da sua conta do {{app}} foi trocado para {new_email} por um administrador da sua organização. A partir de agora, use esse endereço para entrar."
+        ),
+        MailLocale::En => format!(
+            "The email of your {{app}} account was changed to {new_email} by an administrator of your organization. From now on, sign in with that address."
+        ),
+    };
+    security_notice(
+        to,
+        display_name,
+        details,
+        link,
+        locale,
+        brand,
+        locale.pick(
+            "O email da sua conta do {app} foi alterado",
+            "The email of your {app} account was changed",
+        ),
+        &opening,
+        locale.pick(
+            "Se você não pediu essa troca, fale com o administrador da sua organização imediatamente.",
+            "If you did not ask for this change, notify the administrator of your organization right away.",
+        ),
+    )
+}
+
 pub fn security_two_factor_enabled(
     to: &str,
     display_name: &str,

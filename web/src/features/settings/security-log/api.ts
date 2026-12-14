@@ -25,6 +25,7 @@ export const SECURITY_EVENT_KINDS: SecurityEventKind[] = [
   'api_token_created',
   'api_token_revoked',
   'permission_changed',
+  'email_changed',
 ]
 
 export interface SecurityEventFilters {

@@ -308,6 +308,16 @@ where
         self.send_email_verification(user).await
     }
 
+    pub async fn send_email_verification_to(&self, user_id: &UserId) -> Result<(), AppError> {
+        let Some(user) = self.ports.users().find_by_id(user_id).await? else {
+            return Ok(());
+        };
+        if !user.is_active() || user.is_email_verified() {
+            return Ok(());
+        }
+        self.send_email_verification(&user).await
+    }
+
     pub async fn request_password_reset(&self, email: &str) -> Result<(), AppError> {
         let Some(user) = self
             .ports

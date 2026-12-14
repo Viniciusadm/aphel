@@ -9,7 +9,7 @@ People who use an installation are **members**. You manage them under Settings, 
 
 | Task | Permission needed |
 | --- | --- |
-| Invite, change the role of, suspend, reactivate or remove members; start a password reset; read the organization security events | `users.manage` |
+| Invite, change the role or email of, suspend, reactivate or remove members; start a password reset; read the organization security events | `users.manage` |
 | Create, edit and delete teams; manage roles | `settings.manage` |
 
 See [Roles and permissions](/_aphel/docs/admin/roles-and-permissions/) for how permissions are granted.
@@ -41,6 +41,15 @@ For a pending invitation you can:
 ## Change a role
 
 Choose Change role on a member. Aphel refuses a change that would leave the organization without an active administrator (`last_admin`). Permission changes are recorded as security events.
+
+## Change an email
+
+Choose Change email on a member and enter the new address. It must not belong to another user (`email_taken`), and only an administrator can change the email of another administrator (`admin_member_protected`). The change is recorded in the audit log.
+
+- **Active or deactivated member:** the person signs in with the new address from now on and keeps their sessions. The new address counts as unverified and gets a confirmation link; the previous address gets a security notice. Password reset and confirmation links sent before stop working.
+- **Pending invitation:** the previous invitation link stops working and a new invitation goes to the new address.
+
+Without outgoing email, the screen shows the confirmation or invitation link for you to hand over. Single sign-on finds members by email, so after the change the person signs in through it with the new address.
 
 ## Suspend, reactivate and remove
 
@@ -76,6 +85,7 @@ Teams matter for access. A role grant with the `team` scope reaches the records 
 | List members | `GET /api/v1/members` |
 | Invite | `POST /api/v1/members/invitations` with `email` and `role_id` |
 | Change role | `PATCH /api/v1/members/{user_id}` |
+| Change email | `PUT /api/v1/members/{user_id}/email` with `email` |
 | Resend or cancel an invitation | `POST /api/v1/members/{user_id}/resend-invitation`, `DELETE /api/v1/members/{user_id}/invitation` |
 | Suspend or reactivate | `POST /api/v1/members/{user_id}/suspend`, `POST /api/v1/members/{user_id}/reactivate` |
 | Remove | `DELETE /api/v1/members/{user_id}` |

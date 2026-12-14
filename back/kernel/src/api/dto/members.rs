@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::application::organization_admin::{
-    ChangeMemberAdditionalRolesCommand, ChangeMemberRoleCommand, InviteMemberCommand, MemberView,
-    RoleSummary, TeamReference,
+    ChangeMemberAdditionalRolesCommand, ChangeMemberEmailCommand, ChangeMemberRoleCommand,
+    InviteMemberCommand, MemberView, RoleSummary, TeamReference,
 };
 use crate::domain::users::UserStatus;
 
@@ -119,6 +119,25 @@ impl From<InviteMemberRequest> for InviteMemberCommand {
         Self {
             email: request.email,
             role_id: request.role_id,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ChangeMemberEmailRequest {
+    #[schema(example = "bia@example.com")]
+    pub email: String,
+}
+
+impl ChangeMemberEmailRequest {
+    pub fn into_command(
+        self,
+        expected_updated_at: Option<DateTime<Utc>>,
+    ) -> ChangeMemberEmailCommand {
+        ChangeMemberEmailCommand {
+            email: self.email,
+            expected_updated_at,
+            client: Default::default(),
         }
     }
 }

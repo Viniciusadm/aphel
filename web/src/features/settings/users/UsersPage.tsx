@@ -16,12 +16,14 @@ import {
   useSettingsMutation,
   type InvitedMember,
   type Member,
+  type MemberEmailChange,
 } from '../api'
 import { ListSkeleton } from '../components/ListSkeleton'
 import { Pagination } from '@/components/ui/pagination'
 import { RequirePermission } from '../components/RequirePermission'
 import { errorMessageKey } from '../lib/errors'
 import { USERS_MANAGE } from '../lib/permissions'
+import { ChangeEmailDialog } from './ChangeEmailDialog'
 import { ChangeRoleDialog } from './ChangeRoleDialog'
 import { InviteMemberDialog } from './InviteMemberDialog'
 import { MemberLinkDialog, type MemberLink } from './MemberLinkDialog'
@@ -47,6 +49,7 @@ function MembersSection() {
   const [page, setPage] = useState(1)
   const [inviting, setInviting] = useState(false)
   const [roleTarget, setRoleTarget] = useState<Member | null>(null)
+  const [emailTarget, setEmailTarget] = useState<Member | null>(null)
   const [confirming, setConfirming] = useState<{ action: ConfirmAction; member: Member } | null>(null)
   const [memberLink, setMemberLink] = useState<MemberLink | null>(null)
   const members = useMembersPage(page)
@@ -58,6 +61,19 @@ function MembersSection() {
       title: t('users.linkDialog.invitationTitle', { email: member.email }),
       description: t('users.linkDialog.invitationDescription'),
       link: member.invitation_link,
+    })
+  }
+
+  const emailChanged = (change: MemberEmailChange) => {
+    if (!change.link) return
+    if (change.status === 'invited') {
+      invitationLink({ ...change, invitation_link: change.link })
+      return
+    }
+    setMemberLink({
+      title: t('users.linkDialog.verifyTitle', { name: change.display_name }),
+      description: t('users.linkDialog.verifyDescription'),
+      link: change.link,
     })
   }
 
@@ -108,6 +124,7 @@ function MembersSection() {
 
   const onAction = (action: MemberAction, member: Member) => {
     if (action === 'changeRole') setRoleTarget(member)
+    else if (action === 'changeEmail') setEmailTarget(member)
     else if (action === 'suspend' || action === 'cancelInvitation') setConfirming({ action, member })
     else void execute(action, member)
   }
@@ -211,6 +228,9 @@ function MembersSection() {
       {memberLink && <MemberLinkDialog value={memberLink} onClose={() => setMemberLink(null)} />}
       {roleTarget && (
         <ChangeRoleDialog member={roleTarget} roles={roles.data ?? []} onClose={() => setRoleTarget(null)} />
+      )}
+      {emailTarget && (
+        <ChangeEmailDialog member={emailTarget} onClose={() => setEmailTarget(null)} onChanged={emailChanged} />
       )}
       {confirming && confirmCopy && (
         <ConfirmDialog

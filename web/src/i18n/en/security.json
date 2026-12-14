@@ -79,7 +79,8 @@
     "session_revoked": "Session signed out",
     "api_token_created": "API token created",
     "api_token_revoked": "API token revoked",
-    "permission_changed": "Permission changed"
+    "permission_changed": "Permission changed",
+    "email_changed": "Email changed"
   },
   "log": {
     "title": "Security events",
@@ -129,7 +130,8 @@
       "recordUnshared": "Share with {{name}} removed",
       "shareAccessRead": "read",
       "shareAccessEdit": "edit",
-      "rolePermissions": "Permissions of the role {{role}} changed"
+      "rolePermissions": "Permissions of the role {{role}} changed",
+      "emailChanged": "Email changed from {{from}} to {{to}}"
     }
   }
 }

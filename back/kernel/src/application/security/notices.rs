@@ -17,6 +17,8 @@ use crate::errors::AppError;
 
 pub const SECURITY_EMAIL_JOB: &str = "security.email";
 pub const DEVICE_KEY_METADATA: &str = "device_key";
+pub const PREVIOUS_EMAIL_METADATA: &str = "previous_email";
+pub const NEW_EMAIL_METADATA: &str = "new_email";
 const DEFAULT_NOTICE_TIMEZONE: Tz = chrono_tz::America::Sao_Paulo;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,6 +28,7 @@ pub enum SecurityNoticeKind {
     PasswordChanged,
     TwoFactorEnabled,
     TwoFactorDisabled,
+    EmailChanged,
 }
 
 impl SecurityNoticeKind {
@@ -34,6 +37,7 @@ impl SecurityNoticeKind {
             SecurityEventKind::PasswordChanged => Some(Self::PasswordChanged),
             SecurityEventKind::TwoFactorEnabled => Some(Self::TwoFactorEnabled),
             SecurityEventKind::TwoFactorDisabled => Some(Self::TwoFactorDisabled),
+            SecurityEventKind::EmailChanged => Some(Self::EmailChanged),
             _ => None,
         }
     }
@@ -46,6 +50,14 @@ pub struct SecurityNotice {
     pub ip: Option<String>,
     pub user_agent: Option<String>,
     pub occurred_at: DateTime<Utc>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email_change: Option<EmailChangeNotice>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EmailChangeNotice {
+    pub previous_email: String,
+    pub new_email: String,
 }
 
 impl SecurityNotice {
@@ -56,8 +68,32 @@ impl SecurityNotice {
             ip: event.ip.clone(),
             user_agent: event.user_agent.clone(),
             occurred_at: event.occurred_at,
+            email_change: email_change(event),
         }
     }
+
+    fn recipient<'a>(&'a self, current: &'a str) -> &'a str {
+        self.email_change
+            .as_ref()
+            .map_or(current, |change| change.previous_email.as_str())
+    }
+}
+
+fn email_change(event: &NewSecurityEvent) -> Option<EmailChangeNotice> {
+    if event.kind != SecurityEventKind::EmailChanged {
+        return None;
+    }
+    let text = |key: &str| {
+        event
+            .metadata
+            .get(key)
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+    };
+    Some(EmailChangeNotice {
+        previous_email: text(PREVIOUS_EMAIL_METADATA)?,
+        new_email: text(NEW_EMAIL_METADATA)?,
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -224,6 +260,21 @@ pub fn render_security_notice(
         SecurityNoticeKind::TwoFactorDisabled => {
             templates::security_two_factor_disabled(to, display_name, &details, link, locale, brand)
         }
+        SecurityNoticeKind::EmailChanged => {
+            let new_email = notice
+                .email_change
+                .as_ref()
+                .map_or(to, |change| change.new_email.as_str());
+            templates::security_email_changed(
+                to,
+                display_name,
+                new_email,
+                &details,
+                link,
+                locale,
+                brand,
+            )
+        }
     }
 }
 
@@ -249,9 +300,12 @@ where
         if !user.is_active() {
             return Ok(());
         }
+        if notice.kind == SecurityNoticeKind::EmailChanged && notice.email_change.is_none() {
+            return Ok(());
+        }
         let message = render_security_notice(
             &notice,
-            user.email.as_str(),
+            notice.recipient(user.email.as_str()),
             user.display_name.as_str(),
             user.timezone.as_deref(),
             &self.security_link(),

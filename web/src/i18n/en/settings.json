@@ -76,7 +76,9 @@
     "invalidMemberStatus": "The status of this member changed. Refresh the page.",
     "invalidPermissions": "The matrix has invalid permissions.",
     "invalidMembers": "A selected member no longer belongs to the organization.",
-    "versionConflict": "This record was changed by someone else since you opened it. Reload the page and apply your change again."
+    "versionConflict": "This record was changed by someone else since you opened it. Reload the page and apply your change again.",
+    "emailTaken": "Another user already uses this email.",
+    "adminMemberProtected": "Only an administrator can change the email of another administrator."
   },
   "validation": {
     "email": "Enter a valid email.",
@@ -110,7 +112,8 @@
       "cancelInvitation": "Cancel invitation",
       "suspend": "Deactivate",
       "reactivate": "Reactivate",
-      "resetPassword": "Generate password reset"
+      "resetPassword": "Generate password reset",
+      "changeEmail": "Change email"
     },
     "inviteDialog": {
       "title": "Invite user",
@@ -143,7 +146,9 @@
       "suspended": "Member deactivated.",
       "reactivated": "Member reactivated.",
       "resetEmailed": "Reset link sent to {{email}}.",
-      "resetUnavailable": "This member signs in only through single sign-on and has no password to reset."
+      "resetUnavailable": "This member signs in only through single sign-on and has no password to reset.",
+      "emailChanged": "Email changed. A confirmation was sent to {{email}}.",
+      "emailChangedInvited": "Email changed. The invitation was sent again to {{email}}."
     },
     "linkDialog": {
       "invitationTitle": "Invitation created for {{email}}",
@@ -152,9 +157,19 @@
       "resetDescription": "No outgoing email is configured. Copy the link and hand it to the person; it is valid for 1 hour.",
       "label": "Link",
       "hint": "Anyone with this link can use it. Share it through a trusted channel.",
-      "close": "Close"
+      "close": "Close",
+      "verifyTitle": "Email confirmation for {{name}}",
+      "verifyDescription": "No outgoing email is configured, so the confirmation was not sent. Copy the link and hand it to the person."
     },
-    "additionalRoles": "+ {{roles}}"
+    "additionalRoles": "+ {{roles}}",
+    "emailDialog": {
+      "title": "Change email",
+      "description": "New email for {{name}}. The person signs in with it from now on.",
+      "email": "New email",
+      "activeHint": "The previous address gets a notice of the change and the new one gets a link to confirm it. Password links sent before stop working.",
+      "invitedHint": "The previous invitation stops working and a new one is sent to this address.",
+      "submit": "Change email"
+    }
   },
   "roles": {
     "title": "Roles",

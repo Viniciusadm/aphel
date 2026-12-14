@@ -95,7 +95,7 @@ The server answers cross-origin requests permissively (CORS). The cookie is `Sam
 Changes to records, settings, roles, members and other platform objects write an audit entry: who (a user, an API token, an automation, a plugin or the system), what, which record and the field changes. Secrets appear as `[redacted]`, and fields hidden from a role appear as `[hidden]` in its diffs.
 
 - Read it under Settings, Audit log, or at `GET /api/v1/audit-logs`. It needs the `audit.read` permission. You can filter by record type, record ID, actor and period.
-- Security events for an account (sign-ins, failures, lockouts, two-factor changes, password changes, session revocations, API token changes and permission changes) are under My account, Security events. Users with `users.manage` can read the events of the whole installation at `GET /api/v1/security/events/organization`.
+- Security events for an account (sign-ins, failures, lockouts, two-factor changes, password changes, session revocations, API token changes, permission changes and email changes) are under My account, Security events. Users with `users.manage` can read the events of the whole installation at `GET /api/v1/security/events/organization`.
 - Upgrades are recorded in the `system_upgrades` table.
 
 ## Secrets

@@ -22,6 +22,8 @@ const codeMessages: Record<string, SettingsMessageKey> = {
   not_invited: 'errors.notInvited',
   invalid_member_status: 'errors.invalidMemberStatus',
   version_conflict: 'errors.versionConflict',
+  email_taken: 'errors.emailTaken',
+  admin_member_protected: 'errors.adminMemberProtected',
 }
 
 const fieldMessages: Record<string, SettingsMessageKey> = {

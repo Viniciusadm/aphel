@@ -38568,6 +38568,129 @@
         "x-aphel-module": "kernel"
       }
     },
+    "/api/v1/members/{user_id}/email": {
+      "put": {
+        "tags": [
+          "members"
+        ],
+        "description": "Changes the email of a member (permission `users.manage`); only an administrator can change the email of another administrator. Links still pending (invitation, password reset, email verification) stop working. An active member keeps the sessions, the address counts as unverified and a verification email goes to the new address, while the previous address gets a security notice. A pending invitation is sent again to the new address. When no outgoing email is configured, `link` carries the verification or invitation link for the administrator to hand over.",
+        "operationId": "members_change_email",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "User id of the member",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "`updated_at` of the member as last read; when it changed since, answers 409 `version_conflict`",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMemberEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Email changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_MemberEmailChangeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `users.manage` (`permission_denied`) or the member is an administrator and the caller is not (`admin_member_protected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Member not found (`member_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another user has this email (`email_taken`) or the member changed since `If-Match` (`version_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid email (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
+      }
+    },
     "/api/v1/members/{user_id}/invitation": {
       "delete": {
         "tags": [
@@ -85843,6 +85966,18 @@
           }
         }
       },
+      "ChangeMemberEmailRequest": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "bia@example.com"
+          }
+        }
+      },
       "ChangeMemberRoleRequest": {
         "type": "object",
         "required": [
@@ -99506,6 +99641,33 @@
                 "type": "string"
               }
             }
+          }
+        }
+      },
+      "Data_MemberEmailChangeResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MemberResponse"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "link": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "https://app.example.com/verify-email?token=..."
+                  }
+                }
+              }
+            ]
           }
         }
       },
@@ -123968,6 +124130,25 @@
           }
         }
       },
+      "MemberEmailChangeResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MemberResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "link": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "https://app.example.com/verify-email?token=..."
+              }
+            }
+          }
+        ]
+      },
       "MemberResponse": {
         "type": "object",
         "required": [
@@ -141338,7 +141519,8 @@
           "session_revoked",
           "api_token_created",
           "api_token_revoked",
-          "permission_changed"
+          "permission_changed",
+          "email_changed"
         ]
       },
       "SecurityEventResponse": {

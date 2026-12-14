@@ -23,10 +23,11 @@ pub enum SecurityEventKind {
     ApiTokenCreated,
     ApiTokenRevoked,
     PermissionChanged,
+    EmailChanged,
 }
 
 impl SecurityEventKind {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::LoginSucceeded,
         Self::LoginFailed,
         Self::LoginLocked,
@@ -40,6 +41,7 @@ impl SecurityEventKind {
         Self::ApiTokenCreated,
         Self::ApiTokenRevoked,
         Self::PermissionChanged,
+        Self::EmailChanged,
     ];
 
     pub fn as_str(&self) -> &'static str {
@@ -57,6 +59,7 @@ impl SecurityEventKind {
             Self::ApiTokenCreated => "api_token_created",
             Self::ApiTokenRevoked => "api_token_revoked",
             Self::PermissionChanged => "permission_changed",
+            Self::EmailChanged => "email_changed",
         }
     }
 

@@ -154,6 +154,7 @@ pub enum SecurityEventKindDto {
     ApiTokenCreated,
     ApiTokenRevoked,
     PermissionChanged,
+    EmailChanged,
 }
 
 impl From<SecurityEventKind> for SecurityEventKindDto {
@@ -172,6 +173,7 @@ impl From<SecurityEventKind> for SecurityEventKindDto {
             SecurityEventKind::ApiTokenCreated => Self::ApiTokenCreated,
             SecurityEventKind::ApiTokenRevoked => Self::ApiTokenRevoked,
             SecurityEventKind::PermissionChanged => Self::PermissionChanged,
+            SecurityEventKind::EmailChanged => Self::EmailChanged,
         }
     }
 }

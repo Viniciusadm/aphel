@@ -5,12 +5,20 @@ export const ROLE_KEY_MAX_LENGTH = 64
 
 export const nameField = z.string().trim().min(1, 'validation.required').max(NAME_MAX_LENGTH, 'validation.name')
 
+const emailField = z.string().trim().min(1, 'validation.required').pipe(z.email('validation.email'))
+
 export const inviteMemberSchema = z.object({
-  email: z.string().trim().min(1, 'validation.required').pipe(z.email('validation.email')),
+  email: emailField,
   roleId: z.string().min(1, 'validation.role'),
 })
 
 export type InviteMemberValues = z.infer<typeof inviteMemberSchema>
+
+export const changeMemberEmailSchema = z.object({
+  email: emailField,
+})
+
+export type ChangeMemberEmailValues = z.infer<typeof changeMemberEmailSchema>
 
 export const roleSchema = z.object({
   name: nameField,

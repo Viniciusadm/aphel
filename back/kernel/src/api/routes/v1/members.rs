@@ -8,8 +8,8 @@ use utoipa_axum::routes;
 
 use crate::api::dto::common::{Data, ErrorEnvelope, Page};
 use crate::api::dto::members::{
-    ChangeMemberAdditionalRolesRequest, ChangeMemberRoleRequest, InviteMemberRequest,
-    MemberResponse,
+    ChangeMemberAdditionalRolesRequest, ChangeMemberEmailRequest, ChangeMemberRoleRequest,
+    InviteMemberRequest, MemberResponse,
 };
 use crate::api::error::ApiError;
 use crate::api::extractors::{
@@ -18,6 +18,7 @@ use crate::api::extractors::{
 use crate::api::state::AppState;
 use crate::application::mail::{SharedMailer, UndeliveredMailCapture};
 use crate::application::organization_admin::{ListWindow, OrganizationAdminUseCases};
+use crate::domain::users::UserStatus;
 use crate::errors::AppError;
 use crate::infrastructure::repositories::mysql_organization_admin::MySqlOrganizationAdminPorts;
 
@@ -29,6 +30,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(invite_member))
         .routes(routes!(get_member, change_member_role, remove_member))
         .routes(routes!(change_member_additional_roles))
+        .routes(routes!(change_member_email))
         .routes(routes!(resend_invitation))
         .routes(routes!(password_reset_link))
         .routes(routes!(cancel_invitation))
@@ -57,6 +59,14 @@ pub struct InvitationResponse {
     pub member: MemberResponse,
     #[schema(example = "https://app.example.com/accept-invitation?token=...")]
     pub invitation_link: Option<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct MemberEmailChangeResponse {
+    #[serde(flatten)]
+    pub member: MemberResponse,
+    #[schema(example = "https://app.example.com/verify-email?token=...")]
+    pub link: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -254,6 +264,60 @@ async fn change_member_additional_roles(
         .change_member_additional_roles(&tenant.scope, &user_id, command)
         .await?;
     Ok(Json(Data::new(member.into())))
+}
+
+#[utoipa::path(
+    put,
+    path = "/members/{user_id}/email",
+    tag = TAG,
+    operation_id = "members_change_email",
+    description = "Changes the email of a member (permission `users.manage`); only an administrator can change the email of another administrator. Links still pending (invitation, password reset, email verification) stop working. An active member keeps the sessions, the address counts as unverified and a verification email goes to the new address, while the previous address gets a security notice. A pending invitation is sent again to the new address. When no outgoing email is configured, `link` carries the verification or invitation link for the administrator to hand over.",
+    security(("session_cookie" = [])),
+    params(
+        ("user_id" = String, Path, description = "User id of the member"),
+        ("If-Match" = Option<String>, Header, description = "`updated_at` of the member as last read; when it changed since, answers 409 `version_conflict`"),
+    ),
+    request_body = ChangeMemberEmailRequest,
+    responses(
+        (status = 200, description = "Email changed", body = Data<MemberEmailChangeResponse>),
+        (status = 401, description = "Missing or invalid session", body = ErrorEnvelope),
+        (status = 403, description = "Missing `users.manage` (`permission_denied`) or the member is an administrator and the caller is not (`admin_member_protected`)", body = ErrorEnvelope),
+        (status = 404, description = "Member not found (`member_not_found`)", body = ErrorEnvelope),
+        (status = 409, description = "Another user has this email (`email_taken`) or the member changed since `If-Match` (`version_conflict`)", body = ErrorEnvelope),
+        (status = 422, description = "Invalid email (`validation_error`)", body = ErrorEnvelope),
+    )
+)]
+async fn change_member_email(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path(user_id): Path<String>,
+    client: ClientInfo,
+    IfMatch(expected_updated_at): IfMatch,
+    JsonBody(request): JsonBody<ChangeMemberEmailRequest>,
+) -> Result<Json<Data<MemberEmailChangeResponse>>, ApiError> {
+    let mut command = request.into_command(expected_updated_at);
+    command.client = client.0;
+    let capture = UndeliveredMailCapture::new(state.mailer());
+    let member = invitation_use_cases(&state, capture.shared())?
+        .with_security_events(state.security_events.clone())
+        .change_member_email(&tenant.scope, &user_id, command)
+        .await?;
+    let path = if member.status == UserStatus::Invited {
+        "/accept-invitation?token="
+    } else {
+        state
+            .clone()
+            .with_mailer(capture.shared())
+            .auth_use_cases()?
+            .send_email_verification_to(&member.user_id)
+            .await?;
+        "/verify-email?token="
+    };
+    let link = capture.undelivered_link(&state.auth_settings.app_base_url.app_link(path));
+    Ok(Json(Data::new(MemberEmailChangeResponse {
+        member: member.into(),
+        link,
+    })))
 }
 
 #[utoipa::path(

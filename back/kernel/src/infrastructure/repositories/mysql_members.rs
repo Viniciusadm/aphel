@@ -6,7 +6,7 @@ use sqlx::mysql::MySqlRow;
 use sqlx::types::Json;
 use sqlx::{MySql, MySqlPool, QueryBuilder, Row};
 
-use crate::application::auth::{NewUserToken, UserTokenPurpose};
+use crate::application::auth::{EMAIL_TAKEN, NewUserToken, UserTokenPurpose};
 use crate::application::organization_admin::{
     ALREADY_MEMBER, InvitationContext, LAST_ADMIN, ListWindow, Listing, MemberRepository,
     MemberView, NewInvitation, RoleSummary, TeamReference,
@@ -358,6 +358,42 @@ impl MemberRepository for MySqlMemberRepository {
             .execute(&mut **tx)
             .await?;
         Ok(true)
+    }
+
+    async fn change_email(
+        &self,
+        tx: &mut Self::Tx,
+        user_id: &UserId,
+        email: &Email,
+        at: DateTime<Utc>,
+    ) -> Result<(), AppError> {
+        if lock_status(&mut *tx, user_id).await?.is_none() {
+            return Err(member_missing());
+        }
+        sqlx::query(
+            "UPDATE users SET email = ?, \
+             email_verified_at = CASE WHEN status = ? THEN ? ELSE NULL END, \
+             updated_at = UTC_TIMESTAMP(6) WHERE id = ?",
+        )
+        .bind(email.as_str())
+        .bind(UserStatus::Invited.as_str())
+        .bind(mapper::naive(at))
+        .bind(user_id.as_str())
+        .execute(&mut **tx)
+        .await
+        .map_err(|error| {
+            if is_unique_violation(&error) {
+                AppError::conflict_code(EMAIL_TAKEN, "another user already has this email")
+            } else {
+                AppError::from(error)
+            }
+        })?;
+        sqlx::query("UPDATE user_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL")
+            .bind(mapper::naive(at))
+            .bind(user_id.as_str())
+            .execute(&mut **tx)
+            .await?;
+        Ok(())
     }
 
     async fn change_role(

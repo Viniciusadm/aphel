@@ -2,21 +2,25 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::application::access::Authorizer;
-use crate::application::auth::{NewUserToken, UserTokenPurpose};
+use crate::application::auth::{EMAIL_TAKEN, NewUserToken, UserTokenPurpose};
 use crate::application::mail::{MailLocale, Mailer, templates};
 use crate::application::organization_admin::use_cases::{
-    ALREADY_MEMBER, AdminChange, INVALID_MEMBER_STATUS, LAST_ADMIN, MAX_NAME_LENGTH,
-    MEMBER_ADDITIONAL_ROLES_CHANGED, MEMBER_INVITATION_CANCELLED, MEMBER_INVITATION_RESENT,
-    MEMBER_INVITED, MEMBER_NOT_FOUND, MEMBER_REACTIVATED, MEMBER_REMOVED, MEMBER_ROLE_CHANGED,
-    MEMBER_SUSPENDED, NOT_INVITED, new_id, require_any,
+    ADMIN_MEMBER_PROTECTED, ALREADY_MEMBER, AdminChange, INVALID_MEMBER_STATUS, LAST_ADMIN,
+    MAX_NAME_LENGTH, MEMBER_ADDITIONAL_ROLES_CHANGED, MEMBER_EMAIL_CHANGED,
+    MEMBER_INVITATION_CANCELLED, MEMBER_INVITATION_RESENT, MEMBER_INVITED, MEMBER_NOT_FOUND,
+    MEMBER_REACTIVATED, MEMBER_REMOVED, MEMBER_ROLE_CHANGED, MEMBER_SUSPENDED, NOT_INVITED, new_id,
+    require_any,
 };
 use crate::application::organization_admin::{
-    ChangeMemberAdditionalRolesCommand, ChangeMemberRoleCommand, InviteMemberCommand, InvitedUser,
-    ListWindow, Listing, MemberRepository, MemberView, NewInvitation, OrganizationAdminPorts,
-    OrganizationAdminUseCases, RoleRepository, RoleSummary,
+    ChangeMemberAdditionalRolesCommand, ChangeMemberEmailCommand, ChangeMemberRoleCommand,
+    InviteMemberCommand, InvitedUser, ListWindow, Listing, MemberRepository, MemberView,
+    NewInvitation, OrganizationAdminPorts, OrganizationAdminUseCases, RoleRepository, RoleSummary,
 };
 use crate::application::security::SecureTokens;
-use crate::application::security::{NewSecurityEvent, SecurityEventKind, record_quietly};
+use crate::application::security::{
+    NEW_EMAIL_METADATA, NewSecurityEvent, PREVIOUS_EMAIL_METADATA, SecurityEventKind,
+    record_quietly,
+};
 use crate::application::shared::{
     Actor, AuditEntry, AuditLog, DomainEvent, EventPublisher, FieldChange, RecordRef, RecordType,
     TransactionManager, ensure_version,
@@ -253,6 +257,106 @@ where
         self.ports.audit().record(&mut tx, entry).await?;
         transactions.commit(tx).await?;
         record_quietly(&self.security_events, security_event).await;
+
+        self.require_member(user_id).await
+    }
+
+    pub async fn change_member_email(
+        &self,
+        scope: &AccessScope,
+        user_id: &str,
+        command: ChangeMemberEmailCommand,
+    ) -> Result<MemberView, AppError> {
+        scope.require(&Permission::USERS_MANAGE)?;
+        let member = self.require_member(user_id).await?;
+        ensure_version(command.expected_updated_at, member.updated_at)?;
+        let Ok(email) = Email::new(command.email) else {
+            return Err(AppError::invalid_fields(
+                "invalid email",
+                vec![FieldViolation::new(
+                    "email",
+                    "must be a valid email address",
+                )],
+            ));
+        };
+        if email.as_str() == member.email {
+            return Ok(member);
+        }
+        if member.role.is_system_admin() && !scope.is_system() && !scope.role_key().is_admin() {
+            return Err(AppError::forbidden_code(
+                ADMIN_MEMBER_PROTECTED,
+                "only an administrator can change the email of another administrator",
+            ));
+        }
+        if self.ports.members().email_exists(&email).await? {
+            return Err(AppError::conflict_code(
+                EMAIL_TAKEN,
+                "another user already has this email",
+            ));
+        }
+
+        let invited = member.status == UserStatus::Invited;
+        let invitation = if invited {
+            Some(self.invitation_token(&member.user_id)?)
+        } else {
+            None
+        };
+        let record = RecordRef::new(RecordType::MEMBER, record_id(&member.user_id)?);
+        let actor = Actor::from_scope(scope);
+        let now = self.now();
+        let event = DomainEvent::new(actor.clone(), MEMBER_EMAIL_CHANGED, now)
+            .with_record(record.clone())
+            .with_payload(json!({
+                "user_id": member.user_id.as_str(),
+                "old_email": member.email,
+                "new_email": email.as_str(),
+            }));
+        let entry = AuditEntry::new(actor, MEMBER_EMAIL_CHANGED, now)
+            .with_record(record)
+            .with_changes(vec![FieldChange::new(
+                "email",
+                json!(member.email),
+                json!(email.as_str()),
+            )])
+            .with_ip(command.client.ip.clone());
+
+        let transactions = self.ports.transactions();
+        let mut tx = transactions.begin().await?;
+        self.ports
+            .members()
+            .change_email(&mut tx, &member.user_id, &email, now)
+            .await?;
+        let secret = match invitation {
+            Some((token, secret)) => {
+                self.ports
+                    .members()
+                    .replace_invitation_token(&mut tx, &member.user_id, token, now)
+                    .await?;
+                Some(secret)
+            }
+            None => None,
+        };
+        self.ports.events().publish(&mut tx, event).await?;
+        self.ports.audit().record(&mut tx, entry).await?;
+        transactions.commit(tx).await?;
+
+        match secret {
+            Some(secret) => self.send_invitation(scope, email.as_str(), &secret).await?,
+            None => {
+                let security_event = NewSecurityEvent::new(SecurityEventKind::EmailChanged, now)
+                    .user(&member.user_id)
+                    .client(
+                        command.client.ip.as_deref(),
+                        command.client.user_agent.as_deref(),
+                    )
+                    .metadata(json!({
+                        PREVIOUS_EMAIL_METADATA: member.email,
+                        NEW_EMAIL_METADATA: email.as_str(),
+                        "actor_user_id": scope.user_id().as_str(),
+                    }));
+                record_quietly(&self.security_events, security_event).await;
+            }
+        }
 
         self.require_member(user_id).await
     }

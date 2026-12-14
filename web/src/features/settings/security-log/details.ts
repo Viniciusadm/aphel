@@ -76,6 +76,11 @@ export function useEventDetails() {
         const role = text(metadata, 'role_name')
         return role ? t('log.details.rolePermissions', { role }) : null
       }
+      case 'email_changed': {
+        const from = text(metadata, 'previous_email')
+        const to = text(metadata, 'new_email')
+        return from && to ? t('log.details.emailChanged', { from, to }) : null
+      }
       default:
         return null
     }

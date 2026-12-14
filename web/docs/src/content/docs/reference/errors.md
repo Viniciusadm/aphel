@@ -78,12 +78,13 @@ These apply to every route.
 
 ## Error codes by area
 
-The tables below list every code that the platform and the built-in modules define: 588 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
+The tables below list every code that the platform and the built-in modules define: 589 codes. A code can be returned with more than one status when it is raised in different situations; all statuses are listed. Runtime plugins can also raise errors with codes of their own; those are not listed here. Messages shown here are summaries; the exact text in a response can carry more detail, such as the name of a field or a limit.
 
 ### Platform
 
 | Code | Status | Meaning |
 | --- | --- | --- |
+| `admin_member_protected` | 403 | Only an administrator can change the email of another administrator. |
 | `already_attached` | 409 | The file is already attached to this record. |
 | `already_member` | 409 | This user already belongs to the organization. |
 | `api_token_not_allowed` | 403 | This route only accepts a browser session, not an API token. |
@@ -100,7 +101,7 @@ The tables below list every code that the platform and the built-in modules defi
 | `device_read_only` | 403 | A paired screen can only read; it cannot change data. |
 | `duplicate_values` | 409 | Existing records share values of this field, so it cannot be unique. |
 | `duplicated_values` | 409 | Existing records share values of the field, so it cannot be made unique. |
-| `email_taken` | 409 | Email is already registered. |
+| `email_taken` | 409 | Email is already registered, or another user already has the email given to a member. |
 | `empty_file` | 422 | The file is empty. |
 | `entity_unique_conflict` | 409 | Record violates a unique entity index. |
 | `field_key_taken` | 409 | A field with that key already exists on the record type. |
