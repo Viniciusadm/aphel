@@ -174,8 +174,15 @@
       },
       "deals": {
         "deal": "A summary of the deal, its progress and what needs attention."
+      },
+      "tasks": {
+        "task": "A summary of the task, the record it belongs to and what is left to do."
+      },
+      "tickets": {
+        "ticket": "A summary of the ticket, the conversation with the requester and what is left to do."
       }
     },
+    "descriptionDefault": "A summary of the record, its recent history and what needs attention.",
     "generate": "Generate summary",
     "regenerate": "Generate again"
   },

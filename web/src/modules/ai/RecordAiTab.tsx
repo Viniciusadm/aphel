@@ -74,7 +74,7 @@ function SummarySection({ recordType, recordId }: SectionProps) {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="grid gap-0.5">
           <h2 className="text-base font-semibold">{t('summary.title')}</h2>
-          <p className="text-sm text-muted-foreground">{t(`summary.description.${recordType}`)}</p>
+          <p className="text-sm text-muted-foreground">{t(`summary.description.${recordType}`, { defaultValue: t('summary.descriptionDefault') })}</p>
         </div>
         <Button size="sm" variant={summary.data ? 'outline' : 'default'} disabled={summary.isPending} onClick={() => summary.mutate()}>
           {summary.isPending ? (

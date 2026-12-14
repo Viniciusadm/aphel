@@ -174,8 +174,15 @@
       },
       "deals": {
         "deal": "Um resumo da oportunidade, do andamento e do que precisa de atenção."
+      },
+      "tasks": {
+        "task": "Um resumo da tarefa, do registro ligado a ela e do que falta fazer."
+      },
+      "tickets": {
+        "ticket": "Um resumo do chamado, da conversa com o solicitante e do que falta fazer."
       }
     },
+    "descriptionDefault": "Um resumo do registro, do histórico recente e do que precisa de atenção.",
     "generate": "Gerar resumo",
     "regenerate": "Gerar de novo"
   },
