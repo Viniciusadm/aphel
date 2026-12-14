@@ -29,6 +29,7 @@ const sharedEntries: Record<string, { specifier: string; source: string }> = {
   'react-i18next': { specifier: 'react-i18next', source: 'runtime/react-i18next.js' },
   sdk: { specifier: '@aphel/web-sdk', source: 'src/sdk/index.ts' },
   ui: { specifier: '@aphel/ui', source: 'src/sdk/ui-entry.ts' },
+  'portal-ui': { specifier: '@aphel/portal-ui', source: 'islands/_shared/portal-ui.ts' },
 }
 
 function coreIslands(): Record<string, string> {

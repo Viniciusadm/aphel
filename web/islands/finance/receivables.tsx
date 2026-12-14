@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { type PortalSectionProps, ensureStyles, format, formatDate, pick, portalJson, sectionPath } from '../_shared/portal'
-import { Empty, Icon, Loading, Notice } from '../_shared/ui'
+import { Button, Empty, Icon, Loading, Notice } from '../_shared/ui'
 import texts from './texts.json'
 
 interface Charge {
@@ -93,10 +93,10 @@ function Receivables(props: PortalSectionProps) {
         <div className="ap-item-actions">
           <strong className="ap-num">{money(charge.status === 'paid' ? charge.amount : remaining(charge), props.locale)}</strong>
           {charge.status !== 'paid' && charge.charge_code && (
-            <button type="button" className="ap-button" data-variant="outline" data-size="sm" onClick={() => void copy(charge)}>
+            <Button variant="outline" size="sm" onClick={() => void copy(charge)}>
               <Icon name={copied === charge.id ? 'check' : 'copy'} />
               {copied === charge.id ? t.copied : t.copy}
-            </button>
+            </Button>
           )}
           {charge.status !== 'paid' && charge.charge_url && (
             <a className="ap-button" data-size="sm" href={charge.charge_url} target="_blank" rel="noopener noreferrer">

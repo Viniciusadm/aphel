@@ -10,7 +10,7 @@ import {
   sectionPath,
 } from '../_shared/portal'
 import texts from './texts.json'
-import { Dialog, Empty, Icon, Loading, Notice } from '../_shared/ui'
+import { Button, Checkbox, Chip, Dialog, Empty, Field, Icon, Input, Loading, Notice, Textarea } from '../_shared/ui'
 
 function formatMonth(value: string, locale: string): string {
   const date = new Date(`${value.slice(0, 10)}T12:00:00`)
@@ -132,9 +132,7 @@ function Documents(props: PortalSectionProps) {
     return (
       <li key={kind.key} className="ap-item">
         <div className="ap-item-main">
-          <input
-            type="checkbox"
-            className="ap-check"
+          <Checkbox
             aria-label={format(t.select, { name: kind.name })}
             checked={selected.includes(latest.id)}
             onChange={(event) => toggle(latest.id, event.target.checked)}
@@ -157,9 +155,7 @@ function Documents(props: PortalSectionProps) {
                   {kind.documents.slice(1).map((item) => (
                     <li key={item.id} className="ap-item">
                       <div className="ap-item-main">
-                        <input
-                          type="checkbox"
-                          className="ap-check"
+                        <Checkbox
                           aria-label={format(t.select, { name: describe(item) || kind.name })}
                           checked={selected.includes(item.id)}
                           onChange={(event) => toggle(item.id, event.target.checked)}
@@ -178,9 +174,9 @@ function Documents(props: PortalSectionProps) {
         </div>
         <div className="ap-item-actions">
           {listing.can_request && expired && (
-            <button type="button" className="ap-button" data-variant="ghost" data-size="sm" onClick={() => setRequesting(kind)}>
+            <Button variant="ghost" size="sm" onClick={() => setRequesting(kind)}>
               {t.requestAgain}
-            </button>
+            </Button>
           )}
           <a className="ap-button" data-variant="outline" data-size="sm" href={downloadUrl(latest.id)}>
             <Icon name="download" />
@@ -209,30 +205,29 @@ function Documents(props: PortalSectionProps) {
       </div>
       <div className="ap-row">
         <div className="ap-chips" role="group">
-          <button type="button" className="ap-chip" aria-pressed={group === ''} onClick={() => setGroup('')}>
+          <Chip pressed={group === ''} onClick={() => setGroup('')}>
             {t.all}
-          </button>
+          </Chip>
           {listing.groups.map((item) => (
-            <button key={item.name} type="button" className="ap-chip" aria-pressed={group === item.name} onClick={() => setGroup(item.name)}>
+            <Chip key={item.name} pressed={group === item.name} count={item.types.filter((kind) => kind.documents.length > 0).length} onClick={() => setGroup(item.name)}>
               {item.name}
-              <span className="ap-chip-count">{item.types.filter((kind) => kind.documents.length > 0).length}</span>
-            </button>
+            </Chip>
           ))}
         </div>
-        <input className="ap-input ap-search" type="search" placeholder={t.search} aria-label={t.search} value={query} onChange={(event) => setQuery(event.target.value)} />
+        <Input className="ap-search" type="search" placeholder={t.search} aria-label={t.search} value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
       {selected.length > 0 && (
         <div className="ap-notice">
           <div className="ap-row" style={{ flex: 1 }}>
             <span>{format(t.downloadSelected, { count: String(selected.length) })}</span>
             <div className="ap-inline">
-              <button type="button" className="ap-button" data-variant="ghost" data-size="sm" onClick={() => setSelected([])}>
+              <Button variant="ghost" size="sm" onClick={() => setSelected([])}>
                 {t.clearSelection}
-              </button>
-              <button type="button" className="ap-button" data-size="sm" onClick={() => void downloadSelected()}>
+              </Button>
+              <Button size="sm" onClick={() => void downloadSelected()}>
                 <Icon name="download" />
                 {t.download}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -268,9 +263,9 @@ function Documents(props: PortalSectionProps) {
                       </div>
                       {listing.can_request && (
                         <div className="ap-item-actions">
-                          <button type="button" className="ap-button" data-variant="outline" data-size="sm" onClick={() => setRequesting(kind)}>
+                          <Button variant="outline" size="sm" onClick={() => setRequesting(kind)}>
                             {t.request}
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </li>
@@ -287,20 +282,19 @@ function Documents(props: PortalSectionProps) {
           onClose={() => setRequesting(null)}
           actions={
             <>
-              <button type="button" className="ap-button" data-variant="outline" onClick={() => setRequesting(null)}>
+              <Button variant="outline" onClick={() => setRequesting(null)}>
                 {t.cancel}
-              </button>
-              <button type="button" className="ap-button" disabled={sending} onClick={() => void send()}>
+              </Button>
+              <Button disabled={sending} onClick={() => void send()}>
                 {sending ? t.sending : t.send}
-              </button>
+              </Button>
             </>
           }
         >
           <p className="ap-muted">{t.requestHint}</p>
-          <label className="ap-field">
-            <span>{t.note}</span>
-            <textarea className="ap-textarea" value={note} maxLength={2000} onChange={(event) => setNote(event.target.value)} />
-          </label>
+          <Field label={t.note}>
+            <Textarea value={note} maxLength={2000} onChange={(event) => setNote(event.target.value)} />
+          </Field>
         </Dialog>
       )}
     </div>

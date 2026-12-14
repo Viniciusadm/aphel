@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import texts from './texts.json'
 import { PortalError, ensureStyles, format, label, pick, portalJson } from '../_shared/portal'
-import { Empty, Icon, Loading, Notice } from '../_shared/ui'
+import { Empty, Field, Icon, Loading, NavItem, Notice, Select } from '../_shared/ui'
 
 interface Section {
   key: string
@@ -132,16 +132,13 @@ function Area({ locale, account }: { locale: string; account?: string }) {
           </div>
         </div>
         {me.companies.length > 1 && (
-          <label className="ap-field">
-            <span>{t.company}</span>
-            <select className="ap-select" value={company.id} onChange={(event) => chooseCompany(event.target.value)}>
-              {me.companies.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Field label={t.company}>
+            <Select
+              value={company.id}
+              options={me.companies.map((item) => ({ value: item.id, label: item.name }))}
+              onChange={(event) => chooseCompany(event.target.value)}
+            />
+          </Field>
         )}
       </header>
       {company.sections.length === 0 || !section ? (
@@ -150,16 +147,10 @@ function Area({ locale, account }: { locale: string; account?: string }) {
         <div className="ap-layout">
           <nav className="ap-nav" aria-label={t.sections}>
             {company.sections.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className="ap-nav-item"
-                aria-current={section.key === item.key ? 'page' : undefined}
-                onClick={() => chooseSection(item.key)}
-              >
+              <NavItem key={item.key} current={section.key === item.key} onClick={() => chooseSection(item.key)}>
                 <Icon name={item.icon || 'folder'} />
                 {label(item.label, locale, item.key)}
-              </button>
+              </NavItem>
             ))}
           </nav>
           <section className="ap-panel" aria-label={label(section.label, locale, section.key)}>

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react'
 
 const PATHS: Record<string, string> = {
   file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',
@@ -55,10 +55,11 @@ export function Loading() {
   )
 }
 
-export function Notice({ tone, children }: { tone?: 'success' | 'warning'; children: ReactNode }) {
+export function Notice({ tone, children }: { tone?: 'success' | 'warning' | 'danger'; children: ReactNode }) {
+  const alarming = tone === 'warning' || tone === 'danger'
   return (
-    <div className="ap-notice" data-tone={tone} role={tone === 'warning' ? 'alert' : 'status'}>
-      <Icon name={tone === 'warning' ? 'alert' : 'check'} />
+    <div className="ap-notice" data-tone={tone} role={alarming ? 'alert' : 'status'}>
+      <Icon name={alarming ? 'alert' : 'check'} />
       <div>{children}</div>
     </div>
   )
@@ -90,5 +91,177 @@ export function Dialog({ title, onClose, children, actions }: { title: string; o
         <div className="ap-dialog-actions">{actions}</div>
       </div>
     </div>
+  )
+}
+
+export interface ButtonProps extends ComponentProps<'button'> {
+  variant?: 'default' | 'outline' | 'ghost'
+  size?: 'default' | 'sm'
+}
+
+export function Button({ variant = 'default', size = 'default', type = 'button', className, ...props }: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={className ? `ap-button ${className}` : 'ap-button'}
+      data-variant={variant === 'default' ? undefined : variant}
+      data-size={size === 'default' ? undefined : size}
+      {...props}
+    />
+  )
+}
+
+export interface FileButtonProps extends Omit<ButtonProps, 'onClick' | 'type'> {
+  accept?: string
+  multiple?: boolean
+  onFiles: (files: File[]) => void
+}
+
+export function FileButton({ accept, multiple, onFiles, disabled, children, ...props }: FileButtonProps) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? [])
+          event.target.value = ''
+          if (files.length > 0) onFiles(files)
+        }}
+      />
+      <Button disabled={disabled} onClick={() => input.current?.click()} {...props}>
+        {children}
+      </Button>
+    </>
+  )
+}
+
+export function Field({ label, hint, error, children }: { label: ReactNode; hint?: ReactNode; error?: ReactNode; children: ReactNode }) {
+  return (
+    <label className="ap-field">
+      <span>{label}</span>
+      {children}
+      {hint && <small className="ap-muted">{hint}</small>}
+      {error && (
+        <small className="ap-field-error" role="alert">
+          {error}
+        </small>
+      )}
+    </label>
+  )
+}
+
+export function Input({ className, ...props }: ComponentProps<'input'>) {
+  return <input className={className ? `ap-input ${className}` : 'ap-input'} {...props} />
+}
+
+export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
+  return <textarea className={className ? `ap-textarea ${className}` : 'ap-textarea'} {...props} />
+}
+
+export interface SelectOption {
+  value: string
+  label: string
+}
+
+export interface SelectProps extends ComponentProps<'select'> {
+  options?: SelectOption[]
+  placeholder?: string
+}
+
+export function Select({ options, placeholder, className, children, ...props }: SelectProps) {
+  return (
+    <select className={className ? `ap-select ${className}` : 'ap-select'} {...props}>
+      {placeholder !== undefined && <option value="">{placeholder}</option>}
+      {options?.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+      {children}
+    </select>
+  )
+}
+
+export function Checkbox({ label, className, ...props }: Omit<ComponentProps<'input'>, 'type'> & { label?: ReactNode }) {
+  if (label === undefined) return <input type="checkbox" className={className ? `ap-check ${className}` : 'ap-check'} {...props} />
+  return (
+    <label className={className ? `ap-checkbox ${className}` : 'ap-checkbox'}>
+      <input type="checkbox" className="ap-check" {...props} />
+      <span>{label}</span>
+    </label>
+  )
+}
+
+export function Table({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <div className="ap-table-wrap">
+      <table className="ap-table" aria-label={label}>
+        {children}
+      </table>
+    </div>
+  )
+}
+
+export function Card({ className, ...props }: ComponentProps<'div'>) {
+  return <div className={className ? `ap-card ${className}` : 'ap-card'} {...props} />
+}
+
+export function Badge({ tone, children }: { tone?: 'accent' | 'success' | 'warning' | 'danger'; children: ReactNode }) {
+  return (
+    <span className="ap-badge" data-tone={tone}>
+      {children}
+    </span>
+  )
+}
+
+export interface TabsProps<T extends string> {
+  value: T
+  options: { value: T; label: ReactNode }[]
+  onValueChange: (value: T) => void
+  label?: string
+}
+
+export function Tabs<T extends string>({ value, options, onValueChange, label }: TabsProps<T>) {
+  return (
+    <div className="ap-tabs" role="tablist" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="tab"
+          className="ap-tab"
+          aria-selected={value === option.value}
+          onClick={() => onValueChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function NavItem({ current, className, type = 'button', ...props }: ComponentProps<'button'> & { current?: boolean }) {
+  return (
+    <button
+      type={type}
+      className={className ? `ap-nav-item ${className}` : 'ap-nav-item'}
+      aria-current={current ? 'page' : undefined}
+      {...props}
+    />
+  )
+}
+
+export function Chip({ pressed, count, className, type = 'button', children, ...props }: ComponentProps<'button'> & { pressed: boolean; count?: number }) {
+  return (
+    <button type={type} className={className ? `ap-chip ${className}` : 'ap-chip'} aria-pressed={pressed} {...props}>
+      {children}
+      {count !== undefined && <span className="ap-chip-count">{count}</span>}
+    </button>
   )
 }

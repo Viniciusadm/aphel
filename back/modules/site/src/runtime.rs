@@ -18,7 +18,7 @@ pub(crate) const WELCOME_TEMPLATE: &str = "aphel/welcome.html";
 pub(crate) const ERROR_TEMPLATE: &str = "aphel/error.html";
 pub(crate) const THEMES_SEGMENT: &str = "themes";
 pub(crate) const ISLANDS_SEGMENT: &str = "islands";
-const IMPORT_MAP: &str = r#"{"imports":{"react":"/_aphel/shared/react.js","react/jsx-runtime":"/_aphel/shared/jsx-runtime.js","react-dom":"/_aphel/shared/react-dom.js","react-dom/client":"/_aphel/shared/react-dom-client.js","@aphel/ui":"/_aphel/shared/ui.js"}}"#;
+const IMPORT_MAP: &str = r#"{"imports":{"react":"/_aphel/shared/react.js","react/jsx-runtime":"/_aphel/shared/jsx-runtime.js","react-dom":"/_aphel/shared/react-dom.js","react-dom/client":"/_aphel/shared/react-dom-client.js","@aphel/ui":"/_aphel/shared/ui.js","@aphel/portal-ui":"/_aphel/shared/portal-ui.js"}}"#;
 
 static IMPORT_MAP_HASH: LazyLock<String> = LazyLock::new(|| {
     use base64::Engine;

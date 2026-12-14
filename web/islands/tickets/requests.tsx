@@ -10,7 +10,7 @@ import {
   sectionPath,
 } from '../_shared/portal'
 import texts from './texts.json'
-import { Dialog, Empty, Icon, Loading, Notice } from '../_shared/ui'
+import { Button, Dialog, Empty, Field, Icon, Input, Loading, Notice, Select, Textarea } from '../_shared/ui'
 
 interface Ticket {
   number: number
@@ -90,10 +90,10 @@ function Requests(props: PortalSectionProps) {
     <div className="ap-group">
       <div className="ap-row">
         <p className="ap-muted">{t.intro}</p>
-        <button type="button" className="ap-button" onClick={() => setCreating(true)}>
+        <Button onClick={() => setCreating(true)}>
           <Icon name="plus" />
           {t.new}
-        </button>
+        </Button>
       </div>
       {message && <Notice tone="success">{message}</Notice>}
       {creating && (
@@ -102,40 +102,35 @@ function Requests(props: PortalSectionProps) {
           onClose={close}
           actions={
             <>
-              <button type="button" className="ap-button" data-variant="outline" onClick={close}>
+              <Button variant="outline" onClick={close}>
                 {t.cancel}
-              </button>
-              <button type="button" className="ap-button" disabled={!canSend} onClick={() => void send()}>
+              </Button>
+              <Button disabled={!canSend} onClick={() => void send()}>
                 {sending ? t.sending : t.send}
-              </button>
+              </Button>
             </>
           }
         >
           {listing.services.length > 0 && (
-            <label className="ap-field">
-              <span>{t.service}</span>
-              <select className="ap-select" value={serviceId} onChange={(event) => setServiceId(event.target.value)}>
-                <option value="">{t.otherService}</option>
-                {listing.services.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Field label={t.service}>
+              <Select
+                value={serviceId}
+                placeholder={t.otherService}
+                options={listing.services.map((item) => ({ value: item.id, label: item.name }))}
+                onChange={(event) => setServiceId(event.target.value)}
+              />
+            </Field>
           )}
           {service?.description && <p className="ap-muted">{service.description}</p>}
           {service && service.required_info.length > 0 && (
             <p className="ap-muted">{format(t.required, { items: service.required_info.join(', ') })}</p>
           )}
-          <label className="ap-field">
-            <span>{t.subject}</span>
-            <input className="ap-input" value={subject} maxLength={200} placeholder={service?.name || t.subjectHint} onChange={(event) => setSubject(event.target.value)} />
-          </label>
-          <label className="ap-field">
-            <span>{t.description}</span>
-            <textarea className="ap-textarea" value={description} maxLength={4000} onChange={(event) => setDescription(event.target.value)} />
-          </label>
+          <Field label={t.subject}>
+            <Input value={subject} maxLength={200} placeholder={service?.name || t.subjectHint} onChange={(event) => setSubject(event.target.value)} />
+          </Field>
+          <Field label={t.description}>
+            <Textarea value={description} maxLength={4000} onChange={(event) => setDescription(event.target.value)} />
+          </Field>
         </Dialog>
       )}
       {listing.tickets.length === 0 ? (

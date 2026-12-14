@@ -274,7 +274,30 @@ export default function mount(element, props, site) {
 }
 ```
 
-`react`, `react/jsx-runtime`, `react-dom`, `react-dom/client` and `@aphel/ui` resolve through the site's import map to the same files the application uses; anything else must be bundled into the island. A plain name refers to an island of the page's own plugin, and asking for an unknown one fails the render. A qualified name places an island of another plugin, `island('comments:thread', record_type='content.entry', record_id=record.id)`, which keeps calling its own plugin's site routes; when that plugin is not installed or has no such island, it renders nothing, so templates can offer optional features.
+`react`, `react/jsx-runtime`, `react-dom`, `react-dom/client`, `@aphel/ui` and `@aphel/portal-ui` resolve through the site's import map to the same files the application uses; anything else must be bundled into the island. A plain name refers to an island of the page's own plugin, and asking for an unknown one fails the render. A qualified name places an island of another plugin, `island('comments:thread', record_type='content.entry', record_id=record.id)`, which keeps calling its own plugin's site routes; when that plugin is not installed or has no such island, it renders nothing, so templates can offer optional features.
+
+### Customer area components
+
+Islands shown on public pages, and above all the sections of the [customer area](/_aphel/docs/admin/customer-area/), build their controls from `@aphel/portal-ui`, the small library the area itself uses. Its components follow the site theme (colors, radii, fonts) instead of the application tokens:
+
+| Component | Use |
+| --- | --- |
+| `Button` | `variant?: 'default' \| 'outline' \| 'ghost'`, `size?: 'default' \| 'sm'`, every `button` prop |
+| `FileButton` | A button that opens the file picker: `onFiles(files)`, `accept?`, `multiple?`, plus the `Button` props |
+| `Field` | Label above one control: `label`, `hint?`, `error?`, `children` |
+| `Input`, `Textarea` | Text, number, date and the other inputs, and multi-line text |
+| `Select` | `options?: { value, label }[]`, `placeholder?` (an empty first option), or `option` children |
+| `Checkbox` | `label?` (without it, give an `aria-label`), every `input` prop |
+| `Table` | Wraps `thead`/`tbody` in the bordered, scrolling table: `label?` |
+| `Tabs` | `value`, `options: { value, label }[]`, `onValueChange`, `label?` |
+| `Card`, `Badge`, `Chip`, `NavItem` | Surface, status tag (`tone`), filter chip (`pressed`, `count?`), side navigation entry (`current`) |
+| `Notice`, `Empty`, `Loading`, `Dialog`, `Icon` | Message (`tone`: success, warning, danger), empty state, skeleton, modal with actions, line icons by name |
+
+It also gives `ensureStyles()` (loads the area styles on a page outside the area), `format(text, values)`, `formatDate(value, locale)`, `label(map, locale)` and `pick(dictionaries, locale)`. Mark it external in the island build, like React, and point TypeScript at the types: `"@aphel/portal-ui": ["../../aphel/web/islands/_shared/portal-ui.ts"]` in `paths`, or install `sdk/js/aphel-portal-ui` from the Aphel checkout after `npm run generate` there.
+
+```js
+import { Button, Field, Input } from '@aphel/portal-ui'
+```
 
 ### Content security policy
 

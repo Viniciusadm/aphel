@@ -162,6 +162,9 @@ const CSS = `
 .ap-empty .ap-tile{width:3rem;height:3rem}
 .ap-empty strong{color:var(--ap-fg)}
 .ap-field{display:grid;gap:.35rem}
+.ap-field-error{color:var(--ap-danger);font-size:.8rem}
+.ap-checkbox{display:inline-flex;gap:.5rem;align-items:center;cursor:pointer}
+.ap-notice[data-tone=danger]{border-color:color-mix(in srgb,var(--ap-danger) 40%,var(--ap-border));background:color-mix(in srgb,var(--ap-danger) 8%,var(--ap-surface))}
 .ap-field>span:first-child,.ap-field label{font-weight:600;font-size:.875rem}
 .ap-check{width:1.05rem;height:1.05rem;accent-color:var(--ap-accent);flex:none;margin:0;cursor:pointer}
 .ap-reply{white-space:pre-wrap;overflow-wrap:anywhere}

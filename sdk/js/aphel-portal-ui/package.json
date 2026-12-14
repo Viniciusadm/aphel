@@ -1,0 +1,24 @@
+{
+  "name": "@aphel/portal-ui",
+  "version": "0.1.0",
+  "description": "Types for the customer area components that the host serves to plugin islands as the @aphel/portal-ui import",
+  "license": "MIT",
+  "type": "module",
+  "types": "./dist/_shared/portal-ui.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/_shared/portal-ui.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "prepack": "npm run generate"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

@@ -13,6 +13,8 @@ const RECORD_TYPE_FILE: &str = "kernel/src/application/shared/record_ref.rs";
 const PERMISSION_FILE: &str = "kernel/src/domain/access/permission.rs";
 const SELECTION_FILE: &str = "aphel.modules.toml";
 const WEB_SOURCE: &str = "../web/src";
+const WEB_ISLANDS: &str = "../web/islands";
+const WEB_ISLANDS_LIBRARY: &str = "_shared";
 const WEB_PLUGIN_ROOT: &str = "modules";
 const WEB_SHELL_ROOTS: [&str; 6] = ["app", "features", "kernel", "components", "lib", "pwa"];
 const WEB_KERNEL_PLUGIN: &str = "kernel";
@@ -699,7 +701,26 @@ fn web_component_metrics(back: &Path) -> Result<Vec<Metric>, Failure> {
             confirm_bypass.push(path);
         }
     }
+    let islands = back.join(WEB_ISLANDS);
+    let mut island_controls = Vec::new();
+    for file in web_files(&islands) {
+        if file.starts_with(islands.join(WEB_ISLANDS_LIBRARY)) {
+            continue;
+        }
+        let text = fs::read_to_string(&file)?;
+        let path = relative(&islands, &file);
+        for tag in WEB_RAW_CONTROLS.iter().chain(["label"].iter()) {
+            for _ in 0..count_jsx_tags(&text, tag) {
+                island_controls.push(format!("{path}: <{tag}>"));
+            }
+        }
+    }
     Ok(vec![
+        Metric::new(
+            "web_island_raw_controls",
+            "raw button, input, select, textarea, table and label elements in islands outside _shared",
+            island_controls,
+        ),
         Metric::new(
             "web_raw_controls",
             "raw button, input, select, textarea and table elements outside components/ui",
