@@ -40,6 +40,7 @@ import {
 import { ImageField } from './ImageField'
 import type { BlockRecord } from './api'
 import { FileButton } from '@/components/ui/file-drop'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 type Translate = ReturnType<typeof useModuleTranslation>
 
@@ -161,9 +162,8 @@ function IconPicker({ value, disabled, onChange, t }: { value: IconName; disable
           {ICONS.map((icon) => {
             const Icon = ITEM_ICONS[icon]
             return (
-              <button
+              <UnstyledButton
                 key={icon}
-                type="button"
                 role="radio"
                 aria-checked={value === icon}
                 aria-label={t(`icons.${icon}`)}
@@ -173,7 +173,7 @@ function IconPicker({ value, disabled, onChange, t }: { value: IconName; disable
                 onClick={() => onChange(icon)}
               >
                 <Icon aria-hidden size={18} />
-              </button>
+              </UnstyledButton>
             )
           })}
         </div>

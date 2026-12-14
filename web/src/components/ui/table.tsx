@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-export function Table({ className, ...props }: ComponentProps<'table'>) {
+export function Table({ className, bare = false, ...props }: ComponentProps<'table'> & { bare?: boolean }) {
+  if (bare) return <table data-slot="table" className={cn('w-full caption-bottom text-sm', className)} {...props} />
   return (
     <div data-slot="table-container" className="relative w-full overflow-x-auto rounded-lg border">
       <table data-slot="table" className={cn('w-full caption-bottom text-sm', className)} {...props} />

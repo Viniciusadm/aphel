@@ -34,6 +34,7 @@ import { supportsRecordType, useAutomationLabels } from '../lib/labels'
 import type { ActionCatalogEntry, AutomationCatalog, JsonSchema, StepSpec, StepType, TriggerSpec } from '../types'
 import type { NewStepKind } from './steps'
 import { useDurationText, useFilterText, useStepSummary } from './summary'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export type FlowSelection = { kind: 'trigger' } | { kind: 'step'; id: string }
 
@@ -157,8 +158,7 @@ export function FlowEditor(props: FlowEditorProps) {
   return (
     <div ref={scrollerRef} className="overflow-x-auto pb-4">
       <div className="mx-auto flex w-max min-w-full flex-col items-center px-1">
-        <button
-          type="button"
+        <UnstyledButton
           onClick={() => props.onSelect({ kind: 'trigger' })}
           aria-pressed={selected}
           className={cn(
@@ -186,7 +186,7 @@ export function FlowEditor(props: FlowEditorProps) {
               {labels.triggerDescription(props.trigger.type) || labels.recordTypeLabel(props.recordType)}
             </span>
           )}
-        </button>
+        </UnstyledButton>
         <Sequence nodes={props.nodes} path={[]} context={context} />
       </div>
     </div>
@@ -299,8 +299,7 @@ function StepBlock({ node, context }: { node: StepNode; context: FlowContext }) 
   const issues = context.report.steps[step.id]?.length ?? 0
   const selected = context.selection?.kind === 'step' && context.selection.id === step.id
   return (
-    <button
-      type="button"
+    <UnstyledButton
       onClick={() => context.onSelect({ kind: 'step', id: step.id })}
       aria-pressed={selected}
       className={cn(
@@ -317,7 +316,7 @@ function StepBlock({ node, context }: { node: StepNode; context: FlowContext }) 
       </span>
       <span className="truncate font-medium">{title}</span>
       {detail && <span className="line-clamp-2 text-xs break-words text-muted-foreground">{detail}</span>}
-    </button>
+    </UnstyledButton>
   )
 }
 
@@ -331,13 +330,12 @@ function JumpBlock({ target, uid, context }: { target: string; uid: string; cont
       )}
     >
       <CornerDownRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <button
-        type="button"
+      <UnstyledButton
         className="min-w-0 flex-1 truncate text-left underline-offset-4 hover:underline"
         onClick={() => context.onSelect({ kind: 'step', id: target })}
       >
         {t('flow.jump', { step: context.stepTitle(target) })}
-      </button>
+      </UnstyledButton>
       {!context.readOnly && (
         <Button
           type="button"

@@ -39,6 +39,8 @@ import { MenuEditor } from './MenuEditor'
 import { designApi, designKeys, parseContent, parseMenu, type DesignCatalog, type DesignContent, type DesignKind, type DesignRecord, type MenuItem, type SiteTarget, type TemplateEntry } from './designApi'
 import { InlineInput } from '@/components/ui/inline-input'
 import { SidebarLink } from '@/components/ui/sidebar-link'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
+import { Label } from '@/components/ui/label'
 
 interface DesignEntry {
   target: string
@@ -148,10 +150,10 @@ export function SiteEditorPage() {
                   return (
                     <li key={entry.target}>
                       <SidebarLink asChild className="justify-between">
-                        <button type="button" aria-current={selected?.target === entry.target ? 'page' : undefined} onClick={() => setCurrent(entry.target)}>
+                        <UnstyledButton aria-current={selected?.target === entry.target ? 'page' : undefined} onClick={() => setCurrent(entry.target)}>
                           <span className="truncate">{entry.label}</span>
                           {record && <small data-state={record.publication_state}>{t(`siteEditor.state_${record.publication_state === 'published' ? 'custom' : 'draft'}`)}</small>}
-                        </button>
+                        </UnstyledButton>
                       </SidebarLink>
                     </li>
                   )
@@ -466,11 +468,11 @@ function DesignWorkspace({ entry, record: initialRecord, defaultPath, onRecordsC
               { value: 'mobile', label: <Smartphone aria-label={t('siteEditor.mobile')} size={16} /> },
             ]}
           />
-          <label className="site-editor-path">
+          <Label className="site-editor-path font-normal">
             <Laptop aria-hidden size={14} />
             <span className="sr-only">{t('siteEditor.path')}</span>
             <InlineInput value={path} onChange={(event) => setPath(event.target.value)} spellCheck={false} />
-          </label>
+          </Label>
           {record && (
             <Button type="button" variant="ghost" disabled={busy} onClick={() => setResetting(true)}>
               <RotateCcw aria-hidden />

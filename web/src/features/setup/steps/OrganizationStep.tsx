@@ -15,6 +15,7 @@ import {
 import { switchInstallerLanguage } from '@/kernel/modules/i18n'
 import { SetupStepFrame } from '@/kernel/setup'
 import type { SetupValues } from '../lib/form'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 interface OrganizationStepProps {
   form: UseFormReturn<SetupValues>
@@ -41,13 +42,12 @@ export function OrganizationStep({ form, error, onNext, onRestore }: Organizatio
       error={error}
       primary={{ label: t('actions.next'), onClick: onNext }}
       aside={
-        <button
-          type="button"
+        <UnstyledButton
           className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           onClick={onRestore}
         >
           {t('organization.restore')}
-        </button>
+        </UnstyledButton>
       }
     >
       <FormRow id="setup-locale" label={t('organization.fields.locale')} hint={t('organization.hints.locale')} error={message(errors.locale?.message)}>

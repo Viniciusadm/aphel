@@ -29,7 +29,6 @@ import {
 import { AppearanceSection } from './AppearanceSection'
 import { FormPreview } from './FormPreview'
 import { Alert } from '@/components/ui/alert'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
 
@@ -218,16 +217,13 @@ function EditorBody({ form, onCancel, onSaved }: EditorBodyProps) {
                 <h3 id={`${formId}-contact`} className="text-sm font-semibold">
                   {t('editor.contact')}
                 </h3>
-                <label className="flex items-center gap-2 text-sm">
-                  <Controller
-          control={control}
-          name="dedupe_by_email"
-          render={({ field }) => (
-            <Checkbox checked={field.value === true} onCheckedChange={(checked) => field.onChange(checked === true)} />
-          )}
-        />
-                  {t('editor.dedupe')}
-                </label>
+                <Controller
+                  control={control}
+                  name="dedupe_by_email"
+                  render={({ field }) => (
+                    <ToggleField label={t('editor.dedupe')} checked={field.value === true} onCheckedChange={field.onChange} />
+                  )}
+                />
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('editor.source')}>
                     {(control) => <Input {...control} placeholder={t('editor.sourcePlaceholder')} {...register('source')} />}
@@ -270,16 +266,13 @@ function EditorBody({ form, onCancel, onSaved }: EditorBodyProps) {
                 <h3 id={`${formId}-deal`} className="text-sm font-semibold">
                   {t('editor.deal')}
                 </h3>
-                <label className="flex items-center gap-2 text-sm">
-                  <Controller
-          control={control}
-          name="create_deal"
-          render={({ field }) => (
-            <Checkbox checked={field.value === true} onCheckedChange={(checked) => field.onChange(checked === true)} />
-          )}
-        />
-                  {t('editor.createDeal')}
-                </label>
+                <Controller
+                  control={control}
+                  name="create_deal"
+                  render={({ field }) => (
+                    <ToggleField label={t('editor.createDeal')} checked={field.value === true} onCheckedChange={field.onChange} />
+                  )}
+                />
                 {values.create_deal && (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field label={t('editor.pipeline')}>

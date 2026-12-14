@@ -15,6 +15,7 @@ import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDate, getRecordResource, useRecordFormatting } from '@/sdk'
 import { CERTIFICATES_KEY, useCertificates, useWithoutCertificate, type Certificate } from './api'
 import { formatDocument } from './CertificateSection'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const COMPANY = 'organizations.organization'
 const DAY = 86_400_000
@@ -128,10 +129,10 @@ export function CertificatesPage() {
 
   const header = (key: SortKey, label: string) => (
     <TableHead scope="col" aria-sort={sort.key === key ? (sort.descending ? 'descending' : 'ascending') : undefined}>
-      <button type="button" className="inline-flex items-center gap-1 font-medium" onClick={() => setSort({ key, descending: sort.key === key && !sort.descending })}>
+      <UnstyledButton className="inline-flex items-center gap-1 font-medium" onClick={() => setSort({ key, descending: sort.key === key && !sort.descending })}>
         {label}
         {sort.key === key && (sort.descending ? <ArrowDown className="size-3.5" aria-hidden="true" /> : <ArrowUp className="size-3.5" aria-hidden="true" />)}
-      </button>
+      </UnstyledButton>
     </TableHead>
   )
 

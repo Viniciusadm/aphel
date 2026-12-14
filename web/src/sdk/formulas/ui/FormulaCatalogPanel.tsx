@@ -8,6 +8,7 @@ import { useFormulaCatalog, type FormulaCatalog, type FormulaFunction } from './
 import { functionDescription } from './messages'
 import { SearchInput } from '@/components/ui/search-input'
 import { Spinner } from '@/components/ui/spinner'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export interface FormulaSnippet {
   text: string
@@ -118,9 +119,8 @@ function CatalogTabs({ catalog, term, onInsert }: CatalogTabsProps) {
         {fields.length === 0
           ? empty
           : fields.map((field) => (
-              <button
+              <UnstyledButton
                 key={field.key}
-                type="button"
                 className={ITEM_CLASS}
                 onClick={() => onInsert({ text: field.key })}
               >
@@ -132,7 +132,7 @@ function CatalogTabs({ catalog, term, onInsert }: CatalogTabsProps) {
                   <Badge variant="outline">{t(`kinds.${field.kind}`)}</Badge>
                   {field.is_formula && <Badge variant="secondary">{t('catalog.formula')}</Badge>}
                 </span>
-              </button>
+              </UnstyledButton>
             ))}
       </TabsContent>
       <TabsContent value="relations" className={listClass}>
@@ -148,15 +148,14 @@ function CatalogTabs({ catalog, term, onInsert }: CatalogTabsProps) {
                   <span className="truncate text-sm font-medium">{relation.label}</span>
                   <code className="truncate text-xs text-muted-foreground">{relation.key}</code>
                 </span>
-                <button
-                  type="button"
+                <UnstyledButton
                   className={CHIP_CLASS}
                   aria-label={t('catalog.insert', { item: `count(${relation.key})` })}
                   title={t('catalog.count')}
                   onClick={() => onInsert({ text: `count(${relation.key})` })}
                 >
                   {`count(${relation.key})`}
-                </button>
+                </UnstyledButton>
               </div>
               {relation.fields.length > 0 && (
                 <ul className="grid gap-1" aria-label={t('catalog.relationFields', { relation: relation.label })}>
@@ -169,16 +168,15 @@ function CatalogTabs({ catalog, term, onInsert }: CatalogTabsProps) {
                         {RELATED_AGGREGATES.map((aggregate) => {
                           const text = `${aggregate}(${relation.key}.${field.key})`
                           return (
-                            <button
+                            <UnstyledButton
                               key={aggregate}
-                              type="button"
                               className={CHIP_CLASS}
                               aria-label={t('catalog.insert', { item: text })}
                               title={text}
                               onClick={() => onInsert({ text })}
                             >
                               {aggregate}
-                            </button>
+                            </UnstyledButton>
                           )
                         })}
                       </span>
@@ -201,15 +199,14 @@ function CatalogTabs({ catalog, term, onInsert }: CatalogTabsProps) {
                 {(grouped.get(category) ?? []).map((fn) => {
                   const description = functionDescription(fn.name, t, (key) => i18n.exists(key))
                   return (
-                    <button
+                    <UnstyledButton
                       key={fn.name}
-                      type="button"
                       className={cn(ITEM_CLASS, 'flex-col gap-0.5')}
                       onClick={() => onInsert(functionSnippet(fn))}
                     >
                       <code className="max-w-full font-mono text-xs break-all">{fn.signature}</code>
                       {description && <span className="text-xs text-muted-foreground">{description}</span>}
-                    </button>
+                    </UnstyledButton>
                   )
                 })}
               </div>

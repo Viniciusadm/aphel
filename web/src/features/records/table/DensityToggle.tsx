@@ -2,6 +2,7 @@ import { Rows3, Rows4 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import type { TableDensity } from '../types'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export interface DensityToggleProps {
   value: TableDensity
@@ -26,9 +27,8 @@ export function DensityToggle({ value, onChange, className }: DensityToggleProps
         const Icon = option.icon
         const checked = option.value === value
         return (
-          <button
+          <UnstyledButton
             key={option.value}
-            type="button"
             role="radio"
             aria-checked={checked}
             aria-label={t(`density.${option.value}`)}
@@ -40,7 +40,7 @@ export function DensityToggle({ value, onChange, className }: DensityToggleProps
             onClick={() => onChange(option.value)}
           >
             <Icon className="size-4" aria-hidden />
-          </button>
+          </UnstyledButton>
         )
       })}
     </div>

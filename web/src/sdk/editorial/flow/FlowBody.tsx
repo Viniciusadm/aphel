@@ -18,6 +18,8 @@ import type { DocumentBodyProps } from '../document'
 import { useEditorialTranslation } from '../translation'
 import { BlockCard } from './BlockCard'
 import { FLOW_FEATURES, blocksToHtml, docToBlocks, wordCount } from './flowDoc'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
+import { InlineTextarea } from '@/components/ui/inline-input'
 
 const EMIT_DELAY_MS = 250
 const WORDS_PER_MINUTE = 200
@@ -297,7 +299,7 @@ export function FlowBody({ record, recordType, title, blocks, disabled, translat
         </RichToolbar>
       </div>
       <div className="flow-page" ref={container}>
-        <textarea
+        <InlineTextarea
           ref={titleRef}
           className="flow-title"
           rows={1}
@@ -321,10 +323,10 @@ export function FlowBody({ record, recordType, title, blocks, disabled, translat
               const Icon = item.icon
               return (
                 <li key={item.key} role="option" aria-selected={index === Math.min(active, visible.length - 1)}>
-                  <button type="button" className={cn('flow-menu-item', index === Math.min(active, visible.length - 1) && 'flow-menu-active')} onMouseDown={(event) => event.preventDefault()} onClick={() => choose(item)}>
+                  <UnstyledButton className={cn('flow-menu-item', index === Math.min(active, visible.length - 1) && 'flow-menu-active')} onMouseDown={(event) => event.preventDefault()} onClick={() => choose(item)}>
                     <Icon aria-hidden size={16} />
                     {item.label}
-                  </button>
+                  </UnstyledButton>
                 </li>
               )
             })}

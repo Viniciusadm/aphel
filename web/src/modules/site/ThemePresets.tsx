@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 type Values = Record<string, unknown>
 export interface ThemePreset { key: string; values: Values; styles: Values }
@@ -64,14 +65,14 @@ export function ThemePresets({ presets, values, active: current, fontStacks, dis
     <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
       {presets.map((preset) => {
         const selected = active(preset)
-        return <button key={preset.key} type="button" disabled={disabled} aria-pressed={selected} aria-label={t('appearanceEditor.presetApply', { name: labels[preset.key] ?? names[preset.key] ?? preset.key })} onClick={() => onApply(preset)} className={cn('group grid gap-2 rounded-lg border bg-card p-2.5 text-left text-card-foreground transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60', selected && 'border-primary ring-1 ring-primary')}>
+        return <UnstyledButton key={preset.key} disabled={disabled} aria-pressed={selected} aria-label={t('appearanceEditor.presetApply', { name: labels[preset.key] ?? names[preset.key] ?? preset.key })} onClick={() => onApply(preset)} className={cn('group grid gap-2 rounded-lg border bg-card p-2.5 text-left text-card-foreground transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60', selected && 'border-primary ring-1 ring-primary')}>
           <ThemeThumbnail values={preset.values} styles={preset.styles} fontStacks={fontStacks} />
           <span className="flex items-center justify-between gap-2 px-0.5">
             <span className="text-sm font-semibold">{labels[preset.key] ?? names[preset.key] ?? preset.key}</span>
             {selected && <span className="inline-flex items-center gap-1 text-xs font-medium text-primary"><Check className="size-3.5" aria-hidden="true" />{t('appearanceEditor.presetActive')}</span>}
           </span>
           {descriptions[preset.key] && <span className="px-0.5 text-xs leading-snug text-muted-foreground">{descriptions[preset.key]}</span>}
-        </button>
+        </UnstyledButton>
       })}
     </div>
   </section>

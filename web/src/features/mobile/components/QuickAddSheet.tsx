@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import type { ModuleQuickAdd } from '@/kernel/modules/quick-add'
 import type { PickedRecord } from './RecordPicker'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export const QUICK_ADD_MENU = 'menu'
 
@@ -51,14 +52,13 @@ export function QuickAddSheet({ mode, record, actions, onModeChange }: QuickAddS
             <ul className="grid grid-cols-2 gap-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
               {actions.map(({ id, label, icon: Icon }) => (
                 <li key={id}>
-                  <button
-                    type="button"
+                  <UnstyledButton
                     onClick={() => onModeChange(id)}
                     className="flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-xl border bg-card p-3 text-sm font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <Icon className="size-6 text-primary" aria-hidden="true" />
                     {label}
-                  </button>
+                  </UnstyledButton>
                 </li>
               ))}
             </ul>

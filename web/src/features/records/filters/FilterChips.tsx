@@ -43,14 +43,13 @@ export function FilterChips({ schema: baseSchema, filter, onChange, className }:
                   summary
                 )}
               </span>
-              <button
-                type="button"
+              <Button variant="ghost" size="icon-xs"
                 className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
                 aria-label={t('filters.removeChip', { summary })}
                 onClick={() => onChange(removeTopLevelNode(filter, index))}
               >
                 <X className="size-3" aria-hidden />
-              </button>
+              </Button>
             </Badge>
           </Fragment>
         )

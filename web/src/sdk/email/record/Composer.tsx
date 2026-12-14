@@ -32,6 +32,7 @@ import { useRecipientSuggestions } from './suggestions'
 import { Field } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
 import { FileButton } from '@/components/ui/file-drop'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const RichEmailEditor = lazy(() => import('./RichEmailEditor'))
 
@@ -572,15 +573,14 @@ function RecipientSuggestions({ suggestions, selected, onPick }: RecipientSugges
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
       <span className="text-muted-foreground">{t('composer.suggestions')}</span>
       {options.map((entry) => (
-        <button
+        <UnstyledButton
           key={entry.address}
-          type="button"
           className="max-w-full truncate rounded-full border px-2 py-0.5 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           title={entry.address}
           onClick={() => onPick(entry)}
         >
           {entry.name ? `${entry.name} · ${entry.address}` : entry.address}
-        </button>
+        </UnstyledButton>
       ))}
     </div>
   )

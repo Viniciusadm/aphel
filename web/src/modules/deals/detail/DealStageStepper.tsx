@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import type { RecordItem } from '@/sdk'
 import { DealCurrencyControl } from '../DealCurrencyControl'
 import { useDealRunner } from './DealActions'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export const DealAmountLockContext = createContext(false)
 
@@ -27,8 +28,7 @@ export function DealStageStepper({ record }: { record: RecordItem }) {
             const disabled = !runner.canUpdate || runner.busy || current || deal.status !== 'open'
             return (
               <li key={stage.id}>
-                <button
-                  type="button"
+                <UnstyledButton
                   disabled={disabled}
                   aria-current={current ? 'step' : undefined}
                   title={current ? undefined : t('detail.moveToStage', { stage: stage.name })}
@@ -44,7 +44,7 @@ export function DealStageStepper({ record }: { record: RecordItem }) {
                 >
                   {done && <Check className="size-3.5" aria-hidden="true" />}
                   {stage.name}
-                </button>
+                </UnstyledButton>
               </li>
             )
           })}

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Chart, type ChartDatum } from '@/components/ui/chart'
 import { formatCurrency, formatNumber, useRecordFormatting } from '@/sdk'
 import type { DealsByStageData, StageBar } from './types'
+import { Table } from '@/components/ui/table'
 
 function StageTooltip({ stage, currency }: { stage: StageBar; currency: string }) {
   const { t } = useTranslation('deals', { keyPrefix: 'dashboard' })
@@ -38,7 +39,7 @@ export function DealsByStageWidget({ data }: { data: DealsByStageData }) {
         renderTooltip={(datum) => <StageTooltip stage={datum as unknown as StageBar} currency={data.currency} />}
       />
       <div className="sr-only">
-        <table>
+        <Table bare>
           <caption>{label}</caption>
           <thead>
             <tr>
@@ -56,7 +57,7 @@ export function DealsByStageWidget({ data }: { data: DealsByStageData }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </div>
     </figure>
   )

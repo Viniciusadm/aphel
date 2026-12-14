@@ -9,6 +9,7 @@ import { HtmlFrame, TextBody } from '../components/HtmlFrame'
 import { formatFileSize, joinParticipants, participantName, participantsByRole } from '../lib/format'
 import type { EmailMessage, EmailStatus } from '../types'
 import { Alert } from '@/components/ui/alert'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const STATUS_VARIANTS: Partial<Record<EmailStatus, BadgeProps['variant']>> = {
   draft: 'outline',
@@ -41,8 +42,7 @@ export function MessageItem({ message, defaultExpanded, canReply, canCancel, onR
 
   return (
     <article className="grid gap-3 rounded-lg border p-3">
-      <button
-        type="button"
+      <UnstyledButton
         className="grid gap-0.5 text-left focus-visible:outline-none"
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
@@ -66,7 +66,7 @@ export function MessageItem({ message, defaultExpanded, canReply, canCancel, onR
           <p className="truncate text-xs text-muted-foreground">{t('reader.toLine', { names: joinParticipants(to) })}</p>
         )}
         {!expanded && message.preview && <p className="line-clamp-1 text-sm text-muted-foreground">{message.preview}</p>}
-      </button>
+      </UnstyledButton>
       <div className="flex flex-wrap gap-1.5">
         {statusVariant && (
           <Badge variant={statusVariant}>{t(`messageStatus.${message.status}`)}</Badge>

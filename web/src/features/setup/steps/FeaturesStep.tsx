@@ -24,6 +24,7 @@ import { Alert } from '@/components/ui/alert'
 import { SearchInput } from '@/components/ui/search-input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 interface FeaturesStepProps {
   catalog: InstallerCatalog
@@ -228,9 +229,9 @@ function FeatureCard({
         !module.compatible && 'opacity-60',
       )}
     >
-      <label className={cn('flex items-start gap-3', !disabled && 'cursor-pointer')}>
-        <Checkbox className="mt-0.5" checked={checked} disabled={disabled} onCheckedChange={() => onToggle()} />
-        <span className="grid min-w-0 gap-0.5">
+      <ToggleField
+        className={cn('flex items-start gap-3', !disabled && 'cursor-pointer')}
+        label={<><span className="grid min-w-0 gap-0.5">
           <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
             {text.name}
             {recommended && <Badge variant="secondary">{t('features.recommendedBadge')}</Badge>}
@@ -238,8 +239,11 @@ function FeatureCard({
           <span className="text-xs text-muted-foreground">{text.description}</span>
           {note && <span className="text-xs text-muted-foreground">{note}</span>}
           {!module.compatible && <span className="text-xs text-destructive">{t('features.incompatible')}</span>}
-        </span>
-      </label>
+        </span></>}
+        checked={checked}
+        onCheckedChange={() => onToggle()}
+        disabled={disabled}
+      />
       {configurable && (
         <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={onConfigure}>
           {t('features.editConfiguration')}

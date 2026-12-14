@@ -17,6 +17,7 @@ import {
 import { ownerFromMe, setCurrentOwner } from './owner'
 import { persistRecordTabs } from './record-tabs'
 import { claimOfflineStorage, installOfflineSignOutCleanup, watchSessionExpiry } from './session'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const FLUSH_INTERVAL_MS = 30_000
 const INVALIDATED_QUERY_ROOTS = [['tasks'], ['notes'], ['records'], ['telephony']] as const
@@ -108,8 +109,7 @@ export function OfflineShell() {
   return (
     <>
       {visible && (
-        <button
-          type="button"
+        <UnstyledButton
           onClick={() => setOpen(true)}
           aria-label={t('indicator.open')}
           className={cn(
@@ -137,7 +137,7 @@ export function OfflineShell() {
               {t('indicator.conflicts', { count: conflicts })}
             </span>
           )}
-        </button>
+        </UnstyledButton>
       )}
       <OutboxDialog open={open && ready} onOpenChange={setOpen} snapshot={outbox} online={online} />
     </>

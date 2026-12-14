@@ -19,6 +19,7 @@ import { AUTOMATION_EXAMPLES, type AutomationExample } from './lib/examples'
 import { supportsRecordType, useAutomationLabels } from './lib/labels'
 import type { AutomationCatalog, CreateAutomationPayload } from './types'
 import { Field } from '@/components/ui/field'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export interface CreateAutomationDialogProps {
   open: boolean
@@ -66,8 +67,7 @@ function CreateAutomationBody({
       <div className="grid gap-3">
         <ul className="grid gap-2 sm:grid-cols-2" aria-label={t('create.examples')}>
           <li>
-            <button
-              type="button"
+            <UnstyledButton
               onClick={() => setChoice({ kind: 'blank' })}
               className="grid h-full w-full gap-1 rounded-lg border border-dashed p-4 text-left transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
@@ -76,13 +76,12 @@ function CreateAutomationBody({
                 {t('create.blank')}
               </span>
               <span className="text-sm text-muted-foreground">{t('create.blankDescription')}</span>
-            </button>
+            </UnstyledButton>
           </li>
           {AUTOMATION_EXAMPLES.filter(available).map((example) => {
             return (
               <li key={example.key}>
-                <button
-                  type="button"
+                <UnstyledButton
                   onClick={() => setChoice({ kind: 'example', example })}
                   className="grid h-full w-full gap-1 rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
@@ -94,7 +93,7 @@ function CreateAutomationBody({
                   <span className="text-xs text-muted-foreground">
                     {labels.recordTypeLabel(example.recordType)} · {labels.triggerLabel(example.trigger)}
                   </span>
-                </button>
+                </UnstyledButton>
               </li>
             )
           })}

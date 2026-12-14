@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { FORMS_KEY } from './api'
 import type { AppearanceValues, LeadFormValues } from './form'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const THEMES = [
   { value: 'clean', page: '#f3f4f6', surface: '#ffffff', line: '#d1d5db', text: '#111827' },
@@ -21,8 +22,7 @@ type Key = keyof AppearanceValues
 
 function ThemeCard({ theme, selected, label, accent, onSelect }: { theme: (typeof THEMES)[number]; selected: boolean; label: string; accent: string; onSelect: () => void }) {
   return (
-    <button
-      type="button"
+    <UnstyledButton
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
@@ -38,7 +38,7 @@ function ThemeCard({ theme, selected, label, accent, onSelect }: { theme: (typeo
         </span>
       </span>
       <span className="px-1 font-medium">{label}</span>
-    </button>
+    </UnstyledButton>
   )
 }
 
@@ -64,8 +64,7 @@ export function AppearanceSection({ formId }: { formId: string }) {
       <div className="grid gap-2">
         <span className="text-sm font-medium">{t('appearance.theme')}</span>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <button
-            type="button"
+          <UnstyledButton
             aria-pressed={values.theme === ''}
             onClick={() => set('theme', '')}
             className={cn(
@@ -75,7 +74,7 @@ export function AppearanceSection({ formId }: { formId: string }) {
           >
             <span className="font-medium">{t('appearance.default')}</span>
             <span className="text-xs text-muted-foreground">{t('appearance.defaultTheme')}</span>
-          </button>
+          </UnstyledButton>
           {THEMES.map((theme) => (
             <ThemeCard key={theme.value} theme={theme} accent={accent} selected={values.theme === theme.value} label={t(`appearance.options.theme.${theme.value}`)} onSelect={() => set('theme', theme.value)} />
           ))}

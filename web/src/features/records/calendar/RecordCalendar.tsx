@@ -43,6 +43,7 @@ import {
 import { MonthGrid, type DayCellProps } from './MonthGrid'
 import { SMALL_SCREEN_QUERY, useMediaQuery } from '@/lib/use-media-query'
 import { WeekColumns } from './WeekColumns'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export const RECORD_CALENDAR_PAGE_SIZE = 100
 export const RECORD_CALENDAR_MAX_PAGES = 5
@@ -225,8 +226,7 @@ export function RecordCalendar({
       field.field_type === 'datetime' && typeof value === 'string' ? zonedMinutes(value, formatting.timezone) : null
     const title = recordTitle(resource, record)
     return (
-      <button
-        type="button"
+      <UnstyledButton
         draggable={canMove && !small}
         onDragStart={(event) => {
           event.dataTransfer.setData(DRAG_MIME, record.id)
@@ -241,7 +241,7 @@ export function RecordCalendar({
       >
         {minutes !== null && <span className="shrink-0 tabular-nums text-muted-foreground">{formatMinutes(minutes, formatting.locale)}</span>}
         <span className="truncate">{title}</span>
-      </button>
+      </UnstyledButton>
     )
   }
 

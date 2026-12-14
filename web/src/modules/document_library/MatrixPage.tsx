@@ -16,6 +16,7 @@ import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { cn } from '@/lib/utils'
 import { formatDate, recordDetailHref, useRecordFormatting, useRecordTypeName } from '@/sdk'
 import { DOCUMENT_LIBRARY_KEY, documentFileUrl, useDocumentTypes, useMatrix, useMatrixCount, type DocumentType, type MatrixRow } from './api'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 type Filter = '' | 'expired' | 'expiring' | 'missing'
 type Cell = MatrixRow['cells'][number]
@@ -107,8 +108,7 @@ function tally(entries: Entry[]): Record<Group, number> {
 function SummaryCard({ filter, active, count, onSelect }: { filter: Filter; active: boolean; count: number | undefined; onSelect: () => void }) {
   const t = useModuleTranslation(DOCUMENT_LIBRARY_KEY)
   return (
-    <button
-      type="button"
+    <UnstyledButton
       aria-pressed={active}
       onClick={onSelect}
       className={cn(
@@ -122,7 +122,7 @@ function SummaryCard({ filter, active, count, onSelect }: { filter: Filter; acti
       ) : (
         <span className={cn('text-3xl leading-9 font-semibold tabular-nums', count > 0 && FILTER_NUMBERS[filter])}>{count}</span>
       )}
-    </button>
+    </UnstyledButton>
   )
 }
 
@@ -367,8 +367,7 @@ export function MatrixPage() {
                       const active = row.record_id === selected?.record_id
                       return (
                         <li key={row.record_id}>
-                          <button
-                            type="button"
+                          <UnstyledButton
                             aria-current={active ? 'true' : undefined}
                             onClick={() => {
                               setSelectedId(row.record_id)
@@ -381,7 +380,7 @@ export function MatrixPage() {
                           >
                             <span className="truncate font-medium">{row.title}</span>
                             <RowCounts entries={entriesOf(row, columns)} />
-                          </button>
+                          </UnstyledButton>
                         </li>
                       )
                     })}

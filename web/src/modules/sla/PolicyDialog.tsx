@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react'
 import { api, isApiError } from '@/api'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DialogForm } from '@/components/ui/dialog-form'
 import { Field } from '@/components/ui/field'
@@ -97,9 +96,9 @@ function RuleValues({ field, values, onChange }: { field: FieldDefinition; value
         {values.map((value) => (
           <li key={value} className="flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm">
             <FieldValueDisplay field={field} value={value} />
-            <button type="button" className="text-muted-foreground" onClick={() => toggle(value, false)}>
+            <Button variant="ghost" size="icon-xs" className="text-muted-foreground" onClick={() => toggle(value, false)}>
               <X className="size-3.5" aria-hidden="true" />
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -318,18 +317,18 @@ export function PolicyDialog({ policy, onClose }: { policy: SlaPolicy | null; on
               <p className="text-xs text-muted-foreground">{t('policies.pausedHelp')}</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 {openStages.map((stage) => (
-                  <label key={stage.id} className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                      checked={draft.paused.includes(stage.id)}
-                      onCheckedChange={(checked) =>
+                  <ToggleField
+                    key={stage.id}
+                    className="flex gap-2 text-sm"
+                    label={<>{stage.many ? `${stage.pipeline} · ${stage.name}` : stage.name}</>}
+                    checked={draft.paused.includes(stage.id)}
+                    onCheckedChange={(checked) =>
                         set(
                           'paused',
                           checked === true ? [...draft.paused, stage.id] : draft.paused.filter((id) => id !== stage.id),
                         )
                       }
-                    />
-                    {stage.many ? `${stage.pipeline} · ${stage.name}` : stage.name}
-                  </label>
+                  />
                 ))}
               </div>
             </fieldset>

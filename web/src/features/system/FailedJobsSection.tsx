@@ -14,6 +14,7 @@ import { useDateTimeFormat } from './format'
 import { SectionCard } from './SectionCard'
 import type { FailedJob } from './types'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Label } from '@/components/ui/label'
 
 export function FailedJobsSection() {
   const { t } = useTranslation('system')
@@ -121,7 +122,7 @@ export function FailedJobsSection() {
       title={t('failedJobs.title')}
       description={t('failedJobs.description')}
       action={
-        <label className="flex min-w-0 items-center gap-2 text-sm">
+        <Label className="min-w-0 leading-normal font-normal">
           <span className="shrink-0 text-muted-foreground">{t('failedJobs.filter')}</span>
           <NativeSelect
             className="sm:w-56"
@@ -138,7 +139,7 @@ export function FailedJobsSection() {
               </option>
             ))}
           </NativeSelect>
-        </label>
+        </Label>
       }
     >
       {body}

@@ -10,6 +10,7 @@ import { PAGE_TEMPLATES, pagesApi, type PageRecord, type PageTemplate } from './
 import { PageWireframe, TEMPLATE_BLOCKS } from './PageWireframe'
 import { useStarterTexts } from './useStarterTexts'
 import { Radio } from '@/components/ui/radio-group'
+import { Label } from '@/components/ui/label'
 
 interface NewPageDialogProps {
   open: boolean
@@ -74,14 +75,14 @@ export function NewPageDialog({ open, onOpenChange, onCreated }: NewPageDialogPr
           <fieldset className="editorial-templates">
             <legend>{t('pages.templates.label')}</legend>
             {PAGE_TEMPLATES.map((option) => (
-              <label key={option} className="editorial-template pages-template" data-checked={template === option || undefined}>
+              <Label key={option} className="editorial-template pages-template font-normal leading-normal" data-checked={template === option || undefined}>
                 <Radio name="editorial-template" value={option} checked={template === option} onChange={() => setTemplate(option)} />
                 <PageWireframe types={TEMPLATE_BLOCKS[option]} />
                 <span>
                   <strong>{t(`pages.templates.${option}`)}</strong>
                   <small>{t(`pages.templates.${option}Help`)}</small>
                 </span>
-              </label>
+              </Label>
             ))}
           </fieldset>
           <Field

@@ -472,8 +472,7 @@ function FieldChecklist({
         {selected.map((key) => (
           <span key={key} className="inline-flex items-center gap-1 rounded-md border bg-muted px-2 py-0.5 text-xs">
             <FieldName recordType={recordType} fieldKey={key} />
-            <button
-              type="button"
+            <Button variant="ghost" size="icon-xs"
               aria-label={t('form.removeField')}
               className="text-muted-foreground hover:text-foreground"
               onClick={() => {
@@ -482,7 +481,7 @@ function FieldChecklist({
               }}
             >
               <Trash2 className="size-3" aria-hidden="true" />
-            </button>
+            </Button>
           </span>
         ))}
       </div>

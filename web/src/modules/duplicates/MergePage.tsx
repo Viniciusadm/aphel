@@ -18,6 +18,7 @@ import { useDuplicateTypes, useMergeRecords, type DuplicateTypeInfo } from './ap
 import { defaultChoices, mergeableFields, mergeRows, movedTotal, type MergeRow, type MergeSide } from './lib/merge'
 import { DUPLICATES_SETTINGS_PATH } from './paths'
 import { Radio } from '@/components/ui/radio-group'
+import { Label } from '@/components/ui/label'
 
 export function MergePage() {
   const { t } = useTranslation('duplicates')
@@ -244,10 +245,10 @@ function MergeFieldRow({ row, choice, onChoose }: MergeFieldRowProps) {
         {label}
       </span>
       {(['primary', 'duplicate'] as const).map((side) => (
-        <label
+        <Label
           key={side}
           className={cn(
-            'flex min-w-0 cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5 text-sm',
+            'min-w-0 cursor-pointer rounded-md border px-2 py-1.5 leading-normal font-normal',
             choice === side ? 'border-primary bg-primary/5' : 'border-transparent',
           )}
         >
@@ -259,7 +260,7 @@ function MergeFieldRow({ row, choice, onChoose }: MergeFieldRowProps) {
             aria-label={t(side === 'primary' ? 'merge.keepPrimary' : 'merge.keepDuplicate', { field: label })}
           />
           <ValueOrEmpty row={row} side={side} />
-        </label>
+        </Label>
       ))}
     </fieldset>
   )

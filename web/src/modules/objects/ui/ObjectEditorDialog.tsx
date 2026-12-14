@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -22,6 +21,8 @@ import { objectKeyFromLabel } from '@/modules/objects/ui/keys'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { ColorPicker } from '@/components/ui/color-picker'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 const LABEL_MAX_LENGTH = 100
 const TITLE_FIELD_TYPES = ['text', 'email', 'phone', 'url']
@@ -222,9 +223,8 @@ function ObjectForm({ object, onClose, onSaved }: ObjectFormProps) {
             {OBJECT_ICON_NAMES.map((name) => {
               const selected = icon === name
               return (
-                <button
+                <UnstyledButton
                   key={name}
-                  type="button"
                   aria-pressed={selected}
                   aria-label={t('editor.iconOption', { name })}
                   title={name}
@@ -235,7 +235,7 @@ function ObjectForm({ object, onClose, onSaved }: ObjectFormProps) {
                   onClick={() => setIcon(name)}
                 >
                   <ObjectIcon icon={name} className="size-4" style={{ color: selected ? color : undefined }} aria-hidden />
-                </button>
+                </UnstyledButton>
               )
             })}
           </div>
@@ -244,9 +244,8 @@ function ObjectForm({ object, onClose, onSaved }: ObjectFormProps) {
           <legend className="text-sm font-medium">{t('editor.color')}</legend>
           <div className="flex flex-wrap items-center gap-1.5">
             {OBJECT_COLORS.map((swatch) => (
-              <button
+              <UnstyledButton
                 key={swatch}
-                type="button"
                 aria-pressed={color === swatch}
                 aria-label={t('editor.colorOption', { color: swatch })}
                 className={cn(
@@ -275,42 +274,30 @@ function ObjectForm({ object, onClose, onSaved }: ObjectFormProps) {
           />
         )}
         <div className="grid gap-3">
-          <label className="flex items-start gap-2 text-sm">
-            <Checkbox
-              className="mt-0.5"
-              checked={ownerEnabled}
-              onCheckedChange={(checked) => setOwnerEnabled(checked === true)}
-            />
-            <span className="grid gap-0.5">
-              <span className="font-medium">{t('editor.ownerEnabled')}</span>
-              <span className="text-xs text-muted-foreground">{t('editor.ownerEnabledHint')}</span>
-            </span>
-          </label>
+          <ToggleField
+            className="flex items-start gap-2 text-sm"
+            label={t('editor.ownerEnabled')}
+            description={t('editor.ownerEnabledHint')}
+            checked={ownerEnabled}
+            onCheckedChange={(checked) => setOwnerEnabled(checked === true)}
+          />
           {editing && !object.module_key && (
-            <label className="flex items-start gap-2 text-sm">
-              <Checkbox
-                className="mt-0.5"
-                checked={staged}
-                onCheckedChange={(checked) => setStaged(checked === true)}
-              />
-              <span className="grid gap-0.5">
-                <span className="font-medium">{t('editor.staged')}</span>
-                <span className="text-xs text-muted-foreground">{t('editor.stagedHint')}</span>
-              </span>
-            </label>
+            <ToggleField
+              className="flex items-start gap-2 text-sm"
+              label={t('editor.staged')}
+              description={t('editor.stagedHint')}
+              checked={staged}
+              onCheckedChange={(checked) => setStaged(checked === true)}
+            />
           )}
           {editing && (
-            <label className="flex items-start gap-2 text-sm">
-              <Checkbox
-                className="mt-0.5"
-                checked={isActive}
-                onCheckedChange={(checked) => setIsActive(checked === true)}
-              />
-              <span className="grid gap-0.5">
-                <span className="font-medium">{t('editor.isActive')}</span>
-                <span className="text-xs text-muted-foreground">{t('editor.isActiveHint')}</span>
-              </span>
-            </label>
+            <ToggleField
+              className="flex items-start gap-2 text-sm"
+              label={t('editor.isActive')}
+              description={t('editor.isActiveHint')}
+              checked={isActive}
+              onCheckedChange={(checked) => setIsActive(checked === true)}
+            />
           )}
         </div>
       </form>

@@ -14,3 +14,16 @@ export function InlineInput({ className, type = 'text', ...props }: ComponentPro
     />
   )
 }
+
+export function InlineTextarea({ className, ...props }: ComponentProps<'textarea'>) {
+  return (
+    <textarea
+      data-slot="inline-textarea"
+      className={cn(
+        'min-w-0 resize-none bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+        className,
+      )}
+      {...props}
+    />
+  )
+}

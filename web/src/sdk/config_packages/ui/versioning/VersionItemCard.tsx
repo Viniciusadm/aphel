@@ -7,6 +7,7 @@ import { useValueDescriber } from '../lib/describe-value'
 import { usePackageLabels } from '../lib/labels'
 import { ActionBadge } from '../PlanItemCard'
 import type { PackageStatus, Resolution, VersionItem } from './types'
+import { RadioGroup } from '@/components/ui/radio-group'
 
 const STATUS_VARIANT: Record<PackageStatus, BadgeProps['variant']> = {
   added: 'success',
@@ -109,22 +110,15 @@ function ResolutionChoice({ title, conflict, value, onChange }: ResolutionChoice
   const { t } = useTranslation('config-package-versioning')
   const name = useId()
   return (
-    <fieldset className="grid gap-1.5 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
-      <legend className="sr-only">{t('item.resolutionLegend', { name: title })}</legend>
+    <div className="grid gap-1.5 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
       <p className="font-medium">{conflict ? t('item.conflictHint') : t('item.planConflictHint')}</p>
-      {RESOLUTIONS.map((option) => (
-        <label key={option} className="flex items-center gap-2">
-          <input
-            type="radio"
-            name={name}
-            value={option}
-            checked={value === option}
-            className="size-4 accent-primary"
-            onChange={() => onChange(option)}
-          />
-          {t(`resolutions.${option}`)}
-        </label>
-      ))}
-    </fieldset>
+      <RadioGroup
+        name={name}
+        legend={<span className="sr-only">{t('item.resolutionLegend', { name: title })}</span>}
+        value={value}
+        onValueChange={onChange}
+        options={RESOLUTIONS.map((option) => ({ value: option, label: t(`resolutions.${option}`) }))}
+      />
+    </div>
   )
 }

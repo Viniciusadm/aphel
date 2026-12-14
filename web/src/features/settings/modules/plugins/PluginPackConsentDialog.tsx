@@ -11,6 +11,7 @@ import { PluginRolePresetChecklist } from './PluginRolePresetChecklist'
 import { PluginWebAdmission } from './PluginWebAdmission'
 import { useModuleName } from '../text'
 import type { PackAction, PackPluginConsent, PluginPackConsent } from './types'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 interface PluginPackConsentDialogProps {
   pack: PluginPackConsent
@@ -141,8 +142,7 @@ function PackPluginRow({ plugin, position }: { plugin: PackPluginConsent; positi
   const settings = plugin.settings
   return (
     <li className="rounded-md border">
-      <button
-        type="button"
+      <UnstyledButton
         className="flex w-full items-center gap-3 px-3 py-2 text-left"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -162,7 +162,7 @@ function PackPluginRow({ plugin, position }: { plugin: PackPluginConsent; positi
           <Badge tone={ACTION_TONE[plugin.action]}>{t(`plugins.packActions.${plugin.action}`)}</Badge>
         )}
         <ChevronRight aria-hidden="true" className={open ? 'size-4 rotate-90 transition-transform' : 'size-4 transition-transform'} />
-      </button>
+      </UnstyledButton>
       {open && (
         <div className="grid gap-3 border-t px-3 py-3">
           {plugin.error && (

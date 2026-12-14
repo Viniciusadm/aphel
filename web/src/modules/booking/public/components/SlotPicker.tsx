@@ -11,6 +11,7 @@ import { bookingKeys } from '../api'
 import { addDays, dayKey, formatDayLabel, formatLongDay, formatRangeLabel, formatTime, zonedDayStart } from '../lib/time'
 import type { PublicSlot, PublicSlotsResponse, SlotRange } from '../types'
 import { TimeZonePicker } from './TimeZonePicker'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const DAYS_PER_WEEK = 7
 const MAX_WEEKS_AHEAD = 52
@@ -110,10 +111,9 @@ export function SlotPicker({ owner, fetchSlots, timeZone, onTimeZoneChange, sele
           const count = slotsByDay.get(day)?.length ?? 0
           const active = day === activeDay
           return (
-            <button
+            <UnstyledButton
               key={day}
               ref={active ? activeRef : undefined}
-              type="button"
               disabled={count === 0}
               aria-pressed={active}
               onClick={() => setChosenDay(day)}
@@ -125,7 +125,7 @@ export function SlotPicker({ owner, fetchSlots, timeZone, onTimeZoneChange, sele
               <span className="capitalize">{label.weekday}</span>
               <span className="text-base font-semibold">{label.day}</span>
               <span className="capitalize">{label.month}</span>
-            </button>
+            </UnstyledButton>
           )
         })}
       </div>

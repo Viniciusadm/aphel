@@ -23,6 +23,7 @@ import {
 } from './model'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const FUNCTIONS: AggregateFunction[] = ['count', 'sum', 'avg', 'min', 'max']
 const DURATION_UNITS = ['days', 'hours'] as const
@@ -500,9 +501,8 @@ export function VisualizationSection({ draft, onChange, fields }: DraftProps & {
     <Section title={t('sections.visualization.title')}>
       <div role="radiogroup" aria-label={t('sections.visualization.title')} className="flex flex-wrap gap-2">
         {VISUALIZATIONS.map((visualization: ReportVisualization) => (
-          <button
+          <UnstyledButton
             key={visualization}
-            type="button"
             role="radio"
             aria-checked={draft.visualization === visualization}
             onClick={() => onChange({ visualization })}
@@ -514,7 +514,7 @@ export function VisualizationSection({ draft, onChange, fields }: DraftProps & {
             )}
           >
             {t(`visualizations.${visualization}`)}
-          </button>
+          </UnstyledButton>
         ))}
       </div>
       {draft.visualization !== 'table' && metrics.length > 1 && (

@@ -18,6 +18,7 @@ import { PublishPanel } from './PublishPanel'
 import { VersionsDialog } from './VersionsDialog'
 import { WhenDialog } from './WhenDialog'
 import { STATE_TONES } from './states'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const SAVE_DELAY_MS = 700
 const HISTORY_LIMIT = 50
@@ -758,9 +759,8 @@ function Editor({ initial, language, languages, onLanguageChange }: EditorProps)
                           <GripVertical size={16} />
                         </span>
                       )}
-                      <button
+                      <UnstyledButton
                         id={`editorial-block-${block.id}`}
-                        type="button"
                         className="editorial-block-toggle"
                         aria-expanded={open}
                         onClick={() => setSelected(open ? null : block.id)}
@@ -769,7 +769,7 @@ function Editor({ initial, language, languages, onLanguageChange }: EditorProps)
                         <Icon aria-hidden size={18} />
                         <span className="editorial-block-name">{blockLabels(`types.${block.type}`)}</span>
                         <span className="editorial-block-summary">{blockSummary(block)}</span>
-                      </button>
+                      </UnstyledButton>
                       {canEdit && (
                         <div className="editorial-block-tools">
                           <Button type="button" variant="ghost" size="icon" aria-label={t('editor.moveUp')} title={t('editor.moveUp')} disabled={index === 0} onClick={() => move(block.id, -1)}>

@@ -25,6 +25,7 @@ import { ForecastDealsDialog, type DrillDown } from './ForecastDealsDialog'
 import { PageHeader } from '@/components/ui/page-header'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Page } from '@/components/ui/page'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 function useMonthLabel() {
   const formatting = useRecordFormatting()
@@ -314,14 +315,13 @@ interface DrillButtonProps {
 function DrillButton({ disabled, label, onClick, children }: DrillButtonProps) {
   if (disabled) return <span className="text-muted-foreground">{children}</span>
   return (
-    <button
-      type="button"
+    <UnstyledButton
       title={label}
       onClick={onClick}
       className="w-full rounded text-right underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       {children}
       <span className="sr-only">{label}</span>
-    </button>
+    </UnstyledButton>
   )
 }

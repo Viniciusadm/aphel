@@ -21,6 +21,7 @@ import { matchesQuery } from './matching'
 import type { CommandGroup, PaletteCommand, PaletteMode } from './types'
 import { Spinner } from '@/components/ui/spinner'
 import { InlineInput } from '@/components/ui/inline-input'
+import { Button } from '@/components/ui/button'
 
 const SEARCH_DEBOUNCE_MS = 200
 const SEARCH_LIMIT = 5
@@ -303,14 +304,13 @@ function PaletteBody({ mode, onModeChange, contextCommands, createActions }: Pal
       <DialogDescription className="sr-only">{t('dialog.description')}</DialogDescription>
       <div className="flex items-center gap-2 border-b px-3">
         {mode === 'create' ? (
-          <button
-            type="button"
+          <Button variant="ghost" size="icon-sm"
             onClick={() => changeMode('all')}
             className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             aria-label={t('dialog.back')}
           >
             <ArrowLeft className="size-4" aria-hidden />
-          </button>
+          </Button>
         ) : searching ? (
           <Spinner className="size-4 shrink-0 text-muted-foreground" />
         ) : (

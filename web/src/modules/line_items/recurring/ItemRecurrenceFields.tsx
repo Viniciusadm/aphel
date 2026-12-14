@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { formatCurrency, NativeSelect, useRecordFormatting } from '@/sdk'
 import { MAX_TERM_MONTHS, RECURRENCES, type Recurrence, type RecurringItemFields, type RecurringItemRequest } from './types'
+import { Label } from '@/components/ui/label'
 
 export interface ItemRecurrenceFieldsProps {
   item: RecurringItemFields
@@ -61,7 +62,7 @@ export function ItemRecurrenceFields({ item, currency, disabled, onSave }: ItemR
         ))}
       </NativeSelect>
       {recurring && (
-        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Label className="gap-1.5 text-xs leading-normal font-normal text-muted-foreground">
           <span>{t('item.term')}</span>
           <Input
             aria-label={t('item.termLabel')}
@@ -77,7 +78,7 @@ export function ItemRecurrenceFields({ item, currency, disabled, onSave }: ItemR
             }}
           />
           <span>{t('item.months')}</span>
-        </label>
+        </Label>
       )}
       {recurring && item.monthly_amount && (
         <span className="text-xs text-muted-foreground tabular-nums">

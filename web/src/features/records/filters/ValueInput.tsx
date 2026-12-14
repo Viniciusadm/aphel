@@ -17,6 +17,7 @@ import { CURRENT_USER_VALUE, MAX_LIST_VALUES, MAX_RELATIVE_DAYS } from './model'
 import { NativeSelect } from './NativeSelect'
 import { InlineInput } from '@/components/ui/inline-input'
 import { Label } from '@/components/ui/label'
+import { Button } from '@/components/ui/button'
 
 export interface ValueInputProps {
   field: FieldDefinition
@@ -282,14 +283,13 @@ function RecordListInput({ field, values, label, onChange }: ListInputProps) {
           {ids.map((id) => (
             <span key={id} className="inline-flex max-w-full items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs">
               <RecordChipLabel recordType={recordType} id={id} />
-              <button
-                type="button"
+              <Button variant="ghost" size="icon-xs"
                 className="rounded-sm text-muted-foreground hover:text-foreground"
                 aria-label={t('filters.removeValue', { value: id })}
                 onClick={() => onChange(values.filter((existing) => textOf(existing) !== id))}
               >
                 <X className="size-3" aria-hidden />
-              </button>
+              </Button>
             </span>
           ))}
         </div>
@@ -343,14 +343,13 @@ function TagListInput({ field, values, label, onChange }: ListInputProps) {
           className="inline-flex max-w-full items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs"
         >
           <span className="truncate">{textOf(item)}</span>
-          <button
-            type="button"
+          <Button variant="ghost" size="icon-xs"
             className="rounded-sm text-muted-foreground hover:text-foreground"
             aria-label={t('filters.removeValue', { value: textOf(item) })}
             onClick={() => onChange(values.filter((existing) => existing !== item))}
           >
             <X className="size-3" aria-hidden />
-          </button>
+          </Button>
         </span>
       ))}
       <InlineInput

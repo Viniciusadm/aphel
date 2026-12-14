@@ -17,7 +17,7 @@ import {
 import type { FieldFormContext, FieldFormValues } from '../lib/form'
 import { ChoiceSelect, FieldMessage, FormField, type Choice } from './FormControls'
 import { describedBy } from '../lib/aria'
-import { Checkbox } from '@/components/ui/checkbox'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 interface TypeSettingsProps {
   fieldType: FieldType
@@ -191,19 +191,19 @@ function DefaultValueInput({ fieldType, control, register, errors, optionChoices
             ) : (
               <div className="flex flex-wrap gap-x-4 gap-y-2">
                 {optionChoices.map((choice) => (
-                  <label key={choice.value} className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                      checked={field.value.includes(choice.value)}
-                      onCheckedChange={(checked) =>
+                  <ToggleField
+                    key={choice.value}
+                    className="flex gap-2 text-sm"
+                    label={choice.label}
+                    checked={field.value.includes(choice.value)}
+                    onCheckedChange={(checked) =>
                         field.onChange(
                           checked === true
                             ? [...field.value, choice.value]
                             : field.value.filter((value) => value !== choice.value),
                         )
                       }
-                    />
-                    {choice.label}
-                  </label>
+                  />
                 ))}
               </div>
             )}

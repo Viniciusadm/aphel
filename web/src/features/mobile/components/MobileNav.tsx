@@ -4,6 +4,7 @@ import { NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
 import { useAvailableSidebarEntries } from '@/app/layout/sidebar-entries'
 import { TODAY_PATH } from '../routes'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 interface NavTarget {
   key: 'today' | 'search'
@@ -52,10 +53,10 @@ export function MobileNav({ onOpenMenu }: MobileNavProps) {
           </NavLink>
         )}
         <NavItem target={search} />
-        <button type="button" onClick={onOpenMenu} className={ITEM_CLASS} aria-haspopup="dialog">
+        <UnstyledButton onClick={onOpenMenu} className={ITEM_CLASS} aria-haspopup="dialog">
           <Menu className="size-5" aria-hidden="true" />
           {t('nav.more')}
-        </button>
+        </UnstyledButton>
       </div>
     </nav>
   )

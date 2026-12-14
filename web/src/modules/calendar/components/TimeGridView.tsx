@@ -15,6 +15,7 @@ import { layoutDay } from '../lib/layout'
 import { eventDuration, type CalendarEntry } from '../lib/events'
 import { CREATE_SNAP_MINUTES, snapMinutes } from '../lib/range'
 import { CalendarEvent } from './CalendarEvent'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export const COLUMN_DROP_PREFIX = 'col:'
 export const HOUR_HEIGHT = 48
@@ -124,9 +125,8 @@ export function TimeGridView({
       <div className="grid border-b bg-muted/40" style={columns}>
         <div />
         {days.map((key) => (
-          <button
+          <UnstyledButton
             key={key}
-            type="button"
             onClick={() => onOpenDay(key)}
             aria-label={formatDayTitle(key, formatting.locale)}
             className="flex min-w-0 flex-col items-center border-l px-1 py-1.5 text-xs hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -140,7 +140,7 @@ export function TimeGridView({
             >
               {formatDayNumber(key)}
             </span>
-          </button>
+          </UnstyledButton>
         ))}
       </div>
       <div ref={scroller} className="max-h-[70vh] overflow-y-auto">

@@ -35,6 +35,7 @@ import { flattenFolders, folderPath } from './folders'
 import { FilterBar } from '@/components/ui/filter-bar'
 import { useIsMobile } from '@/lib/use-media-query'
 import { FileButton } from '@/components/ui/file-drop'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 type View = 'grid' | 'list'
 
@@ -145,8 +146,7 @@ export function MediaLibraryPage() {
     const Icon = icon === 'all' ? Images : active ? FolderOpen : Folder
     return (
       <li key={value}>
-        <button
-          type="button"
+        <UnstyledButton
           aria-current={active ? 'true' : undefined}
           onClick={() => pickFolder(value)}
           style={{ paddingLeft: `${0.75 + depth * 1}rem` }}
@@ -157,7 +157,7 @@ export function MediaLibraryPage() {
         >
           <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className="truncate">{label}</span>
-        </button>
+        </UnstyledButton>
       </li>
     )
   }
@@ -341,8 +341,7 @@ export function MediaLibraryPage() {
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
               {list.map((asset) => (
                 <li key={asset.id} className="relative">
-                  <button
-                    type="button"
+                  <UnstyledButton
                     className={cn(
                       'grid w-full gap-1 rounded-md border bg-card p-1.5 text-left text-sm hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                       selected.includes(asset.id) && 'border-primary',
@@ -352,7 +351,7 @@ export function MediaLibraryPage() {
                   >
                     <MediaThumbnail asset={asset} className="flex aspect-[4/3] w-full items-center justify-center rounded-sm bg-muted object-cover text-muted-foreground" />
                     <span className="truncate px-1">{asset.name}</span>
-                  </button>
+                  </UnstyledButton>
                   {canManage && (
                     <Checkbox
                       className="absolute top-3 left-3 bg-background"
@@ -371,8 +370,7 @@ export function MediaLibraryPage() {
                   {canManage && (
                     <Checkbox aria-label={t('bulk.select', { name: asset.name })} checked={selected.includes(asset.id)} onCheckedChange={() => toggle(asset.id)} />
                   )}
-                  <button
-                    type="button"
+                  <UnstyledButton
                     className="grid min-w-0 flex-1 grid-cols-[3rem_minmax(0,1fr)] items-center gap-3 text-left text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:grid-cols-[3rem_minmax(0,1fr)_5rem_7rem]"
                     aria-label={t('library.edit', { name: asset.name })}
                     onClick={() => setEditing(asset)}
@@ -381,7 +379,7 @@ export function MediaLibraryPage() {
                     <span className="truncate font-medium">{asset.name}</span>
                     <span className="hidden text-xs text-muted-foreground sm:block">{typeLabel(asset, t('library.file'))}</span>
                     <span className="hidden text-xs text-muted-foreground sm:block">{dateFormat.format(new Date(asset.created_at))}</span>
-                  </button>
+                  </UnstyledButton>
                 </li>
               ))}
             </ul>

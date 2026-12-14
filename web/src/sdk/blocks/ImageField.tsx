@@ -17,6 +17,7 @@ import { useImagesInUse } from './imageUsage'
 import type { BlockRecord } from './api'
 import { IMAGE_TYPES } from './blocks'
 import { FileButton } from '@/components/ui/file-drop'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 interface ImageFieldProps {
   label?: string
@@ -118,25 +119,23 @@ export function ImageField({ label, record, value, onChange, onAsset, disabled }
                 {others.map((attachment) => (
                   <li key={attachment.id} className="blocks-library-entry">
                     {!inUse.has(attachment.file.id) && (
-                      <button
-                        type="button"
+                      <Button variant="ghost" size="icon-xs"
                         className="blocks-library-remove"
                         aria-label={t('images.delete', { name: attachment.file.original_name })}
                         title={t('images.delete', { name: attachment.file.original_name })}
                         onClick={() => setRemoving({ id: attachment.id, name: attachment.file.original_name })}
                       >
                         <Trash2 aria-hidden size={12} />
-                      </button>
+                      </Button>
                     )}
-                    <button
-                      type="button"
+                    <UnstyledButton
                       className="blocks-library-item"
                       aria-label={t('images.pick', { name: attachment.file.original_name })}
                       title={attachment.file.original_name}
                       onClick={() => onChange(attachment.file.id)}
                     >
                       <img src={fileDownloadUrl(attachment.file.id)} alt="" loading="lazy" />
-                    </button>
+                    </UnstyledButton>
                   </li>
                 ))}
               </ul>

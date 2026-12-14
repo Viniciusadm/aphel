@@ -210,14 +210,13 @@ function LinkedRecords({
             </span>
           )}
           {editable && (
-            <button
-              type="button"
+            <Button variant="ghost" size="icon-xs"
               className="rounded-sm opacity-70 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               aria-label={t('links.unlink')}
               onClick={() => onRemove(record)}
             >
               <X className="size-3" />
-            </button>
+            </Button>
           )}
         </Badge>
       ))}

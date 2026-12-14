@@ -10,6 +10,7 @@ import { BLOCK_ICONS, blockIcon } from './blockIcons'
 import { BLOCK_TYPES, CONTAINER_TYPES, RECORD_TYPES, SITE_TYPES, newPluginBlock, type Block, type BlockType } from './blocks'
 import { localized, useCollections, useEmbeds, usePluginBlocks } from './api'
 import { useBlockScope, type BlockScope } from './scope'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 interface AddBlockProps {
   onAdd: (type: BlockType) => void
@@ -61,9 +62,9 @@ export function AddBlock({ onAdd, disabled, compact, allowContainers = true, sco
     >
       <PopoverTrigger asChild>
         {compact ? (
-          <button type="button" className="blocks-insert" disabled={disabled} aria-label={t('editor.addHere')} title={t('editor.addHere')}>
+          <UnstyledButton className="blocks-insert" disabled={disabled} aria-label={t('editor.addHere')} title={t('editor.addHere')}>
             <Plus aria-hidden size={14} />
-          </button>
+          </UnstyledButton>
         ) : (
           <Button type="button" variant="outline" className="blocks-add" disabled={disabled}>
             <Plus aria-hidden />
@@ -97,8 +98,7 @@ export function AddBlock({ onAdd, disabled, compact, allowContainers = true, sco
                   const Icon = BLOCK_ICONS[type] ?? blockIcon(type)
                   return (
                     <li key={type}>
-                      <button
-                        type="button"
+                      <UnstyledButton
                         className="blocks-type"
                         onClick={() => choose(type)}
                       >
@@ -107,7 +107,7 @@ export function AddBlock({ onAdd, disabled, compact, allowContainers = true, sco
                           <strong>{t(`types.${type}`)}</strong>
                           <small>{t(`types.${type}Help`)}</small>
                         </span>
-                      </button>
+                      </UnstyledButton>
                     </li>
                   )
                 })}
@@ -122,8 +122,7 @@ export function AddBlock({ onAdd, disabled, compact, allowContainers = true, sco
                 const Icon = blockIcon(definition.type)
                 return (
                   <li key={definition.type}>
-                    <button
-                      type="button"
+                    <UnstyledButton
                       className="blocks-type"
                       onClick={() => {
                         setOpen(false)
@@ -136,7 +135,7 @@ export function AddBlock({ onAdd, disabled, compact, allowContainers = true, sco
                         <strong>{localized(definition.label, i18n.language) || definition.type}</strong>
                         <small>{localized(definition.description, i18n.language)}</small>
                       </span>
-                    </button>
+                    </UnstyledButton>
                   </li>
                 )
               })}

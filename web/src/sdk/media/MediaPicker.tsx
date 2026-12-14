@@ -11,6 +11,7 @@ import { fileDownloadUrl } from '@/features/files'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { mediaApi, mediaKeys, type MediaAsset, useMediaAssets } from './api'
 import { FileButton } from '@/components/ui/file-drop'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export function MediaThumbnail({ asset, className }: { asset: MediaAsset; className?: string }) {
   if (asset.file && asset.content_type?.startsWith('image/')) {
@@ -92,8 +93,7 @@ export function MediaPicker({ open, onOpenChange, onPick, images = true, canUplo
           <ul className="grid max-h-[60vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-4">
             {list.map((asset) => (
               <li key={asset.id}>
-                <button
-                  type="button"
+                <UnstyledButton
                   disabled={busy || !asset.file}
                   className="grid w-full gap-1 rounded-md border bg-card p-1 text-left text-xs hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
                   aria-label={t('picker.pick', { name: asset.name })}
@@ -101,7 +101,7 @@ export function MediaPicker({ open, onOpenChange, onPick, images = true, canUplo
                 >
                   <MediaThumbnail asset={asset} className="flex aspect-[4/3] w-full items-center justify-center rounded-sm bg-muted object-cover text-muted-foreground" />
                   <span className="truncate px-1">{asset.name}</span>
-                </button>
+                </UnstyledButton>
               </li>
             ))}
           </ul>

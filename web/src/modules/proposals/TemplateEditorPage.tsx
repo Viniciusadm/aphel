@@ -25,6 +25,7 @@ import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
 import { Spinner } from '@/components/ui/spinner'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const DEBOUNCE_MS = 450
 const SYNTAX_SAMPLES = [
@@ -390,8 +391,7 @@ function IssuesPanel({ id, issues, checking, empty, onFocusIssue }: IssuesPanelP
       <ul className="grid gap-0.5">
         {issues.map((issue, index) => (
           <li key={`${issue.line}-${issue.column}-${index}`}>
-            <button
-              type="button"
+            <UnstyledButton
               className="w-full rounded px-1 py-0.5 text-left text-xs hover:bg-destructive/10"
               aria-label={t('editor.goToIssue', { line: issue.line, column: issue.column })}
               onClick={() => onFocusIssue(issue)}
@@ -399,7 +399,7 @@ function IssuesPanel({ id, issues, checking, empty, onFocusIssue }: IssuesPanelP
               <span className="font-medium">{t('editor.issueAt', { line: issue.line, column: issue.column })}</span>
               {': '}
               {t(`issues.${issue.code}`, { variable: issue.variable ?? '' })}
-            </button>
+            </UnstyledButton>
           </li>
         ))}
       </ul>

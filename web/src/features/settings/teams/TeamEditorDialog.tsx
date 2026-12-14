@@ -15,9 +15,9 @@ import { applyApiError } from '../lib/errors'
 import { teamSchema, type TeamValues } from '../lib/schemas'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { parentOptions } from './hierarchy'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
 import { SearchInput } from '@/components/ui/search-input'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 const NO_PARENT = 'none'
 
@@ -164,25 +164,23 @@ export function TeamEditorDialog({ team, teams, members, onClose }: TeamEditorDi
                   const current = assignment[member.user_id]
                   return (
                     <li key={member.user_id} className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5">
-                      <label className="flex min-w-0 items-center gap-2 text-sm">
-                        <Checkbox
-                          checked={Boolean(current)}
-                          aria-label={`${t('teams.editor.member')}: ${member.display_name}`}
-                          onCheckedChange={(checked) => toggleMember(member.user_id, checked === true)}
-                        />
-                        <span className="truncate">
+                      <ToggleField
+                        className="flex min-w-0 gap-2 text-sm"
+                        label={<><span className="truncate">
                           {member.display_name} <span className="text-muted-foreground">{member.email}</span>
-                        </span>
-                      </label>
-                      <label className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
-                        <Checkbox
-                          checked={current?.manager ?? false}
-                          disabled={!current}
-                          aria-label={`${t('teams.editor.manager')}: ${member.display_name}`}
-                          onCheckedChange={(checked) => toggleManager(member.user_id, checked === true)}
-                        />
-                        {t('teams.editor.manager')}
-                      </label>
+                        </span></>}
+                        checked={Boolean(current)}
+                        onCheckedChange={(checked) => toggleMember(member.user_id, checked === true)}
+                        controlProps={{ 'aria-label': `${t('teams.editor.member')}: ${member.display_name}` }}
+                      />
+                      <ToggleField
+                        className="flex shrink-0 gap-2 text-sm text-muted-foreground"
+                        label={t('teams.editor.manager')}
+                        checked={current?.manager ?? false}
+                        onCheckedChange={(checked) => toggleManager(member.user_id, checked === true)}
+                        disabled={!current}
+                        controlProps={{ 'aria-label': `${t('teams.editor.manager')}: ${member.display_name}` }}
+                      />
                     </li>
                   )
                 })}

@@ -60,7 +60,7 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 
 | Export | Notes |
 | --- | --- |
-| `Button` | `variant`: `default`, `destructive`, `outline`, `secondary`, `ghost`, `link`. `size`: `default`, `sm`, `lg`, `icon`. `asChild` renders the child element (for links). |
+| `Button` | `variant`: `default`, `destructive`, `outline`, `secondary`, `ghost`, `link`. `size`: `default`, `sm`, `lg`, `icon`, `icon-sm` (28 px) and `icon-xs` (20 px, for the remove button inside a chip or tag). `asChild` renders the child element (for links). |
 | `Input`, `Textarea`, `Label`, `Checkbox`, `Switch` | Native element wrappers. |
 | `Field` | Label, description and error around a control. Props: `label`, `id?`, `description?`, `error?`, `required?`, `hideLabel?`, `labelAction?`, `inline?`, `className?`, `children` (nodes or a function receiving `{ id, 'aria-describedby', 'aria-invalid' }`). |
 | `FieldError` | Error text. |
@@ -109,7 +109,9 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `Badge` | `variant`: `default`, `secondary`, `destructive`, `success`, `warning`, `outline`; or `tone`: `neutral`, `primary`, `success`, `warning`, `destructive`. Also `size` (`sm`, `md`), `count`, `icon`. |
 | `StatusBadge` | A badge that requires `tone`; adds `struck`. |
 | `Avatar` | Props: `name`, `size?: 'sm' \| 'md' \| 'lg' \| 'xl'`. |
-| `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` | |
+| `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption` | `Table` draws its own bordered, scrolling container; `bare` gives only the `table` element, for a screen that already has one. |
+| `UnstyledButton` | A button with no look of its own (only `type="button"`, the focus ring and the disabled state), for clickable rows, tiles, swatches and calendar cells that bring their own classes. Prefer `Button` or `ItemButton` when they fit. |
+| `InlineInput`, `InlineTextarea` | Borderless text input and text area that take the look of the surrounding text, such as a title typed in place. |
 | `Pagination`, `PaginationSummary`, `PageSizeSelect` | `Pagination` props: `page`, `perPage`, `total`, `onPageChange`. |
 | `Chart` | Bar, line or pie chart with the theme's colors, tooltip and legend. Props: `kind: 'bar' \| 'line' \| 'pie'`, `data`, `categoryKey`, `series: { key, label, tone?, faded?, dashed?, showValues? }[]`, `label` (read by screen readers), `layout?: 'columns' \| 'rows'` (rows: horizontal bars), `height?`, `legend?`, `categoryWidth?`, `formatValue?`, `formatAxis?`, `renderTooltip?(datum)` (tooltip content for one category), `integer?` (whole-number axis), `hideValueAxis?`. `tone` is `primary`, `muted`, `success`, `warning`, `destructive` or a palette index; without it series take the palette (`--chart-1` to `--chart-8`) in order. |
 

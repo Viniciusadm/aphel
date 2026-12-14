@@ -4,7 +4,6 @@ import { useId, useState } from 'react'
 import { api, fieldViolations, isApiError } from '@/api'
 import { notifyError, notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { FieldError } from '@/components/ui/field-error'
@@ -288,15 +287,15 @@ export function TypeEditor({ kind, position, onClose }: { kind: DocumentType | n
             <legend className="mb-1 text-sm font-medium">{t('editor.recordTypes')}</legend>
             <div className="flex flex-wrap gap-4">
               {ownerTypes.map((entity) => (
-                <label key={entity.record_type} className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={draft.record_types.includes(entity.record_type)}
-                    onCheckedChange={(checked) =>
+                <ToggleField
+                  key={entity.record_type}
+                  className="flex gap-2 text-sm"
+                  label={typeName(entity.record_type)}
+                  checked={draft.record_types.includes(entity.record_type)}
+                  onCheckedChange={(checked) =>
                       set({ record_types: checked === true ? [...draft.record_types, entity.record_type] : draft.record_types.filter((value) => value !== entity.record_type) })
                     }
-                  />
-                  {typeName(entity.record_type)}
-                </label>
+                />
               ))}
             </div>
             {errors.record_types && <FieldError>{errors.record_types}</FieldError>}

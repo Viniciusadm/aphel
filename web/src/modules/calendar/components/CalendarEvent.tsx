@@ -10,6 +10,7 @@ import type { CalendarRecord } from '../api'
 import { formatDateTime, useRecordFormatting } from '@/sdk'
 import { cn } from '@/lib/utils'
 import { categoryLabel, eventTimeLabel, isFinished } from '../lib/events'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export type CalendarEventVariant = 'chip' | 'block' | 'agenda'
 
@@ -45,8 +46,7 @@ export function CalendarEvent({ dragId, activity, variant, draggable, onReschedu
     >
       <Popover>
         <PopoverTrigger asChild>
-          <button
-            type="button"
+          <UnstyledButton
             {...dragAttributes}
             {...listeners}
             aria-label={t('event.label', { title: activity.title, time })}
@@ -64,7 +64,7 @@ export function CalendarEvent({ dragId, activity, variant, draggable, onReschedu
             <span className={cn('min-w-0 truncate font-medium', finished && 'text-muted-foreground line-through')}>
               {activity.title}
             </span>
-          </button>
+          </UnstyledButton>
         </PopoverTrigger>
         <PopoverContent className="grid gap-3">
           <div className="flex items-start gap-2">

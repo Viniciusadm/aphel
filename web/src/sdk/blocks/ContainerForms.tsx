@@ -15,6 +15,7 @@ import { MAX_DEPTH, blockProblems, blockSummary, duplicateBlock, newBlock, type 
 import { ImageField } from './ImageField'
 import { QueryFields } from './SiteForms'
 import type { BlockRecord } from './api'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 type Translate = ReturnType<typeof useModuleTranslation>
 
@@ -70,9 +71,9 @@ function ContainerFields({ block, record, onChange, disabled, t }: { block: Cont
             {() => (
               <div className="blocks-grid-layouts" role="radiogroup" aria-label={t('container.layout')}>
                 {GRID_LAYOUTS.map((layout) => (
-                  <button key={layout} type="button" role="radio" aria-checked={block.layout === layout} aria-label={layout} title={layout} className="blocks-grid-layout" disabled={disabled} onClick={() => onChange({ ...block, layout })}>
+                  <UnstyledButton key={layout} role="radio" aria-checked={block.layout === layout} aria-label={layout} title={layout} className="blocks-grid-layout" disabled={disabled} onClick={() => onChange({ ...block, layout })}>
                     <GridPreview layout={layout} />
-                  </button>
+                  </UnstyledButton>
                 ))}
               </div>
             )}
@@ -111,13 +112,13 @@ function Child({ block, index, count, depth, record, disabled, onChange, onMove,
   return (
     <li className="blocks-child" data-open={open || undefined}>
       <div className="blocks-child-row">
-        <button type="button" className="blocks-child-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <UnstyledButton className="blocks-child-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           <ChevronRight aria-hidden size={16} className="blocks-child-chevron" />
           {createElement(blockIcon(block.type), { 'aria-hidden': true, size: 16 })}
           <strong>{t(`types.${block.type}`)}</strong>
           <span className="blocks-child-summary">{blockSummary(block)}</span>
           {problems.length > 0 && <span className="blocks-child-problem">{t('container.needsAttention')}</span>}
-        </button>
+        </UnstyledButton>
         <span className="blocks-child-tools">
           <Button type="button" variant="ghost" size="icon" disabled={disabled || index === 0} aria-label={t('container.moveUp')} title={t('container.moveUp')} onClick={() => onMove(-1)}>
             <ArrowUp aria-hidden />

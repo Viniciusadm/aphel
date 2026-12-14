@@ -6,6 +6,7 @@ import type { ConflictDecision, PlanAction, PlanChange, PlanItem } from './api'
 import { isStructured, useValueDescriber } from './lib/describe-value'
 import { visibleChanges } from './lib/plan-changes'
 import { usePackageLabels } from './lib/labels'
+import { RadioGroup } from '@/components/ui/radio-group'
 
 const ACTION_VARIANT: Record<PlanAction, BadgeProps['variant']> = {
   create: 'success',
@@ -127,22 +128,13 @@ function ConflictBlock({ title, message, resolvable, decision, onDecisionChange 
     <div className="grid gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
       <p className="break-words">{message}</p>
       {resolvable ? (
-        <fieldset className="grid gap-1.5">
-          <legend className="mb-1 font-medium">{t('plan.decisionLegend', { name: title })}</legend>
-          {(['skip', 'apply'] as const).map((value) => (
-            <label key={value} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name={name}
-                value={value}
-                checked={decision === value}
-                className="size-4 accent-primary"
-                onChange={() => onDecisionChange(value)}
-              />
-              {t(`plan.decisions.${value}`)}
-            </label>
-          ))}
-        </fieldset>
+        <RadioGroup
+          name={name}
+          legend={t('plan.decisionLegend', { name: title })}
+          value={decision}
+          onValueChange={onDecisionChange}
+          options={(['skip', 'apply'] as const).map((value) => ({ value, label: t(`plan.decisions.${value}`) }))}
+        />
       ) : (
         <p className="font-medium">{t('plan.willSkip')}</p>
       )}

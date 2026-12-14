@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DialogForm } from '@/components/ui/dialog-form'
 import { Field } from '@/components/ui/field'
@@ -171,22 +170,22 @@ export function AgentDialog({ agent, onClose }: { agent: Agent | null; onClose: 
             <legend className="mb-1 text-sm font-medium">{t('agents.tools')}</legend>
             <p className="text-xs text-muted-foreground">{t('agents.toolsHelp')}</p>
             {(tools.data ?? []).map((tool) => (
-              <label key={tool.key} className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={draft.tools.includes(tool.key)}
-                  onCheckedChange={(checked) =>
-                    set('tools', checked === true ? [...draft.tools.filter((key) => key !== tool.key), tool.key] : draft.tools.filter((key) => key !== tool.key))
-                  }
-                />
-                <span className="flex flex-wrap items-center gap-2 font-medium">
+              <ToggleField
+                key={tool.key}
+                className="flex gap-2 text-sm"
+                label={<><span className="flex flex-wrap items-center gap-2 font-medium">
                   {tool.label}
                   {tool.for_customers ? (
                     <Badge variant="outline">{t('agents.customerTool')}</Badge>
                   ) : (
                     !tool.runs_in_assisted_mode && <Badge variant="secondary">{t('agents.writeTool')}</Badge>
                   )}
-                </span>
-              </label>
+                </span></>}
+                checked={draft.tools.includes(tool.key)}
+                onCheckedChange={(checked) =>
+                    set('tools', checked === true ? [...draft.tools.filter((key) => key !== tool.key), tool.key] : draft.tools.filter((key) => key !== tool.key))
+                  }
+              />
             ))}
           </fieldset>
           {schema.data && (

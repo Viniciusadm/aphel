@@ -17,6 +17,7 @@ import { HISTORY_PAGE_SIZE, bulkApi, bulkKeys, useBulkHistory, type BulkOperatio
 import { PageHeader } from '@/components/ui/page-header'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Page } from '@/components/ui/page'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 type BadgeVariant = 'secondary' | 'destructive' | 'success' | 'warning'
 
@@ -113,8 +114,7 @@ export function BulkHistoryPage() {
               {history.data.data.map((operation) => (
                 <TableRow key={operation.id} className="cursor-pointer" onClick={() => select(operation)}>
                   <TableCell className="grid gap-0.5">
-                    <button
-                      type="button"
+                    <UnstyledButton
                       className="w-fit text-left font-medium underline-offset-4 hover:underline"
                       onClick={(event) => {
                         event.stopPropagation()
@@ -122,7 +122,7 @@ export function BulkHistoryPage() {
                       }}
                     >
                       {actionLabel(operation.action)}
-                    </button>
+                    </UnstyledButton>
                     <BulkActionSummary operation={operation} />
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">{recordTypeLabel(operation.record_type)}</TableCell>

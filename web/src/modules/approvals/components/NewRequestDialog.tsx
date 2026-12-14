@@ -9,6 +9,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { SearchInput } from '@/components/ui/search-input'
 import { RequestApprovalDialog, entityLabel, useApprovalPolicies, useEntities, type RecordItem, type RecordsPage } from '@/sdk'
 import { cn } from '@/lib/utils'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const RESULTS_LIMIT = 8
 const ON_DEMAND = 'on_demand'
@@ -116,13 +117,12 @@ function NewRequestBody({ onOpenChange }: { onOpenChange: (open: boolean) => voi
           ) : (
             items.map((record) => (
               <li key={record.id}>
-                <button
-                  type="button"
+                <UnstyledButton
                   className={cn('flex min-h-11 w-full items-center px-3 py-2 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none')}
                   onClick={() => setPicked({ id: record.id, title: titleOf(record) })}
                 >
                   <span className="truncate">{titleOf(record)}</span>
-                </button>
+                </UnstyledButton>
               </li>
             ))
           )}

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Copy, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { AddBlock, blockIcon, blockSummary, isContainerBlock, newBlock, type Block } from '@/sdk/blocks'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 interface OutlineProps {
   blocks: Block[]
@@ -25,11 +26,11 @@ function Level({ blocks, parent, depth, props }: { blocks: Block[]; parent: stri
       {blocks.map((block, index) => (
         <li key={block.id} role="treeitem" aria-selected={props.selected === block.id}>
           <div className="site-outline-row" data-selected={props.selected === block.id || undefined} style={{ paddingLeft: `${0.35 + depth * 0.9}rem` }}>
-            <button type="button" className="site-outline-name" onClick={() => props.onSelect(block.id)}>
+            <UnstyledButton className="site-outline-name" onClick={() => props.onSelect(block.id)}>
               {createElement(blockIcon(block.type), { 'aria-hidden': true, size: 15 })}
               <span>{props.pluginLabel(block.type) ?? t(`types.${block.type}`)}</span>
               <small>{blockSummary(block)}</small>
-            </button>
+            </UnstyledButton>
             {props.selected === block.id && (
               <span className="site-outline-tools">
                 <Button type="button" size="icon" variant="ghost" disabled={props.disabled || index === 0} aria-label={site('siteEditor.moveUp')} title={site('siteEditor.moveUp')} onClick={() => props.onMove(block.id, -1)}>

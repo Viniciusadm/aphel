@@ -6,7 +6,6 @@ import { Controller, useForm, useWatch, type UseFormSetError } from 'react-hook-
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { isApiError } from '@/api'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DialogForm } from '@/components/ui/dialog-form'
 import { ToggleField } from '@/components/ui/toggle-field'
@@ -242,20 +241,19 @@ export function EndpointFormDialog({ endpoint, onClose, onCreated, onUpdated }: 
                           </span>
                           <div className="grid gap-1 sm:grid-cols-2">
                             {group.events.map((event) => (
-                              <label key={event.type} className="flex items-start gap-2 text-sm" title={event.description}>
-                                <Checkbox
-                                  className="mt-0.5"
-                                  checked={field.value.includes(event.type)}
-                                  onCheckedChange={(checked) =>
+                              <ToggleField
+                                key={event.type}
+                                className="flex items-start gap-2 text-sm"
+                                label={<span className="font-mono text-xs break-all" title={event.description}>{event.type}</span>}
+                                checked={field.value.includes(event.type)}
+                                onCheckedChange={(checked) =>
                                     field.onChange(
                                       checked === true
                                         ? [...field.value.filter((item) => item !== event.type), event.type]
                                         : field.value.filter((item) => item !== event.type),
                                     )
                                   }
-                                />
-                                <span className="font-mono text-xs break-all">{event.type}</span>
-                              </label>
+                              />
                             ))}
                           </div>
                         </div>

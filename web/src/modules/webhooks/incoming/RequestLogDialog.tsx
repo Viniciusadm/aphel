@@ -19,6 +19,7 @@ import {
   type IncomingWebhook,
   type RequestStatus,
 } from './api'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const STATUS_VARIANTS: Record<RequestStatus, 'success' | 'secondary' | 'destructive' | 'outline'> = {
   succeeded: 'success',
@@ -107,8 +108,7 @@ function RequestList({ webhookId, onSelect }: { webhookId: string; onSelect: (id
           <ul className="grid gap-2" aria-label={t('log.listLabel')}>
             {requests.data.data.map((request) => (
               <li key={request.id}>
-                <button
-                  type="button"
+                <UnstyledButton
                   className="flex w-full flex-col gap-1 rounded-md border bg-card px-3 py-2 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex-row sm:items-center sm:justify-between"
                   onClick={() => onSelect(request.id)}
                 >
@@ -121,7 +121,7 @@ function RequestList({ webhookId, onSelect }: { webhookId: string; onSelect: (id
                     {request.error_code ?? t('log.actionsSummary', { count: request.results.length })}
                     {request.ip ? ` · ${request.ip}` : ''}
                   </span>
-                </button>
+                </UnstyledButton>
               </li>
             ))}
           </ul>

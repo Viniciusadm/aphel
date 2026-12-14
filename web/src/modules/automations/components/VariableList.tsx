@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { VARIABLE_GROUPS, filterVariables, type TemplateVariable } from '../lib/variables'
 import { SearchInput } from '@/components/ui/search-input'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export interface VariableListProps {
   variables: TemplateVariable[]
@@ -36,15 +37,14 @@ export function VariableList({ variables, onPick }: VariableListProps) {
                   {t(`variables.groups.${group}`)}
                 </p>
                 {items.map((variable) => (
-                  <button
+                  <UnstyledButton
                     key={variable.path}
-                    type="button"
                     onClick={() => onPick(variable)}
                     className="grid gap-0.5 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-none"
                   >
                     <span className="truncate">{variable.label}</span>
                     <code className="truncate text-xs text-muted-foreground">{`{{${variable.path}}}`}</code>
-                  </button>
+                  </UnstyledButton>
                 ))}
               </div>
             )

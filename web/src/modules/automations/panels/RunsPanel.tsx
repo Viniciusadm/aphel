@@ -19,6 +19,7 @@ import { useAutomationLabels } from '../lib/labels'
 import { RUN_STATUSES, type Automation, type AutomationCatalog, type AutomationRunDetails, type RunStatus, type StepSpec } from '../types'
 import { Field } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export interface RunsPanelProps {
   automation: Automation
@@ -58,8 +59,7 @@ export function RunsPanel({ automation, catalog, schema, draftSteps }: RunsPanel
         <ul className="grid gap-2" aria-label={t('runs.listLabel')}>
           {runs.data.data.map((run) => (
             <li key={run.id}>
-              <button
-                type="button"
+              <UnstyledButton
                 onClick={() => setOpenRun(run.id)}
                 className="grid w-full gap-1 rounded-lg border bg-card p-3 text-left transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:items-center sm:gap-3"
               >
@@ -81,7 +81,7 @@ export function RunsPanel({ automation, catalog, schema, draftSteps }: RunsPanel
                   )}
                 </span>
                 <span className="text-xs text-muted-foreground tabular-nums">{formatDateTime(run.started_at, formatting)}</span>
-              </button>
+              </UnstyledButton>
             </li>
           ))}
         </ul>

@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { usePreferences, useUpdatePreferences } from '@/features/command-palette/preferences/api'
 import { CORE_UI } from '@/kernel/modules/ui-plugin-context'
 import { SETTINGS_MANAGE } from '../lib/permissions'
+import { OptionCard } from '@/components/ui/option-card'
 
 type UiPlugin = components['schemas']['UiPluginResponse']
 
@@ -78,24 +79,19 @@ export function AppearancePage() {
         {options.map((option) => {
           const id = `${groupId}-${option.value || 'organization'}`
           return (
-            <label key={id} htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-md border p-4 has-[:checked]:border-primary-solid">
-              <input
-                id={id}
-                type="radio"
-                name={groupId}
-                className="mt-1"
-                checked={stored === option.value}
-                onChange={() => choose(option.value)}
-              />
-              <span className="grid min-w-0 gap-1">
-                <span className="flex flex-wrap items-center gap-2 font-medium">
-                  {option.label}
-                  {option.plugin && <Swatches colors={option.plugin.preview} />}
-                </span>
-                {option.description && <span className="text-sm text-muted-foreground">{option.description}</span>}
-                {option.plugin?.has_screens && <span className="text-xs text-warning">{t('runsCode')}</span>}
-              </span>
-            </label>
+            <OptionCard
+              key={id}
+              type="radio"
+              name={groupId}
+              value={option.value}
+              checked={stored === option.value}
+              onChange={() => choose(option.value)}
+              title={option.label}
+              description={option.description || undefined}
+              badge={option.plugin ? <Swatches colors={option.plugin.preview} /> : undefined}
+            >
+              {option.plugin?.has_screens && <span className="text-xs text-warning">{t('runsCode')}</span>}
+            </OptionCard>
           )
         })}
       </fieldset>

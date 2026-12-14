@@ -20,6 +20,8 @@ const buttonVariants = cva(
         sm: 'h-(--control-height-sm) rounded-(--button-radius) px-3 text-xs',
         lg: 'h-(--control-height-lg) rounded-(--button-radius) px-6',
         icon: 'size-(--control-height-md)',
+        'icon-sm': 'size-7 rounded-md',
+        'icon-xs': 'size-5 rounded-full max-md:min-h-0 max-md:min-w-0 [&_svg:not([class*=\'size-\'])]:size-3.5',
       },
     },
     defaultVariants: {

@@ -24,6 +24,7 @@ import { joinDuration } from './lib/format'
 import type { CallSession, CallSessionItem, StartedCall } from './types'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const CONTACT = 'people.person'
 
@@ -377,8 +378,7 @@ function QueueList({
             const current = entry.position === session.position && session.status === 'active'
             return (
               <li key={entry.position}>
-                <button
-                  type="button"
+                <UnstyledButton
                   disabled={disabled || current}
                   onClick={() => onPick(entry.position)}
                   aria-current={current ? 'step' : undefined}
@@ -396,7 +396,7 @@ function QueueList({
                   )}
                   <span className="min-w-0 flex-1 truncate">{entry.contact_name ?? t('session.unknownContact')}</span>
                   <span className="sr-only">{t(`session.itemStatus.${entry.status}`)}</span>
-                </button>
+                </UnstyledButton>
               </li>
             )
           })}

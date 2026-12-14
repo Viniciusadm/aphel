@@ -34,6 +34,7 @@ import { ChannelIcon, StatusBadge } from './shared'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
 import { PageAction } from '@/components/ui/page-action'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const ALL = '__all__'
 const ASSIGNEE_FILTERS: AssigneeFilter[] = ['any', 'me', 'none']
@@ -257,8 +258,7 @@ function ConversationRow({
   const name = peerLabel(conversation)
   return (
     <li>
-      <button
-        type="button"
+      <UnstyledButton
         onClick={onSelect}
         aria-current={active ? 'true' : undefined}
         className={cn(
@@ -287,7 +287,7 @@ function ConversationRow({
             {showStatus && <StatusBadge status={conversation.status} />}
           </span>
         </span>
-      </button>
+      </UnstyledButton>
     </li>
   )
 }

@@ -9,6 +9,7 @@ import { useNavigationPreferences } from '@/features/settings/navigation/api'
 import { cn } from '@/lib/utils'
 import { DEFAULT_NAV_SECTION, useNavSections } from '@/kernel/modules/navigation'
 import { arrangeSidebarEntries, useAvailableSidebarEntries, type SidebarEntry } from './sidebar-entries'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 interface SidebarNavProps {
   collapsed?: boolean
@@ -106,8 +107,7 @@ function GroupSection({
   return (
     <div className="flex flex-col gap-1">
       <SidebarLink asChild className="w-full text-left">
-        <button
-          type="button"
+        <UnstyledButton
           aria-expanded={expanded}
           aria-controls={contentId}
           onClick={() => setDisclosure({ path: location.pathname, open: !expanded })}
@@ -115,7 +115,7 @@ function GroupSection({
           {node.icon}
           <span className="flex-1 truncate">{node.label}</span>
           <ChevronDown className={cn('size-4 shrink-0 transition-transform', !expanded && '-rotate-90')} aria-hidden />
-        </button>
+        </UnstyledButton>
       </SidebarLink>
       {expanded && <div id={contentId} className="grid gap-1">
         {node.entries.map((entry) => (

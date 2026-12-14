@@ -10,6 +10,7 @@ import { asFieldsMessageKey } from '../lib/errors'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { ColorPicker } from '@/components/ui/color-picker'
+import { Label } from '@/components/ui/label'
 
 interface FieldMessageProps {
   id: string
@@ -86,9 +87,7 @@ export function CheckboxField({ id, label, hint, error, disabled, inputProps }: 
         {...inputProps}
       />
       <div className="grid gap-1">
-        <label htmlFor={id} className="text-sm leading-none font-medium">
-          {label}
-        </label>
+        <Label htmlFor={id}>{label}</Label>
         {error ? (
           <FieldMessage id={`${id}-error`} message={error} />
         ) : (

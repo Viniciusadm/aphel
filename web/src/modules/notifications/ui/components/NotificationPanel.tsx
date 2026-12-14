@@ -17,6 +17,7 @@ import {
 } from '@/modules/notifications/ui/api'
 import { isDownloadLink, notificationHeadline, notificationSubject } from '@/modules/notifications/ui/lib/content'
 import { relativeTime } from '@/modules/notifications/ui/lib/time'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 interface NotificationPanelProps {
   unreadCount: number
@@ -136,8 +137,7 @@ function NotificationItem({ notification, onNavigate }: { notification: Notifica
 
   return (
     <li className={cn('relative', !notification.read && 'bg-accent/40')}>
-      <button
-        type="button"
+      <UnstyledButton
         onClick={open}
         className="grid w-full gap-0.5 px-3 py-2.5 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent"
       >
@@ -152,7 +152,7 @@ function NotificationItem({ notification, onNavigate }: { notification: Notifica
         <time dateTime={notification.created_at} className="text-xs text-muted-foreground">
           {relativeTime(notification.created_at, formatting.locale)}
         </time>
-      </button>
+      </UnstyledButton>
     </li>
   )
 }

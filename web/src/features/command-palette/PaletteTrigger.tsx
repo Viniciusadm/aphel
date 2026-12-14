@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { KeybindingHint, ariaKeyShortcut, useActionKeys } from '@/kernel/keybindings'
 import { cn } from '@/lib/utils'
 import { useCommandPalette } from './context'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export function PaletteTrigger({ className }: { className?: string }) {
   const { t } = useTranslation('command-palette')
@@ -10,8 +11,7 @@ export function PaletteTrigger({ className }: { className?: string }) {
   const keys = useActionKeys('core.palette')
 
   return (
-    <button
-      type="button"
+    <UnstyledButton
       onClick={() => openPalette()}
       aria-label={t('trigger.label')}
       aria-keyshortcuts={ariaKeyShortcut(keys)}
@@ -26,6 +26,6 @@ export function PaletteTrigger({ className }: { className?: string }) {
       <span className="hidden sm:inline-flex" aria-hidden>
         <KeybindingHint action="core.palette" />
       </span>
-    </button>
+    </UnstyledButton>
   )
 }

@@ -8,6 +8,8 @@ import { Paintbrush } from 'lucide-react'
 import { useSiteStyles, type PaletteToken } from './api'
 import { isContainer, type Block, type BlockStyle, type SpaceStep, type StyleDevice } from './blocks'
 import { ColorPicker } from '@/components/ui/color-picker'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
+import { Label } from '@/components/ui/label'
 
 type Translate = ReturnType<typeof useModuleTranslation>
 
@@ -52,11 +54,10 @@ function ColorChoice({ label, value, palette, onChange, disabled, t }: { label: 
     <Field label={label}>
       {() => (
         <div className="blocks-swatches" role="radiogroup" aria-label={label}>
-          <button type="button" role="radio" aria-checked={!value} className="blocks-swatch blocks-swatch-none" title={t('style.none')} aria-label={t('style.none')} disabled={disabled} onClick={() => onChange(undefined)} />
+          <UnstyledButton role="radio" aria-checked={!value} className="blocks-swatch blocks-swatch-none" title={t('style.none')} aria-label={t('style.none')} disabled={disabled} onClick={() => onChange(undefined)} />
           {palette.map((color) => (
-            <button
+            <UnstyledButton
               key={color.slug}
-              type="button"
               role="radio"
               aria-checked={value === color.slug}
               className="blocks-swatch"
@@ -67,10 +68,10 @@ function ColorChoice({ label, value, palette, onChange, disabled, t }: { label: 
               onClick={() => onChange(color.slug)}
             />
           ))}
-          <label className="blocks-swatch blocks-swatch-custom" title={t('style.custom')}>
+          <Label className="blocks-swatch blocks-swatch-custom" title={t('style.custom')}>
             <span className="sr-only">{t('style.custom')}</span>
             <ColorPicker className="absolute inset-0 size-full border-0 p-0 opacity-0" value={custom} fallback="#888888" disabled={disabled} onValueChange={onChange} />
-          </label>
+          </Label>
         </div>
       )}
     </Field>

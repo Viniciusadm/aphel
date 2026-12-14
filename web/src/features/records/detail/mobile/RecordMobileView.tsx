@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import type { RecordBackLink } from '../RecordHeader'
 import { RECORD_TAB_PARAM } from '../use-active-tab'
 import type { RecordTab } from '../types'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export interface RecordMobileViewProps {
   title: string
@@ -147,14 +148,13 @@ export function RecordMobileView({
       </header>
       {headerSlot}
       {overview ?? summaryPanel}
-      {!overview && <button
-        type="button"
+      {!overview && <UnstyledButton
         onClick={() => setDetailsOpen(true)}
         className="flex min-h-12 items-center justify-between rounded-lg border bg-card px-4 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {t('mobile.allDetails')}
         <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-      </button>}
+      </UnstyledButton>}
       <BottomSheet open={actionsOpen} onOpenChange={setActionsOpen} title={t('mobile.actions')}>
         <div className={SHEET_ACTIONS}>{actions}</div>
       </BottomSheet>

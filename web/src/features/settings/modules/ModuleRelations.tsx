@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import type { ModuleInfo } from '@/kernel/modules/api'
 import { moduleAnchor } from './chain'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 type Link = { key: string; enabled: boolean }
 
@@ -57,9 +58,9 @@ export function ModuleRelations({ module, nameOf, exists }: ModuleRelationsProps
                 return (
                   <li key={link.key}>
                     {exists(link.key) ? (
-                      <button type="button" className="rounded-md focus-visible:outline-2" onClick={() => jump(link.key)}>
+                      <UnstyledButton className="rounded-md focus-visible:outline-2" onClick={() => jump(link.key)}>
                         {content}
-                      </button>
+                      </UnstyledButton>
                     ) : (
                       content
                     )}

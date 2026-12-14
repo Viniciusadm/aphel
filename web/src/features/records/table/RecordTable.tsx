@@ -29,6 +29,8 @@ import { useSlotEntries } from '@/kernel/modules/slots'
 import { resolveColumnFields } from './columns'
 import { MAX_SORTS } from './query'
 import { Label } from '@/components/ui/label'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
+import { Table } from '@/components/ui/table'
 
 const features = tableFeatures({ rowSortingFeature, rowSelectionFeature })
 type Features = typeof features
@@ -191,17 +193,17 @@ export function RecordTable({
       <summary className="min-h-8 cursor-pointer text-sm font-medium">{t('table.sortOptions')}</summary>
       <div className="grid gap-2 pt-3">{fields.filter((field) => field.is_sortable).map((field) => {
         const current = sort.find((item) => item.field === field.key)
-        return <button key={field.key} type="button" className="flex min-h-11 items-center justify-between gap-2 rounded-md px-2 text-left text-sm hover:bg-muted" onClick={() => {
+        return <UnstyledButton key={field.key} className="flex min-h-11 items-center justify-between gap-2 rounded-md px-2 text-left text-sm hover:bg-muted" onClick={() => {
           const others = sort.filter((item) => item.field !== field.key)
           onSortChange(current?.direction === 'desc' ? others : [{ field: field.key, direction: current ? 'desc' as const : 'asc' as const }, ...others].slice(0, MAX_SORTS))
-        }}>{field.label}{current && <span>{current.direction === 'asc' ? '↑' : '↓'} {sort.findIndex((item) => item.field === field.key) + 1}</span>}</button>
+        }}>{field.label}{current && <span>{current.direction === 'asc' ? '↑' : '↓'} {sort.findIndex((item) => item.field === field.key) + 1}</span>}</UnstyledButton>
       })}</div>
     </details>}
     {selectable && (table.getIsSomePageRowsSelected() || table.getIsAllPageRowsSelected()) && <Label className="min-h-11 gap-3 font-normal"><Checkbox checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? 'indeterminate' : false} disabled={isLoading || !rows.length} onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)} />{t('table.selectPage')}</Label>}
     {isLoading ? Array.from({ length: 3 }, (_, index) => <Skeleton key={index} className="h-40 w-full" />) : rows.map((row) => <DisplayRecordProvider key={row.id} value={{ recordType, recordId: row.original.id, title: resource ? recordTitle(resource, row.original) : row.original.id }}><article className={cn('grid min-w-0 gap-2 border-b bg-card px-3 py-3', row.getIsSelected() && 'border-primary bg-accent/40', rowClassName?.(row.original))}>
       <div className="flex min-w-0 items-start gap-3">
         {selectable && <Checkbox aria-label={t('table.selectRow', { title: resource ? recordTitle(resource, row.original) : row.original.id })} checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(value === true)} />}
-        <div className="min-w-0 flex-1">{resource?.detailPath ? <Link state={{ returnTo: `${location.pathname}${location.search}` }} to={resource.detailPath(row.original.id)} className="block min-h-6 text-sm font-semibold break-words">{recordTitle(resource, row.original)}</Link> : <button type="button" className="text-left text-sm font-semibold" onClick={() => openRecord(row.original)}>{resource ? recordTitle(resource, row.original) : row.original.id}</button>}{titleAddon?.(row.original)}</div>
+        <div className="min-w-0 flex-1">{resource?.detailPath ? <Link state={{ returnTo: `${location.pathname}${location.search}` }} to={resource.detailPath(row.original.id)} className="block min-h-6 text-sm font-semibold break-words">{recordTitle(resource, row.original)}</Link> : <UnstyledButton className="text-left text-sm font-semibold" onClick={() => openRecord(row.original)}>{resource ? recordTitle(resource, row.original) : row.original.id}</UnstyledButton>}{titleAddon?.(row.original)}</div>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2">{fields.filter((field) => field.key !== titleKey).slice(0, 3).map((field) => <div key={field.key} className="grid min-w-0 gap-1"><dt className="text-xs text-muted-foreground">{field.label}</dt><dd className="min-w-0 text-sm break-words [&_a]:inline-block [&_a]:max-w-full [&_a]:align-bottom"><FieldValueDisplay field={field} value={getFieldValue(row.original, field)} /></dd></div>)}</dl>
       {fields.filter((field) => field.key !== titleKey).length > 3 && <details><summary className="min-h-11 cursor-pointer text-sm font-medium text-primary">{t('table.moreFields')}</summary><dl className="grid gap-3 pt-2">{fields.filter((field) => field.key !== titleKey).slice(3).map((field) => <div key={field.key} className="grid gap-1"><dt className="text-xs text-muted-foreground">{field.label}</dt><dd className="min-w-0 text-sm break-words"><FieldValueDisplay field={field} value={getFieldValue(row.original, field)} /></dd></div>)}</dl></details>}
@@ -215,7 +217,7 @@ export function RecordTable({
       data-density={density}
       aria-busy={isLoading || isFetching}
     >
-      <table className="w-full text-sm">
+      <Table bare>
         <caption className="sr-only">{caption ?? t('table.caption')}</caption>
         <thead className="bg-muted/50 text-left text-muted-foreground">
           {headerGroups.map((group) => (
@@ -306,7 +308,7 @@ export function RecordTable({
                 </tr>
               ))}
         </tbody>
-      </table>
+      </Table>
       {isLoading && <span className="sr-only">{t('table.loading')}</span>}
     </div>
   )
@@ -365,8 +367,7 @@ function SortableHeader({ header, padding, multiSorted }: SortableHeaderProps) {
   const Icon = direction === 'asc' ? ArrowUp : direction === 'desc' ? ArrowDown : ArrowUpDown
   return (
     <th scope="col" aria-sort={ariaSort} className={cn('font-medium whitespace-nowrap', padding)}>
-      <button
-        type="button"
+      <UnstyledButton
         className="-mx-1 inline-flex items-center gap-1 rounded-sm px-1 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         title={t('table.sortHint', { max: MAX_SORTS })}
         aria-label={t('table.sortBy', { label })}
@@ -382,7 +383,7 @@ function SortableHeader({ header, padding, multiSorted }: SortableHeaderProps) {
         {direction && (
           <span className="sr-only">{direction === 'asc' ? t('table.sortAscending') : t('table.sortDescending')}</span>
         )}
-      </button>
+      </UnstyledButton>
     </th>
   )
 }

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { ConfirmDialog, notifyError, notifySuccess } from '@/components/feedback'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -25,6 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime, useRecordFormatting } from '@/features/records/formatting'
 import { groupScopes, useApiTokenScopes } from '@/features/settings/api-tokens/api'
 import { appUrl, devicesApi, useDevices, useInvalidateDevices, type Device, type DevicePairing } from '@/sdk'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 const TV_PATH = '/tv'
 
@@ -260,10 +260,12 @@ function CreateDeviceForm({ onCancel, onCreated }: { onCancel: () => void; onCre
               {groupScopes(scopes.data)
                 .filter((group) => group.read)
                 .map((group) => (
-                  <label key={group.resource} className="flex items-center gap-2 py-1 text-sm">
-                    <Checkbox
-                      checked={selected.includes(group.read!.scope)}
-                      onCheckedChange={(checked) => {
+                  <ToggleField
+                    key={group.resource}
+                    className="flex gap-2 py-1 text-sm"
+                    label={<>{tTokens(`resources.${group.resource}`, { defaultValue: group.resource })}</>}
+                    checked={selected.includes(group.read!.scope)}
+                    onCheckedChange={(checked) => {
                         setScopesError(null)
                         setSelected((current) =>
                           checked === true
@@ -271,9 +273,7 @@ function CreateDeviceForm({ onCancel, onCreated }: { onCancel: () => void; onCre
                             : current.filter((scope) => scope !== group.read!.scope),
                         )
                       }}
-                    />
-                    {tTokens(`resources.${group.resource}`, { defaultValue: group.resource })}
-                  </label>
+                  />
                 ))}
             </div>
           )}

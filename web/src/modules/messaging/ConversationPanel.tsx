@@ -37,6 +37,7 @@ import { ChannelIcon, StatusBadge } from './shared'
 import { Field } from '@/components/ui/field'
 import { linkify } from '@/components/markdown/parse'
 import { Spinner } from '@/components/ui/spinner'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const DETAILS_STORAGE_KEY = 'messaging.details.open'
 const WIDE_QUERY = '(min-width: 80rem)'
@@ -171,11 +172,11 @@ function ConversationHeader({
         </p>
       </div>
       {conversation.handler && (
-        <button type="button" className="rounded-(--badge-radius) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" onClick={onShowDetails}>
+        <UnstyledButton className="rounded-(--badge-radius) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" onClick={onShowDetails}>
           <Badge tone="primary" icon={<Bot aria-hidden="true" />}>
             {t('handler.chip')}
           </Badge>
-        </button>
+        </UnstyledButton>
       )}
       <StatusBadge status={conversation.status} />
       <Button

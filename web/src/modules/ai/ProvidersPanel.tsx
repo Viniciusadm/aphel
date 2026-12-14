@@ -6,7 +6,6 @@ import { isApiError } from '@/api'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmDialog } from '@/components/feedback'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DialogForm } from '@/components/ui/dialog-form'
@@ -401,10 +400,12 @@ function ProfileDialog({
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label={t('providers.capabilities')}>
                   {AI_CAPABILITIES.map((capability) => (
-                    <label key={capability} className="flex items-center gap-2 text-sm">
-                      <Checkbox
-                        checked={model.capabilities.includes(capability)}
-                        onCheckedChange={(checked) =>
+                    <ToggleField
+                      key={capability}
+                      className="flex gap-2 text-sm"
+                      label={<>{t(`capabilities.${capability}`)}</>}
+                      checked={model.capabilities.includes(capability)}
+                      onCheckedChange={(checked) =>
                           setModel(index, {
                             capabilities:
                               checked === true
@@ -412,9 +413,7 @@ function ProfileDialog({
                                 : model.capabilities.filter((item: AiCapability) => item !== capability),
                           })
                         }
-                      />
-                      {t(`capabilities.${capability}`)}
-                    </label>
+                    />
                   ))}
                 </div>
                 <div className="grid gap-2 sm:grid-cols-3">

@@ -7,6 +7,7 @@ import { isValidAddress, normalizeAddress } from '../lib/format'
 import type { EmailAddress } from '../types'
 import { Field } from '@/components/ui/field'
 import { InlineInput } from '@/components/ui/inline-input'
+import { Button } from '@/components/ui/button'
 
 interface AddressFieldProps {
   label: string
@@ -65,14 +66,13 @@ export function AddressField({ label, value, onChange, suggestions, autoFocus }:
             title={display(entry)}
           >
             <span className="truncate">{entry.name || entry.address}</span>
-            <button
-              type="button"
+            <Button variant="ghost" size="icon-xs"
               className="rounded-sm opacity-70 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               aria-label={t('composer.removeRecipient', { address: entry.address })}
               onClick={() => onChange(value.filter((item) => item.address !== entry.address))}
             >
               <X className="size-3" />
-            </button>
+            </Button>
           </span>
         ))}
         <InlineInput

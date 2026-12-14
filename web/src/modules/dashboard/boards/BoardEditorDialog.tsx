@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { notifyError } from '@/components/feedback'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -22,6 +21,7 @@ import { fieldViolations, isApiError } from '@/api'
 import { PERIOD_PRESETS, deviceActive, useDashboardSubjects, useDevices, useWidgetCatalog, type PeriodPreset, type WidgetSize } from '@/sdk'
 import { boardsApi, newId, type Board, type BoardPage, type BoardRequest } from './api'
 import { Spinner } from '@/components/ui/spinner'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 const SIZES: WidgetSize[] = ['small', 'medium', 'large']
 const SETTINGS_MANAGE = 'settings.manage'
@@ -261,17 +261,17 @@ function BoardForm({ board, onCancel, onSaved }: { board: Board | null; onCancel
             (devices.data ?? [])
               .filter((device) => deviceActive(device))
               .map((device) => (
-                <label key={device.id} className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={value.devices?.includes(device.id) ?? false}
-                    onCheckedChange={(checked) =>
+                <ToggleField
+                  key={device.id}
+                  className="flex gap-2 text-sm"
+                  label={device.name}
+                  checked={value.devices?.includes(device.id) ?? false}
+                  onCheckedChange={(checked) =>
                       update({
                         devices: checked === true ? [...(value.devices ?? []), device.id] : (value.devices ?? []).filter((id) => id !== device.id),
                       })
                     }
-                  />
-                  {device.name}
-                </label>
+                />
               ))
           )}
           {error('devices')}

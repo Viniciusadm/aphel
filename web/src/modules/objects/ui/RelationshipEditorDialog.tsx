@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api'
 import { notifySuccess } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -22,6 +21,7 @@ import { useRecordTypeLabels } from '@/modules/objects/ui/labels'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { OptionCard } from '@/components/ui/option-card'
+import { ToggleField } from '@/components/ui/toggle-field'
 
 const RELATION_KEY_MAX_LENGTH = 64
 const LABEL_MAX_LENGTH = 100
@@ -339,22 +339,16 @@ function RelationshipForm({ relationship, recordType, onClose, onSaved }: Relati
           </Field>
         </div>
         <p className="text-xs text-muted-foreground">{t('relationships.keysHint')}</p>
-        <label className={cn('flex items-start gap-2 text-sm', !requiredAllowed && 'opacity-60')}>
-          <Checkbox
-            className="mt-0.5"
-            checked={requiredAllowed && required}
-            disabled={!requiredAllowed}
-            onCheckedChange={(checked) => setRequired(checked === true)}
-          />
-          <span className="grid gap-0.5">
-            <span className="font-medium">{t('relationships.required')}</span>
-            <span className="text-xs text-muted-foreground">
-              {requiredAllowed
+        <ToggleField
+          className={cn('flex items-start gap-2 text-sm', !requiredAllowed && 'opacity-60')}
+          label={t('relationships.required')}
+          description={requiredAllowed
                 ? t('relationships.requiredHint', { from: fromName, to: toName })
                 : t('relationships.requiredUnavailable')}
-            </span>
-          </span>
-        </label>
+          checked={requiredAllowed && required}
+          onCheckedChange={(checked) => setRequired(checked === true)}
+          disabled={!requiredAllowed}
+        />
         <Field label={t('relationships.onDelete', { type: fromName })}>
           {(control) => <NativeSelect
             {...control}

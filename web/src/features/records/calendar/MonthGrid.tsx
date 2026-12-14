@@ -2,6 +2,7 @@ import { useState, type ComponentType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { formatDayNumber, formatDayTitle, formatWeekdayShort, monthGrid, sameMonth } from '@/sdk/calendar/dates'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export interface DayCellProps {
   dayKey: string
@@ -79,8 +80,7 @@ export function MonthGrid<T>({
             >
               <div className="flex items-center justify-between gap-1" role="gridcell">
                 {onDayClick ? (
-                  <button
-                    type="button"
+                  <UnstyledButton
                     onClick={() => onDayClick(key)}
                     aria-label={formatDayTitle(key, locale)}
                     className={cn(
@@ -89,7 +89,7 @@ export function MonthGrid<T>({
                     )}
                   >
                     {formatDayNumber(key)}
-                  </button>
+                  </UnstyledButton>
                 ) : (
                   <span
                     aria-label={formatDayTitle(key, locale)}
@@ -111,22 +111,20 @@ export function MonthGrid<T>({
                 ))}
               </ul>
               {hidden > 0 && (
-                <button
-                  type="button"
+                <UnstyledButton
                   className="self-start rounded px-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   onClick={() => (onShowMore ? onShowMore(key) : setExpanded(key))}
                 >
                   {t('grid.more', { count: hidden })}
-                </button>
+                </UnstyledButton>
               )}
               {showAll && items.length > maxVisible && !onShowMore && (
-                <button
-                  type="button"
+                <UnstyledButton
                   className="self-start rounded px-1 text-xs text-muted-foreground hover:text-foreground"
                   onClick={() => setExpanded(null)}
                 >
                   {t('grid.less')}
-                </button>
+                </UnstyledButton>
               )}
             </Cell>
           )

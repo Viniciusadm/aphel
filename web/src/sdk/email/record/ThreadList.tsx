@@ -5,6 +5,7 @@ import { formatDateTime, useRecordFormatting } from '@/sdk'
 import { VisibilityBadge } from '../components/VisibilityBadge'
 import { joinParticipants, threadCounterparts } from '../lib/format'
 import type { EmailThread } from '../types'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 interface ThreadListProps {
   threads: EmailThread[]
@@ -29,8 +30,7 @@ function ThreadRow({ thread, onOpen }: { thread: EmailThread; onOpen: () => void
   const DirectionIcon = thread.last_direction === 'inbound' ? ArrowDownLeft : ArrowUpRight
   const counterparts = threadCounterparts(thread)
   return (
-    <button
-      type="button"
+    <UnstyledButton
       onClick={onOpen}
       className="grid w-full gap-1 p-3 text-left transition-colors hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none"
     >
@@ -60,6 +60,6 @@ function ThreadRow({ thread, onOpen }: { thread: EmailThread; onOpen: () => void
           </Badge>
         )}
       </div>
-    </button>
+    </UnstyledButton>
   )
 }

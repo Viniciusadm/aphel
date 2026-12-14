@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useContext } from 'react'
 import { cn } from '@/lib/utils'
 import { RecordActionsContext } from './actions-context'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 export interface RecordActionItemProps {
   icon?: LucideIcon
@@ -14,8 +15,7 @@ export interface RecordActionItemProps {
 export function RecordActionItem({ icon: Icon, label, onSelect, destructive = false, disabled = false }: RecordActionItemProps) {
   const { close } = useContext(RecordActionsContext)
   return (
-    <button
-      type="button"
+    <UnstyledButton
       disabled={disabled}
       onClick={() => {
         close()
@@ -28,7 +28,7 @@ export function RecordActionItem({ icon: Icon, label, onSelect, destructive = fa
     >
       {Icon && <Icon className="size-4 shrink-0" aria-hidden />}
       {label}
-    </button>
+    </UnstyledButton>
   )
 }
 

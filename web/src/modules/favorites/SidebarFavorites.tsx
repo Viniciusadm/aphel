@@ -16,6 +16,8 @@ import { readStorage, writeStorage } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { useFavoriteMutations, useFavorites, type Favorite } from './api'
 import { favoriteHref, favoriteIcon } from './links'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
+import { Button } from '@/components/ui/button'
 
 const SECTION_OPEN_KEY = 'aphel.sidebar.favorites.open'
 
@@ -112,13 +114,12 @@ function FavoriteRow({ favorite, handle, index, total, onMove, onRemove, onNavig
       )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button
-            type="button"
+          <Button variant="ghost" size="icon-sm"
             className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity outline-none group-focus-within/favorite:opacity-100 group-hover/favorite:opacity-100 hover:bg-sidebar-accent focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:opacity-100 max-md:opacity-100"
             aria-label={t('sidebar.actions', { label })}
           >
             <MoreHorizontal className="size-4" aria-hidden />
-          </button>
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" side="right" className="min-w-48">
           <DropdownMenuItem disabled={index === 0} onSelect={() => onMove(index, index - 1)}>
@@ -169,8 +170,7 @@ export function SidebarFavorites({ collapsed = false, onNavigate }: SidebarFavor
 
   return (
     <section aria-label={t('sidebar.label')} className="mb-3 border-b border-sidebar-border px-2 pb-3">
-      <button
-        type="button"
+      <UnstyledButton
         onClick={toggleOpen}
         aria-expanded={open}
         aria-controls={listId}
@@ -179,7 +179,7 @@ export function SidebarFavorites({ collapsed = false, onNavigate }: SidebarFavor
         <ToggleIcon className="size-3.5" aria-hidden />
         <span>{t('sidebar.title')}</span>
         <span className="ml-auto font-normal tabular-nums">{items.length}</span>
-      </button>
+      </UnstyledButton>
       {open && (
         <div id={listId} className="mt-1">
           <SortableList

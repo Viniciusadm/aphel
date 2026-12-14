@@ -10,6 +10,7 @@ import { ALL_EVENTS, useLiveInvalidation, useWidgetCatalog } from '@/sdk'
 import { cn } from '@/lib/utils'
 import { widgetRenderer } from '../widgets/registry'
 import { boardsKeys, useBoardWidgetData, type Board, type BoardWidget } from './api'
+import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const SIZE_SPAN: Record<string, number> = { small: 1, medium: 2, large: 4 }
 const SPAN_CLASSES = ['', 'xl:col-span-1', 'xl:col-span-2', 'xl:col-span-3', 'xl:col-span-4']
@@ -158,9 +159,8 @@ export function BoardDisplay({ board, onExit }: BoardDisplayProps) {
         {pages.length > 1 && (
           <nav className="flex min-w-0 flex-1 items-center gap-2" aria-label={t('boards.pages')}>
             {pages.map((item, position) => (
-              <button
+              <UnstyledButton
                 key={item.id}
-                type="button"
                 onClick={() => setIndex(position)}
                 aria-current={position === current ? 'page' : undefined}
                 className={cn(
@@ -177,7 +177,7 @@ export function BoardDisplay({ board, onExit }: BoardDisplayProps) {
                     style={{ animation: `board-page-progress ${board.rotation_seconds}s linear forwards` }}
                   />
                 )}
-              </button>
+              </UnstyledButton>
             ))}
           </nav>
         )}

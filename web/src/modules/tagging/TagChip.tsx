@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 export interface TagChipProps {
   name: string
@@ -21,15 +22,14 @@ export function TagChip({ name, color, onRemove, disabled, className }: TagChipP
     >
       <span className="truncate">{name}</span>
       {onRemove && (
-        <button
-          type="button"
+        <Button variant="ghost" size="icon-xs"
           className="-mr-1 rounded-full p-0.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           aria-label={t('chips.remove', { name })}
           disabled={disabled}
           onClick={onRemove}
         >
           <X className="size-3" aria-hidden="true" />
-        </button>
+        </Button>
       )}
     </Badge>
   )
