@@ -267,7 +267,7 @@ function ActivityTypeForm({ editing, onClose, onSaved }: ActivityTypeFormProps) 
               >
                 {ACTIVITY_ICON_NAMES.map((iconName) => (
                   <option key={iconName} value={iconName}>
-                    {iconName}
+                    {t(`types.icons.${iconName}`)}
                   </option>
                 ))}
               </NativeSelect>

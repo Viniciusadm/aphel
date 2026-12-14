@@ -132,7 +132,27 @@
     "icon": "Ícone",
     "color": "Cor",
     "colorHex": "Cor em hexadecimal",
-    "save": "Salvar"
+    "save": "Salvar",
+    "icons": {
+      "phone": "Telefone",
+      "phone-forwarded": "Ligação de retorno",
+      "users": "Reunião",
+      "mail": "E-mail",
+      "send": "Envio",
+      "message-circle": "Mensagem",
+      "map-pin": "Visita",
+      "check-square": "Tarefa",
+      "calendar": "Agenda",
+      "video": "Videochamada",
+      "presentation": "Apresentação",
+      "handshake": "Negociação",
+      "briefcase": "Trabalho",
+      "coffee": "Café",
+      "file-text": "Documento",
+      "repeat": "Acompanhamento",
+      "flag": "Marco",
+      "star": "Destaque"
+    }
   },
   "errors": {
     "generic": "Não foi possível concluir a operação. Tente novamente.",

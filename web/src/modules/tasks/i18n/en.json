@@ -132,7 +132,27 @@
     "icon": "Icon",
     "color": "Color",
     "colorHex": "Hex color",
-    "save": "Save"
+    "save": "Save",
+    "icons": {
+      "phone": "Phone",
+      "phone-forwarded": "Call back",
+      "users": "Meeting",
+      "mail": "Email",
+      "send": "Send",
+      "message-circle": "Message",
+      "map-pin": "Visit",
+      "check-square": "Task",
+      "calendar": "Calendar",
+      "video": "Video call",
+      "presentation": "Presentation",
+      "handshake": "Negotiation",
+      "briefcase": "Work",
+      "coffee": "Coffee",
+      "file-text": "Document",
+      "repeat": "Follow-up",
+      "flag": "Milestone",
+      "star": "Highlight"
+    }
   },
   "errors": {
     "generic": "The operation could not be completed. Try again.",

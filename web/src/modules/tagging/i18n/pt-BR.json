@@ -10,7 +10,6 @@
     "label": "Etiquetas do registro",
     "manage": "Etiquetas",
     "search": "Buscar etiqueta",
-    "loading": "Carregando etiquetas…",
     "empty": "Nenhuma etiqueta disponível. Crie etiquetas em Configurações › Etiquetas.",
     "available": "Etiquetas disponíveis"
   },

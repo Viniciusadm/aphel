@@ -1,9 +1,8 @@
-import { Check, ChevronDown, Search } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Combobox } from '@/components/ui/combobox'
 import { cn } from '@/lib/utils'
 import type { FieldDefinition } from '../types'
 
@@ -32,21 +31,26 @@ export function FieldPicker({ fields, value, onChange, className }: FieldPickerP
     return fields.filter((field) => normalize(field.label).includes(needle) || field.key.includes(needle))
   }, [fields, term])
 
-  const choose = (field: FieldDefinition) => {
-    onChange(field)
-    setOpen(false)
-    setTerm('')
-  }
-
   return (
-    <Popover
+    <Combobox
+      options={visible.map((field) => ({ value: field.key, label: field.label }))}
+      selected={value ? [value] : []}
+      onSelect={(key) => {
+        const field = fields.find((candidate) => candidate.key === key)
+        if (field) onChange(field)
+      }}
+      search={term}
+      onSearchChange={setTerm}
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) setTerm('')
       }}
-    >
-      <PopoverTrigger asChild>
+      searchPlaceholder={t('filters.fieldSearch')}
+      emptyMessage={t('filters.noFields')}
+      listLabel={t('filters.field')}
+      contentClassName="w-64"
+      trigger={
         <Button
           variant="outline"
           aria-label={selected ? `${t('filters.field')}: ${selected.label}` : t('filters.field')}
@@ -55,45 +59,7 @@ export function FieldPicker({ fields, value, onChange, className }: FieldPickerP
           <span className="truncate">{selected?.label ?? t('filters.fieldPlaceholder')}</span>
           <ChevronDown className="text-muted-foreground" aria-hidden />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-64 p-2">
-        <div className="relative mb-2">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            autoFocus
-            aria-label={t('filters.fieldSearch')}
-            placeholder={t('filters.fieldSearch')}
-            className="pl-8"
-            value={term}
-            onChange={(event) => setTerm(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && visible[0]) {
-                event.preventDefault()
-                choose(visible[0])
-              }
-            }}
-          />
-        </div>
-        <ul aria-label={t('filters.field')} className="grid max-h-60 gap-0.5 overflow-y-auto">
-          {visible.length === 0 && <li className="px-2 py-1.5 text-sm text-muted-foreground">{t('filters.noFields')}</li>}
-          {visible.map((field) => (
-            <li key={field.key}>
-              <button
-                type="button"
-                aria-current={field.key === value ? 'true' : undefined}
-                className="flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent"
-                onClick={() => choose(field)}
-              >
-                <span className="truncate">{field.label}</span>
-                {field.key === value && <Check className="size-4 shrink-0" aria-hidden />}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </PopoverContent>
-    </Popover>
+      }
+    />
   )
 }

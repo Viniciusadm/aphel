@@ -6,6 +6,7 @@ import { SEARCH_MIN_LENGTH, useGlobalSearch } from '@/modules/search/ui/api'
 import { useSearchRecordTypeLabel } from '@/modules/search/ui/links'
 import { checkInRecordTypes } from '../lib/record-route'
 import { Field } from '@/components/ui/field'
+import { ItemButton } from '@/components/ui/item-list'
 import { SearchInput } from '@/components/ui/search-input'
 
 export interface PickedRecord {
@@ -45,13 +46,13 @@ export function RecordPicker({ value, onChange, required = false }: RecordPicker
         </div>
       ) : (
         <SearchInput
-            id={inputId}
-            value={query}
-            onValueChange={(value) => setQuery(value)}
-            placeholder={t('picker.placeholder')}
-            className="h-11  text-base"
-            autoComplete="off"
-          />
+          id={inputId}
+          value={query}
+          onValueChange={(value) => setQuery(value)}
+          placeholder={t('picker.placeholder')}
+          className="h-11 text-base"
+          autoComplete="off"
+        />
       )}
       {searching && (
         <ul className="grid divide-y rounded-md border" aria-label={t('picker.results')} aria-busy={search.isFetching}>
@@ -62,9 +63,8 @@ export function RecordPicker({ value, onChange, required = false }: RecordPicker
           ) : (
             hits.map((hit) => (
               <li key={`${hit.record_type}:${hit.id}`}>
-                <button
-                  type="button"
-                  className="grid min-h-11 w-full gap-0.5 px-3 py-2 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                <ItemButton
+                  className="min-h-11 w-full rounded-none px-3 py-2 hover:bg-accent focus-visible:bg-accent focus-visible:ring-0"
                   onClick={() => {
                     onChange({ recordType: hit.record_type, recordId: hit.id, title: hit.title })
                     setQuery('')
@@ -75,7 +75,7 @@ export function RecordPicker({ value, onChange, required = false }: RecordPicker
                     {typeLabel(hit.record_type)}
                     {hit.subtitle ? ` · ${hit.subtitle}` : ''}
                   </span>
-                </button>
+                </ItemButton>
               </li>
             ))
           )}

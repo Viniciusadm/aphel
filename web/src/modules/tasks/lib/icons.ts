@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-export const ACTIVITY_ICONS: Record<string, LucideIcon> = {
+export const ACTIVITY_ICONS = {
   phone: Phone,
   'phone-forwarded': PhoneForwarded,
   users: Users,
@@ -40,12 +40,14 @@ export const ACTIVITY_ICONS: Record<string, LucideIcon> = {
   repeat: Repeat,
   flag: Flag,
   star: Star,
-}
+} satisfies Record<string, LucideIcon>
 
-export const ACTIVITY_ICON_NAMES = Object.keys(ACTIVITY_ICONS)
+export type ActivityIconName = keyof typeof ACTIVITY_ICONS
+
+export const ACTIVITY_ICON_NAMES = Object.keys(ACTIVITY_ICONS) as ActivityIconName[]
 
 export const DEFAULT_ACTIVITY_COLOR = '#6e7781'
 
 export function activityIcon(name: string | null | undefined): LucideIcon {
-  return (name && ACTIVITY_ICONS[name]) || CircleDot
+  return (name && name in ACTIVITY_ICONS && ACTIVITY_ICONS[name as ActivityIconName]) || CircleDot
 }
