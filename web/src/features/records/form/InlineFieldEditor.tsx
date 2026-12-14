@@ -36,7 +36,17 @@ export function InlineFieldEditor({ field, value, onSave, readOnly = false, know
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (readOnly || isReadOnlyField(field)) return <FieldValueDisplay field={field} value={value} />
+  if (readOnly || isReadOnlyField(field)) {
+    return (
+      <div className="flex min-h-11 min-w-0 items-center md:min-h-8">
+        <FieldValueDisplay
+          field={field}
+          value={value}
+          className="min-w-0 flex-1 [&>.truncate]:block [&>.truncate]:whitespace-normal [&>.truncate]:break-words"
+        />
+      </div>
+    )
+  }
 
   const save = async (next: unknown): Promise<boolean> => {
     const normalized = normalizeSubmitValue(field, next)
