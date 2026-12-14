@@ -12,6 +12,7 @@ export interface ComboboxOption {
   label: string
   content?: ReactNode
   disabled?: boolean
+  group?: string
 }
 
 export interface ComboboxProps {
@@ -30,6 +31,8 @@ export interface ComboboxProps {
   align?: 'start' | 'center' | 'end'
   contentClassName?: string
   listLabel?: string
+  groupLabel?: (group: string) => string
+  checkmarks?: boolean
   multiple?: boolean
   loading?: boolean
   errorMessage?: string
@@ -59,6 +62,8 @@ export function Combobox({
   align = 'start',
   contentClassName,
   listLabel,
+  groupLabel = (group) => group,
+  checkmarks = true,
   multiple = false,
   loading = false,
   errorMessage,
@@ -175,24 +180,38 @@ export function Combobox({
           ) : options.length === 0 ? (
             <p className="px-2 py-3 text-sm text-muted-foreground">{emptyMessage ?? labels.noResults ?? fallback.noResults}</p>
           ) : (
-            options.map((option, index) => {
-              const isSelected = selected.includes(option.value)
+            groupOptions(options).map((section) => {
+              const items = section.items.map(({ option, index }) => {
+                const isSelected = selected.includes(option.value)
+                return (
+                  <div
+                    key={option.value}
+                    id={optionId(index)}
+                    role="option"
+                    aria-selected={isSelected}
+                    aria-disabled={option.disabled || undefined}
+                    data-active={(index === activeIndex && !option.disabled) || undefined}
+                    className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent data-[active]:bg-accent data-[active]:text-accent-foreground"
+                    onMouseMove={() => {
+                      if (!option.disabled) setActive(index)
+                    }}
+                    onClick={() => choose(option)}
+                  >
+                    {checkmarks && (
+                      <Check className={cn('size-4 shrink-0', isSelected ? 'opacity-100' : 'opacity-0')} aria-hidden="true" />
+                    )}
+                    <span className="min-w-0 flex-1 truncate">{option.content ?? option.label}</span>
+                  </div>
+                )
+              })
+              if (section.group === undefined) return items
+              const label = groupLabel(section.group)
               return (
-                <div
-                  key={option.value}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-disabled={option.disabled || undefined}
-                  data-active={(index === activeIndex && !option.disabled) || undefined}
-                  className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent data-[active]:bg-accent data-[active]:text-accent-foreground"
-                  onMouseMove={() => {
-                    if (!option.disabled) setActive(index)
-                  }}
-                  onClick={() => choose(option)}
-                >
-                  <Check className={cn('size-4 shrink-0', isSelected ? 'opacity-100' : 'opacity-0')} aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate">{option.content ?? option.label}</span>
+                <div key={`group-${section.group}`} role="group" aria-label={label} className="py-1">
+                  <p role="presentation" className="px-2 py-1 text-xs font-medium text-muted-foreground">
+                    {label}
+                  </p>
+                  {items}
                 </div>
               )
             })
@@ -201,4 +220,14 @@ export function Combobox({
       </PopoverContent>
     </Popover>
   )
+}
+
+function groupOptions(options: ComboboxOption[]) {
+  const sections: { group: string | undefined; items: { option: ComboboxOption; index: number }[] }[] = []
+  options.forEach((option, index) => {
+    const last = sections[sections.length - 1]
+    if (last && last.group === option.group) last.items.push({ option, index })
+    else sections.push({ group: option.group, items: [{ option, index }] })
+  })
+  return sections
 }
