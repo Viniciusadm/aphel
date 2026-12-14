@@ -128,7 +128,7 @@ export { ConnectionCard, type ConnectionCardProps, type ConnectionState } from '
 
 export { CheckboxList, type CheckboxListOption, type CheckboxListProps } from '@/components/ui/checkbox-list'
 export { Combobox, type ComboboxOption, type ComboboxProps } from '@/components/ui/combobox'
-export { RadioGroup, type RadioGroupOption, type RadioGroupProps } from '@/components/ui/radio-group'
+export { Radio, RadioGroup, type RadioGroupOption, type RadioGroupProps } from '@/components/ui/radio-group'
 export { Slider, type SliderProps } from '@/components/ui/slider'
 export { ColorPicker, type ColorPickerProps } from '@/components/ui/color-picker'
 export { InlineInput } from '@/components/ui/inline-input'

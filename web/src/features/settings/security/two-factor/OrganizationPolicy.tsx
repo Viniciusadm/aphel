@@ -20,6 +20,7 @@ import {
 } from './api'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { OptionCard } from '@/components/ui/option-card'
 
 export function OrganizationPolicy() {
   const { t } = useTranslation('two-factor')
@@ -73,30 +74,18 @@ function PolicyForm({ state }: { state: TwoFactorPolicyState }) {
         <form noValidate onSubmit={(event) => void submit(event)} className="grid gap-4">
           <fieldset className="grid gap-2">
             <legend className="mb-2 text-sm font-medium">{t('policy.legend')}</legend>
-            {TWO_FACTOR_POLICIES.map((option) => {
-              const id = `${name}-${option}`
-              return (
-                <label
-                  key={option}
-                  htmlFor={id}
-                  className="flex cursor-pointer items-start gap-3 rounded-md border p-3 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
-                >
-                  <input
-                    id={id}
-                    type="radio"
-                    name={name}
-                    value={option}
-                    checked={selected === option}
-                    onChange={() => setSelected(option)}
-                    className="mt-1 size-4 accent-primary"
-                  />
-                  <span className="grid gap-0.5">
-                    <span className="text-sm font-medium">{t(`policy.options.${option}.label`)}</span>
-                    <span className="text-xs text-muted-foreground">{t(`policy.options.${option}.description`)}</span>
-                  </span>
-                </label>
-              )
-            })}
+            {TWO_FACTOR_POLICIES.map((option) => (
+              <OptionCard
+                key={option}
+                type="radio"
+                name={name}
+                value={option}
+                checked={selected === option}
+                onChange={() => setSelected(option)}
+                title={t(`policy.options.${option}.label`)}
+                description={t(`policy.options.${option}.description`)}
+              />
+            ))}
           </fieldset>
           {state.policy !== 'none' && (
             <p className="text-sm text-muted-foreground" aria-live="polite">

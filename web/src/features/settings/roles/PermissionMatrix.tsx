@@ -5,6 +5,7 @@ import { useCustomObjectsAdmin } from '@/modules/objects/ui/api'
 import { usePermissionText } from '../lib/use-permission-text'
 import { MATRIX_SCOPES, groupCatalog, type MatrixValue } from './matrix'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Radio } from '@/components/ui/radio-group'
 
 interface PermissionMatrixProps {
   catalog: PermissionDefinition[]
@@ -60,9 +61,7 @@ export function PermissionMatrix({ catalog, value, readOnly = false, onChange }:
                     return (
                       <TableCell key={scope ?? 'none'} className="text-center">
                         {applicable ? (
-                          <input
-                            type="radio"
-                            className="size-4 accent-primary"
+                          <Radio
                             name={`permission-${definition.permission}`}
                             aria-label={`${rowLabel}: ${
                               !definition.record_scoped && scope === 'organization'

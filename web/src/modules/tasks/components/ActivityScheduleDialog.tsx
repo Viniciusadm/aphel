@@ -25,6 +25,7 @@ import {
 import { RecurrenceFields } from './RecurrenceFields'
 import { ReminderSelect } from './ReminderSelect'
 import { Field } from '@/components/ui/field'
+import { RadioGroup } from '@/components/ui/radio-group'
 
 export type ScheduledActivity = Pick<
   Activity,
@@ -127,25 +128,17 @@ function ScheduleForm({ activity, onClose }: { activity: ScheduledActivity; onCl
           error={submitted && errorKey ? t(errorKey) : null}
         />
         {recurring && (
-          <fieldset className="grid gap-2">
-            <legend className="mb-1 text-sm font-medium">{t('schedule.applyTo')}</legend>
-            {APPLY_TO_OPTIONS.map((option) => (
-              <label key={option} className="flex items-start gap-2 text-sm">
-                <input
-                  type="radio"
-                  name={`${baseId}-apply`}
-                  className="mt-0.5 size-4 accent-primary"
-                  value={option}
-                  checked={applyTo === option}
-                  onChange={() => setApplyTo(option)}
-                />
-                <span className="grid gap-0.5">
-                  <span>{t(`schedule.applyToOptions.${option}`)}</span>
-                  <span className="text-xs text-muted-foreground">{t(`schedule.applyToHints.${option}`)}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
+          <RadioGroup
+            legend={t('schedule.applyTo')}
+            name={`${baseId}-apply`}
+            value={applyTo}
+            onValueChange={setApplyTo}
+            options={APPLY_TO_OPTIONS.map((option) => ({
+              value: option,
+              label: t(`schedule.applyToOptions.${option}`),
+              description: t(`schedule.applyToHints.${option}`),
+            }))}
+          />
         )}
       </div>
       <DialogFooter className="gap-2">

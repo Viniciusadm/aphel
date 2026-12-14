@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import { useDuplicateTypes, useMergeRecords, type DuplicateTypeInfo } from './api'
 import { defaultChoices, mergeableFields, mergeRows, movedTotal, type MergeRow, type MergeSide } from './lib/merge'
 import { DUPLICATES_SETTINGS_PATH } from './paths'
+import { Radio } from '@/components/ui/radio-group'
 
 export function MergePage() {
   const { t } = useTranslation('duplicates')
@@ -250,14 +251,12 @@ function MergeFieldRow({ row, choice, onChoose }: MergeFieldRowProps) {
             choice === side ? 'border-primary bg-primary/5' : 'border-transparent',
           )}
         >
-          <input
-            type="radio"
+          <Radio
             name={`merge-${row.field.key}`}
             value={side}
             checked={choice === side}
             onChange={() => onChoose(side)}
             aria-label={t(side === 'primary' ? 'merge.keepPrimary' : 'merge.keepDuplicate', { field: label })}
-            className="size-4 shrink-0 accent-primary"
           />
           <ValueOrEmpty row={row} side={side} />
         </label>

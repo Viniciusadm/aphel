@@ -9,6 +9,7 @@ import { slugProblem, suggestSlug, useBlocksValidation } from '@/sdk'
 import { PAGE_TEMPLATES, pagesApi, type PageRecord, type PageTemplate } from './api'
 import { PageWireframe, TEMPLATE_BLOCKS } from './PageWireframe'
 import { useStarterTexts } from './useStarterTexts'
+import { Radio } from '@/components/ui/radio-group'
 
 interface NewPageDialogProps {
   open: boolean
@@ -74,7 +75,7 @@ export function NewPageDialog({ open, onOpenChange, onCreated }: NewPageDialogPr
             <legend>{t('pages.templates.label')}</legend>
             {PAGE_TEMPLATES.map((option) => (
               <label key={option} className="editorial-template pages-template" data-checked={template === option || undefined}>
-                <input type="radio" name="editorial-template" value={option} checked={template === option} onChange={() => setTemplate(option)} />
+                <Radio name="editorial-template" value={option} checked={template === option} onChange={() => setTemplate(option)} />
                 <PageWireframe types={TEMPLATE_BLOCKS[option]} />
                 <span>
                   <strong>{t(`pages.templates.${option}`)}</strong>

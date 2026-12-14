@@ -1,5 +1,19 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+
+export function Radio({ className, ...props }: Omit<ComponentProps<'input'>, 'type'>) {
+  return (
+    <input
+      type="radio"
+      data-slot="radio"
+      className={cn(
+        'size-4 shrink-0 cursor-pointer accent-primary-solid outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
 
 export interface RadioGroupOption<T extends string = string> {
   value: T
@@ -54,9 +68,8 @@ export function RadioGroup<T extends string = string>({
           const descriptionId = option.description ? `${optionId}-description` : undefined
           return (
             <div key={option.value} className="flex items-start gap-2 text-sm">
-              <input
+              <Radio
                 id={optionId}
-                type="radio"
                 name={groupName}
                 value={option.value}
                 checked={value === option.value}
@@ -64,7 +77,7 @@ export function RadioGroup<T extends string = string>({
                 required={required}
                 aria-describedby={descriptionId}
                 onChange={() => onValueChange(option.value)}
-                className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary-solid outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-0.5"
               />
               <div className="grid min-w-0 gap-0.5">
                 <label htmlFor={optionId} className="cursor-pointer">

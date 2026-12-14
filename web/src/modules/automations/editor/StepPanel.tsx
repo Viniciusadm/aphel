@@ -15,6 +15,7 @@ import type { AutomationCatalog, BranchCaseSpec, StepSpec } from '../types'
 import { EMPTY_GROUP, actionDefaults, nextCaseKey } from './steps'
 import { Field } from '@/components/ui/field'
 import { ToggleField } from '@/components/ui/toggle-field'
+import { OptionCard } from '@/components/ui/option-card'
 
 export interface StepPanelProps {
   step: StepSpec
@@ -351,22 +352,16 @@ function WaitEditor({
     <section className="grid gap-4">
       <div role="radiogroup" aria-label={t('panel.waitMode')} className="grid gap-2 sm:grid-cols-2">
         {(['duration', 'field'] as const).map((option) => (
-          <label
+          <OptionCard
             key={option}
-            className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm has-[:checked]:border-primary"
-          >
-            <input
-              type="radio"
-              name={`${step.id}-wait-mode`}
-              checked={mode === option}
-              onChange={() => setMode(option)}
-              className="mt-0.5 accent-primary"
-            />
-            <span className="grid gap-0.5">
-              <span className="font-medium">{t(`panel.waitModes.${option}`)}</span>
-              <span className="text-xs text-muted-foreground">{t(`panel.waitModeHints.${option}`)}</span>
-            </span>
-          </label>
+            type="radio"
+            name={`${step.id}-wait-mode`}
+            value={option}
+            checked={mode === option}
+            onChange={() => setMode(option)}
+            title={t(`panel.waitModes.${option}`)}
+            description={t(`panel.waitModeHints.${option}`)}
+          />
         ))}
       </div>
       {mode === 'duration' ? (

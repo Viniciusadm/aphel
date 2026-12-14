@@ -31,6 +31,7 @@ import {
 import { BulkResult } from './BulkResult'
 import { bulkEditableFields } from './fields'
 import { Field } from '@/components/ui/field'
+import { RadioGroup } from '@/components/ui/radio-group'
 
 export type BulkActionKind =
   | 'assign_owner'
@@ -209,26 +210,17 @@ function TagsForm({ recordType, onChange }: DraftFormProps & { recordType: BulkR
     onChange(nextTag ? { action: nextMode, tag_id: nextTag } : null)
   return (
     <>
-      <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium">{t('tags.mode')}</legend>
-        <div className="flex flex-wrap gap-4">
-          {(['add_tag', 'remove_tag'] as const).map((option) => (
-            <label key={option} className="flex items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name={`${id}-mode`}
-                value={option}
-                checked={mode === option}
-                onChange={() => {
-                  setMode(option)
-                  emit(option, tagId)
-                }}
-              />
-              {t(`tags.${option}`)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <RadioGroup
+        legend={t('tags.mode')}
+        name={`${id}-mode`}
+        orientation="horizontal"
+        value={mode}
+        onValueChange={(option) => {
+          setMode(option)
+          emit(option, tagId)
+        }}
+        options={(['add_tag', 'remove_tag'] as const).map((option) => ({ value: option, label: t(`tags.${option}`) }))}
+      />
       <ReferenceOptions kind="tag" context={{ recordType }}>
         {({ options, isLoading }) => (
           <Field label={t('tags.label')}>

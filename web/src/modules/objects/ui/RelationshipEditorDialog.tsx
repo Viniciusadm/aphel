@@ -21,6 +21,7 @@ import { relationKeyFromLabel } from '@/modules/objects/ui/keys'
 import { useRecordTypeLabels } from '@/modules/objects/ui/labels'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
+import { OptionCard } from '@/components/ui/option-card'
 
 const RELATION_KEY_MAX_LENGTH = 64
 const LABEL_MAX_LENGTH = 100
@@ -252,34 +253,22 @@ function RelationshipForm({ relationship, recordType, onClose, onSaved }: Relati
           <legend className="text-sm font-medium">{t('relationships.cardinality')}</legend>
           <div className="grid gap-2">
             {CARDINALITIES.map((value) => (
-              <label
+              <OptionCard
                 key={value}
-                className={cn(
-                  'flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm',
-                  cardinality === value && 'border-primary bg-primary/5',
-                  editing && 'cursor-not-allowed opacity-70',
-                )}
-              >
-                <input
-                  type="radio"
-                  name={`${formId}-cardinality`}
-                  value={value}
-                  checked={cardinality === value}
-                  className="mt-1"
-                  onChange={() => setCardinality(value)}
-                />
-                <span className="grid gap-0.5">
-                  <span className="font-medium">{t(`relationships.cardinalities.${value}.title`)}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {t(`relationships.cardinalities.${value}.description`, {
-                      from: fromName,
-                      to: toName,
-                      fromPlural,
-                      toPlural,
-                    })}
-                  </span>
-                </span>
-              </label>
+                type="radio"
+                name={`${formId}-cardinality`}
+                value={value}
+                checked={cardinality === value}
+                disabled={editing}
+                onChange={() => setCardinality(value)}
+                title={t(`relationships.cardinalities.${value}.title`)}
+                description={t(`relationships.cardinalities.${value}.description`, {
+                  from: fromName,
+                  to: toName,
+                  fromPlural,
+                  toPlural,
+                })}
+              />
             ))}
           </div>
         </fieldset>
