@@ -99,7 +99,8 @@
     "archive_description": "Section description",
     "archive_descriptionHelp": "The blog or category description.",
     "query_pagination": "Pagination",
-    "query_paginationHelp": "Previous and next list page."
+    "query_paginationHelp": "Previous and next list page.",
+    "unavailablePlugin": "Block from a plugin that is not installed"
   },
   "fields": {
     "embedUrl": "Form or scheduling link",

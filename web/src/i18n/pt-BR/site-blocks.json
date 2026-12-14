@@ -99,7 +99,8 @@
     "archive_description": "Descrição da seção",
     "archive_descriptionHelp": "A descrição do blog ou da categoria.",
     "query_pagination": "Paginação",
-    "query_paginationHelp": "Anterior e próxima página da lista."
+    "query_paginationHelp": "Anterior e próxima página da lista.",
+    "unavailablePlugin": "Bloco de plugin não instalado"
   },
   "fields": {
     "embedUrl": "Link do formulário ou da agenda",

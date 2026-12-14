@@ -6,6 +6,7 @@ export type DesignKind = 'template' | 'part' | 'pattern' | 'menu' | 'font'
 export interface DesignContent {
   blocks: Block[]
   name?: string
+  names?: Record<string, string>
   header?: string
   footer?: string
   category?: string

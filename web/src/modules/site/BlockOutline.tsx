@@ -28,7 +28,7 @@ function Level({ blocks, parent, depth, props }: { blocks: Block[]; parent: stri
           <div className="site-outline-row" data-selected={props.selected === block.id || undefined} style={{ paddingLeft: `${0.35 + depth * 0.9}rem` }}>
             <UnstyledButton className="site-outline-name" onClick={() => props.onSelect(block.id)}>
               {createElement(blockIcon(block.type), { 'aria-hidden': true, size: 15 })}
-              <span>{props.pluginLabel(block.type) ?? t(`types.${block.type}`)}</span>
+              <span>{props.pluginLabel(block.type) ?? (block.type.includes(':') ? t('types.unavailablePlugin') : t(`types.${block.type}`))}</span>
               <small>{blockSummary(block)}</small>
             </UnstyledButton>
             {props.selected === block.id && (

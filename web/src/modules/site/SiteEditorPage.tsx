@@ -65,12 +65,16 @@ function slugify(text: string) {
     .slice(0, 48)
 }
 
-function entriesOf(catalog: DesignCatalog, records: DesignRecord[], pageLabel: (page: string) => string, t: (key: string) => string): DesignEntry[] {
+function designName(content: DesignContent | null | undefined, language: string): string | undefined {
+  return content?.names?.[language] ?? content?.names?.[language.split('-')[0]] ?? content?.name
+}
+
+function entriesOf(catalog: DesignCatalog, records: DesignRecord[], pageLabel: (page: string) => string, t: (key: string) => string, language: string): DesignEntry[] {
   const entries: DesignEntry[] = []
   for (const template of catalog.templates) {
     const group = template.owner_name
     entries.push({ target: `template:${template.key}`, kind: 'template', label: pageLabel(template.page), group, fallback: template.default, template })
-    for (const variant of template.variants) entries.push({ target: `template:${template.key}@${variant.variant}`, kind: 'template', label: `${pageLabel(template.page)} · ${variant.variant}`, group, fallback: variant.default, template })
+    for (const variant of template.variants) entries.push({ target: `template:${template.key}@${variant.variant}`, kind: 'template', label: `${pageLabel(template.page)} · ${designName(variant.default, language) ?? variant.variant}`, group, fallback: variant.default, template })
   }
   for (const record of records.filter((record) => record.kind === 'template' && !entries.some((entry) => entry.target === record.target))) {
     const base = keyOf(record.target).split('@')[0]
@@ -80,7 +84,7 @@ function entriesOf(catalog: DesignCatalog, records: DesignRecord[], pageLabel: (
   const partKeys = new Set([...Object.keys(catalog.parts), ...records.filter((record) => record.kind === 'part').map((record) => keyOf(record.target))])
   for (const key of partKeys) entries.push({ target: `part:${key}`, kind: 'part', label: records.find((record) => record.target === `part:${key}`)?.name || (key === 'header' || key === 'footer' ? t(`siteEditor.part_${key}`) : key), group: t('siteEditor.parts'), fallback: catalog.parts[key] ?? null })
   const patternKeys = new Set([...Object.keys(catalog.patterns), ...records.filter((record) => record.kind === 'pattern').map((record) => keyOf(record.target))])
-  for (const key of patternKeys) entries.push({ target: `pattern:${key}`, kind: 'pattern', label: records.find((record) => record.target === `pattern:${key}`)?.name || catalog.patterns[key]?.name || key, group: t('siteEditor.patterns'), fallback: catalog.patterns[key] ?? null })
+  for (const key of patternKeys) entries.push({ target: `pattern:${key}`, kind: 'pattern', label: records.find((record) => record.target === `pattern:${key}`)?.name || designName(catalog.patterns[key], language) || key, group: t('siteEditor.patterns'), fallback: catalog.patterns[key] ?? null })
   for (const record of records.filter((record) => record.kind === 'menu')) entries.push({ target: record.target, kind: 'menu', label: record.name || keyOf(record.target), group: t('siteEditor.menus'), fallback: null })
   return entries
 }
@@ -95,7 +99,7 @@ function suggestedPath(entry: DesignEntry, targets: SiteTarget[]): string {
 }
 
 export function SiteEditorPage() {
-  const { t } = useTranslation('site')
+  const { t, i18n } = useTranslation('site')
   const client = useQueryClient()
   const validation = useBlocksValidation()
   const catalog = useQuery({ queryKey: designKeys.catalog, queryFn: designApi.catalog })
@@ -107,7 +111,7 @@ export function SiteEditorPage() {
   const [base, setBase] = useState('')
   const pages = t('siteEditor.pages', { returnObjects: true }) as Record<string, string>
   const pageLabel = useCallback((page: string) => pages[page] ?? page, [pages])
-  const entries = useMemo(() => (catalog.data && records.data ? entriesOf(catalog.data, records.data, pageLabel, t as (key: string) => string) : []), [catalog.data, records.data, pageLabel, t])
+  const entries = useMemo(() => (catalog.data && records.data ? entriesOf(catalog.data, records.data, pageLabel, t as (key: string) => string, i18n.language) : []), [catalog.data, records.data, pageLabel, t, i18n.language])
   if (catalog.isPending || records.isPending || targets.isPending || validation.isPending) return <Skeleton className="m-6 h-96" />
   if (!catalog.data || !records.data) return <ErrorState onRetry={() => { void catalog.refetch(); void records.refetch() }} />
   const selected = entries.find((entry) => entry.target === current) ?? entries.find((entry) => entry.target.endsWith(':post')) ?? entries[0]

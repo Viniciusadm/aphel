@@ -23,6 +23,7 @@ use crate::appearance::STATE_FIELD;
 
 const MAX_CONTENT_CHARS: u32 = 65_535;
 const MAX_DESIGNS: u64 = 200;
+const MAX_DESIGN_NAME_LANGUAGES: usize = 10;
 pub(crate) const DEFAULT_HEADER: &str = include_str!("../theme/parts/header.json");
 pub(crate) const DEFAULT_FOOTER: &str = include_str!("../theme/parts/footer.json");
 
@@ -149,6 +150,24 @@ pub(crate) fn validate_content(kind: &str, text: &str) -> Result<String, AppErro
             ));
         }
         clean.insert("name".into(), Value::String(name.trim().to_owned()));
+    }
+    if let Some(names) = parsed.get("names").and_then(Value::as_object) {
+        let mut localized = serde_json::Map::new();
+        for (language, name) in names.iter().take(MAX_DESIGN_NAME_LANGUAGES) {
+            let Some(name) = name.as_str() else { continue };
+            let language_valid = !language.is_empty()
+                && language.len() <= 16
+                && language
+                    .chars()
+                    .all(|character| character.is_ascii_alphanumeric() || character == '-');
+            if !language_valid || name.chars().count() > 80 || name.chars().any(char::is_control) {
+                return Err(invalid("the design names are not valid".into()));
+            }
+            localized.insert(language.clone(), Value::String(name.trim().to_owned()));
+        }
+        if !localized.is_empty() {
+            clean.insert("names".into(), Value::Object(localized));
+        }
     }
     for key in ["header", "footer", "category"] {
         if let Some(value) = parsed.get(key).and_then(Value::as_str) {
