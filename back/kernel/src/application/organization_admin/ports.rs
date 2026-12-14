@@ -131,6 +131,7 @@ pub trait MemberRepository: Send + Sync {
         tx: &mut Self::Tx,
         user_id: &UserId,
         email: &Email,
+        verified: bool,
         at: DateTime<Utc>,
     ) -> Result<(), AppError>;
     async fn change_role(

@@ -6,6 +6,7 @@ export type MemberStatus = components['schemas']['MemberStatusDto']
 export type InvitedMember = components['schemas']['Data_InvitationResponse']['data']
 export type PasswordResetLink = components['schemas']['PasswordResetLinkResponse']
 export type MemberEmailChange = components['schemas']['Data_MemberEmailChangeResponse']['data']
+export type ChangeMemberEmailRequest = components['schemas']['ChangeMemberEmailRequest']
 export type MembersPage = components['schemas']['Page_MemberResponse']
 export type Role = components['schemas']['RoleResponse']
 export type RolesPage = components['schemas']['Page_RoleResponse']
@@ -68,8 +69,8 @@ export const settingsApi = {
   cancelInvitation: (userId: string) => api.delete<void>(`/v1/members/${userId}/invitation`),
   changeMemberRole: (userId: string, roleId: string, version?: string | null) =>
     api.patch<Member>(`/v1/members/${userId}`, { role_id: roleId }, { headers: ifMatchHeaders(version) }),
-  changeMemberEmail: (userId: string, email: string, version?: string | null) =>
-    api.put<MemberEmailChange>(`/v1/members/${userId}/email`, { email }, { headers: ifMatchHeaders(version) }),
+  changeMemberEmail: (userId: string, request: ChangeMemberEmailRequest, version?: string | null) =>
+    api.put<MemberEmailChange>(`/v1/members/${userId}/email`, request, { headers: ifMatchHeaders(version) }),
   changeMemberAdditionalRoles: (userId: string, roleIds: string[], version?: string | null) =>
     api.put<Member>(`/v1/members/${userId}/additional-roles`, { role_ids: roleIds }, { headers: ifMatchHeaders(version) }),
   suspendMember: (userId: string) => api.post<Member>(`/v1/members/${userId}/suspend`),

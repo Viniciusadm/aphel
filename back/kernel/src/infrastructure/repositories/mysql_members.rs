@@ -365,6 +365,7 @@ impl MemberRepository for MySqlMemberRepository {
         tx: &mut Self::Tx,
         user_id: &UserId,
         email: &Email,
+        verified: bool,
         at: DateTime<Utc>,
     ) -> Result<(), AppError> {
         if lock_status(&mut *tx, user_id).await?.is_none() {
@@ -372,11 +373,12 @@ impl MemberRepository for MySqlMemberRepository {
         }
         sqlx::query(
             "UPDATE users SET email = ?, \
-             email_verified_at = CASE WHEN status = ? THEN ? ELSE NULL END, \
+             email_verified_at = CASE WHEN status = ? OR ? THEN ? ELSE NULL END, \
              updated_at = UTC_TIMESTAMP(6) WHERE id = ?",
         )
         .bind(email.as_str())
         .bind(UserStatus::Invited.as_str())
+        .bind(verified)
         .bind(mapper::naive(at))
         .bind(user_id.as_str())
         .execute(&mut **tx)

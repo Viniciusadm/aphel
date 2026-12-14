@@ -46,7 +46,9 @@ Choose Change role on a member. Aphel refuses a change that would leave the orga
 
 Choose Change email on a member and enter the new address. It must not belong to another user (`email_taken`), and only an administrator can change the email of another administrator (`admin_member_protected`). The change is recorded in the audit log.
 
-- **Active or deactivated member:** the person signs in with the new address from now on and keeps their sessions. The new address counts as unverified and gets a confirmation link; the previous address gets a security notice. Password reset and confirmation links sent before stop working.
+- **Active or deactivated member:** the person signs in with the new address from now on and keeps their sessions. Password reset and confirmation links sent before stop working. Two options shape the rest:
+  - **Notify the previous address** (on by default): the previous address gets a security notice of the change.
+  - **Count the new email as confirmed** (off by default): when on, the new address is confirmed at once and gets nothing; when off, it counts as unverified and gets a confirmation link.
 - **Pending invitation:** the previous invitation link stops working and a new invitation goes to the new address.
 
 Without outgoing email, the screen shows the confirmation or invitation link for you to hand over. Single sign-on finds members by email, so after the change the person signs in through it with the new address.
@@ -85,7 +87,7 @@ Teams matter for access. A role grant with the `team` scope reaches the records 
 | List members | `GET /api/v1/members` |
 | Invite | `POST /api/v1/members/invitations` with `email` and `role_id` |
 | Change role | `PATCH /api/v1/members/{user_id}` |
-| Change email | `PUT /api/v1/members/{user_id}/email` with `email` |
+| Change email | `PUT /api/v1/members/{user_id}/email` with `email`, optional `notify_previous` (default `true`) and `mark_verified` (default `false`) |
 | Resend or cancel an invitation | `POST /api/v1/members/{user_id}/resend-invitation`, `DELETE /api/v1/members/{user_id}/invitation` |
 | Suspend or reactivate | `POST /api/v1/members/{user_id}/suspend`, `POST /api/v1/members/{user_id}/reactivate` |
 | Remove | `DELETE /api/v1/members/{user_id}` |

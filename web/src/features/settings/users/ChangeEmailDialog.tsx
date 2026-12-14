@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
@@ -6,6 +7,7 @@ import { DialogForm } from '@/components/ui/dialog-form'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast-store'
+import { ToggleField } from '@/components/ui/toggle-field'
 import { settingsApi, useSettingsMutation, versionOf, type Member, type MemberEmailChange } from '../api'
 import { FieldError, FormAlert } from '../components/FieldError'
 import { applyApiError } from '../lib/errors'
@@ -20,8 +22,14 @@ interface ChangeEmailDialogProps {
 export function ChangeEmailDialog({ member, onClose, onChanged }: ChangeEmailDialogProps) {
   const { t } = useTranslation('settings')
   const invited = member.status === 'invited'
+  const [notifyPrevious, setNotifyPrevious] = useState(true)
+  const [markVerified, setMarkVerified] = useState(false)
   const change = useSettingsMutation((email: string) =>
-    settingsApi.changeMemberEmail(member.id, email, versionOf(member)),
+    settingsApi.changeMemberEmail(
+      member.id,
+      { email, notify_previous: invited || notifyPrevious, mark_verified: !invited && markVerified },
+      versionOf(member),
+    ),
   )
   const {
     register,
@@ -40,7 +48,11 @@ export function ChangeEmailDialog({ member, onClose, onChanged }: ChangeEmailDia
     try {
       const changed = await change.mutateAsync(values.email)
       if (!changed.link) {
-        const key = invited ? 'users.toast.emailChangedInvited' : 'users.toast.emailChanged'
+        const key = invited
+          ? 'users.toast.emailChangedInvited'
+          : markVerified
+            ? 'users.toast.emailChangedVerified'
+            : 'users.toast.emailChanged'
         toast({ title: t(key, { email: changed.email }), variant: 'success' })
       }
       onClose()
@@ -87,6 +99,22 @@ export function ChangeEmailDialog({ member, onClose, onChanged }: ChangeEmailDia
               </>
             )}
           </Field>
+          {!invited && (
+            <>
+              <ToggleField
+                label={t('users.emailDialog.notifyPrevious')}
+                description={t('users.emailDialog.notifyPreviousHint', { email: member.email })}
+                checked={notifyPrevious}
+                onCheckedChange={setNotifyPrevious}
+              />
+              <ToggleField
+                label={t('users.emailDialog.markVerified')}
+                description={t('users.emailDialog.markVerifiedHint')}
+                checked={markVerified}
+                onCheckedChange={setMarkVerified}
+              />
+            </>
+          )}
         </DialogForm>
       </DialogContent>
     </Dialog>

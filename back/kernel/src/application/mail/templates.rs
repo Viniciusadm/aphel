@@ -257,7 +257,7 @@ pub fn security_email_changed(
 ) -> EmailMessage {
     let opening = match locale {
         MailLocale::PtBr => format!(
-            "O email da sua conta do {{app}} foi trocado para {new_email} por um administrador da sua organização. A partir de agora, use esse endereço para entrar."
+            "O e-mail da sua conta do {{app}} foi trocado para {new_email} por um administrador da sua organização. A partir de agora, use esse endereço para entrar."
         ),
         MailLocale::En => format!(
             "The email of your {{app}} account was changed to {new_email} by an administrator of your organization. From now on, sign in with that address."
@@ -271,7 +271,7 @@ pub fn security_email_changed(
         locale,
         brand,
         locale.pick(
-            "O email da sua conta do {app} foi alterado",
+            "O e-mail da sua conta do {app} foi alterado",
             "The email of your {app} account was changed",
         ),
         &opening,

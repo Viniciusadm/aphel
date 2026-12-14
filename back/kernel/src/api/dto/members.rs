@@ -127,6 +127,15 @@ impl From<InviteMemberRequest> for InviteMemberCommand {
 pub struct ChangeMemberEmailRequest {
     #[schema(example = "bia@example.com")]
     pub email: String,
+    #[serde(default = "notify_previous_default")]
+    #[schema(default = true, required = false)]
+    pub notify_previous: bool,
+    #[serde(default)]
+    pub mark_verified: bool,
+}
+
+fn notify_previous_default() -> bool {
+    true
 }
 
 impl ChangeMemberEmailRequest {
@@ -136,6 +145,8 @@ impl ChangeMemberEmailRequest {
     ) -> ChangeMemberEmailCommand {
         ChangeMemberEmailCommand {
             email: self.email,
+            notify_previous: self.notify_previous,
+            mark_verified: self.mark_verified,
             expected_updated_at,
             client: Default::default(),
         }

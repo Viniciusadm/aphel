@@ -18,8 +18,8 @@ use crate::application::organization_admin::{
 };
 use crate::application::security::SecureTokens;
 use crate::application::security::{
-    NEW_EMAIL_METADATA, NewSecurityEvent, PREVIOUS_EMAIL_METADATA, SecurityEventKind,
-    record_quietly,
+    NEW_EMAIL_METADATA, NOTIFY_PREVIOUS_METADATA, NewSecurityEvent, PREVIOUS_EMAIL_METADATA,
+    SecurityEventKind, record_quietly,
 };
 use crate::application::shared::{
     Actor, AuditEntry, AuditLog, DomainEvent, EventPublisher, FieldChange, RecordRef, RecordType,
@@ -310,6 +310,7 @@ where
                 "user_id": member.user_id.as_str(),
                 "old_email": member.email,
                 "new_email": email.as_str(),
+                "marked_verified": command.mark_verified,
             }));
         let entry = AuditEntry::new(actor, MEMBER_EMAIL_CHANGED, now)
             .with_record(record)
@@ -324,7 +325,7 @@ where
         let mut tx = transactions.begin().await?;
         self.ports
             .members()
-            .change_email(&mut tx, &member.user_id, &email, now)
+            .change_email(&mut tx, &member.user_id, &email, command.mark_verified, now)
             .await?;
         let secret = match invitation {
             Some((token, secret)) => {
@@ -352,6 +353,8 @@ where
                     .metadata(json!({
                         PREVIOUS_EMAIL_METADATA: member.email,
                         NEW_EMAIL_METADATA: email.as_str(),
+                        NOTIFY_PREVIOUS_METADATA: command.notify_previous,
+                        "marked_verified": command.mark_verified,
                         "actor_user_id": scope.user_id().as_str(),
                     }));
                 record_quietly(&self.security_events, security_event).await;

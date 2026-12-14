@@ -5534,7 +5534,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Changes the email of a member (permission `users.manage`); only an administrator can change the email of another administrator. Links still pending (invitation, password reset, email verification) stop working. An active member keeps the sessions, the address counts as unverified and a verification email goes to the new address, while the previous address gets a security notice. A pending invitation is sent again to the new address. When no outgoing email is configured, `link` carries the verification or invitation link for the administrator to hand over. */
+        /** @description Changes the email of a member (permission `users.manage`); only an administrator can change the email of another administrator. Links still pending (invitation, password reset, email verification) stop working. An active member keeps the sessions; the new address counts as unverified and gets a verification email, unless `mark_verified` is true, which counts it as confirmed and sends nothing to it. The previous address gets a security notice unless `notify_previous` is false. A pending invitation is sent again to the new address. When no outgoing email is configured, `link` carries the verification or invitation link for the administrator to hand over. */
         put: operations["members_change_email"];
         post?: never;
         delete?: never;
@@ -12884,6 +12884,9 @@ export interface components {
         ChangeMemberEmailRequest: {
             /** @example bia@example.com */
             email: string;
+            mark_verified?: boolean;
+            /** @default true */
+            notify_previous: boolean;
         };
         ChangeMemberRoleRequest: {
             role_id: string;

@@ -148,7 +148,8 @@
       "resetEmailed": "Link de redefinição enviado para {{email}}.",
       "resetUnavailable": "Este membro entra só por login único e não tem senha para redefinir.",
       "emailChanged": "E-mail alterado. Enviamos a confirmação para {{email}}.",
-      "emailChangedInvited": "E-mail alterado. O convite foi reenviado para {{email}}."
+      "emailChangedInvited": "E-mail alterado. O convite foi reenviado para {{email}}.",
+      "emailChangedVerified": "E-mail alterado e confirmado."
     },
     "linkDialog": {
       "invitationTitle": "Convite criado para {{email}}",
@@ -166,9 +167,13 @@
       "title": "Alterar e-mail",
       "description": "Novo e-mail de {{name}}. A pessoa passa a entrar com ele.",
       "email": "Novo e-mail",
-      "activeHint": "O endereço antigo recebe um aviso da troca e o novo recebe um link para confirmar. Links de senha enviados antes deixam de valer.",
+      "activeHint": "Links de senha e de confirmação enviados antes deixam de valer.",
       "invitedHint": "O convite anterior deixa de valer e um novo é enviado para este endereço.",
-      "submit": "Alterar e-mail"
+      "submit": "Alterar e-mail",
+      "notifyPrevious": "Avisar o endereço antigo",
+      "notifyPreviousHint": "Envia um aviso de segurança para {{email}}.",
+      "markVerified": "Considerar o novo e-mail confirmado",
+      "markVerifiedHint": "Não envia link de confirmação. Use quando você já sabe que o endereço é da pessoa."
     }
   },
   "roles": {

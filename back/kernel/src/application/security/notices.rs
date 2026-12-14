@@ -19,6 +19,7 @@ pub const SECURITY_EMAIL_JOB: &str = "security.email";
 pub const DEVICE_KEY_METADATA: &str = "device_key";
 pub const PREVIOUS_EMAIL_METADATA: &str = "previous_email";
 pub const NEW_EMAIL_METADATA: &str = "new_email";
+pub const NOTIFY_PREVIOUS_METADATA: &str = "notify_previous";
 const DEFAULT_NOTICE_TIMEZONE: Tz = chrono_tz::America::Sao_Paulo;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,6 +33,15 @@ pub enum SecurityNoticeKind {
 }
 
 impl SecurityNoticeKind {
+    fn for_recorded(event: &NewSecurityEvent) -> Option<Self> {
+        let silenced = event.kind == SecurityEventKind::EmailChanged
+            && event.metadata.get(NOTIFY_PREVIOUS_METADATA) == Some(&Value::Bool(false));
+        if silenced {
+            return None;
+        }
+        Self::for_event(event.kind)
+    }
+
     pub fn for_event(kind: SecurityEventKind) -> Option<Self> {
         match kind {
             SecurityEventKind::PasswordChanged => Some(Self::PasswordChanged),
@@ -171,7 +181,7 @@ where
     async fn record(&self, mut event: NewSecurityEvent) -> Result<(), AppError> {
         let notice = match event.kind {
             SecurityEventKind::LoginSucceeded => self.new_device_notice(&mut event).await,
-            kind => SecurityNoticeKind::for_event(kind).and_then(|notice_kind| {
+            _ => SecurityNoticeKind::for_recorded(&event).and_then(|notice_kind| {
                 event
                     .user_id
                     .as_ref()

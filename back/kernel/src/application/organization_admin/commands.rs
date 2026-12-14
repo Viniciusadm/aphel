@@ -12,6 +12,8 @@ pub struct InviteMemberCommand {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChangeMemberEmailCommand {
     pub email: String,
+    pub notify_previous: bool,
+    pub mark_verified: bool,
     pub expected_updated_at: Option<DateTime<Utc>>,
     pub client: ClientMetadata,
 }
