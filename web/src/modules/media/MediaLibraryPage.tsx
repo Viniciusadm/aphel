@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Folder, FolderOpen, FolderPlus, Images, LayoutGrid, List, Pencil, Trash2, Upload, X } from 'lucide-react'
-import { useRef, useState, type DragEvent } from 'react'
+import { useState, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/app/session/session-context'
 import { notifyError, notifySuccess } from '@/components/feedback'
@@ -34,6 +34,7 @@ import { FolderDialog } from './FolderDialog'
 import { flattenFolders, folderPath } from './folders'
 import { FilterBar } from '@/components/ui/filter-bar'
 import { useIsMobile } from '@/lib/use-media-query'
+import { FileButton } from '@/components/ui/file-drop'
 
 type View = 'grid' | 'list'
 
@@ -50,7 +51,6 @@ export function MediaLibraryPage() {
   const { hasPermission } = useSession()
   const canManage = hasPermission(MEDIA_MANAGE)
   const client = useQueryClient()
-  const input = useRef<HTMLInputElement>(null)
   const [search, setSearch] = useState('')
   const [kind, setKind] = useState<MediaKind>('all')
   const [sort, setSort] = useState<MediaSort>('-created_at')
@@ -88,7 +88,6 @@ export function MediaLibraryPage() {
       }
     }
     setProgress(null)
-    if (input.current) input.current.value = ''
     await client.invalidateQueries({ queryKey: mediaKeys.all })
     if (done > 0) notifySuccess(t('library.uploaded', { count: done }))
   }
@@ -171,23 +170,14 @@ export function MediaLibraryPage() {
         actions={
           canManage ? (
             <>
-              <input
-                ref={input}
-                type="file"
-                multiple
-                className="hidden"
-                tabIndex={-1}
-                aria-hidden
-                onChange={(event) => void upload([...(event.target.files ?? [])])}
-              />
               <Button variant="outline" onClick={() => setFolderDialog({ parentId: targetFolder })}>
                 <FolderPlus aria-hidden />
                 {t('folders.new')}
               </Button>
-              <Button disabled={progress !== null} onClick={() => input.current?.click()}>
+              <FileButton multiple disabled={progress !== null} onFiles={(files) => void upload(files)}>
                 <Upload aria-hidden />
                 {progress ? t('library.uploading', progress) : t('library.upload')}
-              </Button>
+              </FileButton>
             </>
           ) : undefined
         }

@@ -1,8 +1,9 @@
 import { Upload } from 'lucide-react'
-import { useId, useState, type DragEvent, type ReactNode } from 'react'
+import { useId, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { defaultUiLabels } from './default-labels'
 import { useUiLabels } from './labels-context'
+import { Button, type ButtonProps } from './button'
 import { Spinner } from './spinner'
 
 export interface FileDropRejection {
@@ -21,11 +22,15 @@ export interface FileDropProps {
   disabled?: boolean
   busy?: boolean
   compact?: boolean
+  id?: string
   hint?: ReactNode
+  icon?: ReactNode
+  chooseLabel?: ReactNode
   children?: ReactNode
   className?: string
   'aria-describedby'?: string
   'aria-label'?: string
+  'aria-invalid'?: boolean
 }
 
 function defaultFormatSize(bytes: number): string {
@@ -49,29 +54,20 @@ function accepts(file: File, accept: string | undefined): boolean {
     })
 }
 
-export function FileDrop({
-  onFiles,
-  onReject,
-  accept,
-  multiple = false,
-  maxSize,
-  formatSize = defaultFormatSize,
-  disabled = false,
-  busy = false,
-  compact = false,
-  hint,
-  children,
-  className,
-  ...aria
-}: FileDropProps) {
+interface FileRules {
+  accept?: string
+  multiple?: boolean
+  maxSize?: number
+  formatSize?: (bytes: number) => string
+  onFiles: (files: File[]) => void
+  onReject?: (rejections: FileDropRejection[]) => void
+}
+
+function useFileReceiver({ accept, multiple = false, maxSize, formatSize = defaultFormatSize, onFiles, onReject }: FileRules) {
   const labels = useUiLabels()
   const fallback = defaultUiLabels()
-  const inputId = useId()
-  const [dragging, setDragging] = useState(false)
-  const inactive = disabled || busy
-
-  const receive = (list: FileList | null) => {
-    if (!list || inactive) return
+  return (list: FileList | null) => {
+    if (!list) return
     const files = Array.from(list).slice(0, multiple ? undefined : 1)
     const accepted: File[] = []
     const rejections: FileDropRejection[] = []
@@ -88,6 +84,69 @@ export function FileDrop({
     }
     if (rejections.length > 0) onReject?.(rejections)
     if (accepted.length > 0) onFiles(accepted)
+  }
+}
+
+export interface FileButtonProps extends Omit<ButtonProps, 'onClick' | 'type' | 'asChild'>, Omit<FileRules, 'onFiles'> {
+  onFiles: (files: File[]) => void
+  busy?: boolean
+}
+
+export function FileButton({ onFiles, onReject, accept, multiple, maxSize, formatSize, busy = false, disabled, children, ...buttonProps }: FileButtonProps) {
+  const input = useRef<HTMLInputElement>(null)
+  const receive = useFileReceiver({ accept, multiple, maxSize, formatSize, onFiles, onReject })
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        data-slot="file-button-input"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled || busy}
+        onChange={(event) => {
+          receive(event.target.files)
+          event.target.value = ''
+        }}
+      />
+      <Button type="button" disabled={disabled || busy} onClick={() => input.current?.click()} {...buttonProps}>
+        {busy && <Spinner />}
+        {children}
+      </Button>
+    </>
+  )
+}
+
+export function FileDrop({
+  onFiles,
+  onReject,
+  accept,
+  multiple = false,
+  maxSize,
+  formatSize = defaultFormatSize,
+  disabled = false,
+  busy = false,
+  compact = false,
+  id,
+  hint,
+  icon,
+  chooseLabel,
+  children,
+  className,
+  ...aria
+}: FileDropProps) {
+  const labels = useUiLabels()
+  const fallback = defaultUiLabels()
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  const [dragging, setDragging] = useState(false)
+  const inactive = disabled || busy
+  const take = useFileReceiver({ accept, multiple, maxSize, formatSize, onFiles, onReject })
+  const receive = (list: FileList | null) => {
+    if (!inactive) take(list)
   }
 
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -114,7 +173,7 @@ export function FileDrop({
         className,
       )}
     >
-      {busy ? <Spinner className="size-5" /> : <Upload aria-hidden className={cn('shrink-0', compact ? 'size-4' : 'size-6')} />}
+      {busy ? <Spinner className="size-5" /> : (icon ?? <Upload aria-hidden className={cn('shrink-0', compact ? 'size-4' : 'size-6')} />)}
       <div className="grid gap-1">
         <p>
           {children ?? labels.fileDropPrompt ?? fallback.fileDropPrompt}{' '}
@@ -125,7 +184,7 @@ export function FileDrop({
               inactive ? 'cursor-not-allowed' : 'cursor-pointer hover:underline',
             )}
           >
-            {labels.fileDropChoose ?? fallback.fileDropChoose}
+            {chooseLabel ?? labels.fileDropChoose ?? fallback.fileDropChoose}
           </label>
         </p>
         {hint && <p className="text-xs">{hint}</p>}
@@ -139,6 +198,7 @@ export function FileDrop({
         disabled={inactive}
         aria-describedby={aria['aria-describedby']}
         aria-label={aria['aria-label']}
+        aria-invalid={aria['aria-invalid'] || undefined}
         onChange={(event) => {
           receive(event.target.files)
           event.target.value = ''

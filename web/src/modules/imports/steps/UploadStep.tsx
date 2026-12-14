@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {useUploadImport} from '@/sdk'
 import { Field } from '@/components/ui/field'
+import { FileDrop } from '@/components/ui/file-drop'
 
 export interface UploadStepProps {
   recordType: string
@@ -43,13 +44,12 @@ export function UploadStep({ recordType, retryOf }: UploadStepProps) {
       <CardContent>
         <form className="grid gap-4" onSubmit={submit} noValidate>
           <Field id={inputId} label={t('upload.fileLabel')}>
-            <input
+            <FileDrop
               id={inputId}
-              type="file"
               accept=".csv,.xlsx,.xls,.ods,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet"
-              className="block w-full min-w-0 text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-1.5 file:text-sm"
-              onChange={(event) => {
-                setFile(event.target.files?.[0] ?? null)
+              hint={file?.name}
+              onFiles={(files) => {
+                setFile(files[0] ?? null)
                 setMissing(false)
               }}
             />

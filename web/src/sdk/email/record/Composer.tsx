@@ -31,6 +31,7 @@ import type { RichEmailEditorHandle } from './RichEmailEditor'
 import { useRecipientSuggestions } from './suggestions'
 import { Field } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
+import { FileButton } from '@/components/ui/file-drop'
 
 const RichEmailEditor = lazy(() => import('./RichEmailEditor'))
 
@@ -149,7 +150,6 @@ function ComposerForm({ record, mailboxes, reply, onDirtyChange, onCancel, onSen
   const subjectRef = useRef<HTMLInputElement>(null)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
   const richRef = useRef<RichEmailEditorHandle>(null)
-  const fileInput = useRef<HTMLInputElement>(null)
   const lastFocus = useRef<'subject' | 'body'>('body')
 
   const trackingEnabled = trackingAvailable && (trackingOverride ?? tracking.data?.default_on ?? false)
@@ -196,7 +196,7 @@ function ComposerForm({ record, mailboxes, reply, onDirtyChange, onCancel, onSen
     if (value === 'preview') preview.mutate({ subject, body_html: bodyHtml, record })
   }
 
-  const addFiles = (files: FileList | null) => {
+  const addFiles = (files: FileList | File[] | null) => {
     if (!files) return
     markDirty()
     for (const file of Array.from(files)) {
@@ -453,20 +453,10 @@ function ComposerForm({ record, mailboxes, reply, onDirtyChange, onCancel, onSen
 
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => fileInput.current?.click()}>
+          <FileButton variant="outline" size="sm" multiple onFiles={addFiles}>
             <Paperclip aria-hidden="true" />
             {t('composer.attach')}
-          </Button>
-          <input
-            ref={fileInput}
-            type="file"
-            multiple
-            className="hidden"
-            onChange={(event) => {
-              addFiles(event.target.files)
-              event.target.value = ''
-            }}
-          />
+          </FileButton>
         </div>
         {attachments.length > 0 && (
           <ul className="grid gap-1">

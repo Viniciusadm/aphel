@@ -1,5 +1,5 @@
 import { ImageUp, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field-error'
@@ -13,6 +13,7 @@ import {
   uploadLogo,
   type BrandImageKind,
 } from '../api'
+import { FileButton } from '@/components/ui/file-drop'
 
 interface BrandImageFieldProps {
   kind: BrandImageKind
@@ -40,7 +41,6 @@ export function BrandImageField({
   dark = false,
 }: BrandImageFieldProps) {
   const { t } = useTranslation('organization-settings')
-  const input = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -53,9 +53,7 @@ export function BrandImageField({
     [preview],
   )
 
-  const select = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
+  const select = async (file: File | undefined) => {
     if (!file) return
     setError(null)
     if (!LOGO_MIME_TYPES.includes(file.type)) {
@@ -115,19 +113,16 @@ export function BrandImageField({
             <ImageUp className={cn('size-6', dark ? 'text-background' : 'text-muted-foreground')} aria-hidden />
           )}
         </div>
-        <input
-          ref={input}
+        <FileButton
           id={id}
-          type="file"
+          variant="outline"
           accept={LOGO_MIME_TYPES.join(',')}
-          className="sr-only"
-          aria-labelledby={`${id}-label`}
           aria-describedby={`${id}-hint`}
-          onChange={(event) => void select(event)}
-        />
-        <Button type="button" variant="outline" onClick={() => input.current?.click()}>
+          onFiles={(files) => void select(files[0])}
+          onReject={() => setError(t('logo.invalidType'))}
+        >
           {uploading ? t('logo.uploading') : current ? t('logo.replace') : t('logo.upload')}
-        </Button>
+        </FileButton>
         {current && (
           <Button type="button" variant="ghost" onClick={remove}>
             <Trash2 aria-hidden />

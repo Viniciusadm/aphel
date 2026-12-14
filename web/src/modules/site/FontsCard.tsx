@@ -11,6 +11,7 @@ import { notifyError, notifySuccess } from '@/components/feedback'
 import { uploadFile } from '@/sdk'
 import { designApi, type DesignRecord } from './designApi'
 import { fontKeys, parseFont, useFonts, type FontContent } from './fonts'
+import { FileButton } from '@/components/ui/file-drop'
 
 function slugify(text: string) {
   return text
@@ -115,22 +116,17 @@ function FontRow({ record, disabled, onChanged }: { record: DesignRecord; disabl
         </Field>
         <Field label={t('fonts.file')} description={t('fonts.fileHelp')}>
           {(control) => (
-            <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm">
+            <FileButton
+              {...control}
+              variant="outline"
+              className="w-fit"
+              accept=".woff2,.woff,font/woff2,font/woff"
+              disabled={disabled || busy}
+              onFiles={(files) => void upload(files[0])}
+            >
               <Upload aria-hidden size={16} />
               {busy ? t('fonts.uploading') : t('fonts.choose')}
-              <input
-                {...control}
-                type="file"
-                accept=".woff2,.woff,font/woff2,font/woff"
-                className="sr-only"
-                disabled={disabled || busy}
-                onChange={(event) => {
-                  const file = event.target.files?.[0]
-                  event.target.value = ''
-                  if (file) void upload(file)
-                }}
-              />
-            </label>
+            </FileButton>
           )}
         </Field>
       </div>

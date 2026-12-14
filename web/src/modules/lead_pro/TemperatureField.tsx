@@ -3,6 +3,7 @@ import { Input } from '@/components/ui/input'
 import type { FieldDisplayProps } from '@/kernel/modules/field-types'
 import { MAX_TEMPERATURE } from './api'
 import { DEFAULT_HOT_THRESHOLD, TemperatureBadge } from './TemperatureBadge'
+import { Slider } from '@/components/ui/slider'
 
 function asTemperature(value: unknown): number | null {
   const number = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : Number.NaN
@@ -19,14 +20,13 @@ export function TemperatureInput({ value, onChange, field: _field, initialValue:
   const temperature = asTemperature(value)
   return (
     <div className="flex items-center gap-3">
-      <input
-        type="range"
+      <Slider
         min={0}
         max={MAX_TEMPERATURE}
         step={1}
         value={temperature ?? 0}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="h-2 flex-1 cursor-pointer accent-primary"
+        onValueChange={onChange}
+        className="flex-1"
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
         disabled={props.disabled}

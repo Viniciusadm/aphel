@@ -1,5 +1,5 @@
 import { CircleAlert, Download, FileText, Paperclip, Trash2, Upload, X } from 'lucide-react'
-import { useId, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,6 +25,7 @@ import {
 } from './api'
 import { filesErrorKey, type FilesMessageKey } from './lib/errors'
 import { formatDateTime, formatFileSize } from './lib/format'
+import { FileButton } from '@/components/ui/file-drop'
 
 export interface AttachmentsPanelProps {
   recordType: string
@@ -47,7 +48,6 @@ export function AttachmentsPanel({ recordType, recordId, readOnly = false, class
   const attachments = useAttachments(target)
   const upload = useUploadAttachment(target)
   const remove = useRemoveAttachment(target)
-  const inputRef = useRef<HTMLInputElement>(null)
   const nextUploadId = useRef(1)
   const [uploads, setUploads] = useState<UploadState[]>([])
   const [removing, setRemoving] = useState<Attachment | null>(null)
@@ -68,9 +68,7 @@ export function AttachmentsPanel({ recordType, recordId, readOnly = false, class
     }
   }
 
-  const onFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? [])
-    event.target.value = ''
+  const onFilesSelected = (files: File[]) => {
     for (const file of files) void startUpload(file)
   }
 
@@ -104,19 +102,10 @@ export function AttachmentsPanel({ recordType, recordId, readOnly = false, class
         </div>
         {!readOnly && (
           <>
-            <input
-              ref={inputRef}
-              type="file"
-              multiple
-              className="sr-only"
-              aria-label={t('panel.fileInput')}
-              onChange={onFilesSelected}
-              tabIndex={-1}
-            />
-            <Button size="sm" variant="outline" onClick={() => inputRef.current?.click()}>
+            <FileButton size="sm" variant="outline" multiple onFiles={onFilesSelected}>
               <Upload aria-hidden />
               {t('panel.upload')}
-            </Button>
+            </FileButton>
           </>
         )}
       </header>

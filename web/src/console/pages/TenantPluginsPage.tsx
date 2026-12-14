@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Info, PackagePlus, Plug, Power, PowerOff, Puzzle, Settings2, Trash2 } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useParams } from 'react-router'
 import { isApiError } from '@/api'
@@ -31,6 +31,7 @@ import { consoleApi, consoleKeys, tenantModulesApi, type TenantPlugin, type Tena
 import { TenantStatusBadge } from '../components/TenantStatusBadge'
 import { notifyConsoleError, notifyConsoleSuccess } from '../errors'
 import { tenantPath, TENANTS_PATH } from '../paths'
+import { FileButton } from '@/components/ui/file-drop'
 
 const PACKAGE_EXTENSION = '.aphelplugin'
 const PACK_EXTENSION = '.aphelpack'
@@ -68,7 +69,6 @@ export function TenantPluginsPage() {
   const { t: tModules } = useTranslation('modules')
   const { slug = '' } = useParams()
   const queryClient = useQueryClient()
-  const input = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<{ file: File; consent: TenantPluginConsent } | null>(null)
   const [configuring, setConfiguring] = useState<TenantPlugin | null>(null)
   const [removing, setRemoving] = useState<TenantPlugin | null>(null)
@@ -192,23 +192,19 @@ export function TenantPluginsPage() {
 
   const upload = (
     <>
-      <input
-        ref={input}
-        type="file"
+      <FileButton
+        size="sm"
+        disabled={busy || !active}
         accept={`${PACKAGE_EXTENSION},${PACK_EXTENSION}`}
-        className="sr-only"
-        aria-label={t('plugins.upload')}
-        onChange={(event) => {
-          const file = event.target.files?.[0]
+        onFiles={(files) => {
+          const file = files[0]
           if (file?.name.toLowerCase().endsWith(PACK_EXTENSION)) reviewPack.mutate(file)
           else if (file) review.mutate(file)
-          event.target.value = ''
         }}
-      />
-      <Button size="sm" disabled={busy || !active} onClick={() => input.current?.click()}>
+      >
         <PackagePlus className="size-4" aria-hidden />
         {review.isPending || reviewPack.isPending ? t('plugins.checking') : install.isPending || installPack.isPending ? t('plugins.uploading') : t('plugins.upload')}
-      </Button>
+      </FileButton>
     </>
   )
 

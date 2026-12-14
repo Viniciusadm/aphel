@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { Info, PackagePlus, Plug, Power, PowerOff, Settings2, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, isApiError } from '@/api'
@@ -34,6 +34,7 @@ import {
 import { pluginManagementAllowed } from '@/kernel/modules/wasm_runtime'
 import { PageHeader } from '@/components/ui/page-header'
 import { Page } from '@/components/ui/page'
+import { FileButton } from '@/components/ui/file-drop'
 
 const PACKAGE_EXTENSION = '.aphelplugin'
 const PACK_EXTENSION = '.aphelpack'
@@ -88,7 +89,6 @@ function unacknowledgedConflicts(error: unknown): PluginConflict[] | null {
 function PluginsPanelContent() {
   const { t } = useTranslation('modules')
   const queryClient = useQueryClient()
-  const input = useRef<HTMLInputElement>(null)
   const [removing, setRemoving] = useState<InstalledPlugin | null>(null)
   const [configuring, setConfiguring] = useState<InstalledPlugin | null>(null)
   const [pending, setPending] = useState<{ file: File; consent: PluginConsent } | null>(null)
@@ -210,27 +210,23 @@ function PluginsPanelContent() {
 
   const upload = (
     <>
-      <input
-        ref={input}
-        type="file"
+      <FileButton
+        size="sm"
+        disabled={busy}
         accept={`${PACKAGE_EXTENSION},${PACK_EXTENSION}`}
-        className="sr-only"
-        aria-label={t('plugins.upload')}
-        onChange={(event) => {
-          const file = event.target.files?.[0]
+        onFiles={(files) => {
+          const file = files[0]
           if (file?.name.toLowerCase().endsWith(PACK_EXTENSION)) reviewPack.mutate(file)
           else if (file) review.mutate(file)
-          event.target.value = ''
         }}
-      />
-      <Button size="sm" onClick={() => input.current?.click()} disabled={busy}>
+      >
         <PackagePlus aria-hidden="true" />
         {review.isPending || reviewPack.isPending
           ? t('plugins.checking')
           : install.isPending || installPack.isPending
             ? t('plugins.uploading')
             : t('plugins.upload')}
-      </Button>
+      </FileButton>
     </>
   )
 

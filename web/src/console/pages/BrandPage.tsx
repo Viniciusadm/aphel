@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ImageUp, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -14,6 +14,7 @@ import { consoleApi, consoleKeys, type ConsoleBrand } from '../api'
 import { applyConsoleBrand } from '../brand'
 import { FormError } from '../components/FormError'
 import { consoleErrorMessage, notifyConsoleSuccess } from '../errors'
+import { FileButton } from '@/components/ui/file-drop'
 
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 const MAX_LOGO_BYTES = 1024 * 1024
@@ -28,7 +29,6 @@ export function BrandPage() {
 function BrandForm({ brand, title }: { brand: ConsoleBrand; title: string }) {
   const { t } = useTranslation('console')
   const queryClient = useQueryClient()
-  const input = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(brand.custom_name ?? '')
   const [color, setColor] = useState(brand.primary_color ?? '')
   const [failure, setFailure] = useState<string | null>(null)
@@ -52,9 +52,7 @@ function BrandForm({ brand, title }: { brand: ConsoleBrand; title: string }) {
   const upload = useMutation({ mutationFn: consoleApi.uploadBrandLogo, onSuccess: saved, onError })
   const remove = useMutation({ mutationFn: consoleApi.removeBrandLogo, onSuccess: saved, onError })
 
-  const select = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
+  const select = (file: File | undefined) => {
     if (!file) return
     setFailure(null)
     if (!LOGO_TYPES.includes(file.type)) return setFailure(t('brandSettings.invalidLogo'))
@@ -106,17 +104,15 @@ function BrandForm({ brand, title }: { brand: ConsoleBrand; title: string }) {
                     <ImageUp className="size-6 text-muted-foreground" aria-hidden />
                   )}
                 </div>
-                <input
-                  ref={input}
-                  type="file"
+                <FileButton
+                  variant="outline"
+                  disabled={busy}
                   accept={LOGO_TYPES.join(',')}
-                  className="sr-only"
-                  aria-labelledby="console-logo-label"
-                  onChange={select}
-                />
-                <Button type="button" variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+                  onFiles={(files) => select(files[0])}
+                  onReject={() => setFailure(t('brandSettings.invalidLogo'))}
+                >
                   {brand.logo_url ? t('brandSettings.replaceLogo') : t('brandSettings.uploadLogo')}
-                </Button>
+                </FileButton>
                 {brand.logo_url && (
                   <Button type="button" variant="ghost" disabled={busy} onClick={() => remove.mutate()}>
                     <Trash2 aria-hidden />

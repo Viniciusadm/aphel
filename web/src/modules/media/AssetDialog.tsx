@@ -14,6 +14,7 @@ import { fileDownloadUrl } from '@/sdk'
 import { mediaApi, mediaKeys, type MediaAsset, useMediaFolders, useMediaUsage } from '@/sdk/media/api'
 import { MediaThumbnail } from '@/sdk/media/MediaPicker'
 import { flattenFolders } from './folders'
+import { Slider } from '@/components/ui/slider'
 
 export function AssetDialog({ asset, canManage, onClose }: { asset: MediaAsset; canManage: boolean; onClose: () => void }) {
   const { t } = useTranslation('media')
@@ -79,10 +80,10 @@ export function AssetDialog({ asset, canManage, onClose }: { asset: MediaAsset; 
                 {() => (
                   <div className="grid gap-2">
                     <Field label={t('edit.horizontal')}>
-                      {(control) => <input {...control} type="range" min={0} max={100} value={values.focal_x} disabled={!canManage} onChange={(event) => setValues({ ...values, focal_x: Number(event.target.value) })} />}
+                      {(control) => <Slider {...control} min={0} max={100} value={values.focal_x} disabled={!canManage} onValueChange={(focal_x) => setValues({ ...values, focal_x })} />}
                     </Field>
                     <Field label={t('edit.vertical')}>
-                      {(control) => <input {...control} type="range" min={0} max={100} value={values.focal_y} disabled={!canManage} onChange={(event) => setValues({ ...values, focal_y: Number(event.target.value) })} />}
+                      {(control) => <Slider {...control} min={0} max={100} value={values.focal_y} disabled={!canManage} onValueChange={(focal_y) => setValues({ ...values, focal_y })} />}
                     </Field>
                   </div>
                 )}

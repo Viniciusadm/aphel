@@ -39,6 +39,7 @@ import {
 } from './blocks'
 import { ImageField } from './ImageField'
 import type { BlockRecord } from './api'
+import { FileButton } from '@/components/ui/file-drop'
 
 type Translate = ReturnType<typeof useModuleTranslation>
 
@@ -138,20 +139,16 @@ function GalleryUpload({ record, disabled, room, onUploaded, t }: { record: Bloc
 
   return (
     <>
-      <input
-        ref={input}
-        type="file"
+      <FileButton
+        variant="outline"
         multiple
         accept={IMAGE_TYPES.join(',')}
-        className="blocks-hidden"
-        tabIndex={-1}
-        aria-hidden
-        onChange={(event) => void upload(Array.from(event.target.files ?? []))}
-      />
-      <Button type="button" variant="outline" disabled={disabled || room <= 0 || progress !== null} onClick={() => input.current?.click()}>
+        disabled={disabled || room <= 0 || progress !== null}
+        onFiles={(files) => void upload(files)}
+      >
         <ImagePlus aria-hidden />
         {progress ? t('images.uploadingMany', { done: progress.done, total: progress.total }) : t('images.addMany')}
-      </Button>
+      </FileButton>
     </>
   )
 }

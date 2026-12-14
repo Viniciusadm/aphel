@@ -2,7 +2,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { FileText, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { errorMessage } from '@/components/feedback'
-import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { SearchInput } from '@/components/ui/search-input'
@@ -11,6 +10,7 @@ import { toast } from '@/components/ui/toast-store'
 import { fileDownloadUrl } from '@/features/files'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { mediaApi, mediaKeys, type MediaAsset, useMediaAssets } from './api'
+import { FileButton } from '@/components/ui/file-drop'
 
 export function MediaThumbnail({ asset, className }: { asset: MediaAsset; className?: string }) {
   if (asset.file && asset.content_type?.startsWith('image/')) {
@@ -78,24 +78,10 @@ export function MediaPicker({ open, onOpenChange, onPick, images = true, canUplo
         <div className="flex flex-wrap items-center gap-2">
           <SearchInput value={search} onValueChange={setSearch} placeholder={t('picker.search')} aria-label={t('picker.search')} wrapperClassName="flex-1 min-w-48" />
           {canUpload && (
-            <>
-              <input
-                ref={input}
-                type="file"
-                accept={accept}
-                className="hidden"
-                tabIndex={-1}
-                aria-hidden
-                onChange={(event) => {
-                  const file = event.target.files?.[0]
-                  if (file) void upload(file)
-                }}
-              />
-              <Button type="button" variant="outline" disabled={busy} onClick={() => input.current?.click()}>
-                <Upload aria-hidden />
-                {t('picker.upload')}
-              </Button>
-            </>
+            <FileButton variant="outline" accept={accept} disabled={busy} onFiles={(files) => void upload(files[0])}>
+              <Upload aria-hidden />
+              {t('picker.upload')}
+            </FileButton>
           )}
         </div>
         {assets.isPending ? (

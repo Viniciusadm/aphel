@@ -16,6 +16,7 @@ import { useId, useRef, useState } from 'react'
 import { useImagesInUse } from './imageUsage'
 import type { BlockRecord } from './api'
 import { IMAGE_TYPES } from './blocks'
+import { FileButton } from '@/components/ui/file-drop'
 
 interface ImageFieldProps {
   label?: string
@@ -85,22 +86,16 @@ export function ImageField({ label, record, value, onChange, onAsset, disabled }
             </div>
           )}
           <div className="blocks-row">
-            <input
-              ref={input}
-              type="file"
+            <FileButton
+              variant="outline"
+              size="sm"
               accept={IMAGE_TYPES.join(',')}
-              className="blocks-hidden"
-              tabIndex={-1}
-              aria-hidden
-              onChange={(event) => {
-                const file = event.target.files?.[0]
-                if (file) void upload(file)
-              }}
-            />
-            <Button type="button" variant="outline" size="sm" disabled={disabled || uploading} onClick={() => input.current?.click()}>
+              disabled={disabled || uploading}
+              onFiles={(files) => void upload(files[0])}
+            >
               <ImagePlus aria-hidden />
               {uploading ? t('images.uploading') : value ? t('images.replace') : t('images.choose')}
-            </Button>
+            </FileButton>
             {library && (
               <Button type="button" variant="outline" size="sm" disabled={disabled || uploading} onClick={() => setPicking(true)}>
                 <Images aria-hidden />
