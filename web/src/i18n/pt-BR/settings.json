@@ -107,13 +107,13 @@
     "you": "você",
     "noTeams": "—",
     "menu": {
-      "changeRole": "Alterar papéis",
       "resend": "Reenviar convite",
       "cancelInvitation": "Cancelar convite",
       "suspend": "Desativar",
       "reactivate": "Reativar",
       "resetPassword": "Gerar redefinição de senha",
-      "changeEmail": "Alterar e-mail"
+      "changeEmail": "Alterar e-mail",
+      "access": "Acesso"
     },
     "inviteDialog": {
       "title": "Convidar usuário",
@@ -123,14 +123,6 @@
       "rolePlaceholder": "Escolha um papel",
       "submit": "Enviar convite",
       "emailPlaceholder": "pessoa@empresa.com"
-    },
-    "roleDialog": {
-      "title": "Alterar papéis",
-      "description": "Escolha o papel principal de {{name}} e, se precisar, papéis adicionais. A pessoa soma as permissões de todos.",
-      "role": "Papel principal",
-      "additional": "Papéis adicionais",
-      "additionalHint": "Somam permissões ao papel principal, por exemplo o papel do setor.",
-      "noAdditional": "Nenhum outro papel disponível."
     },
     "confirm": {
       "suspendTitle": "Desativar {{name}}?",
@@ -142,14 +134,14 @@
       "invited": "Convite enviado para {{email}}.",
       "resent": "Convite reenviado para {{email}}.",
       "cancelled": "Convite cancelado.",
-      "roleChanged": "Papéis alterados.",
       "suspended": "Membro desativado.",
       "reactivated": "Membro reativado.",
       "resetEmailed": "Link de redefinição enviado para {{email}}.",
       "resetUnavailable": "Este membro entra só por login único e não tem senha para redefinir.",
       "emailChanged": "E-mail alterado. Enviamos a confirmação para {{email}}.",
       "emailChangedInvited": "E-mail alterado. O convite foi reenviado para {{email}}.",
-      "emailChangedVerified": "E-mail alterado e confirmado."
+      "emailChangedVerified": "E-mail alterado e confirmado.",
+      "accessChanged": "Acesso atualizado."
     },
     "linkDialog": {
       "invitationTitle": "Convite criado para {{email}}",
@@ -174,6 +166,33 @@
       "notifyPreviousHint": "Envia um aviso de segurança para {{email}}.",
       "markVerified": "Considerar o novo e-mail confirmado",
       "markVerifiedHint": "Não envia link de confirmação. Use quando você já sabe que o endereço é da pessoa."
+    },
+    "accessDialog": {
+      "title": "Acesso de {{name}}",
+      "description": "O papel diz o que a pessoa pode fazer; as equipes dizem de quem são os registros que ela enxerga.",
+      "role": "Papel",
+      "teams": "Equipes",
+      "noTeams": "Nenhuma equipe cadastrada. Crie equipes em Configurações, Equipes.",
+      "addRole": "Adicionar outro papel",
+      "additional": "Outros papéis",
+      "additionalHint": "Somam permissões ao papel principal, por exemplo o papel de um setor.",
+      "noAdditional": "Nenhum outro papel disponível.",
+      "summaryAdmin": "{{name}} tem acesso total à empresa.",
+      "summaryOrganization": "{{name}} vê os registros de toda a empresa, conforme as permissões do papel {{role}}.",
+      "summaryTeam_one": "{{name}} vê os próprios registros e os da equipe {{teams}}, conforme as permissões do papel {{role}}.",
+      "summaryTeam_other": "{{name}} vê os próprios registros e os das equipes {{teams}}, conforme as permissões do papel {{role}}.",
+      "summaryTeamWithSubteams_one": "{{name}} vê os próprios registros e os da equipe {{teams}} e das subequipes dela, conforme as permissões do papel {{role}}.",
+      "summaryTeamWithSubteams_other": "{{name}} vê os próprios registros e os das equipes {{teams}} e das subequipes delas, conforme as permissões do papel {{role}}.",
+      "summaryTeamWithoutTeams": "O papel {{role}} alcança a equipe, mas {{name}} não está em nenhuma; por isso, nessas permissões, vê só os próprios registros.",
+      "summaryOwn": "{{name}} vê só os próprios registros, conforme as permissões do papel {{role}}.",
+      "summaryNone": "O papel {{role}} não dá acesso a registros.",
+      "beyond": {
+        "team_one": "{{count}} permissão alcança a equipe.",
+        "team_other": "{{count}} permissões alcançam a equipe.",
+        "organization_one": "{{count}} permissão alcança toda a empresa, como dados de consulta.",
+        "organization_other": "{{count}} permissões alcançam toda a empresa, como dados de consulta."
+      },
+      "summaryOwnMostly": "{{name}} vê principalmente os próprios registros, conforme as permissões do papel {{role}}."
     }
   },
   "roles": {
@@ -210,6 +229,15 @@
       "created": "Papel criado.",
       "updated": "Papel atualizado.",
       "deleted": "Papel excluído."
+    },
+    "reach": {
+      "admin": "Acesso total",
+      "organization": "Vê os registros de toda a empresa",
+      "team": "Vê os registros da equipe",
+      "own": "Vê só os próprios registros",
+      "none": "Sem acesso a registros",
+      "ownMostly": "Vê principalmente os próprios registros",
+      "teamMostly": "Vê principalmente os registros da equipe"
     }
   },
   "permissions": {
@@ -292,7 +320,8 @@
       "search": "Buscar membros",
       "noMatches": "Nenhum membro encontrado.",
       "selectedCount": "{{count}} selecionado(s)",
-      "namePlaceholder": "Ex.: Vendas"
+      "namePlaceholder": "Ex.: Vendas",
+      "managerHint": "Gestor não dá acesso a mais registros; marca quem responde pela equipe."
     },
     "confirmDelete": {
       "title": "Excluir a equipe {{name}}?",

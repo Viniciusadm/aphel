@@ -35,6 +35,7 @@ pub const MEMBER_SUSPENDED: &str = "member.suspended";
 pub const MEMBER_REACTIVATED: &str = "member.reactivated";
 pub const MEMBER_REMOVED: &str = "member.removed";
 pub const MEMBER_EMAIL_CHANGED: &str = "member.email_changed";
+pub const MEMBER_TEAMS_CHANGED: &str = "member.teams_changed";
 pub const ROLE_CREATED: &str = "role.created";
 pub const ROLE_UPDATED: &str = "role.updated";
 pub const ROLE_DELETED: &str = "role.deleted";

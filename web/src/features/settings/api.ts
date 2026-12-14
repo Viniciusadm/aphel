@@ -71,6 +71,8 @@ export const settingsApi = {
     api.patch<Member>(`/v1/members/${userId}`, { role_id: roleId }, { headers: ifMatchHeaders(version) }),
   changeMemberEmail: (userId: string, request: ChangeMemberEmailRequest, version?: string | null) =>
     api.put<MemberEmailChange>(`/v1/members/${userId}/email`, request, { headers: ifMatchHeaders(version) }),
+  changeMemberTeams: (userId: string, teamIds: string[], version?: string | null) =>
+    api.put<Member>(`/v1/members/${userId}/teams`, { team_ids: teamIds }, { headers: ifMatchHeaders(version) }),
   changeMemberAdditionalRoles: (userId: string, roleIds: string[], version?: string | null) =>
     api.put<Member>(`/v1/members/${userId}/additional-roles`, { role_ids: roleIds }, { headers: ifMatchHeaders(version) }),
   suspendMember: (userId: string) => api.post<Member>(`/v1/members/${userId}/suspend`),

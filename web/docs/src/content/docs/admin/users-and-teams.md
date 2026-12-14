@@ -9,7 +9,7 @@ People who use an installation are **members**. You manage them under Settings, 
 
 | Task | Permission needed |
 | --- | --- |
-| Invite, change the role or email of, suspend, reactivate or remove members; start a password reset; read the organization security events | `users.manage` |
+| Invite, change the access (role and teams) or email of, suspend, reactivate or remove members; start a password reset; read the organization security events | `users.manage` |
 | Create, edit and delete teams; manage roles | `settings.manage` |
 
 See [Roles and permissions](/_aphel/docs/admin/roles-and-permissions/) for how permissions are granted.
@@ -38,9 +38,15 @@ For a pending invitation you can:
 - **Resend** it. Previous links stop working and a new one is sent (or shown).
 - **Cancel** it. This deletes the pending member and invalidates the links.
 
-## Change a role
+## Change access
 
-Choose Change role on a member. Aphel refuses a change that would leave the organization without an active administrator (`last_admin`). Permission changes are recorded as security events.
+Choose Access on a member. One dialog holds everything that decides what the person reaches:
+
+- **Role**: what the person can do. Aphel refuses a change that would leave the organization without an active administrator (`last_admin`).
+- **Other roles** (behind Add another role): extra roles whose permissions add to the main one.
+- **Teams**: whose records team-scoped permissions reach. Teams the person stays in keep the manager mark; new teams start without it.
+
+A sentence at the top sums up the result, for example that the person sees their own records and those of the team Sales. Role and team changes are recorded in the audit log and as security events.
 
 ## Change an email
 
@@ -74,7 +80,7 @@ Members can change their own password under Account security. That signs out the
 A team is a named group of members.
 
 - A team can have a **parent team**, which builds a hierarchy. A change that would create a cycle is rejected (`team_cycle`).
-- Each member of a team can be marked as a **manager** of it.
+- Each member of a team can be marked as a **manager** of it. The mark gives no access to more records; it tells which people answer for the team.
 - Deleting a team moves its sub-teams to the top level. It does not delete members.
 - Replacing the member list of a team replaces it as a whole.
 
@@ -87,6 +93,7 @@ Teams matter for access. A role grant with the `team` scope reaches the records 
 | List members | `GET /api/v1/members` |
 | Invite | `POST /api/v1/members/invitations` with `email` and `role_id` |
 | Change role | `PATCH /api/v1/members/{user_id}` |
+| Replace teams | `PUT /api/v1/members/{user_id}/teams` with `team_ids` |
 | Change email | `PUT /api/v1/members/{user_id}/email` with `email`, optional `notify_previous` (default `true`) and `mark_verified` (default `false`) |
 | Resend or cancel an invitation | `POST /api/v1/members/{user_id}/resend-invitation`, `DELETE /api/v1/members/{user_id}/invitation` |
 | Suspend or reactivate | `POST /api/v1/members/{user_id}/suspend`, `POST /api/v1/members/{user_id}/reactivate` |

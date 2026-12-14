@@ -10,6 +10,7 @@ import { toast } from '@/components/ui/toast-store'
 import { settingsApi, usePermissionCatalog, useRoles, useSettingsMutation, type Role } from '../api'
 import { ListSkeleton } from '../components/ListSkeleton'
 import { RequirePermission } from '../components/RequirePermission'
+import { accessReach, type AccessReach } from '../lib/access'
 import { errorMessageKey } from '../lib/errors'
 import { SETTINGS_MANAGE } from '../lib/permissions'
 import { RoleEditorDialog } from './RoleEditorDialog'
@@ -28,6 +29,8 @@ function RolesSection() {
   const { t } = useTranslation('settings')
   const roles = useRoles()
   const catalog = usePermissionCatalog()
+  const reachLabel = ({ main, wider }: AccessReach) =>
+    wider && (main === 'own' || main === 'team') ? t(`roles.reach.${main}Mostly`) : t(`roles.reach.${main}`)
   const [editing, setEditing] = useState<{ role: Role | null } | null>(null)
   const [deleting, setDeleting] = useState<Role | null>(null)
   const remove = useSettingsMutation((role: Role) => settingsApi.deleteRole(role.id))
@@ -83,7 +86,7 @@ function RolesSection() {
                   {t('roles.members', { count: role.member_count })} ·{' '}
                   {role.grants_everything
                     ? t('roles.fullAccess')
-                    : t('roles.permissionsCount', { count: role.permissions.length })}
+                    : `${reachLabel(accessReach([role], catalog.data ?? []))} · ${t('roles.permissionsCount', { count: role.permissions.length })}`}
                 </p>
               </div>
               <div className="flex gap-1">

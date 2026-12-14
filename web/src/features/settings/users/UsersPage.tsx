@@ -23,8 +23,8 @@ import { Pagination } from '@/components/ui/pagination'
 import { RequirePermission } from '../components/RequirePermission'
 import { errorMessageKey } from '../lib/errors'
 import { USERS_MANAGE } from '../lib/permissions'
+import { AccessDialog } from './AccessDialog'
 import { ChangeEmailDialog } from './ChangeEmailDialog'
-import { ChangeRoleDialog } from './ChangeRoleDialog'
 import { InviteMemberDialog } from './InviteMemberDialog'
 import { MemberLinkDialog, type MemberLink } from './MemberLinkDialog'
 import { MemberActions, type MemberAction } from './MemberActions'
@@ -48,7 +48,7 @@ function MembersSection() {
   const { me } = useSession()
   const [page, setPage] = useState(1)
   const [inviting, setInviting] = useState(false)
-  const [roleTarget, setRoleTarget] = useState<Member | null>(null)
+  const [accessTarget, setAccessTarget] = useState<Member | null>(null)
   const [emailTarget, setEmailTarget] = useState<Member | null>(null)
   const [confirming, setConfirming] = useState<{ action: ConfirmAction; member: Member } | null>(null)
   const [memberLink, setMemberLink] = useState<MemberLink | null>(null)
@@ -123,7 +123,7 @@ function MembersSection() {
   }
 
   const onAction = (action: MemberAction, member: Member) => {
-    if (action === 'changeRole') setRoleTarget(member)
+    if (action === 'access') setAccessTarget(member)
     else if (action === 'changeEmail') setEmailTarget(member)
     else if (action === 'suspend' || action === 'cancelInvitation') setConfirming({ action, member })
     else void execute(action, member)
@@ -226,8 +226,8 @@ function MembersSection() {
         onInvited={invitationLink}
       />
       {memberLink && <MemberLinkDialog value={memberLink} onClose={() => setMemberLink(null)} />}
-      {roleTarget && (
-        <ChangeRoleDialog member={roleTarget} roles={roles.data ?? []} onClose={() => setRoleTarget(null)} />
+      {accessTarget && (
+        <AccessDialog member={accessTarget} roles={roles.data ?? []} onClose={() => setAccessTarget(null)} />
       )}
       {emailTarget && (
         <ChangeEmailDialog member={emailTarget} onClose={() => setEmailTarget(null)} onChanged={emailChanged} />

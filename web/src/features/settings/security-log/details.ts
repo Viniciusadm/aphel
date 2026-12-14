@@ -67,6 +67,14 @@ export function useEventDetails() {
             access: t(text(metadata, 'access') === 'edit' ? 'log.details.shareAccessEdit' : 'log.details.shareAccessRead'),
           })
         }
+        if (text(metadata, 'change') === 'member_teams') {
+          const names = (key: string) => {
+            const value = metadata[key]
+            const list = Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+            return list.length > 0 ? list.join(', ') : t('log.details.noTeams')
+          }
+          return t('log.details.memberTeams', { from: names('old_teams'), to: names('new_teams') })
+        }
         if (text(metadata, 'change') === 'member_role') {
           return t('log.details.memberRole', {
             from: text(metadata, 'old_role') ?? '—',

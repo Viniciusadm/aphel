@@ -146,6 +146,12 @@ pub trait MemberRepository: Send + Sync {
         user_id: &UserId,
         role_ids: &[RoleId],
     ) -> Result<(), AppError>;
+    async fn set_teams(
+        &self,
+        tx: &mut Self::Tx,
+        user_id: &UserId,
+        team_ids: &[TeamId],
+    ) -> Result<(), AppError>;
     async fn deactivate(
         &self,
         tx: &mut Self::Tx,

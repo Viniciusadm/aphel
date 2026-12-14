@@ -8,13 +8,14 @@ use crate::application::organization_admin::use_cases::{
     ADMIN_MEMBER_PROTECTED, ALREADY_MEMBER, AdminChange, INVALID_MEMBER_STATUS, LAST_ADMIN,
     MAX_NAME_LENGTH, MEMBER_ADDITIONAL_ROLES_CHANGED, MEMBER_EMAIL_CHANGED,
     MEMBER_INVITATION_CANCELLED, MEMBER_INVITATION_RESENT, MEMBER_INVITED, MEMBER_NOT_FOUND,
-    MEMBER_REACTIVATED, MEMBER_REMOVED, MEMBER_ROLE_CHANGED, MEMBER_SUSPENDED, NOT_INVITED, new_id,
-    require_any,
+    MEMBER_REACTIVATED, MEMBER_REMOVED, MEMBER_ROLE_CHANGED, MEMBER_SUSPENDED,
+    MEMBER_TEAMS_CHANGED, NOT_INVITED, new_id, require_any,
 };
 use crate::application::organization_admin::{
     ChangeMemberAdditionalRolesCommand, ChangeMemberEmailCommand, ChangeMemberRoleCommand,
-    InviteMemberCommand, InvitedUser, ListWindow, Listing, MemberRepository, MemberView,
-    NewInvitation, OrganizationAdminPorts, OrganizationAdminUseCases, RoleRepository, RoleSummary,
+    ChangeMemberTeamsCommand, InviteMemberCommand, InvitedUser, ListWindow, Listing,
+    MemberRepository, MemberView, NewInvitation, OrganizationAdminPorts, OrganizationAdminUseCases,
+    RoleRepository, RoleSummary, TeamReference, TeamRepository,
 };
 use crate::application::security::SecureTokens;
 use crate::application::security::{
@@ -27,7 +28,7 @@ use crate::application::shared::{
 };
 use crate::domain::access::{AccessScope, Permission};
 use crate::domain::users::UserStatus;
-use crate::domain::{Email, NonEmptyString, RoleId, Secret, UserId};
+use crate::domain::{Email, NonEmptyString, RoleId, Secret, TeamId, UserId};
 use crate::errors::{AppError, FieldViolation};
 
 impl<P> OrganizationAdminUseCases<P>
@@ -360,6 +361,97 @@ where
                 record_quietly(&self.security_events, security_event).await;
             }
         }
+
+        self.require_member(user_id).await
+    }
+
+    pub async fn change_member_teams(
+        &self,
+        scope: &AccessScope,
+        user_id: &str,
+        command: ChangeMemberTeamsCommand,
+    ) -> Result<MemberView, AppError> {
+        scope.require(&Permission::USERS_MANAGE)?;
+        let member = self.require_member(user_id).await?;
+        ensure_version(command.expected_updated_at, member.updated_at)?;
+        let mut teams: Vec<TeamReference> = Vec::new();
+        let mut violations = Vec::new();
+        for (index, team_id) in command.team_ids.iter().enumerate() {
+            let found = match TeamId::new(team_id.as_str()) {
+                Ok(team_id) => self.ports.teams().find(&team_id).await?,
+                Err(_) => None,
+            };
+            match found {
+                None => violations.push(FieldViolation::new(
+                    format!("team_ids[{index}]"),
+                    "team was not found",
+                )),
+                Some(team) => {
+                    if !teams.iter().any(|kept| kept.id == team.id) {
+                        teams.push(TeamReference {
+                            id: team.id,
+                            name: team.name,
+                        });
+                    }
+                }
+            }
+        }
+        if !violations.is_empty() {
+            return Err(AppError::invalid_fields("invalid teams", violations));
+        }
+        teams.sort_by(|left, right| left.name.cmp(&right.name));
+        let mut old_teams = member.teams.clone();
+        old_teams.sort_by(|left, right| left.name.cmp(&right.name));
+        let old_ids: Vec<&str> = old_teams.iter().map(|team| team.id.as_str()).collect();
+        let new_ids: Vec<&str> = teams.iter().map(|team| team.id.as_str()).collect();
+        if old_ids == new_ids {
+            return Ok(member);
+        }
+        let old_names: Vec<&str> = old_teams.iter().map(|team| team.name.as_str()).collect();
+        let new_names: Vec<&str> = teams.iter().map(|team| team.name.as_str()).collect();
+
+        let record = RecordRef::new(RecordType::MEMBER, record_id(&member.user_id)?);
+        let actor = Actor::from_scope(scope);
+        let now = self.now();
+        let event = DomainEvent::new(actor.clone(), MEMBER_TEAMS_CHANGED, now)
+            .with_record(record.clone())
+            .with_payload(json!({
+                "user_id": member.user_id.as_str(),
+                "old_team_ids": old_ids,
+                "new_team_ids": new_ids,
+            }));
+        let entry = AuditEntry::new(actor, MEMBER_TEAMS_CHANGED, now)
+            .with_record(record)
+            .with_changes(vec![FieldChange::new(
+                "teams",
+                json!(old_names),
+                json!(new_names),
+            )])
+            .with_ip(command.client.ip.clone());
+        let security_event = NewSecurityEvent::new(SecurityEventKind::PermissionChanged, now)
+            .user(&member.user_id)
+            .client(
+                command.client.ip.as_deref(),
+                command.client.user_agent.as_deref(),
+            )
+            .metadata(json!({
+                "change": "member_teams",
+                "old_teams": old_names,
+                "new_teams": new_names,
+                "actor_user_id": scope.user_id().as_str(),
+            }));
+
+        let team_ids: Vec<TeamId> = teams.iter().map(|team| team.id.clone()).collect();
+        let transactions = self.ports.transactions();
+        let mut tx = transactions.begin().await?;
+        self.ports
+            .members()
+            .set_teams(&mut tx, &member.user_id, &team_ids)
+            .await?;
+        self.ports.events().publish(&mut tx, event).await?;
+        self.ports.audit().record(&mut tx, entry).await?;
+        transactions.commit(tx).await?;
+        record_quietly(&self.security_events, security_event).await;
 
         self.require_member(user_id).await
     }

@@ -19,6 +19,13 @@ pub struct ChangeMemberEmailCommand {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangeMemberTeamsCommand {
+    pub team_ids: Vec<String>,
+    pub expected_updated_at: Option<DateTime<Utc>>,
+    pub client: ClientMetadata,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChangeMemberRoleCommand {
     pub role_id: String,
     pub expected_updated_at: Option<DateTime<Utc>>,

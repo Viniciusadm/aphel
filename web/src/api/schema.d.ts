@@ -5624,6 +5624,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/members/{user_id}/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Replaces the teams of a member (permission `users.manage`). Teams the member stays in keep the manager flag; new teams start without it. Records the change in the audit log and as a security event, because teams shape what team-scoped permissions reach. */
+        put: operations["members_change_teams"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messaging/attachments/{id}": {
         parameters: {
             query?: never;
@@ -12890,6 +12907,9 @@ export interface components {
         };
         ChangeMemberRoleRequest: {
             role_id: string;
+        };
+        ChangeMemberTeamsRequest: {
+            team_ids: string[];
         };
         ChangePasswordRequest: {
             current_password: string;
@@ -56319,6 +56339,90 @@ export interface operations {
                 };
             };
             /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    members_change_teams: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description `updated_at` of the member as last read; when it changed since, answers 409 `version_conflict` */
+                "If-Match"?: string | null;
+            };
+            path: {
+                /** @description User id of the member */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeMemberTeamsRequest"];
+            };
+        };
+        responses: {
+            /** @description Teams replaced */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_MemberResponse"];
+                };
+            };
+            /** @description Missing or invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Missing `users.manage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Member not found (`member_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The member changed since `If-Match` (`version_conflict`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown team in `team_ids` (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;

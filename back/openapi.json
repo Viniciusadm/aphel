@@ -39215,6 +39215,129 @@
         "x-aphel-module": "kernel"
       }
     },
+    "/api/v1/members/{user_id}/teams": {
+      "put": {
+        "tags": [
+          "members"
+        ],
+        "description": "Replaces the teams of a member (permission `users.manage`). Teams the member stays in keep the manager flag; new teams start without it. Records the change in the audit log and as a security event, because teams shape what team-scoped permissions reach.",
+        "operationId": "members_change_teams",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "description": "User id of the member",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "`updated_at` of the member as last read; when it changed since, answers 409 `version_conflict`",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMemberTeamsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Teams replaced",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_MemberResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `users.manage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Member not found (`member_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The member changed since `If-Match` (`version_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown team in `team_ids` (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "kernel"
+      }
+    },
     "/api/v1/messaging/attachments/{id}": {
       "get": {
         "tags": [
@@ -85993,6 +86116,20 @@
         "properties": {
           "role_id": {
             "type": "string"
+          }
+        }
+      },
+      "ChangeMemberTeamsRequest": {
+        "type": "object",
+        "required": [
+          "team_ids"
+        ],
+        "properties": {
+          "team_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

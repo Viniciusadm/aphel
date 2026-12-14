@@ -131,7 +131,9 @@
       "recordUnshared": "Compartilhamento com {{name}} removido",
       "shareAccessRead": "leitura",
       "shareAccessEdit": "edição",
-      "emailChanged": "E-mail alterado de {{from}} para {{to}}"
+      "emailChanged": "E-mail alterado de {{from}} para {{to}}",
+      "memberTeams": "Equipes alteradas de {{from}} para {{to}}",
+      "noTeams": "nenhuma"
     }
   }
 }

@@ -9,7 +9,7 @@ use utoipa_axum::routes;
 use crate::api::dto::common::{Data, ErrorEnvelope, Page};
 use crate::api::dto::members::{
     ChangeMemberAdditionalRolesRequest, ChangeMemberEmailRequest, ChangeMemberRoleRequest,
-    InviteMemberRequest, MemberResponse,
+    ChangeMemberTeamsRequest, InviteMemberRequest, MemberResponse,
 };
 use crate::api::error::ApiError;
 use crate::api::extractors::{
@@ -31,6 +31,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_member, change_member_role, remove_member))
         .routes(routes!(change_member_additional_roles))
         .routes(routes!(change_member_email))
+        .routes(routes!(change_member_teams))
         .routes(routes!(resend_invitation))
         .routes(routes!(password_reset_link))
         .routes(routes!(cancel_invitation))
@@ -262,6 +263,43 @@ async fn change_member_additional_roles(
     command.client = client.0;
     let member = admin_use_cases(&state)?
         .change_member_additional_roles(&tenant.scope, &user_id, command)
+        .await?;
+    Ok(Json(Data::new(member.into())))
+}
+
+#[utoipa::path(
+    put,
+    path = "/members/{user_id}/teams",
+    tag = TAG,
+    operation_id = "members_change_teams",
+    description = "Replaces the teams of a member (permission `users.manage`). Teams the member stays in keep the manager flag; new teams start without it. Records the change in the audit log and as a security event, because teams shape what team-scoped permissions reach.",
+    security(("session_cookie" = [])),
+    params(
+        ("user_id" = String, Path, description = "User id of the member"),
+        ("If-Match" = Option<String>, Header, description = "`updated_at` of the member as last read; when it changed since, answers 409 `version_conflict`"),
+    ),
+    request_body = ChangeMemberTeamsRequest,
+    responses(
+        (status = 200, description = "Teams replaced", body = Data<MemberResponse>),
+        (status = 401, description = "Missing or invalid session", body = ErrorEnvelope),
+        (status = 403, description = "Missing `users.manage` (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Member not found (`member_not_found`)", body = ErrorEnvelope),
+        (status = 409, description = "The member changed since `If-Match` (`version_conflict`)", body = ErrorEnvelope),
+        (status = 422, description = "Unknown team in `team_ids` (`validation_error`)", body = ErrorEnvelope),
+    )
+)]
+async fn change_member_teams(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path(user_id): Path<String>,
+    client: ClientInfo,
+    IfMatch(expected_updated_at): IfMatch,
+    JsonBody(request): JsonBody<ChangeMemberTeamsRequest>,
+) -> Result<Json<Data<MemberResponse>>, ApiError> {
+    let mut command = request.into_command(expected_updated_at);
+    command.client = client.0;
+    let member = admin_use_cases(&state)?
+        .change_member_teams(&tenant.scope, &user_id, command)
         .await?;
     Ok(Json(Data::new(member.into())))
 }

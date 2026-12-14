@@ -467,6 +467,58 @@ impl MemberRepository for MySqlMemberRepository {
         Ok(())
     }
 
+    async fn set_teams(
+        &self,
+        tx: &mut Self::Tx,
+        user_id: &UserId,
+        team_ids: &[TeamId],
+    ) -> Result<(), AppError> {
+        if lock_status(&mut *tx, user_id).await?.is_none() {
+            return Err(member_missing());
+        }
+        let mut removed = QueryBuilder::<MySql>::new(
+            "UPDATE teams t JOIN team_memberships tm ON tm.team_id = t.id \
+             SET t.updated_at = UTC_TIMESTAMP(6) WHERE tm.user_id = ",
+        );
+        removed.push_bind(user_id.as_str());
+        let mut delete =
+            QueryBuilder::<MySql>::new("DELETE FROM team_memberships WHERE user_id = ");
+        delete.push_bind(user_id.as_str());
+        if !team_ids.is_empty() {
+            for builder in [&mut removed, &mut delete] {
+                builder.push(" AND team_id NOT IN (");
+                let mut separated = builder.separated(", ");
+                for team_id in team_ids {
+                    separated.push_bind(team_id.as_str());
+                }
+                builder.push(")");
+            }
+        }
+        removed.build().execute(&mut **tx).await?;
+        delete.build().execute(&mut **tx).await?;
+        for team_id in team_ids {
+            let inserted = sqlx::query(
+                "INSERT IGNORE INTO team_memberships (team_id, user_id, is_manager) \
+                 SELECT t.id, ?, FALSE FROM teams t WHERE t.id = ?",
+            )
+            .bind(user_id.as_str())
+            .bind(team_id.as_str())
+            .execute(&mut **tx)
+            .await?;
+            if inserted.rows_affected() == 1 {
+                sqlx::query("UPDATE teams SET updated_at = UTC_TIMESTAMP(6) WHERE id = ?")
+                    .bind(team_id.as_str())
+                    .execute(&mut **tx)
+                    .await?;
+            }
+        }
+        sqlx::query("UPDATE users SET updated_at = UTC_TIMESTAMP(6) WHERE id = ?")
+            .bind(user_id.as_str())
+            .execute(&mut **tx)
+            .await?;
+        Ok(())
+    }
+
     async fn deactivate(
         &self,
         tx: &mut Tx,

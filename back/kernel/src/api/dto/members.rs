@@ -4,7 +4,7 @@ use utoipa::ToSchema;
 
 use crate::application::organization_admin::{
     ChangeMemberAdditionalRolesCommand, ChangeMemberEmailCommand, ChangeMemberRoleCommand,
-    InviteMemberCommand, MemberView, RoleSummary, TeamReference,
+    ChangeMemberTeamsCommand, InviteMemberCommand, MemberView, RoleSummary, TeamReference,
 };
 use crate::domain::users::UserStatus;
 
@@ -165,6 +165,24 @@ impl ChangeMemberRoleRequest {
     ) -> ChangeMemberRoleCommand {
         ChangeMemberRoleCommand {
             role_id: self.role_id,
+            expected_updated_at,
+            client: Default::default(),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ChangeMemberTeamsRequest {
+    pub team_ids: Vec<String>,
+}
+
+impl ChangeMemberTeamsRequest {
+    pub fn into_command(
+        self,
+        expected_updated_at: Option<DateTime<Utc>>,
+    ) -> ChangeMemberTeamsCommand {
+        ChangeMemberTeamsCommand {
+            team_ids: self.team_ids,
             expected_updated_at,
             client: Default::default(),
         }

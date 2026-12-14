@@ -107,13 +107,13 @@
     "you": "you",
     "noTeams": "—",
     "menu": {
-      "changeRole": "Change roles",
       "resend": "Resend invitation",
       "cancelInvitation": "Cancel invitation",
       "suspend": "Deactivate",
       "reactivate": "Reactivate",
       "resetPassword": "Generate password reset",
-      "changeEmail": "Change email"
+      "changeEmail": "Change email",
+      "access": "Access"
     },
     "inviteDialog": {
       "title": "Invite user",
@@ -123,14 +123,6 @@
       "rolePlaceholder": "Choose a role",
       "submit": "Send invitation",
       "emailPlaceholder": "person@company.com"
-    },
-    "roleDialog": {
-      "title": "Change roles",
-      "description": "Choose the main role of {{name}} and, if needed, additional roles. The person holds the permissions of all of them.",
-      "role": "Main role",
-      "additional": "Additional roles",
-      "additionalHint": "They add permissions to the main role, for example the role of a department.",
-      "noAdditional": "No other role available."
     },
     "confirm": {
       "suspendTitle": "Deactivate {{name}}?",
@@ -142,14 +134,14 @@
       "invited": "Invitation sent to {{email}}.",
       "resent": "Invitation sent again to {{email}}.",
       "cancelled": "Invitation cancelled.",
-      "roleChanged": "Roles changed.",
       "suspended": "Member deactivated.",
       "reactivated": "Member reactivated.",
       "resetEmailed": "Reset link sent to {{email}}.",
       "resetUnavailable": "This member signs in only through single sign-on and has no password to reset.",
       "emailChanged": "Email changed. A confirmation was sent to {{email}}.",
       "emailChangedInvited": "Email changed. The invitation was sent again to {{email}}.",
-      "emailChangedVerified": "Email changed and confirmed."
+      "emailChangedVerified": "Email changed and confirmed.",
+      "accessChanged": "Access updated."
     },
     "linkDialog": {
       "invitationTitle": "Invitation created for {{email}}",
@@ -174,6 +166,33 @@
       "notifyPreviousHint": "Sends a security notice to {{email}}.",
       "markVerified": "Count the new email as confirmed",
       "markVerifiedHint": "No confirmation link is sent. Use it when you already know the address belongs to the person."
+    },
+    "accessDialog": {
+      "title": "Access for {{name}}",
+      "description": "The role says what the person can do; the teams say whose records they see.",
+      "role": "Role",
+      "teams": "Teams",
+      "noTeams": "No teams yet. Create teams under Settings, Teams.",
+      "addRole": "Add another role",
+      "additional": "Other roles",
+      "additionalHint": "They add permissions to the main role, for example the role of a department.",
+      "noAdditional": "No other role available.",
+      "summaryAdmin": "{{name}} has full access to the company.",
+      "summaryOrganization": "{{name}} sees the records of the whole company, as the permissions of the role {{role}} allow.",
+      "summaryTeam_one": "{{name}} sees their own records and those of the team {{teams}}, as the permissions of the role {{role}} allow.",
+      "summaryTeam_other": "{{name}} sees their own records and those of the teams {{teams}}, as the permissions of the role {{role}} allow.",
+      "summaryTeamWithSubteams_one": "{{name}} sees their own records and those of the team {{teams}} and its sub-teams, as the permissions of the role {{role}} allow.",
+      "summaryTeamWithSubteams_other": "{{name}} sees their own records and those of the teams {{teams}} and their sub-teams, as the permissions of the role {{role}} allow.",
+      "summaryTeamWithoutTeams": "The role {{role}} reaches the team, but {{name}} is in none, so for those permissions they see only their own records.",
+      "summaryOwn": "{{name}} sees only their own records, as the permissions of the role {{role}} allow.",
+      "summaryNone": "The role {{role}} gives no access to records.",
+      "beyond": {
+        "team_one": "{{count}} permission reaches the team.",
+        "team_other": "{{count}} permissions reach the team.",
+        "organization_one": "{{count}} permission reaches the whole company, such as reference data.",
+        "organization_other": "{{count}} permissions reach the whole company, such as reference data."
+      },
+      "summaryOwnMostly": "{{name}} mostly sees their own records, as the permissions of the role {{role}} allow."
     }
   },
   "roles": {
@@ -210,6 +229,15 @@
       "created": "Role created.",
       "updated": "Role updated.",
       "deleted": "Role deleted."
+    },
+    "reach": {
+      "admin": "Full access",
+      "organization": "Sees the records of the whole company",
+      "team": "Sees the team's records",
+      "own": "Sees only their own records",
+      "none": "No access to records",
+      "ownMostly": "Mostly sees their own records",
+      "teamMostly": "Mostly sees the team's records"
     }
   },
   "permissions": {
@@ -292,7 +320,8 @@
       "search": "Search members",
       "noMatches": "No members found.",
       "selectedCount": "{{count}} selected",
-      "namePlaceholder": "E.g.: Sales"
+      "namePlaceholder": "E.g.: Sales",
+      "managerHint": "Manager gives no access to more records; it marks who answers for the team."
     },
     "confirmDelete": {
       "title": "Delete the team {{name}}?",

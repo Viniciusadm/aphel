@@ -131,7 +131,9 @@
       "shareAccessRead": "read",
       "shareAccessEdit": "edit",
       "rolePermissions": "Permissions of the role {{role}} changed",
-      "emailChanged": "Email changed from {{from}} to {{to}}"
+      "emailChanged": "Email changed from {{from}} to {{to}}",
+      "memberTeams": "Teams changed from {{from}} to {{to}}",
+      "noTeams": "none"
     }
   }
 }

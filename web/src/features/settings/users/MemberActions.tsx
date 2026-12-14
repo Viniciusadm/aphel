@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { Member } from '../api'
 
-export type MemberAction = 'changeRole' | 'changeEmail' | 'resend' | 'cancelInvitation' | 'resetPassword' | 'suspend' | 'reactivate'
+export type MemberAction = 'access' | 'changeEmail' | 'resend' | 'cancelInvitation' | 'resetPassword' | 'suspend' | 'reactivate'
 
 interface MemberActionsProps {
   member: Member
@@ -29,7 +29,7 @@ export function MemberActions({ member, onAction }: MemberActionsProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => onAction('changeRole', member)}>{t('users.menu.changeRole')}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onAction('access', member)}>{t('users.menu.access')}</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onAction('changeEmail', member)}>{t('users.menu.changeEmail')}</DropdownMenuItem>
         {invited && (
           <>

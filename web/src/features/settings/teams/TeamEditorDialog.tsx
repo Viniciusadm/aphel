@@ -145,6 +145,7 @@ export function TeamEditorDialog({ team, teams, members, onClose }: TeamEditorDi
                 {t('teams.editor.selectedCount', { count: selectedCount })}
               </span>
             </legend>
+            <p className="text-sm text-muted-foreground">{t('teams.editor.managerHint')}</p>
             {members.length > 0 ? (
               <SearchInput
                 value={search}
