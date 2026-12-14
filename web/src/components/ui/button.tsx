@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Slot } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
+import { Slot, type SlotProps } from './slot'
 
 const buttonVariants = cva(
   "inline-flex max-md:min-h-11 max-md:min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-(--button-radius) text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -34,13 +34,7 @@ export interface ButtonProps extends ComponentProps<'button'>, VariantProps<type
 }
 
 export function Button({ className, variant, size, asChild = false, type, ...props }: ButtonProps) {
-  const Component = asChild ? Slot.Root : 'button'
-  return (
-    <Component
-      data-slot="button"
-      type={asChild ? type : (type ?? 'button')}
-      className={cn(buttonVariants({ variant, size }), className)}
-      {...props}
-    />
-  )
+  const classes = cn(buttonVariants({ variant, size }), className)
+  if (asChild) return <Slot data-slot="button" className={classes} {...(props as SlotProps)} />
+  return <button data-slot="button" type={type ?? 'button'} className={classes} {...props} />
 }

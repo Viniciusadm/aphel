@@ -2,7 +2,16 @@ import { Switch as SwitchPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrimitive.Root>) {
+export interface SwitchProps extends Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'defaultChecked' | 'onChange'> {
+  checked?: boolean
+  defaultChecked?: boolean
+  onCheckedChange?: (checked: boolean) => void
+  required?: boolean
+  name?: string
+  value?: string
+}
+
+export function Switch({ className, ...props }: SwitchProps) {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"

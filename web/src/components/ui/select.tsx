@@ -1,13 +1,38 @@
 import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import type { DismissProps, FloatingProps, OpenStateProps, TriggerProps } from './primitive-types'
 
-export const Select = SelectPrimitive.Root
-export const SelectGroup = SelectPrimitive.Group
-export const SelectValue = SelectPrimitive.Value
+export interface SelectProps extends OpenStateProps {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  name?: string
+  disabled?: boolean
+  required?: boolean
+  dir?: 'ltr' | 'rtl'
+}
 
-export function SelectTrigger({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Trigger>) {
+/** @deprecated Use NativeSelect, SelectField or Combobox. */
+export function Select(props: SelectProps) {
+  return <SelectPrimitive.Root {...props} />
+}
+
+export function SelectGroup(props: ComponentProps<'div'> & { asChild?: boolean }) {
+  return <SelectPrimitive.Group {...props} />
+}
+
+export interface SelectValueProps extends Omit<ComponentProps<'span'>, 'placeholder'> {
+  placeholder?: ReactNode
+  asChild?: boolean
+}
+
+export function SelectValue(props: SelectValueProps) {
+  return <SelectPrimitive.Value {...props} />
+}
+
+export function SelectTrigger({ className, children, ...props }: TriggerProps) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -30,7 +55,7 @@ export function SelectContent({
   children,
   position = 'popper',
   ...props
-}: ComponentProps<typeof SelectPrimitive.Content>) {
+}: ComponentProps<'div'> & FloatingProps & DismissProps & { position?: 'item-aligned' | 'popper'; onCloseAutoFocus?: (event: Event) => void }) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -55,7 +80,7 @@ export function SelectContent({
   )
 }
 
-export function SelectLabel({ className, ...props }: ComponentProps<typeof SelectPrimitive.Label>) {
+export function SelectLabel({ className, ...props }: ComponentProps<'div'>) {
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
@@ -65,7 +90,7 @@ export function SelectLabel({ className, ...props }: ComponentProps<typeof Selec
   )
 }
 
-export function SelectItem({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Item>) {
+export function SelectItem({ className, children, ...props }: ComponentProps<'div'> & { value: string; disabled?: boolean; textValue?: string }) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -85,7 +110,7 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
   )
 }
 
-export function SelectSeparator({ className, ...props }: ComponentProps<typeof SelectPrimitive.Separator>) {
+export function SelectSeparator({ className, ...props }: ComponentProps<'div'>) {
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"

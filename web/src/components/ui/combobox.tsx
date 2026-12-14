@@ -92,6 +92,7 @@ export function Combobox({
     <Popover
       open={open}
       onOpenChange={(next) => {
+        if (next) setActive(Math.max(0, options.findIndex((option) => selected.includes(option.value))))
         onOpenChange(next)
         if (!next) onBlur?.()
       }}

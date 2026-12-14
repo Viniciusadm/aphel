@@ -1,15 +1,41 @@
 import { X } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useUiLabels } from './labels-context'
+import type { DismissProps, FocusProps, OpenStateProps, TriggerProps } from './primitive-types'
 
-export const Dialog = DialogPrimitive.Root
-export const DialogTrigger = DialogPrimitive.Trigger
-export const DialogPortal = DialogPrimitive.Portal
-export const DialogClose = DialogPrimitive.Close
+export interface DialogProps extends OpenStateProps {
+  modal?: boolean
+}
 
-export function DialogOverlay({ className, ...props }: ComponentProps<typeof DialogPrimitive.Overlay>) {
+export function Dialog(props: DialogProps) {
+  return <DialogPrimitive.Root {...props} />
+}
+
+export function DialogTrigger(props: TriggerProps) {
+  return <DialogPrimitive.Trigger {...props} />
+}
+
+export interface DialogPortalProps {
+  children?: ReactNode
+  container?: Element | DocumentFragment | null
+  forceMount?: true
+}
+
+export function DialogPortal(props: DialogPortalProps) {
+  return <DialogPrimitive.Portal {...props} />
+}
+
+export function DialogClose(props: TriggerProps) {
+  return <DialogPrimitive.Close {...props} />
+}
+
+export interface DialogOverlayProps extends ComponentProps<'div'> {
+  forceMount?: true
+}
+
+export function DialogOverlay({ className, ...props }: DialogOverlayProps) {
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
@@ -48,7 +74,8 @@ const bodySideClasses: Record<DialogSide, string> = {
   bottom: '',
 }
 
-export interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
+export interface DialogContentProps extends ComponentProps<'div'>, DismissProps, FocusProps {
+  forceMount?: true
   side?: DialogSide
   size?: DialogSize
   showCloseButton?: boolean
@@ -115,7 +142,7 @@ export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
   )
 }
 
-export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
+export function DialogTitle({ className, ...props }: ComponentProps<'h2'> & { asChild?: boolean }) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
@@ -125,7 +152,7 @@ export function DialogTitle({ className, ...props }: ComponentProps<typeof Dialo
   )
 }
 
-export function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
+export function DialogDescription({ className, ...props }: ComponentProps<'p'> & { asChild?: boolean }) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"

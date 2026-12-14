@@ -1,18 +1,42 @@
 import { Popover as PopoverPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
+import type { DismissProps, FloatingProps, FocusProps, OpenStateProps, TriggerProps } from './primitive-types'
 
-export const Popover = PopoverPrimitive.Root
-export const PopoverTrigger = PopoverPrimitive.Trigger
-export const PopoverAnchor = PopoverPrimitive.Anchor
-export const PopoverClose = PopoverPrimitive.Close
+export interface PopoverProps extends OpenStateProps {
+  modal?: boolean
+}
+
+export function Popover(props: PopoverProps) {
+  return <PopoverPrimitive.Root {...props} />
+}
+
+export function PopoverTrigger(props: TriggerProps) {
+  return <PopoverPrimitive.Trigger {...props} />
+}
+
+export interface PopoverAnchorProps extends ComponentProps<'div'> {
+  asChild?: boolean
+}
+
+export function PopoverAnchor(props: PopoverAnchorProps) {
+  return <PopoverPrimitive.Anchor {...props} />
+}
+
+export function PopoverClose(props: TriggerProps) {
+  return <PopoverPrimitive.Close {...props} />
+}
+
+export interface PopoverContentProps extends ComponentProps<'div'>, FloatingProps, DismissProps, FocusProps {
+  forceMount?: true
+}
 
 export function PopoverContent({
   className,
   align = 'start',
   sideOffset = 4,
   ...props
-}: ComponentProps<typeof PopoverPrimitive.Content>) {
+}: PopoverContentProps) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content

@@ -13,7 +13,15 @@ const TabsStyleContext = createContext<{ size: TabsSize; variant: TabsVariant }>
 
 const TabsValueContext = createContext<{ value: string; select: (value: string) => void } | null>(null)
 
-export function Tabs({ value, defaultValue, onValueChange, ...props }: ComponentProps<typeof TabsPrimitive.Root>) {
+export interface TabsProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'dir' | 'onChange'> {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  orientation?: 'horizontal' | 'vertical'
+  activationMode?: 'automatic' | 'manual'
+}
+
+export function Tabs({ value, defaultValue, onValueChange, ...props }: TabsProps) {
   const [internal, setInternal] = useState(defaultValue)
   const select = (next: string) => {
     if (value === undefined) setInternal(next)
@@ -24,7 +32,13 @@ export function Tabs({ value, defaultValue, onValueChange, ...props }: Component
   </TabsValueContext.Provider>
 }
 
-export function TabsList({ className, children, size = 'md', variant = 'line', ...props }: ComponentProps<typeof TabsPrimitive.List> & { size?: TabsSize; variant?: TabsVariant }) {
+export interface TabsListProps extends ComponentProps<'div'> {
+  size?: TabsSize
+  variant?: TabsVariant
+  loop?: boolean
+}
+
+export function TabsList({ className, children, size = 'md', variant = 'line', ...props }: TabsListProps) {
   const context = useContext(TabsValueContext)
   const labels = useUiLabels()
   const sectionLabel = labels.sectionNavigation ?? defaultUiLabels().sectionNavigation
@@ -40,7 +54,9 @@ export function TabsList({ className, children, size = 'md', variant = 'line', .
   )
 }
 
-export interface TabsTriggerProps extends ComponentProps<typeof TabsPrimitive.Trigger> {
+export interface TabsTriggerProps extends Omit<ComponentProps<'button'>, 'value'> {
+  value: string
+  asChild?: boolean
   icon?: ReactNode
   count?: number
 }
@@ -60,7 +76,12 @@ export function TabsTrigger({ className, icon, count, children, ...props }: Tabs
   )
 }
 
-export function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) {
+export interface TabsContentProps extends ComponentProps<'div'> {
+  value: string
+  forceMount?: true
+}
+
+export function TabsContent({ className, ...props }: TabsContentProps) {
   return <TabsPrimitive.Content data-slot="tabs-content" className={cn('outline-none', className)} {...props} />
 }
 

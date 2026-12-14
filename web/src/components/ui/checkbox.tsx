@@ -2,8 +2,18 @@ import { Check, Minus } from 'lucide-react'
 import { Checkbox as CheckboxPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
+import type { CheckedState } from './primitive-types'
 
-export function Checkbox({ className, ...props }: ComponentProps<typeof CheckboxPrimitive.Root>) {
+export interface CheckboxProps extends Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'defaultChecked' | 'onChange'> {
+  checked?: CheckedState
+  defaultChecked?: CheckedState
+  onCheckedChange?: (checked: CheckedState) => void
+  required?: boolean
+  name?: string
+  value?: string
+}
+
+export function Checkbox({ className, ...props }: CheckboxProps) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"

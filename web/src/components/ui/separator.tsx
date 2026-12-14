@@ -1,18 +1,18 @@
-import { Separator as SeparatorPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-export function Separator({
-  className,
-  orientation = 'horizontal',
-  decorative = true,
-  ...props
-}: ComponentProps<typeof SeparatorPrimitive.Root>) {
+export interface SeparatorProps extends ComponentProps<'div'> {
+  orientation?: 'horizontal' | 'vertical'
+  decorative?: boolean
+}
+
+export function Separator({ className, orientation = 'horizontal', decorative = true, ...props }: SeparatorProps) {
   return (
-    <SeparatorPrimitive.Root
+    <div
       data-slot="separator"
-      orientation={orientation}
-      decorative={decorative}
+      data-orientation={orientation}
+      role={decorative ? 'none' : 'separator'}
+      aria-orientation={decorative || orientation === 'horizontal' ? undefined : orientation}
       className={cn('shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px', className)}
       {...props}
     />

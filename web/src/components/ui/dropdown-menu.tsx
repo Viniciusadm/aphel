@@ -1,16 +1,56 @@
 import { Check, Circle } from 'lucide-react'
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import type { CheckedState, DismissProps, FloatingProps, FocusProps, OpenStateProps, TriggerProps } from './primitive-types'
 
-export function DropdownMenu({ modal = false, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+export interface DropdownMenuProps extends OpenStateProps {
+  modal?: boolean
+  dir?: 'ltr' | 'rtl'
+}
+
+export function DropdownMenu({ modal = false, ...props }: DropdownMenuProps) {
   return <DropdownMenuPrimitive.Root modal={modal} {...props} />
 }
 
-export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
-export const DropdownMenuGroup = DropdownMenuPrimitive.Group
-export const DropdownMenuPortal = DropdownMenuPrimitive.Portal
-export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
+export function DropdownMenuTrigger(props: TriggerProps) {
+  return <DropdownMenuPrimitive.Trigger {...props} />
+}
+
+export function DropdownMenuGroup(props: ComponentProps<'div'> & { asChild?: boolean }) {
+  return <DropdownMenuPrimitive.Group {...props} />
+}
+
+export interface DropdownMenuPortalProps {
+  children?: ReactNode
+  container?: HTMLElement | null
+  forceMount?: true
+}
+
+export function DropdownMenuPortal(props: DropdownMenuPortalProps) {
+  return <DropdownMenuPrimitive.Portal {...props} />
+}
+
+export interface DropdownMenuRadioGroupProps extends Omit<ComponentProps<'div'>, 'onChange'> {
+  value?: string
+  onValueChange?: (value: string) => void
+}
+
+export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
+  return <DropdownMenuPrimitive.RadioGroup {...props} />
+}
+
+interface MenuItemBaseProps extends Omit<ComponentProps<'div'>, 'onSelect'> {
+  disabled?: boolean
+  textValue?: string
+  asChild?: boolean
+  onSelect?: (event: Event) => void
+}
+
+export interface DropdownMenuContentProps extends ComponentProps<'div'>, FloatingProps, DismissProps, Pick<FocusProps, 'onCloseAutoFocus'> {
+  loop?: boolean
+  forceMount?: true
+}
 
 const itemClasses =
   "relative flex max-md:min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
@@ -19,7 +59,7 @@ export function DropdownMenuContent({
   className,
   sideOffset = 4,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+}: DropdownMenuContentProps) {
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
@@ -40,7 +80,7 @@ export function DropdownMenuItem({
   inset,
   variant = 'default',
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Item> & { inset?: boolean; variant?: 'default' | 'destructive' }) {
+}: MenuItemBaseProps & { inset?: boolean; variant?: 'default' | 'destructive' }) {
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
@@ -59,7 +99,7 @@ export function DropdownMenuCheckboxItem({
   className,
   children,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+}: MenuItemBaseProps & { checked?: CheckedState; onCheckedChange?: (checked: boolean) => void }) {
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
@@ -80,7 +120,7 @@ export function DropdownMenuRadioItem({
   className,
   children,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+}: MenuItemBaseProps & { value: string }) {
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
@@ -101,7 +141,7 @@ export function DropdownMenuLabel({
   className,
   inset,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Label> & { inset?: boolean }) {
+}: ComponentProps<'div'> & { inset?: boolean; asChild?: boolean }) {
   return (
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
@@ -111,7 +151,7 @@ export function DropdownMenuLabel({
   )
 }
 
-export function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
+export function DropdownMenuSeparator({ className, ...props }: ComponentProps<'div'>) {
   return (
     <DropdownMenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
