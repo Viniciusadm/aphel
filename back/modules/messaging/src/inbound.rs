@@ -306,6 +306,51 @@ async fn route(
     Ok(None)
 }
 
+async fn complete_attachments(
+    ctx: &Ctx<'_>,
+    message_id: Uuid,
+    items: &[aphel_sdk::messaging::InboundAttachment],
+) -> Result<(), AppError> {
+    if items.is_empty() {
+        return Ok(());
+    }
+    let known: std::collections::HashSet<String> =
+        crate::store::attachments::of_messages(ctx.pool(), &[message_id])
+            .await?
+            .into_iter()
+            .filter_map(|item| item.media_ref)
+            .collect();
+    let missing: Vec<_> = items
+        .iter()
+        .filter(|item| {
+            item.media_ref
+                .as_ref()
+                .is_some_and(|media_ref| !known.contains(media_ref))
+        })
+        .cloned()
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    let attachments = crate::media::from_inbound(message_id, &missing, text::now());
+    let mut tx = ctx.begin().await?;
+    for attachment in &attachments {
+        crate::store::attachments::insert(&mut tx, attachment).await?;
+    }
+    ctx.jobs()
+        .enqueue(
+            &mut tx,
+            aphel_sdk::platform::application::shared::Job::new(
+                crate::job_kind(crate::media::MEDIA_JOB),
+                crate::media::payload(message_id),
+            )
+            .with_max_attempts(crate::media::MEDIA_ATTEMPTS),
+        )
+        .await?;
+    tx.commit().await?;
+    Ok(())
+}
+
 pub(crate) async fn ingest(
     ctx: &Ctx<'_>,
     channel: &StoredChannel,
@@ -313,6 +358,11 @@ pub(crate) async fn ingest(
 ) -> Result<IngestOutcome, AppError> {
     let pool = ctx.pool().clone();
     if store::message_exists(&pool, channel.id, &message.external_id).await? {
+        if let Some(stored) =
+            store::inbound_message_id(&pool, channel.id, &message.external_id).await?
+        {
+            complete_attachments(ctx, stored, &message.attachments).await?;
+        }
         return Ok(IngestOutcome::Duplicate);
     }
     let mut guard = ctx.begin().await?;

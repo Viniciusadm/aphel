@@ -50,7 +50,8 @@
     "fileRemove": "Remove file",
     "fileUploading": "Uploading…",
     "fileCurrent": "Attached file",
-    "unknownTeam": "Unknown team"
+    "unknownTeam": "Unknown team",
+    "noAccess": "Your role cannot see these options. Ask an administrator to add that permission to your role."
   },
   "validation": {
     "required": "This field is required.",

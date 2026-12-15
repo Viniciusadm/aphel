@@ -50,7 +50,8 @@
     "fileRemove": "Remover arquivo",
     "fileUploading": "Enviando…",
     "fileCurrent": "Arquivo anexado",
-    "unknownTeam": "Equipe desconhecida"
+    "unknownTeam": "Equipe desconhecida",
+    "noAccess": "Seu papel não permite ver estas opções. Peça a um administrador para incluir essa permissão no seu papel."
   },
   "validation": {
     "required": "Campo obrigatório.",

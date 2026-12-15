@@ -235,12 +235,29 @@ fn attachment_kind(mime_type: &str) -> &'static str {
     }
 }
 
+fn embedded_in_body(attachment: &crate::EmailAttachmentContent, html: Option<&str>) -> bool {
+    let (Some(content_id), Some(html)) = (attachment.content_id.as_deref(), html) else {
+        return false;
+    };
+    let content_id = content_id
+        .trim()
+        .trim_start_matches('<')
+        .trim_end_matches('>');
+    attachment.inline
+        && !content_id.is_empty()
+        && html
+            .to_ascii_lowercase()
+            .contains(&format!("cid:{}", content_id.to_ascii_lowercase()))
+}
+
 fn attachments_of(email: &FetchedEmail, provider_id: &str) -> Vec<InboundAttachment> {
     email
         .attachments
         .iter()
         .enumerate()
-        .filter(|(_, attachment)| !attachment.inline && !attachment.content.is_empty())
+        .filter(|(_, attachment)| {
+            !attachment.content.is_empty() && !embedded_in_body(attachment, email.html.as_deref())
+        })
         .take(MAX_ATTACHMENTS)
         .map(|(index, attachment)| InboundAttachment {
             kind: attachment_kind(&attachment.mime_type).to_owned(),

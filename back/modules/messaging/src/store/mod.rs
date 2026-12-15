@@ -828,6 +828,21 @@ pub(crate) async fn message_exists(
     Ok(found.is_some())
 }
 
+pub(crate) async fn inbound_message_id(
+    pool: &MySqlPool,
+    channel_id: Uuid,
+    external_id: &str,
+) -> Result<Option<Uuid>, AppError> {
+    let found: Option<String> = sqlx::query_scalar(
+        "SELECT id FROM messaging_messages WHERE channel_id = ? AND external_id = ? AND direction = 'in' LIMIT 1",
+    )
+    .bind(channel_id.to_string())
+    .bind(external_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(found.and_then(|id| Uuid::parse_str(&id).ok()))
+}
+
 pub(crate) async fn find_message_by_external_id(
     pool: &MySqlPool,
     channel_id: Uuid,

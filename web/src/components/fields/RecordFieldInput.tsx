@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api } from '@/api'
+import { api, isApiError } from '@/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { recordsKeys } from '@/features/records/api'
@@ -96,7 +96,13 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
         }}
         options={items.map((item) => ({ value: item.id, label: label(resource, item) }))}
         loading={results.isPending && results.fetchStatus !== 'idle'}
-        errorMessage={results.isError ? t('input.loadError') : undefined}
+        errorMessage={
+          results.isError
+            ? isApiError(results.error) && results.error.code === 'permission_denied'
+              ? t('input.noAccess')
+              : t('input.loadError')
+            : undefined
+        }
         disabled={props.disabled}
         invalid={props.invalid}
         autoFocus={props.autoFocus}
