@@ -130,7 +130,7 @@ pub(crate) struct SuggestionQuery {
     security(("session_cookie" = [])),
     params(SuggestionQuery),
     responses(
-        (status = 200, description = "Review queue: values the AI was not sure about, newest first, on records the person can read", body = Data<Vec<DecisionResponse>>),
+        (status = 200, description = "Review queue: values the AI was not sure about, newest first, on records the person can read, each with `input_text`, the text the AI read. Record types that review these values in a screen of their own (trait `ai_fields.own_review`, such as received messages in the triage) are left out", body = Data<Vec<DecisionResponse>>),
     ))]
 async fn list_suggestions(
     State(state): State<AppState>,

@@ -11,7 +11,8 @@ use crate::fields::store;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_kernel::records::{RecordMutation, publish_mutation};
-use aphel_sdk::ai::title_of;
+use aphel_sdk::ai::{title_of, truncate};
+use aphel_sdk::ai_fields::OWN_REVIEW;
 use aphel_sdk::platform::application::shared::{FieldChange, RecordRef, RecordType};
 use aphel_sdk::records::{RecordAccess, accessible_record};
 
@@ -20,6 +21,7 @@ pub(crate) const DECISION_CLOSED: &str = "ai_fields_decision_closed";
 pub(crate) const DECISION_EMPTY: &str = "ai_fields_decision_empty";
 const SCAN_BATCH: u64 = 100;
 const MAX_SCANNED: u64 = 2_000;
+const MAX_INPUT_CHARS: usize = 3_000;
 
 struct Labels {
     locale: String,
@@ -75,6 +77,7 @@ async fn response(
         confidence: decision.confidence,
         threshold: decision.threshold,
         rationale: decision.rationale,
+        input_text: None,
         status: decision.status,
         model: decision.model,
         call_id: decision.call_id,
@@ -101,6 +104,8 @@ pub(crate) async fn suggestions(
     let mut labels = Labels::new(ctx).await;
     let mut out = Vec::new();
     let mut offset = 0;
+    let mut own_review: BTreeMap<String, bool> = BTreeMap::new();
+    let mut inputs: BTreeMap<Uuid, Option<String>> = BTreeMap::new();
     while (out.len() as u64) < limit && offset < MAX_SCANNED {
         let batch = store::decisions_with_status(
             ctx.pool(),
@@ -115,10 +120,33 @@ pub(crate) async fn suggestions(
             if (out.len() as u64) == limit {
                 break;
             }
+            let reviewed_elsewhere = *own_review
+                .entry(decision.record_type.clone())
+                .or_insert_with(|| {
+                    ctx.registry()
+                        .require(&decision.record_type)
+                        .is_ok_and(|definition| definition.capabilities.has_trait(OWN_REVIEW))
+                });
+            if reviewed_elsewhere {
+                continue;
+            }
             let Some(record_label) = readable_label(ctx, &decision).await else {
                 continue;
             };
-            out.push(response(ctx, &mut labels, decision, record_label).await);
+            let input_text = match inputs.get(&decision.run_id) {
+                Some(text) => text.clone(),
+                None => {
+                    let text = store::input_text_of(ctx.pool(), decision.run_id)
+                        .await?
+                        .map(|text| truncate(text.trim(), MAX_INPUT_CHARS))
+                        .filter(|text| !text.is_empty());
+                    inputs.insert(decision.run_id, text.clone());
+                    text
+                }
+            };
+            let mut item = response(ctx, &mut labels, decision, record_label).await;
+            item.input_text = input_text;
+            out.push(item);
         }
         offset += SCAN_BATCH;
         if count < SCAN_BATCH {

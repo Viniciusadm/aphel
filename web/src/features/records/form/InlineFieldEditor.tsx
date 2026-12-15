@@ -19,18 +19,21 @@ export interface InlineFieldEditorProps {
   onSave: (value: unknown) => Promise<void>
   readOnly?: boolean
   knownFields?: FieldDefinition[]
+  defaultEditing?: boolean
+  autoFocus?: boolean
+  onCancel?: () => void
 }
 
 function isInteractiveTarget(target: EventTarget) {
   return target instanceof Element && target.closest('a, button, input, textarea, select') !== null
 }
 
-export function InlineFieldEditor({ field, value, onSave, readOnly = false, knownFields }: InlineFieldEditorProps) {
+export function InlineFieldEditor({ field, value, onSave, readOnly = false, knownFields, defaultEditing = false, autoFocus = true, onCancel }: InlineFieldEditorProps) {
   const { t } = useTranslation('records-form')
   const inputId = useId()
   const errorId = `${inputId}-error`
   const wrapperRef = useRef<HTMLDivElement>(null)
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(defaultEditing)
   const [draft, setDraft] = useState<unknown>(value)
   const [pending, setPending] = useState<unknown>(undefined)
   const [saving, setSaving] = useState(false)
@@ -106,6 +109,7 @@ export function InlineFieldEditor({ field, value, onSave, readOnly = false, know
   const cancel = () => {
     setEditing(false)
     setError(null)
+    onCancel?.()
   }
   const commit = async () => {
     if (await save(draft)) setEditing(false)
@@ -157,7 +161,7 @@ export function InlineFieldEditor({ field, value, onSave, readOnly = false, know
             value={draft}
             onChange={setDraft}
             initialValue={value}
-            autoFocus
+            autoFocus={autoFocus}
             disabled={saving}
             invalid={Boolean(error)}
             aria-label={field.label}

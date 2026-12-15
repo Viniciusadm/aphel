@@ -15399,6 +15399,7 @@ export interface components {
                 /** @example Serviço */
                 field_label: string;
                 id: string;
+                input_text?: string | null;
                 /** @example classify */
                 kind: string;
                 /** @example deepseek-chat */
@@ -18608,6 +18609,7 @@ export interface components {
                 /** @example Serviço */
                 field_label: string;
                 id: string;
+                input_text?: string | null;
                 /** @example classify */
                 kind: string;
                 /** @example deepseek-chat */
@@ -20120,6 +20122,7 @@ export interface components {
             /** @example Serviço */
             field_label: string;
             id: string;
+            input_text?: string | null;
             /** @example classify */
             kind: string;
             /** @example deepseek-chat */
@@ -30814,7 +30817,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Review queue: values the AI was not sure about, newest first, on records the person can read */
+            /** @description Review queue: values the AI was not sure about, newest first, on records the person can read, each with `input_text`, the text the AI read. Record types that review these values in a screen of their own (trait `ai_fields.own_review`, such as received messages in the triage) are left out */
             200: {
                 headers: {
                     [name: string]: unknown;

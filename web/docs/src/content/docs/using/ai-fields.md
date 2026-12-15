@@ -65,9 +65,15 @@ Open **Revisão da IA** in the main menu. Besides the tabs of other modules (age
 
 ### Valores incertos
 
-Values the AI was not sure about, one per line, with the record, the value, the confidence and the AI's short reason. Accept or dismiss right there, or use **Abrir registro** to read the whole record first. The list only shows records you can see.
+Values the AI was not sure about, grouped by record: one card per record with its title, **O que a IA leu** (the text the AI used, with **Ver tudo** for long texts) and one line per uncertain field. Each line shows what the AI suggests, **Por quê** (its reason) and how sure it was against the level it needs to fill the field on its own. Then:
 
-A good routine: whoever triages the queue opens it a few times a day, accepts what is right, dismisses what is wrong and fixes the field on the record when the right value is a different one.
+- **Usar "…"** puts the suggestion on the record.
+- **Escolher outro** opens the field right there; saving puts the right value on the record and the correction teaches the AI (it shows up in **Correções**).
+- **Ignorar** leaves the field as it is.
+
+When the AI found no value, the field opens already. **Abrir registro** opens the whole record. The list only shows records you can see. Values that another screen already reviews, such as the category of received messages in the triage tabs, are not listed here.
+
+A good routine: whoever triages the queue opens it a few times a day, uses what is right and chooses the right value for the rest.
 
 ### Correções
 

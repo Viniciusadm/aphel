@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ClipboardCheck, ExternalLink, Sparkles } from 'lucide-react'
+import { Check, ClipboardCheck, ExternalLink, Pencil, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { isApiError } from '@/api'
@@ -16,7 +16,19 @@ import { Textarea } from '@/components/ui/textarea'
 import { notifyError, notifySuccess } from '@/components/feedback'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { Slot } from '@/kernel/modules/Slot'
-import { recordDetailHref, useEntityLabel } from '@/sdk'
+import {
+  InlineFieldEditor,
+  formatDateTime,
+  getFieldValue,
+  getRecordResource,
+  recordDetailHref,
+  useEntityLabel,
+  useFieldSchema,
+  useRecord,
+  useRecordFormatting,
+  useSaveRecordField,
+} from '@/sdk'
+import { SkeletonLine } from '@/components/ui/skeleton'
 import {
   AI_FIELDS_KEY,
   EXAMPLE_STATUSES,
@@ -28,35 +40,163 @@ import {
   type ExampleStatus,
 } from './api'
 import { ExamplesSkeleton, SuggestionsSkeleton } from './Skeletons'
-import { DecisionLine, SuggestionActions, useDecisionActions } from './DecisionsSection'
+import { useDecisionActions } from './DecisionsSection'
 
-function SuggestionItem({ decision }: { decision: AiDecision }) {
+function certaintyTone(decision: AiDecision): 'warning' | 'neutral' {
+  return decision.confidence < decision.threshold - 20 ? 'warning' : 'neutral'
+}
+
+function InputText({ text }: { text: string }) {
   const t = useModuleTranslation(AI_FIELDS_KEY)
-  const typeLabel = useEntityLabel(decision.record_type)
-  const { accept, dismiss } = useDecisionActions(decision.record_type, decision.record_id)
-  const href = recordDetailHref(decision.record_type, decision.record_id)
+  const [expanded, setExpanded] = useState(false)
+  const long = text.length > 280 || text.split('\n').length > 5
   return (
-    <ItemRow className="grid gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex min-w-0 flex-wrap items-center gap-2">
-          <Badge tone="neutral">{typeLabel}</Badge>
-          <span className="truncate text-sm font-medium">{decision.record_label ?? '—'}</span>
-        </span>
-        <span className="flex flex-wrap items-center gap-1">
-          <Slot name="ai.review.decision" props={{ recordType: decision.record_type, recordId: decision.record_id, fieldKey: decision.field_key }} />
-          {href && (
-            <Button asChild size="sm" variant="ghost">
-              <Link to={href}>
-                <ExternalLink aria-hidden="true" />
-                {t('review.open')}
-              </Link>
-            </Button>
-          )}
-        </span>
+    <div className="grid gap-1">
+      <span className="text-xs font-medium text-muted-foreground">{t('review.whatAiRead')}</span>
+      <div className={`rounded-md bg-muted/40 p-2 ${expanded ? 'max-h-96 overflow-auto' : ''}`}>
+        <p className={`whitespace-pre-line text-sm ${expanded ? '' : 'line-clamp-5'}`}>{text}</p>
       </div>
-      <DecisionLine decision={decision} actions={<SuggestionActions decision={decision} accept={accept} dismiss={dismiss} />} />
+      {long && (
+        <Button size="sm" variant="link" className="h-auto justify-self-start p-0" onClick={() => setExpanded((current) => !current)}>
+          {t(expanded ? 'review.showLess' : 'review.showMore')}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+function FieldChooser({ decision, focus, onCancel }: { decision: AiDecision; focus: boolean; onCancel?: () => void }) {
+  const t = useModuleTranslation(AI_FIELDS_KEY)
+  const queryClient = useQueryClient()
+  const record = useRecord(decision.record_type, decision.record_id)
+  const schema = useFieldSchema(decision.record_type)
+  const { saveField } = useSaveRecordField(decision.record_type, decision.record_id)
+  const field = schema.data?.fields.find((candidate) => candidate.key === decision.field_key)
+  if (record.isPending || schema.isPending) return <SkeletonLine line="h-9" className="h-8 w-64 max-w-full" />
+  if (!record.data || !field || field.access === 'hidden' || field.access === 'read_only') return null
+  return (
+    <div className="grid gap-1 rounded-md border bg-background p-2">
+      <span className="text-xs font-medium text-muted-foreground">{t('review.chooseLabel', { field: decision.field_label })}</span>
+      <InlineFieldEditor
+        field={field}
+        value={getFieldValue(record.data, field)}
+        knownFields={schema.data?.fields}
+        defaultEditing
+        autoFocus={focus}
+        onCancel={onCancel}
+        onSave={async (next) => {
+          await saveField(field, next)
+          notifySuccess(t('review.chosen'))
+          void queryClient.invalidateQueries({ queryKey: aiFieldsKeys.all })
+        }}
+      />
+      <span className="text-xs text-muted-foreground">{t('review.chooseHelp')}</span>
+    </div>
+  )
+}
+
+function SuggestionField({ decision, editable }: { decision: AiDecision; editable: boolean }) {
+  const t = useModuleTranslation(AI_FIELDS_KEY)
+  const found = decision.value !== null && decision.value !== undefined
+  const [choosing, setChoosing] = useState(!found && editable)
+  const { accept, dismiss } = useDecisionActions(decision.record_type, decision.record_id)
+  const busy = accept.isPending || dismiss.isPending
+  return (
+    <li className="grid gap-2 py-3 first:pt-0 last:pb-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-semibold">{decision.field_label}</span>
+        <Badge tone={certaintyTone(decision)}>{t('review.certainty', { value: decision.confidence, threshold: decision.threshold })}</Badge>
+      </div>
+      <p className="text-sm">
+        {found ? (
+          <>
+            {t('review.aiSuggests')} <strong>{decision.value_label ?? '—'}</strong>
+          </>
+        ) : (
+          <span className="text-muted-foreground">{t('review.aiFoundNothing')}</span>
+        )}
+      </p>
+      {decision.rationale && (
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">{t('review.because')}</span> {decision.rationale}
+        </p>
+      )}
+      {choosing && <FieldChooser decision={decision} focus={found} onCancel={found ? () => setChoosing(false) : undefined} />}
+      <div className="flex flex-wrap items-center gap-2">
+        {found && (
+          <Button size="sm" disabled={busy} onClick={() => accept.mutate(decision.id)}>
+            <Check aria-hidden="true" />
+            {t('review.use', { value: decision.value_label ?? '' })}
+          </Button>
+        )}
+        {editable && !choosing && (
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => setChoosing(true)}>
+            <Pencil aria-hidden="true" />
+            {t('review.chooseOther')}
+          </Button>
+        )}
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => dismiss.mutate(decision.id)}>
+          <X aria-hidden="true" />
+          {t('review.ignore')}
+        </Button>
+        <Slot name="ai.review.decision" props={{ recordType: decision.record_type, recordId: decision.record_id, fieldKey: decision.field_key }} />
+      </div>
+    </li>
+  )
+}
+
+function SuggestionGroup({ decisions }: { decisions: AiDecision[] }) {
+  const t = useModuleTranslation(AI_FIELDS_KEY)
+  const first = decisions[0]
+  const typeLabel = useEntityLabel(first.record_type)
+  const formatting = useRecordFormatting()
+  const href = recordDetailHref(first.record_type, first.record_id)
+  const editable = Boolean(getRecordResource(first.record_type))
+  const text = decisions.find((decision) => decision.input_text)?.input_text
+  return (
+    <ItemRow className="grid gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="grid min-w-0 gap-1">
+          <span className="flex min-w-0 flex-wrap items-center gap-2">
+            <Badge tone="neutral">{typeLabel}</Badge>
+            {href ? (
+              <Link to={href} className="truncate font-medium hover:underline">
+                {first.record_label ?? '—'}
+              </Link>
+            ) : (
+              <span className="truncate font-medium">{first.record_label ?? '—'}</span>
+            )}
+          </span>
+          <span className="text-xs text-muted-foreground">{formatDateTime(first.created_at, formatting)}</span>
+        </div>
+        {href && (
+          <Button asChild size="sm" variant="ghost">
+            <Link to={href}>
+              <ExternalLink aria-hidden="true" />
+              {t('review.open')}
+            </Link>
+          </Button>
+        )}
+      </div>
+      {text && <InputText text={text} />}
+      <ul className="grid divide-y" aria-label={t('review.fieldsToConfirm')}>
+        {decisions.map((decision) => (
+          <SuggestionField key={decision.id} decision={decision} editable={editable} />
+        ))}
+      </ul>
     </ItemRow>
   )
+}
+
+function groupByRecord(decisions: AiDecision[]): AiDecision[][] {
+  const groups = new Map<string, AiDecision[]>()
+  for (const decision of decisions) {
+    const key = `${decision.record_type}:${decision.record_id}`
+    const group = groups.get(key)
+    if (group) group.push(decision)
+    else groups.set(key, [decision])
+  }
+  return [...groups.values()]
 }
 
 export function Suggestions() {
@@ -68,11 +208,14 @@ export function Suggestions() {
     return <EmptyState icon={ClipboardCheck} title={t('review.emptySuggestionsTitle')} description={t('review.emptySuggestionsDescription')} />
   }
   return (
-    <ItemList aria-label={t('review.suggestions')}>
-      {suggestions.data.map((decision) => (
-        <SuggestionItem key={decision.id} decision={decision} />
-      ))}
-    </ItemList>
+    <div className="grid gap-4">
+      <p className="text-sm text-muted-foreground">{t('review.suggestionsHelp')}</p>
+      <ItemList aria-label={t('review.suggestions')}>
+        {groupByRecord(suggestions.data).map((group) => (
+          <SuggestionGroup key={`${group[0].record_type}:${group[0].record_id}`} decisions={group} />
+        ))}
+      </ItemList>
+    </div>
   )
 }
 

@@ -14,7 +14,8 @@ use aphel_contract_crm::CrmRecordTypes;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::ai_fields::{
-    AiFieldDefault, AiFieldKind, AiFieldsTask, DECIDED_EVENT, FILL_BLANK_ONLY, TRUSTED_CORRECTIONS,
+    AiFieldDefault, AiFieldKind, AiFieldsTask, DECIDED_EVENT, FILL_BLANK_ONLY, OWN_REVIEW,
+    TRUSTED_CORRECTIONS,
 };
 use aphel_sdk::messaging::{BULK_MESSAGE_TYPE, conversation_links};
 use aphel_sdk::platform::application::custom_objects::RecordTypeCatalog;
@@ -117,6 +118,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
             EntityTraits::default()
                 .with_trait(TRUSTED_CORRECTIONS)
                 .with_trait(FILL_BLANK_ONLY)
+                .with_trait(OWN_REVIEW)
                 .localized_labels(labels("Received messages"))
                 .singular_labels(labels("Received message"))
                 .related_record("contact_id", RecordType::CONTACT)

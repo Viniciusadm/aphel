@@ -8,6 +8,7 @@ pub const EXAMPLES_TASK: &str = "ai_fields.examples";
 pub const TRUSTED_CORRECTIONS: &str = "ai_fields.trusted_corrections";
 pub const DECIDED_EVENT: &str = "ai_fields.decided";
 pub const FILL_BLANK_ONLY: &str = "ai_fields.fill_blank_only";
+pub const OWN_REVIEW: &str = "ai_fields.own_review";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

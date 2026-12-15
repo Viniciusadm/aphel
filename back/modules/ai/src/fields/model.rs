@@ -182,6 +182,7 @@ pub(crate) struct DecisionResponse {
     #[schema(example = 75)]
     pub(crate) threshold: u8,
     pub(crate) rationale: Option<String>,
+    pub(crate) input_text: Option<String>,
     #[schema(example = "suggested")]
     pub(crate) status: String,
     #[schema(example = "deepseek-chat")]
