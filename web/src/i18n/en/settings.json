@@ -273,6 +273,12 @@
       "administrationTitle": "Administration",
       "advanced": "Advanced settings",
       "backToSimple": "Back to the simple view"
+    },
+    "needs": {
+      "title": "Some screens of this role would be incomplete",
+      "item": "{{by}} uses {{need}}",
+      "include_one": "Add the missing permission",
+      "include_other": "Add the {{count}} missing permissions"
     }
   },
   "permissions": {

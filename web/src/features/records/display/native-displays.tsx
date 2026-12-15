@@ -46,7 +46,7 @@ export function TeamFieldValue({ value }: FieldDisplayProps) {
 
 export function RecordFieldValue({ field, value }: FieldDisplayProps) {
   const target = fieldConfig(field).target_record_type
-  return target ? <RecordValue recordType={target} recordId={String(value)} /> : String(value)
+  return target ? <RecordValue recordType={target} recordId={String(value)} source={{ recordType: field.record_type, field: field.key }} /> : String(value)
 }
 
 export function UrlValue({ value }: FieldDisplayProps) {

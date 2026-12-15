@@ -59,6 +59,8 @@ Declares a record type owned by the plugin. The record type is `<plugin key>.<en
 | `storage` | `"dynamic"` or `"managed"` | no | `"dynamic"` | `"table"` is refused (`runtime entities cannot use native table storage`). Changing storage on upgrade is refused. |
 | `owner_enabled` | boolean | no | `true` | Whether records have an owner. |
 | `permission_scope` | `"own"`, `"team"` or `"organization"` | no | none | Scope of the default grants to the `manager` and `member` roles. Error: `must be own, team or organization`. Without it, `manager` gets `team` and `member` gets `own`. |
+| `follows` | string | no | none | Record type whose permissions the entity's permissions go with, such as `"my_plugin.entry"`. When the entity is created, every role that holds `<follows>.<action>` receives `<entity>.<action>` with the same scope. |
+| `needs` | array of strings | no | `[]` | Permissions the entity's screens also use, such as `["organizations.read"]`. The role editor warns when a role has one of the entity's permissions without them. |
 | `internal` | boolean | no | `false` | Hides the record type from people-facing lists. |
 | `extensible` | boolean | no | `false` | Lets other plugins add fields to the entity with `[[fields]]`. Their fields are stored as custom fields, never as columns of a managed table. |
 | `title_field` | string | no | `name`, else the first `text` or `email` field | Field shown as the record's title in lists, links and pickers. Error: `unknown title field`. |
@@ -169,6 +171,8 @@ See [Settings and secrets](/_aphel/docs/plugins/settings-and-secrets/).
 | `permissions[].grant_to` | array of strings | no | `[]` | Role keys that receive the permission with organization scope when the plugin is installed or its grants are reapplied. Each must be a lowercase key of at most 64 characters. A role that does not exist is skipped. |
 | `permissions[].area` | string | no | the key prefix | Name of the group the permission appears in on the role editor (for example `"Consulta de pessoas"` for `person_lookup.read`). Give every permission with the same prefix the same area, so the editor never shows a technical prefix. |
 | `permissions[].replaces` | array of strings | no | `[]` | Permissions this one renames. When an upgrade registers it for the first time, every role that held one of them receives it with the same scope, before the old ones are removed. |
+| `permissions[].follows` | array of strings | no | `[]` | Permissions this one goes with. When an install or upgrade registers it for the first time, every role that holds one of them receives it with the same scope; the followed permissions stay. Use it for a new permission that people who already do the related work need, so roles created by hand do not miss it. |
+| `permissions[].needs` | array of strings | no | `[]` | Permissions the screens of this one also use. The role editor warns when a role has this permission without them and offers to add them. Names of records shown in or chosen through reference fields need nothing: they follow the permission of the record that holds the field. |
 | `role_presets[].key` | string | yes | | Unique lowercase role key, at most 64 characters, not `admin`. |
 | `role_presets[].label` | string | yes | | 1 to 140 characters. Becomes the role name. |
 | `role_presets[].description` | string | no | none | |

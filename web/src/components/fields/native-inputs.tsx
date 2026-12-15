@@ -146,6 +146,7 @@ export function NativeRecordInput(props: FieldInputProps) {
       value={normalizeText(value)}
       targetRecordType={config.target_record_type}
       clearable={clearable}
+      source={props.field.record_type ? { recordType: props.field.record_type, field: props.field.key } : undefined}
     />
   )
 }

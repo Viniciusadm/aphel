@@ -18,6 +18,7 @@ import type { FieldDefinition, FieldOption, RecordItem } from '../types'
 import { formatFieldText, isEmptyValue } from './values'
 import { RecordName } from './RecordName'
 import { recordCode, useTitleCodeField } from './record-name'
+import { useCanReadRecordType, useReferenceName, type ReferenceSource } from '../reference-options'
 
 export interface FieldValueDisplayProps {
   field: FieldDefinition
@@ -90,17 +91,25 @@ function UnavailableRecord({ recordType, recordId }: { recordType: string; recor
   )
 }
 
-export function RecordValue({ recordType, recordId }: { recordType: string; recordId: string }) {
+export function RecordValue({ recordType, recordId, source }: { recordType: string; recordId: string; source?: ReferenceSource }) {
   const resource = getRecordResource(recordType)
   const codeKey = useTitleCodeField(recordType)
+  const readable = useCanReadRecordType(recordType)
+  const byName = Boolean(source) && readable === false
   const query = useQuery({
     queryKey: [...recordsKeys.detail(recordType, recordId)],
     queryFn: () => api.get<RecordItem>(recordPath(resource!, recordId)),
-    enabled: Boolean(resource),
+    enabled: Boolean(resource) && !byName && (readable !== undefined || !source),
     staleTime: 60_000,
     retry: false,
   })
-  if (resource && query.isPending) return <Skeleton className="h-4 w-24" aria-hidden="true" />
+  const named = useReferenceName(source, recordId, byName)
+  if (byName) {
+    if (named.isPending) return <Skeleton className="h-4 w-24" aria-hidden="true" />
+    if (named.data?.title) return <RecordName title={named.data.title} code={named.data.code ?? undefined} />
+    return <UnavailableRecord recordType={recordType} recordId={recordId} />
+  }
+  if (resource && (query.isPending || (source && readable === undefined))) return <Skeleton className="h-4 w-24" aria-hidden="true" />
   if (query.isError) return <UnavailableRecord recordType={recordType} recordId={recordId} />
   const label = resource && query.data ? recordTitle(resource, query.data) : recordId
   const code = recordCode(query.data, codeKey)

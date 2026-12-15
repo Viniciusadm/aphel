@@ -71,6 +71,14 @@ Create a role with a name and, optionally, start from the permissions of an exis
 
 Administrative permissions with a sentence of their own, such as managing users, are checkboxes. Advanced settings show the key (lowercase letters, digits and underscores, up to 64 characters, generated from the name when empty) and the full matrix of permissions and scopes. Keys must be unique, and keys starting with `platform_` are reserved. Administrative permissions take no scope. Changes to a role's permissions are recorded as security events.
 
+### Related records and incomplete screens
+
+A role that can read or edit a record also sees the **names** of the records its reference fields point to, and can pick them when it edits the field, without read access to those modules: someone who edits tickets can choose the ticket's service without access to the **Serviços** screen. Everything else about those records, and their screens, stays behind their own permission. The API behind it is `GET /api/v1/entities/{entity}/fields/{field}/options`.
+
+Some screens also use data that is not a reference field, such as the payroll control, which lists companies. A permission declares that with `needs` (modules with `PermissionDefinition::with_needs`, plugins with `needs` in the manifest). When a role has the permission without what it needs, the role editor shows **Algumas telas deste papel ficariam incompletas** with a button that adds the missing permissions.
+
+When a plugin upgrade brings a new permission declared with `follows`, every role that holds the followed permission receives the new one, so roles created by hand keep working with new screens.
+
 ## Field-level permissions
 
 Beyond which records a role can reach, you can restrict individual fields. Under Settings, Fields, open the permission matrix of a record type. For every field and role you choose one of:

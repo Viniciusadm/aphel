@@ -11,27 +11,55 @@ pub struct RuntimeGrant<'a> {
     pub description: Option<&'a str>,
     pub area: Option<&'a str>,
     pub replaces: &'a [String],
+    pub follows: &'a [String],
+    pub needs: &'a [String],
 }
 
-type RuntimePermissionRow = (String, Option<String>, Option<String>, Option<String>);
+pub async fn grant_where_held(tx: &mut Tx, permission: &str, held: &str) -> Result<(), AppError> {
+    sqlx::query(
+        "INSERT IGNORE INTO role_permissions (role_id, permission, scope) \
+         SELECT role_id, ?, scope FROM role_permissions WHERE permission = ?",
+    )
+    .bind(permission)
+    .bind(held)
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+type RuntimePermissionRow = (
+    String,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<sqlx::types::Json<Vec<String>>>,
+);
+
+pub(crate) fn parse_needs(needs: &[String]) -> Vec<Permission> {
+    needs
+        .iter()
+        .filter_map(|need| Permission::parse(need.clone()).ok())
+        .collect()
+}
 
 pub async fn active_runtime_permissions(
     pool: &MySqlPool,
 ) -> Result<Vec<PermissionDefinition>, AppError> {
     let keys: Vec<RuntimePermissionRow> = sqlx::query_as(
-        "SELECT permission, label, description, area FROM runtime_permissions WHERE is_active ORDER BY permission",
+        "SELECT permission, label, description, area, needs FROM runtime_permissions WHERE is_active ORDER BY permission",
     )
     .fetch_all(pool)
     .await?;
     Ok(keys
         .into_iter()
-        .filter_map(|(key, label, description, area)| {
+        .filter_map(|(key, label, description, area, needs)| {
             Permission::parse(key)
                 .ok()
                 .map(|permission| PermissionDefinition {
                     label,
                     description,
                     area,
+                    needs: needs.map(|needs| parse_needs(&needs.0)).unwrap_or_default(),
                     ..PermissionDefinition::record(permission)
                 })
         })
@@ -56,15 +84,8 @@ pub async fn replace_runtime_permissions(
         {
             continue;
         }
-        for replaced in grant.replaces {
-            sqlx::query(
-                "INSERT IGNORE INTO role_permissions (role_id, permission, scope) \
-                 SELECT role_id, ?, scope FROM role_permissions WHERE permission = ?",
-            )
-            .bind(grant.permission.as_str())
-            .bind(replaced)
-            .execute(&mut **tx)
-            .await?;
+        for held in grant.replaces.iter().chain(grant.follows) {
+            grant_where_held(tx, grant.permission.as_str(), held).await?;
         }
     }
     for permission in previous.iter().filter(|permission| {
@@ -97,7 +118,7 @@ pub async fn replace_runtime_permissions(
             ));
         }
         sqlx::query(
-            "INSERT INTO runtime_permissions (permission, owner, is_active, label, description, area) VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO runtime_permissions (permission, owner, is_active, label, description, area, needs) VALUES (?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(grant.permission.as_str())
         .bind(owner)
@@ -105,6 +126,7 @@ pub async fn replace_runtime_permissions(
         .bind(grant.label)
         .bind(grant.description)
         .bind(grant.area)
+        .bind((!grant.needs.is_empty()).then_some(sqlx::types::Json(grant.needs)))
         .execute(&mut **tx)
         .await?;
         let newly_registered = !previous

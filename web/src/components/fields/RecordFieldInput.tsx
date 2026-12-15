@@ -12,6 +12,7 @@ import { RecordName } from '@/features/records/display/RecordName'
 import { recordCode, recordNameText, useTitleCodeField } from '@/features/records/display/record-name'
 import type { Page, RecordItem } from '@/features/records/types'
 import { Combobox } from '@/components/ui/combobox'
+import { referenceOptionsApi, referenceOptionsKeys, useCanReadRecordType, useReferenceName, type ReferenceSource } from '@/features/records/reference-options'
 import type { FieldInputBaseProps } from './types'
 
 export const RECORD_SEARCH_PAGE_SIZE = 20
@@ -20,6 +21,7 @@ export const RECORD_SEARCH_DEBOUNCE_MS = 250
 export interface RecordFieldInputProps extends FieldInputBaseProps<string> {
   targetRecordType: string | null | undefined
   clearable?: boolean
+  source?: ReferenceSource
 }
 
 function useDebounced<T>(value: T, delay: number): T {
@@ -31,7 +33,7 @@ function useDebounced<T>(value: T, delay: number): T {
   return debounced
 }
 
-export function RecordFieldInput({ targetRecordType, clearable = true, ...props }: RecordFieldInputProps) {
+export function RecordFieldInput({ targetRecordType, clearable = true, source, ...props }: RecordFieldInputProps) {
   const { t } = useTranslation('records-form')
   const resource = targetRecordType ? getRecordResource(targetRecordType) : undefined
   const [open, setOpen] = useState(false)
@@ -42,6 +44,9 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
   const codeKey = useTitleCodeField(resource?.recordType)
   const label = (target: RecordResource, record: RecordItem) => recordNameText(recordTitle(target, record), recordCode(record, codeKey))
 
+  const readable = useCanReadRecordType(recordType)
+  const byField = Boolean(source) && readable === false
+
   const results = useQuery({
     queryKey: [...recordsKeys.lookup(recordType), term],
     queryFn: ({ signal }) =>
@@ -49,7 +54,13 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
         query: { search: term || undefined, per_page: RECORD_SEARCH_PAGE_SIZE },
         signal,
       }),
-    enabled: open && Boolean(resource),
+    enabled: open && Boolean(resource) && !byField,
+    staleTime: 30_000,
+  })
+  const options = useQuery({
+    queryKey: referenceOptionsKeys.search(source ?? { recordType: '', field: '' }, term),
+    queryFn: ({ signal }) => referenceOptionsApi.search(source!, term, RECORD_SEARCH_PAGE_SIZE, signal),
+    enabled: open && byField,
     staleTime: 30_000,
   })
 
@@ -57,9 +68,10 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
   const current = useQuery({
     queryKey: [...recordsKeys.detail(recordType, selectedId ?? '')],
     queryFn: () => api.get<RecordItem>(recordPath(resource!, selectedId!)),
-    enabled: Boolean(resource && selectedId && !picked[selectedId]),
+    enabled: Boolean(resource && selectedId && !picked[selectedId]) && !byField,
     staleTime: 60_000,
   })
+  const currentName = useReferenceName(source, selectedId, byField && Boolean(selectedId && !picked[selectedId]))
 
   if (!resource) {
     return (
@@ -74,10 +86,19 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
     )
   }
 
-  const items = results.data?.data ?? []
-  const selectedCode = current.data ? recordCode(current.data, codeKey) : undefined
+  const items: { id: string; label: string }[] = byField
+    ? (options.data ?? []).map((option) => ({ id: option.id, label: recordNameText(option.title ?? option.id, option.code ?? undefined) }))
+    : (results.data?.data ?? []).map((record) => ({ id: record.id, label: label(resource, record) }))
+  const loading = byField ? options.isPending && options.fetchStatus !== 'idle' : results.isPending && results.fetchStatus !== 'idle'
+  const error = byField ? options.error : results.error
+  const selectedCode = byField ? (currentName.data?.code ?? undefined) : current.data ? recordCode(current.data, codeKey) : undefined
   const selectedLabel = selectedId
-    ? (picked[selectedId] ?? (current.data ? recordTitle(resource, current.data) : selectedId))
+    ? (picked[selectedId] ??
+      (byField
+        ? (currentName.data?.title ?? (currentName.isPending ? '' : selectedId))
+        : current.data
+          ? recordTitle(resource, current.data)
+          : selectedId))
     : null
 
   return (
@@ -90,15 +111,15 @@ export function RecordFieldInput({ targetRecordType, clearable = true, ...props 
         onSearchChange={setSearch}
         selected={selectedId ? [selectedId] : []}
         onSelect={(value) => {
-          const record = items.find((item) => item.id === value)
-          if (record) setPicked((previous) => ({ ...previous, [value]: label(resource, record) }))
+          const item = items.find((candidate) => candidate.id === value)
+          if (item) setPicked((previous) => ({ ...previous, [value]: item.label }))
           props.onChange(value)
         }}
-        options={items.map((item) => ({ value: item.id, label: label(resource, item) }))}
-        loading={results.isPending && results.fetchStatus !== 'idle'}
+        options={items.map((item) => ({ value: item.id, label: item.label }))}
+        loading={loading}
         errorMessage={
-          results.isError
-            ? isApiError(results.error) && results.error.code === 'permission_denied'
+          error
+            ? isApiError(error) && error.code === 'permission_denied'
               ? t('input.noAccess')
               : t('input.loadError')
             : undefined

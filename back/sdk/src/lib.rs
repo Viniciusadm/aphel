@@ -86,7 +86,6 @@ pub mod fields {
 }
 
 mod record_includes;
-mod record_labels;
 
 mod record_access;
 mod record_creation;
@@ -95,9 +94,6 @@ pub mod records {
     pub use crate::record_access::{RecordAccess, accessible_record};
     pub use crate::record_creation::{RecordCreationGuard, creation_reserved_by};
     pub use crate::record_includes::{RecordIncludeSource, RecordIncludes, record_includes};
-    pub use crate::record_labels::{
-        VisibleRecordLabel, visible_record_ids, visible_record_label, visible_record_labels,
-    };
     pub use aphel_kernel::records::{
         ChangedRecord, EntityWriteBehavior, GenericRecordHandler, PendingCommit, RecordCtx,
         RecordDeleting, RecordTypeHandler, RecordValidating, RemovedRecord, StoredTextField,
@@ -106,6 +102,9 @@ pub mod records {
         inspect_entity, lock_entity_version, mark_entity_deleted, matching_entity_text_ids,
         move_core_references, optional_record, purge_entity, query_ports, retire_custom,
         update_entity_text,
+    };
+    pub use aphel_kernel::records::{
+        VisibleRecordLabel, visible_record_ids, visible_record_label, visible_record_labels,
     };
     pub fn enabled(
         ctx: &aphel_kernel::Ctx<'_>,

@@ -25,6 +25,67 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(list, create))
         .routes(routes!(get, update, delete))
         .routes(routes!(access))
+        .routes(routes!(field_options))
+}
+
+#[derive(Debug, serde::Deserialize, utoipa::IntoParams)]
+struct FieldOptionsQuery {
+    search: Option<String>,
+    ids: Option<String>,
+    limit: Option<u64>,
+}
+
+#[utoipa::path(get, path = "/entities/{entity}/fields/{field}/options", tag = "fields", operation_id = "entity_field_options", security(("session_cookie" = [])),
+    params(("entity" = String, Path, description = "Record type of the record the field belongs to"), ("field" = String, Path, description = "Reference field key"), FieldOptionsQuery),
+    description = "Names of the records a reference field points to: the identity, title and code (title_code) of each, nothing else. With `ids` (comma separated, up to 200) it names those records and needs read access to the record type of the field; without `ids` it lists the records the field can take (matching `search`, up to `limit`, default 20, at most 50, archived records left out) and needs permission to create or update that record type and to edit the field. It does not need read access to the records pointed to: whoever may fill or read the field sees their names, while the records themselves stay behind their own permission.",
+    responses(
+        (status = 200, body = Data<Vec<crate::records::ReferenceOption>>),
+        (status = 403, description = "No read access to the record type (`permission_denied`), or no permission to fill the field", body = ErrorEnvelope),
+        (status = 404, description = "Unknown record type, or a field that is not a visible reference field (`reference_field_not_found`)", body = ErrorEnvelope),
+        (status = 422, description = "More than 200 identities or an invalid identity (`reference_options_invalid`)", body = ErrorEnvelope),
+    ))]
+async fn field_options(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path((entity, field)): Path<(String, String)>,
+    axum::extract::Query(params): axum::extract::Query<FieldOptionsQuery>,
+) -> Result<Json<Data<Vec<crate::records::ReferenceOption>>>, ApiError> {
+    let ids = params
+        .ids
+        .as_deref()
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .map(|id| {
+            Uuid::parse_str(id).map_err(|_| {
+                crate::errors::AppError::invalid_fields_code(
+                    crate::records::REFERENCE_OPTIONS_INVALID,
+                    "invalid reference options request",
+                    vec![crate::errors::FieldViolation::new(
+                        "ids",
+                        "must be record identities",
+                    )],
+                )
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let ports = crate::records::query_ports(&state).await?;
+    let options = crate::records::reference_options(
+        &state.db()?,
+        &state.registry().await?,
+        crate::application::query::RecordQueryPorts::definitions(&ports),
+        &tenant.scope,
+        crate::records::ReferenceOptionsQuery {
+            record_type: &entity,
+            field: &field,
+            search: params.search.as_deref(),
+            ids: &ids,
+            limit: params.limit.unwrap_or(20),
+        },
+    )
+    .await?;
+    Ok(Json(Data::new(options)))
 }
 
 #[utoipa::path(get, path = "/entities", tag = "fields", operation_id = "entities_list", security(("session_cookie" = [])), responses((status = 200, body = Object), (status = 403, body = ErrorEnvelope)))]

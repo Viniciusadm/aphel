@@ -553,6 +553,8 @@ async fn sync_permissions(
                 .map(str::trim)
                 .filter(|area| !area.is_empty()),
             replaces: &declared.replaces,
+            follows: &declared.follows,
+            needs: &declared.needs,
         })
         .collect();
     replace_runtime_permissions(tx, &permissions_owner(&manifest.key), &grants, active).await

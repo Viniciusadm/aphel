@@ -273,6 +273,12 @@
       "administrationTitle": "Administração",
       "advanced": "Ajustes avançados",
       "backToSimple": "Voltar ao modo simples"
+    },
+    "needs": {
+      "title": "Algumas telas deste papel ficariam incompletas",
+      "item": "{{by}} usa {{need}}",
+      "include_one": "Incluir a permissão que falta",
+      "include_other": "Incluir as {{count}} permissões que faltam"
     }
   },
   "permissions": {

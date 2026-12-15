@@ -474,6 +474,10 @@ pub struct PermissionSpec {
     pub area: Option<String>,
     #[serde(default)]
     pub replaces: Vec<String>,
+    #[serde(default)]
+    pub follows: Vec<String>,
+    #[serde(default)]
+    pub needs: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -1185,6 +1189,24 @@ impl PluginManifest {
                     "must be own, team or organization",
                 ));
             }
+            if entity
+                .needs
+                .iter()
+                .any(|key| Permission::parse(key.clone()).is_err())
+            {
+                violations.push(FieldViolation::new(
+                    format!("{path}.needs"),
+                    "must list permission keys",
+                ));
+            }
+            if let Some(followed) = &entity.follows
+                && Permission::parse(format!("{followed}.read")).is_err()
+            {
+                violations.push(FieldViolation::new(
+                    format!("{path}.follows"),
+                    "must be a record type such as plugin.entity",
+                ));
+            }
             for (field_index, field) in entity.fields.iter().enumerate() {
                 self.validate_field(
                     &format!("{path}.fields[{field_index}]"),
@@ -1389,6 +1411,17 @@ impl PluginManifest {
                     format!("{path}.grant_to"),
                     "must list role keys",
                 ));
+            }
+            for (list, name) in [(&declared.follows, "follows"), (&declared.needs, "needs")] {
+                if list
+                    .iter()
+                    .any(|key| Permission::parse(key.clone()).is_err())
+                {
+                    violations.push(FieldViolation::new(
+                        format!("{path}.{name}"),
+                        "must list permission keys",
+                    ));
+                }
             }
         }
         if self.role_presets.len() > MAX_ROLE_PRESETS {

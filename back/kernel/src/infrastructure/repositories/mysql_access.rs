@@ -143,11 +143,7 @@ async fn access_catalog(pool: &MySqlPool) -> Result<Arc<AccessCatalog>, AppError
     {
         return Ok(cached);
     }
-    let mut permissions: Vec<_> = custom_object_permissions(pool)
-        .await?
-        .into_iter()
-        .map(PermissionDefinition::record)
-        .collect();
+    let mut permissions: Vec<_> = custom_object_definitions(pool).await?;
     permissions.extend(active_runtime_permissions(pool).await?);
     let catalog = Arc::new(AccessCatalog {
         loaded_at: Instant::now(),
@@ -182,27 +178,40 @@ pub async fn enabled_modules(pool: &MySqlPool) -> Result<Vec<String>, AppError> 
     Ok(keys)
 }
 
-pub(crate) async fn custom_object_permissions(
+type ObjectNeedsRow = (String, Option<String>, Option<Json<Vec<String>>>);
+
+async fn custom_object_definitions(
     pool: &MySqlPool,
-) -> Result<Vec<Permission>, AppError> {
-    let objects: Vec<(String, Option<String>)> = sqlx::query_as(
-        "SELECT `key`, module_key FROM custom_objects WHERE is_active ORDER BY position, `key`",
+) -> Result<Vec<PermissionDefinition>, AppError> {
+    let objects: Vec<ObjectNeedsRow> = sqlx::query_as(
+        "SELECT `key`, module_key, JSON_EXTRACT(entity_definition, '$.needs') FROM custom_objects WHERE is_active ORDER BY position, `key`",
     )
     .fetch_all(pool)
     .await?;
     Ok(objects
         .iter()
-        .flat_map(|(key, module_key)| {
-            let record_type = match module_key {
-                Some(owner) => format!(
-                    "{owner}.{}",
-                    key.strip_prefix(&format!("{owner}_")).unwrap_or(key)
-                ),
-                None => object_record_type(key),
-            };
+        .flat_map(|(key, module_key, needs)| {
+            let record_type = object_record_type_of(key, module_key.as_deref());
+            let needs = needs
+                .as_ref()
+                .map(|needs| super::runtime_permissions::parse_needs(&needs.0))
+                .unwrap_or_default();
             OBJECT_ACTIONS
                 .iter()
                 .filter_map(move |action| object_permission(&record_type, action))
+                .map(move |permission| {
+                    PermissionDefinition::record(permission).with_needs(needs.clone())
+                })
         })
         .collect())
+}
+
+fn object_record_type_of(key: &str, module_key: Option<&str>) -> String {
+    match module_key {
+        Some(owner) => format!(
+            "{owner}.{}",
+            key.strip_prefix(&format!("{owner}_")).unwrap_or(key)
+        ),
+        None => object_record_type(key),
+    }
 }

@@ -24,6 +24,10 @@ pub struct EntityDeclaration {
     pub owner_enabled: bool,
     #[serde(default)]
     pub permission_scope: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follows: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub needs: Vec<String>,
     #[serde(default)]
     pub internal: bool,
     #[serde(default)]

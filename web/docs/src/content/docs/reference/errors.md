@@ -175,6 +175,8 @@ The tables below list every code that the platform and the built-in modules defi
 | `publication_request_not_open` | 409 | The publication request is no longer open. |
 | `publication_revision_not_found` | 404 | The revision does not exist or you cannot see it. |
 | `rate_limited` | 429 | Too many requests; wait for `Retry-After` seconds. Also returned for an API token above its limit and by a few module-specific throttles. |
+| `reference_field_not_found` | 404 | The field is not a reference field of that record type, or it is hidden from you (names of a reference field). |
+| `reference_options_invalid` | 422 | Names of a reference field: more than 200 identities, or an identity that is not a record identity. |
 | `record_managed` | 409 | The record is kept in sync by a plugin; people cannot create, change, archive or delete what it owns. `details` names the plugin, the operation and the locked fields. |
 | `record_has_relations` | 409 | The record still has linked records that block its deletion. |
 | `record_not_accessible` | 403 | The record does not exist or you cannot access it. |

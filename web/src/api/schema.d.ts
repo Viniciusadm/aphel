@@ -3792,6 +3792,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/entities/{entity}/fields/{field}/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Names of the records a reference field points to: the identity, title and code (title_code) of each, nothing else. With `ids` (comma separated, up to 200) it names those records and needs read access to the record type of the field; without `ids` it lists the records the field can take (matching `search`, up to `limit`, default 20, at most 50, archived records left out) and needs permission to create or update that record type and to edit the field. It does not need read access to the records pointed to: whoever may fill or read the field sees their names, while the records themselves stay behind their own permission. */
+        get: operations["entity_field_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/entities/{entity}/records": {
         parameters: {
             query?: never;
@@ -19142,6 +19159,12 @@ export interface components {
                 level: components["schemas"]["PermissionLevelDto"];
                 /** @example people */
                 module?: string | null;
+                /**
+                 * @example [
+                 *       "organizations.read"
+                 *     ]
+                 */
+                needs: string[];
                 /** @example people.read */
                 permission: string;
                 record_scoped: boolean;
@@ -19464,6 +19487,13 @@ export interface components {
                 document?: string | null;
                 name: string;
                 record_id: string;
+            }[];
+        };
+        Data_Vec_ReferenceOption: {
+            data: {
+                code?: string | null;
+                id: string;
+                title?: string | null;
             }[];
         };
         Data_Vec_RelationInfoResponse: {
@@ -25318,6 +25348,12 @@ export interface components {
             level: components["schemas"]["PermissionLevelDto"];
             /** @example people */
             module?: string | null;
+            /**
+             * @example [
+             *       "organizations.read"
+             *     ]
+             */
+            needs: string[];
             /** @example people.read */
             permission: string;
             record_scoped: boolean;
@@ -26647,6 +26683,11 @@ export interface components {
             enabled: boolean;
             key: string;
             provider: string;
+        };
+        ReferenceOption: {
+            code?: string | null;
+            id: string;
+            title?: string | null;
         };
         RegenerateRecoveryCodesRequest: {
             /** @example 123456 */
@@ -46790,6 +46831,70 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    entity_field_options: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                ids?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path: {
+                /** @description Record type of the record the field belongs to */
+                entity: string;
+                /** @description Reference field key */
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_ReferenceOption"];
+                };
+            };
+            /** @description No read access to the record type (`permission_denied`), or no permission to fill the field */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown record type, or a field that is not a visible reference field (`reference_field_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description More than 200 identities or an invalid identity (`reference_options_invalid`) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

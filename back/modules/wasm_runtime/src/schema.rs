@@ -1,7 +1,7 @@
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::manifest::{FieldDef, PluginManifest};
+use crate::manifest::{ENTITY_ACTIONS, FieldDef, PluginManifest};
 use crate::store::schema as store;
 use aphel_kernel::errors::{AppError, CodedKind, FieldViolation};
 use aphel_kernel::state::AppState;
@@ -18,6 +18,7 @@ use aphel_sdk::platform::domain::custom_objects::{
 use aphel_sdk::platform::domain::fields::{FieldDefinition, FieldKey, FieldOption, FieldType};
 use aphel_sdk::platform::infrastructure::fields::mysql_definitions::MySqlFieldDefinitionRepository;
 use aphel_sdk::platform::infrastructure::fields::unique_values;
+use aphel_sdk::platform::infrastructure::repositories::runtime_permissions::grant_where_held;
 
 const PLUGIN_FIELD_POSITION: i32 = 20_000;
 const FIELD_TAKEN: &str = "plugin_field_conflict";
@@ -408,6 +409,19 @@ pub async fn apply(
                         },
                     )
                     .await?;
+                if let Some(followed) = &entity.follows {
+                    let record_type = manifest.entity_record_type(&entity.key);
+                    let mut tx = ctx.begin().await?;
+                    for action in ENTITY_ACTIONS {
+                        grant_where_held(
+                            &mut tx,
+                            &format!("{record_type}.{action}"),
+                            &format!("{followed}.{action}"),
+                        )
+                        .await?;
+                    }
+                    tx.commit().await?;
+                }
             }
         }
     }

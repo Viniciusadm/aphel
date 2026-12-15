@@ -33,3 +33,24 @@ export function matrixFromRole(role: Role | null | undefined): MatrixValue {
 export function grantsFromMatrix(value: MatrixValue): PermissionGrant[] {
   return Object.entries(value).flatMap(([permission, scope]) => (scope ? [{ permission, scope }] : []))
 }
+
+export interface MissingNeed {
+  need: PermissionDefinition
+  grantedBy: PermissionDefinition[]
+}
+
+export function missingNeeds(catalog: PermissionDefinition[], value: MatrixValue): MissingNeed[] {
+  const byKey = new Map(catalog.map((definition) => [definition.permission, definition]))
+  const missing = new Map<string, MissingNeed>()
+  for (const definition of catalog) {
+    if (!value[definition.permission]) continue
+    for (const key of definition.needs ?? []) {
+      const need = byKey.get(key)
+      if (!need || value[key]) continue
+      const entry = missing.get(key) ?? { need, grantedBy: [] }
+      entry.grantedBy.push(definition)
+      missing.set(key, entry)
+    }
+  }
+  return [...missing.values()]
+}

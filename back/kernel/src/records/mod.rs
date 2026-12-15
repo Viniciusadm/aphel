@@ -20,16 +20,25 @@ pub use pipeline::{
     MySqlRecordPipeline, constrain_query, filter_schema, filter_search_plan,
     serialize_nested_records, serialize_records,
 };
+pub use reference_options::{
+    REFERENCE_FIELD_NOT_FOUND, REFERENCE_OPTIONS_INVALID, ReferenceOption, ReferenceOptionsQuery,
+    reference_options,
+};
 pub use runtime::{field_set, query_ports};
 pub use store::contributed::{decode_record_field, load_contributed, write_contributed};
 pub use store::labels::record_titles;
 pub use store::purge::purge_record_type_data;
 pub use store::version::lock_version;
 pub use types::{RecordContributionInfo, RecordTypeExtension};
+pub use visible_labels::{
+    VisibleRecordLabel, visible_record_ids, visible_record_label, visible_record_labels,
+};
 
 pub mod snapshot;
 
 mod generic;
+mod reference_options;
+mod visible_labels;
 pub use generic::{EntityWriteBehavior, GenericRecordHandler};
 
 pub(crate) mod references;

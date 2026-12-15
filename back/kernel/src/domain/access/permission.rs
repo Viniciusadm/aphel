@@ -93,6 +93,7 @@ pub struct PermissionDefinition {
     pub label: Option<String>,
     pub description: Option<String>,
     pub area: Option<String>,
+    pub needs: Vec<Permission>,
 }
 
 pub fn builtin_permission_catalog() -> Vec<PermissionDefinition> {
@@ -125,6 +126,7 @@ impl PermissionDefinition {
             label: None,
             description: None,
             area: None,
+            needs: Vec::new(),
         }
     }
 
@@ -136,7 +138,13 @@ impl PermissionDefinition {
             label: None,
             description: None,
             area: None,
+            needs: Vec::new(),
         }
+    }
+
+    pub fn with_needs(mut self, needs: impl IntoIterator<Item = Permission>) -> Self {
+        self.needs = needs.into_iter().collect();
+        self
     }
 
     pub fn with_level(mut self, level: PermissionLevel) -> Self {

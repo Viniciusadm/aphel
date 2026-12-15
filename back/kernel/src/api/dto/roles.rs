@@ -21,6 +21,8 @@ pub struct PermissionDefinitionResponse {
     pub description: Option<String>,
     #[schema(example = "Sistema de folha")]
     pub area: Option<String>,
+    #[schema(example = json!(["organizations.read"]))]
+    pub needs: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, ToSchema)]
@@ -52,6 +54,11 @@ impl From<CatalogPermission> for PermissionDefinitionResponse {
             label: definition.label,
             description: definition.description,
             area: definition.area,
+            needs: definition
+                .needs
+                .iter()
+                .map(|permission| permission.as_str().to_owned())
+                .collect(),
         }
     }
 }

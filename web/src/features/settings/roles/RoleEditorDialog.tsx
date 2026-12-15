@@ -14,6 +14,7 @@ import { settingsApi, useSettingsMutation, versionOf, type PermissionDefinition,
 import { FieldError, FormAlert } from '../components/FieldError'
 import { applyApiError, fieldViolations } from '../lib/errors'
 import { roleSchema, type RoleValues } from '../lib/schemas'
+import { RoleNeedsNotice } from './RoleNeedsNotice'
 import { PermissionMatrix } from './PermissionMatrix'
 import { RoleAccessEditor } from './RoleAccessEditor'
 import { grantsFromMatrix, matrixFromRole } from './matrix'
@@ -149,6 +150,7 @@ export function RoleEditorDialog({ role, roles, catalog, onClose }: RoleEditorDi
           ) : (
             <RoleAccessEditor key={startFrom} catalog={catalog} value={matrix} onChange={setMatrix} />
           )}
+          {!locked && <RoleNeedsNotice catalog={catalog} value={matrix} onChange={setMatrix} />}
           {!locked && (
             <Button
               type="button"
