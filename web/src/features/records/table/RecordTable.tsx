@@ -13,7 +13,7 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { useEffect, useMemo, useRef, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useIsMobile } from '@/lib/use-media-query'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
@@ -102,7 +102,6 @@ export function RecordTable({
 }: RecordTableProps) {
   const { t } = useTranslation('records-table')
   const navigate = useNavigate()
-  const location = useLocation()
   const mobile = useIsMobile()
   const selectable = Boolean(onSelectionChange)
   const recordType = schema.record_type
@@ -167,7 +166,7 @@ export function RecordTable({
 
   const openRecord = (record: RecordItem) => {
     if (onRowClick) onRowClick(record)
-    else if (resource?.detailPath) void navigate(resource.detailPath(record.id), { state: { returnTo: `${location.pathname}${location.search}` } })
+    else if (resource?.detailPath) void navigate(resource.detailPath(record.id))
   }
   const clickable = Boolean(onRowClick || resource?.detailPath)
 
@@ -208,7 +207,7 @@ export function RecordTable({
     {isLoading ? Array.from({ length: 3 }, (_, index) => <Skeleton key={index} className="h-40 w-full" />) : rows.map((row) => <DisplayRecordProvider key={row.id} value={{ recordType, recordId: row.original.id, title: resource ? recordTitle(resource, row.original) : row.original.id }}><article className={cn('grid min-w-0 gap-2 border-b bg-card px-3 py-3', row.getIsSelected() && 'border-primary bg-accent/40', rowClassName?.(row.original))}>
       <div className="flex min-w-0 items-start gap-3">
         {selectable && <Checkbox aria-label={t('table.selectRow', { title: resource ? recordTitle(resource, row.original) : row.original.id })} checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(value === true)} />}
-        <div className="min-w-0 flex-1">{resource?.detailPath ? <Link state={{ returnTo: `${location.pathname}${location.search}` }} to={resource.detailPath(row.original.id)} className="block min-h-6 text-sm font-semibold break-words"><RecordName title={recordTitle(resource, row.original)} code={recordCode(row.original, codeKey)} className="whitespace-normal" /></Link> : <UnstyledButton className="text-left text-sm font-semibold" onClick={() => openRecord(row.original)}><RecordName title={resource ? recordTitle(resource, row.original) : row.original.id} code={recordCode(row.original, codeKey)} /></UnstyledButton>}{resource && <RecordContext resource={resource} record={row.original} />}{titleAddon?.(row.original)}</div>
+        <div className="min-w-0 flex-1">{resource?.detailPath ? <Link to={resource.detailPath(row.original.id)} className="block min-h-6 text-sm font-semibold break-words"><RecordName title={recordTitle(resource, row.original)} code={recordCode(row.original, codeKey)} className="whitespace-normal" /></Link> : <UnstyledButton className="text-left text-sm font-semibold" onClick={() => openRecord(row.original)}><RecordName title={resource ? recordTitle(resource, row.original) : row.original.id} code={recordCode(row.original, codeKey)} /></UnstyledButton>}{resource && <RecordContext resource={resource} record={row.original} />}{titleAddon?.(row.original)}</div>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2">{fields.filter((field) => field.key !== titleKey).slice(0, 3).map((field) => <div key={field.key} className="grid min-w-0 gap-1"><dt className="text-xs text-muted-foreground">{field.label}</dt><dd className="min-w-0 text-sm break-words [&_a]:inline-block [&_a]:max-w-full [&_a]:align-bottom"><FieldValueDisplay field={field} value={getFieldValue(row.original, field)} /></dd></div>)}</dl>
       {fields.filter((field) => field.key !== titleKey).length > 3 && <details><summary className="min-h-11 cursor-pointer text-sm font-medium text-primary">{t('table.moreFields')}</summary><dl className="grid gap-3 pt-2">{fields.filter((field) => field.key !== titleKey).slice(3).map((field) => <div key={field.key} className="grid gap-1"><dt className="text-xs text-muted-foreground">{field.label}</dt><dd className="min-w-0 text-sm break-words"><FieldValueDisplay field={field} value={getFieldValue(row.original, field)} /></dd></div>)}</dl></details>}
@@ -404,12 +403,11 @@ interface RecordCellProps {
 
 function RecordCell({ field, record, resource, isTitle, code, addon }: RecordCellProps): ReactNode {
   const value = getFieldValue(record, field)
-  const location = useLocation()
   if (isTitle && resource) {
     const title = recordTitle(resource, record)
     const href = resource.detailPath?.(record.id)
     const label = href ? (
-      <Link to={href} state={{ returnTo: `${location.pathname}${location.search}` }} className="block truncate font-medium text-foreground underline-offset-4 hover:underline">
+      <Link to={href} className="block truncate font-medium text-foreground underline-offset-4 hover:underline">
         <RecordName title={title} code={code} />
       </Link>
     ) : (

@@ -1,11 +1,13 @@
 import { ChevronLeft, ChevronRight, MoreHorizontal, Pencil } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Page } from '@/components/ui/page'
 import { cn } from '@/lib/utils'
+import { useUiLabels } from '@/components/ui/labels-context'
+import { usePageTitle, useReturnLink } from '@/lib/navigation-trail'
 import type { RecordBackLink } from '../RecordHeader'
 import { RECORD_TAB_PARAM } from '../use-active-tab'
 import type { RecordTab } from '../types'
@@ -74,6 +76,10 @@ export function RecordMobileView({
   className,
 }: RecordMobileViewProps) {
   const { t } = useTranslation('records-detail')
+  const labels = useUiLabels()
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  usePageTitle(titleRef, true)
+  const returnTo = useReturnLink(back, labels.backTo ?? ((page) => page))
   const [searchParams, setSearchParams] = useSearchParams()
   const [actionsOpen, setActionsOpen] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -110,13 +116,13 @@ export function RecordMobileView({
   return (
     <Page className={cn('gap-4', className)}>
       <div className="-mt-2 flex min-w-0 items-center gap-1">
-        {back ? (
+        {returnTo ? (
           <Link
-            to={back.to}
+            to={returnTo.to}
             className="-ml-1 inline-flex min-h-11 min-w-0 flex-1 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ChevronLeft className="size-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{back.label ?? t('header.back')}</span>
+            <span className="truncate">{returnTo.label ?? t('header.back')}</span>
           </Link>
         ) : (
           <span className="flex-1" />
@@ -132,7 +138,7 @@ export function RecordMobileView({
       </div>
       <header className="-mt-2 grid min-w-0 gap-1">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <h1 className="line-clamp-3 min-w-0 text-lg leading-snug font-semibold break-words">{reference && <span className="me-1.5 font-normal text-muted-foreground tabular-nums">{reference}</span>}{code && <span className="me-1.5 tabular-nums">{code} ·</span>}{title}</h1>
+          <h1 ref={titleRef} className="line-clamp-3 min-w-0 text-lg leading-snug font-semibold break-words">{reference && <span className="me-1.5 font-normal text-muted-foreground tabular-nums">{reference}</span>}{code && <span className="me-1.5 tabular-nums">{code} ·</span>}{title}</h1>
           {titleAccessory}
         </div>
         {(subtitle || owner) && (

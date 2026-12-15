@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { useUiLabels } from '@/components/ui/labels-context'
+import { useReturnLink } from '@/lib/navigation-trail'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import type { RecordItem } from '../types'
@@ -22,6 +24,8 @@ export interface RecordDetailPageProps
 
 export function RecordDetailPage({ recordType, recordId, actions, primaryAction, back, ...layout }: RecordDetailPageProps) {
   const { t } = useTranslation('records-detail')
+  const labels = useUiLabels()
+  const returnTo = useReturnLink(back, labels.backTo ?? ((page) => page))
   const data = useRecordDetailData(recordType, recordId)
   const policies = useManagedRecordPolicies()
 
@@ -33,9 +37,9 @@ export function RecordDetailPage({ recordType, recordId, actions, primaryAction,
         title={t(forbidden ? 'states.forbiddenTitle' : 'states.notFoundTitle')}
         description={t(forbidden ? 'states.forbiddenDescription' : 'states.notFoundDescription')}
         action={
-          back && (
+          returnTo && (
             <Button variant="outline" asChild>
-              <Link to={back.to}>{back.label ?? t('header.back')}</Link>
+              <Link to={returnTo.to}>{returnTo.label ?? t('header.back')}</Link>
             </Button>
           )
         }

@@ -40,6 +40,7 @@ const portugueseLabels: UiLabels = {
   noResults: 'Nenhum resultado encontrado.',
   loadMore: 'Mostrar mais',
   infiniteSummary: (shown, total) => `${shown} de ${total}`,
+  backTo: (page) => `Voltar para ${page}`,
   reorderHandle: (label) => `Reordenar: ${label}`,
   reorderInstructions:
     'Para reordenar, pressione espaço ou Enter para pegar o item, use as setas para movê-lo e pressione espaço ou Enter de novo para soltar. Esc cancela.',
@@ -106,6 +107,7 @@ const englishLabels: UiLabels = {
   noResults: 'No results found.',
   loadMore: 'Show more',
   infiniteSummary: (shown, total) => `${shown} of ${total}`,
+  backTo: (page) => `Back to ${page}`,
   reorderHandle: (label) => `Reorder: ${label}`,
   reorderInstructions:
     'To reorder, press space or Enter to pick up the item, use the arrow keys to move it and press space or Enter again to drop it. Escape cancels.',

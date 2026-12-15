@@ -90,6 +90,7 @@
       "code": "Código",
       "undo": "Desfazer",
       "redo": "Refazer"
-    }
+    },
+    "backTo": "Voltar para {{page}}"
   }
 }

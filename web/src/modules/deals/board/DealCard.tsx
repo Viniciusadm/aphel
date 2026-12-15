@@ -2,7 +2,7 @@ import { BoardCard } from '@/components/ui/board'
 import { Building2, Clock, EllipsisVertical, Shuffle, User } from 'lucide-react'
 import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation } from 'react-router'
+import { Link } from 'react-router'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -41,7 +41,6 @@ export const DealCardContent = memo(function DealCardContent({
   compact,
 }: DealCardContentProps) {
   const { t } = useTranslation('deals')
-  const location = useLocation()
   const { t: tp } = useTranslation('deals', { keyPrefix: 'pipeline' })
   const days = daysInStage(deal.stage_entered_at)
   const toneContext = useMemo(() => ({ deal }), [deal])
@@ -63,7 +62,7 @@ export const DealCardContent = memo(function DealCardContent({
       <div className="flex items-start justify-between gap-2">
         <Link
           to={dealPath(deal.id)}
-          state={{ returnTo: `${location.pathname}${location.search}` }}
+         
           className="min-w-0 font-medium break-words hover:underline"
           onPointerDown={(event) => event.stopPropagation()}
         >

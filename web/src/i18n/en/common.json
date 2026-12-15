@@ -90,6 +90,7 @@
       "code": "Code",
       "undo": "Undo",
       "redo": "Redo"
-    }
+    },
+    "backTo": "Back to {{page}}"
   }
 }

@@ -31,11 +31,11 @@ function RecordEditor({ resource, recordId }: { resource: RecordResource; record
   const navigate = useNavigate()
   const [dirty, setDirty] = useState(false)
   const finished = useRef(false)
-  const state = location.state as { returnTo?: string; listReturnTo?: string } | null
+  const state = location.state as { returnTo?: string } | null
   const target = typeof state?.returnTo === 'string' && state.returnTo.startsWith('/') && !state.returnTo.startsWith('//') ? state.returnTo : resource.detailPath?.(recordId) ?? '/'
-  const leave = () => void navigate(target, { state: { returnTo: state?.listReturnTo } })
+  const leave = () => void navigate(target)
   if (resource.editDialog && resource.detailPath) {
-    return <Navigate replace to={{ pathname: resource.detailPath(recordId), search: '?edit=1' }} state={{ returnTo: state?.listReturnTo }} />
+    return <Navigate replace to={{ pathname: resource.detailPath(recordId), search: '?edit=1' }} />
   }
   if (record.isPending) {
     const shape = readRecordedShape(`${resource.recordType}.edit`)

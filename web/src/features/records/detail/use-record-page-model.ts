@@ -67,11 +67,6 @@ export function useRecordPageModel({
 }: RecordPageModelOptions) {
   const navigate = useNavigate()
   const location = useLocation()
-  const [returnTo] = useState(() => {
-    const value = (location.state as { returnTo?: unknown } | null)?.returnTo
-    return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : undefined
-  })
-  const contextualBack = back && returnTo ? { ...back, to: returnTo } : back
   const resource = requireRecordResource(recordType)
   const [searchParams, setSearchParams] = useSearchParams()
   const EditDialog = resource.editDialog
@@ -86,7 +81,7 @@ export function useRecordPageModel({
   }, [searchParams, setSearchParams])
   const edit = EditDialog
     ? () => setEditing(true)
-    : () => void navigate(`/records/${encodeURIComponent(recordType)}/${encodeURIComponent(record.id)}/edit`, { state: { returnTo: `${location.pathname}${location.search}`, listReturnTo: returnTo } })
+    : () => void navigate(`/records/${encodeURIComponent(recordType)}/${encodeURIComponent(record.id)}/edit`, { state: { returnTo: `${location.pathname}${location.search}` } })
   const editDialog = EditDialog ? createElement(EditDialog, { record, open: editing, onOpenChange: setEditing }) : null
   const { saveField, isSaving } = useSaveRecordField(recordType, record.id)
   const defaults = useDefaultRecordTabs({ recordType, recordId: record.id, readOnly, timeline })
@@ -140,7 +135,7 @@ export function useRecordPageModel({
     summaryFieldKeys: resource.summaryFields ?? [],
     readOnly,
     readOnlyFieldKeys,
-    back: contextualBack,
+    back,
     edit,
     editDialog,
     saveField,

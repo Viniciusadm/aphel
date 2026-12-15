@@ -16,6 +16,7 @@ import { useSurface, useUiPlugin } from '@/kernel/modules/ui-plugin-context'
 import { useNavigationEntries } from '@/kernel/modules/navigation'
 import { Slot } from '@/kernel/modules/Slot'
 import { cn } from '@/lib/utils'
+import { useNavigationTrail } from '@/lib/navigation-trail'
 import { OfflineShell } from '@/pwa/offline/OfflineShell'
 import { PwaShell } from '@/pwa/PwaShell'
 import { BlueprintNotice } from './BlueprintNotice'
@@ -75,6 +76,7 @@ function AppFrameContent() {
 }
 
 export function AppLayout() {
+  useNavigationTrail()
   return (
     <UiPluginProvider>
       <CommandPaletteProvider>

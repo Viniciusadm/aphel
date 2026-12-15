@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { Page } from '@/components/ui/page'
 import { PageHeader } from '@/components/ui/page-header'
 import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
@@ -91,18 +91,15 @@ export function RecordDetailSkeleton({ recordType, recordId, back, fieldKeys, re
     .flatMap(([, page]) => (Array.isArray(page?.data) ? (page.data as RecordItem[]) : []))
     .find((item) => item.id === recordId)
   const fields = skeletonFields(recordType, fieldKeys, readOnlyFieldKeys, listed)
-  const location = useLocation()
   const [params] = useSearchParams()
   const shape = readRecordShape(recordType)
   const activeTab = params.get('tab')
   const onOverview = activeTab === null || activeTab === 'overview'
-  const returnTo = (location.state as { returnTo?: unknown } | null)?.returnTo
-  const link = back && typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//') ? { ...back, to: returnTo } : back
   return (
     <Page aria-busy="true">
       <span className="sr-only">{t('states.loading')}</span>
       <PageHeader
-        back={link && { ...link, label: link.label ?? t('header.back') }}
+        back={back && { ...back, label: back.label ?? t('header.back') }}
         title={<span className="inline-block h-5 w-64 max-w-full animate-pulse rounded-md bg-muted align-middle" />}
         description={
           shape?.subtitleHeight === 0 ? undefined : (
