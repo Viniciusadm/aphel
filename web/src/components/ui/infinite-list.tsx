@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from './button'
 import { defaultUiLabels } from './default-labels'
 import { EmptyState } from './empty-state'
+import { HorizontalScroll } from './horizontal-scroll'
 import { useUiLabels } from './labels-context'
 import { Spinner } from './spinner'
 import { useIncrementalItems } from './use-incremental-items'
@@ -60,52 +61,17 @@ export interface InfiniteCollectionProps<T> {
   children: (items: T[]) => ReactNode
 }
 
-const MIN_SCROLL_HEIGHT = 320
-const SCROLL_BOTTOM_GAP = 24
-
-function useRestOfScreen(enabled: boolean) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState<number | null>(null)
-  useLayoutEffect(() => {
-    const node = ref.current
-    if (!enabled || !node) return
-    const measure = () => {
-      const top = node.getBoundingClientRect().top
-      setHeight(Math.max(MIN_SCROLL_HEIGHT, Math.floor(window.innerHeight - top - SCROLL_BOTTOM_GAP)))
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [enabled])
-  return [ref, height] as const
-}
-
 export function InfiniteCollection<T>({ items, emptyTitle, step, resetKey, className, scroll = false, children }: InfiniteCollectionProps<T>) {
   const labels = useUiLabels()
   const summary = labels.infiniteSummary ?? defaultUiLabels().infiniteSummary!
   const { visible, hasMore, showMore, total } = useIncrementalItems(items, { step, resetKey })
-  const [scrollRef, scrollHeight] = useRestOfScreen(scroll && total > 0)
   const locale = typeof document === 'undefined' ? undefined : document.documentElement.lang || undefined
   if (!total) return <EmptyState title={emptyTitle} />
   return (
     <div className={cn('grid min-w-0 gap-3', className)}>
       <p className="text-xs text-muted-foreground tabular-nums" role="status">{summary(visible.length.toLocaleString(locale), total.toLocaleString(locale))}</p>
-      {scroll ? (
-        <div
-          ref={scrollRef}
-          data-slot="collection-scroll"
-          className="relative min-w-0 overflow-auto rounded-lg border"
-          style={{ maxHeight: scrollHeight ?? undefined }}
-        >
-          {children(visible)}
-          <LoadMore hasMore={hasMore} onLoadMore={showMore} root={scrollRef} />
-        </div>
-      ) : (
-        <>
-          {children(visible)}
-          <LoadMore hasMore={hasMore} onLoadMore={showMore} />
-        </>
-      )}
+      {scroll ? <HorizontalScroll>{children(visible)}</HorizontalScroll> : children(visible)}
+      <LoadMore hasMore={hasMore} onLoadMore={showMore} />
     </div>
   )
 }

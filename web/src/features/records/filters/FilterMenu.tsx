@@ -15,6 +15,7 @@ export interface FilterMenuProps {
   schema: FieldSchema
   filter: FilterNode | null
   onApply: (filter: FilterNode | null) => void
+  allowRelated?: boolean
 }
 
 function initialDraft(filter: FilterNode | null): DraftGroup {
@@ -22,7 +23,7 @@ function initialDraft(filter: FilterNode | null): DraftGroup {
   return draft.children.length === 0 ? { ...draft, children: [emptyCondition()] } : draft
 }
 
-export function FilterMenu({ schema: baseSchema, filter, onApply }: FilterMenuProps) {
+export function FilterMenu({ schema: baseSchema, filter, onApply, allowRelated = true }: FilterMenuProps) {
   const { t } = useTranslation('records-table')
   const { t: common } = useTranslation()
   const mobile = useIsMobile()
@@ -60,7 +61,7 @@ export function FilterMenu({ schema: baseSchema, filter, onApply }: FilterMenuPr
             apply(serializeFilter(draft, schema))
           }}
         >
-          <FilterBuilder schema={schema} value={draft} onChange={setDraft} extensions={extensions} allowRelated />
+          <FilterBuilder schema={schema} value={draft} onChange={setDraft} extensions={extensions} allowRelated={allowRelated} />
           <p className="text-xs text-muted-foreground">{t('filters.incomplete')}</p>
           <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-background pt-3">
             <Button type="button" variant="ghost" size="sm" onClick={() => mobile ? setDraft(initialDraft(null)) : apply(null)}>
