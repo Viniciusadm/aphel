@@ -306,6 +306,13 @@ async fn route(
     Ok(None)
 }
 
+fn older_than_channel(channel: &StoredChannel, message: &InboundMessage) -> bool {
+    message
+        .sent_at
+        .and_then(|sent_at| DateTime::from_timestamp(sent_at, 0))
+        .is_some_and(|sent_at| sent_at.naive_utc() < channel.created_at)
+}
+
 async fn complete_attachments(
     ctx: &Ctx<'_>,
     message_id: Uuid,
@@ -363,6 +370,9 @@ pub(crate) async fn ingest(
         {
             complete_attachments(ctx, stored, &message.attachments).await?;
         }
+        return Ok(IngestOutcome::Duplicate);
+    }
+    if older_than_channel(channel, &message) {
         return Ok(IngestOutcome::Duplicate);
     }
     let mut guard = ctx.begin().await?;
