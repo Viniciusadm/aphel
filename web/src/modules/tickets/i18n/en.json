@@ -131,7 +131,8 @@
       "ai": "Classified by the AI",
       "no_ai": "No AI",
       "timeout": "AI did not answer",
-      "manual": "Corrected by hand"
+      "manual": "Corrected by hand",
+      "unknown_reply": "Reply to an e-mail the system does not know"
     },
     "actions": {
       "isTicket": "It is a request",

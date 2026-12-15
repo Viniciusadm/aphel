@@ -68,6 +68,7 @@ const REASON_AUTOMATIC: &str = "automatic_sender";
 const REASON_AI: &str = "ai";
 const REASON_NO_AI: &str = "no_ai";
 const REASON_TIMEOUT: &str = "timeout";
+const REASON_UNKNOWN_REPLY: &str = "unknown_reply";
 pub(crate) const REASON_MANUAL: &str = "manual";
 
 const CONTACT_CREATED: &str = "contact.created";
@@ -324,6 +325,7 @@ pub(crate) struct Received<'a> {
     pub sender_name: Option<String>,
     pub message_type: Option<String>,
     pub automatic: Vec<String>,
+    pub reply_to_unknown: bool,
 }
 
 pub(crate) async fn open_item(ctx: &Ctx<'_>, links: &[RecordRef]) -> Result<bool, AppError> {
@@ -377,7 +379,9 @@ pub(crate) async fn receive(ctx: &Ctx<'_>, received: Received<'_>) -> Result<(),
                 "conversation_id": received.conversation_id.to_string(),
                 "contact_id": received.requester,
                 "category": decided.map(|(category, _)| category),
-                "reason": decided.map(|(_, reason)| reason),
+                "reason": decided
+                    .map(|(_, reason)| reason)
+                    .or(received.reply_to_unknown.then_some(REASON_UNKNOWN_REPLY)),
                 "status": STATUS_CLASSIFYING,
             }),
         ))
@@ -436,8 +440,20 @@ async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), A
     let Some(record) = ctx.load_record(INBOUND, id).await? else {
         return Ok(());
     };
-    let category = text(&record, "category").unwrap_or(CATEGORY_REQUEST);
+    let decided = text(&record, "category");
+    let unknown_reply = text(&record, "reason") == Some(REASON_UNKNOWN_REPLY);
+    if unknown_reply && decided.is_none() {
+        ctx.update_record(
+            INBOUND,
+            id,
+            json!({ "status": STATUS_NOT_TICKET, "reason": REASON_UNKNOWN_REPLY }),
+        )
+        .await?;
+        return Ok(());
+    }
+    let category = decided.unwrap_or(CATEGORY_REQUEST);
     let reason = text(&record, "reason")
+        .filter(|_| !unknown_reply)
         .map(str::to_owned)
         .or_else(|| reason.map(str::to_owned))
         .unwrap_or_else(|| REASON_AI.to_owned());

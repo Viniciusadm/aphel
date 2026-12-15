@@ -290,6 +290,10 @@ impl Intake {
                     sender_name: text(payload, "peer_name"),
                     message_type: text(payload, "message_type"),
                     automatic: crate::triage::automatic_prefixes(&settings),
+                    reply_to_unknown: payload
+                        .get("reply_to_unknown")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false),
                 },
             )
             .await;

@@ -530,6 +530,10 @@ pub(crate) async fn ingest(
         if let Value::Object(map) = &mut payload {
             map.insert("reopened".to_owned(), json!(reopened));
             map.insert(
+                "reply_to_unknown".to_owned(),
+                json!(message.in_reply_to.is_some() && existing.is_none()),
+            );
+            map.insert(
                 aphel_sdk::messaging::HANDLER_KEY.to_owned(),
                 json!(conversation.handler),
             );
