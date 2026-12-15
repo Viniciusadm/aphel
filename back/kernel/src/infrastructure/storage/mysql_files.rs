@@ -97,6 +97,10 @@ fn attachment_query(filter: &str) -> String {
     )
 }
 
+fn stored_user(user: &UserId) -> Option<&str> {
+    (*user != UserId::system()).then(|| user.as_str())
+}
+
 #[async_trait]
 impl FileRepository for MySqlFileRepository {
     type Tx = Tx;
@@ -112,7 +116,7 @@ impl FileRepository for MySqlFileRepository {
         .bind(&file.mime_type)
         .bind(file.size)
         .bind(&file.checksum)
-        .bind(file.uploaded_by.as_str())
+        .bind(stored_user(&file.uploaded_by))
         .bind(mapper::naive(file.created_at))
         .execute(&mut **tx)
         .await?;
@@ -183,7 +187,7 @@ impl FileRepository for MySqlFileRepository {
         .bind(attachment.id.to_string())
         .bind(attachment.record.record_type.as_str())
         .bind(attachment.record.record_id.to_string())
-        .bind(attachment.created_by.as_str())
+        .bind(stored_user(&attachment.created_by))
         .bind(mapper::naive(attachment.created_at))
         .bind(attachment.file_id.to_string())
         .execute(&mut **tx)
