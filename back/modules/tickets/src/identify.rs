@@ -57,7 +57,11 @@ const MAX_TEXT_CHARS: usize = 4_000;
 const MAX_ANSWERS: usize = 4;
 const MAX_TOKENS: u32 = 1_500;
 const SEARCH_LIMIT: u64 = 3;
-const MAX_CANDIDATES: usize = 8;
+const ASKED_SEARCH_LIMIT: u64 = 5;
+const MAX_CANDIDATES: usize = 15;
+const MAX_SEARCH_TERMS: usize = 5;
+const SEARCH_ROUNDS: usize = 2;
+const SHORT_ANSWER_WORDS: usize = 4;
 const CNPJ_DIGITS: usize = 14;
 
 const SYSTEM: &str = "You help a person at a service team find out who sent a request and which company they speak for, so the request can be filed under the right customer. You receive the message, the sender's address or phone number, the name they used, the contact already linked when there is one, and candidates: contacts and companies already registered that may match, found by address, phone, email domain, company tax id (CNPJ) or name. Talk to the person in the organization's language, in short, plain sentences, never with technical words such as field, record, id, JSON or prompt.
@@ -67,6 +71,7 @@ Your goal is a proposal with one contact and one company.
 How to talk:
 - Ask one question per turn, at most one or two sentences, and offer 2 to 4 short answers in options when the answer is a choice, such as the names of the likely companies, plus an option meaning the sender is a private person with no company. The person can always type something else.
 - Never ask what the signature, the email domain, the message or the candidates already make clear. When one candidate clearly matches, propose it right away.
+- Candidates are only a first search. Whenever the message, its signature or the person names a company, a trade name, a CNPJ, an email domain or a person that is not among the candidates, put the shortest distinctive form of each in search (the name itself, a word or two, never a sentence) and the system searches the registered contacts and companies and asks you again with what it found. already_searched lists what was searched in this turn; never repeat those. Only say a company is not registered after searching for it, and then offer to try another name.
 - Ask at most three questions. Send a proposal as soon as you know who it is, or when the person asks you to finish. When the person asks for changes to a proposal, send a new complete proposal.
 
 Proposal rules:
@@ -161,6 +166,7 @@ fn schema() -> Value {
             "kind": { "type": "string", "enum": [KIND_QUESTION, KIND_PROPOSAL] },
             "message": { "type": "string" },
             "options": string_list(),
+            "search": string_list(),
             "contact": {
                 "type": "object",
                 "properties": {
@@ -187,7 +193,7 @@ fn schema() -> Value {
                 "additionalProperties": false
             }
         },
-        "required": ["kind", "message", "options", "contact", "company"],
+        "required": ["kind", "message", "options", "search", "contact", "company"],
         "additionalProperties": false
     })
 }
@@ -363,6 +369,7 @@ async fn search(
     record_type: RecordType,
     filter: Option<Filter>,
     term: Option<&str>,
+    limit: u64,
 ) -> Result<Vec<Uuid>, AppError> {
     if ctx.registry().require(record_type.as_str()).is_err() {
         return Ok(Vec::new());
@@ -375,10 +382,7 @@ async fn search(
             RecordQuery {
                 filter,
                 search: term.map(str::to_owned),
-                window: ListWindow {
-                    offset: 0,
-                    limit: SEARCH_LIMIT,
-                },
+                window: ListWindow { offset: 0, limit },
                 ..RecordQuery::default()
             },
         )
@@ -431,7 +435,7 @@ async fn candidates(
     if companies {
         if let Some(domain) = email_domain(sender) {
             let filter = Filter::condition("domain", FilterOperator::Eq, json!(domain));
-            for id in search(ctx, RecordType::COMPANY, Some(filter), None).await? {
+            for id in search(ctx, RecordType::COMPANY, Some(filter), None, SEARCH_LIMIT).await? {
                 Candidates::add(&mut found.companies, id);
             }
         }
@@ -446,27 +450,75 @@ async fn candidates(
             }
         }
     }
-    let mut terms: Vec<&str> = Vec::new();
+    let mut terms: Vec<String> = Vec::new();
     if !subject.sender_name.is_empty() {
-        terms.push(subject.sender_name.as_str());
+        terms.push(subject.sender_name.clone());
     }
-    terms.extend(answers.iter().map(String::as_str));
-    for term in terms
-        .into_iter()
-        .map(str::trim)
-        .filter(|term| term.chars().count() >= 3)
-    {
-        let term: String = term.chars().take(80).collect();
-        for id in search(ctx, RecordType::CONTACT, None, Some(&term)).await? {
+    if let Some(label) = email_domain(sender).as_deref().and_then(domain_label) {
+        terms.push(label);
+    }
+    terms.extend(
+        answers
+            .iter()
+            .filter(|answer| answer.split_whitespace().count() <= SHORT_ANSWER_WORDS)
+            .cloned(),
+    );
+    look_up(ctx, &mut found, &terms, SEARCH_LIMIT).await?;
+    Ok(found)
+}
+
+fn domain_label(domain: &str) -> Option<String> {
+    let label = domain.split('.').next()?.trim();
+    (label.chars().count() >= 3).then(|| label.to_owned())
+}
+
+fn search_term(term: &str) -> Option<String> {
+    let term: String = term
+        .trim()
+        .trim_matches(|character: char| !character.is_alphanumeric())
+        .chars()
+        .take(80)
+        .collect();
+    (term.chars().count() >= 3).then_some(term)
+}
+
+async fn look_up(
+    ctx: &Ctx<'_>,
+    found: &mut Candidates,
+    terms: &[String],
+    limit: u64,
+) -> Result<(), AppError> {
+    let companies = companies_enabled(ctx);
+    for term in terms.iter().filter_map(|term| search_term(term)) {
+        let cnpjs = cnpjs(&term);
+        if companies && !cnpjs.is_empty() {
+            let lookup = PartyLookup::Identifier {
+                scheme: CNPJ.to_owned(),
+                values: cnpjs,
+            };
+            for id in party_matches(ctx, lookup, RecordType::COMPANY).await? {
+                Candidates::add(&mut found.companies, id);
+            }
+            continue;
+        }
+        for id in search(ctx, RecordType::CONTACT, None, Some(&term), limit).await? {
             Candidates::add(&mut found.contacts, id);
         }
         if companies {
-            for id in search(ctx, RecordType::COMPANY, None, Some(&term)).await? {
+            for id in search(ctx, RecordType::COMPANY, None, Some(&term), limit).await? {
                 Candidates::add(&mut found.companies, id);
+            }
+            if term.contains('.')
+                && let Some(domain) = aphel_sdk::platform::records::normalize_domain(&term)
+            {
+                let filter = Filter::condition("domain", FilterOperator::Eq, json!(domain));
+                for id in search(ctx, RecordType::COMPANY, Some(filter), None, limit).await? {
+                    Candidates::add(&mut found.companies, id);
+                }
             }
         }
     }
-    Ok(found)
+    Ok(())
 }
 
 async fn company_summary(ctx: &Ctx<'_>, id: &str) -> Result<Option<Value>, AppError> {
@@ -503,6 +555,7 @@ async fn context(
     subject: &Subject,
     found: &Candidates,
     creation: &Creation,
+    searched: &[String],
 ) -> Result<Value, AppError> {
     let mut contacts = Vec::new();
     for id in &found.contacts {
@@ -531,6 +584,7 @@ async fn context(
         "current_contact": current,
         "candidate_contacts": contacts,
         "candidate_companies": companies,
+        "already_searched": searched,
         "companies_available": creation.companies,
         "new_companies_allowed": creation.new_companies(),
         "new_contacts_allowed": creation.contacts_kept_by.is_none(),
@@ -675,24 +729,35 @@ async fn converse(
     };
     let answers = conversation::answers(lines);
     let creation = Creation::of(&elevated).await?;
-    let found = candidates(&elevated, &subject, &answers).await?;
-    let context = context(&elevated, &subject, &found, &creation).await?;
-    let output = conversation::ask(
-        &ctx,
-        Turn {
-            task: TASK,
-            about_type: subject.about_type,
-            about_id: subject.id.to_string(),
-            system: SYSTEM,
-            schema_name: "identify",
-            schema: schema(),
-            max_tokens: MAX_TOKENS,
-            max_answers: MAX_ANSWERS,
-            lines,
-        },
-        context,
-    )
-    .await?;
+    let mut found = candidates(&elevated, &subject, &answers).await?;
+    let mut searched: Vec<String> = Vec::new();
+    let mut round = 0;
+    let output = loop {
+        round += 1;
+        let context = context(&elevated, &subject, &found, &creation, &searched).await?;
+        let output = conversation::ask(
+            &ctx,
+            Turn {
+                task: TASK,
+                about_type: subject.about_type,
+                about_id: subject.id.to_string(),
+                system: SYSTEM,
+                schema_name: "identify",
+                schema: schema(),
+                max_tokens: MAX_TOKENS,
+                max_answers: MAX_ANSWERS,
+                lines,
+            },
+            context,
+        )
+        .await?;
+        let asked = asked_terms(&output, &searched);
+        if asked.is_empty() || round >= SEARCH_ROUNDS {
+            break output;
+        }
+        look_up(&elevated, &mut found, &asked, ASKED_SEARCH_LIMIT).await?;
+        searched.extend(asked);
+    };
     let kind = conversation::kind(&output);
     let proposal = if kind == KIND_PROPOSAL {
         Some(proposal_of(&elevated, &output, &subject, &creation).await?)
@@ -706,6 +771,25 @@ async fn converse(
         proposal,
         companies: creation.companies,
     })
+}
+
+fn asked_terms(output: &Value, searched: &[String]) -> Vec<String> {
+    let mut terms: Vec<String> = Vec::new();
+    for term in output
+        .get("search")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter_map(search_term)
+    {
+        let known = |other: &String| other.eq_ignore_ascii_case(&term);
+        if !searched.iter().any(known) && !terms.iter().any(known) {
+            terms.push(term);
+        }
+    }
+    terms.truncate(MAX_SEARCH_TERMS);
+    terms
 }
 
 fn awaiting(record: &Value) -> Result<(), AppError> {
