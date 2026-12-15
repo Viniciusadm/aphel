@@ -10,8 +10,18 @@ export function Table({ className, bare = false, ...props }: ComponentProps<'tab
   )
 }
 
-export function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
-  return <thead data-slot="table-header" className={cn('bg-muted/50 [&_tr]:border-b', className)} {...props} />
+export function TableHeader({ className, sticky = false, ...props }: ComponentProps<'thead'> & { sticky?: boolean }) {
+  return (
+    <thead
+      data-slot="table-header"
+      className={cn(
+        '[&_tr]:border-b',
+        sticky ? 'sticky top-0 z-20 bg-muted shadow-[inset_0_-1px_0_var(--color-border)] [&_th]:bg-muted' : 'bg-muted/50',
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
