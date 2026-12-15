@@ -66,6 +66,7 @@ Each service in **Serviços** can list **Tarefas do serviço**, one per line. Wh
 - `(2 dias)` at the end of the line sets the due date relative to the moment the task is created (`dia`, `dias`, `d`, `day`, `days`).
 - `[IA]` at the start of the line marks a task the AI agent may complete itself, such as checking the information received.
 - If the service of the ticket changes, the open tasks of the previous service are canceled and those of the new one are created. A task is never created twice for the same ticket and service.
+- When the ticket is canceled, its open service tasks are canceled too, and none are created while it stays canceled.
 
 Example: `[IA] Conferir empresa, guia e competência`, `Emitir a guia (1 dia)`, `Enviar a guia ao cliente (1 dia)`.
 

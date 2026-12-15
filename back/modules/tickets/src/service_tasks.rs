@@ -127,7 +127,14 @@ async fn reconcile(ctx: &Ctx<'_>, ticket_id: Uuid) -> Result<(), AppError> {
     let Some(ticket) = ctx.load_record(TICKET, ticket_id).await? else {
         return Ok(());
     };
-    let service = uuid_of(&ticket, "service_id");
+    let canceled = match aphel_sdk::workflow::WorkflowReader::of(ctx) {
+        Ok(workflow) => workflow
+            .record_stage(TICKET, ticket_id)
+            .await?
+            .is_some_and(|stage| stage.kind == aphel_sdk::workflow::StageKind::Canceled),
+        Err(_) => false,
+    };
+    let service = uuid_of(&ticket, "service_id").filter(|_| !canceled);
     let owner = text_of(&ticket, "owner_id").filter(|owner| !owner.is_empty());
     for link in store::service_task_links(ctx.pool(), ticket_id).await? {
         let Some(task_id) = link.task_id else {
