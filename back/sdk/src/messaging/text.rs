@@ -27,6 +27,116 @@ pub fn clean_body(value: &str) -> String {
     cleaned.trim().to_owned()
 }
 
+const ATTRIBUTION_STARTS: &[&str] = &["em ", "on ", "le ", "am ", "el ", "il ", "op "];
+const ATTRIBUTION_ENDS: &[&str] = &[
+    "escreveu:",
+    "wrote:",
+    "a écrit :",
+    "a écrit:",
+    "schrieb:",
+    "escribió:",
+    "ha scritto:",
+    "schreef:",
+];
+const ORIGINAL_MARKERS: &[&str] = &[
+    "original message",
+    "mensagem original",
+    "mensaje original",
+    "message d'origine",
+    "ursprüngliche nachricht",
+];
+const FORWARD_MARKERS: &[&str] = &[
+    "forwarded message",
+    "mensagem encaminhada",
+    "mensaje reenviado",
+    "message transféré",
+    "weitergeleitete nachricht",
+];
+const HEADER_FROM: &[&str] = &["de:", "from:", "von:"];
+const HEADER_SENT: &[&str] = &[
+    "enviado:",
+    "enviada em:",
+    "enviado em:",
+    "sent:",
+    "date:",
+    "data:",
+    "gesendet:",
+    "envoyé :",
+    "envoyé:",
+];
+const HEADER_WINDOW: usize = 4;
+
+fn attribution(line: &str, next: Option<&str>) -> bool {
+    let line = line.trim().to_lowercase();
+    if !ATTRIBUTION_STARTS
+        .iter()
+        .any(|start| line.starts_with(start))
+    {
+        return false;
+    }
+    let joined = match next {
+        Some(next) => format!("{line} {}", next.trim().to_lowercase()),
+        None => line.clone(),
+    };
+    ATTRIBUTION_ENDS
+        .iter()
+        .any(|end| line.ends_with(end) || joined.ends_with(end))
+}
+
+fn separator(line: &str) -> bool {
+    let line = line.trim().to_lowercase();
+    line.starts_with("--") && ORIGINAL_MARKERS.iter().any(|marker| line.contains(marker))
+}
+
+fn header_block(lines: &[&str], index: usize) -> bool {
+    let line = lines[index].trim().to_lowercase();
+    HEADER_FROM.iter().any(|from| line.starts_with(from))
+        && lines
+            .iter()
+            .skip(index + 1)
+            .take(HEADER_WINDOW)
+            .any(|next| {
+                let next = next.trim().to_lowercase();
+                HEADER_SENT.iter().any(|sent| next.starts_with(sent))
+            })
+}
+
+fn quoted_to_end(lines: &[&str], index: usize) -> bool {
+    lines[index].trim_start().starts_with('>')
+        && lines[index..]
+            .iter()
+            .all(|line| line.trim().is_empty() || line.trim_start().starts_with('>'))
+}
+
+pub fn quote_line(body: &str) -> Option<usize> {
+    let lines: Vec<&str> = body.split('\n').collect();
+    let start = (0..lines.len()).find(|&index| {
+        attribution(lines[index], lines.get(index + 1).copied())
+            || separator(lines[index])
+            || header_block(&lines, index)
+            || quoted_to_end(&lines, index)
+    })?;
+    let reply = lines[..start].join("\n");
+    let lower = reply.to_lowercase();
+    if reply.trim().is_empty() || FORWARD_MARKERS.iter().any(|marker| lower.contains(marker)) {
+        return None;
+    }
+    Some(start)
+}
+
+pub fn reply_part(body: &str) -> String {
+    match quote_line(body) {
+        Some(start) => body
+            .split('\n')
+            .take(start)
+            .collect::<Vec<_>>()
+            .join("\n")
+            .trim_end()
+            .to_owned(),
+        None => body.to_owned(),
+    }
+}
+
 pub fn normalize_phone(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     let digits: String = trimmed.chars().filter(char::is_ascii_digit).collect();

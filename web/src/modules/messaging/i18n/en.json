@@ -119,7 +119,9 @@
     "messages": "Messages",
     "automatic": "Automatic",
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "showQuote": "Show earlier message",
+    "hideQuote": "Hide earlier message"
   },
   "links": {
     "edit": "Link",

@@ -16566,6 +16566,11 @@ export interface components {
                 message_type: string;
                 option_id?: string | null;
                 provider_timestamp?: string | null;
+                /**
+                 * Format: int32
+                 * @example 6
+                 */
+                quote_line?: number | null;
                 read_at?: string | null;
                 sender: string;
                 sender_name?: string | null;
@@ -22991,6 +22996,11 @@ export interface components {
             message_type: string;
             option_id?: string | null;
             provider_timestamp?: string | null;
+            /**
+             * Format: int32
+             * @example 6
+             */
+            quote_line?: number | null;
             read_at?: string | null;
             sender: string;
             sender_name?: string | null;

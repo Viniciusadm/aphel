@@ -156,6 +156,8 @@ pub(crate) struct MessageItem {
     pub(crate) sender_name: Option<String>,
     pub(crate) subject: Option<String>,
     pub(crate) body: String,
+    #[schema(example = 6)]
+    pub(crate) quote_line: Option<u32>,
     #[schema(example = "text")]
     pub(crate) message_type: String,
     #[schema(example = "delivered")]

@@ -109,6 +109,7 @@ export interface Message {
   sender_name?: string | null
   subject?: string | null
   body: string
+  quote_line?: number | null
   message_type: string
   status: string
   error_code?: string | null

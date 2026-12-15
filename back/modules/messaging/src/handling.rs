@@ -132,7 +132,7 @@ impl ConversationHandling for Handling {
             .filter(|message| message.status != "failed")
             .map(|message| TranscriptLine {
                 inbound: message.direction == "in",
-                body: message.body,
+                body: crate::text::reply_part(&message.body),
                 option_id: message.option_id,
                 at: message.created_at.and_utc(),
             })

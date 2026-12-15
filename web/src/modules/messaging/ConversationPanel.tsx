@@ -264,6 +264,45 @@ function DaySeparator({ iso, day, now }: { iso: string; day: string | null; now:
   )
 }
 
+function unquote(lines: string[]): string {
+  return lines
+    .map((line) => line.replace(/^\s*>\s?/, ''))
+    .join('\n')
+    .trim()
+}
+
+function MessageBody({ body, quoteLine }: { body: string; quoteLine: number | null }) {
+  const t = useModuleTranslation(MESSAGING_KEY)
+  const [showQuote, setShowQuote] = useState(false)
+  const lines = body.split('\n')
+  const split = quoteLine !== null && quoteLine > 0 && quoteLine < lines.length
+  const reply = split ? lines.slice(0, quoteLine).join('\n').trimEnd() : body
+  return (
+    <div className="grid min-w-0 gap-1">
+      <p className="min-w-0 text-[15px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">{linkify(reply)}</p>
+      {split && (
+        <>
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            className="h-auto justify-self-start p-0 text-xs"
+            aria-expanded={showQuote}
+            onClick={() => setShowQuote((current) => !current)}
+          >
+            {t(showQuote ? 'panel.hideQuote' : 'panel.showQuote')}
+          </Button>
+          {showQuote && (
+            <p className="min-w-0 border-l-2 pl-2 text-sm text-muted-foreground [overflow-wrap:anywhere] whitespace-pre-wrap">
+              {linkify(unquote(lines.slice(quoteLine)))}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
 function MessageTime({ message }: { message: Message }) {
   const t = useModuleTranslation(MESSAGING_KEY)
   const formatting = useRecordFormatting()
@@ -324,7 +363,7 @@ function MessageBubble({ message, startsGroup }: { message: Message; startsGroup
           <span className="text-sm text-muted-foreground italic">{placeholder}</span>
         ) : (
           messageShowsBody(message.body, message.attachments) && (
-            <p className="min-w-0 text-[15px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">{linkify(message.body)}</p>
+            <MessageBody body={message.body} quoteLine={message.quote_line ?? null} />
           )
         )}
         <span className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground">

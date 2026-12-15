@@ -192,6 +192,7 @@ pub(crate) fn message_item(
         sender: message.sender,
         sender_name: message.sender_name,
         subject: message.subject,
+        quote_line: text::quote_line(&message.body).and_then(|line| u32::try_from(line).ok()),
         body: message.body,
         message_type: message.message_type,
         status: message.status,

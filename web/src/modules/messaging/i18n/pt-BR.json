@@ -119,7 +119,9 @@
     "messages": "Mensagens",
     "automatic": "Automático",
     "today": "Hoje",
-    "yesterday": "Ontem"
+    "yesterday": "Ontem",
+    "showQuote": "Mostrar mensagem anterior",
+    "hideQuote": "Ocultar mensagem anterior"
   },
   "links": {
     "edit": "Vincular",

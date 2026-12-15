@@ -100825,6 +100825,15 @@
                   "null"
                 ]
               },
+              "quote_line": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "example": 6,
+                "minimum": 0
+              },
               "read_at": {
                 "type": [
                   "string",
@@ -125497,6 +125506,15 @@
               "string",
               "null"
             ]
+          },
+          "quote_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "example": 6,
+            "minimum": 0
           },
           "read_at": {
             "type": [

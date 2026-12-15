@@ -41,7 +41,7 @@ pub(crate) fn message_payload(
         "peer": conversation.peer,
         "peer_name": conversation.peer_name,
         "subject": message.subject,
-        "excerpt": text::truncate(&message.body, EXCERPT_CHARS),
+        "excerpt": text::truncate(&text::reply_part(&message.body), EXCERPT_CHARS),
         "message_type": message.message_type,
         "automatic": aphel_sdk::messaging::is_automatic_message(&message.message_type),
         "status": message.status,
@@ -131,7 +131,7 @@ pub(crate) fn preview(message: &StoredMessage) -> Option<String> {
     let base = if message.body.trim().is_empty() {
         message.subject.clone().unwrap_or_default()
     } else {
-        message.body.clone()
+        text::reply_part(&message.body)
     };
     let preview = text::single_line(&base, PREVIEW_CHARS);
     (!preview.is_empty()).then_some(preview)
