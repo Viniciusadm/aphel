@@ -3,6 +3,7 @@ mod conversation;
 mod engine;
 mod http;
 mod model;
+mod references;
 mod runner;
 mod section;
 mod service;

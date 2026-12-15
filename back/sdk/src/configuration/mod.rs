@@ -257,6 +257,14 @@ async fn reference_keys_from(
     source.keys(pool, kind).await
 }
 
+pub fn record_reference_kind(record_type: &str) -> Option<ConfigReferenceKind> {
+    aphel_kernel::modules::app()
+        .contributions::<dyn ConfigurationReferences>()
+        .iter()
+        .flat_map(|source| source.kinds().iter().copied())
+        .find(|kind| kind.key() == record_type)
+}
+
 pub fn package_reference_keys(
     package: &ConfigPackage,
     kind: ConfigReferenceKind,

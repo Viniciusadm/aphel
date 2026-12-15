@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::agents::model::{Agent, AgentInput};
+use crate::agents::references::{KeyIndex, ReferenceFields, is_id, reference_fields, rewrite};
 use crate::agents::service::{build, check, snapshot};
 use crate::agents::store;
 use aphel_kernel::errors::AppError;
@@ -14,7 +15,7 @@ use aphel_sdk::configuration::sections::common::check_key;
 use aphel_sdk::configuration::{
     ApplyContext, ConfigKeyClient, ConfigKeyRepository, ConfigPackage, ConfigReferenceKind,
     ConfigSection, ConfigurationReferences, Decisions, PackageIssue, PlanAction, PlanChange,
-    PlanItem, UnavailableFields, assign_keys, parse_section,
+    PlanItem, UnavailableFields, assign_keys, package_reference_keys, parse_section,
 };
 use aphel_sdk::platform::application::fields::RecordTypeRegistry;
 use aphel_sdk::platform::database::Db;
@@ -55,6 +56,18 @@ pub(crate) struct PackageAgent {
 
 fn yes() -> bool {
     true
+}
+
+fn rewrite_conditions(
+    conditions: &mut [&mut Option<Value>],
+    fields: &ReferenceFields,
+    translate: &mut dyn FnMut(ConfigReferenceKind, &str) -> Option<String>,
+) {
+    for value in conditions.iter_mut() {
+        if let Some(value) = value.as_mut() {
+            rewrite(value, fields, translate);
+        }
+    }
 }
 
 impl PackageAgent {
@@ -104,6 +117,49 @@ impl AgentsSection {
             pool,
             registry,
         }
+    }
+
+    fn fields(&self, package: &[PackageAgent]) -> Vec<ReferenceFields> {
+        package
+            .iter()
+            .map(|entry| reference_fields(&self.registry, &entry.record_type))
+            .collect()
+    }
+
+    async fn index(&self, fields: &[ReferenceFields]) -> Result<KeyIndex, AppError> {
+        let mut kinds = Vec::new();
+        for list in fields {
+            for (_, kind) in list {
+                kinds.push(*kind);
+            }
+        }
+        KeyIndex::load(&self.pool, kinds).await
+    }
+
+    async fn with_ids(
+        &self,
+        mut package: Vec<PackageAgent>,
+        context: Option<&ApplyContext>,
+    ) -> Result<Vec<PackageAgent>, AppError> {
+        let fields = self.fields(&package);
+        let index = self.index(&fields).await?;
+        for (entry, fields) in package.iter_mut().zip(&fields) {
+            let mut translate = |kind: ConfigReferenceKind, key: &str| {
+                if is_id(key) {
+                    return None;
+                }
+                context
+                    .and_then(|context| context.resolved(kind, key))
+                    .or_else(|| index.id_of(kind, key))
+                    .map(|id| id.to_string())
+            };
+            rewrite_conditions(
+                &mut [&mut entry.conditions, &mut entry.success_conditions],
+                fields,
+                &mut translate,
+            );
+        }
+        Ok(package)
     }
 
     async fn reconcile(&self, package: &[PackageAgent]) -> Result<Vec<AgentPlan>, AppError> {
@@ -211,7 +267,7 @@ impl ConfigSection<Tx> for AgentsSection {
     }
 
     async fn export(&self, _scope: &AccessScope) -> Result<Option<Value>, AppError> {
-        let agents: Vec<PackageAgent> = keyed(&self.pool)
+        let mut agents: Vec<PackageAgent> = keyed(&self.pool)
             .await?
             .into_iter()
             .map(|(agent, key)| PackageAgent {
@@ -230,16 +286,25 @@ impl ConfigSection<Tx> for AgentsSection {
                 enabled: agent.enabled,
             })
             .collect();
+        let fields = self.fields(&agents);
+        let index = self.index(&fields).await?;
+        for (agent, fields) in agents.iter_mut().zip(&fields) {
+            rewrite_conditions(
+                &mut [&mut agent.conditions, &mut agent.success_conditions],
+                fields,
+                &mut |kind, id| index.key_of(kind, id),
+            );
+        }
         Ok((!agents.is_empty()).then(|| json!(agents)))
     }
 
     async fn validate(
         &self,
         _scope: &AccessScope,
-        _package: &ConfigPackage,
+        config: &ConfigPackage,
         content: &Value,
     ) -> Result<Vec<PackageIssue>, AppError> {
-        let package: Vec<PackageAgent> = match parse_section(content) {
+        let mut package: Vec<PackageAgent> = match parse_section(content) {
             Ok(package) => package,
             Err(issue) => return Ok(vec![issue]),
         };
@@ -250,6 +315,31 @@ impl ConfigSection<Tx> for AgentsSection {
                 "too_many_agents",
                 format!("a package can have at most {MAX_PACKAGE_AGENTS} agents"),
             ));
+        }
+        let fields = self.fields(&package);
+        let known = self.index(&fields).await?;
+        for (index, (entry, fields)) in package.iter_mut().zip(&fields).enumerate() {
+            let mut unknown = Vec::new();
+            rewrite_conditions(
+                &mut [&mut entry.conditions, &mut entry.success_conditions],
+                fields,
+                &mut |kind, key| {
+                    if !is_id(key)
+                        && known.id_of(kind, key).is_none()
+                        && !package_reference_keys(config, kind).contains(key)
+                    {
+                        unknown.push(key.to_owned());
+                    }
+                    None
+                },
+            );
+            for key in unknown {
+                issues.push(PackageIssue::new(
+                    format!("{index}.conditions"),
+                    "unknown_reference",
+                    format!("{key} exists neither in the package nor in the organization"),
+                ));
+            }
         }
         let mut keys = BTreeSet::new();
         let mut names = BTreeSet::new();
@@ -283,8 +373,9 @@ impl ConfigSection<Tx> for AgentsSection {
         _package: &ConfigPackage,
         content: &Value,
     ) -> Result<Vec<PlanItem>, AppError> {
+        let package = self.with_ids(parse(content)?, None).await?;
         Ok(self
-            .reconcile(&parse(content)?)
+            .reconcile(&package)
             .await?
             .into_iter()
             .map(|plan| plan.item)
@@ -300,7 +391,8 @@ impl ConfigSection<Tx> for AgentsSection {
         decisions: &Decisions,
         context: &mut ApplyContext,
     ) -> Result<(), AppError> {
-        for plan in self.reconcile(&parse(content)?).await? {
+        let package = self.with_ids(parse(content)?, Some(&*context)).await?;
+        for plan in self.reconcile(&package).await? {
             let executes = decisions.executes(&plan.item);
             if !executes && plan.item.action != PlanAction::Unchanged {
                 continue;
