@@ -31,6 +31,10 @@ fn slot_text(slot: DateTime<Utc>) -> String {
     slot.to_rfc3339_opts(SecondsFormat::Secs, true)
 }
 
+fn source_key(name: &str, slot: &str) -> String {
+    format!("schedule:{name}:{slot}")
+}
+
 fn due_slots(cron: &CronSchedule, now: DateTime<Utc>) -> Vec<DateTime<Utc>> {
     let mut slots = Vec::new();
     let mut cursor = now - Duration::minutes(LOOKBACK_MINUTES);
@@ -95,6 +99,7 @@ impl JobHandler for Tick {
             if plugin.backend.is_none() {
                 continue;
             }
+            let mut due = Vec::new();
             for schedule in &plugin.manifest.schedules {
                 let cron = match CronSchedule::parse(&schedule.cron) {
                     Ok(cron) => cron,
@@ -103,15 +108,26 @@ impl JobHandler for Tick {
                         continue;
                     }
                 };
-                for slot in due_slots(&cron, now) {
-                    self.queue
-                        .enqueue_now(run_job(plugin, &schedule.name, slot))
-                        .await?;
-                }
+                due.extend(
+                    due_slots(&cron, now)
+                        .into_iter()
+                        .map(|slot| (schedule.name.as_str(), slot)),
+                );
                 for slot in upcoming_slots(&cron, now) {
                     self.queue
                         .enqueue_now(run_job(plugin, &schedule.name, slot).run_at(slot))
                         .await?;
+                }
+            }
+            let sources: Vec<String> = due
+                .iter()
+                .map(|(name, slot)| source_key(name, &slot_text(*slot)))
+                .collect();
+            let started =
+                crate::store::executions::known_sources(&self.pool, &plugin.key, &sources).await?;
+            for ((name, slot), source) in due.into_iter().zip(&sources) {
+                if !started.contains(source) {
+                    self.queue.enqueue_now(run_job(plugin, name, slot)).await?;
                 }
             }
         }
@@ -156,7 +172,7 @@ impl JobHandler for Run {
         {
             return Ok(());
         }
-        let source = format!("schedule:{name}:{slot}");
+        let source = source_key(&name, &slot);
         let execution =
             ExecutionContext::plugin(&key, "schedule", None, None, None, Uuid::now_v7())?;
         let mut tx = aphel_sdk::platform::database::transaction::Tx::from(self.pool.begin().await?);

@@ -105,7 +105,7 @@ Background work is a **job** in a database queue, for example delivering webhook
 - When a job fails and attempts remain, it is retried with exponential backoff: 10 seconds after the first failure, doubling each time, capped at 1 hour.
 - When attempts are exhausted, the job is marked failed and keeps its last error. Payloads are not shown in the interface.
 - A job locked longer than `WORKER_JOB_TIMEOUT_SECS` plus 60 seconds is treated as lost (for example after a crash). It goes back to the queue, or fails when it has no attempts left.
-- Finished jobs are deleted after 7 days and failed ones after 30 days, by an hourly cleanup job (minute 17).
+- Finished jobs are deleted after 1 day and failed ones after 30 days, by an hourly cleanup job (minute 17).
 
 ## The System screen
 

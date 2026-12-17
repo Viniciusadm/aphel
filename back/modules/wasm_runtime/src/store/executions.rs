@@ -1,7 +1,9 @@
+use std::collections::HashSet;
+
 use serde::Serialize;
 use serde_json::Value;
-use sqlx::Row;
 use sqlx::types::Json;
+use sqlx::{AssertSqlSafe, Row};
 
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::database::Db;
@@ -133,6 +135,25 @@ pub(crate) async fn insert_once<E: Serialize + Sync>(
         .execute(&mut **tx)
         .await?;
     Ok(())
+}
+
+pub(crate) async fn known_sources(
+    pool: &Db,
+    plugin_key: &str,
+    source_keys: &[String],
+) -> Result<HashSet<String>, AppError> {
+    if source_keys.is_empty() {
+        return Ok(HashSet::new());
+    }
+    let marks = vec!["?"; source_keys.len()].join(", ");
+    let sql = format!(
+        "SELECT source_key FROM plugins_executions WHERE plugin_key = ? AND source_key IN ({marks})"
+    );
+    let mut query = sqlx::query_scalar::<_, String>(AssertSqlSafe(sql)).bind(plugin_key);
+    for source_key in source_keys {
+        query = query.bind(source_key);
+    }
+    Ok(query.fetch_all(pool).await?.into_iter().collect())
 }
 
 pub(crate) async fn lock_by_source(

@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
@@ -46,6 +47,23 @@ pub async fn build_requester_scope(
     .await
 }
 
+fn with_sub_teams(member_of: Vec<String>, parents: &[(String, String)]) -> BTreeSet<String> {
+    let mut teams: BTreeSet<String> = BTreeSet::new();
+    let mut pending = member_of;
+    while let Some(team) = pending.pop() {
+        if !teams.contains(&team) {
+            pending.extend(
+                parents
+                    .iter()
+                    .filter(|(_, parent)| *parent == team)
+                    .map(|(child, _)| child.clone()),
+            );
+            teams.insert(team);
+        }
+    }
+    teams
+}
+
 #[async_trait]
 impl AccessRepository for MySqlAccessRepository {
     async fn load_access(&self, user_id: &UserId) -> Result<Option<AccessGrantView>, AppError> {
@@ -54,12 +72,9 @@ impl AccessRepository for MySqlAccessRepository {
              (SELECT JSON_ARRAYAGG(JSON_ARRAY(rp.permission, rp.scope)) \
               FROM role_permissions rp WHERE rp.role_id = r.id \
                 OR rp.role_id IN (SELECT ar.role_id FROM user_additional_roles ar WHERE ar.user_id = u.id)) AS grants, \
-             (WITH RECURSIVE scoped_teams (id) AS ( \
-                SELECT t.id FROM teams t JOIN team_memberships tm ON tm.team_id = t.id \
-                WHERE tm.user_id = ? \
-                UNION \
-                SELECT child.id FROM teams child JOIN scoped_teams parent ON child.parent_team_id = parent.id \
-              ) SELECT JSON_ARRAYAGG(id) FROM scoped_teams) AS team_ids \
+             (SELECT JSON_ARRAYAGG(tm.team_id) FROM team_memberships tm WHERE tm.user_id = ?) AS team_ids, \
+             (SELECT JSON_ARRAYAGG(JSON_ARRAY(t.id, t.parent_team_id)) \
+              FROM teams t WHERE t.parent_team_id IS NOT NULL) AS team_parents \
              FROM users u JOIN roles r ON r.id = u.role_id \
              WHERE u.id = ? AND u.status = 'active'",
         )
@@ -88,13 +103,14 @@ impl AccessRepository for MySqlAccessRepository {
             .collect::<Result<Vec<_>, AppError>>()?;
 
         let stored_teams: Option<Json<Vec<String>>> = row.try_get("team_ids")?;
-        let mut team_ids = stored_teams.map(|teams| teams.0).unwrap_or_default();
-        team_ids.sort();
-        team_ids.dedup();
-        let team_ids = team_ids
-            .into_iter()
-            .map(|id| mapper::typed_id(id, TeamId::new))
-            .collect::<Result<Vec<_>, AppError>>()?;
+        let stored_parents: Option<Json<Vec<(String, String)>>> = row.try_get("team_parents")?;
+        let team_ids = with_sub_teams(
+            stored_teams.map(|teams| teams.0).unwrap_or_default(),
+            &stored_parents.map(|parents| parents.0).unwrap_or_default(),
+        )
+        .into_iter()
+        .map(|id| mapper::typed_id(id, TeamId::new))
+        .collect::<Result<Vec<_>, AppError>>()?;
 
         let catalog = access_catalog(&self.pool).await?;
         let catalog_extension = catalog.permissions.clone();

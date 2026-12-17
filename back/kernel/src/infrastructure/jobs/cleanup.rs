@@ -11,7 +11,7 @@ use crate::errors::AppError;
 
 pub(crate) const JOBS_CLEANUP_KIND: &str = "jobs.cleanup";
 pub(crate) const JOBS_CLEANUP_CRON: &str = "0 17 * * * *";
-pub(crate) const FINISHED_JOB_RETENTION: Duration = Duration::from_secs(7 * 24 * 3600);
+pub(crate) const FINISHED_JOB_RETENTION: Duration = Duration::from_secs(24 * 3600);
 pub(crate) const FAILED_JOB_RETENTION: Duration = Duration::from_secs(30 * 24 * 3600);
 const DELETE_BATCH_SIZE: u32 = 5000;
 
