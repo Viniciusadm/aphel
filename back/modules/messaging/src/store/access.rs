@@ -5,10 +5,12 @@ use sqlx::{AssertSqlSafe, MySql, MySqlPool, QueryBuilder};
 use uuid::Uuid;
 
 use crate::access::Reach;
+use aphel_kernel::domain::{TeamId, UserId};
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::application::shared::RecordRef;
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
+use aphel_sdk::points::RecordTeamAccess;
 use aphel_sdk::timeline::{TimelineEntry, TimelineEventExtension, TimelineRequest};
 
 fn ids(values: Vec<String>) -> Vec<Uuid> {
@@ -109,6 +111,40 @@ pub(crate) fn reach_condition(reach: &Reach) -> Option<(String, Vec<String>)> {
     }
     condition.push(')');
     Some((condition, values))
+}
+
+pub(crate) struct MailboxTeams;
+
+impl RecordTeamAccess for MailboxTeams {
+    fn push(
+        &self,
+        builder: &mut QueryBuilder<MySql>,
+        record_type: &str,
+        record_key: &str,
+        user_id: &UserId,
+        team_ids: &[TeamId],
+    ) {
+        builder
+            .push(format!(
+                "EXISTS (SELECT 1 FROM messaging_conversation_links tl \
+                 JOIN messaging_conversations tc ON tc.id = tl.conversation_id \
+                 WHERE tl.record_id = {record_key} AND tl.record_type = "
+            ))
+            .push_bind(record_type.to_owned())
+            .push(" AND (tc.assignee_user_id = ")
+            .push_bind(user_id.as_str().to_owned());
+        if !team_ids.is_empty() {
+            builder.push(
+                " OR tc.channel_id IN (SELECT ct.channel_id FROM messaging_channel_teams ct WHERE ct.team_id IN (",
+            );
+            let mut teams = builder.separated(", ");
+            for team in team_ids {
+                teams.push_bind(team.as_str().to_owned());
+            }
+            builder.push("))");
+        }
+        builder.push("))");
+    }
 }
 
 pub(crate) struct ConversationTimeline;

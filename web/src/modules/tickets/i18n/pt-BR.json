@@ -169,6 +169,7 @@
       "internal": "Chamado interno aberto."
     },
     "senders": {
+      "readOnly": "Estas regras valem para todas as caixas. Só quem vê tudo na triagem pode mudar.",
       "open": "Remetentes",
       "title": "Remetentes bloqueados e liberados",
       "description": "Mensagens de remetentes bloqueados nunca viram chamado, nem quando são avisos, e somem da caixa de entrada; as de liberados sempre viram. Bloqueie só quem manda propaganda. Use um e-mail, um telefone ou um domínio como @exemplo.com.br.",

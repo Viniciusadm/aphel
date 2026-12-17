@@ -214,6 +214,9 @@ impl Module for MessagingModule {
         app.contribute::<dyn aphel_sdk::notifications::NotificationTexts>(std::sync::Arc::new(
             notifications::ConversationNotificationTexts,
         ));
+        app.contribute::<dyn aphel_sdk::points::RecordTeamAccess>(std::sync::Arc::new(
+            store::access::MailboxTeams,
+        ));
         app.contribute::<dyn aphel_sdk::timeline::TimelineEventExtension>(std::sync::Arc::new(
             store::access::ConversationTimeline,
         ));

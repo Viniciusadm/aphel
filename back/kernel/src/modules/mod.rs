@@ -46,8 +46,8 @@ pub use plugin_manifest::{
     ProvidedEffect, ProvidedOperation, Provides, Runtime, Uses,
 };
 pub use points::{
-    FileReferenceSource, HealthSource, HttpRequestPolicy, ModuleSettingsTester, ReferenceKeySource,
-    ReferenceProvider, SettingsTestOutcome, SetupHint, lookup_exists,
+    FileReferenceSource, HealthSource, HttpRequestPolicy, ModuleSettingsTester, RecordTeamAccess,
+    ReferenceKeySource, ReferenceProvider, SettingsTestOutcome, SetupHint, lookup_exists,
 };
 pub use routes::{MODULE_DISABLED, RouteTakeover, module_disabled};
 pub use runtime_contribution::RuntimeContribution;

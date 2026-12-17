@@ -13,6 +13,8 @@ mod portal;
 mod service_tasks;
 mod store;
 mod teach;
+mod transfer;
+mod transfer_store;
 mod triage;
 mod triggers;
 mod widgets;
@@ -127,6 +129,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
                     .localized_labels(labels("Tickets"))
                     .singular_labels(labels("Ticket"))
                     .owner_assigned_later()
+                    .team_access()
                     .workload_open_while_empty(&["resolved_at", "closed_at"])
                     .related_record("requester_id", RecordType::CONTACT)
                     .related_record("organization_id", RecordType::COMPANY)
@@ -323,6 +326,7 @@ impl Module for TicketsModule {
             .optional("ai")
             .optional("assignment")
             .owned_tables(&[
+                "ticket_transfers",
                 TABLE,
                 "ticket_sequence",
                 "ticket_service_tasks",
@@ -353,6 +357,11 @@ impl Module for TicketsModule {
                 5,
                 "requests and internal tickets",
                 include_str!("../migrations/0005_ticket_kind.sql"),
+            ))
+            .migration(Migration::new(
+                6,
+                "teams of tickets before a conversation transfer",
+                include_str!("../migrations/0006_ticket_transfers.sql"),
             ))
     }
 
@@ -437,7 +446,9 @@ impl Module for TicketsModule {
         .consumer(|env| {
             distribution::Distribution::shared(env.pool.clone(), env.record_types.clone())
         })
+        .consumer(|env| transfer::Transfers::shared(env.pool.clone(), env.record_types.clone()))
         .triggers(triggers::ticket_triggers());
+        app.contribute(Arc::new(aphel_sdk::messaging::ConversationOwner(TICKET)));
         app.contribute::<dyn aphel_sdk::notifications::NotificationSource>(Arc::new(
             notifications::TicketNotifications,
         ));

@@ -169,6 +169,7 @@
       "internal": "Internal ticket opened."
     },
     "senders": {
+      "readOnly": "These rules apply to every mailbox. Only people who see everything in the triage can change them.",
       "open": "Senders",
       "title": "Blocked and allowed senders",
       "description": "Messages from blocked senders never become tickets, not even notices, and disappear from the inbox; messages from allowed ones always do. Block only who sends advertising. Use an email, a phone number or a domain such as @example.com.",

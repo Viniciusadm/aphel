@@ -58,6 +58,17 @@ pub trait FileReferenceSource: Send + Sync {
     ) -> Result<Option<GeneratedFileKind>, AppError>;
 }
 
+pub trait RecordTeamAccess: Send + Sync {
+    fn push(
+        &self,
+        builder: &mut crate::database::SqlBuilder,
+        record_type: &str,
+        record_key: &str,
+        user_id: &crate::domain::UserId,
+        team_ids: &[crate::domain::TeamId],
+    );
+}
+
 #[async_trait]
 pub trait HealthSource: Send + Sync {
     async fn recent_failures(

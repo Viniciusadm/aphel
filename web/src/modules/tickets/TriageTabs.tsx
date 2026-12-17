@@ -20,6 +20,7 @@ import { ExpandableText } from '@/components/ui/expandable-text'
 import { Input } from '@/components/ui/input'
 import { ItemList } from '@/components/ui/item-list'
 import { NativeSelect } from '@/components/ui/native-select'
+import { Notice } from '@/components/ui/notice'
 import { Pagination } from '@/components/ui/pagination'
 import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { ReviewActions, ReviewCard, ReviewChoice, ReviewListSkeleton, ReviewReason } from '@/components/ui/review-card'
@@ -39,6 +40,7 @@ import {
   useDeleteSender,
   useDismiss,
   useReject,
+  TICKETS_TRIAGE,
   useSaveSender,
   useSenders,
   useTriageItems,
@@ -168,9 +170,14 @@ function ReceivedText({ record }: { record: RecordItem }) {
   )
 }
 
+function useManagesSenders() {
+  return useSession().permissionScope(TICKETS_TRIAGE) === 'organization'
+}
+
 function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: TriageTab; onIdentify: () => void }) {
   const t = useModuleTranslation('tickets')
   const { hasPermission } = useSession()
+  const managesSenders = useManagesSenders()
   const formatting = useRecordFormatting()
   const convert = useConvert()
   const reject = useReject()
@@ -296,7 +303,7 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
           <Building2 aria-hidden="true" />
           {t('triage.actions.notice')}
         </Button>
-        {sender && (
+        {sender && managesSenders && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="sm" variant="outline" disabled={busy}>
@@ -345,6 +352,7 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
 function SendersDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useModuleTranslation('tickets')
   const senders = useSenders(open)
+  const manages = useManagesSenders()
   const save = useSaveSender()
   const remove = useDeleteSender()
   const [pattern, setPattern] = useState('')
@@ -363,7 +371,8 @@ function SendersDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <DialogTitle>{t('triage.senders.title')}</DialogTitle>
           <DialogDescription>{t('triage.senders.description')}</DialogDescription>
         </DialogHeader>
-        <form
+        {!manages && <Notice>{t('triage.senders.readOnly')}</Notice>}
+        {manages && <form
           className="flex flex-wrap items-center gap-2"
           onSubmit={(event) => {
             event.preventDefault()
@@ -388,7 +397,7 @@ function SendersDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <Button type="submit" size="sm" disabled={!pattern.trim() || save.isPending}>
             {t('triage.senders.add')}
           </Button>
-        </form>
+        </form>}
         {senders.data && senders.data.length === 0 && (
           <EmptyState icon={Users} title={t('triage.senders.empty')} />
         )}
@@ -400,14 +409,14 @@ function SendersDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                 <Badge tone={rule.verdict === 'block' ? 'destructive' : 'success'}>
                   {t(rule.verdict === 'block' ? 'triage.senders.block' : 'triage.senders.allow')}
                 </Badge>
-                <Button
+                {manages && <Button
                   size="sm"
                   variant="ghost"
                   aria-label={t('triage.senders.remove')}
                   onClick={() => remove.mutate(rule.id, { onError: (error) => notifyError(error) })}
                 >
                   <Trash2 aria-hidden="true" />
-                </Button>
+                </Button>}
               </span>
             </li>
           ))}

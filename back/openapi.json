@@ -72641,7 +72641,7 @@
         "tags": [
           "tickets"
         ],
-        "description": "Saves a sender rule (permission `tickets.triage`): an address, a phone number or a domain written as `@example.com`, with `allow` or `block`. Blocking also dismisses the pending triage items from that sender or domain.",
+        "description": "Saves a sender rule (permission `tickets.triage`): an address, a phone number or a domain written as `@example.com`, with `allow` or `block`. Blocking also dismisses the pending triage items from that sender or domain. The rules apply to every mailbox, so the organization scope is needed.",
         "operationId": "tickets_triage_sender_save",
         "parameters": [
           {

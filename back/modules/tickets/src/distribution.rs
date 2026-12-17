@@ -64,7 +64,7 @@ fn values_of(record: &Value) -> Map<String, Value> {
     values
 }
 
-async fn rule_of(ctx: &Ctx<'_>) -> Result<Option<String>, AppError> {
+pub(crate) async fn rule_of(ctx: &Ctx<'_>) -> Result<Option<String>, AppError> {
     Ok(module_settings(ctx.pool(), KEY)
         .await?
         .get(SETTING_ASSIGNMENT_RULE)

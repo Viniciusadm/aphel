@@ -7,13 +7,17 @@ use crate::application::{
     IndexCandidate, IndexDocument, IndexEntry, IndexHeader, IndexQuery, SearchIndexRepository,
 };
 use aphel_kernel::errors::AppError;
+use aphel_sdk::platform::application::fields::TEAM_ACCESS_TRAIT;
 use aphel_sdk::platform::application::shared::RecordType;
-use aphel_sdk::platform::domain::access::AccessScope;
-use aphel_sdk::platform::infrastructure::query::compiler::push_record_scope_keyed;
+use aphel_sdk::platform::domain::access::{AccessScope, RecordScopeFilter};
+use aphel_sdk::platform::infrastructure::query::compiler::{
+    push_record_scope_as, push_record_scope_keyed, quoted,
+};
 use aphel_sdk::platform::infrastructure::repositories::mapper;
 
 const HEADER_ALIAS: &str = "s";
 const OWNER_COLUMN: &str = "owner_id";
+const RECORD_ALIAS: &str = "r";
 
 #[derive(Clone)]
 pub struct MySqlSearchIndex {
@@ -163,20 +167,37 @@ impl SearchIndexRepository for MySqlSearchIndex {
             .push(") AND MATCH(t.content) AGAINST(")
             .push_bind(against)
             .push(" IN BOOLEAN MODE)");
-        let mut header = query.definition.clone();
-        header.owner_column = header.owner_column.map(|_| OWNER_COLUMN.to_owned());
-        header.partition = None;
-        if let Some(access) = header.member_access.as_mut() {
-            access.record_key = "record_id".to_owned();
+        let by_team = query.definition.team_column.is_some()
+            || query.definition.capabilities.has_trait(TEAM_ACCESS_TRAIT);
+        if by_team && *query.visibility != RecordScopeFilter::Organization {
+            builder.push(format!(
+                " AND {HEADER_ALIAS}.record_id IN (SELECT {RECORD_ALIAS}.id FROM {} {RECORD_ALIAS} WHERE 1 = 1",
+                quoted(&query.definition.table)
+            ));
+            push_record_scope_as(
+                &mut builder,
+                scope,
+                query.definition,
+                query.visibility,
+                RECORD_ALIAS,
+            );
+            builder.push(")");
+        } else {
+            let mut header = query.definition.clone();
+            header.owner_column = header.owner_column.map(|_| OWNER_COLUMN.to_owned());
+            header.partition = None;
+            if let Some(access) = header.member_access.as_mut() {
+                access.record_key = "record_id".to_owned();
+            }
+            push_record_scope_keyed(
+                &mut builder,
+                scope,
+                &header,
+                query.visibility,
+                HEADER_ALIAS,
+                "record_id",
+            );
         }
-        push_record_scope_keyed(
-            &mut builder,
-            scope,
-            &header,
-            query.visibility,
-            HEADER_ALIAS,
-            "record_id",
-        );
         builder.push(" GROUP BY t.record_id");
         if query.terms.len() > 1 {
             builder.push(" HAVING ");

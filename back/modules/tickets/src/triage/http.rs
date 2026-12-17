@@ -11,6 +11,7 @@ use uuid::Uuid;
 
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
+use aphel_sdk::access::require_organization_record_scope;
 use aphel_sdk::messaging::conversation_handling;
 use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope};
 use aphel_sdk::platform::api::error::ApiError;
@@ -305,7 +306,7 @@ fn valid_pattern(pattern: &str) -> bool {
 #[utoipa::path(post, path = "/tickets/triage/senders", tag = TAG, operation_id = "tickets_triage_sender_save",
     security(("session_cookie" = [])),
     request_body = SenderInput,
-    description = "Saves a sender rule (permission `tickets.triage`): an address, a phone number or a domain written as `@example.com`, with `allow` or `block`. Blocking also dismisses the pending triage items from that sender or domain.",
+    description = "Saves a sender rule (permission `tickets.triage`): an address, a phone number or a domain written as `@example.com`, with `allow` or `block`. Blocking also dismisses the pending triage items from that sender or domain. The rules apply to every mailbox, so the organization scope is needed.",
     responses(
         (status = 200, description = "Every sender rule", body = Data<Vec<SenderRule>>),
         (status = 403, description = "Missing `tickets.triage` (`permission_denied`)", body = ErrorEnvelope),
@@ -317,7 +318,7 @@ async fn save_sender(
     JsonBody(input): JsonBody<SenderInput>,
 ) -> Result<Json<Data<Vec<SenderRule>>>, ApiError> {
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
-    ctx.scope.require(&Permission::from_static(TRIAGE))?;
+    require_organization_record_scope(ctx.scope, &Permission::from_static(TRIAGE))?;
     if !valid_pattern(&input.pattern) {
         return Err(invalid("pattern", "must be an address, a phone number or @domain").into());
     }
@@ -357,7 +358,7 @@ async fn delete_sender(
     Path(id): Path<String>,
 ) -> Result<StatusCode, ApiError> {
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
-    ctx.scope.require(&Permission::from_static(TRIAGE))?;
+    require_organization_record_scope(ctx.scope, &Permission::from_static(TRIAGE))?;
     if !store::delete_sender(ctx.pool(), &id).await? {
         return Err(AppError::not_found_code(NOT_FOUND, "sender rule not found").into());
     }

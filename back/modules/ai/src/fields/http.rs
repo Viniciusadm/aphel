@@ -15,7 +15,6 @@ use crate::fields::model::{
     RuleInput, RuleResponse, TRIGGER_MANUAL,
 };
 use crate::fields::rules;
-use crate::fields::store;
 use crate::fields::{MANAGE, REVIEW};
 use aphel_kernel::Ctx;
 use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope, Page};
@@ -265,8 +264,8 @@ async fn list_examples(
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
     ctx.scope.require(&REVIEW)?;
     let status = examples::valid_status(query.status.as_deref().unwrap_or("pending"))?;
-    let (items, total) = store::examples(
-        ctx.pool(),
+    let (items, total) = examples::list(
+        &ctx,
         status,
         pagination.offset(),
         u64::from(pagination.per_page),

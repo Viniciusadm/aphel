@@ -15,6 +15,7 @@ use aphel_kernel::records::{RecordMutation, publish_mutation};
 use aphel_sdk::ai::{AiVectorGroup, AiVectorItem, AiVectorSource, truncate};
 use aphel_sdk::ai_fields::EXAMPLES_TASK;
 use aphel_sdk::platform::application::shared::{FieldChange, RecordRef, RecordType};
+use aphel_sdk::platform::domain::access::RecordScopeFilter;
 
 pub(crate) const EXAMPLE_NOT_FOUND: &str = "ai_fields_example_not_found";
 pub(crate) const EXAMPLE_CHANGED: &str = "ai_fields_example_changed";
@@ -188,9 +189,58 @@ pub(crate) async fn create(
 async fn load(ctx: &Ctx<'_>, id: &str) -> Result<Example, AppError> {
     let not_found = || AppError::not_found_code(EXAMPLE_NOT_FOUND, "example not found");
     let id = Uuid::parse_str(id).map_err(|_| not_found())?;
-    store::find_example(ctx.pool(), id)
+    let example = store::find_example(ctx.pool(), id)
         .await?
-        .ok_or_else(not_found)
+        .ok_or_else(not_found)?;
+    if !visible(ctx, &example).await {
+        return Err(not_found());
+    }
+    Ok(example)
+}
+
+async fn visible(ctx: &Ctx<'_>, example: &Example) -> bool {
+    let Ok(definition) = ctx.registry().require(&example.record_type) else {
+        return ctx.scope.is_system();
+    };
+    match ctx.scope.filter_for(&definition.read_permission) {
+        Some(RecordScopeFilter::Organization) => true,
+        Some(_) => match example
+            .record_id
+            .as_deref()
+            .and_then(|id| Uuid::parse_str(id).ok())
+        {
+            Some(id) => matches!(ctx.load_record(&example.record_type, id).await, Ok(Some(_))),
+            None => false,
+        },
+        None => false,
+    }
+}
+
+pub(crate) async fn list(
+    ctx: &Ctx<'_>,
+    status: &str,
+    offset: u64,
+    limit: u64,
+) -> Result<(Vec<Example>, u64), AppError> {
+    let mut page = Vec::new();
+    let mut seen = 0;
+    let mut scanned = 0;
+    loop {
+        let (items, total) = store::examples(ctx.pool(), status, scanned, CANDIDATES).await?;
+        for example in items {
+            if !visible(ctx, &example).await {
+                continue;
+            }
+            if seen >= offset && (page.len() as u64) < limit {
+                page.push(example);
+            }
+            seen += 1;
+        }
+        scanned += CANDIDATES;
+        if scanned >= total {
+            return Ok((page, seen));
+        }
+    }
 }
 
 async fn save(

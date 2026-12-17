@@ -128,6 +128,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
                 .with_trait(TRUSTED_CORRECTIONS)
                 .with_trait(FILL_BLANK_ONLY)
                 .with_trait(OWN_REVIEW)
+                .team_access()
                 .localized_labels(labels("Received messages"))
                 .singular_labels(labels("Received message"))
                 .related_record("contact_id", RecordType::CONTACT)

@@ -1,7 +1,7 @@
 use chrono::{Datelike, NaiveDate};
 use sqlx::{MySql, QueryBuilder};
 
-use crate::application::fields::{EntityDefinition, RelationPath};
+use crate::application::fields::{EntityDefinition, RelationPath, TEAM_ACCESS_TRAIT};
 use crate::application::query::{
     ArchivedFilter, FieldTarget, LIKE_ESCAPE, PlanCondition, PlanNode, PlanSort, PlanValue,
     Predicate, QueryPlan, RecordGroup, RelatedNode, SearchPlan,
@@ -12,6 +12,7 @@ use crate::domain::fields::{FieldType, ValueColumn};
 use crate::errors::AppError;
 use crate::infrastructure::query::computed::computed_expression;
 use crate::infrastructure::repositories::mapper;
+use crate::modules::RecordTeamAccess;
 
 pub fn quoted(identifier: &str) -> String {
     format!("`{}`", identifier.replace('`', ""))
@@ -140,6 +141,11 @@ pub fn push_record_scope_keyed(
             }
         }
     }
+    if let RecordScopeFilter::Teams { team_ids, .. } = visibility {
+        push_team_access(
+            builder, definition, alias, record_key, user_id, team_ids, shares,
+        );
+    }
     push_shared_access(
         builder,
         scope,
@@ -149,6 +155,40 @@ pub fn push_record_scope_keyed(
         shares,
     );
     builder.push(")");
+}
+
+fn push_team_access(
+    builder: &mut QueryBuilder<MySql>,
+    definition: &EntityDefinition,
+    alias: &str,
+    record_key: &str,
+    user_id: &UserId,
+    team_ids: &[crate::domain::TeamId],
+    shares: ShareReach,
+) {
+    if !definition.capabilities.has_trait(TEAM_ACCESS_TRAIT) {
+        return;
+    }
+    let without_team = match definition.team_column.as_deref() {
+        Some(_) if shares == ShareReach::None => return,
+        Some(column) => format!("{} IS NULL AND ", aliased(alias, column)),
+        None => String::new(),
+    };
+    let Some(app) = crate::modules::try_app() else {
+        return;
+    };
+    let record_key = aliased(alias, record_key);
+    for access in app.contributions::<dyn RecordTeamAccess>() {
+        builder.push(format!(" OR ({without_team}"));
+        access.push(
+            builder,
+            definition.record_type.as_str(),
+            &record_key,
+            user_id,
+            team_ids,
+        );
+        builder.push(")");
+    }
 }
 
 fn push_shared_access(
