@@ -19,6 +19,7 @@ import { entityLabel, getRecordResource, useEntities } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { MESSAGING_KEY, messagingApi, messagingKeys, type Conversation, type LinkedRecord } from './api'
 import { errorText } from './errors'
+import { linksWithPage } from './linked-records'
 import { LinkedRecordLabel } from './shared'
 import { Field } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
@@ -64,6 +65,7 @@ function LinkForm({ conversation, onDone }: { conversation: Conversation; onDone
     [entities.data, i18n.language],
   )
   const [links, setLinks] = useState<LinkedRecord[]>(conversation.links)
+  const shown = linksWithPage(links)
   const [targetType, setTargetType] = useState('people.person')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -103,11 +105,11 @@ function LinkForm({ conversation, onDone }: { conversation: Conversation; onDone
         void save()
       }}
     >
-      {links.length === 0 ? (
+      {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('links.empty')}</p>
       ) : (
         <ul className="grid gap-1" aria-label={t('links.current')}>
-          {links.map((link) => (
+          {shown.map((link) => (
             <li key={`${link.record_type}:${link.id}`} className="flex min-w-0 items-center gap-2 rounded-md border px-2 py-1 text-sm">
               <span className="min-w-0 flex-1 truncate">
                 <LinkedRecordLabel record={link} />

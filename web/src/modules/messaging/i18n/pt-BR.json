@@ -144,7 +144,8 @@
     "remove": "Remover vínculo",
     "type": "Tipo",
     "record": "Registro",
-    "openConversation": "Ver conversa"
+    "openConversation": "Ver conversa",
+    "noAccess": "Sem acesso"
   },
   "composer": {
     "readOnly": "Você pode ler esta conversa, mas não tem permissão para responder.",

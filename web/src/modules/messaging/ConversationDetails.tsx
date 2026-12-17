@@ -23,7 +23,9 @@ import {
 } from './api'
 import { errorText } from './errors'
 import { LinkDialog } from './LinkDialog'
-import { ChannelIcon, LinkedRecordLabel, StatusBadge } from './shared'
+import { LinkedRecordRow } from './LinkedRecordRow'
+import { linksWithPage } from './linked-records'
+import { ChannelIcon, StatusBadge } from './shared'
 import { TransferDialog } from './TransferDialog'
 
 function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
@@ -56,6 +58,7 @@ export function ConversationDetails({ conversation, transfer, onClose }: { conve
   const canReply = hasPermission(REPLY_PERMISSION)
   const [linking, setLinking] = useState(false)
   const [moving, setMoving] = useState(false)
+  const links = linksWithPage(conversation.links)
   const moved = transfer && transfer.received_in.id !== conversation.channel.id ? transfer : null
   const [busy, setBusy] = useState(false)
 
@@ -200,13 +203,13 @@ export function ConversationDetails({ conversation, transfer, onClose }: { conve
           ) : undefined
         }
       >
-        {conversation.links.length === 0 ? (
+        {links.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('links.empty')}</p>
         ) : (
-          <ul className="grid gap-1.5 text-sm">
-            {conversation.links.map((link) => (
-              <li key={`${link.record_type}:${link.id}`} className="flex min-w-0">
-                <LinkedRecordLabel record={link} />
+          <ul className="grid gap-2">
+            {links.map((link) => (
+              <li key={`${link.record_type}:${link.id}`} className="min-w-0">
+                <LinkedRecordRow record={link} />
               </li>
             ))}
           </ul>

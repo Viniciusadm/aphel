@@ -144,7 +144,8 @@
     "remove": "Remove link",
     "type": "Type",
     "record": "Record",
-    "openConversation": "See conversation"
+    "openConversation": "See conversation",
+    "noAccess": "No access"
   },
   "composer": {
     "readOnly": "You can read this conversation but cannot reply.",
