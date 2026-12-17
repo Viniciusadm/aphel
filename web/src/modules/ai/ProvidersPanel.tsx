@@ -137,7 +137,7 @@ export function ProvidersPanel() {
       ) : profiles.data.length === 0 ? (
         <EmptyState icon={Server} title={t('providers.emptyTitle')} description={t('providers.emptyDescription')} />
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid gap-3 md:grid-cols-2">
           {profiles.data.map((profile) => (
             <ProfileRow
               key={profile.id}
@@ -185,25 +185,25 @@ function ProfileRow({ profile, onEdit, onDelete }: { profile: AiProfile; onEdit:
     onError: (error) => notifyError(error),
   })
   return (
-    <li className="grid gap-2 rounded-md border bg-card px-3 py-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium">{profile.name}</span>
-        <Badge variant="secondary">{protocolLabel(profile.protocol, t)}</Badge>
-        {!profile.is_active && <Badge variant="warning">{t('providers.inactive')}</Badge>}
-        {!profile.api_key_configured && <Badge variant="warning">{t('providers.noKey')}</Badge>}
-        <div className="ml-auto flex gap-2">
-          <Button size="sm" variant="outline" disabled={test.isPending} onClick={() => test.mutate()}>
-            {test.isPending ? t('providers.testing') : t('providers.test')}
-          </Button>
-          <Button size="sm" variant="outline" onClick={onEdit}>
-            {t('providers.edit')}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={onDelete} aria-label={t('providers.delete')}>
-            <Trash2 aria-hidden="true" />
-          </Button>
+    <li className="grid min-w-0 content-start gap-3 rounded-lg border bg-card p-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+          <Server className="size-4" aria-hidden="true" />
+        </span>
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <span className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="text-sm font-medium">{profile.name}</span>
+            {!profile.is_active && <Badge variant="warning">{t('providers.inactive')}</Badge>}
+            {!profile.api_key_configured && <Badge variant="warning">{t('providers.noKey')}</Badge>}
+          </span>
+          <span className="truncate text-xs text-muted-foreground" title={profile.base_url}>
+            {protocolLabel(profile.protocol, t)} · {profile.base_url.replace(/^https?:\/\//, '')}
+          </span>
         </div>
+        <Button size="icon" variant="ghost" className="size-8 shrink-0" onClick={onDelete} aria-label={t('providers.delete')} title={t('providers.delete')}>
+          <Trash2 aria-hidden="true" />
+        </Button>
       </div>
-      <p className="truncate font-mono text-xs text-muted-foreground">{profile.base_url}</p>
       <ul className="flex flex-wrap gap-1.5">
         {profile.models.map((model) => (
           <li key={model.id ?? model.model}>
@@ -216,6 +216,14 @@ function ProfileRow({ profile, onEdit, onDelete }: { profile: AiProfile; onEdit:
           {result.message}
         </p>
       )}
+      <div className="flex flex-wrap gap-2 border-t pt-3">
+        <Button size="sm" variant="outline" onClick={onEdit}>
+          {t('providers.edit')}
+        </Button>
+        <Button size="sm" variant="outline" disabled={test.isPending} onClick={() => test.mutate()}>
+          {test.isPending ? t('providers.testing') : t('providers.test')}
+        </Button>
+      </div>
     </li>
   )
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Route, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Route, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { isApiError } from '@/api'
 import { Alert } from '@/components/ui/alert'
@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { notifySuccess } from '@/components/feedback'
 import { activeLocale } from '@/lib/locale'
+import { cn } from '@/lib/utils'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import {
   AI_KEY,
@@ -37,6 +38,7 @@ const TIER_CAPABILITY: Record<AiTier, AiCapability> = {
 interface ModelOption {
   id: string
   label: string
+  short: string
   capabilities: AiCapability[]
 }
 
@@ -47,6 +49,7 @@ function modelOptions(profiles: AiProfile[]): ModelOption[] {
       .map((model) => ({
         id: model.id as string,
         label: `${profile.name} · ${model.label || model.model}${profile.is_active ? '' : ' (—)'}`,
+        short: model.label || model.model,
         capabilities: model.capabilities,
       })),
   )
@@ -112,11 +115,11 @@ function RoutingEditor({ routing, options }: { routing: AiRouting; options: Mode
           <h2 className="text-base font-semibold">{t('routing.tiersTitle')}</h2>
           <p className="text-sm text-muted-foreground">{t('routing.tiersDescription')}</p>
         </div>
-        <ul className="grid gap-2">
+        <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {routing.tiers.map((tier) => {
             const name = tier.target.replace('tier:', '') as AiTier
             return (
-              <li key={tier.target} className="grid gap-2 rounded-md border bg-card px-3 py-2">
+              <li key={tier.target} className="grid min-w-0 content-start gap-3 rounded-lg border bg-card p-4">
                 <div className="grid gap-0.5">
                   <span className="text-sm font-medium">{t(`tiers.${name}.label`)}</span>
                   <span className="text-xs text-muted-foreground">{t(`tiers.${name}.help`)}</span>
@@ -137,45 +140,95 @@ function RoutingEditor({ routing, options }: { routing: AiRouting; options: Mode
           <h2 className="text-base font-semibold">{t('routing.tasksTitle')}</h2>
           <p className="text-sm text-muted-foreground">{t('routing.tasksDescription')}</p>
         </div>
-        <ul className="grid gap-2">
+        <ul className="grid items-start gap-2 md:grid-cols-2 2xl:grid-cols-3">
           {routing.tasks.map((task) => {
             const target = `task:${task.key}`
-            const route = routes[target]
-            const label = task.labels[locale] ?? task.labels['pt-BR'] ?? task.key
             return (
-              <li key={task.key} className="grid gap-2 rounded-md border bg-card px-3 py-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Switch
-                    checked={route?.enabled ?? true}
-                    onCheckedChange={(enabled) => update(target, { enabled })}
-                    aria-label={t('routing.taskEnabled', { task: label })}
-                  />
-                  <span className="text-sm font-medium">{label}</span>
-                  <Badge variant="secondary">{t(`tiers.${task.tier}.label`)}</Badge>
-                </div>
-                {route?.enabled !== false && (
-                  <ModelChain
-                    value={route?.model_ids ?? []}
-                    options={options.filter((option) => option.capabilities.includes(TIER_CAPABILITY[task.tier]))}
-                    emptyLabel={t('routing.followTier')}
-                    onChange={(model_ids) => update(target, { model_ids })}
-                  />
-                )}
-              </li>
+              <TaskCard
+                key={task.key}
+                label={task.labels[locale] ?? task.labels['pt-BR'] ?? task.key}
+                tier={task.tier}
+                route={routes[target]}
+                tierModels={routes[`tier:${task.tier}`]?.model_ids ?? []}
+                options={options.filter((option) => option.capabilities.includes(TIER_CAPABILITY[task.tier]))}
+                onChange={(patch) => update(target, patch)}
+              />
             )
           })}
         </ul>
       </section>
       {error && <Alert className="text-destructive">{error}</Alert>}
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" disabled={!dirty || save.isPending} onClick={() => setRoutes(routesFrom(routing))}>
-          {t('routing.discard')}
-        </Button>
-        <Button disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
-          {save.isPending ? t('routing.saving') : t('routing.save')}
-        </Button>
-      </div>
+      {dirty && (
+        <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap items-center justify-end gap-2 rounded-lg border bg-popover p-3 shadow-lg md:bottom-4">
+          <span className="mr-auto text-sm font-medium" role="status">
+            {t('routing.unsaved')}
+          </span>
+          <Button variant="outline" disabled={save.isPending} onClick={() => setRoutes(routesFrom(routing))}>
+            {t('routing.discard')}
+          </Button>
+          <Button disabled={save.isPending} onClick={() => save.mutate()}>
+            {save.isPending ? t('routing.saving') : t('routing.save')}
+          </Button>
+        </div>
+      )}
     </div>
+  )
+}
+
+function TaskCard({
+  label,
+  tier,
+  route,
+  tierModels,
+  options,
+  onChange,
+}: {
+  label: string
+  tier: AiTier
+  route: AiRoute | undefined
+  tierModels: string[]
+  options: ModelOption[]
+  onChange: (patch: Partial<AiRoute>) => void
+}) {
+  const t = useModuleTranslation(AI_KEY)
+  const [editing, setEditing] = useState(false)
+  const enabled = route?.enabled !== false
+  const own = route?.model_ids ?? []
+  const first = (own.length > 0 ? own : tierModels)[0]
+  const model = options.find((option) => option.id === first)?.short ?? t('routing.noModelShort')
+  const open = editing && enabled
+  return (
+    <li className="grid min-w-0 gap-3 rounded-lg border bg-card px-4 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <Switch checked={enabled} onCheckedChange={(next) => onChange({ enabled: next })} aria-label={t('routing.taskEnabled', { task: label })} />
+        <span className="grid min-w-0 flex-1">
+          <span className={cn('truncate text-sm font-medium', !enabled && 'text-muted-foreground')} title={label}>
+            {label}
+          </span>
+          <span className={cn('truncate text-xs', enabled && !first ? 'text-destructive' : 'text-muted-foreground')}>
+            {enabled ? [own.length > 0 ? t('routing.own') : t(`tiers.${tier}.label`), model].join(' · ') : t('routing.off')}
+          </span>
+        </span>
+        {enabled && (
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-8 shrink-0"
+            aria-expanded={open}
+            aria-label={t('routing.customize', { task: label })}
+            title={t('routing.customize', { task: label })}
+            onClick={() => setEditing((current) => !current)}
+          >
+            <ChevronDown aria-hidden="true" className={cn('transition-transform', open && 'rotate-180')} />
+          </Button>
+        )}
+      </div>
+      {open && (
+        <div className="border-t pt-3">
+          <ModelChain value={own} options={options} emptyLabel={t('routing.followTier')} onChange={(model_ids) => onChange({ model_ids })} />
+        </div>
+      )}
+    </li>
   )
 }
 
@@ -200,35 +253,39 @@ function ModelChain({
   }
   const available = options.filter((option) => !value.includes(option.id))
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-2">
       {value.length === 0 ? (
         <p className="text-xs text-muted-foreground">{emptyLabel}</p>
       ) : (
         <ol className="grid gap-1">
           {value.map((id, index) => (
-            <li key={id} className="flex items-center gap-2 text-sm">
-              <span className="w-5 text-right text-xs text-muted-foreground tabular-nums">{index + 1}.</span>
-              <span className="min-w-0 flex-1 truncate">{labelOf(id)}</span>
-              {index === 0 ? (
-                <Badge variant="secondary">{t('routing.primary')}</Badge>
-              ) : (
-                <Badge variant="outline">{t('routing.fallback')}</Badge>
+            <li key={id} className="flex min-w-0 items-center gap-1 rounded-md bg-muted/50 py-1 pr-1 pl-2 text-sm">
+              {value.length > 1 && <span className="w-4 shrink-0 text-xs text-muted-foreground tabular-nums">{index + 1}.</span>}
+              <span className="min-w-0 flex-1 truncate" title={labelOf(id)}>
+                {labelOf(id)}
+              </span>
+              {value.length > 1 && (
+                <>
+                  {index === 0 && <Badge variant="secondary">{t('routing.primary')}</Badge>}
+                  <Button size="icon" variant="ghost" className="size-7" disabled={index === 0} onClick={() => move(index, -1)} aria-label={t('routing.moveUp')}>
+                    <ArrowUp aria-hidden="true" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-7"
+                    disabled={index === value.length - 1}
+                    onClick={() => move(index, 1)}
+                    aria-label={t('routing.moveDown')}
+                  >
+                    <ArrowDown aria-hidden="true" />
+                  </Button>
+                </>
               )}
-              <Button size="icon" variant="ghost" disabled={index === 0} onClick={() => move(index, -1)} aria-label={t('routing.moveUp')}>
-                <ArrowUp aria-hidden="true" />
-              </Button>
               <Button
                 size="icon"
                 variant="ghost"
-                disabled={index === value.length - 1}
-                onClick={() => move(index, 1)}
-                aria-label={t('routing.moveDown')}
-              >
-                <ArrowDown aria-hidden="true" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
+                className="size-7"
                 onClick={() => onChange(value.filter((item) => item !== id))}
                 aria-label={t('routing.remove')}
               >
@@ -242,7 +299,7 @@ function ModelChain({
         <NativeSelect
           value=""
           onValueChange={(id) => id && onChange([...value, id])}
-          className="w-full sm:w-80"
+          className="w-full"
           aria-label={t('routing.add')}
         >
           <option value="">{t('routing.add')}</option>
