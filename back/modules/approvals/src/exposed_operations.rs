@@ -37,6 +37,7 @@ impl DecisionInput {
             self.id,
             ApprovalDecisionRequest {
                 comment: self.comment,
+                is_final: false,
             },
         )
     }

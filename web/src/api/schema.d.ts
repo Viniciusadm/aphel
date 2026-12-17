@@ -824,7 +824,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Rejects the request as an approver of the current step (`approval.rejected`, requester notified). `comment` is required. */
+        /** @description Rejects the request as an approver of the current step (`approval.rejected`, requester notified). `comment` is required. When an AI agent asked, it reads the comment and tries again; with `final` it stops and the comment becomes a note on the record. */
         post: operations["approval_requests_reject"];
         delete?: never;
         options?: never;
@@ -12051,6 +12051,7 @@ export interface components {
         ApprovalConditionKind: "always" | "filter" | "formula";
         ApprovalDecisionRequest: {
             comment?: string | null;
+            final?: boolean;
         };
         /** @example on_demand */
         ApprovalMoment: string;

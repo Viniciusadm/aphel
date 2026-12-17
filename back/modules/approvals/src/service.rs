@@ -1032,6 +1032,7 @@ async fn decide(
                 &mut tx,
                 RequestEvent::new(APPROVAL_REJECTED, &request)
                     .step(step)
+                    .last_word(command.is_final)
                     .changes(changes)
                     .ip(command.ip),
             )

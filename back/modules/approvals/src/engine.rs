@@ -27,6 +27,7 @@ pub(crate) struct RequestEvent<'a> {
     pub(crate) approvers: Option<&'a [UserId]>,
     pub(crate) changes: Vec<FieldChange>,
     pub(crate) ip: Option<String>,
+    pub(crate) is_final: bool,
 }
 
 impl<'a> RequestEvent<'a> {
@@ -38,7 +39,13 @@ impl<'a> RequestEvent<'a> {
             approvers: None,
             changes: Vec::new(),
             ip: None,
+            is_final: false,
         }
+    }
+
+    pub(crate) fn last_word(mut self, is_final: bool) -> Self {
+        self.is_final = is_final;
+        self
     }
 
     pub(crate) fn step(mut self, step: u32) -> Self {
@@ -589,6 +596,9 @@ pub(crate) async fn publish(
     let now = ctx.now();
     let actor = acting_actor(scope);
     let mut payload = event.request.event_payload(event.step);
+    if event.is_final {
+        payload["final"] = json!(true);
+    }
     if let Some(approvers) = event.approvers {
         payload["approvers"] = json!(approvers.iter().map(UserId::as_str).collect::<Vec<_>>());
     }

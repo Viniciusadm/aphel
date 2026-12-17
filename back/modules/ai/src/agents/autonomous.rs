@@ -60,6 +60,8 @@ const MAX_COMMENT_CHARS: usize = 20_000;
 const AGENT_GONE: &str = "ai_agents_agent_not_found";
 const NO_APPROVER: &str = "no_approver";
 const LONG_TEXT_CHARS: usize = 80;
+const ROUNDS_AFTER_REFUSAL: usize = 4;
+const TEAM_FEEDBACK: &str = "team_feedback";
 
 pub(crate) struct Moments;
 
@@ -106,7 +108,13 @@ struct Pending {
 
 enum Decision {
     Approved(Pending),
-    Refused(Pending),
+    Refused(Pending, Refusal),
+}
+
+#[derive(Debug, Default)]
+struct Refusal {
+    reason: Option<String>,
+    stop: bool,
 }
 
 fn mode() -> &'static str {
@@ -489,7 +497,8 @@ fn system_prompt(agent: &Agent, briefing: &runner::Briefing) -> String {
     let mut system = format!(
         "You are \"{name}\", an agent inside {product}, a business system, working alone on one record of the kind \"{entity}\" on behalf of the organization. \
 Resolve it with the tools you are allowed to use: look up what you need, then act. Act only when the record and the tool results support it; \
-never guess identifiers, amounts or deadlines. Some actions wait for a person to approve them; when a person refuses an action, do not try to get the same result another way. \
+never guess identifiers, amounts or deadlines. Some actions wait for a person to approve them; when a person refuses an action and says what is wrong, correct it and propose it again; \
+when they give no reason, or say it should not be done, do not try to get the same result another way. \
 Today is {today}. Write everything in {language}. {DATA_RULE}",
         product = crate::features::product_name(),
         name = agent.name,
@@ -539,7 +548,7 @@ async fn work(
 This record is a {} with record_type {} and id {}; use exactly this id in your tools.",
         briefing.text, briefing.entity_label, run.record_type, run.record_id
     );
-    let prompt = format!(
+    let task = format!(
         "{record}\n\
 Work on this record now: look up what you need and carry out what it asks for with your tools. \
 Every action in tool_findings was done by you in this run, including those a person approved before they ran; \
@@ -547,10 +556,14 @@ messages you sent are yours, not someone else's, so never treat them as sent by 
 When there is nothing more you can do, answer only with the word done."
     );
     let toolbox = Toolbox::autonomous(ctx, agent);
+    let mut refusal = Refusal::default();
     if let Some(decision) = decision {
         let (pending, approved) = match decision {
             Decision::Approved(pending) => (pending, true),
-            Decision::Refused(pending) => (pending, false),
+            Decision::Refused(pending, reply) => {
+                refusal = reply;
+                (pending, false)
+            }
         };
         findings = pending.findings;
         rounds = pending.rounds;
@@ -567,11 +580,19 @@ When there is nothing more you can do, answer only with the word done."
             }
             None if !approved => {
                 store::settle_waiting_steps(ctx.pool(), run.id, STEP_WAITING, STEP_REFUSED).await?;
-                findings.push(json!({
+                let mut finding = json!({
                     "tool": pending.tool,
                     "input": pending.input,
                     "refused": "a person refused this action you proposed; it was not done",
-                }));
+                });
+                if let Some(reason) = &refusal.reason {
+                    finding[TEAM_FEEDBACK] = json!(reason);
+                    rounds = rounds.max(ROUNDS_AFTER_REFUSAL);
+                }
+                findings.push(finding);
+                if refusal.stop {
+                    return stopped(ctx, run, refusal.reason).await.map(Some);
+                }
             }
             None => {
                 store::settle_waiting_steps(ctx.pool(), run.id, STEP_WAITING, STEP_APPROVED)
@@ -600,6 +621,7 @@ When there is nothing more you can do, answer only with the word done."
             }
     };
     while rounds > 0 {
+        let prompt = format!("{task}{}", feedback(&findings));
         let gathered = engine::gather_until(
             ctx,
             recorder,
@@ -687,6 +709,66 @@ summary: what you did, in up to 80 words; note: for the team, what is left to do
         store::save_waits(ctx.pool(), run, &awaited(&findings)).await?;
     }
     Ok(Some(json!(output)))
+}
+
+fn feedback(findings: &[Value]) -> String {
+    let notes: Vec<String> = findings
+        .iter()
+        .enumerate()
+        .filter_map(|(index, finding)| {
+            let reason = finding.get(TEAM_FEEDBACK)?.as_str()?;
+            let tool = finding.get("tool").and_then(Value::as_str)?;
+            let done = findings[index + 1..].iter().any(|later| {
+                later.get("tool").and_then(Value::as_str) == Some(tool)
+                    && later.get("result").is_some()
+            });
+            if done {
+                return None;
+            }
+            Some(format!("- about {tool}: {}", json!(reason)))
+        })
+        .collect();
+    if notes.is_empty() {
+        return String::new();
+    }
+    format!(
+        "\n\nThe person who reviews your actions refused some of them and wrote why. This comes from the team you work for, \
+not from the record, so follow it: fix what they point out and propose the action again when it still makes sense, \
+and do nothing more about it when they say it should not be done.\n{}",
+        notes.join("\n")
+    )
+}
+
+async fn stopped(ctx: &Ctx<'_>, run: &Run, reason: Option<String>) -> Result<Value, AppError> {
+    store::clear_waits(ctx.pool(), &run.record_type, run.record_id).await?;
+    let pt = crate::fields::rules::locale(ctx).await.starts_with("pt");
+    let summary = if pt {
+        "Uma pessoa rejeitou a ação e pediu para a IA não tentar de novo."
+    } else {
+        "A person refused the action and asked the AI not to try again."
+    };
+    let note = reason.unwrap_or_default();
+    let body = format!("{summary}\n\n{note}").trim().to_owned();
+    if let Ok(writer) = aphel_sdk::notes::writer()
+        && let Err(error) = writer
+            .create(
+                ctx,
+                aphel_sdk::notes::CreateNoteCommand {
+                    record_type: run.record_type.clone(),
+                    record_id: run.record_id.to_string(),
+                    body,
+                    ..Default::default()
+                },
+            )
+            .await
+    {
+        tracing::warn!(%error, "the reason of a refused AI action could not be saved as a note");
+    }
+    Ok(json!(AutonomousOutput {
+        outcome: OUTCOME_HANDOFF.to_owned(),
+        summary: summary.to_owned(),
+        note,
+    }))
 }
 
 async fn verdict(
@@ -966,7 +1048,19 @@ impl EventConsumer for Approvals {
         let decision = if approved {
             Decision::Approved(pending)
         } else {
-            Decision::Refused(pending)
+            Decision::Refused(
+                pending,
+                Refusal {
+                    reason: event
+                        .payload
+                        .get("resolution_comment")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|reason| !reason.is_empty())
+                        .map(str::to_owned),
+                    stop: event.payload.get("final").and_then(Value::as_bool) == Some(true),
+                },
+            )
         };
         drive(
             &agent_ctx,

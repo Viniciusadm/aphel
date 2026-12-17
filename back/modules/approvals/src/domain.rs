@@ -351,6 +351,7 @@ pub(crate) struct SubmitApprovalCommand {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(crate) struct DecideCommand {
     pub(crate) comment: Option<String>,
+    pub(crate) is_final: bool,
     pub(crate) ip: Option<String>,
 }
 

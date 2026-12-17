@@ -73,8 +73,8 @@ export const approvalsApi = {
   pendingCount: () => api.get<ApprovalPendingCount>('/v1/approval-requests/pending-count'),
   getRequest: (requestId: string) => api.get<ApprovalRequest>(`/v1/approval-requests/${id(requestId)}`),
   submit: (request: ApprovalSubmissionRequest) => api.post<ApprovalSubmission>('/v1/approval-requests', request),
-  decide: (requestId: string, action: ApprovalDecisionAction, comment: string | null) =>
-    api.post<ApprovalRequest>(`/v1/approval-requests/${id(requestId)}/${action}`, comment ? { comment } : {}),
+  decide: (requestId: string, action: ApprovalDecisionAction, comment: string | null, final = false) =>
+    api.post<ApprovalRequest>(`/v1/approval-requests/${id(requestId)}/${action}`, { ...(comment ? { comment } : {}), ...(final ? { final } : {}) }),
 }
 
 export function useApprovalMoments() {
@@ -151,11 +151,13 @@ export function useApprovalDecision() {
       requestId,
       action,
       comment,
+      final,
     }: {
       requestId: string
       action: ApprovalDecisionAction
       comment: string | null
-    }) => approvalsApi.decide(requestId, action, comment),
+      final?: boolean
+    }) => approvalsApi.decide(requestId, action, comment, final),
     onSuccess: () => invalidate(),
   })
 }

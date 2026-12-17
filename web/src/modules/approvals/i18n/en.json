@@ -87,6 +87,15 @@
       "approve": "Approval recorded",
       "reject": "Request rejected",
       "cancel": "Request cancelled"
+    },
+    "agent": {
+      "description": "The action is not done. The agent reads what you write, fixes it and brings a new version for you to approve.",
+      "placeholder": "What is wrong or what to change. E.g.: the document is from October, not November.",
+      "confirm": "Reject and ask for another",
+      "stop": "Do not try again",
+      "stopHelp": "The agent stops on this record, and the reason becomes a note for the team to continue.",
+      "retrying": "Rejected. The agent will redo it with what you wrote.",
+      "stopped": "Rejected. The agent stopped, and the reason became a note."
     }
   },
   "submit": {

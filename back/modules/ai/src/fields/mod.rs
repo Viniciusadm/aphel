@@ -7,7 +7,7 @@ mod jobs;
 mod learning;
 mod model;
 mod options;
-mod rules;
+pub(crate) mod rules;
 mod section;
 mod store;
 

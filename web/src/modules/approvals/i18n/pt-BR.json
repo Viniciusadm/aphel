@@ -87,6 +87,15 @@
       "approve": "Aprovação registrada",
       "reject": "Pedido rejeitado",
       "cancel": "Pedido cancelado"
+    },
+    "agent": {
+      "description": "A ação não é feita. O agente lê o que você escrever, corrige e traz uma nova versão para você aprovar.",
+      "placeholder": "O que está errado ou o que mudar. Ex.: o documento é de outubro, não de novembro.",
+      "confirm": "Rejeitar e pedir outra",
+      "stop": "Não tentar de novo",
+      "stopHelp": "O agente para neste registro, e o motivo fica como nota para a equipe continuar.",
+      "retrying": "Rejeitado. O agente vai refazer com o que você escreveu.",
+      "stopped": "Rejeitado. O agente parou, e o motivo ficou como nota."
     }
   },
   "submit": {

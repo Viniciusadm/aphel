@@ -465,7 +465,7 @@ async fn approve_approval_request(
     tag = TAG,
     operation_id = "approval_requests_reject",
     security(("session_cookie" = [])),
-    description = "Rejects the request as an approver of the current step (`approval.rejected`, requester notified). `comment` is required.",
+    description = "Rejects the request as an approver of the current step (`approval.rejected`, requester notified). `comment` is required. When an AI agent asked, it reads the comment and tries again; with `final` it stops and the comment becomes a note on the record.",
     params(("request_id" = String, Path, description = "Approval request id")),
     request_body = ApprovalDecisionRequest,
     responses(
@@ -1088,12 +1088,15 @@ impl ApprovalSubmitRequest {
 #[serde(deny_unknown_fields)]
 pub(crate) struct ApprovalDecisionRequest {
     pub(crate) comment: Option<String>,
+    #[serde(default, rename = "final")]
+    pub(crate) is_final: bool,
 }
 
 impl ApprovalDecisionRequest {
     pub(crate) fn into_command(self, ip: Option<String>) -> DecideCommand {
         DecideCommand {
             comment: self.comment,
+            is_final: self.is_final,
             ip,
         }
     }

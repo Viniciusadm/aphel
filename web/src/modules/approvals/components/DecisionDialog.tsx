@@ -6,6 +6,8 @@ import {
   Dialog,
   DialogContent,
 } from '@/components/ui/dialog'
+import { ToggleField } from '@/components/ui/toggle-field'
+import { AGENT_ACTION_MOMENT } from './AgentActionsCount'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast-store'
 import {useApprovalDecision, type ApprovalDecisionAction} from '@/sdk'
@@ -42,7 +44,9 @@ function DecisionForm({ request, action, onOpenChange, onDone }: DecisionFormPro
   const [comment, setComment] = useState('')
   const [missing, setMissing] = useState(false)
   const decision = useApprovalDecision()
+  const [final, setFinal] = useState(false)
   const required = action === 'reject'
+  const agent = required && request.moment === AGENT_ACTION_MOMENT
 
   const submit = async () => {
     const trimmed = comment.trim()
@@ -55,8 +59,9 @@ function DecisionForm({ request, action, onOpenChange, onDone }: DecisionFormPro
         requestId: request.id,
         action,
         comment: trimmed || null,
+        final: agent && final,
       })
-      toast({ title: t(`decision.done.${action}`), variant: 'success' })
+      toast({ title: t(agent ? (final ? 'decision.agent.stopped' : 'decision.agent.retrying') : `decision.done.${action}`), variant: 'success' })
       onOpenChange(false)
       onDone?.(updated)
     } catch (error) {
@@ -73,16 +78,16 @@ function DecisionForm({ request, action, onOpenChange, onDone }: DecisionFormPro
         void submit()
       }}
       title={<>{t(`decision.${action}.title`)}</>}
-      description={<>{t(`decision.${action}.description`, { name: request.policy_name })}</>}
+      description={<>{agent ? t('decision.agent.description') : t(`decision.${action}.description`, { name: request.policy_name })}</>}
       cancelLabel={t('actions.close')}
-      submitLabel={<>{t(`decision.${action}.confirm`)}</>}
+      submitLabel={<>{agent && !final ? t('decision.agent.confirm') : t(`decision.${action}.confirm`)}</>}
       onCancel={() => onOpenChange(false)}
       pending={decision.isPending}
       submitDisabled={decision.isPending}
     >
       <Field label={required ? t('decision.commentRequired') : t('decision.comment')}>
         {(control) => <>
-          <Textarea placeholder={t('placeholders.comment')}
+          <Textarea placeholder={t(agent ? 'decision.agent.placeholder' : 'placeholders.comment')}
           {...control}
           value={comment}
           rows={4}
@@ -101,6 +106,7 @@ function DecisionForm({ request, action, onOpenChange, onDone }: DecisionFormPro
         )}
         </>}
       </Field>
+      {agent && <ToggleField label={t('decision.agent.stop')} description={t('decision.agent.stopHelp')} checked={final} onCheckedChange={setFinal} />}
     </DialogForm>
   )
 }
