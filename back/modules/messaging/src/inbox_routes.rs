@@ -19,6 +19,7 @@ use aphel_sdk::platform::application::access::Authorizer;
 use aphel_sdk::platform::application::shared::{FieldChange, RecordRef, RecordType};
 use aphel_sdk::platform::domain::access::AccessScope;
 
+use crate::access::{self, Reach};
 use crate::actor::scope_for_user;
 use crate::errors::{
     ATTACHMENT_NOT_FOUND, INVALID_ASSIGNEE, INVALID_QUERY, RECORD_NOT_ACCESSIBLE,
@@ -372,8 +373,24 @@ async fn list_conversations(
 ) -> Result<Json<Page<ConversationSummary>>, ApiError> {
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
-    scope.require(&VIEW)?;
+    let reach = Reach::of(scope, &VIEW)?;
     let (mut filter, page, per_page) = parse_filter(scope, &params)?;
+    filter.reach = match &filter.linked {
+        Some(record)
+            if aphel_sdk::messaging::owns_conversations(record.record_type.as_str())
+                && aphel_sdk::records::accessible_record(
+                    &ctx,
+                    record.record_type.as_str(),
+                    &record.record_id.to_string(),
+                    aphel_sdk::records::RecordAccess::Read,
+                )
+                .await
+                .is_ok() =>
+        {
+            Reach::All
+        }
+        _ => reach,
+    };
     if filter.linked.is_none() {
         filter.hidden = aphel_sdk::messaging::sender_rules(&ctx).await;
     }
@@ -427,11 +444,9 @@ async fn get_conversation(
 ) -> Result<Json<Data<ConversationDetail>>, ApiError> {
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
-    scope.require(&VIEW)?;
     let pool = ctx.pool().clone();
-    let conversation = store::find_conversation(&pool, parse_id(&id)?)
-        .await?
-        .ok_or_else(conversation_not_found)?;
+    let conversation = access::conversation(&ctx, &VIEW, parse_id(&id)?).await?;
+    let transfer = crate::transfer::info(&ctx, &conversation).await?;
     let (messages, total_messages) =
         store::list_messages(&pool, conversation.id, MESSAGE_LIMIT).await?;
     let ids: Vec<Uuid> = messages.iter().map(|message| message.id).collect();
@@ -444,6 +459,7 @@ async fn get_conversation(
                 .map(|message| message_item(message, attachments.clone()))
                 .collect(),
             total_messages,
+            transfer,
         },
     }))
 }
@@ -495,20 +511,52 @@ async fn mailboxes(
         }
     }
     let channels = store::list_channels(ctx.pool()).await?;
+    let find = |id: Uuid| channels.iter().find(|channel| channel.id == id);
+    let reply = match Reach::granted(ctx.scope, &VIEW) {
+        Some(_) => Reach::granted(ctx.scope, &REPLY),
+        None => None,
+    };
+    let targets = channels
+        .iter()
+        .filter(|channel| crate::transfer::transferable(channel))
+        .count();
     let mut seen = HashSet::new();
     let mut data = Vec::new();
-    for (record, channel) in store::mailboxes_of(ctx.pool(), &records).await? {
-        if let Some(channel) = channels.iter().find(|item| item.id == channel)
-            && seen.insert((record.record_type.as_str().to_owned(), record.record_id))
-        {
-            data.push(ReceivingMailbox {
-                record_type: record.record_type.as_str().to_owned(),
-                record_id: record.record_id,
-                name: channel.name.clone(),
-                address: channel.address(),
-                kind: channel.kind.clone(),
-            });
+    for found in store::mailboxes_of(ctx.pool(), &records).await? {
+        let (Some(received_in), Some(current)) = (find(found.received_in), find(found.channel_id))
+        else {
+            continue;
+        };
+        if !seen.insert((
+            found.record.record_type.as_str().to_owned(),
+            found.record.record_id,
+        )) {
+            continue;
         }
+        let movable = targets > 1
+            && aphel_sdk::messaging::compiled_channel_provider(current.kind.as_str())
+                .is_some_and(|provider| provider.uses_references());
+        let can_transfer = match &reply {
+            Some(Reach::All) => movable,
+            Some(reach) if movable => {
+                match store::find_conversation(ctx.pool(), found.conversation_id).await? {
+                    Some(conversation) => access::can_access(&ctx, reach, &conversation).await?,
+                    None => false,
+                }
+            }
+            _ => false,
+        };
+        data.push(ReceivingMailbox {
+            record_type: found.record.record_type.as_str().to_owned(),
+            record_id: found.record.record_id,
+            name: received_in.name.clone(),
+            address: received_in.address(),
+            kind: received_in.kind.clone(),
+            conversation_id: found.conversation_id,
+            channel_id: current.id,
+            moved_to: (current.id != received_in.id).then(|| crate::transfer::reference(current)),
+            can_transfer,
+        });
     }
     Ok(Json(Data { data }))
 }
@@ -535,8 +583,8 @@ async fn message_html(
     Path((id, message_id)): Path<(String, String)>,
 ) -> Result<Json<Data<FormattedMessage>>, ApiError> {
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
-    tenant.scope.require(&VIEW)?;
-    let html = store::message_html(ctx.pool(), parse_id(&id)?, parse_id(&message_id)?)
+    let conversation = access::conversation(&ctx, &VIEW, parse_id(&id)?).await?;
+    let html = store::message_html(ctx.pool(), conversation.id, parse_id(&message_id)?)
         .await?
         .ok_or_else(conversation_not_found)?;
     Ok(Json(Data {
@@ -569,11 +617,11 @@ async fn reply(
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
     scope.require(&VIEW)?;
-    scope.require(&REPLY)?;
+    let conversation = access::conversation(&ctx, &REPLY, parse_id(&id)?).await?;
     let (_, _, message) = sending::queue_reply(
         &ctx,
         scope,
-        parse_id(&id)?,
+        conversation.id,
         &request.body,
         request.content.unwrap_or_default(),
     )
@@ -670,8 +718,7 @@ async fn assign(
 ) -> Result<Json<Data<ConversationSummary>>, ApiError> {
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
-    scope.require(&REPLY)?;
-    let id = parse_id(&id)?;
+    let id = access::conversation(&ctx, &REPLY, parse_id(&id)?).await?.id;
     if let Some(user_id) = request.user_id {
         let member = scope_for_user(&ctx, user_id)
             .await?
@@ -722,8 +769,7 @@ async fn take_over(
 ) -> Result<Json<Data<ConversationSummary>>, ApiError> {
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
-    scope.require(&REPLY)?;
-    let id = parse_id(&id)?;
+    let id = access::conversation(&ctx, &REPLY, parse_id(&id)?).await?.id;
     let user_id = Uuid::parse_str(scope.user_id().as_str()).ok();
     let conversation = mutate(
         &ctx,
@@ -771,12 +817,12 @@ async fn change_status(
 ) -> Result<Json<Data<ConversationSummary>>, ApiError> {
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
-    scope.require(&REPLY)?;
+    let id = access::conversation(&ctx, &REPLY, parse_id(&id)?).await?.id;
     let status = request.status.as_str();
     let conversation = mutate(
         &ctx,
         scope,
-        parse_id(&id)?,
+        id,
         CONVERSATION_STATUS_CHANGED,
         |conversation| {
             if conversation.status == status {
@@ -819,11 +865,8 @@ async fn link(
 ) -> Result<Json<Data<ConversationSummary>>, ApiError> {
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
-    scope.require(&REPLY)?;
-    let id = parse_id(&id)?;
-    let current = store::find_conversation(ctx.pool(), id)
-        .await?
-        .ok_or_else(conversation_not_found)?;
+    let current = access::conversation(&ctx, &REPLY, parse_id(&id)?).await?;
+    let id = current.id;
     let mut violations = Vec::new();
     let mut wanted: Vec<RecordRef> = Vec::new();
     for (index, target) in request.links.iter().enumerate() {
@@ -907,12 +950,8 @@ async fn mark_read(
 ) -> Result<StatusCode, ApiError> {
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
-    scope.require(&VIEW)?;
-    let pool = ctx.pool().clone();
-    let conversation = store::find_conversation(&pool, parse_id(&id)?)
-        .await?
-        .ok_or_else(conversation_not_found)?;
-    store::mark_conversation_read(&pool, conversation.id).await?;
+    let conversation = access::conversation(&ctx, &VIEW, parse_id(&id)?).await?;
+    store::mark_conversation_read(ctx.pool(), conversation.id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -942,6 +981,12 @@ async fn download_attachment(
     let item = crate::store::attachments::find(ctx.pool(), id)
         .await?
         .ok_or_else(not_found)?;
+    let message = store::find_message(ctx.pool(), item.message_id)
+        .await?
+        .ok_or_else(not_found)?;
+    access::conversation(&ctx, &VIEW, message.conversation_id)
+        .await
+        .map_err(|_| not_found())?;
     let file = match item.file_id {
         Some(file_id) => aphel_sdk::files::find(ctx.pool(), file_id).await?,
         None => None,

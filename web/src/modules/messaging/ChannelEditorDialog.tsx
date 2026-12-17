@@ -1,6 +1,7 @@
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { NativeSelect } from '@/components/ui/native-select'
+import { Notice } from '@/components/ui/notice'
 import { ExternalLink } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { isApiError } from '@/api'
@@ -19,7 +20,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { MaskedInput } from '@/components/ui/masked-input'
 import { PhoneFieldInput } from '@/components/fields/LazyPhoneFieldInput'
-import { useRecordFormatting } from '@/sdk'
+import { CheckboxList } from '@/components/ui/checkbox-list'
+import { useOrganizationTeams, useRecordFormatting } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { MESSAGING_KEY, messagingApi, type Channel, type ChannelBody, type ChannelKind, type ChannelDefinition, useChannelProviders, channelText } from './api'
 import { Field } from '@/components/ui/field'
@@ -106,6 +108,8 @@ function ChannelForm({
   const [actingUserId, setActingUserId] = useState<string | null>(channel?.acting_user_id ?? null)
   const [config, setConfig] = useState<Record<string, string>>(() => initialConfig(editing, provider))
   const formatting = useRecordFormatting()
+  const teams = useOrganizationTeams()
+  const [teamIds, setTeamIds] = useState<string[]>(channel?.team_ids ?? [])
   const [secrets, setSecrets] = useState<Record<string, string>>({})
   const [clearSecrets, setClearSecrets] = useState<string[]>([])
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -136,6 +140,7 @@ function ChannelForm({
       ),
       secrets: Object.fromEntries(Object.entries(secrets).filter(([, value]) => value.trim() !== '')),
       clear_secrets: clearSecrets,
+      team_ids: teamIds,
       ...(phoneChannel
         ? {
             notices: {
@@ -296,6 +301,33 @@ function ChannelForm({
             />
           ))}
         </div>
+      </FormSection>
+
+      <FormSection title={t('editor.sections.access')} description={t('editor.sections.accessHelp')}>
+        <CheckboxList
+          legend={t('editor.teams')}
+          options={(teams.data ?? []).map((team) => ({ value: team.id, label: team.name }))}
+          value={teamIds}
+          onValueChange={setTeamIds}
+          empty={teams.isPending ? t('editor.teamsLoading') : t('editor.teamsEmpty')}
+        />
+        {errors.team_ids && <p role="alert" className="text-sm text-destructive">{errors.team_ids}</p>}
+        {teamIds.length === 0 && <Notice>{t('editor.teamsNone')}</Notice>}
+        {teamIds.length > 1 && (
+          <Field id={`${prefix}-main-team`} label={t('editor.mainTeam')} description={t('editor.mainTeamHelp')}>
+            <NativeSelect
+              id={`${prefix}-main-team`}
+              value={teamIds[0]}
+              onValueChange={(main) => setTeamIds((current) => [main, ...current.filter((id) => id !== main)])}
+            >
+              {teamIds.map((id) => (
+                <option key={id} value={id}>
+                  {teams.data?.find((team) => team.id === id)?.name ?? ''}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+        )}
       </FormSection>
 
       <FormSection title={t('editor.sections.options')}>

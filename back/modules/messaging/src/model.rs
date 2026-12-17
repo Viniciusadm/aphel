@@ -37,6 +37,9 @@ pub(crate) struct ChannelRequest {
     pub(crate) clear_secrets: Vec<String>,
     #[serde(default)]
     pub(crate) notices: Option<ChannelNotices>,
+    #[serde(default)]
+    #[schema(value_type = Option<Vec<String>>)]
+    pub(crate) team_ids: Option<Vec<Uuid>>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -61,6 +64,8 @@ pub(crate) struct ChannelResponse {
     pub(crate) secrets: Option<BTreeMap<String, bool>>,
     pub(crate) webhook_url: Option<String>,
     pub(crate) notices: ChannelNotices,
+    #[schema(value_type = Vec<String>)]
+    pub(crate) team_ids: Vec<Uuid>,
     pub(crate) created_at: String,
     pub(crate) updated_at: String,
 }
@@ -165,6 +170,50 @@ pub(crate) struct ReceivingMailbox {
     pub(crate) address: String,
     #[schema(value_type = String, example = "email")]
     pub(crate) kind: aphel_sdk::messaging::ChannelKind,
+    #[schema(value_type = String)]
+    pub(crate) conversation_id: Uuid,
+    #[schema(value_type = String)]
+    pub(crate) channel_id: Uuid,
+    pub(crate) moved_to: Option<ChannelReference>,
+    pub(crate) can_transfer: bool,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct ChannelReference {
+    #[schema(value_type = String)]
+    pub(crate) id: Uuid,
+    #[schema(example = "Departamento Pessoal")]
+    pub(crate) name: String,
+    #[schema(example = "dp@example.com")]
+    pub(crate) address: String,
+    #[schema(value_type = String, example = "email")]
+    pub(crate) kind: ChannelKind,
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct TransferRequest {
+    #[schema(value_type = String)]
+    pub(crate) channel_id: Uuid,
+    #[serde(default)]
+    #[schema(example = "Pedido de folha enviado ao e-mail do fiscal")]
+    pub(crate) reason: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct TransferResult {
+    pub(crate) channel: ChannelReference,
+    pub(crate) visible: bool,
+    pub(crate) undo_until: String,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct TransferInfo {
+    pub(crate) received_in: ChannelReference,
+    pub(crate) reason: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub(crate) moved_by: Option<Uuid>,
+    pub(crate) moved_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -228,6 +277,7 @@ pub(crate) struct ConversationDetail {
     pub(crate) conversation: ConversationSummary,
     pub(crate) messages: Vec<MessageItem>,
     pub(crate) total_messages: u64,
+    pub(crate) transfer: Option<TransferInfo>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

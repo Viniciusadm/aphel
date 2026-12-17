@@ -1,3 +1,4 @@
+pub(crate) mod access;
 mod cli;
 mod handling;
 mod opt_out_http;
@@ -27,6 +28,7 @@ pub(crate) mod sending;
 pub(crate) mod store;
 use store::reference_cleanup;
 pub(crate) mod text;
+pub(crate) mod transfer;
 pub(crate) mod triggers;
 pub(crate) mod webhook_http;
 
@@ -49,7 +51,7 @@ pub(crate) const VIEW: Permission = Permission::from_static("messaging.view");
 pub(crate) const REPLY: Permission = Permission::from_static("messaging.reply");
 pub(crate) const MANAGE_CHANNELS: Permission = Permission::from_static("messaging.manage_channels");
 
-pub(crate) use aphel_sdk::messaging::{MESSAGE_RECEIVED, MESSAGE_SENT};
+pub(crate) use aphel_sdk::messaging::{CONVERSATION_TRANSFERRED, MESSAGE_RECEIVED, MESSAGE_SENT};
 pub(crate) const MESSAGE_FAILED: &str = "message.failed";
 pub(crate) const MESSAGE_STATUS_CHANGED: &str = "message.status_changed";
 pub(crate) const CONVERSATION_ASSIGNED: &str = "conversation.assigned";
@@ -146,7 +148,7 @@ impl Module for MessagingModule {
                 .help("Desligado, o arquivo de áudio é apagado assim que a transcrição dá certo; fica só o texto")
                 .default_value(json!(false)),
             )
-                        .owned_tables(&["messaging_ingest_locks", "messaging_message_html", "communication_opt_outs"])
+                        .owned_tables(&["messaging_ingest_locks", "messaging_message_html", "communication_opt_outs", "messaging_channel_teams", "messaging_transfers"])
             .migration(Migration::new(
                 1,
                 "create messaging channels, conversations and messages",
@@ -178,6 +180,11 @@ impl Module for MessagingModule {
                 "formatted version of received messages",
                 include_str!("../migrations/0007_message_html.sql"),
             ))
+            .migration(Migration::new(
+                8,
+                "teams of each channel and transfers between channels",
+                include_str!("../migrations/0008_channel_teams.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -207,7 +214,14 @@ impl Module for MessagingModule {
         app.contribute::<dyn aphel_sdk::notifications::NotificationTexts>(std::sync::Arc::new(
             notifications::ConversationNotificationTexts,
         ));
-        for kind in [notifications::NEW_MESSAGE, notifications::ASSIGNED] {
+        app.contribute::<dyn aphel_sdk::timeline::TimelineEventExtension>(std::sync::Arc::new(
+            store::access::ConversationTimeline,
+        ));
+        for kind in [
+            notifications::NEW_MESSAGE,
+            notifications::ASSIGNED,
+            notifications::TRANSFERRED,
+        ] {
             app.contribute(std::sync::Arc::new(
                 aphel_sdk::notifications::NotificationKindDefinition::new(kind).push_by_default(),
             ));
@@ -227,14 +241,18 @@ impl Module for MessagingModule {
             TAG,
             "Shared inbox for the channels contributed by modules and plugins",
         )
-        .routes(|_| channel_routes::router().merge(inbox_routes::router()))
+        .routes(|_| {
+            channel_routes::router()
+                .merge(inbox_routes::router())
+                .merge(transfer::router())
+        })
         .public_routes(|_| webhook_http::router())
         .triggers(triggers::messaging_triggers())
         .action(std::sync::Arc::new(automation::SendMessage))
         .action(std::sync::Arc::new(outbound_action::SendToPhone))
         .worker(jobs::messaging_worker);
-        app.permission(PermissionDefinition::administrative(VIEW));
-        app.permission(PermissionDefinition::administrative(REPLY));
+        app.permission(PermissionDefinition::record(VIEW));
+        app.permission(PermissionDefinition::record(REPLY));
         app.permission(PermissionDefinition::administrative(MANAGE_CHANNELS));
         exposed_operations::register(app);
         Ok(())

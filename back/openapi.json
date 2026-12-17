@@ -39547,7 +39547,7 @@
         "operationId": "messaging_list_channels",
         "responses": {
           "200": {
-            "description": "Channels of the installation. `config`, `secrets` (only whether each credential is configured), `last_error` and `webhook_url` come only with `messaging.manage_channels`",
+            "description": "Channels the user can see: every channel with `messaging.manage_channels` or the organization scope of `messaging.view`, otherwise the ones of the user's teams. `config`, `secrets` (only whether each credential is configured), `last_error` and `webhook_url` come only with `messaging.manage_channels`",
             "content": {
               "application/json": {
                 "schema": {
@@ -40884,6 +40884,206 @@
         "x-aphel-module": "messaging"
       }
     },
+    "/api/v1/messaging/conversations/{id}/transfer": {
+      "post": {
+        "tags": [
+          "messaging"
+        ],
+        "operationId": "messaging_transfer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The conversation now belongs to the other mailbox: its teams see it, replies leave from its address and new messages of the same thread join it, whichever address they were sent to. The assignee is removed when that person cannot see the new mailbox. Publishes `conversation.transferred`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_TransferResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `messaging.reply` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown conversation, or one the user cannot see (`messaging_conversation_not_found`), or unknown channel (`messaging_channel_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Same mailbox, inactive channel or a channel that is not a mailbox (`messaging_transfer_invalid` with `details.fields`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "messaging"
+      }
+    },
+    "/api/v1/messaging/conversations/{id}/transfer/undo": {
+      "post": {
+        "tags": [
+          "messaging"
+        ],
+        "operationId": "messaging_transfer_undo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation is back in the previous mailbox, with its previous assignee. Only whoever transferred it, for 10 minutes and while nobody replied, even without access to the new mailbox. Publishes `conversation.transferred` with `undone`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_TransferResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `messaging.reply` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Too late, already answered or made by someone else (`messaging_transfer_undo_unavailable`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "messaging"
+      }
+    },
     "/api/v1/messaging/mailboxes": {
       "get": {
         "tags": [
@@ -40957,6 +41157,55 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Data_Vec_ChannelDefinition"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "messaging"
+      }
+    },
+    "/api/v1/messaging/transfer-targets": {
+      "get": {
+        "tags": [
+          "messaging"
+        ],
+        "operationId": "messaging_transfer_targets",
+        "responses": {
+          "200": {
+            "description": "Active mailboxes a conversation can be transferred to, including the ones the user cannot read: only name and address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ChannelReference"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `messaging.reply` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -87233,6 +87482,32 @@
           }
         }
       },
+      "ChannelReference": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "address",
+          "kind"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "dp@example.com"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "example": "email"
+          },
+          "name": {
+            "type": "string",
+            "example": "Departamento Pessoal"
+          }
+        }
+      },
       "ChannelRequest": {
         "type": "object",
         "required": [
@@ -87293,6 +87568,15 @@
             "propertyNames": {
               "type": "string"
             }
+          },
+          "team_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -87307,6 +87591,7 @@
           "status",
           "created_by",
           "notices",
+          "team_ids",
           "created_at",
           "updated_at"
         ],
@@ -87380,6 +87665,12 @@
           "status": {
             "type": "string",
             "example": "active"
+          },
+          "team_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "updated_at": {
             "type": "string"
@@ -89232,6 +89523,16 @@
             "type": "integer",
             "format": "int64",
             "minimum": 0
+          },
+          "transfer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferInfo"
+              }
+            ]
           }
         }
       },
@@ -94614,6 +94915,7 @@
               "status",
               "created_by",
               "notices",
+              "team_ids",
               "created_at",
               "updated_at"
             ],
@@ -94687,6 +94989,12 @@
               "status": {
                 "type": "string",
                 "example": "active"
+              },
+              "team_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               },
               "updated_at": {
                 "type": "string"
@@ -95616,6 +95924,16 @@
                 "type": "integer",
                 "format": "int64",
                 "minimum": 0
+              },
+              "transfer": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TransferInfo"
+                  }
+                ]
               }
             }
           }
@@ -107113,6 +107431,33 @@
           }
         }
       },
+      "Data_TransferResult": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "channel",
+              "visible",
+              "undo_until"
+            ],
+            "properties": {
+              "channel": {
+                "$ref": "#/components/schemas/ChannelReference"
+              },
+              "undo_until": {
+                "type": "string"
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
       "Data_TrashItemResponse": {
         "type": "object",
         "required": [
@@ -108664,6 +109009,43 @@
                     "string",
                     "null"
                   ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_ChannelReference": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "address",
+                "kind"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string",
+                  "example": "dp@example.com"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "example": "email"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Departamento Pessoal"
                 }
               }
             }
@@ -112355,16 +112737,38 @@
                 "record_id",
                 "name",
                 "address",
-                "kind"
+                "kind",
+                "conversation_id",
+                "channel_id",
+                "can_transfer"
               ],
               "properties": {
                 "address": {
                   "type": "string",
                   "example": "dp@example.com"
                 },
+                "can_transfer": {
+                  "type": "boolean"
+                },
+                "channel_id": {
+                  "type": "string"
+                },
+                "conversation_id": {
+                  "type": "string"
+                },
                 "kind": {
                   "type": "string",
                   "example": "email"
+                },
+                "moved_to": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ChannelReference"
+                    }
+                  ]
                 },
                 "name": {
                   "type": "string",
@@ -129110,6 +129514,7 @@
                 "status",
                 "created_by",
                 "notices",
+                "team_ids",
                 "created_at",
                 "updated_at"
               ],
@@ -129183,6 +129588,12 @@
                 "status": {
                   "type": "string",
                   "example": "active"
+                },
+                "team_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 },
                 "updated_at": {
                   "type": "string"
@@ -140016,16 +140427,38 @@
           "record_id",
           "name",
           "address",
-          "kind"
+          "kind",
+          "conversation_id",
+          "channel_id",
+          "can_transfer"
         ],
         "properties": {
           "address": {
             "type": "string",
             "example": "dp@example.com"
           },
+          "can_transfer": {
+            "type": "boolean"
+          },
+          "channel_id": {
+            "type": "string"
+          },
+          "conversation_id": {
+            "type": "string"
+          },
           "kind": {
             "type": "string",
             "example": "email"
+          },
+          "moved_to": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChannelReference"
+              }
+            ]
           },
           "name": {
             "type": "string",
@@ -146469,6 +146902,71 @@
           },
           "key": {
             "type": "string"
+          }
+        }
+      },
+      "TransferInfo": {
+        "type": "object",
+        "required": [
+          "received_in",
+          "moved_at"
+        ],
+        "properties": {
+          "moved_at": {
+            "type": "string"
+          },
+          "moved_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "received_in": {
+            "$ref": "#/components/schemas/ChannelReference"
+          }
+        }
+      },
+      "TransferRequest": {
+        "type": "object",
+        "required": [
+          "channel_id"
+        ],
+        "properties": {
+          "channel_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Pedido de folha enviado ao e-mail do fiscal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransferResult": {
+        "type": "object",
+        "required": [
+          "channel",
+          "visible",
+          "undo_until"
+        ],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ChannelReference"
+          },
+          "undo_until": {
+            "type": "string"
+          },
+          "visible": {
+            "type": "boolean"
           }
         }
       },

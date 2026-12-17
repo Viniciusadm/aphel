@@ -29,7 +29,7 @@ These modules are optional. An administrator can turn them on from [Modules](/_a
 | `sequences.read` | See sequences and their enrollments. Granted by default to admin, manager and member. |
 | `sequences.enroll` | Enroll contacts, pause, resume and remove enrollments. Granted by default to admin, manager and member. |
 | `sequences.manage` | Create, edit and delete sequences. Granted by default to admin only. |
-| `messaging.view`, `messaging.reply`, `messaging.manage_channels` | See, reply to and manage channels of the shared inbox. |
+| `messaging.view`, `messaging.reply`, `messaging.manage_channels` | See, reply to and manage channels of the shared inbox. The first two take a scope: with **Team**, a person sees only the channels of their teams. |
 
 To read or send on a record you must also be able to read that record.
 
@@ -177,6 +177,8 @@ If the `messaging` module is active, **Inbox** (under **My work**, at the messag
 - Images, documents, audio and video sent by the customer appear in the message and can be downloaded. Audio is transcribed when an AI provider is set up; by default the audio file is removed after the transcription and only the text stays (module settings **Transcribe audio messages** and **Keep audio after transcription**).
 - Reply from the panel. WhatsApp only accepts free text within 24 hours of the customer's last message; after that you must use an approved template.
 - You are notified when a message arrives in a conversation assigned to you and when someone assigns you a conversation.
+- **Mailboxes by team:** each channel can have teams (**Who sees it**, in the channel settings). A role with the **Team** scope in **See conversations** shows only the channels of the person's teams, plus conversations assigned to them and the ones linked to a ticket they can read. Roles with the full scope see every channel, and a channel without a team is seen only by them.
+- **Transfer** moves an email conversation to another mailbox: that mailbox's teams see it, replies leave from its address, and new messages of the thread join it even when sent to the old address. The main team of the mailbox is notified. Whoever transferred it can undo it for 10 minutes, while nobody replied.
 - Automations can use the triggers **Message received**, **Message sent** and **Conversation linked** on any record, and the action **Send message**, which writes in the most recent conversation linked to the record. Outside the WhatsApp 24-hour window the action sends the approved template set on it, when there is one.
 - **Channels** (needs `messaging.manage_channels`) connects WhatsApp numbers and mailboxes. An organization can have at most 50 channels, and a channel with conversations can only be deactivated, not deleted.
 

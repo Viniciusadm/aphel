@@ -16,7 +16,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { formatDateTime, useRecordFormatting } from '@/sdk'
+import { formatDateTime, useOrganizationTeams, useRecordFormatting } from '@/sdk'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import {
   useChannelProviders,
@@ -184,6 +184,8 @@ function ChannelRow({
 }) {
   const t = useModuleTranslation(MESSAGING_KEY)
   const formatting = useRecordFormatting()
+  const teams = useOrganizationTeams()
+  const teamNames = (channel.team_ids ?? []).map((id) => teams.data?.find((team) => team.id === id)?.name).filter(Boolean)
   const [testing, setTesting] = useState(false)
   const runTest = useChannelTest()
 
@@ -204,7 +206,12 @@ function ChannelRow({
       <TableCell>
         <div className="flex min-w-0 items-center gap-2.5">
           <ChannelIcon kind={channel.kind} className="size-5 shrink-0 text-muted-foreground" />
-          <span className="truncate font-medium">{channel.name}</span>
+          <span className="grid min-w-0">
+            <span className="truncate font-medium">{channel.name}</span>
+            <span className="text-xs text-muted-foreground">
+              {(channel.team_ids ?? []).length === 0 ? t('channels.noTeams') : teamNames.join(', ')}
+            </span>
+          </span>
         </div>
       </TableCell>
       <TableCell className="hidden md:table-cell">

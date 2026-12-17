@@ -214,6 +214,16 @@ pub fn is_automatic_message(message_type: &str) -> bool {
 
 pub const HANDLER_KEY: &str = "handler";
 pub const CONVERSATION_RELEASED: &str = "conversation.released";
+pub const CONVERSATION_TRANSFERRED: &str = "conversation.transferred";
+
+pub struct ConversationOwner(pub &'static str);
+
+pub fn owns_conversations(record_type: &str) -> bool {
+    aphel_kernel::modules::app()
+        .contributions::<ConversationOwner>()
+        .iter()
+        .any(|owner| owner.0 == record_type)
+}
 
 pub struct RoutingRequest<'a> {
     pub conversation_id: uuid::Uuid,

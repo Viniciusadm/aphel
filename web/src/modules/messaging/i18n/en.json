@@ -179,7 +179,9 @@
     "smtp_auth_failed": "The SMTP server rejected the user name or password.",
     "smtp_rejected": "The SMTP server rejected the message.",
     "smtp_error": "The SMTP server could not take the message now.",
-    "messaging_provider_unavailable": "This channel provider is unavailable. Enable its module to continue."
+    "messaging_provider_unavailable": "This channel provider is unavailable. Enable its module to continue.",
+    "messaging_transfer_invalid": "Choose another active mailbox.",
+    "messaging_transfer_undo_unavailable": "It can no longer be undone: 10 minutes passed, someone already replied or another person transferred it."
   },
   "channels": {
     "title": "Messaging channels",
@@ -229,7 +231,8 @@
     "webhookAction": "Webhook URL",
     "webhookTitle": "Webhook of {{name}}",
     "webhookDescription": "Register this address at Meta, in the app dashboard (WhatsApp › Configuration), using the same verify token as this channel.",
-    "copy": "Copy"
+    "copy": "Copy",
+    "noTeams": "No team: only people who see every mailbox"
   },
   "editor": {
     "editTitle": "Edit {{name}}",
@@ -253,7 +256,9 @@
       "identityHelp": "How this channel shows up for the team.",
       "connectionHelp": "Number data from Meta. Find it in your app dashboard, under WhatsApp › API Setup.",
       "options": "Options",
-      "advanced": "Advanced"
+      "advanced": "Advanced",
+      "access": "Who sees it",
+      "accessHelp": "Applies to roles with the \"Team\" scope in See conversations. Full scope sees every channel."
     },
     "activeHelp": "Turn off to stop receiving and sending without deleting the history.",
     "guideTitle": {
@@ -290,7 +295,13 @@
     "noticesHelp": "The notifications each team member chooses to get by message go out through this channel, to the phone they set in their notification preferences.",
     "noticeTemplate": "Approved template for notifications",
     "noticeTemplateHelp": "Outside the 24-hour window WhatsApp only delivers templates. Use a template with three variables: title, text and link.",
-    "noticeLanguage": "Template language"
+    "noticeLanguage": "Template language",
+    "teams": "Teams that see this channel",
+    "teamsLoading": "Loading teams…",
+    "teamsEmpty": "No teams yet.",
+    "teamsNone": "Without a team, only people with full scope see the conversations of this channel.",
+    "mainTeam": "Main team",
+    "mainTeamHelp": "Gets the notification and the tickets when a conversation is transferred here."
   },
   "tab": {
     "label": "Conversations",
@@ -307,7 +318,8 @@
     "conversation": {
       "assigned": "Conversation with {{peer}} assigned",
       "status_changed": "Conversation with {{peer}} marked as {{status}}",
-      "linked": "Conversation with {{peer}} linked"
+      "linked": "Conversation with {{peer}} linked",
+      "transferred": "Conversation with {{peer}} transferred to {{name}}"
     }
   },
   "keybindings": {
@@ -373,5 +385,24 @@
     "messaging.view": "See conversations",
     "messaging.reply": "Reply to conversations",
     "messaging.manage_channels": "Manage message channels"
+  },
+  "transfer": {
+    "open": "Transfer",
+    "title": "Transfer to another mailbox",
+    "description": "The team of the chosen mailbox sees the conversation and replies from its address. People who only see the current mailbox stop seeing it.",
+    "target": "New mailbox",
+    "choose": "Choose the mailbox",
+    "noTargets": "There is no other active mailbox.",
+    "reason": "Reason (optional)",
+    "reasonHelp": "The receiving team sees this text in the notification. The customer does not.",
+    "action": "Transfer",
+    "done": "Conversation transferred to {{name}}",
+    "leftYourInbox": "It left your inbox.",
+    "undo": "Undo",
+    "undone": "The conversation is back in {{name}}",
+    "movedTo": "transferred to {{name}}",
+    "movedToBy": "transferred to {{name}} by {{person}}",
+    "receivedIn": "Received at",
+    "reasonLabel": "Transfer reason"
   }
 }

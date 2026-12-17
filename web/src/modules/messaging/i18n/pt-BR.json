@@ -179,7 +179,9 @@
     "smtp_auth_failed": "O servidor SMTP recusou usuário ou senha.",
     "smtp_rejected": "O servidor SMTP recusou a mensagem.",
     "smtp_error": "O servidor SMTP não aceitou a mensagem agora.",
-    "messaging_provider_unavailable": "O provedor deste canal está indisponível. Ative seu módulo para continuar."
+    "messaging_provider_unavailable": "O provedor deste canal está indisponível. Ative seu módulo para continuar.",
+    "messaging_transfer_invalid": "Escolha outra caixa de e-mail ativa.",
+    "messaging_transfer_undo_unavailable": "Não dá mais para desfazer: passaram 10 minutos, alguém já respondeu ou outra pessoa transferiu."
   },
   "channels": {
     "title": "Canais de mensagem",
@@ -229,7 +231,8 @@
     "webhookAction": "URL do webhook",
     "webhookTitle": "Webhook de {{name}}",
     "webhookDescription": "Cadastre este endereço na Meta, no painel do aplicativo (WhatsApp › Configuração), usando o mesmo token de verificação deste canal.",
-    "copy": "Copiar"
+    "copy": "Copiar",
+    "noTeams": "Sem equipe: só quem vê todas as caixas"
   },
   "editor": {
     "editTitle": "Editar {{name}}",
@@ -253,7 +256,9 @@
       "identityHelp": "Como este canal aparece na equipe.",
       "connectionHelp": "Dados do número na Meta. Ficam no painel do seu aplicativo, em WhatsApp › Configuração da API.",
       "options": "Opções",
-      "advanced": "Avançado"
+      "advanced": "Avançado",
+      "access": "Quem vê",
+      "accessHelp": "Vale para os papéis com alcance \"Equipe\" em Ver conversas. Quem tem alcance total vê todos os canais."
     },
     "activeHelp": "Desative para parar de receber e enviar sem apagar o histórico.",
     "guideTitle": {
@@ -290,7 +295,13 @@
     "noticesHelp": "Os avisos que cada pessoa da equipe escolher receber por mensagem saem por este canal, para o telefone que ela cadastrar nas preferências de notificação.",
     "noticeTemplate": "Modelo aprovado para os avisos",
     "noticeTemplateHelp": "Fora da janela de 24 horas o WhatsApp só entrega modelos. Use um modelo com três variáveis: título, texto e link.",
-    "noticeLanguage": "Idioma do modelo"
+    "noticeLanguage": "Idioma do modelo",
+    "teams": "Equipes que veem este canal",
+    "teamsLoading": "Carregando equipes…",
+    "teamsEmpty": "Nenhuma equipe cadastrada.",
+    "teamsNone": "Sem equipe, só quem tem alcance total vê as conversas deste canal.",
+    "mainTeam": "Equipe principal",
+    "mainTeamHelp": "Recebe o aviso e os chamados quando uma conversa é transferida para cá."
   },
   "tab": {
     "label": "Conversas",
@@ -307,7 +318,8 @@
     "conversation": {
       "assigned": "Conversa com {{peer}} atribuída",
       "status_changed": "Conversa com {{peer}} marcada como {{status}}",
-      "linked": "Conversa com {{peer}} vinculada"
+      "linked": "Conversa com {{peer}} vinculada",
+      "transferred": "Conversa com {{peer}} transferida para {{name}}"
     }
   },
   "keybindings": {
@@ -373,5 +385,24 @@
     "messaging.view": "Ver conversas",
     "messaging.reply": "Responder conversas",
     "messaging.manage_channels": "Gerenciar canais de mensagem"
+  },
+  "transfer": {
+    "open": "Transferir",
+    "title": "Transferir para outra caixa",
+    "description": "A equipe da caixa escolhida passa a ver a conversa e responde pelo e-mail dela. Quem só vê a caixa atual deixa de ver.",
+    "target": "Nova caixa",
+    "choose": "Escolha a caixa",
+    "noTargets": "Não há outra caixa de e-mail ativa.",
+    "reason": "Motivo (opcional)",
+    "reasonHelp": "A equipe que recebe vê este texto no aviso. O cliente não vê.",
+    "action": "Transferir",
+    "done": "Conversa transferida para {{name}}",
+    "leftYourInbox": "Ela saiu da sua Caixa de entrada.",
+    "undo": "Desfazer",
+    "undone": "A conversa voltou para {{name}}",
+    "movedTo": "transferida para {{name}}",
+    "movedToBy": "transferida para {{name}} por {{person}}",
+    "receivedIn": "Recebido em",
+    "reasonLabel": "Motivo da transferência"
   }
 }

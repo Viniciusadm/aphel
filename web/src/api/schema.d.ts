@@ -5866,6 +5866,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/conversations/{id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["messaging_transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/conversations/{id}/transfer/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["messaging_transfer_undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messaging/mailboxes": {
         parameters: {
             query?: never;
@@ -5890,6 +5922,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["messaging_providers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/transfer-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messaging_transfer_targets"];
         put?: never;
         post?: never;
         delete?: never;
@@ -13115,6 +13163,15 @@ export interface components {
             };
             value: string;
         };
+        ChannelReference: {
+            /** @example dp@example.com */
+            address: string;
+            id: string;
+            /** @example email */
+            kind: string;
+            /** @example Departamento Pessoal */
+            name: string;
+        };
         ChannelRequest: {
             acting_user_id?: string | null;
             clear_secrets?: string[];
@@ -13127,6 +13184,7 @@ export interface components {
             secrets?: {
                 [key: string]: string;
             };
+            team_ids?: string[] | null;
         };
         ChannelResponse: {
             acting_user_id?: string | null;
@@ -13147,6 +13205,7 @@ export interface components {
             } | null;
             /** @example active */
             status: string;
+            team_ids: string[];
             updated_at: string;
             webhook_url?: string | null;
         };
@@ -13605,6 +13664,7 @@ export interface components {
             messages: components["schemas"]["MessageItem"][];
             /** Format: int64 */
             total_messages: number;
+            transfer?: null | components["schemas"]["TransferInfo"];
         };
         ConversationInput: {
             lines?: components["schemas"]["ConversationLine"][];
@@ -15020,6 +15080,7 @@ export interface components {
                 } | null;
                 /** @example active */
                 status: string;
+                team_ids: string[];
                 updated_at: string;
                 webhook_url?: string | null;
             };
@@ -15243,6 +15304,7 @@ export interface components {
                 messages: components["schemas"]["MessageItem"][];
                 /** Format: int64 */
                 total_messages: number;
+                transfer?: null | components["schemas"]["TransferInfo"];
             };
         };
         Data_ConversationSummary: {
@@ -18157,6 +18219,13 @@ export interface components {
                 reason?: string | null;
             };
         };
+        Data_TransferResult: {
+            data: {
+                channel: components["schemas"]["ChannelReference"];
+                undo_until: string;
+                visible: boolean;
+            };
+        };
         Data_TrashItemResponse: {
             data: {
                 deleted_at: string;
@@ -18568,6 +18637,17 @@ export interface components {
                 rules?: null | components["schemas"]["ChannelRules"];
                 secrets: components["schemas"]["ChannelField"][];
                 webhook_path?: string | null;
+            }[];
+        };
+        Data_Vec_ChannelReference: {
+            data: {
+                /** @example dp@example.com */
+                address: string;
+                id: string;
+                /** @example email */
+                kind: string;
+                /** @example Departamento Pessoal */
+                name: string;
             }[];
         };
         Data_Vec_ClockResponse: {
@@ -19521,8 +19601,12 @@ export interface components {
             data: {
                 /** @example dp@example.com */
                 address: string;
+                can_transfer: boolean;
+                channel_id: string;
+                conversation_id: string;
                 /** @example email */
                 kind: string;
+                moved_to?: null | components["schemas"]["ChannelReference"];
                 /** @example Departamento Pessoal */
                 name: string;
                 record_id: string;
@@ -23931,6 +24015,7 @@ export interface components {
                 } | null;
                 /** @example active */
                 status: string;
+                team_ids: string[];
                 updated_at: string;
                 webhook_url?: string | null;
             }[];
@@ -26628,8 +26713,12 @@ export interface components {
         ReceivingMailbox: {
             /** @example dp@example.com */
             address: string;
+            can_transfer: boolean;
+            channel_id: string;
+            conversation_id: string;
             /** @example email */
             kind: string;
+            moved_to?: null | components["schemas"]["ChannelReference"];
             /** @example Departamento Pessoal */
             name: string;
             record_id: string;
@@ -28373,6 +28462,22 @@ export interface components {
         TraitInfo: {
             entities: string[];
             key: string;
+        };
+        TransferInfo: {
+            moved_at: string;
+            moved_by?: string | null;
+            reason?: string | null;
+            received_in: components["schemas"]["ChannelReference"];
+        };
+        TransferRequest: {
+            channel_id: string;
+            /** @example Pedido de folha enviado ao e-mail do fiscal */
+            reason?: string | null;
+        };
+        TransferResult: {
+            channel: components["schemas"]["ChannelReference"];
+            undo_until: string;
+            visible: boolean;
         };
         TrashItemResponse: {
             deleted_at: string;
@@ -56886,7 +56991,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Channels of the installation. `config`, `secrets` (only whether each credential is configured), `last_error` and `webhook_url` come only with `messaging.manage_channels` */
+            /** @description Channels the user can see: every channel with `messaging.manage_channels` or the organization scope of `messaging.view`, otherwise the ones of the user's teams. `config`, `secrets` (only whether each credential is configured), `last_error` and `webhook_url` come only with `messaging.manage_channels` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -57800,6 +57905,143 @@ export interface operations {
             };
         };
     };
+    messaging_transfer: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Conversation id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferRequest"];
+            };
+        };
+        responses: {
+            /** @description The conversation now belongs to the other mailbox: its teams see it, replies leave from its address and new messages of the same thread join it, whichever address they were sent to. The assignee is removed when that person cannot see the new mailbox. Publishes `conversation.transferred` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_TransferResult"];
+                };
+            };
+            /** @description Missing `messaging.reply` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown conversation, or one the user cannot see (`messaging_conversation_not_found`), or unknown channel (`messaging_channel_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Same mailbox, inactive channel or a channel that is not a mailbox (`messaging_transfer_invalid` with `details.fields`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    messaging_transfer_undo: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Conversation id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The conversation is back in the previous mailbox, with its previous assignee. Only whoever transferred it, for 10 minutes and while nobody replied, even without access to the new mailbox. Publishes `conversation.transferred` with `undone` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_TransferResult"];
+                };
+            };
+            /** @description Missing `messaging.reply` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Too late, already answered or made by someone else (`messaging_transfer_undo_unavailable`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     messaging_mailboxes: {
         parameters: {
             query: {
@@ -57857,6 +58099,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Data_Vec_ChannelDefinition"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    messaging_transfer_targets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active mailboxes a conversation can be transferred to, including the ones the user cannot read: only name and address */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_ChannelReference"];
+                };
+            };
+            /** @description Missing `messaging.reply` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */

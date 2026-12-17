@@ -57,7 +57,7 @@ export function ConversationEventContent({ item }: { item: TimelineItem }) {
   return (
     <div className="grid min-w-0 gap-1">
       <p className="text-sm font-medium break-words">
-        {t(`timeline.conversation.${action}`, { peer: text(payload, 'peer') ?? '', status: status ? t(`status.${status}`) : '' })}
+        {t(`timeline.conversation.${action}`, { peer: text(payload, 'peer') ?? '', status: status ? t(`status.${status}`) : '', name: text(payload, 'to_name') ?? '' })}
       </p>
       {conversationId && (
         <Link

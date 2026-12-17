@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, ArrowLeft, Bot, Check, CheckCheck, Clock, Maximize2, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Send } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ArrowRightLeft, Bot, Check, CheckCheck, Clock, Maximize2, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Send } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSession } from '@/app/session/session-context'
 import { notifyError } from '@/components/feedback'
@@ -32,12 +32,14 @@ import {
   useMessageHtml,
   type Conversation,
   type Message,
+  type TransferInfo,
 } from './api'
 import { KNOWN_ERRORS, errorText } from './errors'
 import { MessageAttachments } from './Attachments'
 import { ConversationDetails } from './ConversationDetails'
 import { ConversationPanelSkeleton } from './ConversationPanelSkeleton'
 import { ChannelIcon, StatusBadge } from './shared'
+import { TransferDialog } from './TransferDialog'
 import { Field } from '@/components/ui/field'
 import { linkify } from '@/components/markdown/parse'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -124,12 +126,13 @@ export function ConversationPanel({ conversationId, onBack, listHidden, onToggle
       </div>
     )
   }
-  const { conversation, messages, total_messages } = detail.data
+  const { conversation, messages, total_messages, transfer } = detail.data
   return (
     <div className="relative flex min-h-0 w-full">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <ConversationHeader
           conversation={conversation}
+          transfer={transfer ?? null}
           onBack={onBack}
           listHidden={listHidden}
           onToggleList={onToggleList}
@@ -149,7 +152,7 @@ export function ConversationPanel({ conversationId, onBack, listHidden, onToggle
             wide ? 'w-80' : 'absolute inset-y-0 right-0 z-20 w-full shadow-lg sm:w-80',
           )}
         >
-          <ConversationDetails conversation={conversation} onClose={() => setDetails(false)} />
+          <ConversationDetails conversation={conversation} transfer={transfer ?? null} onClose={() => setDetails(false)} />
         </aside>
       )}
     </div>
@@ -158,6 +161,7 @@ export function ConversationPanel({ conversationId, onBack, listHidden, onToggle
 
 function ConversationHeader({
   conversation,
+  transfer,
   onBack,
   listHidden,
   onToggleList,
@@ -166,6 +170,7 @@ function ConversationHeader({
   onShowDetails,
 }: {
   conversation: Conversation
+  transfer: TransferInfo | null
   onBack: () => void
   listHidden: boolean
   onToggleList: () => void
@@ -174,6 +179,19 @@ function ConversationHeader({
   onShowDetails: () => void
 }) {
   const t = useModuleTranslation(MESSAGING_KEY)
+  const users = useOrganizationUsers()
+  const { hasPermission } = useSession()
+  const [moving, setMoving] = useState(false)
+  const mover = transfer?.moved_by ? users.data?.find((user) => user.id === transfer.moved_by)?.display_name : undefined
+  const received = transfer?.received_in ?? conversation.channel
+  const moved = received.id !== conversation.channel.id
+  const canMove = conversation.channel.uses_references && hasPermission(REPLY_PERMISSION)
+  const origin = [
+    t('panel.receivedAt', { address: received.address || received.name }),
+    moved && (mover ? t('transfer.movedToBy', { name: conversation.channel.name, person: mover }) : t('transfer.movedTo', { name: conversation.channel.name })),
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <header className="flex min-w-0 items-center gap-2 border-b bg-muted/30 px-3 py-2">
       <Button variant="ghost" size="icon" className="md:hidden" onClick={onBack} aria-label={t('panel.back')}>
@@ -194,8 +212,8 @@ function ConversationHeader({
       <div className="grid min-w-0 flex-1">
         <div className="flex min-w-0 items-baseline gap-2 max-md:flex-col max-md:items-stretch max-md:gap-0">
           <h2 className="truncate text-sm font-semibold">{peerLabel(conversation)}</h2>
-          <span className="truncate text-xs text-muted-foreground" title={conversation.channel.name}>
-            {t('panel.receivedAt', { address: conversation.channel.address || conversation.channel.name })}
+          <span className="truncate text-xs text-muted-foreground" title={moved && transfer?.reason ? `${origin}: ${transfer.reason}` : origin}>
+            {origin}
           </span>
         </div>
         <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
@@ -213,6 +231,14 @@ function ConversationHeader({
         </UnstyledButton>
       )}
       <StatusBadge status={conversation.status} />
+      {canMove && (
+        <>
+          <Button variant="ghost" size="icon" className="max-md:hidden" onClick={() => setMoving(true)} aria-label={t('transfer.open')} title={t('transfer.open')}>
+            <ArrowRightLeft />
+          </Button>
+          <TransferDialog conversationId={conversation.id} currentChannelId={conversation.channel.id} open={moving} onOpenChange={setMoving} />
+        </>
+      )}
       <Button
         variant="ghost"
         size="icon"

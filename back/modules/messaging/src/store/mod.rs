@@ -1,6 +1,8 @@
+pub(crate) mod access;
 pub(crate) mod attachments;
 pub(crate) mod privacy;
 pub(crate) mod reference_cleanup;
+pub(crate) mod transfers;
 
 use chrono::NaiveDateTime;
 use serde_json::Value;
@@ -99,6 +101,7 @@ pub(crate) struct ConversationFilter {
     pub(crate) unread: bool,
     pub(crate) search: Option<String>,
     pub(crate) hidden: aphel_sdk::messaging::SenderRules,
+    pub(crate) reach: crate::access::Reach,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -264,7 +267,11 @@ pub(crate) async fn count_channel_conversations(
     channel_id: Uuid,
 ) -> Result<u64, AppError> {
     let total: i64 =
-        sqlx::query_scalar("SELECT COUNT(*) FROM messaging_conversations WHERE channel_id = ?")
+        sqlx::query_scalar(
+            "SELECT COUNT(*) FROM messaging_conversations c WHERE c.channel_id = ? \
+             OR EXISTS (SELECT 1 FROM messaging_messages m WHERE m.conversation_id = c.id AND m.channel_id = ?)",
+        )
+            .bind(channel_id.to_string())
             .bind(channel_id.to_string())
             .fetch_one(pool)
             .await?;
@@ -402,20 +409,31 @@ pub(crate) async fn latest_linked_conversation(
     Ok(id.and_then(|id| Uuid::parse_str(&id).ok()))
 }
 
+pub(crate) struct MailboxOf {
+    pub(crate) record: RecordRef,
+    pub(crate) conversation_id: Uuid,
+    pub(crate) received_in: Uuid,
+    pub(crate) channel_id: Uuid,
+}
+
+pub(crate) const RECEIVED_IN: &str = "COALESCE((SELECT m.channel_id FROM messaging_messages m \
+     WHERE m.conversation_id = c.id AND m.direction = 'in' ORDER BY m.created_at, m.id LIMIT 1), c.channel_id)";
+
 pub(crate) async fn mailboxes_of(
     pool: &MySqlPool,
     records: &[RecordRef],
-) -> Result<Vec<(RecordRef, Uuid)>, AppError> {
+) -> Result<Vec<MailboxOf>, AppError> {
     if records.is_empty() {
         return Ok(Vec::new());
     }
     let marks = vec!["(?, ?)"; records.len()].join(", ");
     let sql = format!(
-        "SELECT l.record_type, l.record_id, c.channel_id FROM messaging_conversation_links l \
+        "SELECT l.record_type, l.record_id, c.id, {RECEIVED_IN}, c.channel_id FROM messaging_conversation_links l \
          JOIN messaging_conversations c ON c.id = l.conversation_id \
          WHERE (l.record_type, l.record_id) IN ({marks}) ORDER BY l.created_at, c.id"
     );
-    let mut query = sqlx::query_as::<_, (String, String, String)>(AssertSqlSafe(sql));
+    let mut query =
+        sqlx::query_as::<_, (String, String, String, String, String)>(AssertSqlSafe(sql));
     for record in records {
         query = query
             .bind(record.record_type.as_str())
@@ -425,16 +443,31 @@ pub(crate) async fn mailboxes_of(
         .fetch_all(pool)
         .await?
         .into_iter()
-        .filter_map(|(record_type, id, channel)| {
-            Some((
-                RecordRef::new(
+        .filter_map(|(record_type, id, conversation, received_in, channel)| {
+            Some(MailboxOf {
+                record: RecordRef::new(
                     RecordType::parse(&record_type).ok()?,
                     Uuid::parse_str(&id).ok()?,
                 ),
-                Uuid::parse_str(&channel).ok()?,
-            ))
+                conversation_id: Uuid::parse_str(&conversation).ok()?,
+                received_in: Uuid::parse_str(&received_in).ok()?,
+                channel_id: Uuid::parse_str(&channel).ok()?,
+            })
         })
         .collect())
+}
+
+pub(crate) async fn received_in(
+    pool: &MySqlPool,
+    conversation_id: Uuid,
+) -> Result<Option<Uuid>, AppError> {
+    let id: Option<String> = sqlx::query_scalar(AssertSqlSafe(format!(
+        "SELECT {RECEIVED_IN} FROM messaging_conversations c WHERE c.id = ?"
+    )))
+    .bind(conversation_id.to_string())
+    .fetch_optional(pool)
+    .await?;
+    Ok(id.and_then(|id| Uuid::parse_str(&id).ok()))
 }
 
 pub(crate) struct ThreadMessage {
@@ -781,6 +814,10 @@ pub(crate) async fn list_conversations(
     }
     if filter.unread {
         conditions.push("unread_count > 0".to_owned());
+    }
+    if let Some((condition, values)) = access::reach_condition(&filter.reach) {
+        conditions.push(condition);
+        binds.extend(values);
     }
     if let Some((condition, values)) = hidden_condition(&filter.hidden) {
         conditions.push(condition);

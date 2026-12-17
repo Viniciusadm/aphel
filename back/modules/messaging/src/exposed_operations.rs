@@ -31,10 +31,10 @@ struct ReplyInput {
 fn reply<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
     Box::pin(async move {
         ctx.scope.require(&VIEW)?;
-        ctx.scope.require(&REPLY)?;
         let input: ReplyInput = operation_input(input)?;
         let conversation_id =
             Uuid::parse_str(&input.conversation_id).map_err(|_| conversation_not_found())?;
+        crate::access::conversation(ctx, &REPLY, conversation_id).await?;
         let (_, _, message) = sending::queue_reply(
             ctx,
             ctx.scope,
@@ -88,6 +88,7 @@ fn reply_on_record<'a>(ctx: &'a Ctx<'_>, input: Value) -> OperationFuture<'a> {
                     "the record has no linked conversation to reply on",
                 )
             })?;
+        crate::access::conversation(ctx, &REPLY, conversation_id).await?;
         let (_, conversation, message) = sending::queue_reply(
             ctx,
             ctx.scope,

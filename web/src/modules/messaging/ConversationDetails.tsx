@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Bot, Link2, X } from 'lucide-react'
+import { ArrowRightLeft, Bot, Link2, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useSession } from '@/app/session/session-context'
 import { notifyError, notifySuccess } from '@/components/feedback'
@@ -19,10 +19,12 @@ import {
   peerLabel,
   type Conversation,
   type ConversationStatus,
+  type TransferInfo,
 } from './api'
 import { errorText } from './errors'
 import { LinkDialog } from './LinkDialog'
 import { ChannelIcon, LinkedRecordLabel, StatusBadge } from './shared'
+import { TransferDialog } from './TransferDialog'
 
 function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
@@ -45,7 +47,7 @@ function Info({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-export function ConversationDetails({ conversation, onClose }: { conversation: Conversation; onClose: () => void }) {
+export function ConversationDetails({ conversation, transfer, onClose }: { conversation: Conversation; transfer: TransferInfo | null; onClose: () => void }) {
   const t = useModuleTranslation(MESSAGING_KEY)
   const queryClient = useQueryClient()
   const formatting = useRecordFormatting()
@@ -53,6 +55,8 @@ export function ConversationDetails({ conversation, onClose }: { conversation: C
   const { hasPermission } = useSession()
   const canReply = hasPermission(REPLY_PERMISSION)
   const [linking, setLinking] = useState(false)
+  const [moving, setMoving] = useState(false)
+  const moved = transfer && transfer.received_in.id !== conversation.channel.id ? transfer : null
   const [busy, setBusy] = useState(false)
 
   const run = async (action: () => Promise<unknown>, success: string) => {
@@ -98,12 +102,23 @@ export function ConversationDetails({ conversation, onClose }: { conversation: C
               <span className="truncate">{conversation.channel.name}</span>
             </span>
           </Info>
+          {moved && <Info label={t('transfer.receivedIn')}>{moved.received_in.address || moved.received_in.name}</Info>}
+          {moved?.reason && <Info label={t('transfer.reasonLabel')}>{moved.reason}</Info>}
           {conversation.subject && <Info label={t('details.subject')}>{conversation.subject}</Info>}
           <Info label={t('details.createdAt')}>{formatDateTime(conversation.created_at, formatting)}</Info>
           {conversation.reply_window_ends_at && (
             <Info label={t('details.replyWindow')}>{formatDateTime(conversation.reply_window_ends_at, formatting)}</Info>
           )}
         </dl>
+        {canReply && conversation.channel.uses_references && (
+          <>
+            <Button size="sm" variant="outline" className="justify-self-start" onClick={() => setMoving(true)}>
+              <ArrowRightLeft aria-hidden="true" />
+              {t('transfer.title')}
+            </Button>
+            <TransferDialog conversationId={conversation.id} currentChannelId={conversation.channel.id} open={moving} onOpenChange={setMoving} />
+          </>
+        )}
       </Section>
 
       {conversation.handler && (

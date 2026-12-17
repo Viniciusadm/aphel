@@ -6,6 +6,7 @@ use aphel_sdk::platform::application::fields::CustomFieldPorts;
 use serde_json::Value;
 use uuid::Uuid;
 
+use crate::access::Reach;
 use crate::errors::{self, channel_not_found, conversation_not_found};
 use crate::inbound::contact_by_peer;
 use crate::opt_outs::{Purpose, opted_out_error};
@@ -13,7 +14,6 @@ use crate::store::{self, StoredChannel, StoredConversation, StoredMessage};
 use crate::{REPLY, opt_out_store, sending, text};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
-use aphel_sdk::platform::application::access::Authorizer;
 use aphel_sdk::platform::application::fields::FieldSet;
 use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
 use aphel_sdk::records::{RecordAccess, accessible_record};
@@ -127,15 +127,21 @@ async fn latest_with(
 
 async fn channel_for(
     ctx: &Ctx<'_>,
+    reach: &Reach,
     channel_id: Option<Uuid>,
     phones: &[String],
 ) -> Result<(StoredChannel, Option<StoredConversation>), AppError> {
+    let teams = match reach {
+        Reach::All => Default::default(),
+        Reach::Limited { .. } => store::access::teams_by_channel(ctx.pool()).await?,
+    };
     let channels: Vec<StoredChannel> = store::list_channels(ctx.pool())
         .await?
         .into_iter()
         .filter(|channel| {
             channel_provider(channel.kind.as_str())
                 .is_ok_and(|provider| provider.contact_kind() == ContactPointKind::Phone)
+                && reach.covers(teams.get(&channel.id).map_or(&[][..], Vec::as_slice))
         })
         .collect();
     if let Some(id) = channel_id {
@@ -172,7 +178,7 @@ pub(crate) async fn send(
     ctx: &Ctx<'_>,
     outbound: Outbound,
 ) -> Result<(StoredConversation, StoredMessage), AppError> {
-    ctx.scope.require(&REPLY)?;
+    let reach = Reach::of(ctx.scope, &REPLY)?;
     let target = target(ctx, &outbound.recipient).await?;
     let phones = spellings(&target.phone);
     for phone in &phones {
@@ -180,7 +186,7 @@ pub(crate) async fn send(
             return Err(opted_out_error(phone));
         }
     }
-    let (channel, existing) = channel_for(ctx, outbound.channel_id, &phones).await?;
+    let (channel, existing) = channel_for(ctx, &reach, outbound.channel_id, &phones).await?;
     let provider = channel_provider(channel.kind.as_str())?;
     let closed = provider.reply_window().is_some()
         && existing

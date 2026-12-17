@@ -37,6 +37,7 @@ export interface Channel {
   secrets?: Record<string, boolean> | null
   webhook_url?: string | null
   notices?: ChannelNotices
+  team_ids?: string[]
   created_at: string
   updated_at: string
 }
@@ -56,6 +57,7 @@ export interface ChannelBody {
   secrets: Record<string, string>
   clear_secrets?: string[]
   notices?: ChannelNotices
+  team_ids?: string[]
 }
 
 export interface ChannelTestResult {
@@ -148,6 +150,27 @@ export interface ConversationDetail {
   conversation: Conversation
   messages: Message[]
   total_messages: number
+  transfer?: TransferInfo | null
+}
+
+export interface ChannelReference {
+  id: string
+  name: string
+  address: string
+  kind: ChannelKind
+}
+
+export interface TransferInfo {
+  received_in: ChannelReference
+  reason?: string | null
+  moved_by?: string | null
+  moved_at: string
+}
+
+export interface TransferResult {
+  channel: ChannelReference
+  visible: boolean
+  undo_until: string
 }
 
 export interface ConversationFilters {
@@ -210,11 +233,19 @@ export const messagingApi = {
     api.put<Conversation>(conversationPath(id, 'status'), { status }),
   link: (id: string, links: LinkTarget[]) => api.put<Conversation>(conversationPath(id, 'links'), { links }),
   markRead: (id: string) => api.post<void>(conversationPath(id, 'read')),
+  transferTargets: () => api.get<ChannelReference[]>(`${BASE}/transfer-targets`),
+  transfer: (id: string, body: { channel_id: string; reason: string | null }) =>
+    api.post<TransferResult>(conversationPath(id, 'transfer'), body),
+  undoTransfer: (id: string) => api.post<TransferResult>(conversationPath(id, 'transfer/undo')),
   takeOver: (id: string) => api.post<Conversation>(conversationPath(id, 'take-over')),
 }
 
 export function useChannels(enabled = true) {
   return useQuery({ queryKey: messagingKeys.channels(), queryFn: messagingApi.channels, enabled, staleTime: 30_000 })
+}
+
+export function useTransferTargets(enabled = true) {
+  return useQuery({ queryKey: [...messagingKeys.all, 'transfer-targets'] as const, queryFn: messagingApi.transferTargets, enabled, staleTime: 30_000 })
 }
 
 export function useConversations(filters: ConversationFilters, enabled = true) {
@@ -240,6 +271,10 @@ export interface ReceivingMailbox {
   name: string
   address: string
   kind: Conversation['channel']['kind']
+  conversation_id: string
+  channel_id: string
+  moved_to?: ChannelReference | null
+  can_transfer: boolean
 }
 
 const MAILBOX_BATCH = 50

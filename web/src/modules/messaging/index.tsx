@@ -23,6 +23,7 @@ const EVENT_RENDERERS: Record<string, TimelineRenderer> = {
   'conversation.assigned': conversationRenderer,
   'conversation.status_changed': conversationRenderer,
   'conversation.linked': conversationRenderer,
+  'conversation.transferred': conversationRenderer,
 }
 
 const messagingModule = defineModule({

@@ -6,6 +6,8 @@ export const KNOWN_ERRORS = [
   'messaging_provider_unavailable',
   'messaging_invalid_reply',
   'messaging_invalid_assignee',
+  'messaging_transfer_invalid',
+  'messaging_transfer_undo_unavailable',
   'messaging_record_not_accessible',
   'messaging_channel_in_use',
   'messaging_channel_limit_reached',

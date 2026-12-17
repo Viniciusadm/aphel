@@ -5,6 +5,7 @@ use aphel_kernel::errors::AppError;
 use aphel_sdk::ai::{AiContextRequest, AiContextSection, AiContextSource};
 use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
 
+use crate::access::{self, Reach};
 use crate::store;
 
 const MESSAGE_LIMIT: u32 = 10;
@@ -48,6 +49,15 @@ impl AiContextSource for LinkedConversation {
         else {
             return Ok(Vec::new());
         };
+        if matches!(
+            Reach::granted(ctx.scope, &crate::VIEW),
+            Some(Reach::Limited { .. })
+        ) && access::conversation(ctx, &crate::VIEW, conversation_id)
+            .await
+            .is_err()
+        {
+            return Ok(Vec::new());
+        }
         let messages = store::recent_thread(ctx.pool(), conversation_id, MESSAGE_LIMIT).await?;
         if messages.is_empty() {
             return Ok(Vec::new());

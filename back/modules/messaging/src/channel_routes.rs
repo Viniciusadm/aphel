@@ -11,6 +11,7 @@ use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 use uuid::Uuid;
 
+use crate::access::Reach;
 use crate::actor::scope_for_user;
 use crate::channels::{self, ChannelContext, ChannelKind};
 use crate::errors::{CHANNEL_IN_USE, CHANNEL_INVALID, CHANNEL_LIMIT_REACHED, channel_not_found};
@@ -33,6 +34,7 @@ use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
 
 const MAX_CHANNELS: u64 = 50;
+const MAX_TEAMS: usize = 20;
 const MAX_SECRET_LENGTH: usize = 4096;
 const REDACTED: &str = "[redacted]";
 
@@ -93,6 +95,7 @@ async fn response(
             None
         },
         notices: channel.notices.clone(),
+        team_ids: store::access::teams_of(ctx.pool(), channel.id).await?,
         created_at: timestamp(channel.created_at),
         updated_at: timestamp(channel.updated_at),
     })
@@ -107,6 +110,7 @@ struct ValidatedChannel {
     secrets: BTreeMap<String, String>,
     clear: Vec<String>,
     notices: crate::model::ChannelNotices,
+    team_ids: Option<Vec<Uuid>>,
 }
 
 async fn validate(
@@ -219,6 +223,30 @@ async fn validate(
             .map(|(channel, _)| channel.notices.clone())
             .unwrap_or_default(),
     };
+    let team_ids = match request.team_ids {
+        Some(requested) => {
+            let mut teams: Vec<Uuid> = Vec::new();
+            for team in requested {
+                if !teams.contains(&team) {
+                    teams.push(team);
+                }
+            }
+            if teams.len() > MAX_TEAMS {
+                violations.push(FieldViolation::new(
+                    "team_ids",
+                    format!("escolha até {MAX_TEAMS} equipes"),
+                ));
+            } else if store::access::existing_teams(ctx.pool(), &teams)
+                .await?
+                .len()
+                != teams.len()
+            {
+                violations.push(FieldViolation::new("team_ids", "equipe não encontrada"));
+            }
+            Some(teams)
+        }
+        None => None,
+    };
     if !violations.is_empty() {
         return Err(AppError::invalid_fields_code(
             CHANNEL_INVALID,
@@ -237,6 +265,7 @@ async fn validate(
         secrets,
         clear,
         notices,
+        team_ids,
     })
 }
 
@@ -323,11 +352,28 @@ async fn persist(
     channel: &StoredChannel,
     validated: &ValidatedChannel,
 ) -> Result<(), AppError> {
+    let teams_before = match before {
+        Some(channel) => store::access::teams_of(ctx.pool(), channel.id).await?,
+        None => Vec::new(),
+    };
     let mut tx = ctx.begin().await?;
     if before.is_some() {
         store::update_channel(&mut tx, channel).await?;
     } else {
         store::insert_channel(&mut tx, channel).await?;
+    }
+    let mut team_change = None;
+    if let Some(teams) = validated
+        .team_ids
+        .as_ref()
+        .filter(|teams| **teams != teams_before)
+    {
+        store::access::save_teams(&mut tx, channel.id, teams).await?;
+        team_change = Some(FieldChange::new(
+            "team_ids",
+            json!(teams_before),
+            json!(teams),
+        ));
     }
     for (name, value) in &validated.secrets {
         channels::store_credential(ctx, &mut tx, channel.id, name, value).await?;
@@ -352,7 +398,10 @@ async fn persist(
             "name": channel.name,
             "is_active": channel.is_active,
         }),
-        audit_changes(before, Some(channel), &touched),
+        audit_changes(before, Some(channel), &touched)
+            .into_iter()
+            .chain(team_change)
+            .collect(),
     )
     .await?;
     Ok(tx.commit().await?)
@@ -365,7 +414,7 @@ async fn persist(
     operation_id = "messaging_list_channels",
     security(("session_cookie" = [])),
     responses(
-        (status = 200, description = "Channels of the installation. `config`, `secrets` (only whether each credential is configured), `last_error` and `webhook_url` come only with `messaging.manage_channels`", body = Page<ChannelResponse>),
+        (status = 200, description = "Channels the user can see: every channel with `messaging.manage_channels` or the organization scope of `messaging.view`, otherwise the ones of the user's teams. `config`, `secrets` (only whether each credential is configured), `last_error` and `webhook_url` come only with `messaging.manage_channels`", body = Page<ChannelResponse>),
         (status = 403, description = "Missing `messaging.view` and `messaging.manage_channels` (`permission_denied`)", body = ErrorEnvelope),
         (status = 404, description = "Module disabled (`module_disabled`)", body = ErrorEnvelope),
     )
@@ -376,10 +425,20 @@ async fn list_channels(
 ) -> Result<Json<Page<ChannelResponse>>, ApiError> {
     let scope = &tenant.scope;
     let ctx = Ctx::from_state(&state, scope).await?;
-    if !can(scope, &MANAGE_CHANNELS) {
-        scope.require(&VIEW)?;
+    let reach = if can(scope, &MANAGE_CHANNELS) {
+        Reach::All
+    } else {
+        Reach::of(scope, &VIEW)?
+    };
+    let mut channels = store::list_channels(ctx.pool()).await?;
+    if reach != Reach::All {
+        let teams = store::access::teams_by_channel(ctx.pool()).await?;
+        channels.retain(|channel| {
+            teams
+                .get(&channel.id)
+                .is_some_and(|teams| reach.covers(teams))
+        });
     }
-    let channels = store::list_channels(ctx.pool()).await?;
     let total = channels.len();
     let mut data = Vec::with_capacity(total);
     for channel in channels {
