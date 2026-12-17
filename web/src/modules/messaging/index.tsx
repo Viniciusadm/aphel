@@ -4,6 +4,7 @@ import { type TimelineRenderer } from '@/sdk'
 import { defineModule } from '@/kernel/modules/define'
 import { MANAGE_CHANNELS_PERMISSION, MESSAGING_KEY, VIEW_PERMISSION } from './api'
 import { ConversationsTab } from './ConversationsTab'
+import { OriginConversationLink } from './OriginConversationLink'
 import { ReceivedAt } from './ReceivedAt'
 import { ConversationEventContent, MessageEventContent } from './MessageEventContent'
 
@@ -34,6 +35,12 @@ const messagingModule = defineModule({
     app.keybinding({ id: 'messaging.next', label: 'keybindings.next', keys: ['alt+arrowdown'] })
     app.keybinding({ id: 'messaging.previous', label: 'keybindings.previous', keys: ['alt+arrowup'] })
     app.slot('record.mailbox', { key: 'messaging', render: ReceivedAt })
+    app.slot('record.detail.title', {
+      key: 'messaging.conversation',
+      recordTypes: ['tickets.ticket'],
+      permission: [VIEW_PERMISSION],
+      render: ({ recordType, record }) => <OriginConversationLink recordType={recordType} recordId={record.id} />,
+    })
     app.routes([
       {
         path: 'messaging',

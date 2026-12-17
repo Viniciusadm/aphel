@@ -143,7 +143,8 @@
     "current": "Registros vinculados",
     "remove": "Remover vínculo",
     "type": "Tipo",
-    "record": "Registro"
+    "record": "Registro",
+    "openConversation": "Ver conversa"
   },
   "composer": {
     "readOnly": "Você pode ler esta conversa, mas não tem permissão para responder.",
