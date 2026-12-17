@@ -115,26 +115,41 @@ pub(crate) async fn company_of(
         }))
 }
 
+pub(crate) struct NewTicket<'a> {
+    pub conversation_id: Option<Uuid>,
+    pub subject: &'a str,
+    pub description: &'a str,
+    pub channel: &'a str,
+    pub requester: Option<String>,
+    pub service: Option<Uuid>,
+    pub no_reply: bool,
+}
+
 pub(crate) async fn open_ticket(
     ctx: &Ctx<'_>,
-    conversation_id: Option<Uuid>,
-    subject: &str,
-    excerpt: &str,
-    channel: &str,
-    requester: Option<String>,
-    service: Option<Uuid>,
+    ticket: NewTicket<'_>,
 ) -> Result<Option<Uuid>, AppError> {
+    let NewTicket {
+        conversation_id,
+        subject,
+        description,
+        channel,
+        requester,
+        service,
+        no_reply,
+    } = ticket;
     let organization = company_of(ctx, requester.as_deref()).await?;
     let created = ctx
         .create_record(
             TICKET,
             json!({
                 "subject": subject,
-                "description": excerpt,
+                "description": description,
                 "channel": channel,
                 "requester_id": requester,
                 "organization_id": organization,
                 "service_id": service.map(|id| id.to_string()),
+                "no_reply": no_reply,
             }),
         )
         .await?;
@@ -300,12 +315,15 @@ impl Intake {
         }
         open_ticket(
             ctx,
-            Some(conversation_id),
-            &subject,
-            &excerpt,
-            channel,
-            requester,
-            None,
+            NewTicket {
+                conversation_id: Some(conversation_id),
+                subject: &subject,
+                description: &excerpt,
+                channel,
+                requester,
+                service: None,
+                no_reply: false,
+            },
         )
         .await?;
         Ok(())

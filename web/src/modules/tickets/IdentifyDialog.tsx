@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatNationalNumber, resolvePhoneCountry, splitPhoneNumber } from '@/components/fields/lib/phone'
 import { Button } from '@/components/ui/button'
+import { Notice } from '@/components/ui/notice'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatStoredTextMask } from '@/lib/text-mask'
 import type { RecordSlotProps } from '@/kernel/modules/slots'
@@ -138,6 +139,13 @@ export function IdentifyTrigger({ onClick, disabled }: { onClick: () => void; di
 export function IdentifyCard({ record, readOnly }: RecordSlotProps) {
   const t = useModuleTranslation('tickets')
   const [open, setOpen] = useState(false)
+  if (record.no_reply) {
+    return (
+      <Notice>
+        <strong className="font-medium">{t('detail.noReply')}.</strong> {t('detail.noReplyHelp')}
+      </Notice>
+    )
+  }
   if (!open && (readOnly || record.organization_id)) return null
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 bg-primary/5 p-3">

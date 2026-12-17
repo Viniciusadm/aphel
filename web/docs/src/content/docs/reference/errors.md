@@ -1160,6 +1160,7 @@ Answered when a module needs a capability that another module provides and that 
 | `managed_object_writer_unavailable` | 503 | Managed object administration is not enabled. |
 | `meeting_scheduler_unavailable` | 503 | Meeting scheduling is not enabled. |
 | `messaging_provider_unavailable` | 409 | The messaging provider is not available. |
+| `reply_not_expected` | 409 | An automation or AI agent tried to write in the conversation of a notice, whose sender expects no reply. A person can still write, or turn off **Aviso, sem resposta** on the ticket. |
 | `note_writer_unavailable` | 503 | Note creation is not enabled. |
 | `notification_delivery_unavailable` | 503 | Notification delivery is not enabled. |
 | `oauth_protocol_unavailable` | 503 | OAuth protocol support is not enabled. |

@@ -11,7 +11,7 @@ use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
 use aphel_kernel::errors::FieldViolation;
-use aphel_sdk::email::html::html_to_text;
+use aphel_sdk::email::html::{decode_entities, html_to_text};
 use aphel_sdk::messaging::text::{self, normalize_email, normalize_message_id};
 use aphel_sdk::messaging::{
     ChannelContext, ChannelError, FamilyRules, FetchBatch, FetchState, FetchedMedia,
@@ -558,7 +558,7 @@ impl MessagingChannel for EmailChannel {
 
 fn readable_body(text: Option<&str>, html: Option<&str>) -> String {
     match text.filter(|body| !body.trim().is_empty()) {
-        Some(body) if !looks_like_html(body) => body.to_owned(),
+        Some(body) if !looks_like_html(body) => decode_entities(body),
         Some(body) => html_to_text(html.unwrap_or(body)),
         None => html.map(html_to_text).unwrap_or_default(),
     }

@@ -35,6 +35,7 @@ use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
 use aphel_sdk::records::GenericRecordHandler;
 use aphel_sdk::tickets::{INBOUND, TRIAGE};
 
+use crate::intake::NewTicket;
 use crate::labels;
 
 pub(crate) const TABLE: &str = "ticket_inbound";
@@ -44,8 +45,10 @@ pub(crate) const CATEGORY_REQUEST: &str = "request";
 pub(crate) const CATEGORY_SPAM: &str = "spam";
 pub(crate) const CATEGORY_PROMOTION: &str = "promotion";
 pub(crate) const CATEGORY_UNRELATED: &str = "unrelated";
-pub(crate) const CATEGORIES: [&str; 4] = [
+pub(crate) const CATEGORY_NOTICE: &str = "notice";
+pub(crate) const CATEGORIES: [&str; 5] = [
     CATEGORY_REQUEST,
+    CATEGORY_NOTICE,
     CATEGORY_SPAM,
     CATEGORY_PROMOTION,
     CATEGORY_UNRELATED,
@@ -160,6 +163,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
             "Category",
             &[
                 (CATEGORY_REQUEST, "Request"),
+                (CATEGORY_NOTICE, "Notice"),
                 (CATEGORY_SPAM, "Spam"),
                 (CATEGORY_PROMOTION, "Promotion"),
                 (CATEGORY_UNRELATED, "Unrelated"),
@@ -203,7 +207,7 @@ pub(crate) fn ai_rule() -> AiFieldDefault {
         "category",
         AiFieldKind::Classify,
         80,
-        "Whether the message asks the team for something. request: someone asks for a service, a document, information or help, reports a problem, or answers about an ongoing matter. spam: unsolicited or fraudulent messages, phishing, scams. promotion: offers, advertising, newsletters, invitations to events and webinars, sales pitches. unrelated: anything else that needs no action, such as thanks with nothing to do, automatic notices or messages for someone else. When unsure between request and something else, answer request.",
+        "Whether the message asks the team for something. request: someone asks for a service, a document, information or help, reports a problem, or answers about an ongoing matter. notice: nobody expects an answer, but the team has to know or do something: invoices and payment reminders from suppliers the team uses, subscriptions, plans or prices about to change or be renewed, security alerts and account messages, expirations, deadlines, changes in the hours or terms of a supplier, results and progress of filings, notices from public bodies. Automatic messages and no-reply addresses are notices when they are about something the team or its customers have or use. spam: unsolicited or fraudulent messages, phishing, scams. promotion: offers, advertising, newsletters, invitations to events and webinars, sales pitches. unrelated: anything else that needs no action and informs nothing, such as thanks with nothing to do or messages for someone else. When unsure between request and something else, answer request; when unsure between notice and promotion, answer notice, unless it only sells something.",
     )
 }
 
@@ -263,8 +267,6 @@ fn automatic_sender(sender: &str, prefixes: &[String]) -> bool {
 async fn prefilter(
     ctx: &Ctx<'_>,
     sender: Option<&str>,
-    message_type: Option<&str>,
-    automatic: &[String],
 ) -> Result<Option<(&'static str, &'static str)>, AppError> {
     if let Some(sender) = sender {
         match store::verdict(ctx.pool(), &patterns(sender))
@@ -276,13 +278,43 @@ async fn prefilter(
             _ => {}
         }
     }
-    if message_type == Some(BULK_MESSAGE_TYPE) {
-        return Ok(Some((CATEGORY_PROMOTION, REASON_BULK)));
-    }
-    if sender.is_some_and(|sender| automatic_sender(sender, automatic)) {
-        return Ok(Some((CATEGORY_PROMOTION, REASON_AUTOMATIC)));
-    }
     Ok(None)
+}
+
+fn machine_sent(
+    sender: Option<&str>,
+    message_type: Option<&str>,
+    automatic: &[String],
+) -> Option<&'static str> {
+    if message_type == Some(BULK_MESSAGE_TYPE) {
+        return Some(REASON_BULK);
+    }
+    sender
+        .is_some_and(|sender| automatic_sender(sender, automatic))
+        .then_some(REASON_AUTOMATIC)
+}
+
+pub(crate) fn expects_no_reply(ticket: &Value) -> bool {
+    ticket.get("no_reply").is_some_and(|value| {
+        value.as_bool().unwrap_or(false) || value.as_i64().is_some_and(|value| value != 0)
+    })
+}
+
+pub(crate) struct Notices;
+
+#[async_trait]
+impl aphel_sdk::messaging::SilentConversations for Notices {
+    async fn silent(&self, ctx: &Ctx<'_>, conversation_id: Uuid) -> Result<bool, AppError> {
+        store::silent(ctx.pool(), conversation_id).await
+    }
+}
+
+impl aphel_sdk::sla::SlaExemption for Notices {
+    fn exempt(&self, record_type: &str, values: &Value, metric: &str) -> bool {
+        record_type == aphel_sdk::tickets::TICKET
+            && metric == aphel_sdk::sla::METRIC_FIRST_RESPONSE
+            && expects_no_reply(values)
+    }
 }
 
 async fn ai_ready(ctx: &Ctx<'_>) -> bool {
@@ -358,14 +390,16 @@ pub(crate) async fn open_item(ctx: &Ctx<'_>, links: &[RecordRef]) -> Result<bool
 }
 
 pub(crate) async fn receive(ctx: &Ctx<'_>, received: Received<'_>) -> Result<(), AppError> {
-    let decided = prefilter(
-        ctx,
+    let mut decided = prefilter(ctx, received.sender.as_deref()).await?;
+    let machine = machine_sent(
         received.sender.as_deref(),
         received.message_type.as_deref(),
         &received.automatic,
-    )
-    .await?;
+    );
     let ai = decided.is_none() && ai_ready(ctx).await;
+    if decided.is_none() && !ai {
+        decided = machine.map(|reason| (CATEGORY_PROMOTION, reason));
+    }
     let execution = ExecutionContext::module(aphel_sdk::tickets::KEY, "tickets.triage", None)?;
     let created = execution
         .scope(ctx.create_record(
@@ -381,6 +415,7 @@ pub(crate) async fn receive(ctx: &Ctx<'_>, received: Received<'_>) -> Result<(),
                 "category": decided.map(|(category, _)| category),
                 "reason": decided
                     .map(|(_, reason)| reason)
+                    .or(machine)
                     .or(received.reply_to_unknown.then_some(REASON_UNKNOWN_REPLY)),
                 "status": STATUS_CLASSIFYING,
             }),
@@ -451,17 +486,30 @@ async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), A
         .await?;
         return Ok(());
     }
-    let category = decided.unwrap_or(CATEGORY_REQUEST);
-    let reason = text(&record, "reason")
-        .filter(|_| !unknown_reply)
+    let stored = text(&record, "reason");
+    let category = decided.unwrap_or(match stored {
+        Some(REASON_BULK) => CATEGORY_PROMOTION,
+        Some(REASON_AUTOMATIC) => CATEGORY_NOTICE,
+        _ => CATEGORY_REQUEST,
+    });
+    let by_ai = reason.is_some() && decided.is_some();
+    let reason = stored
+        .filter(|stored| match *stored {
+            REASON_UNKNOWN_REPLY => false,
+            REASON_BULK | REASON_AUTOMATIC => !by_ai,
+            _ => true,
+        })
         .map(str::to_owned)
         .or_else(|| reason.map(str::to_owned))
         .unwrap_or_else(|| REASON_AI.to_owned());
+    if category == CATEGORY_NOTICE {
+        return open_notice(ctx, id, &record, &reason).await;
+    }
     if category != CATEGORY_REQUEST {
         ctx.update_record(
             INBOUND,
             id,
-            json!({ "status": STATUS_NOT_TICKET, "reason": reason }),
+            json!({ "status": STATUS_NOT_TICKET, "category": category, "reason": reason }),
         )
         .await?;
         return Ok(());
@@ -490,6 +538,59 @@ async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), A
     Ok(())
 }
 
+pub(crate) async fn open_notice(
+    ctx: &Ctx<'_>,
+    id: Uuid,
+    record: &Value,
+    reason: &str,
+) -> Result<(), AppError> {
+    let conversation_id = text(record, "conversation_id").and_then(|id| Uuid::parse_str(id).ok());
+    let subject = text(record, "subject").unwrap_or_default();
+    let excerpt = text(record, "excerpt").unwrap_or_default();
+    let message = split::full_text(ctx, conversation_id, excerpt).await;
+    let attached =
+        split::attachments(ctx, conversation_id, split::SPLIT_FILES, split::SPLIT_BYTES).await;
+    let ticket = crate::intake::open_ticket(
+        ctx,
+        NewTicket {
+            conversation_id,
+            subject,
+            description: &with_files(message, &attached.names),
+            channel: text(record, "channel").unwrap_or("other"),
+            requester: text(record, "contact_id").map(str::to_owned),
+            service: None,
+            no_reply: true,
+        },
+    )
+    .await?;
+    if let (Some(conversation_id), Some(ticket)) = (conversation_id, ticket)
+        && !attached.names.is_empty()
+    {
+        digest::enqueue(ctx, conversation_id, subject, &[ticket]).await?;
+    }
+    ctx.update_record(
+        INBOUND,
+        id,
+        json!({
+            "status": STATUS_CONVERTED,
+            "category": CATEGORY_NOTICE,
+            "reason": reason,
+            "ticket_id": ticket.map(|ticket| ticket.to_string()),
+        }),
+    )
+    .await?;
+    Ok(())
+}
+
+fn with_files(message: String, names: &[String]) -> String {
+    if names.is_empty() {
+        return message;
+    }
+    format!("{message}\n\nAnexos: {}", names.join(", "))
+        .trim()
+        .to_owned()
+}
+
 async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<Uuid>, AppError> {
     let conversation_id = text(record, "conversation_id").and_then(|id| Uuid::parse_str(id).ok());
     let subject = text(record, "subject").unwrap_or_default();
@@ -499,13 +600,7 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
     let attached =
         split::attachments(ctx, conversation_id, split::SPLIT_FILES, split::SPLIT_BYTES).await;
     let parts = split::requests(ctx, subject, &message, &attached).await;
-    let body = if attached.names.is_empty() {
-        message
-    } else {
-        format!("{message}\n\nAnexos: {}", attached.names.join(", "))
-            .trim()
-            .to_owned()
-    };
+    let body = with_files(message, &attached.names);
     let mut opened = Vec::new();
     if parts.len() > 1 {
         let total = parts.len();
@@ -520,12 +615,15 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
             );
             let ticket = crate::intake::open_ticket(
                 ctx,
-                conversation_id,
-                &part.subject,
-                &description,
-                channel,
-                Some(contact.to_owned()),
-                Some(part.service_id),
+                NewTicket {
+                    conversation_id,
+                    subject: &part.subject,
+                    description: &description,
+                    channel,
+                    requester: Some(contact.to_owned()),
+                    service: Some(part.service_id),
+                    no_reply: false,
+                },
             )
             .await?;
             opened.extend(ticket);
@@ -534,12 +632,15 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
         opened.extend(
             crate::intake::open_ticket(
                 ctx,
-                conversation_id,
-                subject,
-                &body,
-                channel,
-                Some(contact.to_owned()),
-                parts.first().map(|part| part.service_id),
+                NewTicket {
+                    conversation_id,
+                    subject,
+                    description: &body,
+                    channel,
+                    requester: Some(contact.to_owned()),
+                    service: parts.first().map(|part| part.service_id),
+                    no_reply: false,
+                },
             )
             .await?,
         );

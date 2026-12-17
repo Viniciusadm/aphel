@@ -18,7 +18,7 @@ use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::platform::infrastructure::audit::MySqlAuditLog;
 use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
-use aphel_sdk::sla::{METRIC_RESOLUTION, SlaMilestones};
+use aphel_sdk::sla::{METRIC_RESOLUTION, SlaExemption, SlaMilestones};
 use aphel_sdk::workflow::{StageKind, WorkflowReader, stage_change};
 
 fn text(value: &Value) -> Option<String> {
@@ -62,9 +62,19 @@ async fn start_clocks(ctx: &mut HookCtx<'_>, args: &ChangedRecord) -> Result<(),
         return Ok(());
     };
     let value = |field: &str| aphel_sdk::workflow::record_value(&args.values, field).and_then(text);
-    let Some(policy) = policies.into_iter().find(|policy| policy.matches(value)) else {
+    let Some(mut policy) = policies.into_iter().find(|policy| policy.matches(value)) else {
         return Ok(());
     };
+    let record_ctx = hook_ctx(ctx.scope, ctx.pool, args);
+    let exemptions = record_ctx.app().contributions::<dyn SlaExemption>();
+    policy.targets.retain(|target| {
+        !exemptions.iter().any(|exemption| {
+            exemption.exempt(args.record_type.as_str(), &args.values, &target.metric)
+        })
+    });
+    if policy.targets.is_empty() {
+        return Ok(());
+    }
     let team = definition
         .team_column
         .as_deref()
@@ -77,12 +87,7 @@ async fn start_clocks(ctx: &mut HookCtx<'_>, args: &ChangedRecord) -> Result<(),
         .and_then(|field| value(field.key.as_str()))
         .and_then(|team| Uuid::parse_str(&team).ok());
     let stage = stage_change(args).and_then(|change| change.to);
-    let working = engine::working(
-        &hook_ctx(ctx.scope, ctx.pool, args),
-        policy.calendar_id,
-        team,
-    )
-    .await?;
+    let working = engine::working(&record_ctx, policy.calendar_id, team).await?;
     let now = chrono::Utc::now();
     let clocks = engine::start(
         &working,

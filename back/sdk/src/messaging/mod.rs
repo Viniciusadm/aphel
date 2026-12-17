@@ -239,6 +239,17 @@ pub fn conversation_routers(ctx: &crate::Ctx<'_>) -> Vec<std::sync::Arc<dyn Conv
     ctx.app().contributions::<dyn ConversationRouter>()
 }
 
+pub const REPLY_NOT_EXPECTED: &str = "reply_not_expected";
+
+#[async_trait]
+pub trait SilentConversations: Send + Sync {
+    async fn silent(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        conversation_id: uuid::Uuid,
+    ) -> Result<bool, AppError>;
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SenderRules {
     pub blocked: Vec<String>,

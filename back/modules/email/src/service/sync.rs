@@ -19,7 +19,7 @@ use crate::store::{LinkStore, MailboxStore, MessageStore};
 use crate::sync::{
     AUTHENTICATION_FAILURE, CaptureSettings, MAX_HEADER_ID_LENGTH, MAX_PARTICIPANT_NAME_LENGTH,
     MAX_PROVIDER_MESSAGE_ID_LENGTH, MAX_SUBJECT_LENGTH, SyncMailboxRequest, SyncOutcome,
-    SyncSettings, html_to_text, sync_mailbox_job, synthetic_message_id,
+    SyncSettings, sync_mailbox_job, synthetic_message_id,
 };
 use crate::{
     EMAIL_RECEIVED, EMAIL_SENT, EmailAddress, EmailBody, EmailEventPayload, FetchedEmail,
@@ -29,6 +29,7 @@ use crate::{
 use aphel_kernel::Ctx;
 use aphel_kernel::domain::UserId;
 use aphel_kernel::errors::AppError;
+use aphel_sdk::email::html::{decode_entities, html_to_text};
 use aphel_sdk::platform::application::access::{AccessRepository, build_access_scope};
 use aphel_sdk::platform::application::files::{NewFile, sanitize_file_name};
 use aphel_sdk::platform::application::shared::{
@@ -490,7 +491,8 @@ async fn import(
     let mut files = Vec::new();
     let text = email
         .text
-        .clone()
+        .as_deref()
+        .map(decode_entities)
         .or_else(|| email.html.as_deref().map(html_to_text));
     let preview = text.as_deref().map(email_preview).unwrap_or_default();
     let body = EmailBody {

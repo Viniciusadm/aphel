@@ -31,6 +31,10 @@ static BLOCK_ENDS: LazyLock<Regex> = LazyLock::new(|| {
 });
 static LIST_ITEMS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)<li\b[^>]*>").expect("valid regex"));
+static ENTITIES: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"&(?:#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});")
+        .expect("valid regex")
+});
 static TAGS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<[^>]*>").expect("valid regex"));
 fn block_patterns(tags: &[&str]) -> Vec<Regex> {
     tags.iter()
@@ -49,14 +53,20 @@ fn remove_blocks(html: &str, patterns: &[Regex]) -> String {
 pub use crate::messaging::text::escape_html;
 
 pub fn decode_entities(value: &str) -> String {
-    value
-        .replace("&nbsp;", " ")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&#x27;", "'")
-        .replace("&amp;", "&")
+    ENTITIES
+        .replace_all(value, |captures: &Captures| {
+            let mut decoded = String::new();
+            mail_parser::decoders::html::add_html_token(
+                &mut decoded,
+                captures[0].as_bytes(),
+                false,
+            );
+            if ["\u{a0}", "\0"].contains(&decoded.as_str()) {
+                decoded = " ".to_owned();
+            }
+            decoded
+        })
+        .into_owned()
 }
 
 pub fn sanitize_html(html: &str) -> String {

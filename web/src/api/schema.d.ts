@@ -10218,7 +10218,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Marks a received message as a request (permission `tickets.triage`). The correction teaches the AI that classifies received messages. With a contact (the given one or the one already identified) a ticket is opened for the conversation; without one the message waits for a contact. */
+        /** @description Marks a received message as a request (permission `tickets.triage`). The correction teaches the AI that classifies received messages. With a contact (the given one or the one already identified) a ticket is opened for the conversation; without one the message waits for a contact. With `notice` a ticket marked as `no_reply` is opened right away, with or without a contact: automations and AI agents never write to its sender. */
         post: operations["tickets_triage_convert"];
         delete?: never;
         options?: never;
@@ -13652,6 +13652,7 @@ export interface components {
         };
         ConvertInput: {
             contact_id?: string | null;
+            notice?: boolean;
         };
         ConvertLeadRequest: {
             /** @example 15000.00 */

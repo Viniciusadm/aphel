@@ -1,4 +1,4 @@
-import { Ban, Inbox, MessageSquare, Paperclip, ShieldCheck, Ticket, Trash2, UserPlus, Users } from 'lucide-react'
+import { Ban, BellRing, Inbox, MessageSquare, Paperclip, ShieldCheck, Ticket, Trash2, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useSession } from '@/app/session/session-context'
@@ -193,6 +193,12 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
       },
     )
 
+  const openNotice = () =>
+    convert.mutate(
+      { id: record.id, notice: true },
+      { onSuccess: () => notifySuccess(t('triage.done.notice')), onError: (error) => notifyError(error) },
+    )
+
   const block = (pattern: string) =>
     saveSender.mutate(
       { pattern, verdict: 'block' },
@@ -278,6 +284,10 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
             </DropdownMenu>
           </>
         )}
+        <Button size="sm" variant="outline" disabled={busy} title={t('triage.actions.noticeHelp')} onClick={openNotice}>
+          <BellRing aria-hidden="true" />
+          {t('triage.actions.notice')}
+        </Button>
         {sender && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

@@ -73,8 +73,8 @@ function useTriageMutation<TInput, TOutput>(request: (input: TInput) => Promise<
 }
 
 export function useConvert() {
-  return useTriageMutation(({ id, contactId }: { id: string; contactId?: string | null }) =>
-    api.post<RecordItem>(`/v1/tickets/triage/${encodeURIComponent(id)}/convert`, { contact_id: contactId ?? null }),
+  return useTriageMutation(({ id, contactId, notice = false }: { id: string; contactId?: string | null; notice?: boolean }) =>
+    api.post<RecordItem>(`/v1/tickets/triage/${encodeURIComponent(id)}/convert`, { contact_id: contactId ?? null, notice }),
   )
 }
 

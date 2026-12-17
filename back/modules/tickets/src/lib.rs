@@ -157,6 +157,7 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
                 RecordType::COMPANY.as_str(),
             )?)
             .system_field(channel)
+            .system_field(field("no_reply", labels("Notice"), FieldType::Checkbox)?)
             .system_field(record_field(
                 "service_id",
                 labels("Service"),
@@ -276,7 +277,7 @@ impl Module for TicketsModule {
                     "Separar as mensagens recebidas antes de abrir chamado",
                     SettingKind::Boolean,
                 )
-                .help("Cada mensagem nova passa por um filtro e pela IA: o que é pedido vira chamado; spam, ofertas e mensagens sem relação, e pedidos de quem não tem contato cadastrado, ficam na triagem")
+                .help("Cada mensagem nova passa por um filtro e pela IA: o que é pedido vira chamado; avisos que a equipe precisa acompanhar viram chamado sem resposta; spam, ofertas e mensagens sem relação, e pedidos de quem não tem contato cadastrado, ficam na triagem")
                 .default_value(serde_json::json!(true)),
             )
             .setting(
@@ -285,7 +286,7 @@ impl Module for TicketsModule {
                     "Remetentes automáticos",
                     SettingKind::LongText,
                 )
-                .help("Um início de endereço por linha, como noreply ou nao.responda: e-mails de endereços que começam assim são separados como ofertas na triagem, sem passar pela IA")
+                .help("Um início de endereço por linha, como noreply ou nao.responda: a IA lê os e-mails desses endereços para saber se são avisos ou ofertas; na dúvida, abre um chamado sem resposta. Sem IA, são separados como ofertas")
                 .default_value(serde_json::json!(triage::DEFAULT_AUTOMATIC)),
             )
             .setting(
@@ -320,6 +321,11 @@ impl Module for TicketsModule {
                 "triage received messages",
                 include_str!("../migrations/0003_create_ticket_inbound.sql"),
             ))
+            .migration(Migration::new(
+                4,
+                "mark tickets that expect no reply",
+                include_str!("../migrations/0004_add_ticket_no_reply.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -336,6 +342,8 @@ impl Module for TicketsModule {
         app.contribute::<dyn aphel_sdk::messaging::BlockedSenders>(Arc::new(
             triage::SenderVerdicts,
         ));
+        app.contribute::<dyn aphel_sdk::messaging::SilentConversations>(Arc::new(triage::Notices));
+        app.contribute::<dyn aphel_sdk::sla::SlaExemption>(Arc::new(triage::Notices));
         app.contribute(Arc::new(widgets::BRIEF_AI_TASK));
         app.contribute(Arc::new(teach::AI_TASK));
         app.contribute(Arc::new(identify::AI_TASK));

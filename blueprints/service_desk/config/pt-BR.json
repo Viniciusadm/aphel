@@ -753,8 +753,18 @@
               "id": "condition",
               "type": "condition",
               "filter": {
-                "field": "first_response_at",
-                "operator": "is_empty"
+                "op": "and",
+                "conditions": [
+                  {
+                    "field": "first_response_at",
+                    "operator": "is_empty"
+                  },
+                  {
+                    "field": "no_reply",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ]
               },
               "next": "notify"
             },
@@ -778,8 +788,18 @@
           "type": "ticket.resolved"
         },
         "definition": {
-          "start": "notify",
+          "start": "condition",
           "steps": [
+            {
+              "id": "condition",
+              "type": "condition",
+              "filter": {
+                "field": "no_reply",
+                "operator": "neq",
+                "value": true
+              },
+              "next": "notify"
+            },
             {
               "id": "notify",
               "type": "action",

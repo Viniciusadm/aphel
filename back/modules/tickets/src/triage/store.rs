@@ -53,6 +53,18 @@ pub(crate) async fn stale(pool: &Db, before: DateTime<Utc>) -> Result<Vec<Uuid>,
         .collect())
 }
 
+pub(crate) async fn silent(pool: &Db, conversation_id: Uuid) -> Result<bool, AppError> {
+    let no_reply: Option<bool> = sqlx::query_scalar(
+        "SELECT t.no_reply FROM ticket_inbound i JOIN tickets t ON t.id = i.ticket_id \
+         WHERE i.conversation_id = ? AND i.deleted_at IS NULL AND t.deleted_at IS NULL \
+         ORDER BY i.created_at DESC LIMIT 1",
+    )
+    .bind(conversation_id.to_string())
+    .fetch_optional(pool)
+    .await?;
+    Ok(no_reply.unwrap_or(false))
+}
+
 pub(crate) async fn awaiting_from(
     pool: &Db,
     status: &str,

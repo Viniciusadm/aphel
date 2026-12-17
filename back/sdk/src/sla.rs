@@ -34,6 +34,10 @@ pub fn milestones(services: &Services) -> Option<Arc<dyn SlaMilestones>> {
     services.get::<dyn SlaMilestones>()
 }
 
+pub trait SlaExemption: Send + Sync {
+    fn exempt(&self, record_type: &str, values: &serde_json::Value, metric: &str) -> bool;
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SlaClockView {
     pub record_id: uuid::Uuid,

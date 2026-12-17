@@ -246,6 +246,7 @@ impl aphel_sdk::ai_agents::AgentModeSource for ServiceMode {
         _record_type: &str,
         record: &Value,
     ) -> Result<Option<aphel_sdk::ai_agents::AgentMode>, AppError> {
+        use aphel_sdk::ai_agents::AgentMode;
         let (Some(id), Some(catalog)) = (
             uuid_of(record, "service_id"),
             aphel_sdk::service_catalog::catalog(ctx),
@@ -255,7 +256,13 @@ impl aphel_sdk::ai_agents::AgentModeSource for ServiceMode {
         Ok(catalog
             .find(ctx.pool(), id)
             .await?
-            .and_then(|service| aphel_sdk::ai_agents::AgentMode::parse(&service.execution_mode)))
+            .and_then(|service| AgentMode::parse(&service.execution_mode))
+            .map(|mode| match mode {
+                AgentMode::Autonomous if crate::triage::expects_no_reply(record) => {
+                    AgentMode::Assisted
+                }
+                mode => mode,
+            }))
     }
 
     async fn origin(

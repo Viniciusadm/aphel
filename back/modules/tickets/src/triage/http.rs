@@ -22,8 +22,8 @@ use aphel_sdk::tickets::{INBOUND, TRIAGE};
 
 use super::store::{self, SenderRule};
 use super::{
-    CATEGORIES, CATEGORY_REQUEST, REASON_MANUAL, STATUS_AWAITING_CONTACT, STATUS_CONVERTED,
-    STATUS_DISMISSED, STATUS_NOT_TICKET, VERDICT_ALLOW, VERDICT_BLOCK,
+    CATEGORIES, CATEGORY_NOTICE, CATEGORY_REQUEST, REASON_MANUAL, STATUS_AWAITING_CONTACT,
+    STATUS_CONVERTED, STATUS_DISMISSED, STATUS_NOT_TICKET, VERDICT_ALLOW, VERDICT_BLOCK,
 };
 
 pub(crate) const TAG: &str = "tickets";
@@ -43,6 +43,8 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
 #[derive(Debug, Deserialize, ToSchema)]
 pub(crate) struct ConvertInput {
     contact_id: Option<String>,
+    #[serde(default)]
+    notice: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -153,7 +155,7 @@ async fn message(
     security(("session_cookie" = [])),
     params(("id" = String, Path, description = "Received message id")),
     request_body = ConvertInput,
-    description = "Marks a received message as a request (permission `tickets.triage`). The correction teaches the AI that classifies received messages. With a contact (the given one or the one already identified) a ticket is opened for the conversation; without one the message waits for a contact.",
+    description = "Marks a received message as a request (permission `tickets.triage`). The correction teaches the AI that classifies received messages. With a contact (the given one or the one already identified) a ticket is opened for the conversation; without one the message waits for a contact. With `notice` a ticket marked as `no_reply` is opened right away, with or without a contact: automations and AI agents never write to its sender.",
     responses(
         (status = 200, description = "The received message after the action", body = Data<Value>),
         (status = 403, description = "Missing `tickets.triage` or `tickets.create` (`permission_denied`)", body = ErrorEnvelope),
@@ -171,6 +173,10 @@ async fn convert(
     let record = load(&ctx, id).await?;
     if text(&record, "status") == Some(STATUS_CONVERTED) {
         return Ok(Json(Data::new(record)));
+    }
+    if input.notice {
+        super::open_notice(&ctx, id, &record, REASON_MANUAL).await?;
+        return Ok(Json(Data::new(load(&ctx, id).await?)));
     }
     let contact = input
         .contact_id
@@ -217,7 +223,9 @@ async fn reject(
 ) -> Result<Json<Data<Value>>, ApiError> {
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
     ctx.scope.require(&Permission::from_static(TRIAGE))?;
-    if input.category == CATEGORY_REQUEST || !CATEGORIES.contains(&input.category.as_str()) {
+    if [CATEGORY_REQUEST, CATEGORY_NOTICE].contains(&input.category.as_str())
+        || !CATEGORIES.contains(&input.category.as_str())
+    {
         return Err(invalid("category", "must be spam, promotion or unrelated").into());
     }
     let id = item_id(&id)?;

@@ -215,6 +215,9 @@ impl FetchedEmail {
             .as_deref()
             .map(|value| value.trim().to_lowercase())
         {
+            Some(value) if value.starts_with("auto-generated") && self.in_reply_to.is_none() => {
+                EmailKind::Message
+            }
             Some(value) if !value.is_empty() && value != "no" => EmailKind::AutoReply,
             _ => EmailKind::Message,
         }

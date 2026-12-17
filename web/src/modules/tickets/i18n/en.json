@@ -18,7 +18,9 @@
   },
   "detail": {
     "back": "Tickets",
-    "subticket": "Open sub-ticket"
+    "subticket": "Open sub-ticket",
+    "noReply": "Notice, no reply",
+    "noReplyHelp": "The sender expects no reply. Automations and AI agents do not write to them."
   },
   "subticket": {
     "title": "Open sub-ticket",
@@ -119,6 +121,7 @@
     },
     "categories": {
       "request": "Request",
+      "notice": "Notice",
       "spam": "Spam",
       "promotion": "Offer or advertising",
       "unrelated": "Unrelated"
@@ -144,19 +147,22 @@
       "blockSender": "Block {{sender}}",
       "blockDomain": "Block all of {{domain}}",
       "conversation": "View conversation",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "notice": "Notice, no reply",
+      "noticeHelp": "Opens an internal ticket. Nobody gets an answer, not from automations nor from the AI."
     },
     "done": {
       "converted": "Ticket opened.",
       "awaitingContact": "Marked as a request; the contact is missing.",
       "rejected": "Marked as not a request.",
       "dismissed": "Message dismissed.",
-      "blocked": "{{pattern}} blocked. Its messages left the triage."
+      "blocked": "{{pattern}} blocked. Its messages left the triage.",
+      "notice": "Ticket opened as a notice, with no reply to the sender."
     },
     "senders": {
       "open": "Senders",
       "title": "Blocked and allowed senders",
-      "description": "Messages from blocked senders never become tickets; those from allowed senders always do. Use an email, a phone number or a domain such as @example.com.",
+      "description": "Messages from blocked senders never become tickets, not even notices, and disappear from the inbox; messages from allowed ones always do. Block only who sends advertising. Use an email, a phone number or a domain such as @example.com.",
       "pattern": "Sender",
       "placeholder": "name@example.com or @example.com",
       "verdict": "Rule",
@@ -167,7 +173,7 @@
       "remove": "Remove"
     },
     "help": {
-      "notTicket": "Messages triage did not turn into tickets: spam, offers and unrelated. If one is a request, open the ticket; the AI learns from the correction.",
+      "notTicket": "Messages triage did not turn into tickets: spam, offers and unrelated. If one is a request, use It is a request; if it is a notice the team has to follow up (invoice, subscription, expiration), use Notice. The AI learns from the correction.",
       "awaitingContact": "Requests from senders with no contact on file. Use Identify with AI to find out who wrote and from which company, or link an existing contact."
     },
     "why": "Why:",
@@ -202,9 +208,9 @@
       "title": "Triage",
       "description": "A filter before the ticket opens. What is not a request waits in AI review for someone to check.",
       "enabled": "Sort messages before opening a ticket",
-      "enabledHelp": "Blocked senders, bulk email and automatic senders are sorted by rule; the AI sorts the rest into request, spam, offer or unrelated.",
+      "enabledHelp": "Blocked senders are sorted by rule; the AI sorts the rest into request, notice, spam, offer or unrelated. Notices become tickets with no reply to the sender.",
       "automatic": "Automatic senders",
-      "automaticHelp": "One address start per line, such as noreply. Email from these addresses is sorted as offers without going through the AI.",
+      "automaticHelp": "One address start per line, such as noreply. The AI reads the emails from these addresses to tell notices from offers; when unsure, it opens a ticket with no reply.",
       "senders": "Blocked and allowed senders are set while reviewing the sorted messages.",
       "open": "Open sorted messages"
     },

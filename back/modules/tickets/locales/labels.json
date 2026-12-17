@@ -51,6 +51,7 @@
   "Request": { "pt-BR": "Chamado", "en": "Request" },
   "Spam": { "pt-BR": "Spam", "en": "Spam" },
   "Promotion": { "pt-BR": "Oferta ou propaganda", "en": "Promotion" },
+  "Notice": { "pt-BR": "Aviso, sem resposta", "en": "Notice, no reply" },
   "Unrelated": { "pt-BR": "Sem relação", "en": "Unrelated" },
   "Triage status": { "pt-BR": "Situação da triagem", "en": "Triage status" },
   "Classifying": { "pt-BR": "Classificando", "en": "Classifying" },

@@ -29,6 +29,7 @@ export const ticketResource = registerRecordResource({
     'requester_id',
     'organization_id',
     'channel',
+    'no_reply',
     'parent_id',
     'created_at',
   ],

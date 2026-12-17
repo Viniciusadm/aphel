@@ -14,7 +14,10 @@ use crate::text;
 use crate::{MESSAGE_FAILED, MESSAGE_SENT, MESSAGE_STATUS_CHANGED, job_kind, user_uuid};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
-use aphel_sdk::messaging::{ChoiceOption, FamilyRules, OutgoingContent, OutgoingMedia};
+use aphel_sdk::messaging::{
+    ChoiceOption, FamilyRules, OutgoingContent, OutgoingMedia, REPLY_NOT_EXPECTED,
+    SilentConversations,
+};
 use aphel_sdk::platform::application::shared::{FieldChange, Job, JobContext};
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
@@ -233,6 +236,25 @@ pub(crate) async fn queue_reply(
     Ok((channel, conversation, message))
 }
 
+async fn refuse_unexpected(
+    ctx: &Ctx<'_>,
+    scope: &AccessScope,
+    conversation_id: Uuid,
+) -> Result<(), AppError> {
+    if !scope.is_system() && scope.automation_id().is_none() && scope.service().is_none() {
+        return Ok(());
+    }
+    for source in ctx.app().contributions::<dyn SilentConversations>() {
+        if source.silent(ctx, conversation_id).await? {
+            return Err(AppError::conflict_code(
+                REPLY_NOT_EXPECTED,
+                "the sender of this notice expects no reply; only a person can write in this conversation",
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub(crate) async fn queue_in(
     ctx: &Ctx<'_>,
     tx: &mut Tx,
@@ -242,6 +264,7 @@ pub(crate) async fn queue_in(
     draft: Draft,
 ) -> Result<StoredMessage, AppError> {
     let Draft { body, content } = draft;
+    refuse_unexpected(ctx, scope, conversation.id).await?;
     let now = text::now();
     let message = StoredMessage {
         id: Uuid::now_v7(),

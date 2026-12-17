@@ -46,6 +46,12 @@ pub(crate) async fn prepare(
     if !is_ticket(&saving.record_type) {
         return Ok(saving);
     }
+    let draft = &mut saving.draft;
+    if absent(&draft.values, "no_reply")
+        && (draft.mode == WriteMode::Create || draft.values.contains_key("no_reply"))
+    {
+        draft.values.insert("no_reply".to_owned(), json!(false));
+    }
     if saving.draft.mode == WriteMode::Update {
         let saving = company_from_new_requester(ctx, saving).await?;
         return team_from_new_service(ctx, saving).await;

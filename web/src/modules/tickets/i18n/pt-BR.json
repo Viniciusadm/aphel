@@ -18,7 +18,9 @@
   },
   "detail": {
     "back": "Chamados",
-    "subticket": "Abrir subchamado"
+    "subticket": "Abrir subchamado",
+    "noReply": "Aviso, sem resposta",
+    "noReplyHelp": "Quem enviou não espera resposta. Automações e agentes de IA não escrevem para ele."
   },
   "subticket": {
     "title": "Abrir subchamado",
@@ -119,6 +121,7 @@
     },
     "categories": {
       "request": "Chamado",
+      "notice": "Aviso",
       "spam": "Spam",
       "promotion": "Oferta ou propaganda",
       "unrelated": "Sem relação"
@@ -144,19 +147,22 @@
       "blockSender": "Bloquear {{sender}}",
       "blockDomain": "Bloquear todo {{domain}}",
       "conversation": "Ver conversa",
-      "dismiss": "Descartar"
+      "dismiss": "Descartar",
+      "notice": "É aviso, sem resposta",
+      "noticeHelp": "Abre um chamado interno. Ninguém é respondido, nem por automação nem pela IA."
     },
     "done": {
       "converted": "Chamado aberto.",
       "awaitingContact": "Marcado como chamado; falta o contato.",
       "rejected": "Marcado como não sendo chamado.",
       "dismissed": "Mensagem descartada.",
-      "blocked": "{{pattern}} bloqueado. As mensagens dele saíram da triagem."
+      "blocked": "{{pattern}} bloqueado. As mensagens dele saíram da triagem.",
+      "notice": "Chamado aberto como aviso, sem resposta ao remetente."
     },
     "senders": {
       "open": "Remetentes",
       "title": "Remetentes bloqueados e liberados",
-      "description": "Mensagens de remetentes bloqueados nunca viram chamado; as de liberados sempre viram. Use um e-mail, um telefone ou um domínio como @exemplo.com.br.",
+      "description": "Mensagens de remetentes bloqueados nunca viram chamado, nem quando são avisos, e somem da caixa de entrada; as de liberados sempre viram. Bloqueie só quem manda propaganda. Use um e-mail, um telefone ou um domínio como @exemplo.com.br.",
       "pattern": "Remetente",
       "placeholder": "nome@exemplo.com.br ou @exemplo.com.br",
       "verdict": "Regra",
@@ -167,7 +173,7 @@
       "remove": "Remover"
     },
     "help": {
-      "notTicket": "Mensagens que a triagem não transformou em chamado: spam, ofertas e sem relação. Se alguma for um pedido, abra o chamado; a IA aprende com a correção.",
+      "notTicket": "Mensagens que a triagem não transformou em chamado: spam, ofertas e sem relação. Se alguma for um pedido, use É chamado; se for um aviso que a equipe precisa acompanhar (fatura, assinatura, vencimento), use É aviso. A IA aprende com a correção.",
       "awaitingContact": "Pedidos de quem não tem contato cadastrado. Use Identificar com a IA para descobrir quem escreveu e de qual empresa, ou ligue a um contato existente."
     },
     "why": "Por quê:",
@@ -202,9 +208,9 @@
       "title": "Triagem",
       "description": "Filtro antes de abrir o chamado. O que não é pedido fica em Revisão da IA para alguém conferir.",
       "enabled": "Separar as mensagens antes de abrir chamado",
-      "enabledHelp": "Remetentes bloqueados, e-mails em massa e remetentes automáticos são separados por regra; o resto a IA classifica em pedido, spam, oferta ou sem relação.",
+      "enabledHelp": "Remetentes bloqueados são separados por regra; o resto a IA classifica em pedido, aviso, spam, oferta ou sem relação. Avisos viram chamado sem resposta ao remetente.",
       "automatic": "Remetentes automáticos",
-      "automaticHelp": "Um início de endereço por linha, como noreply ou nao.responda. E-mails desses endereços são separados como ofertas, sem passar pela IA.",
+      "automaticHelp": "Um início de endereço por linha, como noreply ou nao.responda. A IA lê os e-mails desses endereços para saber se são avisos ou ofertas; na dúvida, abre um chamado sem resposta.",
       "senders": "Remetentes bloqueados e liberados são ajustados ao revisar as mensagens separadas.",
       "open": "Abrir mensagens separadas"
     },

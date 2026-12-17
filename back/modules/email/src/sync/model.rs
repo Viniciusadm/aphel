@@ -100,50 +100,6 @@ pub(crate) struct SyncOutcome {
     pub(crate) skipped: u32,
 }
 
-pub(crate) fn html_to_text(html: &str) -> String {
-    let mut text = String::with_capacity(html.len());
-    let mut chars = html.chars().peekable();
-    let lower = html.to_lowercase();
-    let mut index = 0usize;
-    let mut skip_until: Option<&'static str> = None;
-    while let Some(character) = chars.next() {
-        let position = index;
-        index += character.len_utf8();
-        if let Some(end) = skip_until {
-            if character == '<' && lower[position..].starts_with(end) {
-                skip_until = None;
-            } else {
-                continue;
-            }
-        }
-        if character == '<' {
-            let rest = &lower[position..];
-            if rest.starts_with("<script") {
-                skip_until = Some("</script");
-            } else if rest.starts_with("<style") {
-                skip_until = Some("</style");
-            } else if rest.starts_with("<br") || rest.starts_with("<p") || rest.starts_with("<div")
-            {
-                text.push('\n');
-            }
-            for next in chars.by_ref() {
-                index += next.len_utf8();
-                if next == '>' {
-                    break;
-                }
-            }
-            continue;
-        }
-        text.push(character);
-    }
-    text.replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-}
-
 pub(crate) fn synthetic_message_id(email: &FetchedEmail) -> String {
     let seed = format!(
         "{}|{}|{}|{}",
