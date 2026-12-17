@@ -95,6 +95,8 @@
       "undo": "Undo",
       "redo": "Redo"
     },
-    "backTo": "Back to {{page}}"
+    "backTo": "Back to {{page}}",
+    "moveDialog": "Move window: drag it or use the arrow keys; Home centers it",
+    "resizeList": "Adjust the list width"
   }
 }

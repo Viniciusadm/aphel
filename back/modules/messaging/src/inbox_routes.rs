@@ -28,7 +28,7 @@ use crate::inbound::{audit_conversation, links_payload, publish_on_records};
 use crate::model::{
     AssignRequest, AttachmentItem, ConversationChannel, ConversationDetail, ConversationStatus,
     ConversationSummary, FormattedMessage, HtmlView, LinkRequest, LinkedRecord, MessageItem,
-    ReplyRequest, StatusRequest,
+    ReceivingMailbox, ReplyRequest, StatusRequest,
 };
 use crate::sending::{self, reply_window_end};
 use crate::store::{
@@ -44,6 +44,7 @@ const DEFAULT_PER_PAGE: u32 = 25;
 const MAX_PER_PAGE: u32 = 100;
 const MESSAGE_LIMIT: u64 = 300;
 const MAX_LINKS: usize = 20;
+const MAX_MAILBOX_RECORDS: usize = 50;
 
 pub(crate) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -51,6 +52,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_conversation))
         .routes(routes!(reply))
         .routes(routes!(message_html))
+        .routes(routes!(mailboxes))
         .routes(routes!(assign))
         .routes(routes!(take_over))
         .routes(routes!(change_status))
@@ -444,6 +446,71 @@ async fn get_conversation(
             total_messages,
         },
     }))
+}
+
+#[utoipa::path(
+    get,
+    path = "/messaging/mailboxes",
+    tag = TAG,
+    operation_id = "messaging_mailboxes",
+    security(("session_cookie" = [])),
+    params(("records" = String, Query, description = "Up to 50 records as `record_type:record_id`, separated by commas")),
+    responses(
+        (status = 200, description = "The mailbox or number that received the first conversation linked to each record. Records without a conversation, or that the user cannot read, are left out; the inbox permission is not needed", body = Data<Vec<ReceivingMailbox>>),
+        (status = 422, description = "Too many records (`messaging_invalid_query`)", body = ErrorEnvelope),
+    )
+)]
+async fn mailboxes(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Query(params): Query<HashMap<String, String>>,
+) -> Result<Json<Data<Vec<ReceivingMailbox>>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    let wanted: Vec<&str> = params
+        .get("records")
+        .map(String::as_str)
+        .unwrap_or_default()
+        .split(',')
+        .filter(|record| !record.trim().is_empty())
+        .collect();
+    if wanted.len() > MAX_MAILBOX_RECORDS {
+        return Err(AppError::validation_code(
+            INVALID_QUERY,
+            format!("ask for at most {MAX_MAILBOX_RECORDS} records"),
+        )
+        .into());
+    }
+    let mut records = Vec::new();
+    for item in wanted {
+        if let Some((record_type, id)) = item.trim().rsplit_once(':')
+            && let Ok(record) = aphel_sdk::records::accessible_record(
+                &ctx,
+                record_type,
+                id,
+                aphel_sdk::records::RecordAccess::Read,
+            )
+            .await
+        {
+            records.push(record);
+        }
+    }
+    let channels = store::list_channels(ctx.pool()).await?;
+    let mut seen = HashSet::new();
+    let mut data = Vec::new();
+    for (record, channel) in store::mailboxes_of(ctx.pool(), &records).await? {
+        if let Some(channel) = channels.iter().find(|item| item.id == channel)
+            && seen.insert((record.record_type.as_str().to_owned(), record.record_id))
+        {
+            data.push(ReceivingMailbox {
+                record_type: record.record_type.as_str().to_owned(),
+                record_id: record.record_id,
+                name: channel.name.clone(),
+                address: channel.address(),
+                kind: channel.kind.clone(),
+            });
+        }
+    }
+    Ok(Json(Data { data }))
 }
 
 #[utoipa::path(

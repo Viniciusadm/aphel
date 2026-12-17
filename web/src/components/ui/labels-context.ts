@@ -40,6 +40,8 @@ export interface UiLabels {
   showLess?: string
   showHistory?: string
   hideHistory?: string
+  moveDialog?: string
+  resizeList?: string
   infiniteSummary?: (shown: string, total: string) => string
   backTo?: (page: string) => string
   reorderHandle?: (label: string) => string

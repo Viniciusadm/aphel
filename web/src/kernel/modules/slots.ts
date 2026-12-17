@@ -38,6 +38,7 @@ export interface SlotPropsMap {
   'record.list.rowActions': { recordType: string; record: RecordItem }
   'record.list.bulkActions': BulkActionContext
   'record.form.sections': { recordType?: string; mode: RecordFormMode; record?: RecordItem }
+  'record.mailbox': { recordType: string; recordId: string }
   'composer.tools': {
     context: ComposerContext
     subject?: ComposerSubject

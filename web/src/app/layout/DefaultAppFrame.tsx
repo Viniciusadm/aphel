@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import type { AppFrameProps } from '@/kernel/modules/app-frame'
 import { cn } from '@/lib/utils'
 import { readStorage, writeStorage } from '@/lib/storage'
+import { useNavigationCompacted } from './compact-navigation'
 import { MobileSidebar } from './MobileSidebar'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
@@ -11,18 +12,26 @@ const SIDEBAR_COLLAPSED_KEY = 'aphel.sidebar.collapsed'
 export function DefaultAppFrame({ children, settingsArea, returnPath, mobileNavOpen, onMobileNavOpenChange }: AppFrameProps) {
   const [collapsed, setCollapsed] = useState(() => readStorage(SIDEBAR_COLLAPSED_KEY) === 'true')
 
+  const compacted = useNavigationCompacted()
+  const [expandedAnyway, setExpandedAnyway] = useState(false)
+  if (!compacted && expandedAnyway) setExpandedAnyway(false)
+
   const toggleCollapsed = useCallback(() => {
+    if (compacted) {
+      setExpandedAnyway((current) => !current)
+      return
+    }
     setCollapsed((current) => {
       const next = !current
       writeStorage(SIDEBAR_COLLAPSED_KEY, String(next))
       return next
     })
-  }, [])
+  }, [compacted])
 
   return (
     <>
       <Sidebar
-        collapsed={collapsed}
+        collapsed={compacted ? !expandedAnyway : collapsed}
         onToggleCollapsed={toggleCollapsed}
         settingsArea={settingsArea}
         returnPath={returnPath}

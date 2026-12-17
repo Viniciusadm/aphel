@@ -20,7 +20,7 @@ export function ConversationPanelSkeleton({ canReply }: { canReply: boolean }) {
         <Skeleton className="h-5.5 w-14" />
         <Skeleton className="size-(--control-height-md) rounded-md" />
       </div>
-      <div className="min-h-[240px] flex-1 overflow-hidden px-3 py-4">
+      <div className="min-h-0 flex-1 overflow-hidden px-3 py-4">
         <ul className="mx-auto grid max-w-3xl gap-3">
           {BUBBLES.map((bubble, index) => (
             <li key={index} className={cn('flex', bubble.outgoing ? 'justify-end' : 'justify-start')}>

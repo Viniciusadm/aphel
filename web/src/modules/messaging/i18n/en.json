@@ -82,7 +82,7 @@
       "channel": "Channel",
       "allChannels": "All channels",
       "unread": "Unread",
-      "title": "Conversation filters"
+      "title": "Filters"
     },
     "emptyTitle": "No conversations",
     "emptyDescription": "Messages arriving on an active channel show up here.",
@@ -125,7 +125,12 @@
     "emailTitle": "Email content",
     "showFormatted": "Show formatted email",
     "showText": "Show text only",
-    "formattedFailed": "The formatted email could not be opened."
+    "formattedFailed": "The formatted email could not be opened.",
+    "receivedAt": "Received at {{address}}",
+    "receivedFrom": "Sent by {{sender}}",
+    "fullScreen": "Open in full screen",
+    "showList": "Show the conversation list",
+    "hideList": "Hide the conversation list"
   },
   "links": {
     "edit": "Link",
@@ -306,7 +311,9 @@
     }
   },
   "keybindings": {
-    "send": "Send the reply"
+    "send": "Send the reply",
+    "next": "Next conversation",
+    "previous": "Previous conversation"
   },
   "card": {
     "description": "WhatsApp and email in the shared inbox, with conversations on the contact timeline.",

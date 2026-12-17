@@ -623,6 +623,7 @@ export interface components {
             id: string;
             input_text: string;
             note?: string | null;
+            record_id?: string | null;
             /** @example Chamados */
             record_label: string;
             /** @example tickets.ticket */
@@ -1177,6 +1178,7 @@ export interface components {
                 id: string;
                 input_text: string;
                 note?: string | null;
+                record_id?: string | null;
                 /** @example Chamados */
                 record_label: string;
                 /** @example tickets.ticket */
@@ -1220,6 +1222,7 @@ export interface components {
                 id: string;
                 input_text: string;
                 note?: string | null;
+                record_id?: string | null;
                 /** @example Chamados */
                 record_label: string;
                 /** @example tickets.ticket */

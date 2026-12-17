@@ -167,6 +167,7 @@ async fn learn(
         id: Uuid::now_v7(),
         record_type: decision.record_type.clone(),
         field_key: decision.field_key.clone(),
+        record_id: Some(decision.record_id.to_string()),
         decision_id: Some(decision.id),
         input_text,
         ai_value: decision.value.clone(),

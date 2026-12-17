@@ -353,6 +353,7 @@ pub(crate) async fn response(ctx: &Ctx<'_>, example: Example, locale: &str) -> E
     };
     ExampleResponse {
         id: example.id.to_string(),
+        record_id: example.record_id.clone(),
         record_label: definition
             .as_ref()
             .map(|definition| entity_label(definition, locale))

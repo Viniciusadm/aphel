@@ -50,6 +50,8 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `TabsNav`, `TabsNavItem` | Radix tabs and a router based variant. |
 | `MasterDetail` | Props: `items: { id, label, actions? }[]`, `selected`, `onSelect`, `header?`, `detail`. |
 | `ItemList`, `ItemRow` | A simple bordered list. |
+| `Dialog movable` | A window that can be dragged and does not block the page behind it; on phones it is a normal dialog. |
+| `ResizeHandle` | The bar between two columns that changes the width of the first one. |
 | `ReviewCard`, `ReviewReason`, `ReviewChoice`, `ReviewActions`, `ReviewListSkeleton` | One item waiting for a decision: kind, title, details, why, choice and buttons, and its loading state. |
 | `ExpandableText` | A long text cut at 5 lines with **Ver tudo**; it can fetch the whole text when opened and hide the earlier messages of an email. |
 | `CollectionView` | Searchable and filterable list. Props: `items`, `emptyTitle`, `searchLabel?`, `getSearchText?`, `filterLabel?`, `allLabel?`, `filters?`, `getFilterValue?`, `children(items)`. |

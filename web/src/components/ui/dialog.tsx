@@ -1,16 +1,37 @@
-import { X } from 'lucide-react'
+import { GripHorizontal, X } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import type { ComponentProps, ReactNode } from 'react'
+import { createContext, useContext, useRef, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useUiLabels } from './labels-context'
+import { useMovable } from './use-movable'
 import type { DismissProps, FocusProps, OpenStateProps, TriggerProps } from './primitive-types'
 
 export interface DialogProps extends OpenStateProps {
   modal?: boolean
+  movable?: boolean
 }
 
-export function Dialog(props: DialogProps) {
-  return <DialogPrimitive.Root {...props} />
+const MovableContext = createContext(false)
+const MOVABLE_QUERY = '(min-width: 48rem)'
+
+function subscribeRoom(onChange: () => void) {
+  const media = window.matchMedia(MOVABLE_QUERY)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+export function Dialog({ movable = false, modal, ...props }: DialogProps) {
+  const room = useSyncExternalStore(
+    subscribeRoom,
+    () => window.matchMedia(MOVABLE_QUERY).matches,
+    () => false,
+  )
+  const free = movable && room
+  return (
+    <MovableContext value={free}>
+      <DialogPrimitive.Root modal={free ? false : modal} {...props} />
+    </MovableContext>
+  )
 }
 
 export function DialogTrigger(props: TriggerProps) {
@@ -87,22 +108,46 @@ export function DialogContent({
   side = 'center',
   size = 'md',
   showCloseButton = true,
+  style,
+  onInteractOutside,
   ...props
 }: DialogContentProps) {
   const labels = useUiLabels()
+  const movable = useContext(MovableContext) && side === 'center'
+  const content = useRef<HTMLDivElement>(null)
+  const move = useMovable(content, movable)
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={content}
         data-slot="dialog-content"
+        style={movable ? { ...style, ...move.style } : style}
+        onInteractOutside={(event) => {
+          if (movable) event.preventDefault()
+          onInteractOutside?.(event)
+        }}
         className={cn(
           'fixed z-50 flex flex-col overflow-hidden bg-background text-foreground shadow-lg outline-none',
           sideClasses[side],
           side === 'center' && sizeClasses[size],
+          movable && 'translate-x-0 translate-y-0 border-border shadow-2xl ring-1 ring-foreground/10',
           className,
         )}
         {...props}
       >
+        {movable && (
+          <button
+            type="button"
+            data-slot="dialog-move"
+            aria-label={labels.moveDialog}
+            title={labels.moveDialog}
+            className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center border-b bg-muted/60 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset active:cursor-grabbing"
+            {...move.handle}
+          >
+            <GripHorizontal className="size-4" aria-hidden="true" />
+          </button>
+        )}
         <div
           data-slot="dialog-body"
           className={cn(
@@ -114,7 +159,7 @@ export function DialogContent({
         </div>
         {showCloseButton && (
           <DialogPrimitive.Close
-            className="absolute top-2 right-2 z-20 inline-flex size-11 items-center justify-center rounded-sm bg-inherit text-foreground/70 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className={cn('absolute right-2 z-20 inline-flex size-11 items-center justify-center rounded-sm bg-inherit text-foreground/70 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none', movable ? 'top-8' : 'top-2')}
             aria-label={labels.close}
           >
             <X className="size-4" />

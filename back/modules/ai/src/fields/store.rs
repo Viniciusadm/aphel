@@ -314,7 +314,8 @@ pub(crate) async fn forget_record(
 macro_rules! examples {
     () => {
         "SELECT id, record_type, field_key, decision_id, input_text, ai_value, ai_label, correct_value, \
-         correct_label, note, status, version, created_by, reviewed_by, reviewed_at, created_at, updated_at \
+         correct_label, note, status, version, created_by, reviewed_by, reviewed_at, created_at, updated_at, \
+         (SELECT d.record_id FROM ai_field_decisions d WHERE d.id = ai_field_examples.decision_id) AS record_id \
          FROM ai_field_examples "
     };
 }
@@ -329,6 +330,7 @@ fn example(row: &MySqlRow) -> Result<Example, AppError> {
         id: parse_uuid(&id, "ai_field_examples.id")?,
         record_type: row.try_get("record_type")?,
         field_key: row.try_get("field_key")?,
+        record_id: row.try_get("record_id")?,
         decision_id: decision_id
             .map(|id| parse_uuid(&id, "ai_field_examples.decision_id"))
             .transpose()?,

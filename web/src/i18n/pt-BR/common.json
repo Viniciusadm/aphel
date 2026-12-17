@@ -95,6 +95,8 @@
       "undo": "Desfazer",
       "redo": "Refazer"
     },
-    "backTo": "Voltar para {{page}}"
+    "backTo": "Voltar para {{page}}",
+    "moveDialog": "Mover janela: arraste ou use as setas; Home volta ao centro",
+    "resizeList": "Ajustar a largura da lista"
   }
 }

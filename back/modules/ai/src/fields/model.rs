@@ -90,6 +90,7 @@ pub(crate) struct Example {
     pub(crate) id: Uuid,
     pub(crate) record_type: String,
     pub(crate) field_key: String,
+    pub(crate) record_id: Option<String>,
     pub(crate) decision_id: Option<Uuid>,
     pub(crate) input_text: String,
     pub(crate) ai_value: Option<Value>,
@@ -199,6 +200,7 @@ pub(crate) struct ExampleResponse {
     pub(crate) id: String,
     #[schema(example = "tickets.ticket")]
     pub(crate) record_type: String,
+    pub(crate) record_id: Option<String>,
     #[schema(example = "Chamados")]
     pub(crate) record_label: String,
     #[schema(example = "service_id")]

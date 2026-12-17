@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, ArrowLeft, Bot, Check, CheckCheck, Clock, PanelRightClose, PanelRightOpen, Send } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Bot, Check, CheckCheck, Clock, Maximize2, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Send } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSession } from '@/app/session/session-context'
 import { notifyError } from '@/components/feedback'
@@ -8,6 +8,7 @@ import { isApiError } from '@/api'
 import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ErrorState } from '@/components/ui/error-state'
 import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -44,7 +45,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { UnstyledButton } from '@/components/ui/unstyled-button'
 
 const DETAILS_STORAGE_KEY = 'messaging.details.open'
-const WIDE_QUERY = '(min-width: 80rem)'
+const WIDE_QUERY = '(min-width: 100rem)'
 const GROUP_GAP_MS = 5 * 60 * 1000
 const COMPOSER_MAX_HEIGHT = 192
 
@@ -62,7 +63,14 @@ function useWide() {
   )
 }
 
-export function ConversationPanel({ conversationId, onBack }: { conversationId: string; onBack: () => void }) {
+export interface ConversationPanelProps {
+  conversationId: string
+  onBack: () => void
+  listHidden: boolean
+  onToggleList: () => void
+}
+
+export function ConversationPanel({ conversationId, onBack, listHidden, onToggleList }: ConversationPanelProps) {
   const t = useModuleTranslation(MESSAGING_KEY)
   const queryClient = useQueryClient()
   const detail = useConversation(conversationId)
@@ -123,6 +131,8 @@ export function ConversationPanel({ conversationId, onBack }: { conversationId: 
         <ConversationHeader
           conversation={conversation}
           onBack={onBack}
+          listHidden={listHidden}
+          onToggleList={onToggleList}
           detailsOpen={detailsVisible}
           onToggleDetails={() => setDetails(!detailsVisible)}
           onShowDetails={() => setDetails(true)}
@@ -149,12 +159,16 @@ export function ConversationPanel({ conversationId, onBack }: { conversationId: 
 function ConversationHeader({
   conversation,
   onBack,
+  listHidden,
+  onToggleList,
   detailsOpen,
   onToggleDetails,
   onShowDetails,
 }: {
   conversation: Conversation
   onBack: () => void
+  listHidden: boolean
+  onToggleList: () => void
   detailsOpen: boolean
   onToggleDetails: () => void
   onShowDetails: () => void
@@ -165,13 +179,29 @@ function ConversationHeader({
       <Button variant="ghost" size="icon" className="md:hidden" onClick={onBack} aria-label={t('panel.back')}>
         <ArrowLeft />
       </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="max-md:hidden"
+        onClick={onToggleList}
+        aria-expanded={!listHidden}
+        aria-label={t(listHidden ? 'panel.showList' : 'panel.hideList')}
+        title={t(listHidden ? 'panel.showList' : 'panel.hideList')}
+      >
+        {listHidden ? <PanelLeftOpen /> : <PanelLeftClose />}
+      </Button>
       <Avatar name={peerLabel(conversation)} size="md" />
       <div className="grid min-w-0 flex-1">
-        <h2 className="truncate text-sm font-semibold">{peerLabel(conversation)}</h2>
+        <div className="flex min-w-0 items-baseline gap-2 max-md:flex-col max-md:items-stretch max-md:gap-0">
+          <h2 className="truncate text-sm font-semibold">{peerLabel(conversation)}</h2>
+          <span className="truncate text-xs text-muted-foreground" title={conversation.channel.name}>
+            {t('panel.receivedAt', { address: conversation.channel.address || conversation.channel.name })}
+          </span>
+        </div>
         <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
           <ChannelIcon kind={conversation.channel.kind} className="size-3.5" />
           <span className="truncate">
-            {[conversation.peer, conversation.channel.name, conversation.subject].filter(Boolean).join(' · ')}
+            {[conversation.peer, conversation.subject].filter(Boolean).join(' · ')}
           </span>
         </p>
       </div>
@@ -329,17 +359,20 @@ function MessageTime({ message }: { message: Message }) {
 function EmailBody({ conversationId, message }: { conversationId: string; message: Message }) {
   const t = useModuleTranslation(MESSAGING_KEY)
   const [formatted, setFormatted] = useState(message.html === 'designed')
+  const [full, setFull] = useState(false)
   const html = useMessageHtml(conversationId, message.id, formatted)
+  const title = message.subject ?? t('panel.emailTitle')
   return (
     <div className="grid min-w-0 gap-1.5">
       {!formatted || html.isError ? (
         <MessageBody body={message.body} quoteLine={message.quote_line ?? null} />
       ) : html.data ? (
-        <HtmlFrame html={html.data.html} title={message.subject ?? t('panel.emailTitle')} />
+        <HtmlFrame html={html.data.html} title={title} />
       ) : (
         <Skeleton className="h-40 w-full" />
       )}
       {html.isError && formatted && <span className="text-xs text-muted-foreground">{t('panel.formattedFailed')}</span>}
+      <div className="flex flex-wrap items-center gap-3">
       <Button
         type="button"
         variant="link"
@@ -352,6 +385,24 @@ function EmailBody({ conversationId, message }: { conversationId: string; messag
       >
         {t(formatted && !html.isError ? 'panel.showText' : 'panel.showFormatted')}
       </Button>
+      {formatted && html.data && (
+        <Button type="button" variant="link" size="sm" className="h-auto justify-self-start p-0 text-xs" onClick={() => setFull(true)}>
+          <Maximize2 className="size-3.5" aria-hidden="true" />
+          {t('panel.fullScreen')}
+        </Button>
+      )}
+      </div>
+      {html.data && (
+        <Dialog open={full} onOpenChange={setFull}>
+          <DialogContent size="3xl" className="h-[calc(100dvh-2rem)]">
+            <DialogHeader>
+              <DialogTitle>{title}</DialogTitle>
+              <DialogDescription>{t('panel.receivedFrom', { sender: message.sender_name || message.sender })}</DialogDescription>
+            </DialogHeader>
+            <HtmlFrame html={html.data.html} title={title} />
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   )
 }
@@ -424,8 +475,8 @@ function MessageList({ conversationId, messages, hiddenCount }: { conversationId
   }, [last])
 
   return (
-    <div className="min-h-[240px] flex-1 overflow-y-auto px-3 py-4" aria-live="polite">
-      <div className="mx-auto max-w-3xl">
+    <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 max-md:min-h-[240px]" aria-live="polite">
+      <div className="mx-auto max-w-5xl">
         {hiddenCount > 0 && (
           <p className="mb-4 flex items-center gap-3 text-xs text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
@@ -503,13 +554,13 @@ function Composer({ conversation }: { conversation: Conversation }) {
 
   return (
     <form
-      className="grid gap-2 border-t p-3"
+      className="flex flex-wrap items-end gap-2 border-t p-2"
       onSubmit={(event) => {
         event.preventDefault()
         void send()
       }}
     >
-      <Field id={`reply-${conversation.id}`} label={t('composer.label')} hideLabel>
+      <Field id={`reply-${conversation.id}`} label={t('composer.label')} hideLabel className="min-w-60 flex-1">
       <Textarea
         id={`reply-${conversation.id}`}
         value={value}
@@ -533,7 +584,7 @@ function Composer({ conversation }: { conversation: Conversation }) {
         </SharedFieldError>
       )}
       </Field>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-1">
           <Slot
             name="composer.tools"
@@ -550,7 +601,7 @@ function Composer({ conversation }: { conversation: Conversation }) {
         </div>
         <div className="ml-auto flex items-center gap-2">
           {windowEnd !== null && (
-            <span className="hidden text-xs text-muted-foreground sm:inline">
+            <span className="hidden text-xs text-muted-foreground 2xl:inline">
               {t('composer.windowUntil', { date: formatDateTime(new Date(windowEnd).toISOString(), formatting) })}
             </span>
           )}

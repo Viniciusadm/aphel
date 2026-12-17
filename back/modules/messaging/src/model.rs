@@ -154,6 +154,20 @@ pub(crate) enum HtmlView {
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct ReceivingMailbox {
+    #[schema(example = "tickets.ticket")]
+    pub(crate) record_type: String,
+    #[schema(value_type = String)]
+    pub(crate) record_id: Uuid,
+    #[schema(example = "Departamento Pessoal")]
+    pub(crate) name: String,
+    #[schema(example = "dp@example.com")]
+    pub(crate) address: String,
+    #[schema(value_type = String, example = "email")]
+    pub(crate) kind: aphel_sdk::messaging::ChannelKind,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
 pub(crate) struct FormattedMessage {
     pub(crate) html: String,
 }

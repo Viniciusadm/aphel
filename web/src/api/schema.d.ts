@@ -5866,6 +5866,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/mailboxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messaging_mailboxes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messaging/providers": {
         parameters: {
             query?: never;
@@ -15771,6 +15787,7 @@ export interface components {
                 id: string;
                 input_text: string;
                 note?: string | null;
+                record_id?: string | null;
                 /** @example Chamados */
                 record_label: string;
                 /** @example tickets.ticket */
@@ -19499,6 +19516,19 @@ export interface components {
                 status: string;
             }[];
         };
+        Data_Vec_ReceivingMailbox: {
+            data: {
+                /** @example dp@example.com */
+                address: string;
+                /** @example email */
+                kind: string;
+                /** @example Departamento Pessoal */
+                name: string;
+                record_id: string;
+                /** @example tickets.ticket */
+                record_type: string;
+            }[];
+        };
         Data_Vec_RecordScoreResponse: {
             data: {
                 band: components["schemas"]["ScoreBand"];
@@ -20929,6 +20959,7 @@ export interface components {
             id: string;
             input_text: string;
             note?: string | null;
+            record_id?: string | null;
             /** @example Chamados */
             record_label: string;
             /** @example tickets.ticket */
@@ -24224,6 +24255,7 @@ export interface components {
                 id: string;
                 input_text: string;
                 note?: string | null;
+                record_id?: string | null;
                 /** @example Chamados */
                 record_label: string;
                 /** @example tickets.ticket */
@@ -26591,6 +26623,17 @@ export interface components {
             size: number;
             /** @example accepted */
             status: string;
+        };
+        ReceivingMailbox: {
+            /** @example dp@example.com */
+            address: string;
+            /** @example email */
+            kind: string;
+            /** @example Departamento Pessoal */
+            name: string;
+            record_id: string;
+            /** @example tickets.ticket */
+            record_type: string;
         };
         RecentFailuresResponse: {
             automations: components["schemas"]["FailureResponse"][];
@@ -57737,6 +57780,47 @@ export interface operations {
                 };
             };
             /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    messaging_mailboxes: {
+        parameters: {
+            query: {
+                /** @description Up to 50 records as `record_type:record_id`, separated by commas */
+                records: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mailbox or number that received the first conversation linked to each record. Records without a conversation, or that the user cannot read, are left out; the inbox permission is not needed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_ReceivingMailbox"];
+                };
+            };
+            /** @description Too many records (`messaging_invalid_query`) */
             422: {
                 headers: {
                     [name: string]: unknown;

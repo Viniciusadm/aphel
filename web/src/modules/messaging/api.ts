@@ -234,6 +234,45 @@ export function useConversation(id: string | null) {
   })
 }
 
+export interface ReceivingMailbox {
+  record_type: string
+  record_id: string
+  name: string
+  address: string
+  kind: Conversation['channel']['kind']
+}
+
+const MAILBOX_BATCH = 50
+const MAILBOX_WAIT_MS = 15
+let waiting: { key: string; resolve: (mailbox: ReceivingMailbox | null) => void; reject: (error: unknown) => void }[] = []
+
+function flushMailboxes() {
+  const all = waiting
+  waiting = []
+  for (let start = 0; start < all.length; start += MAILBOX_BATCH) {
+    const batch = all.slice(start, start + MAILBOX_BATCH)
+    api
+      .get<ReceivingMailbox[]>(`${BASE}/mailboxes`, { query: { records: [...new Set(batch.map((item) => item.key))].join(',') } })
+      .then((found) => {
+        for (const item of batch) item.resolve(found.find((mailbox) => `${mailbox.record_type}:${mailbox.record_id}` === item.key) ?? null)
+      })
+      .catch((error: unknown) => batch.forEach((item) => item.reject(error)))
+  }
+}
+
+export function useReceivingMailbox(recordType: string, recordId: string) {
+  const key = `${recordType}:${recordId}`
+  return useQuery({
+    queryKey: [...messagingKeys.all, 'mailbox', key] as const,
+    queryFn: () =>
+      new Promise<ReceivingMailbox | null>((resolve, reject) => {
+        if (waiting.length === 0) setTimeout(flushMailboxes, MAILBOX_WAIT_MS)
+        waiting.push({ key, resolve, reject })
+      }),
+    staleTime: Infinity,
+  })
+}
+
 export function useMessageHtml(conversationId: string, messageId: string, enabled: boolean) {
   return useQuery({
     queryKey: [...messagingKeys.all, 'html', messageId] as const,

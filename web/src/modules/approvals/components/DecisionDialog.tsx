@@ -22,7 +22,7 @@ export interface DecisionDialogProps {
 
 export function DecisionDialog({ request, action, onOpenChange, onDone }: DecisionDialogProps) {
   return (
-    <Dialog open={action !== null} onOpenChange={onOpenChange}>
+    <Dialog movable open={action !== null} onOpenChange={onOpenChange}>
       <DialogContent>
         {action && (
           <DecisionForm key={action} request={request} action={action} onOpenChange={onOpenChange} onDone={onDone} />

@@ -36,6 +36,7 @@ export interface RecordFormDialogProps {
   title?: string
   description?: string
   header?: ReactNode
+  movable?: boolean
   onCreated?: (record: RecordItem) => void
   onUpdated?: (record: RecordItem) => void
 }
@@ -179,6 +180,7 @@ export function RecordFormDialog({
   title,
   description,
   header,
+  movable,
   onCreated,
   onUpdated,
 }: RecordFormDialogProps) {
@@ -199,7 +201,7 @@ export function RecordFormDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
+      <Dialog movable={movable} open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
         <DialogContent size={record ? '2xl' : 'md'}>
           <DialogHeader>
             <DialogTitle>{title ?? t(record ? 'dialog.editTitle' : 'dialog.title')}</DialogTitle>

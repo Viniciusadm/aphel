@@ -7,11 +7,12 @@ export interface ReviewCardProps {
   badge?: ReactNode
   title: ReactNode
   meta?: ReactNode
+  origin?: ReactNode
   action?: ReactNode
   children?: ReactNode
 }
 
-export function ReviewCard({ badge, title, meta, action, children }: ReviewCardProps) {
+export function ReviewCard({ badge, title, meta, origin, action, children }: ReviewCardProps) {
   return (
     <ItemRow data-slot="review-card" className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -21,6 +22,7 @@ export function ReviewCard({ badge, title, meta, action, children }: ReviewCardP
             <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{title}</span>
           </span>
           {meta && <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{meta}</span>}
+          {origin}
         </div>
         {action}
       </div>

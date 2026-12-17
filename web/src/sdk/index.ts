@@ -59,6 +59,7 @@ export {
 export type { RecordSlotProps, SlotName, SlotProps, SlotPropsMap } from '@/kernel/modules/slots'
 export { api, apiRequest, ApiError, isApiError } from '@/api'
 export { appBase, appPath, appUrl, onSiteSurface, publicUrl } from './app-base'
+export { useCompactNavigation } from '@/app/layout/compact-navigation'
 export { useSession } from '@/app/session/session-context'
 export { useBrowserPreference } from './browser-preference'
 export { docsUrl, getBrand, useBrand, type Brand } from '@/app/branding/brand'

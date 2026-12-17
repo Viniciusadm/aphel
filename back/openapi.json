@@ -40884,6 +40884,66 @@
         "x-aphel-module": "messaging"
       }
     },
+    "/api/v1/messaging/mailboxes": {
+      "get": {
+        "tags": [
+          "messaging"
+        ],
+        "operationId": "messaging_mailboxes",
+        "parameters": [
+          {
+            "name": "records",
+            "in": "query",
+            "description": "Up to 50 records as `record_type:record_id`, separated by commas",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The mailbox or number that received the first conversation linked to each record. Records without a conversation, or that the user cannot read, are left out; the inbox permission is not needed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ReceivingMailbox"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Too many records (`messaging_invalid_query`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "messaging"
+      }
+    },
     "/api/v1/messaging/providers": {
       "get": {
         "tags": [
@@ -97773,6 +97833,12 @@
                   "null"
                 ]
               },
+              "record_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "record_label": {
                 "type": "string",
                 "example": "Chamados"
@@ -112271,6 +112337,48 @@
           }
         }
       },
+      "Data_Vec_ReceivingMailbox": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "record_type",
+                "record_id",
+                "name",
+                "address",
+                "kind"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string",
+                  "example": "dp@example.com"
+                },
+                "kind": {
+                  "type": "string",
+                  "example": "email"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Departamento Pessoal"
+                },
+                "record_id": {
+                  "type": "string"
+                },
+                "record_type": {
+                  "type": "string",
+                  "example": "tickets.ticket"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_RecordScoreResponse": {
         "type": "object",
         "required": [
@@ -117660,6 +117768,12 @@
             "type": "string"
           },
           "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_id": {
             "type": [
               "string",
               "null"
@@ -130525,6 +130639,12 @@
                     "null"
                   ]
                 },
+                "record_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "record_label": {
                   "type": "string",
                   "example": "Chamados"
@@ -139883,6 +140003,37 @@
           "status": {
             "type": "string",
             "example": "accepted"
+          }
+        }
+      },
+      "ReceivingMailbox": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id",
+          "name",
+          "address",
+          "kind"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "dp@example.com"
+          },
+          "kind": {
+            "type": "string",
+            "example": "email"
+          },
+          "name": {
+            "type": "string",
+            "example": "Departamento Pessoal"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string",
+            "example": "tickets.ticket"
           }
         }
       },

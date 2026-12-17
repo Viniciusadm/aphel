@@ -3,7 +3,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Avatar } from '@/components/ui/avatar'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Inbox, Lock, MessageCircle, Search, Settings2 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSession } from '@/app/session/session-context'
 import { Badge } from '@/components/ui/badge'
@@ -12,7 +12,10 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
 import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
-import { useRecordFormatting } from '@/sdk'
+import { ResizeHandle } from '@/components/ui/resize-handle'
+import { useKeybindingHandlers } from '@/kernel/keybindings'
+import { readStorage, writeStorage } from '@/lib/storage'
+import { useCompactNavigation, useRecordFormatting } from '@/sdk'
 import { cn } from '@/lib/utils'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import {
@@ -40,6 +43,17 @@ const ALL = '__all__'
 const ASSIGNEE_FILTERS: AssigneeFilter[] = ['any', 'me', 'none']
 
 const SKELETON_ROWS = 8
+const LIST_WIDTH_KEY = 'messaging.list.width'
+const LIST_HIDDEN_KEY = 'messaging.list.hidden'
+const LIST_MIN = 220
+const LIST_MAX = 460
+const LIST_DEFAULT = 288
+const COMPACT_QUERY = '(max-width: 89.99rem)'
+
+function storedWidth(): number {
+  const width = Number(readStorage(LIST_WIDTH_KEY))
+  return width >= LIST_MIN && width <= LIST_MAX ? width : LIST_DEFAULT
+}
 
 export function InboxPage() {
   const t = useModuleTranslation(MESSAGING_KEY)
@@ -55,35 +69,78 @@ export function InboxPage() {
     page: 1,
   })
   const canView = hasPermission(VIEW_PERMISSION)
-  const channels = useChannels(canView)
-  const conversations = useConversations(filters, canView)
-  useMessagingLiveUpdates(canView)
-
-  if (!canView) {
-    return <EmptyState icon={Lock} title={t('inbox.noAccessTitle')} description={t('inbox.noAccessDescription')} />
-  }
-
-  const update = (patch: Partial<ConversationFilters>) => setFilters((current) => ({ ...current, page: 1, ...patch }))
   const select = (id: string | null) => {
     const next = new URLSearchParams(searchParams)
     if (id) next.set('conversation', id)
     else next.delete('conversation')
     setSearchParams(next)
   }
+  const toggleList = () =>
+    setListHidden((current) => {
+      writeStorage(LIST_HIDDEN_KEY, current ? '0' : '1')
+      return !current
+    })
+  const channels = useChannels(canView)
+  const conversations = useConversations(filters, canView)
+  useMessagingLiveUpdates(canView)
+  useCompactNavigation(COMPACT_QUERY)
+  const [width, setWidth] = useState(storedWidth)
+  const [listHidden, setListHidden] = useState(() => readStorage(LIST_HIDDEN_KEY) === '1')
+  const rows = conversations.data?.data ?? []
+  const step = (by: number) => {
+    const index = rows.findIndex((row) => row.id === selected)
+    const next = rows[index < 0 ? 0 : index + by]
+    if (next) select(next.id)
+  }
+  useKeybindingHandlers({ 'messaging.next': () => step(1), 'messaging.previous': () => step(-1) }, { enabled: canView })
+
+  if (!canView) {
+    return <EmptyState icon={Lock} title={t('inbox.noAccessTitle')} description={t('inbox.noAccessDescription')} />
+  }
+
+  const update = (patch: Partial<ConversationFilters>) => setFilters((current) => ({ ...current, page: 1, ...patch }))
   const total = conversations.data?.meta.total ?? 0
   const pages = Math.max(1, Math.ceil(total / CONVERSATIONS_PER_PAGE))
 
   return (
-    <Page className={cn(selected && "max-md:[&>[data-slot=page-header]]:hidden")}>
+    <Page className={cn('md:[&>[data-slot=page-header]]:hidden', selected && 'max-md:[&>[data-slot=page-header]]:hidden')}>
 <PageHeader title={t('inbox.title')} description={t('inbox.description')} actions={hasPermission(MANAGE_CHANNELS_PERMISSION) && (
         <PageAction variant="outline" to="/integrations/channels" icon={<Settings2 aria-hidden="true" />} label={t('inbox.manageChannels')} />
       )} />
 
-      <div className="grid gap-3 md:h-[calc(100dvh-11rem)] md:min-h-[520px] md:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]">
+      <div className="flex min-w-0 md:h-[calc(100dvh-6.5rem)] md:min-h-72" style={{ '--list-width': `${width}px` } as CSSProperties}>
         <aside
-          className={cn('min-h-0 flex-col gap-2 rounded-md border bg-card p-2', selected ? 'hidden md:flex' : 'flex')}
+          className={cn(
+            'min-h-0 w-full flex-col gap-2 rounded-md border bg-card p-2 md:w-(--list-width) md:shrink-0',
+            selected ? 'hidden md:flex' : 'flex',
+            listHidden && selected && 'md:hidden',
+          )}
           aria-label={t('inbox.listLabel')}
         >
+          <div className="flex items-center justify-between gap-2 max-md:hidden">
+            <h1 className="truncate px-1 text-sm font-semibold">{t('inbox.title')}</h1>
+            {hasPermission(MANAGE_CHANNELS_PERMISSION) && (
+              <Button asChild variant="ghost" size="icon" className="size-8">
+                <Link to="/integrations/channels" aria-label={t('inbox.manageChannels')} title={t('inbox.manageChannels')}>
+                  <Settings2 aria-hidden="true" />
+                </Link>
+              </Button>
+            )}
+          </div>
+          {(channels.data?.data.length ?? 0) > 1 && (
+            <NativeSelect
+              value={filters.channelId ?? ALL}
+              onValueChange={(value) => update({ channelId: value === ALL ? null : value })}
+              aria-label={t('inbox.filters.channel')}
+            >
+              <option value={ALL}>{t('inbox.filters.allChannels')}</option>
+              {(channels.data?.data ?? []).map((channel) => (
+                <option key={channel.id} value={channel.id}>
+                  {channel.name}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <Search
@@ -98,20 +155,11 @@ export function InboxPage() {
                 className="pl-8"
               />
             </div>
-            <WorkspaceOptions compact label={t('inbox.filters.title')} count={Number(filters.assignee !== 'any') + Number(Boolean(filters.channelId)) + Number(filters.unread)}>
+            <WorkspaceOptions compact label={t('inbox.filters.title')} count={Number(filters.assignee !== 'any') + Number(filters.unread)}>
             <NativeSelect value={filters.assignee} onValueChange={(value) => update({ assignee: value as AssigneeFilter })} aria-label={t('inbox.filters.assignee')}>
                 {ASSIGNEE_FILTERS.map((assignee) => (
                   <option key={assignee} value={assignee}>
                     {t(`inbox.filters.assignees.${assignee}`)}
-                  </option>
-                ))}
-              </NativeSelect>
-            <NativeSelect value={filters.channelId ?? ALL}
-              onValueChange={(value) => update({ channelId: value === ALL ? null : value })} aria-label={t('inbox.filters.channel')}>
-                <option value={ALL}>{t('inbox.filters.allChannels')}</option>
-                {(channels.data?.data ?? []).map((channel) => (
-                  <option key={channel.id} value={channel.id}>
-                    {channel.name}
                   </option>
                 ))}
               </NativeSelect>
@@ -126,9 +174,10 @@ export function InboxPage() {
           </WorkspaceOptions>
           </div>
           <SegmentedControl
+            size="sm"
             mobile="chips"
             aria-label={t('inbox.filters.status')}
-            className="w-full [&>button]:flex-1"
+            className="w-full [&>button]:min-w-0 [&>button]:flex-1 [&>button]:px-1.5"
             value={filters.status ?? ALL}
             onValueChange={(value) => update({ status: value === ALL ? null : (value as ConversationStatus) })}
             options={[
@@ -185,6 +234,7 @@ export function InboxPage() {
                     conversation={conversation}
                     active={conversation.id === selected}
                     showStatus={!filters.status}
+                    showChannel={!filters.channelId && (channels.data?.data.length ?? 0) > 1}
                     onSelect={() => select(conversation.id)}
                   />
                 ))}
@@ -213,10 +263,20 @@ export function InboxPage() {
             </div>
           )}
         </aside>
+        {!(listHidden && selected) && (
+          <ResizeHandle
+            className="max-md:hidden"
+            value={width}
+            min={LIST_MIN}
+            max={LIST_MAX}
+            onChange={setWidth}
+            onCommit={(value) => writeStorage(LIST_WIDTH_KEY, String(value))}
+          />
+        )}
 
-        <div className={cn('min-h-0 min-w-0 overflow-hidden rounded-md border bg-card', selected ? 'flex' : 'hidden md:flex')}>
+        <div className={cn('min-h-0 min-w-0 flex-1 overflow-hidden rounded-md border bg-card', selected ? 'flex' : 'hidden md:flex')}>
           {selected ? (
-            <ConversationPanel key={selected} conversationId={selected} onBack={() => select(null)} />
+            <ConversationPanel key={selected} conversationId={selected} onBack={() => select(null)} listHidden={listHidden} onToggleList={toggleList} />
           ) : (
             <EmptyState
               className="m-4 flex-1 border-none"
@@ -245,11 +305,13 @@ function ConversationRow({
   conversation,
   active,
   showStatus,
+  showChannel,
   onSelect,
 }: {
   conversation: Conversation
   active: boolean
   showStatus: boolean
+  showChannel: boolean
   onSelect: () => void
 }) {
   const t = useModuleTranslation(MESSAGING_KEY)
@@ -283,6 +345,11 @@ function ConversationRow({
             </span>
             {unread && (
               <Badge aria-label={t('inbox.unreadCount', { count: conversation.unread_count })}>{conversation.unread_count}</Badge>
+            )}
+            {showChannel && (
+              <span className="max-w-24 shrink-0 truncate rounded bg-muted px-1.5 text-[11px] text-muted-foreground" title={conversation.channel.address || conversation.channel.name}>
+                {conversation.channel.name}
+              </span>
             )}
             {showStatus && <StatusBadge status={conversation.status} />}
           </span>

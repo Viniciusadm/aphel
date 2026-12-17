@@ -56,6 +56,8 @@ export function UiLabelsBridge({ children }: { children: ReactNode }) {
       showLess: common('ui.showLess'),
       showHistory: common('ui.showHistory'),
       hideHistory: common('ui.hideHistory'),
+      moveDialog: common('ui.moveDialog'),
+      resizeList: common('ui.resizeList'),
       infiniteSummary: (shown, total) => common('ui.infiniteSummary', { shown, total }),
       backTo: (page) => common('ui.backTo', { page }),
       reorderHandle: (label) => common('ui.reorder.handle', { label }),

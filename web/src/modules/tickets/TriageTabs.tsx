@@ -23,10 +23,12 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Pagination } from '@/components/ui/pagination'
 import { PaginationSummary } from '@/components/ui/pagination-summary'
 import { ReviewActions, ReviewCard, ReviewChoice, ReviewListSkeleton, ReviewReason } from '@/components/ui/review-card'
+import { Slot } from '@/kernel/modules/Slot'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { RecordFormDialog, formatDateTime, type RecordItem, useRecordFormatting } from '@/sdk'
 import {
   AWAITING_CONTACT,
+  INBOUND_RECORD_TYPE,
   NOT_TICKET,
   TRIAGE_PAGE_SIZE,
   type NoticeKind,
@@ -214,6 +216,7 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
       badge={category ? t(`triage.categories.${category}`) : undefined}
       title={value(record, 'subject') || t('triage.message.noSubject')}
       meta={[senderName, sender, formatDateTime(value(record, 'created_at'), formatting)].filter(Boolean).join(' · ')}
+      origin={<Slot name="record.mailbox" props={{ recordType: INBOUND_RECORD_TYPE, recordId: record.id }} />}
       action={
         conversation && (
           <Button size="sm" variant="ghost" asChild>
@@ -326,6 +329,7 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
       </ReviewActions>
       {creatingContact && (
         <RecordFormDialog
+          movable
           recordType={CONTACT_RECORD_TYPE}
           open={creatingContact}
           onOpenChange={setCreatingContact}
@@ -353,7 +357,7 @@ function SendersDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
     )
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog movable open={open} onOpenChange={onOpenChange}>
       <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>{t('triage.senders.title')}</DialogTitle>

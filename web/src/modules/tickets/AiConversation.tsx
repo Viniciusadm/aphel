@@ -124,7 +124,7 @@ export function AiConversationDialog<P, R>({
   const busy = turn.isPending || confirm.isPending
 
   return (
-    <Dialog open={open} onOpenChange={reset}>
+    <Dialog movable open={open} onOpenChange={reset}>
       <DialogContent size="xl" aria-busy={busy || undefined}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

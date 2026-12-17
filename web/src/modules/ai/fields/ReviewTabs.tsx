@@ -144,6 +144,7 @@ function SuggestionGroup({ decisions }: { decisions: AiDecision[] }) {
         )
       }
       meta={formatDateTime(first.created_at, formatting)}
+      origin={<Slot name="record.mailbox" props={{ recordType: first.record_type, recordId: first.record_id }} />}
       action={
         href && (
           <Button asChild size="sm" variant="ghost">
@@ -234,7 +235,9 @@ function ExampleItem({ example }: { example: AiExample }) {
   })
   const busy = saveNote.isPending || review.isPending
   return (
-    <ReviewCard badge={example.record_label} title={example.field_label} meta={t('review.version', { version: example.version })}>
+    <ReviewCard badge={example.record_label} title={example.field_label} meta={t('review.version', { version: example.version })}
+      origin={example.record_id && <Slot name="record.mailbox" props={{ recordType: example.record_type, recordId: example.record_id }} />}
+    >
       <ExpandableText label={t('review.whatAiRead')} text={example.input_text} />
       <dl className="grid gap-2 text-sm sm:grid-cols-2">
         <div>

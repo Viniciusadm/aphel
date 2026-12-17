@@ -82,7 +82,7 @@
       "channel": "Canal",
       "allChannels": "Todos os canais",
       "unread": "Não lidas",
-      "title": "Filtros de conversas"
+      "title": "Filtros"
     },
     "emptyTitle": "Nenhuma conversa",
     "emptyDescription": "Quando chegar uma mensagem por um canal ativo, ela aparece aqui.",
@@ -125,7 +125,12 @@
     "emailTitle": "Conteúdo do e-mail",
     "showFormatted": "Ver e-mail formatado",
     "showText": "Ver só o texto",
-    "formattedFailed": "Não foi possível abrir o e-mail formatado."
+    "formattedFailed": "Não foi possível abrir o e-mail formatado.",
+    "receivedAt": "Recebido em {{address}}",
+    "receivedFrom": "Enviado por {{sender}}",
+    "fullScreen": "Abrir em tela cheia",
+    "showList": "Mostrar a lista de conversas",
+    "hideList": "Esconder a lista de conversas"
   },
   "links": {
     "edit": "Vincular",
@@ -306,7 +311,9 @@
     }
   },
   "keybindings": {
-    "send": "Enviar a resposta"
+    "send": "Enviar a resposta",
+    "next": "Próxima conversa",
+    "previous": "Conversa anterior"
   },
   "card": {
     "description": "WhatsApp e e-mail na caixa de entrada compartilhada, com as conversas na linha do tempo do contato.",

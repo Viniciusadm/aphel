@@ -43,6 +43,8 @@ const portugueseLabels: UiLabels = {
   showLess: 'Ver menos',
   showHistory: 'Mostrar histórico',
   hideHistory: 'Ocultar histórico',
+  moveDialog: 'Move window',
+  resizeList: 'Resize list',
   infiniteSummary: (shown, total) => `${shown} de ${total}`,
   backTo: (page) => `Voltar para ${page}`,
   reorderHandle: (label) => `Reordenar: ${label}`,

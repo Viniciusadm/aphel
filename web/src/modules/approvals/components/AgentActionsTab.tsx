@@ -1,6 +1,7 @@
 import { ExternalLink, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Slot } from '@/kernel/modules/Slot'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -38,6 +39,7 @@ function AgentAction({ request }: { request: ApprovalRequest }) {
         )
       }
       meta={[formatDateTime(request.requested_at, formatting), due].filter(Boolean).join(' · ')}
+      origin={<Slot name="record.mailbox" props={{ recordType: request.record_type, recordId: request.record_id }} />}
       action={
         link && (
           <Button asChild size="sm" variant="ghost">

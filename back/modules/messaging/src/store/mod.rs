@@ -402,6 +402,41 @@ pub(crate) async fn latest_linked_conversation(
     Ok(id.and_then(|id| Uuid::parse_str(&id).ok()))
 }
 
+pub(crate) async fn mailboxes_of(
+    pool: &MySqlPool,
+    records: &[RecordRef],
+) -> Result<Vec<(RecordRef, Uuid)>, AppError> {
+    if records.is_empty() {
+        return Ok(Vec::new());
+    }
+    let marks = vec!["(?, ?)"; records.len()].join(", ");
+    let sql = format!(
+        "SELECT l.record_type, l.record_id, c.channel_id FROM messaging_conversation_links l \
+         JOIN messaging_conversations c ON c.id = l.conversation_id \
+         WHERE (l.record_type, l.record_id) IN ({marks}) ORDER BY l.created_at, c.id"
+    );
+    let mut query = sqlx::query_as::<_, (String, String, String)>(AssertSqlSafe(sql));
+    for record in records {
+        query = query
+            .bind(record.record_type.as_str())
+            .bind(record.record_id.to_string());
+    }
+    Ok(query
+        .fetch_all(pool)
+        .await?
+        .into_iter()
+        .filter_map(|(record_type, id, channel)| {
+            Some((
+                RecordRef::new(
+                    RecordType::parse(&record_type).ok()?,
+                    Uuid::parse_str(&id).ok()?,
+                ),
+                Uuid::parse_str(&channel).ok()?,
+            ))
+        })
+        .collect())
+}
+
 pub(crate) struct ThreadMessage {
     pub(crate) direction: String,
     pub(crate) sender: String,
