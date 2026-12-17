@@ -1076,6 +1076,21 @@ pub(crate) async fn last_inbound_message(
     row.as_ref().map(message_from_row).transpose()
 }
 
+pub(crate) async fn last_inbound_with_files(
+    pool: &MySqlPool,
+    conversation_id: Uuid,
+) -> Result<Option<Uuid>, AppError> {
+    let id: Option<String> = sqlx::query_scalar(
+        "SELECT m.id FROM messaging_messages m WHERE m.conversation_id = ? AND m.direction = 'in' \
+         AND EXISTS (SELECT 1 FROM messaging_attachments a WHERE a.message_id = m.id) \
+         ORDER BY m.created_at DESC, m.id DESC LIMIT 1",
+    )
+    .bind(conversation_id.to_string())
+    .fetch_optional(pool)
+    .await?;
+    Ok(id.and_then(|id| Uuid::parse_str(&id).ok()))
+}
+
 pub(crate) async fn claim_message_for_sending(
     pool: &MySqlPool,
     id: Uuid,

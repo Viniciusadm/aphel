@@ -105,12 +105,36 @@ pub(crate) async fn attachments(
     max_files: usize,
     max_bytes: u64,
 ) -> Attachments {
+    read(ctx, conversation_id, max_files, max_bytes, false).await
+}
+
+pub(crate) async fn latest_attachments(
+    ctx: &Ctx<'_>,
+    conversation_id: Uuid,
+    max_files: usize,
+    max_bytes: u64,
+) -> Attachments {
+    read(ctx, Some(conversation_id), max_files, max_bytes, true).await
+}
+
+async fn read(
+    ctx: &Ctx<'_>,
+    conversation_id: Option<Uuid>,
+    max_files: usize,
+    max_bytes: u64,
+    latest: bool,
+) -> Attachments {
     let (Some(conversation_id), Some(handling)) =
         (conversation_id, conversation_handling(ctx.services()))
     else {
         return Attachments::default();
     };
-    let files = match handling.inbound_files(ctx, conversation_id).await {
+    let found = if latest {
+        handling.latest_files(ctx, conversation_id).await
+    } else {
+        handling.inbound_files(ctx, conversation_id).await
+    };
+    let files = match found {
         Ok(files) => files,
         Err(error) => {
             tracing::warn!(%error, "could not list the message attachments");

@@ -41,6 +41,27 @@ async fn download(ctx: &Ctx<'_>, message_id: Uuid) -> Result<(), AppError> {
     crate::media::process(&full, message_id, false).await
 }
 
+async fn files_of(ctx: &Ctx<'_>, message_id: Uuid) -> Result<Vec<ConversationFile>, AppError> {
+    if !downloaded(ctx, message_id).await?
+        && let Err(error) = download(ctx, message_id).await
+    {
+        tracing::warn!(%error, %message_id, "could not fetch the attachments");
+    }
+    Ok(attachments::of_messages(ctx.pool(), &[message_id])
+        .await?
+        .into_iter()
+        .filter(|item| item.status == attachments::STORED)
+        .filter_map(|item| {
+            Some(ConversationFile {
+                file_id: item.file_id?,
+                name: item.filename.unwrap_or_default(),
+                mime_type: item.mime_type.unwrap_or_default(),
+                size: item.size,
+            })
+        })
+        .collect())
+}
+
 #[async_trait]
 impl RecordReplies for Handling {
     async fn delivered_to(
@@ -168,27 +189,21 @@ impl ConversationHandling for Handling {
         ctx: &Ctx<'_>,
         conversation_id: Uuid,
     ) -> Result<Vec<ConversationFile>, AppError> {
-        let Some(message) = store::last_inbound_message(ctx.pool(), conversation_id).await? else {
-            return Ok(Vec::new());
-        };
-        if !downloaded(ctx, message.id).await?
-            && let Err(error) = download(ctx, message.id).await
-        {
-            tracing::warn!(%error, message_id = %message.id, "could not fetch the attachments");
+        match store::last_inbound_message(ctx.pool(), conversation_id).await? {
+            Some(message) => files_of(ctx, message.id).await,
+            None => Ok(Vec::new()),
         }
-        Ok(attachments::of_messages(ctx.pool(), &[message.id])
-            .await?
-            .into_iter()
-            .filter(|item| item.status == attachments::STORED)
-            .filter_map(|item| {
-                Some(ConversationFile {
-                    file_id: item.file_id?,
-                    name: item.filename.unwrap_or_default(),
-                    mime_type: item.mime_type.unwrap_or_default(),
-                    size: item.size,
-                })
-            })
-            .collect())
+    }
+
+    async fn latest_files(
+        &self,
+        ctx: &Ctx<'_>,
+        conversation_id: Uuid,
+    ) -> Result<Vec<ConversationFile>, AppError> {
+        match store::last_inbound_with_files(ctx.pool(), conversation_id).await? {
+            Some(message_id) => files_of(ctx, message_id).await,
+            None => Ok(Vec::new()),
+        }
     }
 
     async fn received_since(

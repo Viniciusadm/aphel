@@ -372,6 +372,14 @@ pub trait ConversationHandling: Send + Sync {
         Ok(Vec::new())
     }
 
+    async fn latest_files(
+        &self,
+        _ctx: &crate::Ctx<'_>,
+        _conversation_id: uuid::Uuid,
+    ) -> Result<Vec<ConversationFile>, AppError> {
+        Ok(Vec::new())
+    }
+
     async fn received_since(
         &self,
         _ctx: &crate::Ctx<'_>,

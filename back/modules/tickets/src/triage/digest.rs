@@ -6,7 +6,9 @@ use uuid::Uuid;
 
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
-use aphel_sdk::ai::{AiCallOptions, AiContent, AiMessage, AiRequest, AiRole, AiTask, AiTier};
+use aphel_sdk::ai::{
+    AiCallOptions, AiContent, AiMessage, AiRequest, AiResponse, AiRole, AiStop, AiTask, AiTier,
+};
 use aphel_sdk::platform::application::custom_objects::RecordTypeCatalog;
 use aphel_sdk::platform::application::shared::{Job, JobContext, JobHandler};
 use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
@@ -29,14 +31,16 @@ const KNOWLEDGE_SEARCH: OperationKey<Value, Value> = operation!("knowledge.searc
 const ATTEMPTS: u32 = 3;
 const MAX_FILES: usize = 60;
 const MAX_BYTES: u64 = 200 * 1024 * 1024;
-const BATCH_FILES: usize = 20;
+const BATCH_FILES: usize = 10;
 const BATCH_BYTES: u64 = 15 * 1024 * 1024;
-const BATCH_TOKENS: u32 = 6000;
-const MERGE_TOKENS: u32 = 8000;
+const BATCH_TOKENS: u32 = 16_000;
+const MERGE_TOKENS: u32 = 16_000;
 const MAX_MESSAGE_CHARS: usize = 12_000;
 const MAX_QUERY_CHARS: usize = 300;
 const KNOWLEDGE_ITEMS: u32 = 5;
 const MAX_NOTE_CHARS: usize = 48_000;
+const CUT: &str =
+    "_(A leitura ficou grande demais e foi cortada aqui: confira os últimos anexos.)_";
 const NOTE_TITLE: &str = "**Leitura dos anexos (IA)**";
 
 const SYSTEM: &str = "Você prepara um chamado para a pessoa da equipe que vai executá-lo. \
@@ -165,6 +169,15 @@ fn batches(attached: &split::Attachments) -> Vec<Vec<AiContent>> {
     batches
 }
 
+fn text_of(response: &AiResponse) -> String {
+    let text = response.text.trim();
+    if response.stop == AiStop::MaxTokens && !text.is_empty() {
+        format!("{text}\n\n{CUT}")
+    } else {
+        text.to_owned()
+    }
+}
+
 fn request(system: &str, text: String, files: Vec<AiContent>, max_tokens: u32) -> AiRequest {
     let mut content = vec![AiContent::Text { text }];
     content.extend(files);
@@ -205,7 +218,7 @@ async fn digest(ctx: &Ctx<'_>, payload: &Value) -> Result<(), AppError> {
     if !gateway.is_routed(&full, TASK).await.unwrap_or(false) {
         return Ok(());
     }
-    let attached = split::attachments(ctx, Some(conversation_id), MAX_FILES, MAX_BYTES).await;
+    let attached = split::latest_attachments(ctx, conversation_id, MAX_FILES, MAX_BYTES).await;
     if attached.contents.is_empty() {
         return Ok(());
     }
@@ -258,7 +271,7 @@ async fn digest(ctx: &Ctx<'_>, payload: &Value) -> Result<(), AppError> {
                 request(SYSTEM, context.to_string(), files, BATCH_TOKENS),
             )
             .await?;
-        readings.push(outcome.response.text.trim().to_owned());
+        readings.push(text_of(&outcome.response));
     }
     let reading = if readings.len() > 1 {
         let parts = readings
@@ -267,17 +280,14 @@ async fn digest(ctx: &Ctx<'_>, payload: &Value) -> Result<(), AppError> {
             .map(|(index, text)| format!("### Parte {}\n\n{text}", index + 1))
             .collect::<Vec<_>>()
             .join("\n\n");
-        gateway
+        let outcome = gateway
             .complete(
                 &full,
                 AiCallOptions::task(TASK).about(TICKET, tickets[0].to_string()),
                 request(SYSTEM_MERGE, parts, Vec::new(), MERGE_TOKENS),
             )
-            .await?
-            .response
-            .text
-            .trim()
-            .to_owned()
+            .await?;
+        text_of(&outcome.response)
     } else {
         readings.pop().unwrap_or_default()
     };
