@@ -257,18 +257,11 @@ export function useConversations(filters: ConversationFilters, enabled = true) {
   })
 }
 
-const DOWNLOADING_REFRESH_MS = 4_000
-
-function downloading(conversation: ConversationDetail | undefined): boolean {
-  return Boolean(conversation?.messages.some((message) => message.attachments.some((attachment) => attachment.status === 'pending')))
-}
-
 export function useConversation(id: string | null) {
   return useQuery({
     queryKey: messagingKeys.conversation(id ?? ''),
     queryFn: () => messagingApi.conversation(id ?? ''),
     enabled: id !== null,
-    refetchInterval: (query) => (downloading(query.state.data) ? DOWNLOADING_REFRESH_MS : false),
   })
 }
 

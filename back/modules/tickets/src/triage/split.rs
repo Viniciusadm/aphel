@@ -153,12 +153,10 @@ pub(crate) async fn attachments(
 }
 
 async fn read_file(ctx: &Ctx<'_>, file_id: Uuid) -> Result<Vec<u8>, AppError> {
-    let runtime = aphel_sdk::runtime()?;
-    let full = runtime.ctx(ctx.scope).await?;
     let file = aphel_sdk::files::find(ctx.pool(), file_id)
         .await?
         .ok_or_else(|| AppError::Validation("the attached file does not exist".to_owned()))?;
-    aphel_sdk::files::read_all(&full.storage()?, &file.storage_key).await
+    aphel_sdk::files::read_all(&ctx.storage()?, &file.storage_key).await
 }
 
 pub(crate) async fn requests(
