@@ -23,6 +23,7 @@ export function DialogForm({ presentation = 'dialog', back, title, description, 
   return (
     <form {...props} aria-busy={pending || undefined} className={cn('grid gap-4', className)} onSubmit={(event) => {
       event.preventDefault()
+      event.stopPropagation()
       if (!pending && !submitDisabled) onSubmit?.(event)
     }}>
       {presentation === 'page' ? <PageHeader title={title} description={description} back={back} /> : <DialogHeader>
