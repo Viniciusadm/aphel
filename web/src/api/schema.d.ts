@@ -10349,7 +10349,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Saves what an identification conversation proposed for a request waiting for a contact (permission `tickets.triage`): the new company and the new contact, or the company given to an existing contact that had none, then opens the ticket. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact's company is never replaced. */
+        /** @description Saves what an identification conversation proposed for a request waiting for a contact (permission `tickets.triage`): the new company and the new contact, or the company given to an existing contact that had none, then opens the ticket. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact keeps the companies they had and gains the proposed one. */
         post: operations["tickets_triage_identify_apply"];
         delete?: never;
         options?: never;
@@ -10391,6 +10391,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{id}/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The companies a ticket may be about, to choose one (those named in its text while it has no company, then those of the requester), and whether the requester is linked to the ticket's company (permission `tickets.read`). While they are not linked, no AI agent handles the ticket alone. */
+        get: operations["tickets_companies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/{id}/identify": {
         parameters: {
             query?: never;
@@ -10417,8 +10434,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Saves what an identification conversation proposed for a ticket (permission `tickets.update`): the new company and the new contact, or the company given to an existing contact that had none, and sets the ticket's requester and company. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact's company is never replaced. */
+        /** @description Saves what an identification conversation proposed for a ticket (permission `tickets.update`): the new company and the new contact, or the company given to an existing contact that had none, and sets the ticket's requester and company. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact keeps the companies they had and gains the proposed one. */
         post: operations["tickets_identify_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{id}/link-requester": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Links the ticket's requester to the ticket's company, besides the companies they already have (permission `tickets.update`), and lets the AI agent of the service start. It is done on behalf of the person even without permission to change contacts. */
+        post: operations["tickets_link_requester"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13333,6 +13367,15 @@ export interface components {
             nodes: components["schemas"]["CompanyHierarchyNodeResponse"][];
             root_id: string;
             truncated: boolean;
+        };
+        CompanyOption: {
+            /** @example 01a2660c-801a-7259-92e3-69abd1aed0fc */
+            id: string;
+            name: string;
+        };
+        CompanyRef: {
+            id: string;
+            name?: string;
         };
         CompanyReferenceResponse: {
             code?: string | null;
@@ -18209,6 +18252,12 @@ export interface components {
                 ok: boolean;
             };
         };
+        Data_TicketCompanies: {
+            data: {
+                options: components["schemas"]["CompanyOption"][];
+                requester_belongs: boolean;
+            };
+        };
         Data_TrackingObjectionResponse: {
             data: {
                 created_at: string;
@@ -21737,6 +21786,7 @@ export interface components {
         IdentifyProposal: {
             company?: components["schemas"]["CompanyDraft"];
             contact?: components["schemas"]["ContactDraft"];
+            other_companies?: components["schemas"]["CompanyRef"][];
         };
         IdentifyReply: {
             companies: boolean;
@@ -28397,6 +28447,10 @@ export interface components {
         };
         /** @enum {string} */
         Theme: "clean" | "soft" | "dark" | "outline";
+        TicketCompanies: {
+            options: components["schemas"]["CompanyOption"][];
+            requester_belongs: boolean;
+        };
         /** @enum {string} */
         TimeGranularity: "day" | "week" | "month" | "quarter" | "year";
         TimelineActorResponse: {
@@ -80894,6 +80948,56 @@ export interface operations {
             };
         };
     };
+    tickets_companies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Ticket id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Companies to choose from */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_TicketCompanies"];
+                };
+            };
+            /** @description Missing `tickets.read` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown ticket (`record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     tickets_identify: {
         parameters: {
             query?: never;
@@ -81034,6 +81138,77 @@ export interface operations {
                 };
             };
             /** @description The contact has no name (`ticket_identify_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    tickets_link_requester: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Ticket id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Companies of the requester after the link */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_TicketCompanies"];
+                };
+            };
+            /** @description Missing `tickets.update` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown ticket (`record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The ticket has no requester or no company (`ticket_nothing_to_link`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
                 headers: {
                     [name: string]: unknown;

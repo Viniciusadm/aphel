@@ -65,6 +65,21 @@ pub(crate) async fn silent(pool: &Db, conversation_id: Uuid) -> Result<bool, App
     Ok(no_reply.unwrap_or(false))
 }
 
+pub(crate) async fn last_company(
+    pool: &Db,
+    conversation_id: Uuid,
+) -> Result<Option<String>, AppError> {
+    let company: Option<Option<String>> = sqlx::query_scalar(
+        "SELECT t.organization_id FROM ticket_inbound i JOIN tickets t ON t.id = i.ticket_id \
+         WHERE i.conversation_id = ? AND t.deleted_at IS NULL AND t.organization_id IS NOT NULL \
+         ORDER BY t.created_at DESC LIMIT 1",
+    )
+    .bind(conversation_id.to_string())
+    .fetch_optional(pool)
+    .await?;
+    Ok(company.flatten())
+}
+
 pub(crate) async fn awaiting_from(
     pool: &Db,
     status: &str,

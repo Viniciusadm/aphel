@@ -73130,7 +73130,7 @@
         "tags": [
           "tickets"
         ],
-        "description": "Saves what an identification conversation proposed for a request waiting for a contact (permission `tickets.triage`): the new company and the new contact, or the company given to an existing contact that had none, then opens the ticket. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact's company is never replaced.",
+        "description": "Saves what an identification conversation proposed for a request waiting for a contact (permission `tickets.triage`): the new company and the new contact, or the company given to an existing contact that had none, then opens the ticket. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact keeps the companies they had and gains the proposed one.",
         "operationId": "tickets_triage_identify_apply",
         "parameters": [
           {
@@ -73418,6 +73418,77 @@
         "x-aphel-module": "tickets"
       }
     },
+    "/api/v1/tickets/{id}/companies": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "The companies a ticket may be about, to choose one (those named in its text while it has no company, then those of the requester), and whether the requester is linked to the ticket's company (permission `tickets.read`). While they are not linked, no AI agent handles the ticket alone.",
+        "operationId": "tickets_companies",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Ticket id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Companies to choose from",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_TicketCompanies"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.read` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown ticket (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
     "/api/v1/tickets/{id}/identify": {
       "post": {
         "tags": [
@@ -73544,7 +73615,7 @@
         "tags": [
           "tickets"
         ],
-        "description": "Saves what an identification conversation proposed for a ticket (permission `tickets.update`): the new company and the new contact, or the company given to an existing contact that had none, and sets the ticket's requester and company. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact's company is never replaced.",
+        "description": "Saves what an identification conversation proposed for a ticket (permission `tickets.update`): the new company and the new contact, or the company given to an existing contact that had none, and sets the ticket's requester and company. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact keeps the companies they had and gains the proposed one.",
         "operationId": "tickets_identify_apply",
         "parameters": [
           {
@@ -73620,6 +73691,107 @@
           },
           "422": {
             "description": "The contact has no name (`ticket_identify_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
+    "/api/v1/tickets/{id}/link-requester": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "Links the ticket's requester to the ticket's company, besides the companies they already have (permission `tickets.update`), and lets the AI agent of the service start. It is done on behalf of the person even without permission to change contacts.",
+        "operationId": "tickets_link_requester",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Ticket id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Companies of the requester after the link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_TicketCompanies"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.update` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown ticket (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The ticket has no requester or no company (`ticket_nothing_to_link`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -88139,6 +88311,36 @@
           },
           "truncated": {
             "type": "boolean"
+          }
+        }
+      },
+      "CompanyOption": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "01a2660c-801a-7259-92e3-69abd1aed0fc"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CompanyRef": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -107391,6 +107593,32 @@
           }
         }
       },
+      "Data_TicketCompanies": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "options",
+              "requester_belongs"
+            ],
+            "properties": {
+              "options": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CompanyOption"
+                }
+              },
+              "requester_belongs": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
       "Data_TrackingObjectionResponse": {
         "type": "object",
         "required": [
@@ -120763,6 +120991,12 @@
           },
           "contact": {
             "$ref": "#/components/schemas/ContactDraft"
+          },
+          "other_companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyRef"
+            }
           }
         }
       },
@@ -146641,6 +146875,24 @@
           "dark",
           "outline"
         ]
+      },
+      "TicketCompanies": {
+        "type": "object",
+        "required": [
+          "options",
+          "requester_belongs"
+        ],
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyOption"
+            }
+          },
+          "requester_belongs": {
+            "type": "boolean"
+          }
+        }
       },
       "TimeGranularity": {
         "type": "string",

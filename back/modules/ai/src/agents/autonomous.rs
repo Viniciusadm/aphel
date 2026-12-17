@@ -1093,6 +1093,7 @@ impl EventConsumer for Resumes {
 
     fn accepts(&self, event_type: &str) -> bool {
         [
+            aphel_sdk::ai_agents::START_REQUESTED,
             aphel_sdk::ai_agents::RESUME_REQUESTED,
             MESSAGE_RECEIVED,
             MESSAGE_SENT,
@@ -1118,6 +1119,15 @@ impl EventConsumer for Resumes {
         let scope = AccessScope::system();
         let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
         let record_type = record.record_type.as_str();
+        if event.event_type == aphel_sdk::ai_agents::START_REQUESTED {
+            return start(&ctx, record_type, record.record_id).await;
+        }
+        let resumed = event.event_type == aphel_sdk::ai_agents::RESUME_REQUESTED;
+        if resumed
+            && !store::has_run_in_mode(ctx.pool(), record_type, record.record_id, mode()).await?
+        {
+            return start(&ctx, record_type, record.record_id).await;
+        }
         let Some(last) = store::last_run(ctx.pool(), record_type, record.record_id).await? else {
             return Ok(());
         };

@@ -12,6 +12,7 @@ use crate::{AppError, Ctx};
 
 pub const KEY: &str = "ai_agents";
 pub const ACTOR_KIND: &str = "ai_agent";
+pub const START_REQUESTED: &str = "ai_agents.start_requested";
 pub const RESUME_REQUESTED: &str = "ai_agents.resume_requested";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

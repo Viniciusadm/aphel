@@ -101,13 +101,27 @@ The AI reads the ticket and asks a few short questions, one at a time, with sugg
 
 Typing a change asks for a new proposal. Nothing is saved until **Criar e usar neste chamado**; the service and the article are saved on behalf of the person even without permission to manage services or publish articles, and the ticket takes the service, which creates its tasks and sets its team. When an autonomous agent had worked on the ticket, it picks the request back up about a minute later, searches the knowledge base again and answers the customer when it now has what it needs. The conversation uses the AI task **Ensinar a IA um pedido novo**, on the strong level.
 
+## Which company a request is about
+
+A contact can speak for several companies: the main one, and the others in the **Empresas** tab of the contact. The ticket goes to the company of the **request**, found in this order:
+
+1. a CNPJ, then a company name, written in the subject; then in the text and the names of the attachments. Earlier messages quoted below the reply do not count. The name matches without "LTDA", "ME" and similar endings and without accents, but it must be complete; the first word is enough only among the contact's own companies, when no other of them starts with it;
+2. the company of the last ticket opened from the same conversation;
+3. the contact's only company.
+
+The name of the sender, or of a person on file who only signs the message, does not count when the contact has companies. In **Integrações › Inteligência artificial › Entrada**, **Empresa do próprio escritório** is your own company's record, whose name never decides the customer, and **E-mails do próprio escritório** are the addresses your team writes from: what they send opens a ticket for the company named, without a requester.
+
+When doubt remains, the ticket opens **without a company** and asks **De qual empresa é este chamado?**, with the possible ones to choose in one click. No agent handles it alone before that. When one email asks for several companies, it becomes one ticket per company, and per service.
+
+A company named in the message that is not one of the contact's still gets the ticket, with the notice **Quem pediu não está ligado a esta empresa**. Until someone selects **Ligar o contato a ela**, no autonomous agent answers or sends anything about that company, so naming a company is not enough to receive its data. The link is kept for the next requests, and the agent of the service starts.
+
 ## Identifying the contact and company
 
-A request from an unknown sender, in **Pedidos sem contato**, has the **Identificar com a IA** button; a ticket without a company shows **Não sabemos de qual empresa é este chamado** (or **Não sabemos quem pediu este chamado** when it has no requester) at the top, with the same button. The first needs the `tickets.triage` permission, the second `tickets.update`.
+A request from an unknown sender, in **Pedidos sem contato**, has the **Identificar com a IA** button; a ticket without a company shows **De qual empresa é este chamado?** (or **Não sabemos quem pediu este chamado** when it has no requester) at the top, with the same button. The first needs the `tickets.triage` permission, the second `tickets.update`.
 
-The AI reads the message, its signature and the sender, and looks for contacts and companies already on file with the same email or phone, a company whose domain is the sender's email domain (webmail such as gmail.com is ignored), a CNPJ written in the message, or the names the person mentions. When the message or the person names a company, a CNPJ or a domain that is not among them, the AI asks for that name to be searched and answers with what was found, before saying a company is not on file. It asks at most three short questions, with suggested answers, and proposes one contact and one company: existing ones, new ones, or no company for a private person. A contact that already has a company keeps it.
+The AI reads the message, its signature and the sender, and looks for contacts and companies already on file with the same email or phone, a company whose domain is the sender's email domain (webmail such as gmail.com is ignored), a CNPJ written in the message, or the names the person mentions. When the message or the person names a company, a CNPJ or a domain that is not among them, the AI asks for that name to be searched and answers with what was found, before saying a company is not on file. It asks at most three short questions, with suggested answers, and proposes one contact and the company of the request: existing ones, new ones, or no company for a private person. When the same person speaks for other companies on file, they are listed under **Também fala por**. A contact keeps the companies they already have.
 
-Typing a change asks for a new proposal. Nothing is saved until the confirmation: the new company and contact are saved on behalf of the person even without permission to create them, an existing contact without a company gets the chosen one (an existing company is never replaced), and then the received message opens its ticket, or the ticket takes the requester and the company. Later messages from that address arrive linked to the contact. The conversation uses the AI task **Identificar contato e empresa de um pedido**, on the strong level.
+Typing a change asks for a new proposal. Nothing is saved until the confirmation: the new company and contact are saved on behalf of the person even without permission to create them, the contact is linked to the proposed companies (the main company is never replaced), and then the received message opens its ticket, or the ticket takes the requester and the company. Later messages from that address arrive linked to the contact. The conversation uses the AI task **Identificar contato e empresa de um pedido**, on the strong level.
 
 ## Tickets from phone calls
 

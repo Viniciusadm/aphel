@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { notifySuccess } from '@/components/feedback'
+import { RecordFieldInput } from '@/components/fields/RecordFieldInput'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
@@ -17,7 +18,7 @@ import { useIsModuleActive } from '@/kernel/modules/registry'
 import { Slot } from '@/kernel/modules/Slot'
 import { SettingsCard, WIDE_FIELD } from '@/sdk'
 import { TRIAGE_PATH } from './triage-api'
-import { TICKET_RECORD_TYPE } from './resource'
+import { COMPANY_RECORD_TYPE, TICKET_RECORD_TYPE } from './resource'
 
 const MODULE = 'tickets'
 const MAX_REOPEN_DAYS = 90
@@ -26,6 +27,8 @@ interface InboundValues {
   create_from_messages: boolean
   triage_messages: boolean
   automatic_senders: string
+  own_company_id: string | null
+  office_addresses: string
   reopen_days: string
   create_from_calls: boolean
   assignment_rule_id: string | null
@@ -42,6 +45,8 @@ function valuesOf(settings: Record<string, unknown>): InboundValues {
     create_from_messages: settings.create_from_messages !== false,
     triage_messages: settings.triage_messages !== false,
     automatic_senders: typeof settings.automatic_senders === 'string' ? settings.automatic_senders : '',
+    own_company_id: typeof settings.own_company_id === 'string' && settings.own_company_id ? settings.own_company_id : null,
+    office_addresses: typeof settings.office_addresses === 'string' ? settings.office_addresses : '',
     reopen_days: settings.reopen_days == null ? '7' : String(settings.reopen_days),
     create_from_calls: settings.create_from_calls !== false,
     assignment_rule_id: typeof settings.assignment_rule_id === 'string' && settings.assignment_rule_id ? settings.assignment_rule_id : null,
@@ -71,6 +76,8 @@ function InboundForm({ initial }: { initial: InboundValues }) {
         create_from_messages: values.create_from_messages,
         triage_messages: values.triage_messages,
         automatic_senders: values.automatic_senders.trim() || null,
+        own_company_id: values.own_company_id,
+        office_addresses: values.office_addresses.trim() || null,
         reopen_days: days,
         create_from_calls: values.create_from_calls,
         assignment_rule_id: values.assignment_rule_id,
@@ -163,6 +170,23 @@ function InboundForm({ initial }: { initial: InboundValues }) {
               disabled={!values.triage_messages}
               value={values.automatic_senders}
               onChange={(event) => set('automatic_senders', event.target.value)}
+            />
+          )}
+        </Field>
+        <Field className={WIDE_FIELD} label={t('inbound.triage.ownCompany')} description={t('inbound.triage.ownCompanyHelp')}>
+          <RecordFieldInput
+            targetRecordType={COMPANY_RECORD_TYPE}
+            value={values.own_company_id}
+            onChange={(value) => set('own_company_id', value)}
+          />
+        </Field>
+        <Field className={WIDE_FIELD} label={t('inbound.triage.officeAddresses')} description={t('inbound.triage.officeAddressesHelp')}>
+          {(control) => (
+            <Textarea
+              {...control}
+              rows={4}
+              value={values.office_addresses}
+              onChange={(event) => set('office_addresses', event.target.value)}
             />
           )}
         </Field>

@@ -67,6 +67,8 @@ export const operations = Object.freeze({
   NOTES_LIST: 'notes.list',
   NOTES_PIN: 'notes.pin',
   NOTES_UPDATE: 'notes.update',
+  PEOPLE_LINK_ORGANIZATION: 'people.link_organization',
+  PEOPLE_UNLINK_ORGANIZATION: 'people.unlink_organization',
   PRICING_LIST: 'pricing.list',
   PRICING_RESOLVE: 'pricing.resolve',
   PROPOSALS_GENERATE: 'proposals.generate',

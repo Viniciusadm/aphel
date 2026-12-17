@@ -67,6 +67,8 @@ pub mod operations {
     pub const NOTES_LIST: &str = "notes.list";
     pub const NOTES_PIN: &str = "notes.pin";
     pub const NOTES_UPDATE: &str = "notes.update";
+    pub const PEOPLE_LINK_ORGANIZATION: &str = "people.link_organization";
+    pub const PEOPLE_UNLINK_ORGANIZATION: &str = "people.unlink_organization";
     pub const PRICING_LIST: &str = "pricing.list";
     pub const PRICING_RESOLVE: &str = "pricing.resolve";
     pub const PROPOSALS_GENERATE: &str = "proposals.generate";

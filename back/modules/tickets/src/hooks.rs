@@ -132,7 +132,13 @@ pub(crate) async fn prepare(
         let saving = company_from_new_requester(ctx, saving).await?;
         return team_from_new_service(ctx, saving).await;
     }
-    if absent(&saving.draft.values, "organization_id") {
+    let left_open = ctx.scope.is_system()
+        && saving
+            .draft
+            .values
+            .get("organization_id")
+            .is_some_and(Value::is_null);
+    if absent(&saving.draft.values, "organization_id") && !left_open {
         fill_company(ctx.pool, &mut saving).await?;
     }
     let number = store::next_number(ctx.tx).await?;
@@ -208,13 +214,14 @@ async fn company_from_new_requester(
     mut saving: SavingRecord,
 ) -> Result<SavingRecord, AppError> {
     let values = &saving.draft.values;
-    if uuid_in(values, "requester_id").is_none() || !absent(values, "organization_id") {
+    let Some(requester) = uuid_in(values, "requester_id") else {
+        return Ok(saving);
+    };
+    if !absent(values, "organization_id") {
         return Ok(saving);
     }
-    if store::organization_of(ctx.tx, saving.draft.record.record_id)
-        .await?
-        .is_some()
-    {
+    let (company, previous) = store::party_of(ctx.tx, saving.draft.record.record_id).await?;
+    if company.is_some() || previous.is_some_and(|previous| previous == requester.to_string()) {
         return Ok(saving);
     }
     fill_company(ctx.pool, &mut saving).await?;
@@ -331,6 +338,23 @@ pub(crate) async fn after_save(
         let record_ctx = record_ctx(ctx.scope, ctx.pool, args);
         writer
             .add(&record_ctx, ctx.tx, &parent, &args.record)
+            .await?;
+    }
+    if args.mode == WriteMode::Update
+        && args.changes.iter().any(|change| {
+            change.field == "organization_id" && change.old.is_null() && !change.new.is_null()
+        })
+    {
+        MySqlEventPublisher::new()
+            .publish(
+                ctx.tx,
+                DomainEvent::new(
+                    Actor::from_scope(ctx.scope),
+                    aphel_sdk::ai_agents::START_REQUESTED,
+                    chrono::Utc::now(),
+                )
+                .with_record(args.record.clone()),
+            )
             .await?;
     }
     let Some(change) = stage_change(args) else {

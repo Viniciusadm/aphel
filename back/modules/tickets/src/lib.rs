@@ -1,6 +1,7 @@
 mod agent_tools;
 mod ai_context;
 mod call_intake;
+mod companies;
 mod conversation;
 mod distribution;
 mod hooks;
@@ -297,6 +298,22 @@ impl Module for TicketsModule {
             )
             .setting(
                 SettingField::new(
+                    triage::SETTING_OWN_COMPANY,
+                    "Empresa do próprio escritório",
+                    SettingKind::Text,
+                )
+                .help("Cadastro da própria empresa entre as empresas: o nome dela na mensagem não diz de qual cliente é o pedido"),
+            )
+            .setting(
+                SettingField::new(
+                    triage::SETTING_OFFICE_ADDRESSES,
+                    "E-mails do próprio escritório",
+                    SettingKind::LongText,
+                )
+                .help("Um por linha: o que a equipe envia desses endereços abre chamado na empresa citada, sem solicitante"),
+            )
+            .setting(
+                SettingField::new(
                     distribution::SETTING_ASSIGNMENT_RULE,
                     "Regra de distribuição",
                     SettingKind::Text,
@@ -412,6 +429,7 @@ impl Module for TicketsModule {
         .routes(|_| triage::http::router())
         .routes(|_| teach::router())
         .routes(|_| identify::router())
+        .routes(|_| companies::router())
         .consumer(|env| call_intake::CallIntake::shared(env.pool.clone(), env.record_types.clone()))
         .consumer(|env| {
             service_tasks::ServiceTasks::shared(env.pool.clone(), env.record_types.clone())

@@ -1,5 +1,6 @@
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
+import { notifyError, notifySuccess } from '@/components/feedback'
 import { Link } from 'react-router'
 import { formatNationalNumber, resolvePhoneCountry, splitPhoneNumber } from '@/components/fields/lib/phone'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import { formatStoredTextMask } from '@/lib/text-mask'
 import type { RecordSlotProps } from '@/kernel/modules/slots'
 import { AiConversationDialog, DoneSummary } from './AiConversation'
 import { identifyApi, type IdentifyProposal, type IdentifyResult, type IdentifySubject } from './identify-api'
+import { useTicketCompanies, useTicketCompanyMutations } from './companies-api'
 import { TICKETS_PATH } from './resource'
 
 function phoneText(value: string): string {
@@ -71,6 +73,18 @@ function ProposalView({ proposal }: { proposal: IdentifyProposal }) {
           </>
         )}
         {company.mode === 'none' && <h4 className="font-semibold">{t('identify.noCompany')}</h4>}
+        {proposal.other_companies.length > 0 && (
+          <div className="grid gap-1">
+            <p className="text-muted-foreground">{t('identify.otherCompanies')}</p>
+            <ul className="grid gap-0.5">
+              {proposal.other_companies.map((other) => (
+                <li key={other.id} className="break-words">
+                  {other.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
     </div>
   )
@@ -137,9 +151,62 @@ export function IdentifyTrigger({ onClick, disabled }: { onClick: () => void; di
   )
 }
 
+function UnlinkedRequester({ record }: Pick<RecordSlotProps, 'record'>) {
+  const t = useModuleTranslation('tickets')
+  const companies = useTicketCompanies(record, true)
+  const { link } = useTicketCompanyMutations(record.id)
+  if (!companies.data || companies.data.requester_belongs) return null
+  const submit = () =>
+    link.mutate(undefined, { onSuccess: () => notifySuccess(t('companies.linked')), onError: (error) => notifyError(error) })
+  return (
+    <Notice>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="grid gap-0.5">
+          <strong className="font-medium">{t('companies.unlinkedTitle')}</strong>
+          <span>{t('companies.unlinkedHelp')}</span>
+        </div>
+        <Button size="sm" variant="outline" disabled={link.isPending} onClick={submit}>
+          {t('companies.link')}
+        </Button>
+      </div>
+    </Notice>
+  )
+}
+
+function CompanyChoice({ record }: Pick<RecordSlotProps, 'record'>) {
+  const t = useModuleTranslation('tickets')
+  const companies = useTicketCompanies(record, true)
+  const { choose } = useTicketCompanyMutations(record.id)
+  const options = companies.data?.options ?? []
+  if (options.length === 0) return null
+  return (
+    <div className="flex basis-full flex-wrap items-center gap-2 text-sm" role="group" aria-label={t('companies.choose')}>
+      <span className="text-muted-foreground">{t('companies.choose')}</span>
+      {options.map((option) => (
+        <Button
+          key={option.id}
+          size="sm"
+          variant="outline"
+          className="h-auto min-h-8 max-w-full whitespace-normal text-left"
+          disabled={choose.isPending}
+          onClick={() =>
+            choose.mutate(option.id, {
+              onSuccess: () => notifySuccess(t('companies.chosen', { name: option.name })),
+              onError: (error) => notifyError(error),
+            })
+          }
+        >
+          {option.name}
+        </Button>
+      ))}
+    </div>
+  )
+}
+
 export function IdentifyCard({ record, readOnly }: RecordSlotProps) {
   const t = useModuleTranslation('tickets')
   const [open, setOpen] = useState(false)
+  if (!open && !readOnly && !record.no_reply && record.organization_id && record.requester_id) return <UnlinkedRequester record={record} />
   if (record.no_reply && !open && (isInternal(record) || readOnly || record.organization_id)) {
     return (
       <Notice>
@@ -156,6 +223,7 @@ export function IdentifyCard({ record, readOnly }: RecordSlotProps) {
         <p className="text-muted-foreground">{t('identify.cardDescription')}</p>
       </div>
       <IdentifyTrigger onClick={() => setOpen(true)} />
+      {!readOnly && <CompanyChoice record={record} />}
       {open && <IdentifyDialog subject="ticket" id={record.id} open={open} onOpenChange={setOpen} />}
     </div>
   )

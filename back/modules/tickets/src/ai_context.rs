@@ -253,16 +253,17 @@ impl aphel_sdk::ai_agents::AgentModeSource for ServiceMode {
         ) else {
             return Ok(None);
         };
-        Ok(catalog
+        let mode = catalog
             .find(ctx.pool(), id)
             .await?
-            .and_then(|service| AgentMode::parse(&service.execution_mode))
-            .map(|mode| match mode {
-                AgentMode::Autonomous if crate::triage::expects_no_reply(record) => {
-                    AgentMode::Assisted
-                }
-                mode => mode,
-            }))
+            .and_then(|service| AgentMode::parse(&service.execution_mode));
+        if mode == Some(AgentMode::Autonomous)
+            && (crate::triage::expects_no_reply(record)
+                || !crate::companies::requester_belongs(ctx, record).await?)
+        {
+            return Ok(Some(AgentMode::Assisted));
+        }
+        Ok(mode)
     }
 
     async fn origin(
@@ -302,6 +303,28 @@ impl aphel_sdk::ai_fields::AiFieldScope for TicketFields {
         let internal = is_internal(record);
         Ok(match field {
             "organization_id" | "requester_id" if internal => FieldScope::Skip,
+            "requester_id"
+                if record
+                    .get("sender")
+                    .and_then(Value::as_str)
+                    .is_some_and(|sender| !sender.is_empty()) =>
+            {
+                FieldScope::Skip
+            }
+            "organization_id" => match record
+                .get("requester_id")
+                .and_then(Value::as_str)
+                .and_then(|id| uuid::Uuid::parse_str(id).ok())
+            {
+                Some(person)
+                    if !aphel_sdk::party::companies_of(ctx, person)
+                        .await?
+                        .is_empty() =>
+                {
+                    FieldScope::Skip
+                }
+                _ => FieldScope::Open,
+            },
             "service_id" => match aphel_sdk::service_catalog::catalog(ctx) {
                 Some(catalog) => FieldScope::Only(
                     catalog

@@ -8,7 +8,9 @@ use aphel_sdk::ai_fields::FILL_TASK;
 use aphel_sdk::messaging::conversation_handling;
 use aphel_sdk::service_catalog::CatalogService;
 
-const MAX_PARTS: usize = 5;
+use super::mentioned::Company;
+
+const MAX_PARTS: usize = 8;
 const TRANSCRIPT_LINES: u32 = 10;
 const MAX_BODY_CHARS: usize = 12_000;
 pub(crate) const SPLIT_FILES: usize = 5;
@@ -24,6 +26,7 @@ pub(crate) struct Attachments {
 
 pub(crate) struct Part {
     pub service_id: Uuid,
+    pub company_id: Option<String>,
     pub subject: String,
     pub summary: String,
 }
@@ -33,7 +36,9 @@ Cada pedido é algo que o cliente quer que o escritório faça e que corresponde
 Antes de responder, liste para você cada item que o cliente pediu (cada documento, cada guia, cada providência). \
 Todo item precisa entrar em algum pedido: se nenhum serviço for exato, coloque o item no serviço mais próximo, \
 por exemplo documentos que o escritório já tem (folha, contracheques, guias, relatórios) junto do serviço de segunda via de documentos. \
-Junte no mesmo pedido os itens que vão para o mesmo serviço. \
+Junte no mesmo pedido os itens que vão para o mesmo serviço e a mesma empresa. \
+Quando houver empresas na lista, diga em empresa_id de qual delas é cada pedido, e separe em pedidos diferentes o que for de empresas diferentes. \
+Use null quando a mensagem não deixar claro de qual empresa é, e nunca escolha uma empresa só porque ela aparece na assinatura. \
 Perguntas que acompanham um pedido fazem parte dele. \
 Não invente pedidos e use só ids de serviço da lista. \
 Para cada pedido, escreva um assunto curto em português (até 80 caracteres) e um resumo que cite um por um os itens dele, \
@@ -151,8 +156,9 @@ pub(crate) async fn requests(
     subject: &str,
     body: &str,
     attached: &Attachments,
+    companies: &[Company],
 ) -> Vec<Part> {
-    match split(ctx, subject, body, attached).await {
+    match split(ctx, subject, body, attached, companies).await {
         Ok(parts) => parts,
         Err(error) => {
             tracing::warn!(%error, "could not split the message into requests");
@@ -166,6 +172,7 @@ async fn split(
     subject: &str,
     body: &str,
     attached: &Attachments,
+    companies: &[Company],
 ) -> Result<Vec<Part>, AppError> {
     let Some(catalog) = aphel_sdk::service_catalog::catalog(ctx) else {
         return Ok(Vec::new());
@@ -176,7 +183,7 @@ async fn split(
         .into_iter()
         .filter(|service| !service.archived && service.serves(false))
         .collect();
-    if services.len() < 2 {
+    if services.is_empty() || (services.len() < 2 && companies.len() < 2) {
         return Ok(Vec::new());
     }
     let runtime = aphel_sdk::runtime()?;
@@ -197,8 +204,13 @@ async fn split(
         })
         .collect();
     let body: String = body.chars().take(MAX_BODY_CHARS).collect();
+    let listed: Vec<Value> = companies
+        .iter()
+        .map(|company| json!({ "id": company.id, "nome": company.name }))
+        .collect();
     let message = json!({
         "servicos": catalog_text,
+        "empresas": listed,
         "assunto": subject,
         "mensagem": body,
         "anexos": attached.names,
@@ -212,10 +224,11 @@ async fn split(
                     "type": "object",
                     "properties": {
                         "service_id": { "type": "string" },
+                        "empresa_id": { "type": ["string", "null"] },
                         "assunto": { "type": "string" },
                         "resumo": { "type": "string" }
                     },
-                    "required": ["service_id", "assunto", "resumo"],
+                    "required": ["service_id", "empresa_id", "assunto", "resumo"],
                     "additionalProperties": false
                 }
             }
@@ -289,6 +302,11 @@ async fn split(
         }
         parts.push(Part {
             service_id,
+            company_id: item
+                .get("empresa_id")
+                .and_then(Value::as_str)
+                .filter(|id| companies.iter().any(|company| company.id == *id))
+                .map(str::to_owned),
             subject,
             summary: text("resumo"),
         });

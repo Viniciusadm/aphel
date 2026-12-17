@@ -104,15 +104,12 @@ pub(crate) async fn company_of(
     let Some(id) = requester.and_then(|id| Uuid::parse_str(id).ok()) else {
         return Ok(None);
     };
-    Ok(ctx
-        .load_record(RecordType::CONTACT.as_str(), id)
-        .await?
-        .and_then(|contact| {
-            contact
-                .get("company_id")
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        }))
+    Ok(
+        match aphel_sdk::party::companies_of(ctx, id).await?.as_slice() {
+            [only] => Some(only.to_string()),
+            _ => None,
+        },
+    )
 }
 
 pub(crate) struct NewTicket<'a> {
@@ -125,6 +122,7 @@ pub(crate) struct NewTicket<'a> {
     pub no_reply: bool,
     pub kind: &'a str,
     pub organization: Option<String>,
+    pub undecided: bool,
     pub sender: Option<String>,
 }
 
@@ -142,10 +140,12 @@ pub(crate) async fn open_ticket(
         no_reply,
         kind,
         organization,
+        undecided,
         sender,
     } = ticket;
     let organization = match organization {
         Some(organization) => Some(organization),
+        None if undecided => None,
         None => company_of(ctx, requester.as_deref()).await?,
     };
     let created = ctx
@@ -336,6 +336,7 @@ impl Intake {
                 no_reply: false,
                 kind: KIND_REQUEST,
                 organization: None,
+                undecided: false,
                 sender: None,
             },
         )

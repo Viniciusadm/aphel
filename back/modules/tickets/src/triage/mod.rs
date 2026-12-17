@@ -1,6 +1,6 @@
 pub(crate) mod digest;
 pub(crate) mod http;
-mod mentioned;
+pub(crate) mod mentioned;
 pub(crate) mod split;
 mod store;
 
@@ -82,6 +82,8 @@ const CONTACT_UPDATED: &str = "contact.updated";
 const SWEEP_JOB: &str = "tickets.triage_sweep";
 const SWEEP_CRON: &str = "0 */5 * * * *";
 const STALE_MINUTES: i64 = 10;
+pub(crate) const SETTING_OWN_COMPANY: &str = "own_company_id";
+pub(crate) const SETTING_OFFICE_ADDRESSES: &str = "office_addresses";
 pub(crate) const SETTING_AUTOMATIC: &str = "automatic_senders";
 pub(crate) const DEFAULT_AUTOMATIC: &str = "noreply
 no-reply
@@ -258,6 +260,22 @@ pub(crate) fn automatic_prefixes(settings: &Value) -> Vec<String> {
         .map(|prefix| prefix.trim().trim_end_matches('@').to_lowercase())
         .filter(|prefix| !prefix.is_empty())
         .collect()
+}
+
+async fn from_the_office(ctx: &Ctx<'_>, sender: Option<&str>) -> Result<bool, AppError> {
+    let Some(sender) = sender else {
+        return Ok(false);
+    };
+    let settings = aphel_sdk::module::module_settings(ctx.pool(), crate::KEY).await?;
+    Ok(settings
+        .get(SETTING_OFFICE_ADDRESSES)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .split(['\n', ',', ';'])
+        .any(|address| {
+            let address = address.trim();
+            !address.is_empty() && address.eq_ignore_ascii_case(sender)
+        }))
 }
 
 fn automatic_sender(sender: &str, prefixes: &[String]) -> bool {
@@ -523,7 +541,9 @@ async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), A
         .await?;
         return Ok(());
     }
-    let Some(contact) = text(&record, "contact_id").map(str::to_owned) else {
+    let office = from_the_office(ctx, text(&record, "sender")).await?;
+    let contact = text(&record, "contact_id").filter(|_| !office);
+    if contact.is_none() && !office {
         ctx.update_record(
             INBOUND,
             id,
@@ -531,8 +551,8 @@ async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), A
         )
         .await?;
         return Ok(());
-    };
-    let ticket = convert(ctx, &record, &contact).await?;
+    }
+    let ticket = convert(ctx, &record, contact, Vec::new()).await?;
     ctx.update_record(
         INBOUND,
         id,
@@ -575,13 +595,27 @@ pub(crate) async fn open_notice(
     let message = split::full_text(ctx, conversation_id, excerpt).await;
     let attached =
         split::attachments(ctx, conversation_id, split::SPLIT_FILES, split::SPLIT_BYTES).await;
-    let contact = text(record, "contact_id").map(str::to_owned);
+    let contact = if from_the_office(ctx, text(record, "sender")).await? {
+        None
+    } else {
+        text(record, "contact_id").map(str::to_owned)
+    };
     let company = match about {
         About::Company => None,
-        _ => match crate::intake::company_of(ctx, contact.as_deref()).await? {
-            Some(company) => Some(company),
-            None => mentioned::company(ctx, &format!("{subject}\n{message}")).await?,
-        },
+        _ => {
+            mentioned::choose(
+                ctx,
+                mentioned::Source {
+                    contact: contact.as_deref(),
+                    subject,
+                    message: &message,
+                    sender_name: text(record, "sender_name").unwrap_or_default(),
+                    conversation_id,
+                },
+            )
+            .await?
+            .company
+        }
     };
     let internal = about == About::Company || (about == About::Unsure && company.is_none());
     let ticket = crate::intake::open_ticket(
@@ -600,6 +634,7 @@ pub(crate) async fn open_notice(
                 KIND_REQUEST
             },
             organization: company,
+            undecided: true,
             sender: sender_of(record),
         },
     )
@@ -632,7 +667,12 @@ fn with_files(message: String, names: &[String]) -> String {
         .to_owned()
 }
 
-async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<Uuid>, AppError> {
+async fn convert(
+    ctx: &Ctx<'_>,
+    record: &Value,
+    contact: Option<&str>,
+    companies: Vec<String>,
+) -> Result<Option<Uuid>, AppError> {
     let conversation_id = text(record, "conversation_id").and_then(|id| Uuid::parse_str(id).ok());
     let subject = text(record, "subject").unwrap_or_default();
     let excerpt = text(record, "excerpt").unwrap_or_default();
@@ -640,7 +680,33 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
     let message = split::full_text(ctx, conversation_id, excerpt).await;
     let attached =
         split::attachments(ctx, conversation_id, split::SPLIT_FILES, split::SPLIT_BYTES).await;
-    let parts = split::requests(ctx, subject, &message, &attached).await;
+    let decided = mentioned::load_all(ctx, &companies).await?;
+    let several = decided.len() > 1;
+    let choice = match decided.first() {
+        Some(main) => mentioned::Choice {
+            company: Some(main.id.clone()),
+            options: decided,
+        },
+        None => {
+            mentioned::choose(
+                ctx,
+                mentioned::Source {
+                    contact,
+                    subject,
+                    message: &format!("{message}\n{}", attached.names.join("\n")),
+                    sender_name: text(record, "sender_name").unwrap_or_default(),
+                    conversation_id,
+                },
+            )
+            .await?
+        }
+    };
+    let open_choice: &[mentioned::Company] = if several || choice.company.is_none() {
+        &choice.options
+    } else {
+        &[]
+    };
+    let parts = split::requests(ctx, subject, &message, &attached, open_choice).await;
     let body = with_files(message, &attached.names);
     let mut opened = Vec::new();
     if parts.len() > 1 {
@@ -661,12 +727,13 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
                     subject: &part.subject,
                     description: &description,
                     channel,
-                    requester: Some(contact.to_owned()),
+                    requester: contact.map(str::to_owned),
                     service: Some(part.service_id),
                     no_reply: false,
                     kind: KIND_REQUEST,
-                    organization: None,
-                    sender: None,
+                    organization: part.company_id.or_else(|| choice.company.clone()),
+                    undecided: true,
+                    sender: contact.is_none().then(|| sender_of(record)).flatten(),
                 },
             )
             .await?;
@@ -681,12 +748,16 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
                     subject,
                     description: &body,
                     channel,
-                    requester: Some(contact.to_owned()),
+                    requester: contact.map(str::to_owned),
                     service: parts.first().map(|part| part.service_id),
                     no_reply: false,
                     kind: KIND_REQUEST,
-                    organization: None,
-                    sender: None,
+                    organization: choice
+                        .company
+                        .clone()
+                        .or_else(|| parts.first().and_then(|part| part.company_id.clone())),
+                    undecided: true,
+                    sender: contact.is_none().then(|| sender_of(record)).flatten(),
                 },
             )
             .await?,
@@ -698,10 +769,10 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
     {
         digest::enqueue(ctx, conversation_id, subject, &opened).await?;
     }
-    if let (Some(conversation_id), Some(links), Ok(contact)) = (
+    if let (Some(conversation_id), Some(links), Some(contact)) = (
         conversation_id,
         conversation_links(ctx.services()),
-        Uuid::parse_str(contact),
+        contact.and_then(|contact| Uuid::parse_str(contact).ok()),
     ) {
         links
             .link(
@@ -743,7 +814,7 @@ pub(crate) async fn release_for_contact(ctx: &Ctx<'_>, contact: &Value) -> Resul
         .collect();
     senders.extend(phones);
     for id in store::awaiting_from(ctx.pool(), STATUS_AWAITING_CONTACT, &senders).await? {
-        link_contact(ctx, id, contact_id).await?;
+        link_contact(ctx, id, contact_id, Vec::new()).await?;
     }
     Ok(())
 }
@@ -752,6 +823,7 @@ pub(crate) async fn link_contact(
     ctx: &Ctx<'_>,
     id: Uuid,
     contact_id: &str,
+    companies: Vec<String>,
 ) -> Result<(), AppError> {
     let Some(record) = ctx.load_record(INBOUND, id).await? else {
         return Ok(());
@@ -759,7 +831,7 @@ pub(crate) async fn link_contact(
     if text(&record, "status") != Some(STATUS_AWAITING_CONTACT) {
         return Ok(());
     }
-    let ticket = convert(ctx, &record, contact_id).await?;
+    let ticket = convert(ctx, &record, Some(contact_id), companies).await?;
     ctx.update_record(
         INBOUND,
         id,

@@ -1,4 +1,5 @@
 mod associations;
+mod companies;
 mod context_source;
 mod creator;
 mod email_engagement;
@@ -260,6 +261,10 @@ impl Module for PeopleModule {
             merge_references::References,
         ));
         app.contribute::<dyn aphel_sdk::merges::MergeOwner>(std::sync::Arc::new(merges::Owner));
+        companies::register(app);
+        app.provide::<dyn aphel_sdk::people::PersonCompanies>(std::sync::Arc::new(
+            companies::Companies,
+        ));
         app.provide::<dyn aphel_sdk::people::PersonWriter>(std::sync::Arc::new(creator::Creator));
         app.contribute::<dyn aphel_sdk::email::EmailEngagementProjection>(std::sync::Arc::new(
             email_engagement::Projection,

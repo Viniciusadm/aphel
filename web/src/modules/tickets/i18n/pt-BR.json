@@ -221,7 +221,11 @@
       "automatic": "Remetentes automáticos",
       "automaticHelp": "Um início de endereço por linha, como noreply ou nao.responda. A IA lê os e-mails desses endereços para saber se são avisos ou ofertas; na dúvida, abre um chamado sem resposta.",
       "senders": "Remetentes bloqueados e liberados são ajustados ao revisar as mensagens separadas.",
-      "open": "Abrir mensagens separadas"
+      "open": "Abrir mensagens separadas",
+      "ownCompany": "Empresa do próprio escritório",
+      "ownCompanyHelp": "O cadastro da sua própria empresa. O nome dela numa mensagem não indica de qual cliente é o pedido.",
+      "officeAddresses": "E-mails do próprio escritório",
+      "officeAddressesHelp": "Um por linha. O que a equipe envia destes endereços abre chamado na empresa citada, sem solicitante."
     },
     "step": {
       "title": "Mensagens viram chamados",
@@ -308,7 +312,7 @@
     "description": "A IA lê a mensagem, procura nos cadastros e faz poucas perguntas para saber quem escreveu e de qual empresa. Nada é salvo até você confirmar.",
     "readingMessage": "Lendo a mensagem…",
     "readingTicket": "Lendo o chamado…",
-    "cardTitle": "Não sabemos de qual empresa é este chamado",
+    "cardTitle": "De qual empresa é este chamado?",
     "cardNoContactTitle": "Não sabemos quem pediu este chamado",
     "cardDescription": "Responda algumas perguntas e a IA liga o chamado ao contato e à empresa certos.",
     "contact": "Contato",
@@ -329,7 +333,8 @@
     "doneCompany": "Empresa: {{name}}",
     "doneCompanyCreated": "Empresa “{{name}}” cadastrada",
     "openTicket": "Abrir o chamado",
-    "doneNext": "As próximas mensagens deste remetente já chegam ligadas ao contato e à empresa."
+    "doneNext": "As próximas mensagens deste remetente já chegam ligadas ao contato e à empresa.",
+    "otherCompanies": "Também fala por:"
   },
   "permissions": {
     "tickets.triage": "Triar chamados"
@@ -351,5 +356,13 @@
     "save": "Salvar",
     "madeInternal": "Chamado marcado como interno.",
     "madeCustomer": "Chamado marcado como de cliente."
+  },
+  "companies": {
+    "choose": "Pode ser uma destas:",
+    "chosen": "Chamado ligado a {{name}}.",
+    "unlinkedTitle": "Quem pediu não está ligado a esta empresa.",
+    "unlinkedHelp": "Enquanto não estiver, nenhum agente de IA responde sozinho nem envia dados dela.",
+    "link": "Ligar o contato a ela",
+    "linked": "Contato ligado à empresa."
   }
 }

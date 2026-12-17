@@ -67,6 +67,8 @@ export declare const operations: {
   readonly NOTES_LIST: 'notes.list'
   readonly NOTES_PIN: 'notes.pin'
   readonly NOTES_UPDATE: 'notes.update'
+  readonly PEOPLE_LINK_ORGANIZATION: 'people.link_organization'
+  readonly PEOPLE_UNLINK_ORGANIZATION: 'people.unlink_organization'
   readonly PRICING_LIST: 'pricing.list'
   readonly PRICING_RESOLVE: 'pricing.resolve'
   readonly PROPOSALS_GENERATE: 'proposals.generate'

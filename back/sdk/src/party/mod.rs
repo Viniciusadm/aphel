@@ -176,3 +176,22 @@ pub trait PartyAssociationSource: Send + Sync {
         ids: &[uuid::Uuid],
     ) -> Result<Vec<uuid::Uuid>, AppError>;
 }
+
+pub async fn companies_of(
+    ctx: &crate::Ctx<'_>,
+    person: uuid::Uuid,
+) -> Result<Vec<uuid::Uuid>, AppError> {
+    let party_type = crate::shared::RecordType::from_static(crate::people::RECORD_TYPE);
+    let mut found = Vec::new();
+    for source in ctx.app().contributions::<dyn PartyAssociationSource>() {
+        if source.target_type() != crate::organizations::RECORD_TYPE {
+            continue;
+        }
+        for id in source.linked_ids(ctx, &party_type, &[person]).await? {
+            if !found.contains(&id) {
+                found.push(id);
+            }
+        }
+    }
+    Ok(found)
+}

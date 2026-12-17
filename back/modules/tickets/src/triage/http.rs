@@ -205,7 +205,7 @@ async fn convert(
     }
     ctx.update_record(INBOUND, id, changes).await?;
     if let Some(contact) = &contact {
-        super::link_contact(&ctx, id, contact).await?;
+        super::link_contact(&ctx, id, contact, Vec::new()).await?;
     }
     Ok(Json(Data::new(load(&ctx, id).await?)))
 }

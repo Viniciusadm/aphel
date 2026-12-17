@@ -63,10 +63,11 @@ const MAX_SEARCH_TERMS: usize = 5;
 const SEARCH_ROUNDS: usize = 2;
 const SHORT_ANSWER_WORDS: usize = 4;
 const CNPJ_DIGITS: usize = 14;
+const MAX_OTHER_COMPANIES: usize = 8;
 
 const SYSTEM: &str = "You help a person at a service team find out who sent a request and which company they speak for, so the request can be filed under the right customer. You receive the message, the sender's address or phone number, the name they used, the contact already linked when there is one, and candidates: contacts and companies already registered that may match, found by address, phone, email domain, company tax id (CNPJ) or name. Talk to the person in the organization's language, in short, plain sentences, never with technical words such as field, record, id, JSON or prompt.
 
-Your goal is a proposal with one contact and one company.
+Your goal is a proposal with one contact and the one company the request is about.
 
 How to talk:
 - Ask one question per turn, at most one or two sentences, and offer 2 to 4 short answers in options when the answer is a choice, such as the names of the likely companies, plus an option meaning the sender is a private person with no company. The person can always type something else.
@@ -77,7 +78,8 @@ How to talk:
 Proposal rules:
 - contact.existing_id: the id of a candidate contact when the sender is that person; otherwise empty and fill first_name, last_name, email and phone with what the message and the person said. Use the sender's address or phone number as the contact's email or phone.
 - company.mode: existing (a candidate company, its id in company.existing_id), new (fill name and, only when known, domain, cnpj and phone) or none (a private person or the company is unknown).
-- A contact that already has a company keeps it: propose that company unless the person says otherwise.
+- One person may speak for several companies. Propose the company this request is about, even when the contact is registered in another one: the contact keeps the companies they already have and gains this one. When the message does not say which company it is about, propose the one the contact already has, or ask when there are several.
+- other_company_ids: ids of other candidate companies this same message also makes requests for, or that the person says the contact also speaks for. Leave it empty otherwise.
 - When new_companies_allowed is false, companies come from another system: never use company.mode new; pick a candidate company or none. When new_contacts_allowed is false, always pick a candidate contact.
 - company.domain only for a company's own email or website domain, never for webmail such as gmail.com or hotmail.com.
 - Never invent a name, CNPJ, phone number or address. Leave a value empty when you do not know it.
@@ -131,6 +133,15 @@ pub(crate) struct IdentifyProposal {
     contact: ContactDraft,
     #[serde(default)]
     company: CompanyDraft,
+    #[serde(default)]
+    other_companies: Vec<CompanyRef>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize, ToSchema)]
+pub(crate) struct CompanyRef {
+    id: String,
+    #[serde(default)]
+    name: String,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -191,9 +202,10 @@ fn schema() -> Value {
                 },
                 "required": ["mode", "existing_id", "name", "domain", "cnpj", "phone"],
                 "additionalProperties": false
-            }
+            },
+            "other_company_ids": string_list()
         },
-        "required": ["kind", "message", "options", "search", "contact", "company"],
+        "required": ["kind", "message", "options", "search", "contact", "company", "other_company_ids"],
         "additionalProperties": false
     })
 }
@@ -450,6 +462,14 @@ async fn candidates(
             }
         }
     }
+    if companies {
+        let written = format!("{}\n{}", subject.subject, subject.message);
+        for company in triage::mentioned::companies(ctx, &written).await? {
+            if let Ok(id) = Uuid::parse_str(&company.id) {
+                Candidates::add(&mut found.companies, id);
+            }
+        }
+    }
     let mut terms: Vec<String> = Vec::new();
     if !subject.sender_name.is_empty() {
         terms.push(subject.sender_name.clone());
@@ -606,9 +626,47 @@ async fn proposal_of(
             .unwrap_or_default(),
         company: serde_json::from_value(output.get("company").cloned().unwrap_or_default())
             .unwrap_or_default(),
+        other_companies: output
+            .get("other_company_ids")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(|id| CompanyRef {
+                id: id.to_owned(),
+                name: String::new(),
+            })
+            .collect(),
     };
     normalize(ctx, &mut proposal, subject, creation).await?;
+    settle_others(ctx, &mut proposal, creation).await?;
     Ok(proposal)
+}
+
+async fn settle_others(
+    ctx: &Ctx<'_>,
+    proposal: &mut IdentifyProposal,
+    creation: &Creation,
+) -> Result<(), AppError> {
+    let asked = std::mem::take(&mut proposal.other_companies);
+    if !creation.companies || proposal.company.mode == MODE_NONE {
+        return Ok(());
+    }
+    for other in asked.into_iter().take(MAX_OTHER_COMPANIES) {
+        let Some(found) = record_of(ctx, RecordType::COMPANY, &other.id).await? else {
+            continue;
+        };
+        let id = text(&found, "id");
+        if id != proposal.company.existing_id
+            && !proposal.other_companies.iter().any(|known| known.id == id)
+        {
+            proposal.other_companies.push(CompanyRef {
+                id,
+                name: text(&found, "name"),
+            });
+        }
+    }
+    Ok(())
 }
 
 async fn normalize(
@@ -829,6 +887,7 @@ struct Saved {
     contact_created: bool,
     company_id: Option<Uuid>,
     company_created: bool,
+    others: Vec<Uuid>,
 }
 
 async fn save(
@@ -839,6 +898,12 @@ async fn save(
 ) -> Result<Saved, AppError> {
     let creation = Creation::of(elevated).await?;
     let existing = normalize(elevated, &mut proposal, subject, &creation).await?;
+    settle_others(elevated, &mut proposal, &creation).await?;
+    let others: Vec<Uuid> = proposal
+        .other_companies
+        .iter()
+        .filter_map(|other| Uuid::parse_str(&other.id).ok())
+        .collect();
     let contact = &proposal.contact;
     let company = &proposal.company;
     if existing.is_none()
@@ -923,11 +988,18 @@ async fn save(
     for commit in pending {
         commit.committed(elevated).await;
     }
+    if let (Some(company), Some(people)) = (company_id, aphel_sdk::people::companies()) {
+        people.link(elevated, contact_id, company).await?;
+        for other in &others {
+            people.link(elevated, contact_id, *other).await?;
+        }
+    }
     Ok(Saved {
         contact_id,
         contact_created,
         company_id,
         company_created,
+        others,
     })
 }
 
@@ -968,7 +1040,7 @@ async fn converse_inbound(
     security(("session_cookie" = [])),
     params(("id" = String, Path, description = "Received message id")),
     request_body = IdentifyProposal,
-    description = "Saves what an identification conversation proposed for a request waiting for a contact (permission `tickets.triage`): the new company and the new contact, or the company given to an existing contact that had none, then opens the ticket. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact's company is never replaced.",
+    description = "Saves what an identification conversation proposed for a request waiting for a contact (permission `tickets.triage`): the new company and the new contact, or the company given to an existing contact that had none, then opens the ticket. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact keeps the companies they had and gains the proposed one.",
     responses(
         (status = 200, description = "What was saved and the ticket opened", body = Data<IdentifyResult>),
         (status = 403, description = "Missing `tickets.triage` (`permission_denied`)", body = ErrorEnvelope),
@@ -989,7 +1061,18 @@ async fn apply_inbound(
     let (subject, record) = inbound_subject(&elevated, id).await?;
     awaiting(&record)?;
     let saved = save(&elevated, ctx.scope.user_id().as_str(), proposal, &subject).await?;
-    triage::link_contact(&ctx, id, &saved.contact_id.to_string()).await?;
+    triage::link_contact(
+        &ctx,
+        id,
+        &saved.contact_id.to_string(),
+        saved
+            .company_id
+            .iter()
+            .chain(&saved.others)
+            .map(Uuid::to_string)
+            .collect(),
+    )
+    .await?;
     let ticket = ctx
         .load_record(INBOUND, id)
         .await?
@@ -1024,7 +1107,7 @@ async fn converse_ticket(
     security(("session_cookie" = [])),
     params(("id" = String, Path, description = "Ticket id")),
     request_body = IdentifyProposal,
-    description = "Saves what an identification conversation proposed for a ticket (permission `tickets.update`): the new company and the new contact, or the company given to an existing contact that had none, and sets the ticket's requester and company. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact's company is never replaced.",
+    description = "Saves what an identification conversation proposed for a ticket (permission `tickets.update`): the new company and the new contact, or the company given to an existing contact that had none, and sets the ticket's requester and company. The contact and the company are saved on behalf of the person even without permission to create them; an existing contact keeps the companies they had and gains the proposed one.",
     responses(
         (status = 200, description = "What was saved", body = Data<IdentifyResult>),
         (status = 403, description = "Missing `tickets.update` (`permission_denied`)", body = ErrorEnvelope),

@@ -640,6 +640,21 @@ pub(crate) async fn organizations_of(
     Ok(query.build_query_scalar::<String>().fetch_all(pool).await?)
 }
 
+pub(crate) async fn additional_link(
+    pool: &aphel_sdk::platform::database::Db,
+    person: Uuid,
+    company: Uuid,
+) -> Result<bool, AppError> {
+    let found: Option<String> = sqlx::query_scalar(
+        "SELECT id FROM people_organizations WHERE contact_id = ? AND company_id = ? LIMIT 1",
+    )
+    .bind(person.to_string())
+    .bind(company.to_string())
+    .fetch_optional(pool)
+    .await?;
+    Ok(found.is_some())
+}
+
 pub(crate) async fn unlink_organization(
     tx: &mut aphel_sdk::platform::database::transaction::Tx,
     company_id: Uuid,

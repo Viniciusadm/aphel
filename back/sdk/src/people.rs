@@ -57,3 +57,24 @@ pub fn writer() -> Result<std::sync::Arc<dyn PersonWriter>, crate::AppError> {
             )
         })
 }
+
+#[async_trait::async_trait]
+pub trait PersonCompanies: Send + Sync {
+    async fn link(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        person: uuid::Uuid,
+        company: uuid::Uuid,
+    ) -> Result<bool, crate::AppError>;
+    async fn unlink(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        person: uuid::Uuid,
+        company: uuid::Uuid,
+    ) -> Result<bool, crate::AppError>;
+}
+pub fn companies() -> Option<std::sync::Arc<dyn PersonCompanies>> {
+    aphel_kernel::modules::app()
+        .services()
+        .get::<dyn PersonCompanies>()
+}

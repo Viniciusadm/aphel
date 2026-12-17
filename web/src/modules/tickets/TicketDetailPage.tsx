@@ -50,7 +50,7 @@ export function TicketDetailPage() {
         back={{ to: TICKETS_PATH, label: t('detail.back') }}
         readOnly={readOnly}
         readOnlyFieldKeys={READ_ONLY}
-        summaryFields={(record) => (isInternal(record) ? INTERNAL_SUMMARY : CUSTOMER_SUMMARY)}
+        summaryFields={(record) => (isInternal(record) ? INTERNAL_SUMMARY : record.sender ? [...CUSTOMER_SUMMARY, 'sender'] : CUSTOMER_SUMMARY)}
         actions={(record) => (
           <div className="flex flex-wrap gap-2">
             {hasPermission(TICKETS_CREATE) && isOpen(record.stage_id) && (

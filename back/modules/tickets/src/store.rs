@@ -55,16 +55,6 @@ pub(crate) async fn party_of(
     )
 }
 
-pub(crate) async fn organization_of(tx: &mut Tx, id: Uuid) -> Result<Option<String>, AppError> {
-    Ok(
-        sqlx::query_scalar::<_, Option<String>>("SELECT organization_id FROM tickets WHERE id = ?")
-            .bind(id.to_string())
-            .fetch_optional(&mut **tx)
-            .await?
-            .flatten(),
-    )
-}
-
 pub(crate) enum StageMark {
     Resolved,
     Closed,

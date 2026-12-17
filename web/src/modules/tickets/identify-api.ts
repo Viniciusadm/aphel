@@ -27,6 +27,7 @@ export interface IdentifyProposal {
     cnpj: string
     phone: string
   }
+  other_companies: { id: string; name: string }[]
 }
 
 export interface IdentifyReply extends ConversationReply<IdentifyProposal> {
@@ -58,6 +59,7 @@ function proposalOf(raw: RawProposal): IdentifyProposal {
       cnpj: company.cnpj ?? '',
       phone: company.phone ?? '',
     },
+    other_companies: (raw.other_companies ?? []).map((other) => ({ id: other.id, name: other.name ?? '' })),
   }
 }
 

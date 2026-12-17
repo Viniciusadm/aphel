@@ -221,7 +221,11 @@
       "automatic": "Automatic senders",
       "automaticHelp": "One address start per line, such as noreply. The AI reads the emails from these addresses to tell notices from offers; when unsure, it opens a ticket with no reply.",
       "senders": "Blocked and allowed senders are set while reviewing the sorted messages.",
-      "open": "Open sorted messages"
+      "open": "Open sorted messages",
+      "ownCompany": "Your own company",
+      "ownCompanyHelp": "Your own company's record. Its name in a message does not tell which customer the request is about.",
+      "officeAddresses": "Your own addresses",
+      "officeAddressesHelp": "One per line. What the team sends from these addresses opens a ticket for the company named, without a requester."
     },
     "step": {
       "title": "Messages become tickets",
@@ -308,7 +312,7 @@
     "description": "The AI reads the message, searches your records and asks a few questions to find out who wrote and from which company. Nothing is saved until you confirm.",
     "readingMessage": "Reading the message…",
     "readingTicket": "Reading the ticket…",
-    "cardTitle": "We do not know which company this ticket is from",
+    "cardTitle": "Which company is this ticket about?",
     "cardNoContactTitle": "We do not know who asked for this ticket",
     "cardDescription": "Answer a few questions and the AI links the ticket to the right contact and company.",
     "contact": "Contact",
@@ -329,7 +333,8 @@
     "doneCompany": "Company: {{name}}",
     "doneCompanyCreated": "Company “{{name}}” created",
     "openTicket": "Open the ticket",
-    "doneNext": "Next messages from this sender arrive already linked to the contact and the company."
+    "doneNext": "Next messages from this sender arrive already linked to the contact and the company.",
+    "otherCompanies": "Also speaks for:"
   },
   "permissions": {
     "tickets.triage": "Triage tickets"
@@ -351,5 +356,13 @@
     "save": "Save",
     "madeInternal": "Ticket marked as internal.",
     "madeCustomer": "Ticket marked as a customer ticket."
+  },
+  "companies": {
+    "choose": "It may be one of these:",
+    "chosen": "Ticket linked to {{name}}.",
+    "unlinkedTitle": "The requester is not linked to this company.",
+    "unlinkedHelp": "Until they are, no AI agent answers alone or sends the company's data.",
+    "link": "Link the contact to it",
+    "linked": "Contact linked to the company."
   }
 }
