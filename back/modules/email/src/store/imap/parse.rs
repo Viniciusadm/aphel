@@ -1,5 +1,9 @@
 use chrono::{DateTime, Utc};
+use mail_parser::decoders::base64::base64_decode;
+use mail_parser::decoders::charsets::map::charset_decoder;
+use mail_parser::decoders::quoted_printable::quoted_printable_decode;
 use mail_parser::{Address, HeaderValue, Message, MessageParser, MimeHeaders};
+use mail_parser::{Encoding, MessagePart};
 
 use crate::domain::normalize_message_id;
 use crate::{EmailAddress, EmailAttachmentContent, FetchedEmail};
@@ -115,6 +119,26 @@ fn attachments(message: &Message<'_>) -> Vec<EmailAttachmentContent> {
         .collect()
 }
 
+fn part_text(message: &Message<'_>, part: &MessagePart<'_>) -> Option<String> {
+    let text = part.text_contents()?;
+    if !text.contains(char::REPLACEMENT_CHARACTER) {
+        return Some(text.to_owned());
+    }
+    let raw = message
+        .raw_message
+        .get(part.offset_body as usize..part.offset_end as usize)?;
+    let bytes = match part.encoding {
+        Encoding::QuotedPrintable => quoted_printable_decode(raw),
+        Encoding::Base64 => base64_decode(raw),
+        Encoding::None => Some(raw.to_vec()),
+    };
+    let recovered = bytes.and_then(|bytes| match String::from_utf8(bytes) {
+        Ok(text) => Some(text),
+        Err(error) => charset_decoder(b"windows-1252").map(|decode| decode(error.as_bytes())),
+    });
+    Some(recovered.unwrap_or_else(|| text.to_owned()))
+}
+
 pub(crate) fn parse_message(
     bytes: &[u8],
     provider_message_id: String,
@@ -131,13 +155,15 @@ pub(crate) fn parse_message(
         message
             .html_part(0)
             .filter(|part| part.is_text_html())
-            .and_then(|part| part.text_contents())
-            .map(str::to_owned)
+            .and_then(|part| part_text(&message, part))
     };
     let text = if headers_only {
         None
     } else {
-        message.body_text(0).map(|text| text.into_owned())
+        message
+            .text_part(0)
+            .filter(|part| !part.is_text_html())
+            .and_then(|part| part_text(&message, part))
     };
     Some(FetchedEmail {
         provider_message_id: Some(provider_message_id),

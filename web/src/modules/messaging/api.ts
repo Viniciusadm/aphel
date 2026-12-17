@@ -110,6 +110,7 @@ export interface Message {
   subject?: string | null
   body: string
   quote_line?: number | null
+  html?: 'designed' | 'simple' | null
   message_type: string
   status: string
   error_code?: string | null
@@ -200,6 +201,8 @@ export const messagingApi = {
       },
     }),
   conversation: (id: string) => api.get<ConversationDetail>(conversationPath(id)),
+  html: (id: string, messageId: string) =>
+    api.get<{ html: string }>(`${conversationPath(id, 'messages')}/${encodeURIComponent(messageId)}/html`),
   reply: (id: string, body: string) => api.post<Message>(conversationPath(id, 'messages'), { body }),
   assign: (id: string, userId: string | null) =>
     api.put<Conversation>(conversationPath(id, 'assignee'), { user_id: userId }),
@@ -228,6 +231,15 @@ export function useConversation(id: string | null) {
     queryKey: messagingKeys.conversation(id ?? ''),
     queryFn: () => messagingApi.conversation(id ?? ''),
     enabled: id !== null,
+  })
+}
+
+export function useMessageHtml(conversationId: string, messageId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...messagingKeys.all, 'html', messageId] as const,
+    queryFn: () => messagingApi.html(conversationId, messageId),
+    enabled,
+    staleTime: Infinity,
   })
 }
 

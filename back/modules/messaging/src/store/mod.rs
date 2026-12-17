@@ -86,6 +86,7 @@ pub(crate) struct StoredMessage {
     pub(crate) sent_at: Option<NaiveDateTime>,
     pub(crate) delivered_at: Option<NaiveDateTime>,
     pub(crate) read_at: Option<NaiveDateTime>,
+    pub(crate) html_designed: Option<bool>,
     pub(crate) created_at: NaiveDateTime,
 }
 
@@ -780,7 +781,7 @@ pub(crate) async fn list_conversations(
     Ok((items, u64::try_from(total).unwrap_or_default()))
 }
 
-const MESSAGE_COLUMNS: &str = "id, conversation_id, channel_id, direction, external_id, sender, sender_name, subject, body, message_type, content, option_id, status, error_code, error_message, in_reply_to, thread_references, sent_by_user_id, sent_by_service, provider_timestamp, sent_at, delivered_at, read_at, created_at";
+const MESSAGE_COLUMNS: &str = "id, conversation_id, channel_id, direction, external_id, sender, sender_name, subject, body, message_type, content, option_id, status, error_code, error_message, in_reply_to, thread_references, sent_by_user_id, sent_by_service, provider_timestamp, sent_at, delivered_at, read_at, created_at, (SELECT h.designed FROM messaging_message_html h WHERE h.message_id = messaging_messages.id) AS html_designed";
 
 fn message_from_row(row: &MySqlRow) -> Result<StoredMessage, AppError> {
     Ok(StoredMessage {
@@ -809,6 +810,7 @@ fn message_from_row(row: &MySqlRow) -> Result<StoredMessage, AppError> {
         sent_at: row.try_get("sent_at")?,
         delivered_at: row.try_get("delivered_at")?,
         read_at: row.try_get("read_at")?,
+        html_designed: row.try_get("html_designed")?,
         created_at: row.try_get("created_at")?,
     })
 }
@@ -893,6 +895,62 @@ pub(crate) async fn insert_message(tx: &mut Tx, message: &StoredMessage) -> Resu
         Err(sqlx::Error::Database(error)) if error.is_unique_violation() => Ok(false),
         Err(error) => Err(error.into()),
     }
+}
+
+pub(crate) async fn save_html(
+    tx: &mut Tx,
+    message_id: Uuid,
+    html: &aphel_sdk::messaging::MessageHtml,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "INSERT INTO messaging_message_html (message_id, designed, html) VALUES (?, ?, ?) \
+         ON DUPLICATE KEY UPDATE designed = VALUES(designed), html = VALUES(html)",
+    )
+    .bind(message_id.to_string())
+    .bind(html.designed)
+    .bind(&html.html)
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+pub(crate) async fn message_html(
+    pool: &MySqlPool,
+    conversation_id: Uuid,
+    message_id: Uuid,
+) -> Result<Option<String>, AppError> {
+    Ok(sqlx::query_scalar(
+        "SELECT h.html FROM messaging_message_html h JOIN messaging_messages m ON m.id = h.message_id \
+         WHERE m.id = ? AND m.conversation_id = ?",
+    )
+    .bind(message_id.to_string())
+    .bind(conversation_id.to_string())
+    .fetch_optional(pool)
+    .await?)
+}
+
+pub(crate) async fn refresh_body(
+    tx: &mut Tx,
+    message: &StoredMessage,
+    body: &str,
+    old_preview: Option<&str>,
+    preview: Option<&str>,
+) -> Result<(), AppError> {
+    sqlx::query("UPDATE messaging_messages SET body = ?, updated_at = updated_at WHERE id = ?")
+        .bind(body)
+        .bind(message.id.to_string())
+        .execute(&mut **tx)
+        .await?;
+    sqlx::query(
+        "UPDATE messaging_conversations SET last_message_preview = ?, updated_at = updated_at \
+         WHERE id = ? AND last_message_preview <=> ?",
+    )
+    .bind(preview)
+    .bind(message.conversation_id.to_string())
+    .bind(old_preview)
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
 }
 
 pub(crate) async fn find_message(

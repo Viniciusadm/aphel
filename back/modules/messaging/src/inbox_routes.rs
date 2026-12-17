@@ -27,7 +27,8 @@ use crate::errors::{
 use crate::inbound::{audit_conversation, links_payload, publish_on_records};
 use crate::model::{
     AssignRequest, AttachmentItem, ConversationChannel, ConversationDetail, ConversationStatus,
-    ConversationSummary, LinkRequest, LinkedRecord, MessageItem, ReplyRequest, StatusRequest,
+    ConversationSummary, FormattedMessage, HtmlView, LinkRequest, LinkedRecord, MessageItem,
+    ReplyRequest, StatusRequest,
 };
 use crate::sending::{self, reply_window_end};
 use crate::store::{
@@ -49,6 +50,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(list_conversations))
         .routes(routes!(get_conversation))
         .routes(routes!(reply))
+        .routes(routes!(message_html))
         .routes(routes!(assign))
         .routes(routes!(take_over))
         .routes(routes!(change_status))
@@ -193,6 +195,13 @@ pub(crate) fn message_item(
         sender_name: message.sender_name,
         subject: message.subject,
         quote_line: text::quote_line(&message.body).and_then(|line| u32::try_from(line).ok()),
+        html: message.html_designed.map(|designed| {
+            if designed {
+                HtmlView::Designed
+            } else {
+                HtmlView::Simple
+            }
+        }),
         body: message.body,
         message_type: message.message_type,
         status: message.status,
@@ -434,6 +443,37 @@ async fn get_conversation(
                 .collect(),
             total_messages,
         },
+    }))
+}
+
+#[utoipa::path(
+    get,
+    path = "/messaging/conversations/{id}/messages/{message_id}/html",
+    tag = TAG,
+    operation_id = "messaging_message_html",
+    security(("session_cookie" = [])),
+    params(
+        ("id" = String, Path, description = "Conversation id"),
+        ("message_id" = String, Path, description = "Message id"),
+    ),
+    responses(
+        (status = 200, description = "The formatted version of a received email, already sanitized (no scripts or forms). Show it in a sandboxed frame. Only messages with `html` have one", body = Data<FormattedMessage>),
+        (status = 403, description = "Missing `messaging.view` (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Unknown message or no formatted version (`messaging_conversation_not_found`)", body = ErrorEnvelope),
+    )
+)]
+async fn message_html(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path((id, message_id)): Path<(String, String)>,
+) -> Result<Json<Data<FormattedMessage>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    tenant.scope.require(&VIEW)?;
+    let html = store::message_html(ctx.pool(), parse_id(&id)?, parse_id(&message_id)?)
+        .await?
+        .ok_or_else(conversation_not_found)?;
+    Ok(Json(Data {
+        data: FormattedMessage { html },
     }))
 }
 

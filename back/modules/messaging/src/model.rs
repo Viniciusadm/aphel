@@ -146,6 +146,18 @@ pub(crate) struct ConversationSummary {
     pub(crate) created_at: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum HtmlView {
+    Designed,
+    Simple,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct FormattedMessage {
+    pub(crate) html: String,
+}
+
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub(crate) struct MessageItem {
     #[schema(value_type = String)]
@@ -158,6 +170,7 @@ pub(crate) struct MessageItem {
     pub(crate) body: String,
     #[schema(example = 6)]
     pub(crate) quote_line: Option<u32>,
+    pub(crate) html: Option<HtmlView>,
     #[schema(example = "text")]
     pub(crate) message_type: String,
     #[schema(example = "delivered")]

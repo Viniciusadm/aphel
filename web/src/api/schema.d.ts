@@ -5802,6 +5802,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/conversations/{id}/messages/{message_id}/html": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messaging_message_html"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messaging/conversations/{id}/read": {
         parameters: {
             query?: never;
@@ -15938,6 +15954,11 @@ export interface components {
                 updated_by?: string | null;
             };
         };
+        Data_FormattedMessage: {
+            data: {
+                html: string;
+            };
+        };
         Data_FormulaCatalogResponse: {
             data: {
                 fields: components["schemas"]["FormulaCatalogFieldResponse"][];
@@ -16579,6 +16600,7 @@ export interface components {
                 direction: string;
                 error_code?: string | null;
                 error_message?: string | null;
+                html?: null | components["schemas"]["HtmlView"];
                 id: string;
                 /** @example text */
                 message_type: string;
@@ -21368,6 +21390,9 @@ export interface components {
             updated_at?: string | null;
             updated_by?: string | null;
         };
+        FormattedMessage: {
+            html: string;
+        };
         FormulaAggregateResponse: {
             /** @example total */
             field?: string | null;
@@ -21590,6 +21615,8 @@ export interface components {
             module: string;
             writes: boolean;
         };
+        /** @enum {string} */
+        HtmlView: "designed" | "simple";
         IdentifyProposal: {
             company?: components["schemas"]["CompanyDraft"];
             contact?: components["schemas"]["ContactDraft"];
@@ -23015,6 +23042,7 @@ export interface components {
             direction: string;
             error_code?: string | null;
             error_message?: string | null;
+            html?: null | components["schemas"]["HtmlView"];
             id: string;
             /** @example text */
             message_type: string;
@@ -57454,6 +57482,58 @@ export interface operations {
             };
             /** @description Empty or too long message (`messaging_invalid_reply`), or WhatsApp conversation outside the 24-hour window (`whatsapp_window_closed`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    messaging_message_html: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Conversation id */
+                id: string;
+                /** @description Message id */
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The formatted version of a received email, already sanitized (no scripts or forms). Show it in a sandboxed frame. Only messages with `html` have one */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_FormattedMessage"];
+                };
+            };
+            /** @description Missing `messaging.view` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown message or no formatted version (`messaging_conversation_not_found`) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,4 +1,5 @@
 export { emailApi, emailKeys, useBlocklist, useCaptureSettings, useEmailTemplates, useInvalidateMailboxes, useMailboxProviders, useMailboxes, useRemoveTemplate, useSaveTemplate, useTrackingSettings } from './api'
+export { HtmlFrame } from './components/HtmlFrame'
 export { PreviewPane } from './components/PreviewPane'
 export { VariablePicker } from './components/VariablePicker'
 export { VisibilityBadge } from './components/VisibilityBadge'

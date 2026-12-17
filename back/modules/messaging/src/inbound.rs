@@ -358,6 +358,51 @@ async fn complete_attachments(
     Ok(())
 }
 
+pub(crate) async fn refresh(
+    ctx: &Ctx<'_>,
+    channel: &StoredChannel,
+    message: &InboundMessage,
+) -> Result<bool, AppError> {
+    match store::inbound_message_id(ctx.pool(), channel.id, &message.external_id).await? {
+        Some(stored) => refresh_text(ctx, stored, message).await,
+        None => Ok(false),
+    }
+}
+
+async fn refresh_text(
+    ctx: &Ctx<'_>,
+    message_id: Uuid,
+    message: &InboundMessage,
+) -> Result<bool, AppError> {
+    if message.html.is_none() && message.body.is_empty() {
+        return Ok(false);
+    }
+    let Some(stored) = store::find_message(ctx.pool(), message_id).await? else {
+        return Ok(false);
+    };
+    if stored.html_designed.is_some() == message.html.is_some() && stored.body == message.body {
+        return Ok(false);
+    }
+    let refreshed = StoredMessage {
+        body: message.body.clone(),
+        ..stored.clone()
+    };
+    let mut tx = ctx.begin().await?;
+    if let Some(html) = &message.html {
+        store::save_html(&mut tx, message_id, html).await?;
+    }
+    store::refresh_body(
+        &mut tx,
+        &stored,
+        &refreshed.body,
+        preview(&stored).as_deref(),
+        preview(&refreshed).as_deref(),
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(true)
+}
+
 pub(crate) async fn ingest(
     ctx: &Ctx<'_>,
     channel: &StoredChannel,
@@ -369,6 +414,7 @@ pub(crate) async fn ingest(
             store::inbound_message_id(&pool, channel.id, &message.external_id).await?
         {
             complete_attachments(ctx, stored, &message.attachments).await?;
+            refresh_text(ctx, stored, &message).await?;
         }
         return Ok(IngestOutcome::Duplicate);
     }
@@ -429,6 +475,7 @@ pub(crate) async fn ingest(
         sent_at: None,
         delivered_at: None,
         read_at: None,
+        html_designed: message.html.as_ref().map(|html| html.designed),
         created_at: now,
     };
     let preview = preview(&stored);
@@ -508,6 +555,9 @@ pub(crate) async fn ingest(
     if !store::insert_message(&mut tx, &stored).await? {
         tx.rollback().await?;
         return Ok(IngestOutcome::Duplicate);
+    }
+    if let Some(html) = &message.html {
+        store::save_html(&mut tx, stored.id, html).await?;
     }
     let attachments = crate::media::from_inbound(stored.id, &message.attachments, now);
     for attachment in &attachments {

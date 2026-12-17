@@ -121,7 +121,11 @@
     "today": "Today",
     "yesterday": "Yesterday",
     "showQuote": "Show earlier message",
-    "hideQuote": "Hide earlier message"
+    "hideQuote": "Hide earlier message",
+    "emailTitle": "Email content",
+    "showFormatted": "Show formatted email",
+    "showText": "Show text only",
+    "formattedFailed": "The formatted email could not be opened."
   },
   "links": {
     "edit": "Link",

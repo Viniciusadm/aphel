@@ -299,6 +299,14 @@ pub struct InboundMessage {
     pub attachments: Vec<InboundAttachment>,
     #[serde(default)]
     pub option_id: Option<String>,
+    #[serde(skip)]
+    pub html: Option<MessageHtml>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MessageHtml {
+    pub html: String,
+    pub designed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

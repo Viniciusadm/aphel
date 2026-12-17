@@ -40522,6 +40522,85 @@
         "x-aphel-module": "messaging"
       }
     },
+    "/api/v1/messaging/conversations/{id}/messages/{message_id}/html": {
+      "get": {
+        "tags": [
+          "messaging"
+        ],
+        "operationId": "messaging_message_html",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "description": "Message id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The formatted version of a received email, already sanitized (no scripts or forms). Show it in a sandboxed frame. Only messages with `html` have one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_FormattedMessage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `messaging.view` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown message or no formatted version (`messaging_conversation_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "messaging"
+      }
+    },
     "/api/v1/messaging/conversations/{id}/read": {
       "post": {
         "tags": [
@@ -98354,6 +98433,25 @@
           }
         }
       },
+      "Data_FormattedMessage": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "html"
+            ],
+            "properties": {
+              "html": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "Data_FormulaCatalogResponse": {
         "type": "object",
         "required": [
@@ -100878,6 +100976,16 @@
                 "type": [
                   "string",
                   "null"
+                ]
+              },
+              "html": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HtmlView"
+                  }
                 ]
               },
               "id": {
@@ -119270,6 +119378,17 @@
           }
         }
       },
+      "FormattedMessage": {
+        "type": "object",
+        "required": [
+          "html"
+        ],
+        "properties": {
+          "html": {
+            "type": "string"
+          }
+        }
+      },
       "FormulaAggregateResponse": {
         "type": "object",
         "required": [
@@ -120103,6 +120222,13 @@
             "type": "boolean"
           }
         }
+      },
+      "HtmlView": {
+        "type": "string",
+        "enum": [
+          "designed",
+          "simple"
+        ]
       },
       "IdentifyProposal": {
         "type": "object",
@@ -125586,6 +125712,16 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "html": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HtmlView"
+              }
             ]
           },
           "id": {

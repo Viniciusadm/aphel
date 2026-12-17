@@ -1532,6 +1532,7 @@ dependencies = [
  "async-trait",
  "axum",
  "chrono",
+ "clap",
  "serde",
  "serde_json",
  "sqlx",

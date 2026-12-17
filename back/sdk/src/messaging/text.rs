@@ -108,6 +108,11 @@ fn quoted_to_end(lines: &[&str], index: usize) -> bool {
             .all(|line| line.trim().is_empty() || line.trim_start().starts_with('>'))
 }
 
+fn rule(line: &str) -> bool {
+    let line = line.trim();
+    line.len() >= 10 && line.chars().all(|character| character == '_')
+}
+
 pub fn quote_line(body: &str) -> Option<usize> {
     let lines: Vec<&str> = body.split('\n').collect();
     let start = (0..lines.len()).find(|&index| {
@@ -116,6 +121,13 @@ pub fn quote_line(body: &str) -> Option<usize> {
             || header_block(&lines, index)
             || quoted_to_end(&lines, index)
     })?;
+    let start = match lines[..start]
+        .iter()
+        .rposition(|line| !line.trim().is_empty())
+    {
+        Some(last) if last > 0 && rule(lines[last]) => last,
+        _ => start,
+    };
     let reply = lines[..start].join("\n");
     let lower = reply.to_lowercase();
     if reply.trim().is_empty() || FORWARD_MARKERS.iter().any(|marker| lower.contains(marker)) {

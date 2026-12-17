@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { dayKey, formatDateTime, useOrganizationUsers, useRecordFormatting } from '@/sdk'
+import { HtmlFrame } from '@/sdk/email'
 import { splitHistory } from '@/lib/message-history'
 import { cn } from '@/lib/utils'
 import { readStorage, writeStorage } from '@/lib/storage'
@@ -27,6 +28,7 @@ import {
   messageShowsBody,
   primaryContact,
   useConversation,
+  useMessageHtml,
   type Conversation,
   type Message,
 } from './api'
@@ -37,6 +39,7 @@ import { ConversationPanelSkeleton } from './ConversationPanelSkeleton'
 import { ChannelIcon, StatusBadge } from './shared'
 import { Field } from '@/components/ui/field'
 import { linkify } from '@/components/markdown/parse'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { UnstyledButton } from '@/components/ui/unstyled-button'
 
@@ -124,7 +127,7 @@ export function ConversationPanel({ conversationId, onBack }: { conversationId: 
           onToggleDetails={() => setDetails(!detailsVisible)}
           onShowDetails={() => setDetails(true)}
         />
-        <MessageList messages={messages} hiddenCount={Math.max(0, total_messages - messages.length)} />
+        <MessageList conversationId={conversationId} messages={messages} hiddenCount={Math.max(0, total_messages - messages.length)} />
         <Composer conversation={conversation} />
         <span className="sr-only">{t('panel.title', { name: peerLabel(conversation) })}</span>
       </div>
@@ -323,7 +326,37 @@ function MessageTime({ message }: { message: Message }) {
   )
 }
 
-function MessageBubble({ message, startsGroup }: { message: Message; startsGroup: boolean }) {
+function EmailBody({ conversationId, message }: { conversationId: string; message: Message }) {
+  const t = useModuleTranslation(MESSAGING_KEY)
+  const [formatted, setFormatted] = useState(message.html === 'designed')
+  const html = useMessageHtml(conversationId, message.id, formatted)
+  return (
+    <div className="grid min-w-0 gap-1.5">
+      {!formatted || html.isError ? (
+        <MessageBody body={message.body} quoteLine={message.quote_line ?? null} />
+      ) : html.data ? (
+        <HtmlFrame html={html.data.html} title={message.subject ?? t('panel.emailTitle')} />
+      ) : (
+        <Skeleton className="h-40 w-full" />
+      )}
+      {html.isError && formatted && <span className="text-xs text-muted-foreground">{t('panel.formattedFailed')}</span>}
+      <Button
+        type="button"
+        variant="link"
+        size="sm"
+        className="h-auto justify-self-start p-0 text-xs"
+        onClick={() => {
+          if (html.isError) void html.refetch()
+          setFormatted((current) => !current || html.isError)
+        }}
+      >
+        {t(formatted && !html.isError ? 'panel.showText' : 'panel.showFormatted')}
+      </Button>
+    </div>
+  )
+}
+
+function MessageBubble({ conversationId, message, startsGroup }: { conversationId: string; message: Message; startsGroup: boolean }) {
   const t = useModuleTranslation(MESSAGING_KEY)
   const users = useOrganizationUsers()
   const outgoing = message.direction === 'out'
@@ -344,6 +377,8 @@ function MessageBubble({ message, startsGroup }: { message: Message; startsGroup
       <div
         className={cn(
           'grid min-w-0 max-w-[85%] grid-cols-[minmax(0,1fr)] gap-1 rounded-2xl border px-3 py-2 sm:max-w-[min(75%,70ch)]',
+          message.html && 'sm:max-w-full',
+          message.html === 'designed' && 'w-full max-w-full',
           outgoing ? 'border-primary/20 bg-primary/10' : 'border-transparent bg-muted',
           automatic && 'border-dashed border-primary/40 bg-primary/5',
           startsGroup && (outgoing ? 'rounded-tr-md' : 'rounded-tl-md'),
@@ -353,6 +388,8 @@ function MessageBubble({ message, startsGroup }: { message: Message; startsGroup
         <MessageAttachments attachments={message.attachments} />
         {placeholder ? (
           <span className="text-sm text-muted-foreground italic">{placeholder}</span>
+        ) : message.html ? (
+          <EmailBody conversationId={conversationId} message={message} />
         ) : (
           messageShowsBody(message.body, message.attachments) && (
             <MessageBody body={message.body} quoteLine={message.quote_line ?? null} />
@@ -374,7 +411,7 @@ function MessageBubble({ message, startsGroup }: { message: Message; startsGroup
   )
 }
 
-function MessageList({ messages, hiddenCount }: { messages: Message[]; hiddenCount: number }) {
+function MessageList({ conversationId, messages, hiddenCount }: { conversationId: string; messages: Message[]; hiddenCount: number }) {
   const t = useModuleTranslation(MESSAGING_KEY)
   const formatting = useRecordFormatting()
   const end = useRef<HTMLDivElement>(null)
@@ -400,7 +437,7 @@ function MessageList({ messages, hiddenCount }: { messages: Message[]; hiddenCou
           {rows.flatMap((row) => {
             const items = []
             if (row.startsDay) items.push(<DaySeparator key={`day:${row.message.id}`} iso={row.message.created_at} day={row.day} now={now} />)
-            items.push(<MessageBubble key={row.message.id} message={row.message} startsGroup={row.startsGroup} />)
+            items.push(<MessageBubble key={row.message.id} conversationId={conversationId} message={row.message} startsGroup={row.startsGroup} />)
             return items
           })}
         </ul>

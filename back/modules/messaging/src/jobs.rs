@@ -19,6 +19,7 @@ use aphel_sdk::platform::domain::access::AccessScope;
 
 pub(crate) const POLL_JOB: &str = "poll";
 pub(crate) const POLL_CHANNEL_JOB: &str = "poll_channel";
+pub(crate) const REREAD_JOB: &str = "reread";
 pub(crate) const INBOUND_JOB: &str = "inbound";
 const POLL_CRON: &str = "0 */2 * * * *";
 const POLL_BATCH: usize = 25;
@@ -30,6 +31,10 @@ pub(crate) fn messaging_worker(env: &WorkerEnv) -> WorkerParts {
         .handler(Arc::new(SendHandler::new(state.clone())))
         .handler(Arc::new(PollHandler::new(state.clone())))
         .handler(Arc::new(PollChannelHandler::new(state.clone())))
+        .handler(Arc::new(RereadHandler(Handler::new(
+            state.clone(),
+            REREAD_JOB,
+        ))))
         .handler(Arc::new(MediaHandler(Handler::new(
             state.clone(),
             crate::media::MEDIA_JOB,
@@ -161,6 +166,79 @@ impl PollChannelHandler {
     fn new(state: Runtime) -> Self {
         Self(Handler::new(state, POLL_CHANNEL_JOB))
     }
+}
+
+async fn reread(
+    ctx: &Ctx<'_>,
+    channel: &StoredChannel,
+    after: u64,
+    until: u64,
+) -> Result<Option<u64>, AppError> {
+    let scope = actor::acting_scope(ctx, channel)
+        .await?
+        .unwrap_or_else(AccessScope::system);
+    let credentials = channels::load_credentials(ctx, channel).await?;
+    let context = ChannelContext {
+        channel_id: channel.id,
+        config: &channel.config,
+        credentials: &credentials,
+    };
+    let state = FetchState {
+        uid_validity: channel.imap_uid_validity,
+        last_uid: Some(after),
+    };
+    let batch = channel_provider(channel.kind.as_str())?
+        .fetch(&ctx.with_scope(&scope), &context, state, POLL_BATCH)
+        .await
+        .map_err(|error| {
+            AppError::unavailable_code("messaging_reread_failed", error.to_string())
+        })?;
+    let mut last = None;
+    let mut changed = 0;
+    for (uid, message) in batch.messages {
+        last = last.max(Some(uid));
+        if let Some(message) = message
+            && inbound::refresh(ctx, channel, &message).await?
+        {
+            changed += 1;
+        }
+    }
+    tracing::info!(channel = %channel.name, after, ?last, changed, "received messages read again");
+    Ok(last.filter(|last| *last > after && *last < until))
+}
+
+struct RereadHandler(Handler);
+
+#[async_trait]
+impl JobHandler for RereadHandler {
+    fn kind(&self) -> &str {
+        &self.0.kind
+    }
+
+    async fn handle(&self, _context: &JobContext, payload: Value) -> Result<(), AppError> {
+        let channel_id = payload_uuid(&payload, "channel_id")?;
+        let position = |key: &str| payload.get(key).and_then(Value::as_u64).unwrap_or_default();
+        let until = position("until");
+        let scope = AccessScope::system();
+        let ctx = self.0.state.ctx(&scope).await?;
+        let Some(channel) = store::find_channel(ctx.pool(), channel_id).await? else {
+            return Ok(());
+        };
+        if let Some(next) = reread(&ctx, &channel, position("after"), until).await? {
+            ctx.jobs()
+                .enqueue_now(reread_job(channel_id, next, until))
+                .await?;
+        }
+        Ok(())
+    }
+}
+
+pub(crate) fn reread_job(channel_id: Uuid, after: u64, until: u64) -> Job {
+    Job::new(
+        job_kind(REREAD_JOB),
+        json!({ "channel_id": channel_id, "after": after, "until": until }),
+    )
+    .with_max_attempts(3)
 }
 
 async fn poll_channel(ctx: &Ctx<'_>, channel: &StoredChannel) -> Result<Option<String>, AppError> {

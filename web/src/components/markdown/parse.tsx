@@ -40,10 +40,16 @@ function link(href: string, children: ReactNode, key: string): ReactNode {
 
 const URL_PATTERN = /((?:https?:\/\/|mailto:)[^\s<>()]+[^\s<>().,;:!?'"])/g
 
+const LABEL_CHARS = 60
+
+function linkLabel(url: string): string {
+  return url.length > LABEL_CHARS ? `${url.slice(0, LABEL_CHARS)}…` : url
+}
+
 export function linkify(text: string, keyPrefix = 'l'): ReactNode[] {
   return text
     .split(URL_PATTERN)
-    .map((part, index) => (index % 2 === 1 ? link(part, part, `${keyPrefix}-${index}`) : <Fragment key={`${keyPrefix}-${index}`}>{part}</Fragment>))
+    .map((part, index) => (index % 2 === 1 ? link(part, linkLabel(part), `${keyPrefix}-${index}`) : <Fragment key={`${keyPrefix}-${index}`}>{part}</Fragment>))
 }
 
 export function parseInline(text: string, keyPrefix = 'i'): ReactNode[] {

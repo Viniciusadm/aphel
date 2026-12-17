@@ -244,6 +244,18 @@ aphel search reindex --record-type deal
 ```
 
 
+## messaging reread
+
+Reads the latest emails of each mailbox channel again and fixes the text and the formatted version of the messages already stored. It creates no message, conversation or ticket, and does not change where the mailbox reading is. The work runs in the worker, 25 emails at a time.
+
+| Flag | Meaning |
+| --- | --- |
+| `--last N` | How many of the latest emails of each mailbox. Default: 300 |
+
+```bash
+aphel messaging reread --last 300
+```
+
 ## openapi
 
 Prints the OpenAPI document of the API as JSON to standard output. No database needed.

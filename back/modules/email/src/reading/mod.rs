@@ -1,6 +1,13 @@
+use std::sync::LazyLock;
+
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use regex::{Captures, Regex};
+
 use crate::domain::EmailAccess;
 use crate::{
-    EmailAttachmentView, EmailBody, EmailMessageView, ParticipantView, RecordLinkView, ThreadView,
+    EmailAttachmentContent, EmailAttachmentView, EmailBody, EmailMessageView, ParticipantView,
+    RecordLinkView, ThreadView,
 };
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::application::access::PERMISSION_DENIED;
@@ -48,12 +55,65 @@ pub(crate) struct AttachmentDownload {
 
 pub(crate) fn sanitize_email_html(html: &str) -> String {
     ammonia::Builder::default()
-        .add_tag_attributes("img", ["width", "height"])
-        .add_tag_attributes("td", ["colspan", "rowspan", "align", "valign"])
-        .add_tag_attributes("table", ["width", "cellpadding", "cellspacing", "border"])
+        .add_tags(["font", "center"])
+        .add_clean_content_tags(["title"])
+        .add_generic_attributes(["style", "align", "valign", "bgcolor", "width", "height"])
+        .add_tag_attributes("font", ["color", "face", "size"])
+        .add_tag_attributes("td", ["colspan", "rowspan"])
+        .add_tag_attributes("th", ["colspan", "rowspan"])
+        .add_tag_attributes("table", ["cellpadding", "cellspacing", "border"])
+        .add_url_schemes(["cid"])
         .link_rel(Some("noopener noreferrer nofollow"))
         .clean(html)
         .to_string()
+}
+
+const MAX_INLINE_IMAGE_BYTES: usize = 512 * 1024;
+const MAX_HTML_BYTES: usize = 2 * 1024 * 1024;
+const INLINE_IMAGE_TYPES: [&str; 4] = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+
+static INLINE_IMAGES: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?i)<img\b[^>]*\bsrc="cid:([^"]*)"[^>]*>"#).expect("valid regex")
+});
+
+pub(crate) fn displayable_html(
+    html: &str,
+    attachments: &[EmailAttachmentContent],
+) -> Option<String> {
+    let clean = sanitize_email_html(html);
+    let embedded = |limit: usize| {
+        INLINE_IMAGES
+            .replace_all(&clean, |captures: &Captures| {
+                let wanted = &captures[1];
+                attachments
+                    .iter()
+                    .find(|file| {
+                        file.content_id.as_deref().is_some_and(|id| {
+                            id.trim()
+                                .trim_matches(|edge| edge == '<' || edge == '>')
+                                .eq_ignore_ascii_case(wanted)
+                        }) && file.content.len() <= limit
+                            && INLINE_IMAGE_TYPES.contains(&file.mime_type.as_str())
+                    })
+                    .map(|file| {
+                        captures[0].replace(
+                            &format!("cid:{wanted}"),
+                            &format!(
+                                "data:{};base64,{}",
+                                file.mime_type,
+                                STANDARD.encode(&file.content)
+                            ),
+                        )
+                    })
+                    .unwrap_or_default()
+            })
+            .into_owned()
+    };
+    [MAX_INLINE_IMAGE_BYTES, 0]
+        .into_iter()
+        .map(embedded)
+        .find(|html| html.len() <= MAX_HTML_BYTES)
+        .filter(|html| !html.trim().is_empty())
 }
 
 pub(crate) fn record_access_denied(record: &RecordRef) -> AppError {

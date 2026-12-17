@@ -303,6 +303,7 @@ pub(crate) async fn queue_in(
         sent_at: None,
         delivered_at: None,
         read_at: None,
+        html_designed: None,
         created_at: now,
     };
     store::insert_message(tx, &message).await?;

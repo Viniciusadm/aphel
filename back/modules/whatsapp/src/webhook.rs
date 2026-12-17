@@ -160,6 +160,7 @@ fn parse_message(message: &Value, profiles: &[(&str, &str)]) -> Option<InboundMe
         _ => Vec::new(),
     };
     Some(InboundMessage {
+        html: None,
         external_id: clean(id, 255),
         from: format!("+{digits}"),
         from_name: profiles

@@ -1,3 +1,4 @@
+mod cli;
 mod handling;
 mod opt_out_http;
 mod opt_out_store;
@@ -145,7 +146,7 @@ impl Module for MessagingModule {
                 .help("Desligado, o arquivo de áudio é apagado assim que a transcrição dá certo; fica só o texto")
                 .default_value(json!(false)),
             )
-                        .owned_tables(&["messaging_ingest_locks", "communication_opt_outs"])
+                        .owned_tables(&["messaging_ingest_locks", "messaging_message_html", "communication_opt_outs"])
             .migration(Migration::new(
                 1,
                 "create messaging channels, conversations and messages",
@@ -172,9 +173,17 @@ impl Module for MessagingModule {
                 "service that sent a message",
                 include_str!("../migrations/0006_message_service.sql"),
             ))
+            .migration(Migration::new(
+                7,
+                "formatted version of received messages",
+                include_str!("../migrations/0007_message_html.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
+        app.contribute::<dyn aphel_kernel::modules::ModuleCommand>(std::sync::Arc::new(
+            cli::MessagingCli,
+        ));
         reference_cleanup::register(app);
         app.contract(aphel_sdk::messaging::DESCRIPTOR);
         app.provide::<dyn aphel_sdk::messaging::ConversationLinks>(std::sync::Arc::new(
