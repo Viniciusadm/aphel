@@ -13,9 +13,33 @@ use aphel_sdk::messaging::{
 };
 use aphel_sdk::platform::application::shared::{FieldChange, RecordRef};
 
+const DOWNLOAD_CHECKS: u32 = 20;
+const DOWNLOAD_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
 const MAX_TRANSCRIPT: u32 = 100;
 
 pub(crate) struct Handling;
+
+async fn downloaded(ctx: &Ctx<'_>, message_id: Uuid) -> Result<bool, AppError> {
+    for attempt in 0..=DOWNLOAD_CHECKS {
+        let pending = attachments::of_messages(ctx.pool(), &[message_id])
+            .await?
+            .iter()
+            .any(|item| item.status == attachments::PENDING);
+        if !pending {
+            return Ok(true);
+        }
+        if attempt < DOWNLOAD_CHECKS {
+            tokio::time::sleep(DOWNLOAD_WAIT).await;
+        }
+    }
+    Ok(false)
+}
+
+async fn download(ctx: &Ctx<'_>, message_id: Uuid) -> Result<(), AppError> {
+    let runtime = aphel_sdk::runtime()?;
+    let full = runtime.ctx(ctx.scope).await?;
+    crate::media::process(&full, message_id, false).await
+}
 
 #[async_trait]
 impl RecordReplies for Handling {
@@ -147,9 +171,8 @@ impl ConversationHandling for Handling {
         let Some(message) = store::last_inbound_message(ctx.pool(), conversation_id).await? else {
             return Ok(Vec::new());
         };
-        let items = attachments::of_messages(ctx.pool(), &[message.id]).await?;
-        if items.iter().any(|item| item.status == attachments::PENDING)
-            && let Err(error) = crate::media::process(ctx, message.id, false).await
+        if !downloaded(ctx, message.id).await?
+            && let Err(error) = download(ctx, message.id).await
         {
             tracing::warn!(%error, message_id = %message.id, "could not fetch the attachments");
         }
