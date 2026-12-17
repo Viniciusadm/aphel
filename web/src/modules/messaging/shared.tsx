@@ -13,8 +13,8 @@ export function ChannelIcon({ kind, className }: { kind: ChannelKind; className?
 
 export function StatusBadge({ status }: { status: ConversationStatus }) {
   const t = useModuleTranslation(MESSAGING_KEY)
-  const variant = status === 'open' ? 'default' : status === 'pending' ? 'warning' : 'secondary'
-  return <Badge variant={variant}>{t(`status.${status}`)}</Badge>
+  const tone = status === 'open' ? 'primary' : status === 'pending' ? 'warning' : 'neutral'
+  return <Badge tone={tone}>{t(`status.${status}`)}</Badge>
 }
 
 export function LinkedRecordLabel({ record }: { record: LinkedRecord }) {

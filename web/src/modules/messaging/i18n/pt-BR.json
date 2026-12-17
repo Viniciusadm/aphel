@@ -103,7 +103,9 @@
       "pending": "Pendentes",
       "resolved": "Resolvidas",
       "all": "Todas"
-    }
+    },
+    "searchShort": "Buscar conversa",
+    "clearSearch": "Limpar a busca"
   },
   "panel": {
     "title": "Conversa com {{name}}",

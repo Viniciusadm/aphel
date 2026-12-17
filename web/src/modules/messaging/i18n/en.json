@@ -103,7 +103,9 @@
       "pending": "Pending",
       "resolved": "Resolved",
       "all": "All"
-    }
+    },
+    "searchShort": "Search conversations",
+    "clearSearch": "Clear the search"
   },
   "panel": {
     "title": "Conversation with {{name}}",
