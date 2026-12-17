@@ -353,6 +353,7 @@ async fn converse(
     let run_id = recorder.run_id;
     let options = || {
         AiCallOptions::task(ASSIST_TASK)
+            .by_agent(agent.id.to_string())
             .at_tier(tier_of(agent))
             .about(record.0, record.1.to_string())
             .correlated(run_id.to_string())

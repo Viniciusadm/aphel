@@ -95,7 +95,9 @@
       "stop": "Do not try again",
       "stopHelp": "The agent stops on this record, and the reason becomes a note for the team to continue.",
       "retrying": "Rejected. The agent will redo it with what you wrote.",
-      "stopped": "Rejected. The agent stopped, and the reason became a note."
+      "stopped": "Rejected. The agent stopped, and the reason became a note.",
+      "teachHelp": "This reason applies to this action only. For the AI to remember next time:",
+      "teach": "Teach the AI"
     }
   },
   "submit": {

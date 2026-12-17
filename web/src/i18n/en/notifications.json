@@ -42,7 +42,8 @@
     "approval_requested": "An approval request is waiting for your decision",
     "approval_decided": "Your approval request was decided",
     "approval_overdue": "An approval request is overdue",
-    "followed_record_activity": "News on a record you follow"
+    "followed_record_activity": "News on a record you follow",
+    "ai_rule_changed": "{{actor}} changed what the AI knows"
   },
   "kinds": {
     "task_assigned": {
@@ -120,6 +121,10 @@
     "followed_record_activity": {
       "label": "Records I follow",
       "description": "Changes, new tasks, notes and emails on records you follow (while you can read them)."
+    },
+    "ai_rule_changed": {
+      "label": "AI rules",
+      "description": "When someone teaches, changes or removes an AI rule (administrators only)."
     }
   },
   "channels": {

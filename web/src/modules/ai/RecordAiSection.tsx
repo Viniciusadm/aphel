@@ -13,6 +13,7 @@ import { agentsKeys } from './agents/api'
 import { AGENT_ACTION_MOMENT, AGENT_APPROVALS_ANCHOR } from './agents/slots'
 import { DecisionsSection } from './fields/DecisionsSection'
 import { useRecordDecisions } from './fields/api'
+import { UsedHere } from './knowledge/UsedHere'
 import { RecordAssistant } from './RecordAiTab'
 
 export function RecordAiSection(props: RecordTabRenderProps) {
@@ -49,6 +50,7 @@ export function RecordAiSection(props: RecordTabRenderProps) {
           <DecisionsSection {...props} />
         </AnchoredBlock>
       )}
+      <UsedHere recordType={recordType} recordId={recordId} />
     </div>
   )
 }

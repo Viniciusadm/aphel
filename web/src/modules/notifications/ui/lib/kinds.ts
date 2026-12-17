@@ -12,6 +12,7 @@ export const NOTIFICATION_KINDS: readonly string[] = [
   'import_finished',
   'import_failed',
   'webhook_endpoint_disabled',
+  'ai_rule_changed',
   'reminder',
   'automation_message',
   'automation_email',

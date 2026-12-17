@@ -439,6 +439,7 @@
     "save": "Save routing"
   },
   "reviewNav": "AI review",
+  "knowledgeNav": "What the AI knows",
   "blocks": {
     "agentApprovals": "Agent actions waiting for approval"
   },

@@ -609,6 +609,7 @@ When there is nothing more you can do, answer only with the word done."
     let (record_type, record_id, run_id) = (run.record_type.clone(), run.record_id, run.id);
     let options = || {
         AiCallOptions::task(AUTONOMOUS_TASK)
+            .by_agent(agent.id.to_string())
             .at_tier(tier_of(agent))
             .about(&record_type, record_id.to_string())
             .correlated(run_id.to_string())

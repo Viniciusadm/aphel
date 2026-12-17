@@ -3,11 +3,11 @@ mod conversation;
 mod engine;
 mod http;
 mod model;
-mod references;
+pub(crate) mod references;
 mod runner;
 mod section;
 mod service;
-mod store;
+pub(crate) mod store;
 mod tools;
 
 use std::sync::Arc;
@@ -59,6 +59,9 @@ pub(crate) fn manifest(manifest: Manifest) -> Manifest {
         .permission(MANAGE_KEY, "Configurar os agentes de IA");
     manifest
 }
+
+pub(crate) const AGENT_REFERENCE: aphel_sdk::configuration::ConfigReferenceKind =
+    section::AGENT_KIND;
 
 pub(crate) fn register(app: &mut AppBuilder) {
     app.contribute(Arc::new(

@@ -177,3 +177,7 @@ export function TeachReviewButton({ recordId, fieldKey }: { recordType: string; 
     </>
   )
 }
+
+export function TeachService({ recordId, gap, open, onOpenChange }: { recordType: string; recordId: string; gap: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+  return <TeachDialog ticketId={recordId} open={open} onOpenChange={onOpenChange} gap={gap || null} />
+}

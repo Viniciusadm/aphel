@@ -1,11 +1,11 @@
 mod attachments;
 mod decisions;
-mod examples;
-mod fill;
+pub(crate) mod examples;
+pub(crate) mod fill;
 mod http;
 mod jobs;
 mod learning;
-mod model;
+pub(crate) mod model;
 mod options;
 pub(crate) mod rules;
 mod section;

@@ -7,6 +7,7 @@ import type { RecordSlotProps } from '@/kernel/modules/slots'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, useRecordFormatting } from '@/sdk'
 import { AI_AGENTS_KEY, agentsApi, agentsKeys, type CopilotState } from './api'
+import { AI_KEY, runErrorText } from '../api'
 import { AGENT_APPROVALS_ANCHOR } from './slots'
 import { Spinner } from '@/components/ui/spinner'
 
@@ -46,6 +47,7 @@ function phaseOf(state: CopilotState | undefined, createdAt: unknown): Phase | n
 
 export function AgentStatus({ recordType, record }: RecordSlotProps) {
   const t = useModuleTranslation(AI_AGENTS_KEY)
+  const translate = useModuleTranslation(AI_KEY)
   const formatting = useRecordFormatting()
   const createdAt = record.created_at
   const { data } = useQuery({
@@ -61,7 +63,7 @@ export function AgentStatus({ recordType, record }: RecordSlotProps) {
   if (!phase) return null
   const run = data?.last_run
   const { tone, icon } = PHASES[phase]
-  const detail = phase === 'failed' ? run?.error : run?.result?.summary
+  const detail = phase === 'failed' ? runErrorText(run?.error, translate) : run?.result?.summary
   return (
     <section
       aria-label={t('status.label')}

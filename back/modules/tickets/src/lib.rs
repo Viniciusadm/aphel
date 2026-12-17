@@ -1,5 +1,6 @@
 mod agent_tools;
 mod ai_context;
+mod ai_knowledge;
 mod call_intake;
 mod companies;
 mod conversation;
@@ -376,6 +377,10 @@ impl Module for TicketsModule {
         app.contribute(Arc::new(triage::TRIAGE_AI_TASK));
         app.contribute(Arc::new(triage::TRIAGE_FIELDS_TASK));
         app.contribute(Arc::new(triage::digest::AI_TASK));
+        app.contribute(Arc::new(triage::split::AI_TASK));
+        app.contribute::<dyn aphel_sdk::ai_knowledge::KnowledgeSource>(Arc::new(
+            ai_knowledge::Senders,
+        ));
         app.contribute::<dyn aphel_sdk::messaging::BlockedSenders>(Arc::new(
             triage::SenderVerdicts,
         ));

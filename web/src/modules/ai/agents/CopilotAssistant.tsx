@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatDateTime, useRecordFormatting, type RecordAssistantProps } from '@/sdk'
 import { WhyPanel } from './WhyPanel'
+import { AI_KEY, runErrorText } from '../api'
 import { AI_AGENTS_KEY, USE_PERMISSION, agentsApi, agentsKeys, useCopilot, type CopilotRun } from './api'
 import { Spinner } from '@/components/ui/spinner'
 
@@ -41,6 +42,7 @@ function CopyButton({ text }: { text: string }) {
 
 function RunView({ run }: { run: CopilotRun }) {
   const t = useModuleTranslation(AI_AGENTS_KEY)
+  const translate = useModuleTranslation(AI_KEY)
   const formatting = useRecordFormatting()
   const output = run.output
   return (
@@ -48,7 +50,7 @@ function RunView({ run }: { run: CopilotRun }) {
       <p className="text-xs text-muted-foreground">
         {t('copilot.lastRun', { date: formatDateTime(run.started_at, formatting), agent: run.agent_name })}
       </p>
-      {run.status === 'failed' && <Alert className="text-destructive">{t('copilot.failed', { error: run.error ?? '' })}</Alert>}
+      {run.status === 'failed' && <Alert className="text-destructive">{t('copilot.failed', { error: runErrorText(run.error, translate) })}</Alert>}
       {run.status === 'waiting' && <Alert>{t('copilot.waiting')}</Alert>}
       {run.result && (
         <section className="grid gap-2" aria-label={t('copilot.autonomous')}>
@@ -122,7 +124,7 @@ function RunView({ run }: { run: CopilotRun }) {
                 </Badge>
                 <span className="text-muted-foreground">{step.duration_ms} ms</span>
                 {step.model && <span className="text-muted-foreground">{step.model}</span>}
-                {step.error && <span className="text-destructive">{t(`copilot.stepErrors.${step.error}`, { defaultValue: step.error })}</span>}
+                {step.error && <span className="text-destructive">{t(`copilot.stepErrors.${step.error}`, { defaultValue: runErrorText(step.error, translate) })}</span>}
               </li>
             ))}
           </ol>

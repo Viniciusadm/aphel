@@ -10,6 +10,7 @@ use uuid::Uuid;
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_sdk::ai::{AiTask, AiTier, truncate};
+use aphel_sdk::ai_knowledge::{ProcedureDraft, procedures_enabled, publish_procedure_in_tx};
 use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope};
 use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{AuthContext, JsonBody};
@@ -44,8 +45,6 @@ pub(crate) const AI_TASK: AiTask = AiTask::new(
     "Ensinar a IA um pedido novo",
     "Teach the AI a new request",
 );
-const ARTICLE: &str = "knowledge.article";
-const KNOWLEDGE: &str = "knowledge";
 const ACTOR: &str = "ai_teach";
 const PUBLISH_REASON: &str = "Written with the AI from a ticket";
 const NOT_FOUND: &str = "ticket_not_found";
@@ -91,12 +90,6 @@ async fn load_ticket(ctx: &Ctx<'_>, id: Uuid) -> Result<Value, AppError> {
     ctx.load_record(TICKET, id)
         .await?
         .ok_or_else(|| AppError::not_found_code(NOT_FOUND, "ticket not found"))
-}
-
-fn knowledge_enabled(ctx: &Ctx<'_>) -> bool {
-    ctx.app().is_enabled(KNOWLEDGE)
-        && ctx.registry().require(ARTICLE).is_ok()
-        && aphel_sdk::publication::publisher(ctx.services()).is_some()
 }
 
 struct Team {
@@ -335,7 +328,7 @@ async fn converse(
     ctx.scope.require(&Permission::from_static(UPDATE))?;
     let id = ticket_id(&id)?;
     let ticket = load_ticket(&ctx, id).await?;
-    let knowledge = knowledge_enabled(&ctx);
+    let knowledge = procedures_enabled(&ctx);
     let context = context(
         &ctx,
         &ticket,
@@ -440,7 +433,7 @@ async fn apply(
     } else {
         EXECUTION_ASSISTED
     };
-    let knowledge = knowledge_enabled(&ctx) && !proposal.article.title.trim().is_empty();
+    let knowledge = procedures_enabled(&ctx) && !proposal.article.title.trim().is_empty();
     let mut tx = elevated.begin().await?;
     let mut pending = Vec::new();
     let (service_id, created) = match &existing {
@@ -490,31 +483,22 @@ async fn apply(
         }
     };
     let mut article_id = None;
-    if knowledge && let Some(publisher) = aphel_sdk::publication::publisher(elevated.services()) {
+    if knowledge {
         let article = &proposal.article;
-        let commit = elevated
-            .create_record_in_tx(
-                &mut tx,
-                ARTICLE,
-                json!({
-                    "draft_title": truncate(article.title.trim(), 200),
-                    "draft_summary": optional(&truncate(article.summary.trim(), 600)),
-                    "draft_body": article.body.trim(),
-                    "team_id": team,
-                }),
-            )
-            .await?;
-        let id = commit.record.record_id;
+        let commit = publish_procedure_in_tx(
+            &elevated,
+            &mut tx,
+            &ProcedureDraft {
+                title: article.title.clone(),
+                summary: article.summary.clone(),
+                body: article.body.clone(),
+                team_id: team,
+            },
+            PUBLISH_REASON,
+        )
+        .await?;
+        article_id = Some(commit.record.record_id.to_string());
         pending.push(commit);
-        publisher
-            .publish_in_tx(
-                &elevated,
-                &mut tx,
-                &RecordRef::new(RecordType::from_static(ARTICLE), id),
-                PUBLISH_REASON,
-            )
-            .await?;
-        article_id = Some(id.to_string());
     }
     MySqlEventPublisher::new()
         .publish(

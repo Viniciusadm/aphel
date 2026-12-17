@@ -1,3 +1,4 @@
+mod ai_knowledge;
 mod article;
 mod chunks;
 mod config_references;
@@ -65,6 +66,9 @@ impl Module for KnowledgeModule {
             "Knowledge base: search by meaning",
         )));
         app.contribute::<dyn AiVectorSource>(Arc::new(index::ArticleVectors));
+        app.contribute::<dyn aphel_sdk::ai_knowledge::KnowledgeSource>(Arc::new(
+            ai_knowledge::Articles,
+        ));
         app.contribute::<dyn aphel_sdk::configuration::ConfigurationReferences>(Arc::new(
             config_references::References,
         ));
@@ -83,7 +87,7 @@ impl Module for KnowledgeModule {
             .labelled(article::labels("Knowledge base search"))
             .ai_tool()
             .with_schemas(search::input_schema(), search::output_schema()),
-            |ctx, input| Box::pin(search::search(ctx, input)),
+            |ctx, input| Box::pin(search::for_tool(ctx, input)),
         );
         app.openapi_tag(
             http::TAG,

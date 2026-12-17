@@ -14,6 +14,7 @@ import {useApprovalDecision, type ApprovalDecisionAction} from '@/sdk'
 import {approvalErrorKey} from '@/sdk'
 import type {ApprovalRequest} from '@/sdk'
 import { Field } from '@/components/ui/field'
+import { Slot } from '@/kernel/modules/Slot'
 
 export interface DecisionDialogProps {
   request: ApprovalRequest
@@ -106,6 +107,15 @@ function DecisionForm({ request, action, onOpenChange, onDone }: DecisionFormPro
         )}
         </>}
       </Field>
+      {agent && comment.trim().length >= 5 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+          <span className="min-w-0 flex-1">{t('decision.agent.teachHelp')}</span>
+          <Slot
+            name="ai.teach"
+            props={{ recordType: request.record_type, recordId: request.record_id, about: request.policy_name, text: comment.trim(), label: t('decision.agent.teach') }}
+          />
+        </div>
+      )}
       {agent && <ToggleField label={t('decision.agent.stop')} description={t('decision.agent.stopHelp')} checked={final} onCheckedChange={setFinal} />}
     </DialogForm>
   )

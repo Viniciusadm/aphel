@@ -273,12 +273,13 @@ impl AiGateway for Gateway {
         &self,
         ctx: &Ctx<'_>,
         options: AiCallOptions,
-        request: AiRequest,
+        mut request: AiRequest,
     ) -> Result<AiOutcome, AppError> {
         let settings = AiSettings::load(ctx).await?;
         check_files(&request)?;
         let candidates = candidates(ctx, &options, &needs_for(&request)).await?;
         reserve(ctx, &settings).await?;
+        crate::knowledge::compose::apply(ctx, &options, &mut request).await;
         let mut last_error = None;
         for (index, candidate) in candidates.iter().enumerate() {
             let attempt = Attempt {

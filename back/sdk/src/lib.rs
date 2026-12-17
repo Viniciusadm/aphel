@@ -164,6 +164,7 @@ pub mod files {
 pub mod ai;
 pub mod ai_agents;
 pub mod ai_fields;
+pub mod ai_knowledge;
 pub mod approvals;
 pub mod dependencies;
 pub mod email;

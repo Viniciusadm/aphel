@@ -42,7 +42,8 @@
     "approval_requested": "Um pedido de aprovação aguarda sua decisão",
     "approval_decided": "Seu pedido de aprovação foi decidido",
     "approval_overdue": "Um pedido de aprovação está vencido",
-    "followed_record_activity": "Novidade em um registro que você segue"
+    "followed_record_activity": "Novidade em um registro que você segue",
+    "ai_rule_changed": "{{actor}} mudou o que a IA sabe"
   },
   "kinds": {
     "task_assigned": {
@@ -120,6 +121,10 @@
     "followed_record_activity": {
       "label": "Registros que sigo",
       "description": "Mudanças, novas atividades, notas e e-mails em registros que você segue (enquanto puder lê-los)."
+    },
+    "ai_rule_changed": {
+      "label": "Regras da IA",
+      "description": "Quando alguém ensina, muda ou apaga uma regra da IA (só para administradores)."
     }
   },
   "channels": {

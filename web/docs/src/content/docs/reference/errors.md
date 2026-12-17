@@ -309,6 +309,11 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `ai_fields_file_not_attached` | 404 | A file chosen for the AI is not attached to the record. |
 | `ai_fields_file_unsupported` | 422 | A file chosen for the AI is not a PDF or image, is larger than 10 MB, or more than 5 files were chosen. |
 | `ai_fields_invalid_example` | 422 | The example has an invalid correct value or note, has no correct value to approve, or the status filter is unknown. |
+| `ai_knowledge_invalid_rule` | 422 | The rule, procedure or message is empty, too long, or applies to an agent, service or task that does not exist. |
+| `ai_knowledge_confirm_scope` | 409 | The rule applies to every AI task; send `confirmed: true`. |
+| `ai_knowledge_rule_not_found` | 404 | The rule does not exist or was removed. |
+| `ai_knowledge_change_not_found` | 404 | The change does not exist. |
+| `ai_knowledge_changed_since` | 409 | The rule changed after this; undo the latest change first. |
 | `ai_fields_invalid_rule` | 422 | The AI field rule names an unknown record type or field, a way of filling the field does not support, a confidence above 100 or instructions that are too long. |
 | `ai_fields_not_configured` | 503 | No AI model is routed for the task "Fill fields with AI". |
 | `ai_fields_record_not_found` | 404 | The record to fill was not found. |

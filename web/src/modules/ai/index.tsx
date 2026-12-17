@@ -8,6 +8,7 @@ import { QueryTool } from './QueryTool'
 import { AiSettingsPanel } from './SettingsPanel'
 import { registerAgents } from './agents'
 import { registerFields } from './fields'
+import { registerKnowledge } from './knowledge'
 import { MANAGE_PERMISSION as AGENTS_MANAGE } from './agents/api'
 import { MANAGE_PERMISSION as FIELDS_MANAGE } from './fields/api'
 import { AgentStep, ClassificationStep, KnowledgeToolStep, ModelsStep, ProviderStep } from './SetupSteps'
@@ -24,6 +25,7 @@ const aiModule = defineModule({
   translations: { 'pt-BR': () => import('./i18n/pt-BR.json'), en: () => import('./i18n/en.json') },
   namespaces: {
     ai_fields: { 'pt-BR': () => import('./fields/i18n/pt-BR.json'), en: () => import('./fields/i18n/en.json') },
+    ai_knowledge: { 'pt-BR': () => import('./knowledge/i18n/pt-BR.json'), en: () => import('./knowledge/i18n/en.json') },
     ai_agents: { 'pt-BR': () => import('./agents/i18n/pt-BR.json'), en: () => import('./agents/i18n/en.json') },
   },
   settingsPanel: AiSettingsPanel,
@@ -56,6 +58,7 @@ const aiModule = defineModule({
     app.slot('ai.setup.steps', { key: 'knowledge-tool', order: 90, permission: [AGENTS_MANAGE], render: KnowledgeToolStep })
     registerFields(app, SETTINGS_PATH)
     registerAgents(app, SETTINGS_PATH)
+    registerKnowledge(app)
   },
 })
 

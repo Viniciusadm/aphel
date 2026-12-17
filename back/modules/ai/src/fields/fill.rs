@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 
+use serde::Serialize;
 use serde_json::{Map, Value, json};
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::fields::examples;
@@ -16,6 +18,7 @@ use aphel_kernel::errors::AppError;
 use aphel_kernel::records::{RecordMutation, publish_mutation};
 use aphel_sdk::ai::{AiCallOptions, AiContent, AiMessage, AiOutcome, AiRequest, AiTier, truncate};
 use aphel_sdk::ai_fields::{AiFieldKind, FieldScope, field_scope, fill_task};
+use aphel_sdk::ai_knowledge::{EXAMPLE, KnowledgeUse};
 use aphel_sdk::party::directory::{PartyLookup, PartyQuery, find_parties};
 use aphel_sdk::platform::application::shared::{
     FieldChange, RecordRef, RecordType, with_audit_reason,
@@ -365,6 +368,119 @@ pub(crate) async fn ready(ctx: &Ctx<'_>, record_type: &str) -> Result<bool, AppE
     }
 }
 
+async fn note_examples(
+    ctx: &Ctx<'_>,
+    command: &FillCommand,
+    found: &BTreeMap<String, Vec<Example>>,
+) {
+    let mut uses: Vec<KnowledgeUse> = Vec::new();
+    for example in found.values().flatten() {
+        let id = example.id.to_string();
+        if uses.iter().all(|known| known.id != id) {
+            uses.push(KnowledgeUse {
+                kind: EXAMPLE,
+                title: crate::knowledge::sources::example_title(example),
+                id,
+            });
+        }
+    }
+    if let Err(error) = crate::knowledge::store::record_uses(
+        ctx.pool(),
+        &command.record_type,
+        &command.record_id.to_string(),
+        fill_task(ctx, &command.record_type),
+        &uses,
+    )
+    .await
+    {
+        tracing::warn!(%error, "could not note the examples the AI used");
+    }
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub(crate) struct FillPreview {
+    pub(crate) field: String,
+    pub(crate) label: String,
+    pub(crate) value_label: Option<String>,
+    pub(crate) confidence: u8,
+    pub(crate) sure: bool,
+    pub(crate) rationale: Option<String>,
+}
+
+pub(crate) async fn preview(
+    ctx: &Ctx<'_>,
+    record_type: &str,
+    text: &str,
+) -> Result<Vec<FillPreview>, AppError> {
+    let rules = rules::enabled_for(ctx, record_type).await?;
+    if rules.is_empty() {
+        return Ok(Vec::new());
+    }
+    if !ready(ctx, record_type).await? {
+        return Err(not_configured());
+    }
+    let locale = rules::locale(ctx).await;
+    let fields = ctx.field_set(ctx.scope, record_type).await?;
+    let targets = options::targets(ctx, &fields, &rules, &locale).await?;
+    if targets.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut found = BTreeMap::new();
+    for target in &targets {
+        found.insert(
+            target.rule.field_key.clone(),
+            examples::similar(ctx, &target.rule, text).await,
+        );
+    }
+    let entity = ctx
+        .registry()
+        .require(record_type)
+        .map(|definition| rules::entity_label(definition, "en"))
+        .unwrap_or_else(|_| record_type.to_owned());
+    let content = format!(
+        "<fields>\n{}\n</fields>\n<text>\n{}\n</text>",
+        describe_fields(&targets, &found),
+        truncate(text.trim(), MAX_TEXT_CHARS)
+    );
+    let outcome = aphel_sdk::ai::gateway(ctx)?
+        .complete(
+            ctx,
+            AiCallOptions::task(fill_task(ctx, record_type)),
+            AiRequest::new(
+                system_prompt(&entity, language(&locale)),
+                vec![AiMessage::user(content)],
+                MAX_TOKENS,
+            )
+            .temperature(0.0)
+            .structured("record_fields", output_schema(&targets)),
+        )
+        .await?;
+    let answers = parse(&outcome, &targets);
+    let mut out = Vec::new();
+    for target in &targets {
+        let Some(answer) = answers.get(&target.rule.field_key) else {
+            continue;
+        };
+        let value_label = match (&answer.value, target.rule.kind) {
+            (Some(value), AiFieldKind::Identify) => value
+                .get("value")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
+            (Some(value), _) => options::label_for(ctx, target, value).await,
+            (None, _) => None,
+        };
+        out.push(FillPreview {
+            field: target.rule.field_key.clone(),
+            label: target.label.clone(),
+            sure: value_label.is_some() && answer.confidence >= target.rule.threshold,
+            value_label,
+            confidence: answer.confidence,
+            rationale: answer.rationale.clone(),
+        });
+    }
+    Ok(out)
+}
+
 pub(crate) async fn fill(ctx: &Ctx<'_>, command: FillCommand) -> Result<Vec<Decision>, AppError> {
     let rules: Vec<Rule> = rules::enabled_for(ctx, &command.record_type).await?;
     if rules.is_empty() {
@@ -433,6 +549,7 @@ pub(crate) async fn fill(ctx: &Ctx<'_>, command: FillCommand) -> Result<Vec<Deci
             examples::similar(ctx, &target.rule, &text).await,
         );
     }
+    note_examples(ctx, &command, &found_examples).await;
     let entity = ctx
         .registry()
         .require(&command.record_type)

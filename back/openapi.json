@@ -2654,6 +2654,1092 @@
         "x-aphel-module": "ai"
       }
     },
+    "/api/v1/ai-knowledge/attention": {
+      "get": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "What deserves a look (permission `ai_knowledge.teach`): repeated rules, rules not used in 30 days, rules whose agent or service no longer exists, too many general rules, and what agents handed to the team in the last 30 days, on records the person can read.",
+        "operationId": "ai_knowledge_attention",
+        "responses": {
+          "200": {
+            "description": "What deserves a look",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_KnowledgeAttention"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/changes": {
+      "get": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "What changed in the rules, the newest first, of every rule or of `rule_id` (permission `ai_knowledge.teach`). `can_undo` marks the latest change of each rule.",
+        "operationId": "ai_knowledge_changes",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_RuleChangeResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/changes/{id}/undo": {
+      "post": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "operationId": "ai_knowledge_undo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Change id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The rule is back to what it was before that change (`ai_knowledge.rule_changed`)"
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown change (`ai_knowledge_change_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The rule changed after it (`ai_knowledge_changed_since`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/disagreements": {
+      "post": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "Asks the AI for the pairs of rules that cannot be followed together (permission `ai_knowledge.teach`).",
+        "operationId": "ai_knowledge_disagreements",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pairs of rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_RulePair"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI is not set up (`ai_not_configured`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/items": {
+      "get": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "Everything else the AI knows, kept where it belongs and opened by `path` (permission `ai_knowledge.teach`): the instructions of fields and agents, the services, the published procedures and the approved examples the person can see.",
+        "operationId": "ai_knowledge_items",
+        "responses": {
+          "200": {
+            "description": "Items of every source",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_KnowledgeItemResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/procedures": {
+      "post": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "Writes and publishes a procedure in the knowledge base (permission `ai_knowledge.teach`), on behalf of the person even without permission to publish articles.",
+        "operationId": "ai_knowledge_procedure_publish",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedureInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Procedure published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ProcedureResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Title or body missing, or no knowledge base (`ai_knowledge_invalid_rule`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/propose": {
+      "post": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "Turns what a person wrote into something the AI can use (permission `ai_knowledge.teach`): a rule and where it applies, a procedure, or a sign that a new service is needed, with the rules that already say the same or the opposite. Nothing is saved. The record and `about` only help the AI understand what the person means.",
+        "operationId": "ai_knowledge_propose",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The proposal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_ProposeResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Empty or too long (`ai_knowledge_invalid_rule`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI is not set up (`ai_not_configured`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/records/{record_type}/{record_id}/uses": {
+      "get": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "The rules, procedures, services and examples the AI used on a record the person can read (permission `ai_knowledge.teach`).",
+        "operationId": "ai_knowledge_record_uses",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the AI used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_KnowledgeUseResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or not readable (`record_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/rules": {
+      "get": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "Every rule people taught the AI, the newest first (permission `ai_knowledge.teach`).",
+        "operationId": "ai_knowledge_rules_list",
+        "responses": {
+          "200": {
+            "description": "Rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_KnowledgeRuleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      },
+      "post": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "Teaches the AI a rule, in effect from the next decision (permission `ai_knowledge.teach`). `scope_kind` `all` applies to every AI task and needs `confirmed: true`. `record_type` and `record_id` tell which record it was taught from. Administrators are notified (`ai_knowledge.rule_changed`).",
+        "operationId": "ai_knowledge_rules_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeRuleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Rule taught",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_KnowledgeRuleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The rule applies to all AI and was not confirmed (`ai_knowledge_confirm_scope`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Text too short or too long, or unknown scope (`ai_knowledge_invalid_rule`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/rules/{id}": {
+      "put": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "operationId": "ai_knowledge_rules_update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Rule id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeRuleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Rule changed (`ai_knowledge.rule_changed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_KnowledgeRuleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown rule (`ai_knowledge_rule_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The rule applies to all AI and was not confirmed (`ai_knowledge_confirm_scope`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid rule (`ai_knowledge_invalid_rule`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      },
+      "delete": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "operationId": "ai_knowledge_rules_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Rule id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Rule removed (`ai_knowledge.rule_changed`); it can be undone"
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown rule (`ai_knowledge_rule_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/scopes": {
+      "get": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "Where a rule can apply (permission `ai_knowledge.teach`): all AI, one agent, one service or one AI task, with the choices of each kind.",
+        "operationId": "ai_knowledge_scopes",
+        "responses": {
+          "200": {
+            "description": "Kinds of scope and their choices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_KnowledgeScopeResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `ai_knowledge.teach` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
+    "/api/v1/ai-knowledge/trial": {
+      "post": {
+        "tags": [
+          "ai_knowledge"
+        ],
+        "description": "Shows what the AI would use and decide for a message, as if it filled a new record of `record_type` (permission `ai_knowledge.teach` and reading that kind of record). Nothing is created, changed or sent.",
+        "operationId": "ai_knowledge_trial",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeTrialInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "What the AI would use and decide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_KnowledgeTrial"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Empty or too long (`ai_knowledge_invalid_rule`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI is not set up (`ai_fields_not_configured`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "ai"
+      }
+    },
     "/api/v1/ai/calls": {
       "get": {
         "tags": [
@@ -84120,6 +85206,65 @@
           }
         }
       },
+      "AttentionGap": {
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id",
+          "agent",
+          "text",
+          "at"
+        ],
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "AttentionRule": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "scope_label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "other_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope_label": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
       "AuditActorResponse": {
         "type": "object",
         "required": [
@@ -100160,6 +101305,189 @@
           }
         }
       },
+      "Data_KnowledgeAttention": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "repeated",
+              "unused",
+              "without_place",
+              "general_rules_full",
+              "gaps"
+            ],
+            "properties": {
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AttentionGap"
+                }
+              },
+              "general_rules_full": {
+                "type": "boolean"
+              },
+              "repeated": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AttentionRule"
+                }
+              },
+              "unused": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AttentionRule"
+                }
+              },
+              "without_place": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AttentionRule"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_KnowledgeRuleResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "text",
+              "scope_kind",
+              "scope_label",
+              "scope_missing",
+              "from_package",
+              "used_count",
+              "created_at",
+              "updated_at"
+            ],
+            "properties": {
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "created_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "created_by_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "from_package": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "last_used_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "scope_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scope_kind": {
+                "type": "string",
+                "example": "all"
+              },
+              "scope_label": {
+                "type": "string",
+                "example": "Toda a IA"
+              },
+              "scope_missing": {
+                "type": "boolean"
+              },
+              "source_record_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_record_type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_by_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "used_count": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
+      "Data_KnowledgeTrial": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "decisions",
+              "rules",
+              "found"
+            ],
+            "properties": {
+              "decisions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FillPreview"
+                }
+              },
+              "found": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TrialItem"
+                }
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TrialRule"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_LeadActionResponse": {
         "type": "object",
         "required": [
@@ -103823,6 +105151,29 @@
           }
         }
       },
+      "Data_ProcedureResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "id",
+              "path"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "Data_ProductBundleResponse": {
         "type": "object",
         "required": [
@@ -104137,6 +105488,74 @@
               },
               "valid": {
                 "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "Data_ProposeResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "kind",
+              "text",
+              "title",
+              "summary",
+              "body",
+              "scope_kind",
+              "scope_label",
+              "message",
+              "duplicates",
+              "contradictions"
+            ],
+            "properties": {
+              "body": {
+                "type": "string"
+              },
+              "contradictions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RelatedRule"
+                }
+              },
+              "duplicates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RelatedRule"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "example": "rule"
+              },
+              "message": {
+                "type": "string"
+              },
+              "scope_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scope_kind": {
+                "type": "string"
+              },
+              "scope_label": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
               }
             }
           }
@@ -111093,6 +112512,257 @@
           }
         }
       },
+      "Data_Vec_KnowledgeItemResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "origin",
+                "id",
+                "title",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "example": "procedure"
+                },
+                "origin": {
+                  "type": "string",
+                  "example": "article"
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "scope": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_KnowledgeRuleResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "text",
+                "scope_kind",
+                "scope_label",
+                "scope_missing",
+                "from_package",
+                "used_count",
+                "created_at",
+                "updated_at"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "from_package": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "last_used_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "scope_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "scope_kind": {
+                  "type": "string",
+                  "example": "all"
+                },
+                "scope_label": {
+                  "type": "string",
+                  "example": "Toda a IA"
+                },
+                "scope_missing": {
+                  "type": "boolean"
+                },
+                "source_record_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_record_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updated_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "used_count": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_KnowledgeScopeResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "label",
+                "targets"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "example": "agent"
+                },
+                "label": {
+                  "type": "string",
+                  "example": "Agente"
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KnowledgeTargetResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_KnowledgeUseResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "id",
+                "title",
+                "times",
+                "last_used_at"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "example": "rule"
+                },
+                "last_used_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "task": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "times": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                },
+                "title": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_LifecycleHistoryEntryResponse": {
         "type": "object",
         "required": [
@@ -113536,6 +115206,102 @@
                 },
                 "updated_at": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_RuleChangeResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "rule_id",
+                "action",
+                "created_at",
+                "can_undo"
+              ],
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "example": "created"
+                },
+                "after": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RuleSnapshotResponse"
+                    }
+                  ]
+                },
+                "before": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RuleSnapshotResponse"
+                    }
+                  ]
+                },
+                "can_undo": {
+                  "type": "boolean"
+                },
+                "changed_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "rule_id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_RulePair": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "first",
+                "second",
+                "reason"
+              ],
+              "properties": {
+                "first": {
+                  "$ref": "#/components/schemas/RelatedRule"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "second": {
+                  "$ref": "#/components/schemas/RelatedRule"
                 }
               }
             }
@@ -119469,6 +121235,43 @@
         },
         "additionalProperties": false
       },
+      "FillPreview": {
+        "type": "object",
+        "required": [
+          "field",
+          "label",
+          "confidence",
+          "sure"
+        ],
+        "properties": {
+          "confidence": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "field": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sure": {
+            "type": "boolean"
+          },
+          "value_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "FillRequest": {
         "type": "object",
         "required": [
@@ -122865,6 +124668,350 @@
             "propertyNames": {
               "type": "string"
             }
+          }
+        }
+      },
+      "KnowledgeAttention": {
+        "type": "object",
+        "required": [
+          "repeated",
+          "unused",
+          "without_place",
+          "general_rules_full",
+          "gaps"
+        ],
+        "properties": {
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionGap"
+            }
+          },
+          "general_rules_full": {
+            "type": "boolean"
+          },
+          "repeated": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionRule"
+            }
+          },
+          "unused": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionRule"
+            }
+          },
+          "without_place": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionRule"
+            }
+          }
+        }
+      },
+      "KnowledgeItemResponse": {
+        "type": "object",
+        "required": [
+          "kind",
+          "origin",
+          "id",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "example": "procedure"
+          },
+          "origin": {
+            "type": "string",
+            "example": "article"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "KnowledgeRuleInput": {
+        "type": "object",
+        "required": [
+          "text",
+          "scope_kind"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "record_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope_kind": {
+            "type": "string",
+            "example": "all"
+          },
+          "text": {
+            "type": "string",
+            "example": "Não prometa prazo ao cliente"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KnowledgeRuleResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "scope_kind",
+          "scope_label",
+          "scope_missing",
+          "from_package",
+          "used_count",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from_package": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "scope_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope_kind": {
+            "type": "string",
+            "example": "all"
+          },
+          "scope_label": {
+            "type": "string",
+            "example": "Toda a IA"
+          },
+          "scope_missing": {
+            "type": "boolean"
+          },
+          "source_record_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_record_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "used_count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "KnowledgeScopeResponse": {
+        "type": "object",
+        "required": [
+          "kind",
+          "label",
+          "targets"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "example": "agent"
+          },
+          "label": {
+            "type": "string",
+            "example": "Agente"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeTargetResponse"
+            }
+          }
+        }
+      },
+      "KnowledgeTargetResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "KnowledgeTrial": {
+        "type": "object",
+        "required": [
+          "decisions",
+          "rules",
+          "found"
+        ],
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FillPreview"
+            }
+          },
+          "found": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialItem"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialRule"
+            }
+          }
+        }
+      },
+      "KnowledgeTrialInput": {
+        "type": "object",
+        "required": [
+          "text",
+          "record_type"
+        ],
+        "properties": {
+          "record_type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KnowledgeUseResponse": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "times",
+          "last_used_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "example": "rule"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "task": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "times": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
           }
         }
       },
@@ -137992,6 +140139,40 @@
           }
         }
       },
+      "ProcedureInput": {
+        "type": "object",
+        "required": [
+          "title",
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProcedureResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
       "ProductBundleRequest": {
         "type": "object",
         "required": [
@@ -138643,6 +140824,97 @@
             "type": "string"
           },
           "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ProposeInput": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "about": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "example": "Folha só pode ir para o e-mail do responsável"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProposeResponse": {
+        "type": "object",
+        "required": [
+          "kind",
+          "text",
+          "title",
+          "summary",
+          "body",
+          "scope_kind",
+          "scope_label",
+          "message",
+          "duplicates",
+          "contradictions"
+        ],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "contradictions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedRule"
+            }
+          },
+          "duplicates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedRule"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "example": "rule"
+          },
+          "message": {
+            "type": "string"
+          },
+          "scope_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope_kind": {
+            "type": "string"
+          },
+          "scope_label": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
             "type": "string"
           }
         }
@@ -141367,6 +143639,31 @@
           }
         }
       },
+      "RelatedRule": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "scope_label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope_label": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
       "RelationInfoResponse": {
         "type": "object",
         "required": [
@@ -142670,6 +144967,61 @@
           }
         }
       },
+      "RuleChangeResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "action",
+          "created_at",
+          "can_undo"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "example": "created"
+          },
+          "after": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RuleSnapshotResponse"
+              }
+            ]
+          },
+          "before": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RuleSnapshotResponse"
+              }
+            ]
+          },
+          "can_undo": {
+            "type": "boolean"
+          },
+          "changed_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          }
+        }
+      },
       "RuleInput": {
         "type": "object",
         "required": [
@@ -142709,6 +145061,25 @@
           }
         },
         "additionalProperties": false
+      },
+      "RulePair": {
+        "type": "object",
+        "required": [
+          "first",
+          "second",
+          "reason"
+        ],
+        "properties": {
+          "first": {
+            "$ref": "#/components/schemas/RelatedRule"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "second": {
+            "$ref": "#/components/schemas/RelatedRule"
+          }
+        }
       },
       "RuleResponse": {
         "type": "object",
@@ -142762,6 +145133,21 @@
             "format": "int32",
             "example": 75,
             "minimum": 0
+          }
+        }
+      },
+      "RuleSnapshotResponse": {
+        "type": "object",
+        "required": [
+          "text",
+          "scope_label"
+        ],
+        "properties": {
+          "scope_label": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
@@ -147355,6 +149741,54 @@
           }
         }
       },
+      "TrialItem": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "TrialRule": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "scope_label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "scope_label": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
       "TriggerCatalogEntry": {
         "type": "object",
         "required": [
@@ -150461,6 +152895,11 @@
     {
       "name": "ai_agents",
       "description": "AI agents: the copilot on records, its runs step by step and the agents the organization sets up",
+      "x-aphel-module": "ai"
+    },
+    {
+      "name": "ai_knowledge",
+      "description": "What the AI knows: the rules people taught, where each one applies, their history and what was used on each record",
       "x-aphel-module": "ai"
     },
     {

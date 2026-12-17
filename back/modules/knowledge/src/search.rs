@@ -10,6 +10,7 @@ use crate::index::{COLLECTION, EMBED_TASK, ready};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
 use aphel_sdk::ai::truncate;
+use aphel_sdk::ai_knowledge::{KnowledgeUse, PROCEDURE};
 use aphel_sdk::platform::application::access::Authorizer;
 use aphel_sdk::platform::domain::access::Permission;
 
@@ -259,4 +260,19 @@ pub(crate) async fn search(ctx: &Ctx<'_>, input: SearchInput) -> Result<SearchOu
         mode: TEXT.to_owned(),
         items: by_text(ctx, &query, limit).await?,
     })
+}
+
+pub(crate) async fn for_tool(ctx: &Ctx<'_>, input: SearchInput) -> Result<SearchOutput, AppError> {
+    let output = search(ctx, input).await?;
+    let uses: Vec<KnowledgeUse> = output
+        .items
+        .iter()
+        .map(|item| KnowledgeUse {
+            kind: PROCEDURE,
+            id: item.article_id.clone(),
+            title: item.title.clone(),
+        })
+        .collect();
+    aphel_sdk::ai_knowledge::note_use(ctx, "", &uses).await;
+    Ok(output)
 }

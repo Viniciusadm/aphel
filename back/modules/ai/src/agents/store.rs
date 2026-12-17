@@ -550,3 +550,49 @@ pub(crate) async fn last_position(pool: &Db, run_id: Uuid) -> Result<u32, AppErr
         .and_then(|value| u32::try_from(value).ok())
         .unwrap_or(0))
 }
+
+pub(crate) struct Handoff {
+    pub(crate) record_type: String,
+    pub(crate) record_id: String,
+    pub(crate) agent: String,
+    pub(crate) text: String,
+    pub(crate) at: DateTime<Utc>,
+}
+
+pub(crate) async fn handoffs(
+    pool: &Db,
+    since: DateTime<Utc>,
+    limit: u32,
+) -> Result<Vec<Handoff>, AppError> {
+    sqlx::query(
+        "SELECT r.record_type, r.record_id, r.agent_name, r.output, r.started_at FROM ai_agent_runs r \
+         WHERE r.started_at >= ? AND JSON_UNQUOTE(JSON_EXTRACT(r.output, '$.outcome')) = 'handoff' \
+         ORDER BY r.started_at DESC LIMIT ?",
+    )
+    .bind(since.naive_utc())
+    .bind(limit)
+    .fetch_all(pool)
+    .await?
+    .iter()
+    .map(|row| {
+        let output = row
+            .try_get::<Option<Json<Value>>, _>("output")?
+            .map(|output| output.0)
+            .unwrap_or_default();
+        let text = ["note", "summary"]
+            .iter()
+            .filter_map(|key| output.get(*key).and_then(Value::as_str))
+            .map(str::trim)
+            .find(|text| !text.is_empty())
+            .unwrap_or_default()
+            .to_owned();
+        Ok(Handoff {
+            record_type: row.try_get("record_type")?,
+            record_id: row.try_get("record_id")?,
+            agent: row.try_get("agent_name")?,
+            text,
+            at: row.try_get::<NaiveDateTime, _>("started_at")?.and_utc(),
+        })
+    })
+    .collect()
+}

@@ -9,6 +9,7 @@ use aphel_kernel::errors::AppError;
 use aphel_sdk::ai::{AiCallOptions, AiContent, AiMessage, AiRequest, AiRole, AiTask, AiTier};
 use aphel_sdk::platform::application::custom_objects::RecordTypeCatalog;
 use aphel_sdk::platform::application::shared::{Job, JobContext, JobHandler};
+use aphel_sdk::platform::application::shared::{RecordRef, RecordType};
 use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::tickets::TICKET;
@@ -223,7 +224,11 @@ async fn digest(ctx: &Ctx<'_>, payload: &Value) -> Result<(), AppError> {
         )
         .collect::<Vec<_>>()
         .join(" ");
-    let knowledge = knowledge(ctx, &query).await;
+    let knowledge = aphel_sdk::ai_agents::working_on(
+        RecordRef::new(RecordType::from_static(TICKET), tickets[0]),
+        knowledge(ctx, &query),
+    )
+    .await;
     let unread: Vec<&String> = attached
         .names
         .iter()
@@ -249,7 +254,7 @@ async fn digest(ctx: &Ctx<'_>, payload: &Value) -> Result<(), AppError> {
         let outcome = gateway
             .complete(
                 &full,
-                AiCallOptions::task(TASK),
+                AiCallOptions::task(TASK).about(TICKET, tickets[0].to_string()),
                 request(SYSTEM, context.to_string(), files, BATCH_TOKENS),
             )
             .await?;
@@ -265,7 +270,7 @@ async fn digest(ctx: &Ctx<'_>, payload: &Value) -> Result<(), AppError> {
         gateway
             .complete(
                 &full,
-                AiCallOptions::task(TASK),
+                AiCallOptions::task(TASK).about(TICKET, tickets[0].to_string()),
                 request(SYSTEM_MERGE, parts, Vec::new(), MERGE_TOKENS),
             )
             .await?

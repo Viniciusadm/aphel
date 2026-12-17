@@ -9,6 +9,7 @@ The AI in Aphel is four parts with different jobs. Each record gathers what they
 
 | Part | What it does | Where it shows up | What people do |
 | --- | --- | --- | --- |
+| [What the AI knows](/_aphel/docs/using/ai-knowledge/) | Gathers the rules, procedures, services and examples behind every AI decision | **O que a IA sabe** in the main menu; **Ensinar a IA** and **O que a IA usou aqui** on records | Teach, test, correct and undo |
 | [AI fields](/_aphel/docs/using/ai-fields/) | Classifies and fills fields (service, priority, team, requester) from the text of the record | **Campos preenchidos pela IA** block in the record's **IA** tab; **Revisão da IA** in the main menu | Accept or dismiss uncertain values; approve corrections that become examples |
 | [Copilot and agents](/_aphel/docs/using/ai-agents/) | Reads the record and suggests a reply, what is missing and next steps; in autonomous mode, handles the ticket alone | Copilot block in the **IA** tab; agent status at the top of the record; **Resposta do copiloto** in conversations | Ask for an analysis, use or edit the suggestion |
 | Approval of agent actions | In autonomous mode, holds the actions that change data or talk to the customer until someone approves them | **Ações do agente que pedem aprovação** at the top of the **IA** tab; **Revisão da IA › Ações do agente** | Approve or reject each action |

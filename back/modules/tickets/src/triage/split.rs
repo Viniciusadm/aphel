@@ -3,8 +3,9 @@ use uuid::Uuid;
 
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
-use aphel_sdk::ai::{AI_FILE_TYPES, AiCallOptions, AiContent, AiMessage, AiRequest, AiRole};
-use aphel_sdk::ai_fields::FILL_TASK;
+use aphel_sdk::ai::{
+    AI_FILE_TYPES, AiCallOptions, AiContent, AiMessage, AiRequest, AiRole, AiTask, AiTier,
+};
 use aphel_sdk::messaging::conversation_handling;
 use aphel_sdk::service_catalog::CatalogService;
 
@@ -31,11 +32,18 @@ pub(crate) struct Part {
     pub summary: String,
 }
 
-const SYSTEM: &str = "Você separa um e-mail de cliente em pedidos para a central de atendimento de um escritório. \
-Cada pedido é algo que o cliente quer que o escritório faça e que corresponde a um serviço da lista. \
+pub(crate) const TASK: &str = "tickets.split_requests";
+pub(crate) const AI_TASK: AiTask = AiTask::new(
+    TASK,
+    AiTier::Fast,
+    "Separar os pedidos de uma mensagem",
+    "Splitting a message into requests",
+);
+
+const SYSTEM: &str = "Você separa um e-mail de cliente em pedidos para a equipe de atendimento de uma empresa. \
+Cada pedido é algo que o cliente quer que a empresa faça e que corresponde a um serviço da lista. \
 Antes de responder, liste para você cada item que o cliente pediu (cada documento, cada guia, cada providência). \
-Todo item precisa entrar em algum pedido: se nenhum serviço for exato, coloque o item no serviço mais próximo, \
-por exemplo documentos que o escritório já tem (folha, contracheques, guias, relatórios) junto do serviço de segunda via de documentos. \
+Todo item precisa entrar em algum pedido: se nenhum serviço for exato, coloque o item no serviço mais próximo. \
 Junte no mesmo pedido os itens que vão para o mesmo serviço e a mesma empresa. \
 Quando houver empresas na lista, diga em empresa_id de qual delas é cada pedido, e separe em pedidos diferentes o que for de empresas diferentes. \
 Use null quando a mensagem não deixar claro de qual empresa é, e nunca escolha uma empresa só porque ela aparece na assinatura. \
@@ -153,12 +161,13 @@ async fn read_file(ctx: &Ctx<'_>, file_id: Uuid) -> Result<Vec<u8>, AppError> {
 
 pub(crate) async fn requests(
     ctx: &Ctx<'_>,
+    inbound: Option<&str>,
     subject: &str,
     body: &str,
     attached: &Attachments,
     companies: &[Company],
 ) -> Vec<Part> {
-    match split(ctx, subject, body, attached, companies).await {
+    match split(ctx, inbound, subject, body, attached, companies).await {
         Ok(parts) => parts,
         Err(error) => {
             tracing::warn!(%error, "could not split the message into requests");
@@ -169,6 +178,7 @@ pub(crate) async fn requests(
 
 async fn split(
     ctx: &Ctx<'_>,
+    inbound: Option<&str>,
     subject: &str,
     body: &str,
     attached: &Attachments,
@@ -189,7 +199,7 @@ async fn split(
     let runtime = aphel_sdk::runtime()?;
     let full = runtime.ctx(ctx.scope).await?;
     let gateway = aphel_sdk::ai::gateway(&full)?;
-    if !gateway.is_routed(&full, FILL_TASK).await.unwrap_or(false) {
+    if !gateway.is_routed(&full, TASK).await.unwrap_or(false) {
         return Ok(Vec::new());
     }
     let catalog_text: Vec<Value> = services
@@ -236,6 +246,10 @@ async fn split(
         "required": ["pedidos"],
         "additionalProperties": false
     });
+    let options = || match inbound {
+        Some(id) => AiCallOptions::task(TASK).about(super::INBOUND, id),
+        None => AiCallOptions::task(TASK),
+    };
     let request = |files: &[AiContent]| {
         let mut content = vec![AiContent::Text {
             text: message.to_string(),
@@ -253,18 +267,12 @@ async fn split(
         .structured("pedidos", schema.clone())
     };
     let outcome = match gateway
-        .complete(
-            &full,
-            AiCallOptions::task(FILL_TASK),
-            request(&attached.contents),
-        )
+        .complete(&full, options(), request(&attached.contents))
         .await
     {
         Err(error) if !attached.contents.is_empty() => {
             tracing::warn!(%error, "could not read the attachments; splitting the text only");
-            gateway
-                .complete(&full, AiCallOptions::task(FILL_TASK), request(&[]))
-                .await?
+            gateway.complete(&full, options(), request(&[])).await?
         }
         result => result?,
     };

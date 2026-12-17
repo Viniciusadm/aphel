@@ -7,6 +7,7 @@ mod fields;
 mod gateway;
 mod http;
 mod http_config;
+mod knowledge;
 mod model;
 mod profiles;
 mod provider;
@@ -190,7 +191,7 @@ impl Module for AiModule {
                 "embeddings searched by meaning",
                 include_str!("../migrations/0003_embeddings.sql"),
             ));
-        agents::manifest(fields::manifest(manifest))
+        knowledge::manifest(agents::manifest(fields::manifest(manifest)))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -223,6 +224,7 @@ impl Module for AiModule {
         exposed_operations::register(app);
         fields::register(app);
         agents::register(app);
+        knowledge::register(app);
         Ok(())
     }
 

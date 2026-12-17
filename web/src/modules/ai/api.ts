@@ -298,3 +298,8 @@ export function aiErrorDetail(error: unknown): string | null {
   }
   return null
 }
+
+export function runErrorText(error: string | null | undefined, t: (key: string, options: { defaultValue: string }) => string): string {
+  const code = /^([a-z][a-z_]+)(?::|$)/.exec(error ?? '')?.[1]
+  return code ? t(`errors.${code}`, { defaultValue: t('errors.generic', { defaultValue: '' }) }) : (error ?? '')
+}

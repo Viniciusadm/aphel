@@ -95,7 +95,9 @@
       "stop": "Não tentar de novo",
       "stopHelp": "O agente para neste registro, e o motivo fica como nota para a equipe continuar.",
       "retrying": "Rejeitado. O agente vai refazer com o que você escreveu.",
-      "stopped": "Rejeitado. O agente parou, e o motivo ficou como nota."
+      "stopped": "Rejeitado. O agente parou, e o motivo ficou como nota.",
+      "teachHelp": "Este motivo vale só para esta ação. Para a IA lembrar nas próximas:",
+      "teach": "Ensinar a IA"
     }
   },
   "submit": {

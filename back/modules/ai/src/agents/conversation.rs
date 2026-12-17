@@ -192,6 +192,7 @@ or the request needs a human decision, set outcome to handoff and tell the custo
         };
         let options = || {
             AiCallOptions::task(CONVERSE_TASK)
+                .by_agent(agent.id.to_string())
                 .at_tier(tier_of(&agent))
                 .about(record_type.clone(), record_id.to_string())
                 .correlated(run.id.to_string())

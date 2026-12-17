@@ -1,3 +1,4 @@
+mod ai_knowledge;
 mod config_references;
 mod section;
 mod store;
@@ -160,6 +161,12 @@ impl Module for ServiceCatalogModule {
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
         app.entity(definition()?);
         app.provide::<dyn ServiceCatalog>(Arc::new(Catalog));
+        app.contribute::<dyn aphel_sdk::ai_knowledge::KnowledgeScope>(Arc::new(
+            ai_knowledge::Services,
+        ));
+        app.contribute::<dyn aphel_sdk::ai_knowledge::KnowledgeSource>(Arc::new(
+            ai_knowledge::Services,
+        ));
         app.contribute::<dyn aphel_sdk::configuration::ConfigurationReferences>(Arc::new(
             config_references::References,
         ));

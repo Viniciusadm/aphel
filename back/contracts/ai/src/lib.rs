@@ -363,6 +363,8 @@ pub struct AiCallOptions {
     pub record: Option<AiRecordRef>,
     #[serde(default)]
     pub correlation_id: Option<String>,
+    #[serde(default)]
+    pub agent: Option<String>,
 }
 
 impl AiCallOptions {
@@ -372,6 +374,7 @@ impl AiCallOptions {
             tier: None,
             record: None,
             correlation_id: None,
+            agent: None,
         }
     }
 
@@ -385,6 +388,11 @@ impl AiCallOptions {
             record_type: record_type.into(),
             record_id: record_id.into(),
         });
+        self
+    }
+
+    pub fn by_agent(mut self, agent_id: impl Into<String>) -> Self {
+        self.agent = Some(agent_id.into());
         self
     }
 

@@ -2,7 +2,7 @@ pub(crate) mod digest;
 pub(crate) mod http;
 pub(crate) mod mentioned;
 pub(crate) mod split;
-mod store;
+pub(crate) mod store;
 
 use std::sync::Arc;
 
@@ -707,7 +707,15 @@ async fn convert(
     } else {
         &[]
     };
-    let parts = split::requests(ctx, subject, &message, &attached, open_choice).await;
+    let parts = split::requests(
+        ctx,
+        text(record, "id"),
+        subject,
+        &message,
+        &attached,
+        open_choice,
+    )
+    .await;
     let body = with_files(message, &attached.names);
     let mut opened = Vec::new();
     if parts.len() > 1 {

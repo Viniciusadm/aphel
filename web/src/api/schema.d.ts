@@ -434,6 +434,209 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai-knowledge/attention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What deserves a look (permission `ai_knowledge.teach`): repeated rules, rules not used in 30 days, rules whose agent or service no longer exists, too many general rules, and what agents handed to the team in the last 30 days, on records the person can read. */
+        get: operations["ai_knowledge_attention"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What changed in the rules, the newest first, of every rule or of `rule_id` (permission `ai_knowledge.teach`). `can_undo` marks the latest change of each rule. */
+        get: operations["ai_knowledge_changes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/changes/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ai_knowledge_undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/disagreements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Asks the AI for the pairs of rules that cannot be followed together (permission `ai_knowledge.teach`). */
+        post: operations["ai_knowledge_disagreements"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everything else the AI knows, kept where it belongs and opened by `path` (permission `ai_knowledge.teach`): the instructions of fields and agents, the services, the published procedures and the approved examples the person can see. */
+        get: operations["ai_knowledge_items"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/procedures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Writes and publishes a procedure in the knowledge base (permission `ai_knowledge.teach`), on behalf of the person even without permission to publish articles. */
+        post: operations["ai_knowledge_procedure_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Turns what a person wrote into something the AI can use (permission `ai_knowledge.teach`): a rule and where it applies, a procedure, or a sign that a new service is needed, with the rules that already say the same or the opposite. Nothing is saved. The record and `about` only help the AI understand what the person means. */
+        post: operations["ai_knowledge_propose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/records/{record_type}/{record_id}/uses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The rules, procedures, services and examples the AI used on a record the person can read (permission `ai_knowledge.teach`). */
+        get: operations["ai_knowledge_record_uses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every rule people taught the AI, the newest first (permission `ai_knowledge.teach`). */
+        get: operations["ai_knowledge_rules_list"];
+        put?: never;
+        /** @description Teaches the AI a rule, in effect from the next decision (permission `ai_knowledge.teach`). `scope_kind` `all` applies to every AI task and needs `confirmed: true`. `record_type` and `record_id` tell which record it was taught from. Administrators are notified (`ai_knowledge.rule_changed`). */
+        post: operations["ai_knowledge_rules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ai_knowledge_rules_update"];
+        post?: never;
+        delete: operations["ai_knowledge_rules_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Where a rule can apply (permission `ai_knowledge.teach`): all AI, one agent, one service or one AI task, with the choices of each kind. */
+        get: operations["ai_knowledge_scopes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai-knowledge/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Shows what the AI would use and decide for a message, as if it filled a new record of `record_type` (permission `ai_knowledge.teach` and reading that kind of record). Nothing is created, changed or sent. */
+        post: operations["ai_knowledge_trial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ai/calls": {
         parameters: {
             query?: never;
@@ -12319,6 +12522,21 @@ export interface components {
             record_id: string;
             record_type: string;
         };
+        AttentionGap: {
+            agent: string;
+            /** Format: date-time */
+            at: string;
+            record_id: string;
+            record_type: string;
+            text: string;
+        };
+        AttentionRule: {
+            id: string;
+            other_id?: string | null;
+            other_text?: string | null;
+            scope_label: string;
+            text: string;
+        };
         AuditActorResponse: {
             email?: string | null;
             id?: string | null;
@@ -16363,6 +16581,48 @@ export interface components {
                 };
             };
         };
+        Data_KnowledgeAttention: {
+            data: {
+                gaps: components["schemas"]["AttentionGap"][];
+                general_rules_full: boolean;
+                repeated: components["schemas"]["AttentionRule"][];
+                unused: components["schemas"]["AttentionRule"][];
+                without_place: components["schemas"]["AttentionRule"][];
+            };
+        };
+        Data_KnowledgeRuleResponse: {
+            data: {
+                /** Format: date-time */
+                created_at: string;
+                created_by?: string | null;
+                created_by_name?: string | null;
+                from_package: boolean;
+                id: string;
+                /** Format: date-time */
+                last_used_at?: string | null;
+                scope_id?: string | null;
+                /** @example all */
+                scope_kind: string;
+                /** @example Toda a IA */
+                scope_label: string;
+                scope_missing: boolean;
+                source_record_id?: string | null;
+                source_record_type?: string | null;
+                text: string;
+                /** Format: date-time */
+                updated_at: string;
+                updated_by_name?: string | null;
+                /** Format: int64 */
+                used_count: number;
+            };
+        };
+        Data_KnowledgeTrial: {
+            data: {
+                decisions: components["schemas"]["FillPreview"][];
+                found: components["schemas"]["TrialItem"][];
+                rules: components["schemas"]["TrialRule"][];
+            };
+        };
         Data_LeadActionResponse: {
             data: {
                 contact_id: string;
@@ -17297,6 +17557,12 @@ export interface components {
                 targets: components["schemas"]["PrivacyTargetCountsResponse"];
             };
         };
+        Data_ProcedureResponse: {
+            data: {
+                id: string;
+                path: string;
+            };
+        };
         Data_ProductBundleResponse: {
             data: {
                 components: components["schemas"]["BundleComponentResponse"][];
@@ -17384,6 +17650,22 @@ export interface components {
             data: {
                 issues: components["schemas"]["ProposalTemplateIssue"][];
                 valid: boolean;
+            };
+        };
+        Data_ProposeResponse: {
+            data: {
+                body: string;
+                contradictions: components["schemas"]["RelatedRule"][];
+                duplicates: components["schemas"]["RelatedRule"][];
+                /** @example rule */
+                kind: string;
+                message: string;
+                scope_id?: string | null;
+                scope_kind: string;
+                scope_label: string;
+                summary: string;
+                text: string;
+                title: string;
             };
         };
         Data_PublicBookingResponse: {
@@ -19183,6 +19465,70 @@ export interface components {
                 updated_at?: string | null;
             }[];
         };
+        Data_Vec_KnowledgeItemResponse: {
+            data: {
+                id: string;
+                /** @example procedure */
+                kind: string;
+                /** @example article */
+                origin: string;
+                path?: string | null;
+                scope?: string | null;
+                text: string;
+                title: string;
+                /** Format: date-time */
+                updated_at?: string | null;
+            }[];
+        };
+        Data_Vec_KnowledgeRuleResponse: {
+            data: {
+                /** Format: date-time */
+                created_at: string;
+                created_by?: string | null;
+                created_by_name?: string | null;
+                from_package: boolean;
+                id: string;
+                /** Format: date-time */
+                last_used_at?: string | null;
+                scope_id?: string | null;
+                /** @example all */
+                scope_kind: string;
+                /** @example Toda a IA */
+                scope_label: string;
+                scope_missing: boolean;
+                source_record_id?: string | null;
+                source_record_type?: string | null;
+                text: string;
+                /** Format: date-time */
+                updated_at: string;
+                updated_by_name?: string | null;
+                /** Format: int64 */
+                used_count: number;
+            }[];
+        };
+        Data_Vec_KnowledgeScopeResponse: {
+            data: {
+                /** @example agent */
+                kind: string;
+                /** @example Agente */
+                label: string;
+                targets: components["schemas"]["KnowledgeTargetResponse"][];
+            }[];
+        };
+        Data_Vec_KnowledgeUseResponse: {
+            data: {
+                id: string;
+                /** @example rule */
+                kind: string;
+                /** Format: date-time */
+                last_used_at: string;
+                path?: string | null;
+                task?: string | null;
+                /** Format: int32 */
+                times: number;
+                title: string;
+            }[];
+        };
         Data_Vec_LifecycleHistoryEntryResponse: {
             data: {
                 actor: components["schemas"]["LifecycleHistoryActorResponse"];
@@ -19801,6 +20147,27 @@ export interface components {
                 /** Format: int32 */
                 threshold_days: number;
                 updated_at: string;
+            }[];
+        };
+        Data_Vec_RuleChangeResponse: {
+            data: {
+                /** @example created */
+                action: string;
+                after?: null | components["schemas"]["RuleSnapshotResponse"];
+                before?: null | components["schemas"]["RuleSnapshotResponse"];
+                can_undo: boolean;
+                changed_by_name?: string | null;
+                /** Format: date-time */
+                created_at: string;
+                id: string;
+                rule_id: string;
+            }[];
+        };
+        Data_Vec_RulePair: {
+            data: {
+                first: components["schemas"]["RelatedRule"];
+                reason: string;
+                second: components["schemas"]["RelatedRule"];
             }[];
         };
         Data_Vec_RuleResponse: {
@@ -21382,6 +21749,15 @@ export interface components {
             /** @example D:\Clientes\12345678000190\CND Federal 2026-11 (2).pdf */
             path?: string | null;
         };
+        FillPreview: {
+            /** Format: int32 */
+            confidence: number;
+            field: string;
+            label: string;
+            rationale?: string | null;
+            sure: boolean;
+            value_label?: string | null;
+        };
         FillRequest: {
             file_ids?: string[];
             record_id: string;
@@ -22292,6 +22668,92 @@ export interface components {
             keybindings: {
                 [key: string]: string[];
             };
+        };
+        KnowledgeAttention: {
+            gaps: components["schemas"]["AttentionGap"][];
+            general_rules_full: boolean;
+            repeated: components["schemas"]["AttentionRule"][];
+            unused: components["schemas"]["AttentionRule"][];
+            without_place: components["schemas"]["AttentionRule"][];
+        };
+        KnowledgeItemResponse: {
+            id: string;
+            /** @example procedure */
+            kind: string;
+            /** @example article */
+            origin: string;
+            path?: string | null;
+            scope?: string | null;
+            text: string;
+            title: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+        };
+        KnowledgeRuleInput: {
+            confirmed?: boolean;
+            record_id?: string | null;
+            record_type?: string | null;
+            scope_id?: string | null;
+            /** @example all */
+            scope_kind: string;
+            /** @example Não prometa prazo ao cliente */
+            text: string;
+        };
+        KnowledgeRuleResponse: {
+            /** Format: date-time */
+            created_at: string;
+            created_by?: string | null;
+            created_by_name?: string | null;
+            from_package: boolean;
+            id: string;
+            /** Format: date-time */
+            last_used_at?: string | null;
+            scope_id?: string | null;
+            /** @example all */
+            scope_kind: string;
+            /** @example Toda a IA */
+            scope_label: string;
+            scope_missing: boolean;
+            source_record_id?: string | null;
+            source_record_type?: string | null;
+            text: string;
+            /** Format: date-time */
+            updated_at: string;
+            updated_by_name?: string | null;
+            /** Format: int64 */
+            used_count: number;
+        };
+        KnowledgeScopeResponse: {
+            /** @example agent */
+            kind: string;
+            /** @example Agente */
+            label: string;
+            targets: components["schemas"]["KnowledgeTargetResponse"][];
+        };
+        KnowledgeTargetResponse: {
+            id: string;
+            label: string;
+        };
+        KnowledgeTrial: {
+            decisions: components["schemas"]["FillPreview"][];
+            found: components["schemas"]["TrialItem"][];
+            rules: components["schemas"]["TrialRule"][];
+        };
+        KnowledgeTrialInput: {
+            record_type: string;
+            text: string;
+        };
+        KnowledgeUseResponse: {
+            id: string;
+            /** @example rule */
+            kind: string;
+            /** Format: date-time */
+            last_used_at: string;
+            path?: string | null;
+            task?: string | null;
+            /** Format: int32 */
+            times: number;
+            title: string;
         };
         LayoutColumn: {
             fields: components["schemas"]["LayoutField"][];
@@ -26098,6 +26560,15 @@ export interface components {
             items?: components["schemas"]["PrivacySourceTargetResponse"][];
             records?: components["schemas"]["RecordRefBody"][];
         };
+        ProcedureInput: {
+            body: string;
+            summary?: string;
+            title: string;
+        };
+        ProcedureResponse: {
+            id: string;
+            path: string;
+        };
         ProductBundleRequest: {
             components: components["schemas"]["BundleComponentRequest"][];
             pricing: components["schemas"]["BundlePricing"];
@@ -26264,6 +26735,27 @@ export interface components {
             group: string;
             key: string;
             label: string;
+        };
+        ProposeInput: {
+            about?: string | null;
+            record_id?: string | null;
+            record_type?: string | null;
+            /** @example Folha só pode ir para o e-mail do responsável */
+            text: string;
+        };
+        ProposeResponse: {
+            body: string;
+            contradictions: components["schemas"]["RelatedRule"][];
+            duplicates: components["schemas"]["RelatedRule"][];
+            /** @example rule */
+            kind: string;
+            message: string;
+            scope_id?: string | null;
+            scope_kind: string;
+            scope_label: string;
+            summary: string;
+            text: string;
+            title: string;
         };
         ProviderView: {
             key: string;
@@ -26955,6 +27447,12 @@ export interface components {
             record_type: string;
             title?: string | null;
         };
+        RelatedRule: {
+            id: string;
+            reason?: string | null;
+            scope_label: string;
+            text: string;
+        };
         RelationInfoResponse: {
             /** @example contracts */
             key: string;
@@ -27305,6 +27803,18 @@ export interface components {
             /** @example 2026-10-20T13:45:00Z */
             updated_at: string;
         };
+        RuleChangeResponse: {
+            /** @example created */
+            action: string;
+            after?: null | components["schemas"]["RuleSnapshotResponse"];
+            before?: null | components["schemas"]["RuleSnapshotResponse"];
+            can_undo: boolean;
+            changed_by_name?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            id: string;
+            rule_id: string;
+        };
         RuleInput: {
             enabled: boolean;
             /** @example service_id */
@@ -27319,6 +27829,11 @@ export interface components {
              * @example 75
              */
             threshold: number;
+        };
+        RulePair: {
+            first: components["schemas"]["RelatedRule"];
+            reason: string;
+            second: components["schemas"]["RelatedRule"];
         };
         RuleResponse: {
             customized: boolean;
@@ -27340,6 +27855,10 @@ export interface components {
              * @example 75
              */
             threshold: number;
+        };
+        RuleSnapshotResponse: {
+            scope_label: string;
+            text: string;
         };
         RunAutomationRequest: {
             record_id: string;
@@ -28570,6 +29089,18 @@ export interface components {
              * @example 4
              */
             quote_line?: number | null;
+        };
+        TrialItem: {
+            id: string;
+            kind: string;
+            path?: string | null;
+            text: string;
+            title: string;
+        };
+        TrialRule: {
+            id: string;
+            scope_label: string;
+            text: string;
         };
         TriggerCatalogEntry: {
             custom_objects: boolean;
@@ -31150,6 +31681,776 @@ export interface operations {
             };
             /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_attention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What deserves a look */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_KnowledgeAttention"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_changes: {
+        parameters: {
+            query?: {
+                rule_id?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Changes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_RuleChangeResponse"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_undo: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description Change id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rule is back to what it was before that change (`ai_knowledge.rule_changed`) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown change (`ai_knowledge_change_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The rule changed after it (`ai_knowledge_changed_since`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_disagreements: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pairs of rules */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_RulePair"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description AI is not set up (`ai_not_configured`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_items: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Items of every source */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_KnowledgeItemResponse"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_procedure_publish: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedureInput"];
+            };
+        };
+        responses: {
+            /** @description Procedure published */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ProcedureResponse"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Title or body missing, or no knowledge base (`ai_knowledge_invalid_rule`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_propose: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeInput"];
+            };
+        };
+        responses: {
+            /** @description The proposal */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_ProposeResponse"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Empty or too long (`ai_knowledge_invalid_rule`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description AI is not set up (`ai_not_configured`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_record_uses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_type: string;
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the AI used */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_KnowledgeUseResponse"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Record not found or not readable (`record_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_rules_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rules */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_KnowledgeRuleResponse"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_rules_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KnowledgeRuleInput"];
+            };
+        };
+        responses: {
+            /** @description Rule taught */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_KnowledgeRuleResponse"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The rule applies to all AI and was not confirmed (`ai_knowledge_confirm_scope`). The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Text too short or too long, or unknown scope (`ai_knowledge_invalid_rule`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_rules_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Rule id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KnowledgeRuleInput"];
+            };
+        };
+        responses: {
+            /** @description Rule changed (`ai_knowledge.rule_changed`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_KnowledgeRuleResponse"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown rule (`ai_knowledge_rule_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The rule applies to all AI and was not confirmed (`ai_knowledge_confirm_scope`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid rule (`ai_knowledge_invalid_rule`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_rules_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Rule id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rule removed (`ai_knowledge.rule_changed`); it can be undone */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown rule (`ai_knowledge_rule_not_found`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_scopes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kinds of scope and their choices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_KnowledgeScopeResponse"];
+                };
+            };
+            /** @description Missing `ai_knowledge.teach` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ai_knowledge_trial: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Up to 255 printable ASCII characters. The same key with the same request (method, path and body) within 24 hours answers the stored response with the same status and body plus `Idempotent-Replayed: true`. Scoped to the credential (session cookie or API token); ignored without a credential. 5xx and 429 responses are not stored */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KnowledgeTrialInput"];
+            };
+        };
+        responses: {
+            /** @description What the AI would use and decide */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_KnowledgeTrial"];
+                };
+            };
+            /** @description Missing permission (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The first request with this `Idempotency-Key` is still being processed (`idempotency_key_in_progress`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Empty or too long (`ai_knowledge_invalid_rule`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description AI is not set up (`ai_fields_not_configured`) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -43,7 +43,7 @@ Summaries, next-step suggestions, a writing assistant and natural language queri
 | Layer | capability |
 | Depends on | none |
 | Optional dependencies | `deals`, `tasks` |
-| Permissions | `ai.use`, `ai.view_usage`, `ai_fields.manage`, `ai_fields.review`, `ai_agents.use`, `ai_agents.manage` |
+| Permissions | `ai.use`, `ai.view_usage`, `ai_fields.manage`, `ai_fields.review`, `ai_agents.use`, `ai_agents.manage`, `ai_knowledge.teach` |
 | Web package | yes |
 | Blueprints | Recommended by `agency`, `consultancy`, `freelancer`, `real_estate`, `saas`, `sales`. |
 
