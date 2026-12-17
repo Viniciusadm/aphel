@@ -38,6 +38,7 @@ const ticketsModule = defineModule({
   translations: { 'pt-BR': () => import('./i18n/pt-BR.json'), en: () => import('./i18n/en.json') },
   register(app) {
     app.ruleError('ticket_parent_closed', () => i18n.t('errors.parentClosed', { ns: 'tickets' }))
+    app.ruleError('ticket_internal_without_company', () => i18n.t('errors.internalWithoutCompany', { ns: 'tickets' }))
     app.ruleError('ticket_parent_locked', () => i18n.t('errors.parentLocked', { ns: 'tickets' }))
     app.routes(ticketsRoutes)
     app.slot('ai.record.teach', { key: 'tickets.teach', recordTypes: TICKET_RECORD_TYPE, permission: [TICKETS_UPDATE], render: TeachCard })

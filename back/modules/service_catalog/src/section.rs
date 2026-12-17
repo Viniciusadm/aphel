@@ -19,7 +19,8 @@ use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::database::transaction::Tx;
 use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::service_catalog::{
-    CatalogService, EXECUTION_ASSISTED, EXECUTION_AUTONOMOUS, EXECUTION_MANUAL, SERVICE,
+    AUDIENCE_BOTH, AUDIENCE_CUSTOMER, AUDIENCE_INTERNAL, CatalogService, EXECUTION_ASSISTED,
+    EXECUTION_AUTONOMOUS, EXECUTION_MANUAL, SERVICE,
 };
 use aphel_sdk::text::fold;
 
@@ -28,6 +29,7 @@ pub(crate) const SERVICE_KIND: ConfigReferenceKind = ConfigReferenceKind::new(SE
 const TEAM_KIND: ConfigReferenceKind = ConfigReferenceKind::new("teams.team");
 const SERVICE_ITEM: &str = "service";
 const EXECUTION_MODES: [&str; 3] = [EXECUTION_MANUAL, EXECUTION_ASSISTED, EXECUTION_AUTONOMOUS];
+const AUDIENCES: [&str; 3] = [AUDIENCE_CUSTOMER, AUDIENCE_INTERNAL, AUDIENCE_BOTH];
 const MAX_SERVICES: usize = 500;
 const MAX_NAME_CHARS: usize = 160;
 const MAX_TEXT_CHARS: usize = 20_000;
@@ -36,6 +38,14 @@ const MAX_REQUIRED_INFO_CHARS: usize = 300;
 
 fn default_priority() -> String {
     PRIORITY_NORMAL.to_owned()
+}
+
+fn default_audience() -> String {
+    AUDIENCE_CUSTOMER.to_owned()
+}
+
+fn is_default_audience(audience: &String) -> bool {
+    audience == AUDIENCE_CUSTOMER
 }
 
 fn default_execution_mode() -> String {
@@ -63,6 +73,11 @@ pub(crate) struct PackageService {
     ai_instructions: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     customer_requestable: bool,
+    #[serde(
+        default = "default_audience",
+        skip_serializing_if = "is_default_audience"
+    )]
+    audience: String,
 }
 
 struct ServicePlan {
@@ -112,6 +127,7 @@ fn snapshot(service: &CatalogService, team: Option<&str>) -> Vec<(String, Value)
             "customer_requestable".to_owned(),
             json!(service.customer_requestable),
         ),
+        ("audience".to_owned(), json!(service.audience)),
         ("archived".to_owned(), json!(service.archived)),
     ]
 }
@@ -173,6 +189,7 @@ impl ServicesSection {
                 tasks: lines(&entry.tasks),
                 ai_instructions: text(entry.ai_instructions.as_deref()),
                 customer_requestable: entry.customer_requestable,
+                audience: entry.audience.trim().to_owned(),
                 archived: false,
             };
             let plan = match current {
@@ -237,6 +254,7 @@ impl ConfigSection<Tx> for ServicesSection {
                 tasks: service.tasks,
                 ai_instructions: service.ai_instructions,
                 customer_requestable: service.customer_requestable,
+                audience: service.audience,
             })
             .collect();
         Ok(Some(json!(services)))
@@ -317,6 +335,13 @@ impl ConfigSection<Tx> for ServicesSection {
                     path("execution_mode"),
                     "invalid_execution_mode",
                     format!("must be one of {}", EXECUTION_MODES.join(", ")),
+                ));
+            }
+            if !AUDIENCES.contains(&entry.audience.trim()) {
+                issues.push(PackageIssue::new(
+                    path("audience"),
+                    "invalid_audience",
+                    format!("must be one of {}", AUDIENCES.join(", ")),
                 ));
             }
             let tasks = lines(&entry.tasks);

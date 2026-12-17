@@ -24,7 +24,8 @@ use aphel_sdk::platform::domain::access::{AccessScope, Permission};
 use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
 use aphel_sdk::platform::infrastructure::repositories::mysql_directory::MySqlUserDirectory;
 use aphel_sdk::service_catalog::{
-    EXECUTION_ASSISTED, EXECUTION_AUTONOMOUS, EXECUTION_MANUAL, SERVICE,
+    AUDIENCE_CUSTOMER, AUDIENCE_INTERNAL, EXECUTION_ASSISTED, EXECUTION_AUTONOMOUS,
+    EXECUTION_MANUAL, SERVICE,
 };
 use aphel_sdk::tickets::{TICKET, UPDATE};
 
@@ -236,8 +237,14 @@ async fn context(
     knowledge: bool,
     gap: &str,
 ) -> Result<Value, AppError> {
-    let services = match aphel_sdk::service_catalog::catalog(ctx) {
-        Some(catalog) => catalog.active(ctx.pool()).await?,
+    let internal = crate::ai_context::is_internal(ticket);
+    let services: Vec<_> = match aphel_sdk::service_catalog::catalog(ctx) {
+        Some(catalog) => catalog
+            .active(ctx.pool())
+            .await?
+            .into_iter()
+            .filter(|service| service.serves(internal))
+            .collect(),
         None => Vec::new(),
     };
     let teams = teams(ctx).await?;
@@ -251,6 +258,7 @@ async fn context(
             "subject": text(ticket, "subject"),
             "description": truncate(&text(ticket, "description"), MAX_DESCRIPTION_CHARS),
             "channel": text(ticket, "channel"),
+            "internal_work": internal,
             "current_service": current,
         },
         "ai_gap": gap,
@@ -395,7 +403,12 @@ async fn apply(
     let ctx = Ctx::from_state(&state, &tenant.scope).await?;
     ctx.scope.require(&Permission::from_static(UPDATE))?;
     let id = ticket_id(&id)?;
-    load_ticket(&ctx, id).await?;
+    let ticket = load_ticket(&ctx, id).await?;
+    let audience = if crate::ai_context::is_internal(&ticket) {
+        AUDIENCE_INTERNAL
+    } else {
+        AUDIENCE_CUSTOMER
+    };
     let user = ctx.scope.user_id().as_str().to_owned();
     let system = AccessScope::system()
         .with_enabled_modules(ctx.scope.enabled_modules().to_vec())
@@ -467,6 +480,7 @@ async fn apply(
                         "required_info": joined(&service.required_info),
                         "task_templates": joined(&service.tasks),
                         "customer_requestable": false,
+                        "audience": audience,
                     }),
                 )
                 .await?;

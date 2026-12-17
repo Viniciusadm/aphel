@@ -25,19 +25,33 @@ When a message arrives by WhatsApp, email or another channel of the shared inbox
 - An email whose subject carries a ticket number such as `#123` joins that ticket, reopening it when it was resolved.
 - Otherwise the message goes through the triage below. A ticket is opened with the first line of the message as subject, the message as description, the contact as requester and the channel (WhatsApp, email, web or other), and the conversation is linked to it.
 
+### Customer and internal tickets
+
+Every ticket has a kind (`kind`): **De cliente** (`request`, the default) or **Interno** (`internal`). An internal ticket is the team's own work: it has no company and no requester (`ticket_internal_without_company` when one is given), nobody gets a reply, and **Enviado por** (`sender`) shows who wrote, as text. Sub-tickets take the kind of their parent.
+
+- **Novo chamado** starts with **De um cliente** or **Interno**, and the list has the shortcuts **Todos**, **De clientes** and **Internos**.
+- **Ações › Marcar como interno** removes the company and the requester; **É de um cliente** asks for them.
+- Each service says who it is for (**Para quem é**: customers, internal or both). Forms and the AI only offer the services that match the ticket. When every internal service has the same team, internal tickets with no service go to it.
+- SLA policies can tell them apart with the `kind` field.
+
 ### Triage of received messages
 
-A new message that does not belong to a ticket first becomes a received message (`tickets.inbound`) and is classified as a request, a notice, spam, an offer or advertising, or unrelated:
+A new message that does not belong to a ticket first becomes a received message (`tickets.inbound`) and is classified as a request, internal, a notice about a customer, spam, an offer or advertising, or unrelated:
 
 1. Sender rules decide first: an allowed address, phone number or domain (`@example.com`) is always a request. A blocked one never reaches triage: its messages are stored but stay out of the inbox, start no bot, ticket, notification or AI call, and its earlier conversations disappear from the inbox too (they still show on linked records).
-2. Bulk email (with `List-Unsubscribe` or `Precedence: bulk`) and automatic senders go to the AI like the rest, because invoices, subscription changes and security alerts arrive that way too. When the AI is not sure, bulk email is set aside as an offer and an automatic sender becomes a notice; without AI both are set aside as offers. The automatic senders are the **Remetentes automáticos** setting of the `tickets` module, one address start per line (`noreply`, `nao.responda` and similar by default), editable in the module settings.
+2. Bulk email (with `List-Unsubscribe` or `Precedence: bulk`) and automatic senders go to the AI like the rest, because invoices, subscription changes and security alerts arrive that way too. When the AI is not sure, bulk email is set aside as an offer and an automatic sender opens a ticket: a notice when the message names a customer, internal otherwise; without AI both are set aside as offers. The automatic senders are the **Remetentes automáticos** setting of the `tickets` module, one address start per line (`noreply`, `nao.responda` and similar by default), editable in the module settings.
 3. The AI classifies the rest with the **Category** rule of **Received messages**, editable in the AI rules like any other field rule. It runs under its own AI task, **Triagem das mensagens recebidas**, so a cheap model can be routed to it in Settings › AI while the other field rules keep their model. Without AI, or when the AI is unsure or does not answer within ten minutes, the message counts as a request, so a known contact never loses a ticket. The exception is a reply to an e-mail the system has never seen (for example, a customer answering a message sent from another mailbox, often just to say thanks): when the AI is not sure about it, it waits in **Mensagens separadas** with the reason **Resposta a e-mail que o sistema não conhece**, and **É chamado** turns it into a ticket.
 
-A **notice** is a message nobody expects an answer to but the team has to know or act on: a supplier invoice, a subscription about to change, a certificate expiring, a filing that moved forward. It opens a ticket right away, with or without a contact, with the field **Aviso, sem resposta** (`no_reply`) on. While the field is on, automations and AI agents cannot write in the conversation the notice came from (`reply_not_expected`), no agent works on the ticket alone, and the first-response SLA clock does not start; the resolution clock does. A person can still write, and turning the field off returns the ticket to normal.
+A message nobody expects an answer to opens a ticket right away, marked **Aviso, sem resposta** (`no_reply`), in one of two kinds:
+
+- **Internal**: about the company itself, such as a supplier invoice, a subscription about to change, an account alert or its certificate expiring. It opens an internal ticket (see below).
+- **Notice about a customer**: such as a filing of that customer that was approved. The ticket is linked to the company found by the document number or the full name written in the message; when none is found, the ticket asks for it.
+
+While **Aviso, sem resposta** is on, automations and AI agents cannot write in the conversation the message came from (`reply_not_expected`), no agent works on the ticket alone, and the first-response SLA clock does not start; the resolution clock does. A person can still write. On a customer ticket, turning the field off returns it to normal.
 
 A request from a known contact opens the ticket right away. Nothing creates companies or contacts: a request from an unknown sender waits in **Revisão da IA** in the main menu, in two tabs:
 
-- **Mensagens separadas** (spam, offers and unrelated): **É chamado** turns the message into a request and **É aviso, sem resposta** opens a notice ticket; the second button is also in the other tab.
+- **Mensagens separadas** (spam, offers and unrelated): **É chamado** turns the message into a request and **É interno** or **É aviso de um cliente** opens a ticket with no reply; the last two are also in the other tab.
 - **Pedidos sem contato**: **Identificar com a IA** finds out who wrote and from which company (see below), or pick the contact who wrote, or add one, and the ticket opens. Adding a contact elsewhere with the sender's email or phone number also opens the waiting tickets.
 
 Each item shows the start of the message; **Ver tudo** opens the whole text, the names of the attached files and whatever the sender wrote afterwards in the same conversation, with the quoted history behind **Mostrar histórico**. Reading it needs only `tickets.triage`, not access to the inbox. Both tabs can block the sender or its domain and dismiss the message; **Remetentes bloqueados e liberados** at the top of each tab lists the sender rules. The old address `/tickets/triage` opens **Mensagens separadas**. Each correction is saved as an approved example the AI learns from. The page needs the `tickets.triage` permission. The **Separar as mensagens antes de abrir chamado** setting, in **Integrações › Inteligência artificial › Entrada** (also in the `tickets` module settings), turns the triage off, and the messages then open tickets directly.

@@ -1,6 +1,6 @@
 import { FieldError as SharedFieldError } from '@/components/ui/field-error'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 import { Maximize2 } from 'lucide-react'
@@ -35,6 +35,7 @@ export interface RecordFormDialogProps {
   record?: RecordItem
   title?: string
   description?: string
+  header?: ReactNode
   onCreated?: (record: RecordItem) => void
   onUpdated?: (record: RecordItem) => void
 }
@@ -177,6 +178,7 @@ export function RecordFormDialog({
   record,
   title,
   description,
+  header,
   onCreated,
   onUpdated,
 }: RecordFormDialogProps) {
@@ -208,6 +210,7 @@ export function RecordFormDialog({
             close()
             void navigate(`/records/${encodeURIComponent(recordType)}/new`, { state: { defaultValues: values, presetValues, returnTo: `${location.pathname}${location.search}` } })
           }}><Maximize2 aria-hidden />{t('dialog.fullForm')}</Button>}
+          {header}
           {open && (
             <RecordFormDialogBody
               recordType={recordType}

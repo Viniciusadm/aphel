@@ -22,7 +22,7 @@ use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::platform::infrastructure::audit::MySqlAuditLog;
 use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
 use aphel_sdk::sla::METRIC_FIRST_RESPONSE;
-use aphel_sdk::tickets::{KEY, TICKET};
+use aphel_sdk::tickets::{KEY, KIND_REQUEST, TICKET};
 use aphel_sdk::workflow::{StageKind, WorkflowReader};
 
 pub(crate) const SETTING_CREATE: &str = "create_from_messages";
@@ -123,6 +123,9 @@ pub(crate) struct NewTicket<'a> {
     pub requester: Option<String>,
     pub service: Option<Uuid>,
     pub no_reply: bool,
+    pub kind: &'a str,
+    pub organization: Option<String>,
+    pub sender: Option<String>,
 }
 
 pub(crate) async fn open_ticket(
@@ -137,8 +140,14 @@ pub(crate) async fn open_ticket(
         requester,
         service,
         no_reply,
+        kind,
+        organization,
+        sender,
     } = ticket;
-    let organization = company_of(ctx, requester.as_deref()).await?;
+    let organization = match organization {
+        Some(organization) => Some(organization),
+        None => company_of(ctx, requester.as_deref()).await?,
+    };
     let created = ctx
         .create_record(
             TICKET,
@@ -150,6 +159,8 @@ pub(crate) async fn open_ticket(
                 "organization_id": organization,
                 "service_id": service.map(|id| id.to_string()),
                 "no_reply": no_reply,
+                "kind": kind,
+                "sender": sender,
             }),
         )
         .await?;
@@ -323,6 +334,9 @@ impl Intake {
                 requester,
                 service: None,
                 no_reply: false,
+                kind: KIND_REQUEST,
+                organization: None,
+                sender: None,
             },
         )
         .await?;

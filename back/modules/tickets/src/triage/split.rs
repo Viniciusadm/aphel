@@ -174,7 +174,7 @@ async fn split(
         .active(ctx.pool())
         .await?
         .into_iter()
-        .filter(|service| !service.archived)
+        .filter(|service| !service.archived && service.serves(false))
         .collect();
     if services.len() < 2 {
         return Ok(Vec::new());

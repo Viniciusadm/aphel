@@ -11,7 +11,10 @@ import {
   RecordLifecycleActions,
   usePipelines,
 } from '@/sdk'
+import { KindActions } from './KindActions'
 import {
+  CUSTOMER_SUMMARY,
+  INTERNAL_SUMMARY,
   READ_ONLY_KEYS,
   SUBTICKET_LAYOUT,
   TICKET_RECORD_TYPE,
@@ -19,6 +22,7 @@ import {
   TICKETS_DELETE,
   TICKETS_PATH,
   TICKETS_UPDATE,
+  isInternal,
   ticketResource,
 } from './resource'
 
@@ -46,6 +50,7 @@ export function TicketDetailPage() {
         back={{ to: TICKETS_PATH, label: t('detail.back') }}
         readOnly={readOnly}
         readOnlyFieldKeys={READ_ONLY}
+        summaryFields={(record) => (isInternal(record) ? INTERNAL_SUMMARY : CUSTOMER_SUMMARY)}
         actions={(record) => (
           <div className="flex flex-wrap gap-2">
             {hasPermission(TICKETS_CREATE) && isOpen(record.stage_id) && (
@@ -54,6 +59,7 @@ export function TicketDetailPage() {
                 {t('detail.subticket')}
               </Button>
             )}
+            {!readOnly && !record.parent_id && <KindActions record={record} />}
             <RecordLifecycleActions
               recordType={TICKET_RECORD_TYPE}
               record={record}

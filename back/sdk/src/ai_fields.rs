@@ -80,3 +80,39 @@ impl AiFieldDefault {
         }
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FieldScope {
+    Open,
+    Skip,
+    Only(Vec<String>),
+}
+
+#[async_trait::async_trait]
+pub trait AiFieldScope: Send + Sync {
+    fn applies_to(&self, record_type: &str) -> bool;
+
+    async fn scope(
+        &self,
+        ctx: &crate::Ctx<'_>,
+        record: &serde_json::Value,
+        field: &str,
+    ) -> Result<FieldScope, crate::AppError>;
+}
+
+pub async fn field_scope(
+    ctx: &crate::Ctx<'_>,
+    record_type: &str,
+    record: &serde_json::Value,
+    field: &str,
+) -> Result<FieldScope, crate::AppError> {
+    for source in ctx.app().contributions::<dyn AiFieldScope>() {
+        if source.applies_to(record_type) {
+            let scope = source.scope(ctx, record, field).await?;
+            if scope != FieldScope::Open {
+                return Ok(scope);
+            }
+        }
+    }
+    Ok(FieldScope::Open)
+}

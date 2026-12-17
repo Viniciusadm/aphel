@@ -14,13 +14,16 @@
   },
   "dialog": {
     "title": "Novo chamado",
-    "description": "Ao escolher o serviço, a equipe e a prioridade são preenchidas sozinhas."
+    "description": "Ao escolher o serviço, a equipe e a prioridade são preenchidas sozinhas.",
+    "internalDescription": "Trabalho da própria equipe, sem empresa e sem solicitante."
   },
   "detail": {
     "back": "Chamados",
     "subticket": "Abrir subchamado",
     "noReply": "Aviso, sem resposta",
-    "noReplyHelp": "Quem enviou não espera resposta. Automações e agentes de IA não escrevem para ele."
+    "noReplyHelp": "Quem enviou não espera resposta. Automações e agentes de IA não escrevem para ele.",
+    "internal": "Chamado interno",
+    "internalHelp": "Trabalho da própria equipe, sem empresa. Automações e agentes de IA não escrevem para quem enviou."
   },
   "subticket": {
     "title": "Abrir subchamado",
@@ -28,7 +31,8 @@
   },
   "errors": {
     "parentClosed": "Este chamado já foi resolvido ou cancelado. Reabra-o antes de abrir um subchamado.",
-    "parentLocked": "O chamado principal não pode mudar. Abra um novo subchamado a partir do chamado certo."
+    "parentLocked": "O chamado principal não pode mudar. Abra um novo subchamado a partir do chamado certo.",
+    "internalWithoutCompany": "Um chamado interno não tem empresa nem solicitante. Use “É de um cliente” antes de escolher."
   },
   "phone": {
     "action": "Ligação recebida",
@@ -56,7 +60,8 @@
       "critical": "Críticos",
       "warning": "Em atenção",
       "byStage": "Por etapa",
-      "stagesTitle": "Abertos por etapa"
+      "stagesTitle": "Abertos por etapa",
+      "internal": "Internos"
     },
     "byTeam": {
       "team": "Setor",
@@ -121,10 +126,11 @@
     },
     "categories": {
       "request": "Chamado",
-      "notice": "Aviso",
+      "notice": "Aviso sobre um cliente",
       "spam": "Spam",
       "promotion": "Oferta ou propaganda",
-      "unrelated": "Sem relação"
+      "unrelated": "Sem relação",
+      "internal": "Interno"
     },
     "reasons": {
       "blocked_sender": "Remetente bloqueado",
@@ -148,8 +154,10 @@
       "blockDomain": "Bloquear todo {{domain}}",
       "conversation": "Ver conversa",
       "dismiss": "Descartar",
-      "notice": "É aviso, sem resposta",
-      "noticeHelp": "Abre um chamado interno. Ninguém é respondido, nem por automação nem pela IA."
+      "notice": "É aviso de um cliente",
+      "noticeHelp": "Abre um chamado da empresa citada na mensagem. Ninguém é respondido.",
+      "internal": "É interno",
+      "internalHelp": "Abre um chamado da própria equipe, sem empresa: fatura, assinatura, alerta de conta. Ninguém é respondido."
     },
     "done": {
       "converted": "Chamado aberto.",
@@ -157,7 +165,8 @@
       "rejected": "Marcado como não sendo chamado.",
       "dismissed": "Mensagem descartada.",
       "blocked": "{{pattern}} bloqueado. As mensagens dele saíram da triagem.",
-      "notice": "Chamado aberto como aviso, sem resposta ao remetente."
+      "notice": "Chamado aberto como aviso, sem resposta.",
+      "internal": "Chamado interno aberto."
     },
     "senders": {
       "open": "Remetentes",
@@ -173,7 +182,7 @@
       "remove": "Remover"
     },
     "help": {
-      "notTicket": "Mensagens que a triagem não transformou em chamado: spam, ofertas e sem relação. Se alguma for um pedido, use É chamado; se for um aviso que a equipe precisa acompanhar (fatura, assinatura, vencimento), use É aviso. A IA aprende com a correção.",
+      "notTicket": "Mensagens que a triagem não transformou em chamado: spam, ofertas e sem relação. Se alguma for um pedido, use É chamado; se for um aviso para a equipe (fatura, assinatura, vencimento), É interno; se falar de uma empresa cliente, É aviso de um cliente. A IA aprende com a correção.",
       "awaitingContact": "Pedidos de quem não tem contato cadastrado. Use Identificar com a IA para descobrir quem escreveu e de qual empresa, ou ligue a um contato existente."
     },
     "why": "Por quê:",
@@ -208,7 +217,7 @@
       "title": "Triagem",
       "description": "Filtro antes de abrir o chamado. O que não é pedido fica em Revisão da IA para alguém conferir.",
       "enabled": "Separar as mensagens antes de abrir chamado",
-      "enabledHelp": "Remetentes bloqueados são separados por regra; o resto a IA classifica em pedido, aviso, spam, oferta ou sem relação. Avisos viram chamado sem resposta ao remetente.",
+      "enabledHelp": "Remetentes bloqueados são separados por regra; o resto a IA classifica em pedido, interno, aviso sobre um cliente, spam, oferta ou sem relação. Internos e avisos viram chamado sem resposta ao remetente.",
       "automatic": "Remetentes automáticos",
       "automaticHelp": "Um início de endereço por linha, como noreply ou nao.responda. A IA lê os e-mails desses endereços para saber se são avisos ou ofertas; na dúvida, abre um chamado sem resposta.",
       "senders": "Remetentes bloqueados e liberados são ajustados ao revisar as mensagens separadas.",
@@ -324,5 +333,23 @@
   },
   "permissions": {
     "tickets.triage": "Triar chamados"
+  },
+  "kind": {
+    "label": "Tipo do chamado",
+    "request": "De um cliente",
+    "internal": "Interno",
+    "all": "Todos",
+    "customers": "De clientes",
+    "internals": "Internos",
+    "toInternal": "Marcar como interno",
+    "toInternalHelp": "O chamado passa a ser trabalho da própria equipe: a empresa e o solicitante saem dele, e ninguém é respondido.",
+    "toCustomer": "É de um cliente",
+    "toCustomerHelp": "Escolha de quem é este chamado. Os dois campos podem ficar para depois.",
+    "company": "Empresa",
+    "requester": "Solicitante",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "madeInternal": "Chamado marcado como interno.",
+    "madeCustomer": "Chamado marcado como de cliente."
   }
 }

@@ -23,7 +23,7 @@ use aphel_sdk::platform::application::shared::RecordType;
 use aphel_sdk::platform::domain::access::{AccessScope, Permission};
 use aphel_sdk::platform::tenancy::TenantLocal;
 use aphel_sdk::sla::{LEVEL_BREACHED, LEVEL_CRITICAL, LEVEL_WARNING, SlaClockView, level_rank};
-use aphel_sdk::tickets::{READ, TICKET};
+use aphel_sdk::tickets::{KIND_INTERNAL, READ, TICKET};
 use aphel_sdk::workflow::WorkflowReader;
 
 pub(crate) const BRIEF_TASK: &str = "tickets.operations_brief";
@@ -235,6 +235,21 @@ where
             }),
         )
         .await?;
+        let mut internal_conditions = conditions.clone();
+        internal_conditions.push(Filter::condition(
+            "kind",
+            FilterOperator::Eq,
+            json!(KIND_INTERNAL),
+        ));
+        let internal = run(
+            context,
+            json!({
+                "record_type": TICKET,
+                "filter": filter_json(&internal_conditions),
+                "metrics": [{ "fn": "count" }],
+            }),
+        )
+        .await?;
         let worst = worst_clock(&clocks(context).await?);
         let ids: Vec<Uuid> = worst.keys().copied().collect();
         let visible = visible_ids(context, conditions, Some(&ids), MAX_OPEN).await?;
@@ -259,6 +274,7 @@ where
         Ok(json!({
             "open": count_at(&by_stage.totals, 0),
             "unassigned": count_at(&unassigned.totals, 0),
+            "internal": count_at(&internal.totals, 0),
             "breached": levels.breached,
             "critical": levels.critical,
             "warning": levels.warning,
@@ -448,6 +464,7 @@ where
                 "number": row.number,
                 "subject": row.subject,
                 "channel": row.channel,
+                "kind": row.kind,
                 "organization": row.organization_id.and_then(|organization| organizations.get(&organization).cloned()),
                 "service": service,
                 "team": row.team_id.and_then(|team| names.teams.get(&team.to_string()).cloned()),
@@ -734,6 +751,7 @@ impl aphel_sdk::dashboard::DashboardSource for TicketPendingSource {
                 "priority": row.priority,
                 "stage": stage,
                 "organization_id": row.organization_id.map(|id| id.to_string()),
+                "kind": row.kind,
                 "organization": row.organization_id.and_then(|id| organizations.get(&id).cloned()),
                 "level": clock.map(|clock| clock.level.clone()),
                 "due_at": clock.map(|clock| clock.due_at),

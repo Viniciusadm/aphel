@@ -13,6 +13,7 @@ interface PendingTicket {
   subject: string
   priority: string | null
   stage: string | null
+  kind?: string
   organization_id?: string | null
   organization?: string | null
   level: string | null
@@ -54,6 +55,7 @@ export function TicketPendingSections({ data }: { data: TicketPendingData }) {
             </Link>
           )}
           <p className="text-xs text-muted-foreground break-words">
+            {item.kind === 'internal' && `${t('kind.internal')} · `}
             {item.stage ?? t('widgets.noStage')}
             {item.due_at && item.level && (
               <>

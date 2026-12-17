@@ -16,6 +16,7 @@ export interface QueueData {
   breached: number
   critical: number
   warning: number
+  internal?: number
   stages: { name: string | null; count: number }[]
 }
 
@@ -129,6 +130,7 @@ export function QueueWidget({ data }: { data: QueueData }) {
         <Tile label={t('widgets.queue.breached')} value={count(data.breached)} tone={data.breached > 0 ? 'solid' : 'quiet'} />
         <Tile label={t('widgets.queue.critical')} value={count(data.critical)} tone={data.critical > 0 ? 'danger' : 'quiet'} />
         <Tile label={t('widgets.queue.warning')} value={count(data.warning)} tone={data.warning > 0 ? 'warning' : 'quiet'} />
+        {(data.internal ?? 0) > 0 && <Tile label={t('widgets.queue.internal')} value={count(data.internal ?? 0)} tone="quiet" />}
       </dl>
       {total > 0 && (
         <div className="grid gap-3">

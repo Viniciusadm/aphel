@@ -12,5 +12,9 @@
   "Required information": { "pt-BR": "Informações necessárias", "en": "Required information" },
   "Instructions for the AI": { "pt-BR": "Instruções para a IA", "en": "Instructions for the AI" },
   "Customers can request it in the customer area": { "pt-BR": "O cliente pode pedir pela área do cliente", "en": "Customers can request it in the customer area" },
+  "Who it is for": { "pt-BR": "Para quem é", "en": "Who it is for" },
+  "Customers": { "pt-BR": "Clientes", "en": "Customers" },
+  "Internal": { "pt-BR": "Interno", "en": "Internal" },
+  "Customers and internal": { "pt-BR": "Clientes e interno", "en": "Customers and internal" },
   "Service tasks": { "pt-BR": "Tarefas do serviço", "en": "Service tasks" }
 }

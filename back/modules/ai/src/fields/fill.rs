@@ -15,7 +15,7 @@ use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_kernel::records::{RecordMutation, publish_mutation};
 use aphel_sdk::ai::{AiCallOptions, AiContent, AiMessage, AiOutcome, AiRequest, AiTier, truncate};
-use aphel_sdk::ai_fields::{AiFieldKind, fill_task};
+use aphel_sdk::ai_fields::{AiFieldKind, FieldScope, field_scope, fill_task};
 use aphel_sdk::party::directory::{PartyLookup, PartyQuery, find_parties};
 use aphel_sdk::platform::application::shared::{
     FieldChange, RecordRef, RecordType, with_audit_reason,
@@ -409,7 +409,20 @@ pub(crate) async fn fill(ctx: &Ctx<'_>, command: FillCommand) -> Result<Vec<Deci
     }
     let locale = rules::locale(ctx).await;
     let fields = ctx.field_set(ctx.scope, &command.record_type).await?;
-    let targets = options::targets(ctx, &fields, &eligible, &locale).await?;
+    let mut targets = Vec::new();
+    for mut target in options::targets(ctx, &fields, &eligible, &locale).await? {
+        match field_scope(ctx, &command.record_type, &record, &target.rule.field_key).await? {
+            FieldScope::Open => {}
+            FieldScope::Skip => continue,
+            FieldScope::Only(ids) => {
+                target.choices.retain(|choice| ids.contains(&choice.id));
+                if target.choices.is_empty() {
+                    continue;
+                }
+            }
+        }
+        targets.push(target);
+    }
     if targets.is_empty() {
         return Ok(Vec::new());
     }

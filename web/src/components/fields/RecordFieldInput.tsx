@@ -13,6 +13,7 @@ import { recordCode, recordNameText, useTitleCodeField } from '@/features/record
 import type { Page, RecordItem } from '@/features/records/types'
 import { Combobox } from '@/components/ui/combobox'
 import { referenceOptionsApi, referenceOptionsKeys, useCanReadRecordType, useReferenceName, type ReferenceSource } from '@/features/records/reference-options'
+import { useLookupFilter } from './lookup-filters'
 import type { FieldInputBaseProps } from './types'
 
 export const RECORD_SEARCH_PAGE_SIZE = 20
@@ -47,11 +48,12 @@ export function RecordFieldInput({ targetRecordType, clearable = true, source, .
   const readable = useCanReadRecordType(recordType)
   const byField = Boolean(source) && readable === false
 
+  const filter = useLookupFilter(recordType)
   const results = useQuery({
-    queryKey: [...recordsKeys.lookup(recordType), term],
+    queryKey: [...recordsKeys.lookup(recordType), term, filter],
     queryFn: ({ signal }) =>
       api.get<Page<RecordItem>>(resource!.basePath, {
-        query: { search: term || undefined, per_page: RECORD_SEARCH_PAGE_SIZE },
+        query: { ...filter, search: term || undefined, per_page: RECORD_SEARCH_PAGE_SIZE },
         signal,
       }),
     enabled: open && Boolean(resource) && !byField,

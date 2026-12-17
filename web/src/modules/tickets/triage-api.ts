@@ -10,6 +10,8 @@ export const AWAITING_CONTACT = 'awaiting_contact'
 export type TriageTab = typeof NOT_TICKET | typeof AWAITING_CONTACT
 export type RejectCategory = 'spam' | 'promotion' | 'unrelated'
 
+export type NoticeKind = 'internal' | 'notice'
+
 export interface TriageMessage {
   messages: { body: string; quote_line?: number | null; at: string; files: string[] }[]
   complete: boolean
@@ -73,7 +75,7 @@ function useTriageMutation<TInput, TOutput>(request: (input: TInput) => Promise<
 }
 
 export function useConvert() {
-  return useTriageMutation(({ id, contactId, notice = false }: { id: string; contactId?: string | null; notice?: boolean }) =>
+  return useTriageMutation(({ id, contactId, notice = null }: { id: string; contactId?: string | null; notice?: NoticeKind | null }) =>
     api.post<RecordItem>(`/v1/tickets/triage/${encodeURIComponent(id)}/convert`, { contact_id: contactId ?? null, notice }),
   )
 }

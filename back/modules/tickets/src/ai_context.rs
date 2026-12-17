@@ -283,3 +283,42 @@ impl aphel_sdk::ai_agents::AgentModeSource for ServiceMode {
             .map(|service| service.name))
     }
 }
+
+pub(crate) struct TicketFields;
+
+#[async_trait::async_trait]
+impl aphel_sdk::ai_fields::AiFieldScope for TicketFields {
+    fn applies_to(&self, record_type: &str) -> bool {
+        record_type == TICKET
+    }
+
+    async fn scope(
+        &self,
+        ctx: &Ctx<'_>,
+        record: &Value,
+        field: &str,
+    ) -> Result<aphel_sdk::ai_fields::FieldScope, AppError> {
+        use aphel_sdk::ai_fields::FieldScope;
+        let internal = is_internal(record);
+        Ok(match field {
+            "organization_id" | "requester_id" if internal => FieldScope::Skip,
+            "service_id" => match aphel_sdk::service_catalog::catalog(ctx) {
+                Some(catalog) => FieldScope::Only(
+                    catalog
+                        .active(ctx.pool())
+                        .await?
+                        .into_iter()
+                        .filter(|service| service.serves(internal))
+                        .map(|service| service.id.to_string())
+                        .collect(),
+                ),
+                None => FieldScope::Open,
+            },
+            _ => FieldScope::Open,
+        })
+    }
+}
+
+pub(crate) fn is_internal(ticket: &Value) -> bool {
+    ticket.get("kind").and_then(Value::as_str) == Some(aphel_sdk::tickets::KIND_INTERNAL)
+}

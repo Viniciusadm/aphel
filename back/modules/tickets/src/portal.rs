@@ -52,7 +52,9 @@ async fn services(ctx: &Ctx<'_>) -> Result<Vec<Value>, AppError> {
         .active(ctx.pool())
         .await?
         .into_iter()
-        .filter(|service| service.customer_requestable && !service.archived)
+        .filter(|service| {
+            service.customer_requestable && service.serves(false) && !service.archived
+        })
         .map(|service| {
             json!({
                 "id": service.id,

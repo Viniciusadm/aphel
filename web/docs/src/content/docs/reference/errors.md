@@ -986,6 +986,7 @@ Returned by `/api/console/v1` on `CONSOLE_HOST` and by `aphel tenants`.
 | `ticket_not_found_for_customer` | 404 | The customer has no ticket with that number (customer ticket tools of a bot conversation). |
 | `ticket_teach_invalid` | 422 | The proposal to apply from a teaching conversation has no service name. |
 | `ticket_parent_closed` | 422 | Sub-tickets can only be opened from an open ticket; reopen the parent first. |
+| `ticket_internal_without_company` | 422 | An internal ticket has no company and no requester; change its kind to a customer ticket first. |
 | `ticket_parent_locked` | 422 | The parent of a ticket cannot change. |
 | `ticket_portal_invalid_request` | 422 | The request from the customer area needs a short subject and, when given, one of the services customers can request. |
 | `ticket_task_not_completable` | 403 | The AI agent tried to complete a service task that is not marked `[IA]`; a person completes it. |

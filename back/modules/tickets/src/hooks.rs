@@ -17,10 +17,12 @@ use aphel_sdk::platform::domain::access::AccessScope;
 use aphel_sdk::platform::infrastructure::audit::MySqlAuditLog;
 use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
 use aphel_sdk::tickets::{
-    CHANNEL_INTERNAL, TICKET, TICKET_CANCELED, TICKET_REOPENED, TICKET_RESOLVED,
+    CHANNEL_INTERNAL, KIND_INTERNAL, KIND_REQUEST, TICKET, TICKET_CANCELED, TICKET_REOPENED,
+    TICKET_RESOLVED,
 };
 use aphel_sdk::workflow::{StageKind, WorkflowReader, changed_field, stage_change};
 
+pub(crate) const INTERNAL_WITHOUT_COMPANY: &str = "ticket_internal_without_company";
 pub(crate) const PARENT_LOCKED: &str = "ticket_parent_locked";
 pub(crate) const PARENT_CLOSED: &str = "ticket_parent_closed";
 
@@ -39,6 +41,79 @@ fn absent(values: &Map<String, Value>, key: &str) -> bool {
     values.get(key).is_none_or(Value::is_null)
 }
 
+fn refuse_internal_party(field: &str) -> AppError {
+    AppError::invalid_fields_code(
+        INTERNAL_WITHOUT_COMPANY,
+        "an internal ticket has no company and no requester",
+        vec![FieldViolation::new(
+            field,
+            "make it a customer ticket before choosing who it is for",
+        )],
+    )
+}
+
+async fn settle_kind(
+    ctx: &mut HookCtx<'_>,
+    mut saving: SavingRecord,
+) -> Result<SavingRecord, AppError> {
+    let creating = saving.draft.mode == WriteMode::Create;
+    let record_id = saving.draft.record.record_id;
+    let values = &mut saving.draft.values;
+    let wanted = values
+        .get("kind")
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    let current = if creating {
+        match uuid_in(values, "parent_id") {
+            Some(parent) => store::kind_of(ctx.tx, parent).await?,
+            None => None,
+        }
+    } else {
+        store::kind_of(ctx.tx, record_id).await?
+    };
+    let current = current.unwrap_or_else(|| KIND_REQUEST.to_owned());
+    let kind = wanted.unwrap_or_else(|| current.clone());
+    if creating || values.contains_key("kind") {
+        values.insert("kind".to_owned(), json!(kind));
+    }
+    if kind != KIND_INTERNAL {
+        if !creating && current == KIND_INTERNAL {
+            values.insert("no_reply".to_owned(), json!(false));
+        }
+        return Ok(saving);
+    }
+    let stored = if creating || current == KIND_INTERNAL {
+        (None, None)
+    } else {
+        store::party_of(ctx.tx, record_id).await?
+    };
+    for (field, stored) in [("organization_id", stored.0), ("requester_id", stored.1)] {
+        let given = values.get(field).and_then(Value::as_str);
+        if given.is_some() && given != stored.as_deref() {
+            return Err(refuse_internal_party(field));
+        }
+        values.insert(field.to_owned(), Value::Null);
+    }
+    values.insert("no_reply".to_owned(), json!(true));
+    if creating
+        && absent(values, "service_id")
+        && absent(values, "team_id")
+        && let Some(catalog) = aphel_sdk::service_catalog::catalog_in(ctx.services)
+    {
+        let teams: std::collections::BTreeSet<Uuid> = catalog
+            .active(ctx.pool)
+            .await?
+            .into_iter()
+            .filter(|service| service.serves(true) && !service.serves(false))
+            .filter_map(|service| service.team_id)
+            .collect();
+        if let (Some(team), 1) = (teams.first(), teams.len()) {
+            values.insert("team_id".to_owned(), json!(team.to_string()));
+        }
+    }
+    Ok(saving)
+}
+
 pub(crate) async fn prepare(
     ctx: &mut HookCtx<'_>,
     mut saving: SavingRecord,
@@ -52,6 +127,7 @@ pub(crate) async fn prepare(
     {
         draft.values.insert("no_reply".to_owned(), json!(false));
     }
+    let mut saving = settle_kind(ctx, saving).await?;
     if saving.draft.mode == WriteMode::Update {
         let saving = company_from_new_requester(ctx, saving).await?;
         return team_from_new_service(ctx, saving).await;

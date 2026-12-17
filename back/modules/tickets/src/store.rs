@@ -35,6 +35,26 @@ pub(crate) async fn team_of(tx: &mut Tx, id: Uuid) -> Result<Option<String>, App
     )
 }
 
+pub(crate) async fn kind_of(tx: &mut Tx, id: Uuid) -> Result<Option<String>, AppError> {
+    Ok(sqlx::query_scalar("SELECT kind FROM tickets WHERE id = ?")
+        .bind(id.to_string())
+        .fetch_optional(&mut **tx)
+        .await?)
+}
+
+pub(crate) async fn party_of(
+    tx: &mut Tx,
+    id: Uuid,
+) -> Result<(Option<String>, Option<String>), AppError> {
+    Ok(
+        sqlx::query_as("SELECT organization_id, requester_id FROM tickets WHERE id = ?")
+            .bind(id.to_string())
+            .fetch_optional(&mut **tx)
+            .await?
+            .unwrap_or_default(),
+    )
+}
+
 pub(crate) async fn organization_of(tx: &mut Tx, id: Uuid) -> Result<Option<String>, AppError> {
     Ok(
         sqlx::query_scalar::<_, Option<String>>("SELECT organization_id FROM tickets WHERE id = ?")
@@ -128,6 +148,7 @@ pub(crate) struct BoardRow {
     pub(crate) subject: String,
     pub(crate) channel: String,
     pub(crate) organization_id: Option<Uuid>,
+    pub(crate) kind: String,
     pub(crate) created_at: DateTime<Utc>,
 }
 
@@ -146,7 +167,7 @@ pub(crate) async fn board_rows(
         return Ok(Vec::new());
     }
     let mut builder = sqlx::QueryBuilder::<sqlx::MySql>::new(
-        "SELECT id, number, team_id, owner_id, service_id, stage_id, priority, subject, channel, organization_id, created_at \
+        "SELECT id, number, team_id, owner_id, service_id, stage_id, priority, subject, channel, organization_id, kind, created_at \
          FROM tickets WHERE deleted_at IS NULL AND id IN (",
     );
     id_list(&mut builder, ids);
@@ -162,6 +183,7 @@ pub(crate) async fn board_rows(
         String,
         String,
         Option<String>,
+        String,
         chrono::NaiveDateTime,
     );
     let parse = |value: Option<String>| value.and_then(|value| Uuid::parse_str(&value).ok());
@@ -182,6 +204,7 @@ pub(crate) async fn board_rows(
                 subject,
                 channel,
                 organization,
+                kind,
                 created,
             )| {
                 Some(BoardRow {
@@ -195,6 +218,7 @@ pub(crate) async fn board_rows(
                     subject,
                     channel,
                     organization_id: parse(organization),
+                    kind,
                     created_at: created.and_utc(),
                 })
             },

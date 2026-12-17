@@ -11,6 +11,9 @@ pub const KEY: &str = "service_catalog";
 pub const SERVICE: &str = "service_catalog.service";
 pub const READ: &str = "service_catalog.read";
 pub const MANAGE: &str = "service_catalog.manage";
+pub const AUDIENCE_CUSTOMER: &str = "customer";
+pub const AUDIENCE_INTERNAL: &str = "internal";
+pub const AUDIENCE_BOTH: &str = "both";
 pub const EXECUTION_MANUAL: &str = "manual";
 pub const EXECUTION_ASSISTED: &str = "assisted";
 pub const EXECUTION_AUTONOMOUS: &str = "autonomous";
@@ -26,6 +29,7 @@ pub struct CatalogService {
     pub required_info: Vec<String>,
     pub ai_instructions: Option<String>,
     pub customer_requestable: bool,
+    pub audience: String,
     pub tasks: Vec<String>,
     pub archived: bool,
 }
@@ -98,6 +102,14 @@ pub fn parse_task(line: &str) -> Option<ServiceTask> {
 }
 
 impl CatalogService {
+    pub fn serves(&self, internal: bool) -> bool {
+        match self.audience.as_str() {
+            AUDIENCE_INTERNAL => internal,
+            AUDIENCE_BOTH => true,
+            _ => !internal,
+        }
+    }
+
     pub fn task_templates(&self) -> Vec<ServiceTask> {
         let mut seen = std::collections::BTreeSet::new();
         self.tasks

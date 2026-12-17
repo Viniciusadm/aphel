@@ -24,6 +24,7 @@ export interface RecordPageModelOptions {
   record: RecordItem
   schema: FieldSchema
   fieldKeys?: string[]
+  summaryFields?: (record: RecordItem) => string[]
   readOnly?: boolean
   readOnlyFieldKeys?: string[]
   ownerField?: string
@@ -64,6 +65,7 @@ export function useRecordPageModel({
   back,
   tabs,
   timeline,
+  summaryFields,
 }: RecordPageModelOptions) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -132,7 +134,7 @@ export function useRecordPageModel({
     fields,
     viewLayout,
     visibleFields: layoutVisibleFields,
-    summaryFieldKeys: resource.summaryFields ?? [],
+    summaryFieldKeys: summaryFields?.(record) ?? resource.summaryFields ?? [],
     readOnly,
     readOnlyFieldKeys,
     back,

@@ -1,4 +1,4 @@
-import { Ban, BellRing, Inbox, MessageSquare, Paperclip, ShieldCheck, Ticket, Trash2, UserPlus, Users } from 'lucide-react'
+import { Ban, BellRing, Building2, Inbox, MessageSquare, Paperclip, ShieldCheck, Ticket, Trash2, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useSession } from '@/app/session/session-context'
@@ -29,6 +29,7 @@ import {
   AWAITING_CONTACT,
   NOT_TICKET,
   TRIAGE_PAGE_SIZE,
+  type NoticeKind,
   type RejectCategory,
   type SenderRule,
   type TriageTab,
@@ -193,10 +194,10 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
       },
     )
 
-  const openNotice = () =>
+  const openNotice = (notice: NoticeKind) =>
     convert.mutate(
-      { id: record.id, notice: true },
-      { onSuccess: () => notifySuccess(t('triage.done.notice')), onError: (error) => notifyError(error) },
+      { id: record.id, notice },
+      { onSuccess: () => notifySuccess(t(`triage.done.${notice}`)), onError: (error) => notifyError(error) },
     )
 
   const block = (pattern: string) =>
@@ -284,8 +285,12 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
             </DropdownMenu>
           </>
         )}
-        <Button size="sm" variant="outline" disabled={busy} title={t('triage.actions.noticeHelp')} onClick={openNotice}>
+        <Button size="sm" variant="outline" disabled={busy} title={t('triage.actions.internalHelp')} onClick={() => openNotice('internal')}>
           <BellRing aria-hidden="true" />
+          {t('triage.actions.internal')}
+        </Button>
+        <Button size="sm" variant="outline" disabled={busy} title={t('triage.actions.noticeHelp')} onClick={() => openNotice('notice')}>
+          <Building2 aria-hidden="true" />
           {t('triage.actions.notice')}
         </Button>
         {sender && (

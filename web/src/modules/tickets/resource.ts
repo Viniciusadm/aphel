@@ -1,5 +1,5 @@
 import { LifeBuoy } from 'lucide-react'
-import { registerRecordResource } from '@/sdk'
+import { registerRecordResource, type RecordItem } from '@/sdk'
 
 export const TICKET_RECORD_TYPE = 'tickets.ticket'
 export const COMPANY_RECORD_TYPE = 'organizations.organization'
@@ -37,6 +37,8 @@ export const ticketResource = registerRecordResource({
   detailPath: (id) => `${TICKETS_PATH}/${encodeURIComponent(id)}`,
 })
 
+export const CUSTOMER_SUMMARY = ticketResource.summaryFields ?? []
+
 export const TICKET_CREATE_LAYOUT = [
   'subject',
   'description',
@@ -49,11 +51,29 @@ export const TICKET_CREATE_LAYOUT = [
   'owner_id',
 ]
 
+export const KIND_INTERNAL = 'internal'
+export const SERVICE_RECORD_TYPE = 'service_catalog.service'
+
+export function isInternal(record: RecordItem): boolean {
+  return record.kind === KIND_INTERNAL
+}
+
+export function serviceFilter(internal: boolean) {
+  return { [SERVICE_RECORD_TYPE]: { 'filter[audience][in]': internal ? 'internal,both' : 'customer,both' } }
+}
+
+export const INTERNAL_SUMMARY = ['number', 'stage_id', 'priority', 'service_id', 'team_id', 'owner_id', 'sender', 'channel', 'parent_id', 'created_at']
+
+export const INTERNAL_CREATE_LAYOUT = ['subject', 'description', 'service_id', 'priority', 'team_id', 'owner_id']
+
 export const TICKET_PHONE_LAYOUT = ['requester_id', 'organization_id', 'subject', 'description', 'service_id', 'priority']
 
 export const SUBTICKET_LAYOUT = ['subject', 'description', 'service_id', 'team_id', 'owner_id', 'priority']
 
 export const READ_ONLY_KEYS = [
+  'kind',
+  'no_reply',
+  'sender',
   'number',
   'root_id',
   'parent_id',

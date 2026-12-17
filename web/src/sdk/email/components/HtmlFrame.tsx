@@ -10,8 +10,9 @@ const REMOTE_IMAGE_PATTERN = /<img[^>]+src\s*=\s*["']?\s*(https?:)?\/\//i
 
 function frameDocument(html: string, allowRemoteImages: boolean): string {
   const images = allowRemoteImages ? 'data: https: http:' : 'data:'
+  const hidden = allowRemoteImages ? '' : 'img:not([src^="data:"]){display:none}'
   const policy = `default-src 'none'; img-src ${images}; style-src 'unsafe-inline'; font-src data:`
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><base target="_blank"><style>html,body{margin:0;padding:0;background:#fff;color:#111;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;overflow-wrap:anywhere}body{padding:12px}img{max-width:100%;height:auto}table{max-width:100%}pre{white-space:pre-wrap}</style></head><body>${html}</body></html>`
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><base target="_blank"><style>html,body{margin:0;padding:0;background:#fff;color:#111;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;overflow-wrap:anywhere}body{padding:12px}img{max-width:100%;height:auto}table{max-width:100%}pre{white-space:pre-wrap}${hidden}</style></head><body>${html}</body></html>`
 }
 
 export interface HtmlFrameProps {

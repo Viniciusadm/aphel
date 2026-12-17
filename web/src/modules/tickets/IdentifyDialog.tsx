@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { formatNationalNumber, resolvePhoneCountry, splitPhoneNumber } from '@/components/fields/lib/phone'
 import { Button } from '@/components/ui/button'
 import { Notice } from '@/components/ui/notice'
+import { isInternal } from './resource'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { formatStoredTextMask } from '@/lib/text-mask'
 import type { RecordSlotProps } from '@/kernel/modules/slots'
@@ -139,10 +140,11 @@ export function IdentifyTrigger({ onClick, disabled }: { onClick: () => void; di
 export function IdentifyCard({ record, readOnly }: RecordSlotProps) {
   const t = useModuleTranslation('tickets')
   const [open, setOpen] = useState(false)
-  if (record.no_reply) {
+  if (record.no_reply && !open && (isInternal(record) || readOnly || record.organization_id)) {
     return (
       <Notice>
-        <strong className="font-medium">{t('detail.noReply')}.</strong> {t('detail.noReplyHelp')}
+        <strong className="font-medium">{t(isInternal(record) ? 'detail.internal' : 'detail.noReply')}.</strong>{' '}
+        {t(isInternal(record) ? 'detail.internalHelp' : 'detail.noReplyHelp')}
       </Notice>
     )
   }

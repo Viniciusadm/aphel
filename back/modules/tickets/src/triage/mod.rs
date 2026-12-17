@@ -1,5 +1,6 @@
 pub(crate) mod digest;
 pub(crate) mod http;
+mod mentioned;
 pub(crate) mod split;
 mod store;
 
@@ -33,7 +34,7 @@ use aphel_sdk::platform::domain::fields::FieldType;
 use aphel_sdk::platform::infrastructure::audit::MySqlAuditLog;
 use aphel_sdk::platform::infrastructure::events::MySqlEventPublisher;
 use aphel_sdk::records::GenericRecordHandler;
-use aphel_sdk::tickets::{INBOUND, TRIAGE};
+use aphel_sdk::tickets::{INBOUND, KIND_INTERNAL, KIND_REQUEST, TRIAGE};
 
 use crate::intake::NewTicket;
 use crate::labels;
@@ -46,8 +47,10 @@ pub(crate) const CATEGORY_SPAM: &str = "spam";
 pub(crate) const CATEGORY_PROMOTION: &str = "promotion";
 pub(crate) const CATEGORY_UNRELATED: &str = "unrelated";
 pub(crate) const CATEGORY_NOTICE: &str = "notice";
-pub(crate) const CATEGORIES: [&str; 5] = [
+pub(crate) const CATEGORY_INTERNAL: &str = "internal";
+pub(crate) const CATEGORIES: [&str; 6] = [
     CATEGORY_REQUEST,
+    CATEGORY_INTERNAL,
     CATEGORY_NOTICE,
     CATEGORY_SPAM,
     CATEGORY_PROMOTION,
@@ -163,7 +166,8 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
             "Category",
             &[
                 (CATEGORY_REQUEST, "Request"),
-                (CATEGORY_NOTICE, "Notice"),
+                (CATEGORY_INTERNAL, "Notice to the company"),
+                (CATEGORY_NOTICE, "Notice about a customer"),
                 (CATEGORY_SPAM, "Spam"),
                 (CATEGORY_PROMOTION, "Promotion"),
                 (CATEGORY_UNRELATED, "Unrelated"),
@@ -207,7 +211,7 @@ pub(crate) fn ai_rule() -> AiFieldDefault {
         "category",
         AiFieldKind::Classify,
         80,
-        "Whether the message asks the team for something. request: someone asks for a service, a document, information or help, reports a problem, or answers about an ongoing matter. notice: nobody expects an answer, but the team has to know or do something: invoices and payment reminders from suppliers the team uses, subscriptions, plans or prices about to change or be renewed, security alerts and account messages, expirations, deadlines, changes in the hours or terms of a supplier, results and progress of filings, notices from public bodies. Automatic messages and no-reply addresses are notices when they are about something the team or its customers have or use. spam: unsolicited or fraudulent messages, phishing, scams. promotion: offers, advertising, newsletters, invitations to events and webinars, sales pitches. unrelated: anything else that needs no action and informs nothing, such as thanks with nothing to do or messages for someone else. When unsure between request and something else, answer request; when unsure between notice and promotion, answer notice, unless it only sells something.",
+        "Whether the message asks the team for something. request: someone asks for a service, a document, information or help, reports a problem, or answers about an ongoing matter. internal: nobody expects an answer, but it is about the company that received it and the team has to know or do something: invoices and payment reminders from suppliers it uses, its subscriptions, plans or prices about to change or be renewed, security alerts and account messages, its certificates expiring, changes in the hours or terms of a supplier, announcements. notice: nobody expects an answer either, but it is about one of the customers: results and progress of a customer's filing, a notice from a public body about a customer, a document issued or cancelled for a customer. Automatic messages and no-reply addresses are internal or notice when they are about something the company or its customers have or use. spam: unsolicited or fraudulent messages, phishing, scams. promotion: offers, advertising, newsletters, invitations to events and webinars, sales pitches. unrelated: anything else that needs no action and informs nothing, such as thanks with nothing to do or messages for someone else. When unsure between request and something else, answer request; when unsure between internal and notice, answer notice if a customer is named, otherwise internal; when unsure between these and promotion, answer internal, unless it only sells something.",
     )
 }
 
@@ -489,7 +493,7 @@ async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), A
     let stored = text(&record, "reason");
     let category = decided.unwrap_or(match stored {
         Some(REASON_BULK) => CATEGORY_PROMOTION,
-        Some(REASON_AUTOMATIC) => CATEGORY_NOTICE,
+        Some(REASON_AUTOMATIC) => CATEGORY_INTERNAL,
         _ => CATEGORY_REQUEST,
     });
     let by_ai = reason.is_some() && decided.is_some();
@@ -502,8 +506,13 @@ async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), A
         .map(str::to_owned)
         .or_else(|| reason.map(str::to_owned))
         .unwrap_or_else(|| REASON_AI.to_owned());
-    if category == CATEGORY_NOTICE {
-        return open_notice(ctx, id, &record, &reason).await;
+    if category == CATEGORY_NOTICE || category == CATEGORY_INTERNAL {
+        let about = match category {
+            _ if decided.is_none() => About::Unsure,
+            CATEGORY_INTERNAL => About::Company,
+            _ => About::Customer,
+        };
+        return open_notice(ctx, id, &record, &reason, about).await;
     }
     if category != CATEGORY_REQUEST {
         ctx.update_record(
@@ -538,11 +547,27 @@ async fn conclude(ctx: &Ctx<'_>, id: Uuid, reason: Option<&str>) -> Result<(), A
     Ok(())
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum About {
+    Company,
+    Customer,
+    Unsure,
+}
+
+fn sender_of(record: &Value) -> Option<String> {
+    let address = text(record, "sender")?;
+    Some(match text(record, "sender_name") {
+        Some(name) if name != address => format!("{name} <{address}>"),
+        _ => address.to_owned(),
+    })
+}
+
 pub(crate) async fn open_notice(
     ctx: &Ctx<'_>,
     id: Uuid,
     record: &Value,
     reason: &str,
+    about: About,
 ) -> Result<(), AppError> {
     let conversation_id = text(record, "conversation_id").and_then(|id| Uuid::parse_str(id).ok());
     let subject = text(record, "subject").unwrap_or_default();
@@ -550,6 +575,15 @@ pub(crate) async fn open_notice(
     let message = split::full_text(ctx, conversation_id, excerpt).await;
     let attached =
         split::attachments(ctx, conversation_id, split::SPLIT_FILES, split::SPLIT_BYTES).await;
+    let contact = text(record, "contact_id").map(str::to_owned);
+    let company = match about {
+        About::Company => None,
+        _ => match crate::intake::company_of(ctx, contact.as_deref()).await? {
+            Some(company) => Some(company),
+            None => mentioned::company(ctx, &format!("{subject}\n{message}")).await?,
+        },
+    };
+    let internal = about == About::Company || (about == About::Unsure && company.is_none());
     let ticket = crate::intake::open_ticket(
         ctx,
         NewTicket {
@@ -557,9 +591,16 @@ pub(crate) async fn open_notice(
             subject,
             description: &with_files(message, &attached.names),
             channel: text(record, "channel").unwrap_or("other"),
-            requester: text(record, "contact_id").map(str::to_owned),
+            requester: contact.filter(|_| !internal),
             service: None,
             no_reply: true,
+            kind: if internal {
+                KIND_INTERNAL
+            } else {
+                KIND_REQUEST
+            },
+            organization: company,
+            sender: sender_of(record),
         },
     )
     .await?;
@@ -573,7 +614,7 @@ pub(crate) async fn open_notice(
         id,
         json!({
             "status": STATUS_CONVERTED,
-            "category": CATEGORY_NOTICE,
+            "category": if internal { CATEGORY_INTERNAL } else { CATEGORY_NOTICE },
             "reason": reason,
             "ticket_id": ticket.map(|ticket| ticket.to_string()),
         }),
@@ -623,6 +664,9 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
                     requester: Some(contact.to_owned()),
                     service: Some(part.service_id),
                     no_reply: false,
+                    kind: KIND_REQUEST,
+                    organization: None,
+                    sender: None,
                 },
             )
             .await?;
@@ -640,6 +684,9 @@ async fn convert(ctx: &Ctx<'_>, record: &Value, contact: &str) -> Result<Option<
                     requester: Some(contact.to_owned()),
                     service: parts.first().map(|part| part.service_id),
                     no_reply: false,
+                    kind: KIND_REQUEST,
+                    organization: None,
+                    sender: None,
                 },
             )
             .await?,

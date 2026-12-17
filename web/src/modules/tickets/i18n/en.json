@@ -14,13 +14,16 @@
   },
   "dialog": {
     "title": "New ticket",
-    "description": "Picking the service fills in the team and the priority."
+    "description": "Picking the service fills in the team and the priority.",
+    "internalDescription": "The team's own work, with no company and no requester."
   },
   "detail": {
     "back": "Tickets",
     "subticket": "Open sub-ticket",
     "noReply": "Notice, no reply",
-    "noReplyHelp": "The sender expects no reply. Automations and AI agents do not write to them."
+    "noReplyHelp": "The sender expects no reply. Automations and AI agents do not write to them.",
+    "internal": "Internal ticket",
+    "internalHelp": "The team's own work, with no company. Automations and AI agents do not write to the sender."
   },
   "subticket": {
     "title": "Open sub-ticket",
@@ -28,7 +31,8 @@
   },
   "errors": {
     "parentClosed": "This ticket is already resolved or canceled. Reopen it before opening a sub-ticket.",
-    "parentLocked": "The parent ticket cannot change. Open a new sub-ticket from the right ticket."
+    "parentLocked": "The parent ticket cannot change. Open a new sub-ticket from the right ticket.",
+    "internalWithoutCompany": "An internal ticket has no company and no requester. Use “It is from a customer” before choosing."
   },
   "phone": {
     "action": "Incoming call",
@@ -56,7 +60,8 @@
       "critical": "Critical",
       "warning": "At risk",
       "byStage": "By stage",
-      "stagesTitle": "Open by stage"
+      "stagesTitle": "Open by stage",
+      "internal": "Internal"
     },
     "byTeam": {
       "team": "Team",
@@ -121,10 +126,11 @@
     },
     "categories": {
       "request": "Request",
-      "notice": "Notice",
+      "notice": "Notice about a customer",
       "spam": "Spam",
       "promotion": "Offer or advertising",
-      "unrelated": "Unrelated"
+      "unrelated": "Unrelated",
+      "internal": "Internal"
     },
     "reasons": {
       "blocked_sender": "Blocked sender",
@@ -148,8 +154,10 @@
       "blockDomain": "Block all of {{domain}}",
       "conversation": "View conversation",
       "dismiss": "Dismiss",
-      "notice": "Notice, no reply",
-      "noticeHelp": "Opens an internal ticket. Nobody gets an answer, not from automations nor from the AI."
+      "notice": "Notice about a customer",
+      "noticeHelp": "Opens a ticket for the company named in the message. Nobody gets a reply.",
+      "internal": "It is internal",
+      "internalHelp": "Opens a ticket for the team's own work, with no company: invoice, subscription, account alert. Nobody gets a reply."
     },
     "done": {
       "converted": "Ticket opened.",
@@ -157,7 +165,8 @@
       "rejected": "Marked as not a request.",
       "dismissed": "Message dismissed.",
       "blocked": "{{pattern}} blocked. Its messages left the triage.",
-      "notice": "Ticket opened as a notice, with no reply to the sender."
+      "notice": "Ticket opened as a notice, with no reply.",
+      "internal": "Internal ticket opened."
     },
     "senders": {
       "open": "Senders",
@@ -173,7 +182,7 @@
       "remove": "Remove"
     },
     "help": {
-      "notTicket": "Messages triage did not turn into tickets: spam, offers and unrelated. If one is a request, use It is a request; if it is a notice the team has to follow up (invoice, subscription, expiration), use Notice. The AI learns from the correction.",
+      "notTicket": "Messages triage did not turn into tickets: spam, offers and unrelated. If one is a request, use It is a request; if it is a notice to the team (invoice, subscription, expiration), It is internal; if it is about a customer company, Notice about a customer. The AI learns from the correction.",
       "awaitingContact": "Requests from senders with no contact on file. Use Identify with AI to find out who wrote and from which company, or link an existing contact."
     },
     "why": "Why:",
@@ -208,7 +217,7 @@
       "title": "Triage",
       "description": "A filter before the ticket opens. What is not a request waits in AI review for someone to check.",
       "enabled": "Sort messages before opening a ticket",
-      "enabledHelp": "Blocked senders are sorted by rule; the AI sorts the rest into request, notice, spam, offer or unrelated. Notices become tickets with no reply to the sender.",
+      "enabledHelp": "Blocked senders are sorted by rule; the AI sorts the rest into request, internal, notice about a customer, spam, offer or unrelated. Internal messages and notices become tickets with no reply to the sender.",
       "automatic": "Automatic senders",
       "automaticHelp": "One address start per line, such as noreply. The AI reads the emails from these addresses to tell notices from offers; when unsure, it opens a ticket with no reply.",
       "senders": "Blocked and allowed senders are set while reviewing the sorted messages.",
@@ -324,5 +333,23 @@
   },
   "permissions": {
     "tickets.triage": "Triage tickets"
+  },
+  "kind": {
+    "label": "Ticket kind",
+    "request": "From a customer",
+    "internal": "Internal",
+    "all": "All",
+    "customers": "From customers",
+    "internals": "Internal",
+    "toInternal": "Mark as internal",
+    "toInternalHelp": "The ticket becomes the team's own work: the company and the requester are removed and nobody gets a reply.",
+    "toCustomer": "It is from a customer",
+    "toCustomerHelp": "Choose who this ticket is for. Both fields can wait.",
+    "company": "Company",
+    "requester": "Requester",
+    "cancel": "Cancel",
+    "save": "Save",
+    "madeInternal": "Ticket marked as internal.",
+    "madeCustomer": "Ticket marked as a customer ticket."
   }
 }

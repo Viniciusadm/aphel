@@ -5,10 +5,12 @@ mod store;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use aphel_kernel::errors::AppError;
-use aphel_kernel::modules::{AppBuilder, Manifest, Migration, Module};
+use aphel_kernel::modules::{AppBuilder, DEFAULT_PRIORITY, Manifest, Migration, Module};
+use aphel_kernel::records::RecordSaving;
 use aphel_sdk::platform::application::fields::builtin::{
     field, priority_field, timestamps, with_fields,
 };
@@ -20,8 +22,8 @@ use aphel_sdk::platform::domain::fields::FieldType;
 use aphel_sdk::platform::modules::builder::APHEL_VERSION;
 use aphel_sdk::records::GenericRecordHandler;
 use aphel_sdk::service_catalog::{
-    CatalogService, EXECUTION_ASSISTED, EXECUTION_AUTONOMOUS, EXECUTION_MANUAL, KEY, MANAGE, READ,
-    SERVICE, ServiceCatalog,
+    AUDIENCE_BOTH, AUDIENCE_CUSTOMER, AUDIENCE_INTERNAL, CatalogService, EXECUTION_ASSISTED,
+    EXECUTION_AUTONOMOUS, EXECUTION_MANUAL, KEY, MANAGE, READ, SERVICE, ServiceCatalog,
 };
 
 const TABLE: &str = "service_catalog_services";
@@ -82,6 +84,16 @@ fn definition() -> Result<EntityDefinition, AppError> {
                 Some("#8250df"),
             ),
         )
+        .system_field(
+            field("audience", labels("Who it is for"), FieldType::Select)?
+                .with_option(AUDIENCE_CUSTOMER, labels("Customers"), Some("#1f6feb"))
+                .with_option(AUDIENCE_INTERNAL, labels("Internal"), Some("#6e7781"))
+                .with_option(
+                    AUDIENCE_BOTH,
+                    labels("Customers and internal"),
+                    Some("#1a7f37"),
+                ),
+        )
         .system_field(field(
             "required_info",
             labels("Required information"),
@@ -138,6 +150,11 @@ impl Module for ServiceCatalogModule {
                 "add service tasks",
                 include_str!("../migrations/0002_service_tasks.sql"),
             ))
+            .migration(Migration::new(
+                3,
+                "who a service is for",
+                include_str!("../migrations/0003_service_audience.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -151,6 +168,22 @@ impl Module for ServiceCatalogModule {
                 Arc::new(section::ServicesSection::new(pool.clone()))
             }),
         ));
+        app.filter(RecordSaving, DEFAULT_PRIORITY, |_ctx, mut saving| {
+            Box::pin(async move {
+                if saving.record_type.as_str() == SERVICE {
+                    let values = &mut saving.draft.values;
+                    for (field, default) in [
+                        ("customer_requestable", json!(false)),
+                        ("audience", json!(AUDIENCE_CUSTOMER)),
+                    ] {
+                        if values.get(field).is_none_or(Value::is_null) {
+                            values.insert(field.to_owned(), default);
+                        }
+                    }
+                }
+                Ok(saving)
+            })
+        });
         app.permission(PermissionDefinition::record(Permission::from_static(READ)))
             .grant_to(["admin", "manager", "member"]);
         app.permission(PermissionDefinition::administrative(

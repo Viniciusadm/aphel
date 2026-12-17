@@ -37,7 +37,7 @@ use aphel_sdk::platform::domain::access::{Permission, PermissionDefinition};
 use aphel_sdk::platform::domain::fields::FieldType;
 use aphel_sdk::platform::modules::builder::APHEL_VERSION;
 use aphel_sdk::records::GenericRecordHandler;
-use aphel_sdk::tickets::{CREATE, DELETE, KEY, READ, TICKET, UPDATE};
+use aphel_sdk::tickets::{CREATE, DELETE, KEY, KIND_INTERNAL, KIND_REQUEST, READ, TICKET, UPDATE};
 use aphel_sdk::workflow::{
     DefaultStage, StageKind, StagedMapping, StagedTable, WorkflowRecordTypes, WorkflowTraits,
 };
@@ -157,6 +157,12 @@ pub(crate) fn definition() -> Result<EntityDefinition, AppError> {
                 RecordType::COMPANY.as_str(),
             )?)
             .system_field(channel)
+            .system_field(
+                field("kind", labels("Kind"), FieldType::Select)?
+                    .with_option(KIND_REQUEST, labels("From a customer"), Some("#1f6feb"))
+                    .with_option(KIND_INTERNAL, labels("Internal ticket"), Some("#6e7781")),
+            )
+            .system_field(field("sender", labels("Sent by"), FieldType::Text)?.searchable())
             .system_field(field("no_reply", labels("Notice"), FieldType::Checkbox)?)
             .system_field(record_field(
                 "service_id",
@@ -326,6 +332,11 @@ impl Module for TicketsModule {
                 "mark tickets that expect no reply",
                 include_str!("../migrations/0004_add_ticket_no_reply.sql"),
             ))
+            .migration(Migration::new(
+                5,
+                "requests and internal tickets",
+                include_str!("../migrations/0005_ticket_kind.sql"),
+            ))
     }
 
     fn register(&self, app: &mut AppBuilder) -> Result<(), AppError> {
@@ -343,6 +354,9 @@ impl Module for TicketsModule {
             triage::SenderVerdicts,
         ));
         app.contribute::<dyn aphel_sdk::messaging::SilentConversations>(Arc::new(triage::Notices));
+        app.contribute::<dyn aphel_sdk::ai_fields::AiFieldScope>(Arc::new(
+            ai_context::TicketFields,
+        ));
         app.contribute::<dyn aphel_sdk::sla::SlaExemption>(Arc::new(triage::Notices));
         app.contribute(Arc::new(widgets::BRIEF_AI_TASK));
         app.contribute(Arc::new(teach::AI_TASK));
