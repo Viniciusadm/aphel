@@ -43,7 +43,8 @@
     "autonomous": "Agent work",
     "outcomes": {
       "resolved": "resolved",
-      "handoff": "back to the team"
+      "handoff": "back to the team",
+      "waiting_reply": "waiting for the requester"
     },
     "introAutonomous": "In this service the agent works alone and may act with the allowed tools; actions that change data may wait for approval. You can also ask for an analysis.",
     "stepErrors": {
@@ -164,6 +165,7 @@
       "running": "Agent working…",
       "waiting": "Reply waiting for approval",
       "resolved": "Agent handled it",
+      "waiting_reply": "Agent asked and is waiting for the answer",
       "handoff": "Agent handed it to the team",
       "failed": "The agent did not finish"
     },

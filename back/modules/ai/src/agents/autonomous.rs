@@ -9,8 +9,8 @@ use uuid::Uuid;
 use crate::agents::AUTONOMOUS_TASK;
 use crate::agents::engine::{self, HeldCall, Limits, Recorder, StepRecord};
 use crate::agents::model::{
-    Agent, AutonomousOutput, OUTCOME_HANDOFF, OUTCOME_RESOLVED, RUN_RUNNING, RUN_WAITING, Run,
-    STEP_APPROVED, STEP_REFUSED, STEP_TOOL, STEP_WAITING,
+    Agent, AutonomousOutput, OUTCOME_HANDOFF, OUTCOME_RESOLVED, OUTCOME_WAITING_REPLY, RUN_RUNNING,
+    RUN_WAITING, Run, STEP_APPROVED, STEP_REFUSED, STEP_TOOL, STEP_WAITING,
 };
 use crate::agents::runner::{self, DATA_RULE};
 use crate::agents::service::tier_of;
@@ -27,6 +27,7 @@ use aphel_sdk::approvals::{
     ApprovalMomentDefinition, ApprovalMomentSource, ApprovalStatus, ApprovalSubmission,
     MomentTarget, SubmissionOutcome, approval_gate,
 };
+use aphel_sdk::messaging::{HANDLER_KEY, MESSAGE_RECEIVED, MESSAGE_SENT};
 use aphel_sdk::platform::application::fields::WriteMode;
 use aphel_sdk::platform::application::shared::{
     DomainEvent, EventConsumer, Job, JobContext, JobHandler, JobQueue, RecordRef, RecordType,
@@ -48,6 +49,8 @@ const BUSY_RETRIES: u32 = 288;
 const ARRIVED: &str = "document_arrived";
 const NOT_ARRIVED: &str = "document_not_arrived";
 const TAUGHT: &str = "taught";
+const REPLIED: &str = "requester_replied";
+const MAX_RUNS_WITH_REPLIES: i64 = 10;
 const RESUMES_CONSUMER: &str = "ai_agents.resumes";
 const RESUME_DELAY_MINUTES: i64 = 1;
 pub(crate) const ACTION_MOMENT: &str = "ai_agent_action";
@@ -325,6 +328,11 @@ async fn follow_up(ctx: &Ctx<'_>, mut payload: FollowUpPayload) -> Result<(), Ap
 Nothing from your earlier runs is in tool_findings: look up the record's state and search the knowledge base again, \
 then continue the request as your instructions say, answering the client when you now have what you need."
             .to_owned()
+    } else if payload.event == REPLIED {
+        "The requester has just answered what you asked them in an earlier run on this record; their answer is in the record's conversation. \
+Continue the request as your instructions say, with everything they have said so far, and do not ask again for what they already answered. \
+Nothing from your earlier runs is in tool_findings, so look up the record's state again before acting."
+            .to_owned()
     } else if payload.event == NOT_ARRIVED {
         format!(
             "A document you were waiting for in an earlier run on this record did not reach the library within {WAIT_HOURS} hours. \
@@ -506,7 +514,7 @@ fn output_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "outcome": { "type": "string", "enum": [OUTCOME_RESOLVED, OUTCOME_HANDOFF] },
+            "outcome": { "type": "string", "enum": [OUTCOME_RESOLVED, OUTCOME_WAITING_REPLY, OUTCOME_HANDOFF] },
             "summary": { "type": "string" },
             "note": { "type": "string" }
         },
@@ -649,7 +657,8 @@ When there is nothing more you can do, answer only with the word done."
         vec![AiMessage::user(engine::with_findings(
             &format!(
                 "{record}\n\nYour work on this record is over. Report what happened: \
-outcome: resolved when the record's request was fully handled, handoff when a person must continue; \
+outcome: resolved when the record's request was fully handled; waiting_reply when in this run you asked the requester for something \
+and you can continue by yourself once they answer; handoff when a person must continue; \
 summary: what you did, in up to 80 words; note: for the team, what is left to do and why, or an empty string."
             ),
             &findings,
@@ -658,7 +667,20 @@ summary: what you did, in up to 80 words; note: for the team, what is left to do
         output_schema(),
     )
     .await?;
-    output.outcome = verdict(ctx, agent, run, &output.outcome).await?.to_owned();
+    let asked = findings.iter().any(|finding| {
+        finding.get("result").is_some()
+            && finding
+                .get("tool")
+                .and_then(Value::as_str)
+                .and_then(|tool| toolbox.find_key(tool))
+                .is_some_and(|entry| entry.spec.effect == Effect::External)
+    });
+    let waits = asked && output.outcome == OUTCOME_WAITING_REPLY;
+    output.outcome = match verdict(ctx, agent, run, &output.outcome).await? {
+        OUTCOME_HANDOFF if waits => OUTCOME_WAITING_REPLY,
+        verdict => verdict,
+    }
+    .to_owned();
     if output.outcome == OUTCOME_RESOLVED {
         store::clear_waits(ctx.pool(), &run.record_type, run.record_id).await?;
     } else {
@@ -957,13 +979,28 @@ impl EventConsumer for Resumes {
     }
 
     fn accepts(&self, event_type: &str) -> bool {
-        event_type == aphel_sdk::ai_agents::RESUME_REQUESTED
+        [
+            aphel_sdk::ai_agents::RESUME_REQUESTED,
+            MESSAGE_RECEIVED,
+            MESSAGE_SENT,
+        ]
+        .contains(&event_type)
     }
 
     async fn consume(&self, event: &DomainEvent) -> Result<(), AppError> {
         let Some(record) = event.record.as_ref() else {
             return Ok(());
         };
+        let filled = |key: &str| event.payload.get(key).is_some_and(|value| !value.is_null());
+        let received = event.event_type == MESSAGE_RECEIVED;
+        let sent = event.event_type == MESSAGE_SENT;
+        if sent && !filled("sent_by_user_id")
+            || received
+                && (filled(HANDLER_KEY)
+                    || event.payload.get("automatic").and_then(Value::as_bool) == Some(true))
+        {
+            return Ok(());
+        }
         let state = aphel_sdk::runtime()?;
         let scope = AccessScope::system();
         let ctx = Ctx::from_state(state.as_ref(), &scope).await?;
@@ -979,10 +1016,20 @@ impl EventConsumer for Resumes {
             record_id: record.record_id,
             agent_id: last.agent_id,
             document: Value::Null,
-            event: TAUGHT.to_owned(),
+            event: if received { REPLIED } else { TAUGHT }.to_owned(),
             retries: 0,
         };
+        let spent = received
+            && store::runs_in_mode(ctx.pool(), record_type, record.record_id, mode()).await?
+                >= MAX_RUNS_WITH_REPLIES;
         let mut tx = ctx.begin().await?;
+        if received || sent {
+            let waiting = store::take_reply_wait(&mut tx, last.id).await?;
+            if !waiting || sent || spent {
+                tx.commit().await?;
+                return Ok(());
+            }
+        }
         enqueue_follow_up(&ctx, &mut tx, &payload, RESUME_DELAY_MINUTES).await?;
         tx.commit().await?;
         Ok(())

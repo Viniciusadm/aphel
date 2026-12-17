@@ -43,7 +43,8 @@
     "autonomous": "Trabalho do agente",
     "outcomes": {
       "resolved": "resolvido",
-      "handoff": "com a equipe"
+      "handoff": "com a equipe",
+      "waiting_reply": "aguardando o solicitante"
     },
     "introAutonomous": "Neste serviço o agente trabalha sozinho e pode agir com as ferramentas permitidas; ações que mudam dados podem esperar aprovação. Você também pode pedir uma análise.",
     "stepErrors": {
@@ -164,6 +165,7 @@
       "running": "Agente analisando…",
       "waiting": "Resposta aguardando aprovação",
       "resolved": "Agente atendeu",
+      "waiting_reply": "Agente perguntou e aguarda a resposta",
       "handoff": "Agente passou para a equipe",
       "failed": "O agente não terminou"
     },

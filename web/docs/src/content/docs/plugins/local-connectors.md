@@ -73,4 +73,4 @@ let result: serde_json::Value = ctx.invoke("connectors.query", json!({
 | `connector_id` | Optional: ask a specific connector; otherwise any online connector with the source configured answers. |
 | `timeout_seconds` | 8 by default, up to 60. A route or hook has its own call time, so keep it short there; scheduled jobs can wait longer. |
 
-Errors: `connector_offline` when no online connector has the source configured, `connector_query_timeout` when none answers in time, `connector_query_failed` with the source's own error. Up to 10,000 rows are returned.
+Errors: `connector_offline` when no online connector has the source configured, `connector_query_timeout` when none answers in time, `connector_query_failed` with the source's own error. Up to 10,000 rows are returned. Aphel keeps the request in its log for 7 days, but not the rows: they are erased as soon as they are delivered.

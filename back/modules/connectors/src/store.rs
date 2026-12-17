@@ -527,6 +527,14 @@ pub(crate) async fn finish_request(
         > 0)
 }
 
+pub(crate) async fn clear_result(pool: &Db, id: Uuid) -> Result<(), AppError> {
+    sqlx::query("UPDATE connector_requests SET result = NULL WHERE id = ?")
+        .bind(id.to_string())
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 pub(crate) async fn expire_request(pool: &Db, id: Uuid, at: DateTime<Utc>) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE connector_requests SET status = ?, finished_at = ? WHERE id = ? AND status IN (?, ?)",

@@ -976,6 +976,7 @@ pub(crate) async fn query(ctx: &Ctx<'_>, request: QueryRequest) -> Result<QueryR
             .await?
             .ok_or_else(|| AppError::not_found_code(REQUEST_NOT_FOUND, "request not found"))?;
         if current.status == REQUEST_DONE {
+            store::clear_result(ctx.pool(), pending.id).await?;
             return serde_json::from_value(current.result.unwrap_or(json!({ "rows": [] })))
                 .map_err(|error| AppError::Internal(format!("invalid connector result: {error}")));
         }

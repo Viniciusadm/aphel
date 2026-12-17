@@ -5,7 +5,7 @@ use sqlx::mysql::MySqlRow;
 use sqlx::types::Json;
 use uuid::Uuid;
 
-use crate::agents::model::{Agent, Run, Step};
+use crate::agents::model::{Agent, OUTCOME_HANDOFF, OUTCOME_WAITING_REPLY, Run, Step};
 use aphel_kernel::errors::AppError;
 use aphel_sdk::platform::database::Db;
 use aphel_sdk::platform::database::transaction::Tx;
@@ -433,21 +433,43 @@ pub(crate) async fn take_waits(
     Ok(waits)
 }
 
-pub(crate) async fn has_run_in_mode(
+pub(crate) async fn take_reply_wait(tx: &mut Tx, run_id: Uuid) -> Result<bool, AppError> {
+    Ok(sqlx::query(
+        "UPDATE ai_agent_runs SET output = JSON_SET(output, '$.outcome', ?) \
+         WHERE id = ? AND JSON_UNQUOTE(JSON_EXTRACT(output, '$.outcome')) = ?",
+    )
+    .bind(OUTCOME_HANDOFF)
+    .bind(run_id.to_string())
+    .bind(OUTCOME_WAITING_REPLY)
+    .execute(&mut **tx)
+    .await?
+    .rows_affected()
+        > 0)
+}
+
+pub(crate) async fn runs_in_mode(
     pool: &Db,
     record_type: &str,
     record_id: Uuid,
     mode: &str,
-) -> Result<bool, AppError> {
-    let count: i64 = sqlx::query_scalar(
+) -> Result<i64, AppError> {
+    Ok(sqlx::query_scalar(
         "SELECT COUNT(*) FROM ai_agent_runs WHERE record_type = ? AND record_id = ? AND mode = ?",
     )
     .bind(record_type)
     .bind(record_id.to_string())
     .bind(mode)
     .fetch_one(pool)
-    .await?;
-    Ok(count > 0)
+    .await?)
+}
+
+pub(crate) async fn has_run_in_mode(
+    pool: &Db,
+    record_type: &str,
+    record_id: Uuid,
+    mode: &str,
+) -> Result<bool, AppError> {
+    Ok(runs_in_mode(pool, record_type, record_id, mode).await? > 0)
 }
 
 pub(crate) async fn settle_waiting_steps(

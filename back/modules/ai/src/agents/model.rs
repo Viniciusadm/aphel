@@ -19,6 +19,7 @@ pub(crate) const STEP_WAITING: &str = "waiting";
 pub(crate) const STEP_APPROVED: &str = "approved";
 pub(crate) const OUTCOME_RESOLVED: &str = "resolved";
 pub(crate) const OUTCOME_HANDOFF: &str = "handoff";
+pub(crate) const OUTCOME_WAITING_REPLY: &str = "waiting_reply";
 pub(crate) const DEFAULT_MAX_STEPS: u32 = 6;
 pub(crate) const MAX_STEPS: u32 = 20;
 pub(crate) const APPROVE_WRITES: &str = "writes";

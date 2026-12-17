@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Bot, CheckCircle2, CircleAlert, Clock, Users } from 'lucide-react'
+import { Bot, CheckCircle2, CircleAlert, Clock, MessageCircleQuestion, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
@@ -14,12 +14,13 @@ const REFRESH_MS = 5_000
 const WAITING_REFRESH_MS = 30_000
 const QUEUE_WINDOW_MS = 10 * 60_000
 
-type Phase = 'queued' | 'running' | 'waiting' | 'resolved' | 'handoff' | 'failed'
+type Phase = 'queued' | 'running' | 'waiting' | 'waiting_reply' | 'resolved' | 'handoff' | 'failed'
 
 const PHASES: Record<Phase, { tone: BadgeTone; icon: ReactNode }> = {
   queued: { tone: 'neutral', icon: <Clock aria-hidden="true" /> },
   running: { tone: 'primary', icon: <Spinner /> },
   waiting: { tone: 'warning', icon: <Clock aria-hidden="true" /> },
+  waiting_reply: { tone: 'neutral', icon: <MessageCircleQuestion aria-hidden="true" /> },
   resolved: { tone: 'success', icon: <CheckCircle2 aria-hidden="true" /> },
   handoff: { tone: 'warning', icon: <Users aria-hidden="true" /> },
   failed: { tone: 'destructive', icon: <CircleAlert aria-hidden="true" /> },
@@ -39,6 +40,7 @@ function phaseOf(state: CopilotState | undefined, createdAt: unknown): Phase | n
   if (run.status === 'failed') return 'failed'
   if (run.result?.outcome === 'resolved') return 'resolved'
   if (run.result?.outcome === 'handoff') return 'handoff'
+  if (run.result?.outcome === 'waiting_reply') return 'waiting_reply'
   return null
 }
 
