@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api'
 import type { RecordItem, RecordsPage } from '@/sdk'
 
@@ -10,6 +10,11 @@ export const AWAITING_CONTACT = 'awaiting_contact'
 export type TriageTab = typeof NOT_TICKET | typeof AWAITING_CONTACT
 export type RejectCategory = 'spam' | 'promotion' | 'unrelated'
 
+export interface TriageMessage {
+  messages: { body: string; quote_line?: number | null; at: string; files: string[] }[]
+  complete: boolean
+}
+
 export interface SenderRule {
   id: string
   pattern: string
@@ -18,23 +23,33 @@ export interface SenderRule {
 }
 
 const INBOUND_PATH = `/v1/entities/${INBOUND_RECORD_TYPE}/records`
-const PAGE_SIZE = 50
+export const TRIAGE_PAGE_SIZE = 20
 
 export const triageKeys = {
   all: ['tickets', 'triage'] as const,
-  list: (tab: TriageTab) => [...triageKeys.all, 'list', tab] as const,
+  list: (tab: TriageTab, page: number) => [...triageKeys.all, 'list', tab, page] as const,
+  message: (id: string) => ['tickets', 'triage-message', id] as const,
   count: (tab: TriageTab) => [...triageKeys.all, 'count', tab] as const,
   senders: () => [...triageKeys.all, 'senders'] as const,
 }
 
-function listQuery(tab: TriageTab, perPage: number) {
-  return { 'filter[status][eq]': tab, sort: '-created_at', per_page: perPage }
+function listQuery(tab: TriageTab, perPage: number, page = 1) {
+  return { 'filter[status][eq]': tab, sort: '-created_at', per_page: perPage, page }
 }
 
-export function useTriageItems(tab: TriageTab) {
+export function useTriageItems(tab: TriageTab, page: number) {
   return useQuery({
-    queryKey: triageKeys.list(tab),
-    queryFn: () => api.get<RecordsPage<RecordItem>>(INBOUND_PATH, { query: listQuery(tab, PAGE_SIZE) }),
+    queryKey: triageKeys.list(tab, page),
+    queryFn: () => api.get<RecordsPage<RecordItem>>(INBOUND_PATH, { query: listQuery(tab, TRIAGE_PAGE_SIZE, page) }),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useTriageMessage(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: triageKeys.message(id),
+    queryFn: () => api.get<TriageMessage>(`/v1/tickets/triage/${encodeURIComponent(id)}/message`),
+    enabled,
   })
 }
 

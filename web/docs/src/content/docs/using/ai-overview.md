@@ -29,7 +29,7 @@ The AI in Aphel is four parts with different jobs. Each record gathers what they
 
 | Tab | What it holds | Module |
 | --- | --- | --- |
-| Ações do agente | Agent actions waiting for your approval, with what the agent wants to do; approve or reject right there | `approvals` |
+| Ações do agente | Agent actions waiting for your approval, with the whole message or data the agent wants to send (**Ver tudo**); approve or reject right there | `approvals` |
 | Pedidos sem contato | Requests from senders without a contact; identify the contact and company with the AI, or link or create the contact, to open the ticket | `tickets` |
 | Valores incertos | Field values the AI was not sure about | `ai` |
 | Correções | Corrections people made to AI values, to approve as examples | `ai` |

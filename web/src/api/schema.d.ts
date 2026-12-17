@@ -10277,6 +10277,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/triage/{id}/message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The whole text of a received message (permission `tickets.triage`): the message that created the item and the ones the sender wrote after it in the same conversation, oldest first, with the names of the attached files. `quote_line` is the line where the quoted history starts. When the conversation is gone, `messages` has only the stored excerpt and `complete` is false. */
+        get: operations["tickets_triage_message"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/triage/{id}/reject": {
         parameters: {
             query?: never;
@@ -18117,6 +18134,12 @@ export interface components {
                  * @example 30
                  */
                 retention_days: number;
+            };
+        };
+        Data_TriageMessage: {
+            data: {
+                complete: boolean;
+                messages: components["schemas"]["TriageMessageItem"][];
             };
         };
         Data_TwoFactorPolicyResponse: {
@@ -28299,6 +28322,21 @@ export interface components {
             label?: string | null;
             /** @example people.person */
             record_type: string;
+        };
+        TriageMessage: {
+            complete: boolean;
+            messages: components["schemas"]["TriageMessageItem"][];
+        };
+        TriageMessageItem: {
+            /** Format: date-time */
+            at: string;
+            body: string;
+            files: string[];
+            /**
+             * Format: int32
+             * @example 4
+             */
+            quote_line?: number | null;
         };
         TriggerCatalogEntry: {
             custom_objects: boolean;
@@ -80266,6 +80304,56 @@ export interface operations {
             };
             /** @description The message is not waiting for a contact, or the contact has no name (`ticket_identify_invalid`). `Idempotency-Key` already used with a different request (`idempotency_key_reused`) or longer than 255 characters (`validation_error`) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    tickets_triage_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Received message id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The messages */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_TriageMessage"];
+                };
+            };
+            /** @description Missing `tickets.triage` (`permission_denied`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unknown received message (`ticket_inbound_not_found`) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

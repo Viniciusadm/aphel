@@ -169,6 +169,15 @@
     "help": {
       "notTicket": "Mensagens que a triagem não transformou em chamado: spam, ofertas e sem relação. Se alguma for um pedido, abra o chamado; a IA aprende com a correção.",
       "awaitingContact": "Pedidos de quem não tem contato cadastrado. Use Identificar com a IA para descobrir quem escreveu e de qual empresa, ou ligue a um contato existente."
+    },
+    "why": "Por quê:",
+    "contactHelp": "Escolha quem enviou e abra o chamado. O contato fica ligado à conversa.",
+    "message": {
+      "label": "Mensagem recebida",
+      "empty": "Mensagem sem texto.",
+      "noSubject": "Sem assunto",
+      "files": "Anexos: {{files}}",
+      "excerptOnly": "A conversa não existe mais; este é só o começo da mensagem."
     }
   },
   "inbound": {

@@ -169,6 +169,15 @@
     "help": {
       "notTicket": "Messages triage did not turn into tickets: spam, offers and unrelated. If one is a request, open the ticket; the AI learns from the correction.",
       "awaitingContact": "Requests from senders with no contact on file. Use Identify with AI to find out who wrote and from which company, or link an existing contact."
+    },
+    "why": "Why:",
+    "contactHelp": "Choose who sent it and open the ticket. The contact stays linked to the conversation.",
+    "message": {
+      "label": "Received message",
+      "empty": "Message without text.",
+      "noSubject": "No subject",
+      "files": "Attachments: {{files}}",
+      "excerptOnly": "The conversation no longer exists; this is only the start of the message."
     }
   },
   "inbound": {

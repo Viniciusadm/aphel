@@ -171,7 +171,7 @@ function ApprovalRequests({ canManage }: { canManage: boolean }) {
   )
 }
 
-export function RequestsTable({ requests, showComment = false }: { requests: ApprovalRequest[]; showComment?: boolean }) {
+function RequestsTable({ requests }: { requests: ApprovalRequest[] }) {
   const { t } = useTranslation('approvals')
   const formatting = useRecordFormatting()
   const recordTypeLabel = useRecordTypeName()
@@ -215,7 +215,6 @@ export function RequestsTable({ requests, showComment = false }: { requests: App
                   <span className="font-medium">{title}</span>
                 )}
                 <div className="text-xs text-muted-foreground">{recordTypeLabel(request.record_type)}</div>
-                {showComment && request.comment && <p className="mt-1 whitespace-pre-line text-sm">{request.comment}</p>}
               </TableCell>
               <TableCell>
                 <Link to={approvalPath(request.id)} className="hover:underline">

@@ -50,6 +50,8 @@ The components do not depend on i18n, the session or the API. Their colors, radi
 | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `TabsNav`, `TabsNavItem` | Radix tabs and a router based variant. |
 | `MasterDetail` | Props: `items: { id, label, actions? }[]`, `selected`, `onSelect`, `header?`, `detail`. |
 | `ItemList`, `ItemRow` | A simple bordered list. |
+| `ReviewCard`, `ReviewReason`, `ReviewChoice`, `ReviewActions`, `ReviewListSkeleton` | One item waiting for a decision: kind, title, details, why, choice and buttons, and its loading state. |
+| `ExpandableText` | A long text cut at 5 lines with **Ver tudo**; it can fetch the whole text when opened and hide the earlier messages of an email. |
 | `CollectionView` | Searchable and filterable list. Props: `items`, `emptyTitle`, `searchLabel?`, `getSearchText?`, `filterLabel?`, `allLabel?`, `filters?`, `getFilterValue?`, `children(items)`. |
 | `InfiniteCollection` | List that grows as the person scrolls, for items already in memory, with an "x of y" count. Props: `items`, `emptyTitle`, `step?` (default 50), `resetKey?` (start over when filters change), `scroll?` (wide items, such as a `bare` table, scroll sideways inside a `HorizontalScroll` while the page scrolls down as usual), `children(items)`. |
 | `HorizontalScroll` | Bordered area whose content scrolls sideways while the page scrolls down; its scroll bar stays pinned to the bottom of the screen while the area is in view, so wide tables can be moved without reaching their end. Prop `barClassName?`. |

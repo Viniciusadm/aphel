@@ -56,7 +56,7 @@ const RESUME_DELAY_MINUTES: i64 = 1;
 pub(crate) const ACTION_MOMENT: &str = "ai_agent_action";
 const APPROVALS_CONSUMER: &str = "ai_agents.approvals";
 const START_DELAY_SECONDS: i64 = 30;
-const MAX_COMMENT_CHARS: usize = 400;
+const MAX_COMMENT_CHARS: usize = 20_000;
 const AGENT_GONE: &str = "ai_agents_agent_not_found";
 const NO_APPROVER: &str = "no_approver";
 const LONG_TEXT_CHARS: usize = 80;
@@ -764,7 +764,24 @@ async fn refuse(recorder: &mut Recorder<'_>, tool: &str, input: &Value) -> Resul
         .await
 }
 
-fn readable_input(input: &Value) -> String {
+fn field_label(key: &str, locale: &str) -> String {
+    let portuguese = locale.to_ascii_lowercase().starts_with("pt");
+    let known = match key {
+        "body" | "message" => ("Mensagem", "Message"),
+        "subject" => ("Assunto", "Subject"),
+        "file_name" => ("Anexo", "Attachment"),
+        "title" => ("Título", "Title"),
+        "description" => ("Descrição", "Description"),
+        "note" => ("Nota", "Note"),
+        "stage" => ("Etapa", "Stage"),
+        "priority" => ("Prioridade", "Priority"),
+        "document_type" => ("Tipo de documento", "Document type"),
+        _ => return key.replace('_', " "),
+    };
+    if portuguese { known.0 } else { known.1 }.to_owned()
+}
+
+fn readable_input(input: &Value, locale: &str) -> String {
     let Value::Object(fields) = input else {
         return match input {
             Value::Null => String::new(),
@@ -774,7 +791,9 @@ fn readable_input(input: &Value) -> String {
     };
     fields
         .iter()
-        .filter(|(key, _)| key.as_str() != "id" && !key.ends_with("_id"))
+        .filter(|(key, _)| {
+            key.as_str() != "id" && !key.ends_with("_id") && key.as_str() != "record_type"
+        })
         .filter_map(|(key, value)| match value {
             Value::Null => None,
             Value::String(text) if text.trim().is_empty() => None,
@@ -783,8 +802,8 @@ fn readable_input(input: &Value) -> String {
             {
                 Some(text.trim().to_owned())
             }
-            Value::String(text) => Some(format!("{key}: {}", text.trim())),
-            other => Some(format!("{key}: {other}")),
+            Value::String(text) => Some(format!("{}: {}", field_label(key, locale), text.trim())),
+            other => Some(format!("{}: {other}", field_label(key, locale))),
         })
         .collect::<Vec<_>>()
         .join("\n\n")
@@ -814,7 +833,7 @@ async fn ask_approval(
             "{}: {}\n\n{}",
             run.agent_name,
             tools::label(ctx, held.entry.key, &locale),
-            readable_input(&held.input)
+            readable_input(&held.input, &locale)
         )
         .trim_end(),
         MAX_COMMENT_CHARS,

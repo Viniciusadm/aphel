@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { dayKey, formatDateTime, useOrganizationUsers, useRecordFormatting } from '@/sdk'
+import { splitHistory } from '@/lib/message-history'
 import { cn } from '@/lib/utils'
 import { readStorage, writeStorage } from '@/lib/storage'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
@@ -264,23 +265,14 @@ function DaySeparator({ iso, day, now }: { iso: string; day: string | null; now:
   )
 }
 
-function unquote(lines: string[]): string {
-  return lines
-    .map((line) => line.replace(/^\s*>\s?/, ''))
-    .join('\n')
-    .trim()
-}
-
 function MessageBody({ body, quoteLine }: { body: string; quoteLine: number | null }) {
   const t = useModuleTranslation(MESSAGING_KEY)
   const [showQuote, setShowQuote] = useState(false)
-  const lines = body.split('\n')
-  const split = quoteLine !== null && quoteLine > 0 && quoteLine < lines.length
-  const reply = split ? lines.slice(0, quoteLine).join('\n').trimEnd() : body
+  const { reply, history } = splitHistory(body, quoteLine)
   return (
     <div className="grid min-w-0 gap-1">
       <p className="min-w-0 text-[15px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">{linkify(reply)}</p>
-      {split && (
+      {history !== null && (
         <>
           <Button
             type="button"
@@ -294,7 +286,7 @@ function MessageBody({ body, quoteLine }: { body: string; quoteLine: number | nu
           </Button>
           {showQuote && (
             <p className="min-w-0 border-l-2 pl-2 text-sm text-muted-foreground [overflow-wrap:anywhere] whitespace-pre-wrap">
-              {linkify(unquote(lines.slice(quoteLine)))}
+              {linkify(history)}
             </p>
           )}
         </>

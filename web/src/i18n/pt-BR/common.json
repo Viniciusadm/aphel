@@ -49,6 +49,10 @@
     "loading": "Carregando…",
     "noResults": "Nenhum resultado encontrado.",
     "loadMore": "Mostrar mais",
+    "showAll": "Ver tudo",
+    "showLess": "Ver menos",
+    "showHistory": "Mostrar histórico",
+    "hideHistory": "Ocultar histórico",
     "infiniteSummary": "{{shown}} de {{total}}",
     "reorder": {
       "handle": "Reordenar: {{label}}",

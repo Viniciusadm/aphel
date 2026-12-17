@@ -1,3 +1,4 @@
+use aphel_sdk::ai::truncate;
 use aphel_sdk::notifications::NotificationView;
 use aphel_sdk::notifications::{NotificationTexts, data_text};
 use aphel_sdk::platform::application::mail::MailLocale;
@@ -19,6 +20,7 @@ use crate::domain::{
 };
 
 const EVENT_PREFIX: &str = "approval.";
+const MAX_BODY_CHARS: usize = 400;
 
 pub(crate) struct ApprovalNotifications;
 
@@ -78,7 +80,8 @@ impl NotificationSource for ApprovalNotifications {
                 )
                 .with_body(
                     payload_text(payload, "resolution_comment")
-                        .or_else(|| payload_text(payload, "comment")),
+                        .or_else(|| payload_text(payload, "comment"))
+                        .map(|comment| truncate(&comment, MAX_BODY_CHARS)),
                 )
                 .with_record(event.record.clone())
                 .with_link(link.clone())

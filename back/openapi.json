@@ -72848,6 +72848,77 @@
         "x-aphel-module": "tickets"
       }
     },
+    "/api/v1/tickets/triage/{id}/message": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "description": "The whole text of a received message (permission `tickets.triage`): the message that created the item and the ones the sender wrote after it in the same conversation, oldest first, with the names of the attached files. `quote_line` is the line where the quoted history starts. When the conversation is gone, `messages` has only the stored excerpt and `complete` is false.",
+        "operationId": "tickets_triage_message",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Received message id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_TriageMessage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `tickets.triage` (`permission_denied`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown received message (`ticket_inbound_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "API token rate limit exceeded (`rate_limited`); see `Retry-After` and `X-RateLimit-*`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          },
+          {
+            "api_token": []
+          }
+        ],
+        "x-aphel-module": "tickets"
+      }
+    },
     "/api/v1/tickets/triage/{id}/reject": {
       "post": {
         "tags": [
@@ -106930,6 +107001,32 @@
                 "example": 30,
                 "maximum": 365,
                 "minimum": 1
+              }
+            }
+          }
+        }
+      },
+      "Data_TriageMessage": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "messages",
+              "complete"
+            ],
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "messages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TriageMessageItem"
+                }
               }
             }
           }
@@ -146158,6 +146255,56 @@
           "record_type": {
             "type": "string",
             "example": "people.person"
+          }
+        }
+      },
+      "TriageMessage": {
+        "type": "object",
+        "required": [
+          "messages",
+          "complete"
+        ],
+        "properties": {
+          "complete": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TriageMessageItem"
+            }
+          }
+        }
+      },
+      "TriageMessageItem": {
+        "type": "object",
+        "required": [
+          "body",
+          "at",
+          "files"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "body": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "quote_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "example": 4,
+            "minimum": 0
           }
         }
       },

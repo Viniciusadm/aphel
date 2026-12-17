@@ -311,6 +311,14 @@ pub struct ConversationFile {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReceivedMessage {
+    pub body: String,
+    pub quote_line: Option<usize>,
+    pub at: chrono::DateTime<chrono::Utc>,
+    pub files: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConversationInfo {
     pub id: uuid::Uuid,
     pub channel_id: uuid::Uuid,
@@ -340,6 +348,15 @@ pub trait ConversationHandling: Send + Sync {
         _ctx: &crate::Ctx<'_>,
         _conversation_id: uuid::Uuid,
     ) -> Result<Vec<ConversationFile>, AppError> {
+        Ok(Vec::new())
+    }
+
+    async fn received_since(
+        &self,
+        _ctx: &crate::Ctx<'_>,
+        _conversation_id: uuid::Uuid,
+        _item_created_at: chrono::DateTime<chrono::Utc>,
+    ) -> Result<Vec<ReceivedMessage>, AppError> {
         Ok(Vec::new())
     }
 

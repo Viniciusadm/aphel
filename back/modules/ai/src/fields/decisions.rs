@@ -21,7 +21,7 @@ pub(crate) const DECISION_CLOSED: &str = "ai_fields_decision_closed";
 pub(crate) const DECISION_EMPTY: &str = "ai_fields_decision_empty";
 const SCAN_BATCH: u64 = 100;
 const MAX_SCANNED: u64 = 2_000;
-const MAX_INPUT_CHARS: usize = 3_000;
+const MAX_INPUT_CHARS: usize = 8_000;
 
 struct Labels {
     locale: String,

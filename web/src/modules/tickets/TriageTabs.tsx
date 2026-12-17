@@ -1,4 +1,4 @@
-import { Ban, Inbox, MessageSquare, ShieldCheck, Ticket, Trash2, UserPlus, Users } from 'lucide-react'
+import { Ban, Inbox, MessageSquare, Paperclip, ShieldCheck, Ticket, Trash2, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useSession } from '@/app/session/session-context'
@@ -6,7 +6,6 @@ import { notifyError, notifySuccess } from '@/components/feedback'
 import { RecordFieldInput } from '@/components/fields/RecordFieldInput'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   DropdownMenu,
@@ -17,14 +16,19 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
+import { ExpandableText } from '@/components/ui/expandable-text'
 import { Input } from '@/components/ui/input'
+import { ItemList } from '@/components/ui/item-list'
 import { NativeSelect } from '@/components/ui/native-select'
-import { PageLoader } from '@/components/ui/page-loader'
+import { Pagination } from '@/components/ui/pagination'
+import { PaginationSummary } from '@/components/ui/pagination-summary'
+import { ReviewActions, ReviewCard, ReviewChoice, ReviewListSkeleton, ReviewReason } from '@/components/ui/review-card'
 import { useModuleTranslation } from '@/kernel/modules/i18n'
 import { RecordFormDialog, formatDateTime, type RecordItem, useRecordFormatting } from '@/sdk'
 import {
   AWAITING_CONTACT,
   NOT_TICKET,
+  TRIAGE_PAGE_SIZE,
   type RejectCategory,
   type SenderRule,
   type TriageTab,
@@ -35,6 +39,7 @@ import {
   useSaveSender,
   useSenders,
   useTriageItems,
+  useTriageMessage,
 } from './triage-api'
 import { IdentifyDialog, IdentifyTrigger } from './IdentifyDialog'
 
@@ -66,7 +71,11 @@ function TriageList({ tab }: { tab: TriageTab }) {
   const t = useModuleTranslation('tickets')
   const [sendersOpen, setSendersOpen] = useState(false)
   const [identifying, setIdentifying] = useState<string | null>(null)
-  const items = useTriageItems(tab)
+  const [page, setPage] = useState(1)
+  const items = useTriageItems(tab, page)
+  const total = items.data?.meta.total ?? 0
+  const lastPage = Math.max(1, Math.ceil(total / TRIAGE_PAGE_SIZE))
+  if (items.data && page > lastPage) setPage(lastPage)
 
   return (
     <div className="grid gap-4">
@@ -78,7 +87,7 @@ function TriageList({ tab }: { tab: TriageTab }) {
         </Button>
       </div>
       {items.isPending ? (
-        <PageLoader />
+        <ReviewListSkeleton />
       ) : items.isError ? (
         <ErrorState title={t('triage.error')} onRetry={() => void items.refetch()} />
       ) : items.data.data.length === 0 ? (
@@ -88,11 +97,15 @@ function TriageList({ tab }: { tab: TriageTab }) {
           description={t('triage.empty.description')}
         />
       ) : (
-        <div className="grid gap-3">
-          {items.data.data.map((record) => (
-            <TriageItem key={record.id} record={record} tab={tab} onIdentify={() => setIdentifying(record.id)} />
-          ))}
-        </div>
+        <>
+          <PaginationSummary page={page} perPage={TRIAGE_PAGE_SIZE} total={total} />
+          <ItemList aria-label={t(tab === NOT_TICKET ? 'triage.tabs.notTicket' : 'triage.tabs.awaitingContact')}>
+            {items.data.data.map((record) => (
+              <TriageItem key={record.id} record={record} tab={tab} onIdentify={() => setIdentifying(record.id)} />
+            ))}
+          </ItemList>
+          <Pagination page={page} perPage={TRIAGE_PAGE_SIZE} total={total} onPageChange={setPage} />
+        </>
       )}
       <SendersDialog open={sendersOpen} onOpenChange={setSendersOpen} />
       {identifying && (
@@ -115,6 +128,41 @@ export function SeparatedMessages() {
 
 export function RequestsWithoutContact() {
   return <TriageList tab={AWAITING_CONTACT} />
+}
+
+function ReceivedText({ record }: { record: RecordItem }) {
+  const t = useModuleTranslation('tickets')
+  const formatting = useRecordFormatting()
+  const [wanted, setWanted] = useState(false)
+  const full = useTriageMessage(record.id, wanted)
+  const several = (full.data?.messages.length ?? 0) > 1
+  const excerpt = value(record, 'excerpt')
+  return (
+    <ExpandableText
+      label={t('triage.message.label')}
+      text={excerpt || t('triage.message.empty')}
+      hasMore={Boolean(value(record, 'conversation_id'))}
+      loading={full.isFetching}
+      failed={full.isError && !full.isFetching}
+      notice={full.data && !full.data.complete ? t('triage.message.excerptOnly') : undefined}
+      onExpand={() => {
+        setWanted(true)
+        if (full.isError) void full.refetch()
+      }}
+      parts={full.data?.messages.map((message) => ({
+        text: message.body.trim() ? message.body : t('triage.message.empty'),
+        historyLine: message.quote_line,
+        heading: several ? formatDateTime(message.at, formatting) : undefined,
+        footer:
+          message.files.length > 0 ? (
+            <span className="flex min-w-0 items-start gap-1 text-xs text-muted-foreground">
+              <Paperclip aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+              <span className="min-w-0 [overflow-wrap:anywhere]">{t('triage.message.files', { files: message.files.join(', ') })}</span>
+            </span>
+          ) : undefined,
+      }))}
+    />
+  )
 }
 
 function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: TriageTab; onIdentify: () => void }) {
@@ -155,29 +203,27 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
     )
 
   return (
-    <Card>
-      <CardContent className="grid gap-3 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="grid min-w-0 gap-1">
-            <p className="truncate font-medium">{value(record, 'subject')}</p>
-            <p className="truncate text-sm text-muted-foreground">
-              {senderName ? `${senderName} · ${sender}` : sender}
-              {' · '}
-              {formatDateTime(value(record, 'created_at'), formatting)}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-1">
-            {category && <Badge tone="neutral">{t(`triage.categories.${category}`)}</Badge>}
-            {reason && <Badge tone="neutral">{t(`triage.reasons.${reason}`, { defaultValue: reason })}</Badge>}
-          </div>
-        </div>
-        {value(record, 'excerpt') && (
-          <p className="line-clamp-4 text-sm whitespace-pre-line text-muted-foreground">{value(record, 'excerpt')}</p>
-        )}
-        {tab === AWAITING_CONTACT && (
+    <ReviewCard
+      badge={category ? t(`triage.categories.${category}`) : undefined}
+      title={value(record, 'subject') || t('triage.message.noSubject')}
+      meta={[senderName, sender, formatDateTime(value(record, 'created_at'), formatting)].filter(Boolean).join(' · ')}
+      action={
+        conversation && (
+          <Button size="sm" variant="ghost" asChild>
+            <Link to={`/messaging?conversation=${encodeURIComponent(conversation)}`}>
+              <MessageSquare aria-hidden="true" />
+              {t('triage.actions.conversation')}
+            </Link>
+          </Button>
+        )
+      }
+    >
+      <ReceivedText record={record} />
+      {reason && <ReviewReason label={t('triage.why')}>{t(`triage.reasons.${reason}`, { defaultValue: reason })}</ReviewReason>}
+      {tab === AWAITING_CONTACT && (
+        <ReviewChoice label={t('triage.actions.pickContact')} help={t('triage.contactHelp')}>
           <div className="flex flex-wrap items-center gap-2">
-            <IdentifyTrigger onClick={onIdentify} disabled={busy} />
-            <div className="min-w-64 flex-1">
+            <div className="min-w-56 flex-1">
               <RecordFieldInput
                 targetRecordType={CONTACT_RECORD_TYPE}
                 value={contactId}
@@ -189,22 +235,25 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
               <Ticket aria-hidden="true" />
               {t('triage.actions.openTicket')}
             </Button>
+          </div>
+        </ReviewChoice>
+      )}
+      <ReviewActions>
+        {tab === NOT_TICKET && (
+          <Button size="sm" disabled={busy} onClick={() => openTicket(null)}>
+            <Ticket aria-hidden="true" />
+            {t('triage.actions.isTicket')}
+          </Button>
+        )}
+        {tab === AWAITING_CONTACT && (
+          <>
+            <IdentifyTrigger onClick={onIdentify} disabled={busy} />
             {hasPermission('people.create') && (
               <Button size="sm" variant="outline" disabled={busy} onClick={() => setCreatingContact(true)}>
                 <UserPlus aria-hidden="true" />
                 {t('triage.actions.createContact')}
               </Button>
             )}
-          </div>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          {tab === NOT_TICKET && (
-            <Button size="sm" disabled={busy} onClick={() => openTicket(null)}>
-              <Ticket aria-hidden="true" />
-              {t('triage.actions.isTicket')}
-            </Button>
-          )}
-          {tab === AWAITING_CONTACT && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="outline" disabled={busy}>
@@ -227,47 +276,39 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-          )}
-          {sender && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="sm" variant="outline" disabled={busy}>
-                  <Ban aria-hidden="true" />
-                  {t('triage.actions.block')}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem onSelect={() => block(sender)}>{t('triage.actions.blockSender', { sender })}</DropdownMenuItem>
-                {domain && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onSelect={() => block(domain)}>{t('triage.actions.blockDomain', { domain })}</DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-          {conversation && (
-            <Button size="sm" variant="ghost" asChild>
-              <Link to={`/messaging?conversation=${encodeURIComponent(conversation)}`}>
-                <MessageSquare aria-hidden="true" />
-                {t('triage.actions.conversation')}
-              </Link>
-            </Button>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={busy}
-            onClick={() =>
-              dismiss.mutate(record.id, { onSuccess: () => notifySuccess(t('triage.done.dismissed')), onError: (error) => notifyError(error) })
-            }
-          >
-            <Trash2 aria-hidden="true" />
-            {t('triage.actions.dismiss')}
-          </Button>
-        </div>
-      </CardContent>
+          </>
+        )}
+        {sender && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm" variant="outline" disabled={busy}>
+                <Ban aria-hidden="true" />
+                {t('triage.actions.block')}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem onSelect={() => block(sender)}>{t('triage.actions.blockSender', { sender })}</DropdownMenuItem>
+              {domain && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => block(domain)}>{t('triage.actions.blockDomain', { domain })}</DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={busy}
+          onClick={() =>
+            dismiss.mutate(record.id, { onSuccess: () => notifySuccess(t('triage.done.dismissed')), onError: (error) => notifyError(error) })
+          }
+        >
+          <Trash2 aria-hidden="true" />
+          {t('triage.actions.dismiss')}
+        </Button>
+      </ReviewActions>
       {creatingContact && (
         <RecordFormDialog
           recordType={CONTACT_RECORD_TYPE}
@@ -278,7 +319,7 @@ function TriageItem({ record, tab, onIdentify }: { record: RecordItem; tab: Tria
           onCreated={(contact) => openTicket(contact.id)}
         />
       )}
-    </Card>
+    </ReviewCard>
   )
 }
 

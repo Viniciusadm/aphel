@@ -8,8 +8,8 @@ use crate::store::{self, attachments};
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::AppError;
 use aphel_sdk::messaging::{
-    CONVERSATION_RELEASED, ConversationFile, ConversationHandling, ConversationInfo, RecordReplies,
-    SentReply, TranscriptLine,
+    CONVERSATION_RELEASED, ConversationFile, ConversationHandling, ConversationInfo,
+    ReceivedMessage, RecordReplies, SentReply, TranscriptLine,
 };
 use aphel_sdk::platform::application::shared::{FieldChange, RecordRef};
 
@@ -164,6 +164,38 @@ impl ConversationHandling for Handling {
                     mime_type: item.mime_type.unwrap_or_default(),
                     size: item.size,
                 })
+            })
+            .collect())
+    }
+
+    async fn received_since(
+        &self,
+        ctx: &Ctx<'_>,
+        conversation_id: Uuid,
+        item_created_at: DateTime<Utc>,
+    ) -> Result<Vec<ReceivedMessage>, AppError> {
+        let (mut messages, _) =
+            store::list_messages(ctx.pool(), conversation_id, u64::from(MAX_TRANSCRIPT)).await?;
+        messages.retain(|message| message.direction == "in");
+        let first = messages
+            .iter()
+            .rposition(|message| message.created_at.and_utc() <= item_created_at)
+            .unwrap_or_default();
+        let messages = messages.split_off(first.min(messages.len()));
+        let ids: Vec<Uuid> = messages.iter().map(|message| message.id).collect();
+        let files = attachments::of_messages(ctx.pool(), &ids).await?;
+        Ok(messages
+            .into_iter()
+            .map(|message| ReceivedMessage {
+                quote_line: crate::text::quote_line(&message.body),
+                at: message.created_at.and_utc(),
+                files: files
+                    .iter()
+                    .filter(|file| file.message_id == message.id)
+                    .filter_map(|file| file.filename.clone())
+                    .filter(|name| !name.trim().is_empty())
+                    .collect(),
+                body: message.body,
             })
             .collect())
     }

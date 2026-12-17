@@ -1,7 +1,8 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use serde::Deserialize;
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use utoipa::ToSchema;
 use utoipa_axum::router::OpenApiRouter;
@@ -10,6 +11,7 @@ use uuid::Uuid;
 
 use aphel_kernel::Ctx;
 use aphel_kernel::errors::{AppError, FieldViolation};
+use aphel_sdk::messaging::conversation_handling;
 use aphel_sdk::platform::api::dto::common::{Data, ErrorEnvelope};
 use aphel_sdk::platform::api::error::ApiError;
 use aphel_sdk::platform::api::extractors::{AuthContext, JsonBody};
@@ -30,6 +32,7 @@ const INVALID: &str = "ticket_inbound_invalid";
 
 pub(crate) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
+        .routes(routes!(message))
         .routes(routes!(convert))
         .routes(routes!(reject))
         .routes(routes!(dismiss))
@@ -51,6 +54,22 @@ pub(crate) struct RejectInput {
 pub(crate) struct SenderInput {
     pattern: String,
     verdict: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct TriageMessageItem {
+    body: String,
+    #[schema(value_type = Option<u32>, example = 4)]
+    quote_line: Option<usize>,
+    #[schema(value_type = String, format = DateTime)]
+    at: DateTime<Utc>,
+    files: Vec<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct TriageMessage {
+    messages: Vec<TriageMessageItem>,
+    complete: bool,
 }
 
 fn invalid(field: &str, message: &str) -> AppError {
@@ -77,6 +96,57 @@ fn text<'a>(record: &'a Value, key: &str) -> Option<&'a str> {
         .get(key)
         .and_then(Value::as_str)
         .filter(|value| !value.trim().is_empty())
+}
+
+#[utoipa::path(get, path = "/tickets/triage/{id}/message", tag = TAG, operation_id = "tickets_triage_message",
+    security(("session_cookie" = [])),
+    params(("id" = String, Path, description = "Received message id")),
+    description = "The whole text of a received message (permission `tickets.triage`): the message that created the item and the ones the sender wrote after it in the same conversation, oldest first, with the names of the attached files. `quote_line` is the line where the quoted history starts. When the conversation is gone, `messages` has only the stored excerpt and `complete` is false.",
+    responses(
+        (status = 200, description = "The messages", body = Data<TriageMessage>),
+        (status = 403, description = "Missing `tickets.triage` (`permission_denied`)", body = ErrorEnvelope),
+        (status = 404, description = "Unknown received message (`ticket_inbound_not_found`)", body = ErrorEnvelope),
+    ))]
+async fn message(
+    State(state): State<AppState>,
+    tenant: AuthContext,
+    Path(id): Path<String>,
+) -> Result<Json<Data<TriageMessage>>, ApiError> {
+    let ctx = Ctx::from_state(&state, &tenant.scope).await?;
+    ctx.scope.require(&Permission::from_static(TRIAGE))?;
+    let record = load(&ctx, item_id(&id)?).await?;
+    let created_at = text(&record, "created_at")
+        .and_then(|at| DateTime::parse_from_rfc3339(at).ok())
+        .map_or_else(Utc::now, |at| at.with_timezone(&Utc));
+    let conversation = text(&record, "conversation_id").and_then(|id| Uuid::parse_str(id).ok());
+    let received = match (conversation, conversation_handling(ctx.services())) {
+        (Some(conversation), Some(handling)) => {
+            handling
+                .received_since(&ctx, conversation, created_at)
+                .await?
+        }
+        _ => Vec::new(),
+    };
+    let complete = !received.is_empty();
+    let messages = if complete {
+        received
+            .into_iter()
+            .map(|message| TriageMessageItem {
+                body: message.body,
+                quote_line: message.quote_line,
+                at: message.at,
+                files: message.files,
+            })
+            .collect()
+    } else {
+        vec![TriageMessageItem {
+            body: text(&record, "excerpt").unwrap_or_default().to_owned(),
+            quote_line: None,
+            at: created_at,
+            files: Vec::new(),
+        }]
+    };
+    Ok(Json(Data::new(TriageMessage { messages, complete })))
 }
 
 #[utoipa::path(post, path = "/tickets/triage/{id}/convert", tag = TAG, operation_id = "tickets_triage_convert",

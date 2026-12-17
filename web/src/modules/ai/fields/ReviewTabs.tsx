@@ -8,9 +8,11 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Field } from '@/components/ui/field'
-import { ItemList, ItemRow } from '@/components/ui/item-list'
+import { ExpandableText } from '@/components/ui/expandable-text'
+import { ItemList } from '@/components/ui/item-list'
 import { Pagination } from '@/components/ui/pagination'
 import { PaginationSummary } from '@/components/ui/pagination-summary'
+import { ReviewActions, ReviewCard, ReviewChoice, ReviewListSkeleton, ReviewReason } from '@/components/ui/review-card'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { notifyError, notifySuccess } from '@/components/feedback'
@@ -39,30 +41,10 @@ import {
   type AiExample,
   type ExampleStatus,
 } from './api'
-import { ExamplesSkeleton, SuggestionsSkeleton } from './Skeletons'
 import { useDecisionActions } from './DecisionsSection'
 
 function certaintyTone(decision: AiDecision): 'warning' | 'neutral' {
   return decision.confidence < decision.threshold - 20 ? 'warning' : 'neutral'
-}
-
-function InputText({ text }: { text: string }) {
-  const t = useModuleTranslation(AI_FIELDS_KEY)
-  const [expanded, setExpanded] = useState(false)
-  const long = text.length > 280 || text.split('\n').length > 5
-  return (
-    <div className="grid gap-1">
-      <span className="text-xs font-medium text-muted-foreground">{t('review.whatAiRead')}</span>
-      <div className={`rounded-md bg-muted/40 p-2 ${expanded ? 'max-h-96 overflow-auto' : ''}`}>
-        <p className={`whitespace-pre-line text-sm ${expanded ? '' : 'line-clamp-5'}`}>{text}</p>
-      </div>
-      {long && (
-        <Button size="sm" variant="link" className="h-auto justify-self-start p-0" onClick={() => setExpanded((current) => !current)}>
-          {t(expanded ? 'review.showLess' : 'review.showMore')}
-        </Button>
-      )}
-    </div>
-  )
 }
 
 function FieldChooser({ decision, focus, onCancel }: { decision: AiDecision; focus: boolean; onCancel?: () => void }) {
@@ -75,8 +57,7 @@ function FieldChooser({ decision, focus, onCancel }: { decision: AiDecision; foc
   if (record.isPending || schema.isPending) return <SkeletonLine line="h-9" className="h-8 w-64 max-w-full" />
   if (!record.data || !field || field.access === 'hidden' || field.access === 'read_only') return null
   return (
-    <div className="grid gap-1 rounded-md border bg-background p-2">
-      <span className="text-xs font-medium text-muted-foreground">{t('review.chooseLabel', { field: decision.field_label })}</span>
+    <ReviewChoice label={t('review.chooseLabel', { field: decision.field_label })} help={t('review.chooseHelp')}>
       <InlineFieldEditor
         field={field}
         value={getFieldValue(record.data, field)}
@@ -90,8 +71,7 @@ function FieldChooser({ decision, focus, onCancel }: { decision: AiDecision; foc
           void queryClient.invalidateQueries({ queryKey: aiFieldsKeys.all })
         }}
       />
-      <span className="text-xs text-muted-foreground">{t('review.chooseHelp')}</span>
-    </div>
+    </ReviewChoice>
   )
 }
 
@@ -117,12 +97,10 @@ function SuggestionField({ decision, editable }: { decision: AiDecision; editabl
         )}
       </p>
       {decision.rationale && (
-        <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">{t('review.because')}</span> {decision.rationale}
-        </p>
+        <ReviewReason label={t('review.because')}>{decision.rationale}</ReviewReason>
       )}
       {choosing && <FieldChooser decision={decision} focus={found} onCancel={found ? () => setChoosing(false) : undefined} />}
-      <div className="flex flex-wrap items-center gap-2">
+      <ReviewActions>
         {found && (
           <Button size="sm" disabled={busy} onClick={() => accept.mutate(decision.id)}>
             <Check aria-hidden="true" />
@@ -140,7 +118,7 @@ function SuggestionField({ decision, editable }: { decision: AiDecision; editabl
           {t('review.ignore')}
         </Button>
         <Slot name="ai.review.decision" props={{ recordType: decision.record_type, recordId: decision.record_id, fieldKey: decision.field_key }} />
-      </div>
+      </ReviewActions>
     </li>
   )
 }
@@ -154,37 +132,36 @@ function SuggestionGroup({ decisions }: { decisions: AiDecision[] }) {
   const editable = Boolean(getRecordResource(first.record_type))
   const text = decisions.find((decision) => decision.input_text)?.input_text
   return (
-    <ItemRow className="grid gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="grid min-w-0 gap-1">
-          <span className="flex min-w-0 flex-wrap items-center gap-2">
-            <Badge tone="neutral">{typeLabel}</Badge>
-            {href ? (
-              <Link to={href} className="truncate font-medium hover:underline">
-                {first.record_label ?? '—'}
-              </Link>
-            ) : (
-              <span className="truncate font-medium">{first.record_label ?? '—'}</span>
-            )}
-          </span>
-          <span className="text-xs text-muted-foreground">{formatDateTime(first.created_at, formatting)}</span>
-        </div>
-        {href && (
+    <ReviewCard
+      badge={typeLabel}
+      title={
+        href ? (
+          <Link to={href} className="hover:underline">
+            {first.record_label ?? '—'}
+          </Link>
+        ) : (
+          first.record_label ?? '—'
+        )
+      }
+      meta={formatDateTime(first.created_at, formatting)}
+      action={
+        href && (
           <Button asChild size="sm" variant="ghost">
             <Link to={href}>
               <ExternalLink aria-hidden="true" />
               {t('review.open')}
             </Link>
           </Button>
-        )}
-      </div>
-      {text && <InputText text={text} />}
+        )
+      }
+    >
+      {text && <ExpandableText label={t('review.whatAiRead')} text={text} />}
       <ul className="grid divide-y" aria-label={t('review.fieldsToConfirm')}>
         {decisions.map((decision) => (
           <SuggestionField key={decision.id} decision={decision} editable={editable} />
         ))}
       </ul>
-    </ItemRow>
+    </ReviewCard>
   )
 }
 
@@ -202,7 +179,7 @@ function groupByRecord(decisions: AiDecision[]): AiDecision[][] {
 export function Suggestions() {
   const t = useModuleTranslation(AI_FIELDS_KEY)
   const suggestions = useSuggestions()
-  if (suggestions.isPending) return <SuggestionsSkeleton />
+  if (suggestions.isPending) return <ReviewListSkeleton />
   if (suggestions.isError) return <ErrorState onRetry={() => void suggestions.refetch()} />
   if (suggestions.data.length === 0) {
     return <EmptyState icon={ClipboardCheck} title={t('review.emptySuggestionsTitle')} description={t('review.emptySuggestionsDescription')} />
@@ -257,16 +234,8 @@ function ExampleItem({ example }: { example: AiExample }) {
   })
   const busy = saveNote.isPending || review.isPending
   return (
-    <ItemRow className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="neutral">{example.record_label}</Badge>
-        <span className="text-sm font-medium">{example.field_label}</span>
-        <span className="text-xs text-muted-foreground">{t('review.version', { version: example.version })}</span>
-      </div>
-      <div className="grid gap-1">
-        <span className="text-xs font-medium text-muted-foreground">{t('review.text')}</span>
-        <p className="max-h-40 overflow-auto whitespace-pre-line rounded-md bg-muted/40 p-2 text-sm">{example.input_text}</p>
-      </div>
+    <ReviewCard badge={example.record_label} title={example.field_label} meta={t('review.version', { version: example.version })}>
+      <ExpandableText label={t('review.whatAiRead')} text={example.input_text} />
       <dl className="grid gap-2 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-xs text-muted-foreground">{t('review.aiValue')}</dt>
@@ -282,7 +251,7 @@ function ExampleItem({ example }: { example: AiExample }) {
           <Field label={t('review.note')} description={t('review.noteHelp')}>
             {(control) => <Textarea {...control} rows={2} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />}
           </Field>
-          <div className="flex flex-wrap gap-2">
+          <ReviewActions>
             <Button size="sm" disabled={busy || example.correct_value === null} onClick={() => review.mutate(true)}>
               {t('review.approve')}
             </Button>
@@ -294,12 +263,12 @@ function ExampleItem({ example }: { example: AiExample }) {
                 {t('review.saveNote')}
               </Button>
             )}
-          </div>
+          </ReviewActions>
         </>
       ) : (
         example.note && <p className="text-sm">“{example.note}”</p>
       )}
-    </ItemRow>
+    </ReviewCard>
   )
 }
 
@@ -323,7 +292,7 @@ export function Examples() {
         options={EXAMPLE_STATUSES.map((item) => ({ value: item, label: t(`review.${item}`) }))}
       />
       {examples.isPending ? (
-        <ExamplesSkeleton pending={status === 'pending'} />
+        <ReviewListSkeleton items={2} />
       ) : examples.isError ? (
         <ErrorState onRetry={() => void examples.refetch()} />
       ) : examples.data.data.length === 0 ? (
