@@ -22,6 +22,8 @@
   "someone": "Someone",
   "restrictedRecord": "On a record you cannot access",
   "headline": {
+    "ticket_assigned": "{{actor}} assigned you a ticket",
+    "subticket_resolved": "A sub-ticket of one of your tickets was finished",
     "task_assigned": "{{actor}} assigned you a task",
     "task_due_soon": "Task due within 1 hour",
     "task_due_today": "Task due today",
@@ -46,6 +48,14 @@
     "ai_rule_changed": "{{actor}} changed what the AI knows"
   },
   "kinds": {
+    "ticket_assigned": {
+      "label": "Ticket assigned to me",
+      "description": "When someone creates or hands you a ticket."
+    },
+    "subticket_resolved": {
+      "label": "Sub-ticket finished",
+      "description": "When a sub-ticket of one of your tickets is finished."
+    },
     "task_assigned": {
       "label": "Task assigned to me",
       "description": "When someone creates or hands you an open task."
@@ -136,9 +146,16 @@
   "settings": {
     "title": "Notifications",
     "description": "Choose how you want to be notified. Preferences apply only to you in this organization.",
-    "caption": "Preferences by notification kind and channel",
-    "kind": "Notification",
-    "unsupported": "Channel not available for this notification",
+    "hint": "Tap a channel to turn it on or off.",
+    "device": "On this device",
+    "groups": {
+      "work": "Your work",
+      "sales": "Sales",
+      "approvals": "Approvals",
+      "automation": "Automations and AI",
+      "data": "Data and integrations",
+      "other": "Other notices"
+    },
     "saveError": "Could not save the preference",
     "footnote": "Times follow the organization time zone. You are never notified about your own actions."
   },

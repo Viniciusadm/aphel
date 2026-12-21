@@ -22,6 +22,8 @@
   "someone": "Alguém",
   "restrictedRecord": "Em um registro que você não pode acessar",
   "headline": {
+    "ticket_assigned": "{{actor}} atribuiu um chamado a você",
+    "subticket_resolved": "Um subchamado de um chamado seu foi concluído",
     "task_assigned": "{{actor}} atribuiu uma tarefa a você",
     "task_due_soon": "Tarefa vence em até 1 hora",
     "task_due_today": "Tarefa vence hoje",
@@ -46,6 +48,14 @@
     "ai_rule_changed": "{{actor}} mudou o que a IA sabe"
   },
   "kinds": {
+    "ticket_assigned": {
+      "label": "Chamado atribuído a mim",
+      "description": "Quando alguém cria ou passa um chamado para você."
+    },
+    "subticket_resolved": {
+      "label": "Subchamado concluído",
+      "description": "Quando um subchamado de um chamado seu é concluído."
+    },
     "task_assigned": {
       "label": "Tarefa atribuída a mim",
       "description": "Quando alguém cria ou passa uma tarefa aberta para você."
@@ -136,9 +146,16 @@
   "settings": {
     "title": "Notificações",
     "description": "Escolha como você quer ser avisado. As preferências valem só para você nesta organização.",
-    "caption": "Preferências por tipo de aviso e canal",
-    "kind": "Aviso",
-    "unsupported": "Canal indisponível para este aviso",
+    "hint": "Toque num canal para ligar ou desligar.",
+    "device": "Neste aparelho",
+    "groups": {
+      "work": "Seu trabalho",
+      "sales": "Vendas",
+      "approvals": "Aprovações",
+      "automation": "Automações e IA",
+      "data": "Dados e integrações",
+      "other": "Outros avisos"
+    },
     "saveError": "Não foi possível salvar a preferência",
     "footnote": "Horários seguem o fuso da organização. Você nunca é avisado sobre o que você mesmo fez."
   },

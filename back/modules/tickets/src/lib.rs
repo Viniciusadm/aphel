@@ -460,16 +460,19 @@ impl Module for TicketsModule {
         app.contribute::<dyn aphel_sdk::notifications::NotificationTexts>(Arc::new(
             notifications::TicketNotificationTexts,
         ));
-        for kind in [
-            notifications::TICKET_ASSIGNED,
-            notifications::SUBTICKET_RESOLVED,
-        ] {
-            app.contribute(Arc::new(
-                aphel_sdk::notifications::NotificationKindDefinition::new(kind)
-                    .email_by_default()
-                    .push_by_default(),
-            ));
-        }
+        app.contribute(Arc::new(
+            aphel_sdk::notifications::NotificationKindDefinition::new(
+                notifications::TICKET_ASSIGNED,
+            )
+            .push_by_default(),
+        ));
+        app.contribute(Arc::new(
+            aphel_sdk::notifications::NotificationKindDefinition::new(
+                notifications::SUBTICKET_RESOLVED,
+            )
+            .email_by_default()
+            .push_by_default(),
+        ));
         for permission in [READ, CREATE, UPDATE] {
             app.permission(PermissionDefinition::record(Permission::from_static(
                 permission,
