@@ -25,4 +25,4 @@ chrono-tz.workspace = true
 csv.workspace = true
 encoding_rs.workspace = true
 tokio.workspace = true
-calamine = { version = "0.37", features = ["chrono"] }
+calamine = { version = "0.40", features = ["chrono"] }
