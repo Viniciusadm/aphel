@@ -117,10 +117,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "webhooks", Name: "Webhooks", Required: false,
-		Extensions: []any{webhookSettings},
-	},
-	{
 		Key: "document_library", Name: "Document library", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "document_library.read", RecordScoped: true},

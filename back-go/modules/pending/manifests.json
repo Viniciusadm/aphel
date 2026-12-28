@@ -791,23 +791,6 @@
 			}
 		]
 	},
-	"webhooks": {
-		"description": "Outgoing webhooks over the open catalog of public events (signed deliveries, retries, redelivery) and incoming webhooks that create or update records",
-		"tables": [
-			"webhook_endpoints",
-			"webhook_deliveries",
-			"incoming_webhooks",
-			"incoming_webhook_requests",
-			"incoming_webhook_replays"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create webhooks",
-				"file": "0001_create_webhooks.sql"
-			}
-		]
-	},
 	"deals": {
 		"description": "Deals, stage changes, the Kanban board and the team of each deal",
 		"tables": [

@@ -48,6 +48,7 @@ import (
 	"aphel/modules/trash"
 	"aphel/modules/validation_rules"
 	"aphel/modules/wasm_runtime"
+	"aphel/modules/webhooks"
 	"aphel/modules/workflow"
 )
 
@@ -55,7 +56,7 @@ import (
 var scripts embed.FS
 
 func All() []module.Module {
-	declared := append(slices.Clone(pending.Modules), business_calendar.Module, calendar.Module, catalog_items.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, sla.Module, service_catalog.Module, ai.Module, customer_portal.Module, dependencies.Module, documents.Module, enrichment.Module, exports.Module, favorites.Module, followers.Module, formulas.Module, integrations.Module, knowledge.Module, line_items.Module, media.Module, money.Module, notes.Module, notifications.Module, objects.Module, organizations.Module, people.Module, privacy.Module, publication.Module, record_layouts.Module, reminders.Module, saved_views.Module, search.Module, segments.Module, sso.Module, tagging.Module, tasks.Module, timeline.Module, trash.Module, validation_rules.Module, wasm_runtime.Module, workflow.Module)
+	declared := append(slices.Clone(pending.Modules), ai.Module, business_calendar.Module, calendar.Module, catalog_items.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, customer_portal.Module, dependencies.Module, documents.Module, enrichment.Module, exports.Module, favorites.Module, followers.Module, formulas.Module, integrations.Module, knowledge.Module, line_items.Module, media.Module, money.Module, notes.Module, notifications.Module, objects.Module, organizations.Module, people.Module, privacy.Module, publication.Module, record_layouts.Module, reminders.Module, saved_views.Module, search.Module, segments.Module, service_catalog.Module, sla.Module, sso.Module, tagging.Module, tasks.Module, timeline.Module, trash.Module, validation_rules.Module, wasm_runtime.Module, webhooks.Module, workflow.Module)
 	for index := range declared {
 		declared[index].Migrations = slices.Clone(declared[index].Migrations)
 		for step := range declared[index].Migrations {

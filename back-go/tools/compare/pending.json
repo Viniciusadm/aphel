@@ -24,8 +24,7 @@
     "tickets.intake",
     "tickets.service_tasks",
     "tickets.transfers",
-    "tickets.triage",
-    "webhooks.outgoing"
+    "tickets.triage"
   ],
   "tables": [
     "plugins_compiled",
