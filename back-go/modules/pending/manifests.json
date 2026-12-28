@@ -102,34 +102,6 @@
 			}
 		]
 	},
-	"goals": {
-		"description": "Sales goals per user, team or organization (won amount, won deals, completed tasks, new people) and their progress",
-		"tables": [
-			"goals"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create goals",
-				"file": "0001_create_goals.sql"
-			},
-			{
-				"version": 2,
-				"description": "goal owner set null",
-				"file": "0002_goal_owner_set_null.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "goals.manage",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"quotes": {
 		"description": "Quotes of deals: versions, items, discounts and taxes, approval, sending, the signed public page and acceptance",
 		"tables": [

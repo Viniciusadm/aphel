@@ -12,13 +12,6 @@ var Modules = []module.Module{
 		After:    []string{"deals", "workflow", "line_items"},
 	},
 	{
-		Key: "goals", Name: "Goals", Required: false,
-		After: []string{"deals"},
-		Permissions: []access.Definition{
-			{Permission: "goals.manage", RecordScoped: true},
-		},
-	},
-	{
 		Key: "reports", Name: "Reports", Required: false,
 	},
 	{

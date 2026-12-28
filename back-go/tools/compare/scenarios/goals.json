@@ -1,0 +1,2002 @@
+{
+  "name": "goals",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Líder",
+        "permissions": [
+          {
+            "permission": "goals.manage",
+            "scope": "team"
+          },
+          {
+            "permission": "deals.read",
+            "scope": "team"
+          },
+          {
+            "permission": "people.read",
+            "scope": "team"
+          },
+          {
+            "permission": "tasks.read",
+            "scope": "team"
+          }
+        ]
+      },
+      "save": {
+        "lead": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Próprio",
+        "permissions": [
+          {
+            "permission": "goals.manage",
+            "scope": "own"
+          },
+          {
+            "permission": "deals.read",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "own": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Nada",
+        "permissions": []
+      },
+      "save": {
+        "nada": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{lead}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "caio@compare.test",
+        "role_id": "{{own}}"
+      },
+      "save": {
+        "caio": "data.id",
+        "caio_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{caio_token}}",
+        "display_name": "Caio",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "dora@compare.test",
+        "role_id": "{{nada}}"
+      },
+      "save": {
+        "dora": "data.id",
+        "dora_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{dora_token}}",
+        "display_name": "Dora",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "ana": "user.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "bid": "user.id"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "cid": "user.id"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "did": "user.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Vendas",
+        "members": [
+          {
+            "user_id": "{{bid}}"
+          },
+          {
+            "user_id": "{{cid}}"
+          },
+          {
+            "user_id": "{{did}}"
+          }
+        ]
+      },
+      "save": {
+        "t": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Apoio"
+      },
+      "save": {
+        "t2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Ana"
+      },
+      "save": {
+        "p": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Bia",
+        "owner_id": "{{bid}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "expect": 201,
+      "body": {
+        "title": "Ligar"
+      },
+      "save": {
+        "k": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/tasks/{{k}}/complete",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "N0",
+        "amount": "500.55",
+        "owner_id": "{{ana}}"
+      },
+      "save": {
+        "d0": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d0}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "N1",
+        "amount": "250",
+        "owner_id": "{{bid}}"
+      },
+      "save": {
+        "d1": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d1}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "N2",
+        "amount": "70",
+        "owner_id": "{{cid}}"
+      },
+      "save": {
+        "d2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d2}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d0}}/members",
+      "expect": -1,
+      "body": {
+        "user_id": "{{bid}}",
+        "role": "seller",
+        "credit_percent": 40
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{d0}}/members",
+      "expect": -1
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/owners",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals/owners",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals/owners",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals/owners",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000"
+      },
+      "save": {
+        "g": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 409,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-01-01",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_count",
+        "period": "month",
+        "starts_on": "2026-12-31",
+        "target": 12
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "organization",
+        "metric": "activities_done",
+        "period": "quarter",
+        "starts_on": "2026-12-31",
+        "target": "3.0"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "organization",
+        "metric": "new_contacts",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": " 2 "
+      },
+      "save": {
+        "gc": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": 100.5,
+        "user_id": "{{bid}}"
+      },
+      "save": {
+        "gb": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "user_id": "{{ana}}",
+        "credit_mode": "split"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "team",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "team_id": "{{t}}",
+        "credit_mode": "split"
+      },
+      "save": {
+        "gt": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "team",
+        "metric": "won_count",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "team_id": "{{t}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "team",
+        "metric": "won_amount",
+        "period": "month",
+        "starts_on": "2025-02-10",
+        "target": "1000",
+        "team_id": "{{t2}}"
+      },
+      "save": {
+        "g2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "month",
+        "starts_on": "2030-02-10",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "user_id": "{{cid}}",
+        "credit_mode": "split"
+      },
+      "save": {
+        "gk": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "0"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "abc"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": [
+          1
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1.234"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_count",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1.5"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_count",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1.555"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "month",
+        "starts_on": "2026-05-20",
+        "target": "9999999999999999.99"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "10000000000000000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "quarter",
+        "starts_on": "2026-05-20",
+        "target": "1e3"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "quarter",
+        "starts_on": "2024-01-01",
+        "target": 1000.0
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "zz",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "week",
+        "starts_on": "2026-05-20",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "x",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "credit_mode": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2023-01-01",
+        "target": "1000",
+        "credit_mode": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-02-30",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "x",
+        "target": "x",
+        "user_id": "1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": " 2022-01-01 ",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": 20260101,
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "team",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "user_id": "{{ana}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "user_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "team",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "team_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2021-01-01",
+        "target": "1000",
+        "user_id": "{{ana}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "zz": 1
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2020-01-01",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2020-01-01",
+        "target": "1000",
+        "user_id": "{{did}}"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "user_id": "{{ana}}"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "team",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2020-01-01",
+        "target": "1000",
+        "team_id": "{{t}}"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "team",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "team_id": "{{t2}}"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2020-01-01",
+        "target": "1000",
+        "user_id": "{{cid}}"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "user",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "user_id": "{{bid}}"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "team",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2026-05-20",
+        "target": "1000",
+        "team_id": "{{t}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?current=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?owner_type=user",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?per_page=2&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/owners",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/goals_progress/data",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/goals_progress/data?settings=%7B%22only_mine%22%3Atrue%2C%22limit%22%3A2%7D",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gb}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/{{g2}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals?current=true",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals?owner_type=user",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals?per_page=2&page=2",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals/owners",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/goals_progress/data",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/goals_progress/data?settings=%7B%22only_mine%22%3Atrue%2C%22limit%22%3A2%7D",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gb}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals/{{g2}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals?current=true",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals?owner_type=user",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals?per_page=2&page=2",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals/owners",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/goals_progress/data",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/goals_progress/data?settings=%7B%22only_mine%22%3Atrue%2C%22limit%22%3A2%7D",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gb}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals/{{g2}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals?current=true",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals?owner_type=user",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals?per_page=2&page=2",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals/owners",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/goals_progress/data",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/goals_progress/data?settings=%7B%22only_mine%22%3Atrue%2C%22limit%22%3A2%7D",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gb}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals/{{g2}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?user_id={{bid}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?user_id=x&team_id=y&active_on=z",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?team_id={{t}}&metric=won_amount&period=year",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?metric=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?period=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?owner_type=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?active_on=2025-02-15",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?active_on=2025-02-15&current=true",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?progress=false",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?progress=x",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?current=1",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?page=0",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?page=0&metric=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?user_id=%20",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?active_on=%20",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?per_page=101",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals?zz=1",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/goals_progress/data?settings=%7B%22only_mine%22%3A1%2C%22limit%22%3A21%7D",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "ninguem",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 401
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {
+        "target": "1000.00"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {
+        "target": 2000,
+        "credit_mode": "split"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {
+        "metric": "won_count"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {
+        "metric": "won_amount",
+        "target": "10.5"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 422,
+      "body": {
+        "metric": "won_count"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {
+        "target": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {
+        "period": "month"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {
+        "starts_on": "2026-08-09"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 422,
+      "body": {
+        "starts_on": "x",
+        "target": "x",
+        "owner_type": "user"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {
+        "owner_type": "team",
+        "team_id": "{{t2}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 200,
+      "body": {
+        "user_id": "{{ana}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 422,
+      "body": {
+        "owner_type": "user",
+        "user_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 422,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{g}}",
+      "expect": 422,
+      "body": {
+        "metric": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gb}}",
+      "expect": 409,
+      "body": {
+        "owner_type": "team",
+        "team_id": "{{t}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/x",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gb}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gc}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gb}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gc}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gb}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gc}}",
+      "expect": -1,
+      "body": {
+        "target": "77"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gb}}",
+      "expect": -1,
+      "body": {
+        "owner_type": "user",
+        "user_id": "{{ana}}"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": -1,
+      "body": {
+        "owner_type": "user",
+        "user_id": "{{bid}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": 409,
+      "body": {
+        "target": "5"
+      },
+      "headers": {
+        "if-match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": -1,
+      "body": {
+        "target": "5"
+      },
+      "headers": {
+        "if-match": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": 200,
+      "save": {
+        "v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/goals/{{gt}}",
+      "expect": 200,
+      "body": {
+        "target": "6"
+      },
+      "headers": {
+        "if-match": "{{v}}"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/goals/{{gc}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "DELETE",
+      "path": "/api/v1/goals/{{gc}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "DELETE",
+      "path": "/api/v1/goals/{{gc}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "DELETE",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/goals/{{gk}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/goals/{{gc}}",
+      "expect": 204
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/modules/people",
+      "expect": -1,
+      "body": {
+        "enabled": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/modules/tasks",
+      "expect": -1,
+      "body": {
+        "enabled": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "new_contacts",
+        "period": "year",
+        "starts_on": "2019-01-01",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": -1,
+      "body": {
+        "owner_type": "organization",
+        "metric": "activities_done",
+        "period": "year",
+        "starts_on": "2019-01-01",
+        "target": "1000"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/modules/tasks",
+      "expect": -1,
+      "body": {
+        "enabled": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/teams/{{t}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/members/{{bid}}",
+      "expect": -1
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit?per_page=100",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/modules",
+      "expect": 200
+    }
+  ]
+}

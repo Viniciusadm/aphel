@@ -1,6 +1,5 @@
 {
   "consumers": [
-    "goals.owner_removed",
     "publication.approvals",
     "quotes.approvals",
     "renewals.notifications",
