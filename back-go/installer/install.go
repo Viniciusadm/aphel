@@ -93,7 +93,7 @@ func Install(ctx context.Context, request Request) (email string, err error) {
 	}
 	userID := clock.NewID()
 	first := access.With(ctx, access.NewScope(userID, access.AdminRole, nil))
-	err = db.Transaction(first, func(ctx context.Context, tx *database.Tx) error { return wanted.store(first, tx, app, userID) })
+	err = db.Transaction(first, func(ctx context.Context, tx *database.Tx) error { return wanted.store(ctx, tx, app, userID) })
 	if err != nil {
 		return "", err
 	}
