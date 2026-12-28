@@ -1,0 +1,48 @@
+name: Go
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["back-go/**", "back/openapi.json", ".github/workflows/go.yml"]
+  pull_request:
+    paths: ["back-go/**", "back/openapi.json", ".github/workflows/go.yml"]
+
+concurrency:
+  group: go-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CGO_ENABLED: "0"
+
+defaults:
+  run:
+    working-directory: back-go
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: back-go/go.mod
+          cache-dependency-path: "back-go/**/go.sum"
+
+      - name: Format
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+
+      - name: API types are up to date
+        run: |
+          go generate ./api
+          git diff --exit-code -- api
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
