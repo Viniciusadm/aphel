@@ -38,3 +38,17 @@ func TestDefaultsAndEmbeddedFields(t *testing.T) {
 		t.Error("the embedded field is required")
 	}
 }
+
+func TestPairsAreReadFromLists(t *testing.T) {
+	var read struct {
+		Headers [][2]string `json:"headers"`
+	}
+	for body, valid := range map[string]bool{
+		`{"headers":[["a","b"],["c","d"]]}`: true, `{"headers":[]}`: true,
+		`{"headers":[["a"]]}`: false, `{"headers":[["a","b","c"]]}`: false, `{"headers":[1]}`: false, `{"headers":[["a",1]]}`: false,
+	} {
+		if err := Decode([]byte(body), &read); (err == nil) != valid {
+			t.Errorf("%s: got %v and error %v", body, read.Headers, err)
+		}
+	}
+}

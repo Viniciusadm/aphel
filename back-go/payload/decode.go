@@ -187,6 +187,8 @@ func (s *scanner) decode(target reflect.Value) error {
 		return s.decimal(target, found)
 	case reflect.Slice:
 		return s.list(target, found)
+	case reflect.Array:
+		return s.tuple(target, found)
 	case reflect.Map:
 		return s.dictionary(target, found)
 	case reflect.Struct:
@@ -293,6 +295,26 @@ func (s *scanner) list(target reflect.Value, found any) error {
 		target.Set(reflect.Append(target, item))
 		return nil
 	})
+}
+
+func (s *scanner) tuple(target reflect.Value, found any) error {
+	size := target.Len()
+	expected := "a tuple of size " + strconv.Itoa(size)
+	if _, ok := found.(sequence); !ok {
+		return s.wrong("type", found, expected)
+	}
+	count := 0
+	err := s.elements(func(index int) error {
+		if index >= size {
+			return &dataError{message: "trailing characters" + s.place(s.at)}
+		}
+		count++
+		return under(strconv.Itoa(index), s.decode(target.Index(index)))
+	})
+	if err == nil && count < size {
+		return &dataError{message: "invalid length " + strconv.Itoa(count) + ", expected " + expected + s.place(s.at)}
+	}
+	return err
 }
 
 func (s *scanner) dictionary(target reflect.Value, found any) error {

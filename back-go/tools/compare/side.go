@@ -220,6 +220,10 @@ func (s *Side) save(step Step, reply Reply) error {
 			return fmt.Errorf("%s: %w", step.title(), unreadable)
 		}
 		value, err := lookup(document, path)
+		if err != nil && step.Expect < 0 {
+			fmt.Printf("  sem %s: %s\n", name, err)
+			continue
+		}
 		if err != nil {
 			return fmt.Errorf("%s: %w", step.title(), err)
 		}

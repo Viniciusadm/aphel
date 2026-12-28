@@ -63,12 +63,8 @@ func Increment(ctx context.Context, db *database.DB, plugin, collection, item st
 		if err != nil {
 			return err
 		}
-		var current json.Number
-		if stored == nil || payload.Decode(*stored, &current) != nil {
-			return notCounter()
-		}
-		counted, err := current.Int64()
-		if err != nil {
+		counted := int64(0)
+		if stored == nil || payload.Decode(*stored, &counted) != nil {
 			return notCounter()
 		}
 		if (delta > 0 && counted > math.MaxInt64-delta) || (delta < 0 && counted < math.MinInt64-delta) {
