@@ -220,13 +220,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "service_catalog", Name: "Service catalog", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "service_catalog.read", RecordScoped: true},
-			{Permission: "service_catalog.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "tickets", Name: "Tickets", Required: false,
 		Requires: []string{"workflow", "people", "organizations", "service_catalog", "dependencies"},
 		After:    []string{"messaging", "sla", "ai", "assignment"},

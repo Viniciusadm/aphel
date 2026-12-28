@@ -39,6 +39,7 @@ import (
 	"aphel/modules/saved_views"
 	"aphel/modules/search"
 	"aphel/modules/segments"
+	"aphel/modules/service_catalog"
 	"aphel/modules/sso"
 	"aphel/modules/tagging"
 	"aphel/modules/tasks"
@@ -53,7 +54,7 @@ import (
 var scripts embed.FS
 
 func All() []module.Module {
-	declared := append(slices.Clone(pending.Modules), business_calendar.Module, calendar.Module, catalog_items.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, ai.Module, customer_portal.Module, dependencies.Module, documents.Module, enrichment.Module, exports.Module, favorites.Module, followers.Module, formulas.Module, integrations.Module, knowledge.Module, line_items.Module, media.Module, money.Module, notes.Module, notifications.Module, objects.Module, organizations.Module, people.Module, privacy.Module, publication.Module, record_layouts.Module, reminders.Module, saved_views.Module, search.Module, segments.Module, sso.Module, tagging.Module, tasks.Module, timeline.Module, trash.Module, validation_rules.Module, wasm_runtime.Module, workflow.Module)
+	declared := append(slices.Clone(pending.Modules), business_calendar.Module, calendar.Module, catalog_items.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, service_catalog.Module, ai.Module, customer_portal.Module, dependencies.Module, documents.Module, enrichment.Module, exports.Module, favorites.Module, followers.Module, formulas.Module, integrations.Module, knowledge.Module, line_items.Module, media.Module, money.Module, notes.Module, notifications.Module, objects.Module, organizations.Module, people.Module, privacy.Module, publication.Module, record_layouts.Module, reminders.Module, saved_views.Module, search.Module, segments.Module, sso.Module, tagging.Module, tasks.Module, timeline.Module, trash.Module, validation_rules.Module, wasm_runtime.Module, workflow.Module)
 	for index := range declared {
 		declared[index].Migrations = slices.Clone(declared[index].Migrations)
 		for step := range declared[index].Migrations {
