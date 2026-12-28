@@ -8,8 +8,6 @@
     "bulk_actions.notifications",
     "deals.last_activity",
     "deals.team_notifications",
-    "email.engagement",
-    "email.reply_detection",
     "goals.owner_removed",
     "publication.approvals",
     "quotes.approvals",

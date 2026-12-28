@@ -15,6 +15,7 @@ type EventMetadata struct {
 	Payload    json.RawMessage `json:"payload"`
 	Actor      Performer       `json:"service_actor"`
 	Automation *Automation     `json:"automation,omitempty"`
+	Email      any             `json:"email,omitempty"`
 }
 
 type Automation struct {

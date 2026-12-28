@@ -45,9 +45,9 @@ type RecordInput struct {
 }
 
 type Send struct {
-	payload.Strict
+	_           payload.Strict
 	MailboxID   *string      `json:"mailbox_id"`
-	To          []Address    `json:"to,default"`
+	To          []Address    `json:"to"`
 	Cc          []Address    `json:"cc,default"`
 	Bcc         []Address    `json:"bcc,default"`
 	Subject     *string      `json:"subject"`
@@ -59,7 +59,6 @@ type Send struct {
 	Attachments []string     `json:"attachment_file_ids,default"`
 	ScheduledAt *time.Time   `json:"scheduled_at"`
 	Tracking    *bool        `json:"tracking"`
-	IP          *string      `json:"ip"`
 }
 
 type Sent struct {

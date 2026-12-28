@@ -1,6 +1,7 @@
 package mail
 
 import (
+	"cmp"
 	"context"
 	"crypto/tls"
 	"errors"
@@ -33,6 +34,7 @@ type Server struct {
 	Username string
 	Password string
 	From     string
+	Address  string
 }
 
 func (s Server) Deliver(ctx context.Context, message Message) error {
@@ -44,25 +46,33 @@ func (s Server) Deliver(ctx context.Context, message Message) error {
 	if err != nil {
 		return fault.Newf(fault.Validation, "", "invalid recipient: %v", err)
 	}
+	return describe(s.Submit(ctx, from.Address, []string{to.Address}, message.encode(from, to, clock.Now())))
+}
+
+func (s Server) Submit(ctx context.Context, from string, to []string, content []byte) error {
 	return s.converse(ctx, func(client *smtp.Client) error {
-		if err := client.Mail(from.Address); err != nil {
+		if err := client.Mail(from); err != nil {
 			return err
 		}
-		if err := client.Rcpt(to.Address); err != nil {
-			return err
+		for _, recipient := range to {
+			if err := client.Rcpt(recipient); err != nil {
+				return err
+			}
 		}
 		data, err := client.Data()
 		if err != nil {
 			return err
 		}
-		if _, err := data.Write(message.encode(from, to, clock.Now())); err != nil {
+		if _, err := data.Write(content); err != nil {
 			return err
 		}
 		return data.Close()
 	})
 }
 
-func (s Server) Test(ctx context.Context) error {
+func (s Server) Test(ctx context.Context) error { return describe(s.Reach(ctx)) }
+
+func (s Server) Reach(ctx context.Context) error {
 	return s.converse(ctx, func(client *smtp.Client) error { return client.Noop() })
 }
 
@@ -71,18 +81,18 @@ func (s Server) converse(ctx context.Context, talk func(*smtp.Client) error) err
 	defer cancel()
 	client, err := s.connect(ctx)
 	if err != nil {
-		return describe(err)
+		return err
 	}
 	defer client.Close()
 	if err := talk(client); err != nil {
-		return describe(err)
+		return err
 	}
 	client.Quit()
 	return nil
 }
 
 func (s Server) connect(ctx context.Context) (*smtp.Client, error) {
-	connection, err := new(net.Dialer).DialContext(ctx, "tcp", net.JoinHostPort(s.Host, strconv.Itoa(s.Port)))
+	connection, err := new(net.Dialer).DialContext(ctx, "tcp", net.JoinHostPort(cmp.Or(s.Address, s.Host), strconv.Itoa(s.Port)))
 	if err != nil {
 		return nil, err
 	}
@@ -166,6 +176,9 @@ func refusal(answer *textproto.Error) string {
 }
 
 func describe(err error) error {
+	if err == nil {
+		return nil
+	}
 	var refused *textproto.Error
 	var network net.Error
 	var secure *tlsError

@@ -165,48 +165,6 @@
 			}
 		]
 	},
-	"email": {
-		"description": "Personal mailboxes, synchronization, conversations linked to records, sending, templates and tracking",
-		"tables": [
-			"mailboxes",
-			"mailbox_sync_failures"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create mailboxes and conversations",
-				"file": "0001_create_mailboxes.sql"
-			},
-			{
-				"version": 2,
-				"description": "create email settings",
-				"file": "0002_create_email_settings.sql"
-			},
-			{
-				"version": 3,
-				"description": "create email templates and tracking",
-				"file": "0003_create_email_templates.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "emails.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "emails.send",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"bulk_actions": {
 		"description": "Bulk actions over selected records or every record of a filter, with progress and report",
 		"tables": [

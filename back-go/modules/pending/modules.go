@@ -67,13 +67,6 @@ var Modules = []module.Module{
 		Requires: []string{"messaging"},
 	},
 	{
-		Key: "email", Name: "Email", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "emails.read", RecordScoped: true},
-			{Permission: "emails.send", RecordScoped: true},
-		},
-	},
-	{
 		Key: "sequences", Name: "Sequences", Required: false,
 		After: []string{"email", "people", "tasks"},
 		Permissions: []access.Definition{

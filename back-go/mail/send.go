@@ -85,7 +85,9 @@ func configured(ctx context.Context) (*Server, error) {
 		return nil, err
 	}
 	fallback := config.MailFromEnvironment()
-	server := &Server{fallback.Host, cmp.Or(fallback.Port, defaultPort), fallback.Security, fallback.Username, fallback.Password, fallback.From}
+	server := &Server{
+		Host: fallback.Host, Port: cmp.Or(fallback.Port, defaultPort), Security: fallback.Security, Username: fallback.Username, Password: fallback.Password, From: fallback.From,
+	}
 	if stored := settings.Mail; stored.Host != nil && *stored.Host != "" {
 		server.Host, server.Security = *stored.Host, stored.Security
 		server.Port = cmp.Or(int(stored.Port), server.Port)
