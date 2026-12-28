@@ -1,0 +1,1231 @@
+{
+  "name": "validation_rules",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "thing",
+        "label_singular": "Coisa",
+        "label_plural": "Coisas"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Escritor",
+        "permissions": [
+          {
+            "permission": "custom.thing.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "custom.thing.create",
+            "scope": "organization"
+          },
+          {
+            "permission": "custom.thing.update",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "writer": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{writer}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "size",
+        "label": "Size",
+        "field_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "note",
+        "label": "Note",
+        "field_type": "text"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/validation-rules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/validation-rules?record_type=custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/validation-rules?record_type=nope",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/validation-rules/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/validation-rules/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {
+        "record_type": "nope",
+        "name": "a",
+        "message": "b"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {
+        "record_type": "user",
+        "name": "a",
+        "message": "b"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 404,
+      "body": {
+        "record_type": "custom.none",
+        "name": "a",
+        "message": "b"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": " ",
+        "message": " ",
+        "key": "Bad Key",
+        "applies_on": "never",
+        "expression": "size >",
+        "field": "zzz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "message": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "expression": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "message": "b"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "message": "b",
+        "expression": "size + 1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "message": "b",
+        "creation_limit": {
+          "max_records": 0,
+          "window_minutes": 10081
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "message": "b",
+        "creation_limit": {
+          "max_records": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 201,
+      "body": {
+        "record_type": " custom.thing ",
+        "name": " Tamanho máximo ",
+        "message": " Grande demais ",
+        "expression": " size > 10 ",
+        "field": " size "
+      },
+      "save": {
+        "a": "data.id",
+        "va": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 201,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "Tamanho máximo",
+        "message": "Falta a nota",
+        "expression": "note = ''",
+        "applies_on": " update "
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "Outra",
+        "key": "tamanho_maximo",
+        "message": "m",
+        "expression": "size > 10"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 201,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "Pequena",
+        "key": "small",
+        "message": "Pequena demais",
+        "expression": "size < 0",
+        "applies_on": "create",
+        "is_active": false
+      },
+      "save": {
+        "c": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 201,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "Limite",
+        "message": "Devagar",
+        "creation_limit": {
+          "max_records": 2,
+          "window_minutes": 60
+        },
+        "expression": "ignored",
+        "field": "size",
+        "applies_on": "update"
+      },
+      "save": {
+        "l": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/validation-rules?record_type=custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/validation-rules/{{l}}",
+      "expect": 200
+    },
+    {
+      "name": "too big",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "size": 11
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "size": -1
+        }
+      },
+      "save": {
+        "r": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{r}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "size": 5
+        }
+      }
+    },
+    {
+      "name": "two rules",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{r}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "size": 50
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{r}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "size": 5,
+          "note": "ok"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um"
+        }
+      }
+    },
+    {
+      "name": "over the limit",
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "size": 99
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um"
+        }
+      }
+    },
+    {
+      "name": "admin limit",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "Um"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.thing",
+        "expression": "size > 1",
+        "record_id": "{{r}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.thing",
+        "expression": "size > 1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.thing",
+        "expression": "size >"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.thing",
+        "expression": "size + 1",
+        "record_id": "{{r}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules/preview",
+      "expect": 404,
+      "body": {
+        "record_type": "custom.thing",
+        "expression": "size > 1",
+        "record_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules/preview",
+      "expect": 404,
+      "body": {
+        "record_type": "nope",
+        "expression": "1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/validation-rules/preview",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 409,
+      "body": {
+        "name": "z"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 200,
+      "body": {
+        "name": "Teto"
+      },
+      "headers": {
+        "If-Match": "{{va}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 200,
+      "body": {
+        "field": null,
+        "message": "Demais"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 422,
+      "body": {
+        "field": "zz",
+        "name": "",
+        "applies_on": "q",
+        "expression": "("
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 200,
+      "body": {
+        "creation_limit": {
+          "max_records": 5,
+          "window_minutes": 5
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 422,
+      "body": {
+        "creation_limit": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 200,
+      "body": {
+        "creation_limit": null,
+        "expression": "size > 20",
+        "applies_on": "always"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{l}}",
+      "expect": 200,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{l}}",
+      "expect": 200,
+      "body": {
+        "creation_limit": {
+          "max_records": 3,
+          "window_minutes": 60
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/validation-rules/order",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/validation-rules/order",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "ids": [
+          "x"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/validation-rules/order",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "ids": [
+          "{{a}}",
+          "{{a}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/validation-rules/order",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "ids": [
+          "{{a}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/validation-rules/order",
+      "expect": 404,
+      "body": {
+        "record_type": "nope",
+        "ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/validation-rules/order",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.thing",
+        "ids": [
+          "{{l}}",
+          "{{c}}",
+          "{{b}}",
+          "{{a}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/validation-rules/order",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.thing",
+        "ids": [
+          "{{l}}",
+          "{{c}}",
+          "{{b}}",
+          "{{a}}"
+        ]
+      }
+    },
+    {
+      "name": "limit inactive",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "size": 15
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/validation-rules/{{c}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/validation-rules/{{c}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/validation-rules",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/validation-rules",
+      "expect": 403,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "message": "b"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/validation-rules/{{a}}",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/validation-rules/order",
+      "expect": 403,
+      "body": {
+        "record_type": "custom.thing",
+        "ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "validation_rules"
+        ]
+      }
+    },
+    {
+      "name": "many problems",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "Bad K",
+                "record_type": "nope",
+                "name": "",
+                "expression": "",
+                "message": "",
+                "applies_on": "q",
+                "creation_limit": {
+                  "max_records": 0,
+                  "window_minutes": 1
+                }
+              },
+              {
+                "key": "a",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "",
+                "message": "M"
+              },
+              {
+                "key": "a",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+                "message": "M"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "a"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unknown field",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "a",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M",
+                "zz": 1
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "one",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "tamanho_maximo",
+                "record_type": "custom.thing",
+                "name": "Teto novo",
+                "expression": "size > 90",
+                "message": "M",
+                "field": "size"
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M",
+                "creation_limit": {
+                  "max_records": 9,
+                  "window_minutes": 9
+                }
+              },
+              {
+                "key": "last",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M",
+                "active": false,
+                "applies_on": "update"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "apply one",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "tamanho_maximo",
+                "record_type": "custom.thing",
+                "name": "Teto novo",
+                "expression": "size > 90",
+                "message": "M",
+                "field": "size"
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M",
+                "creation_limit": {
+                  "max_records": 9,
+                  "window_minutes": 9
+                }
+              },
+              {
+                "key": "last",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M",
+                "active": false,
+                "applies_on": "update"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/validation-rules",
+      "expect": 200
+    },
+    {
+      "name": "again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "tamanho_maximo",
+                "record_type": "custom.thing",
+                "name": "Teto novo",
+                "expression": "size > 90",
+                "message": "M",
+                "field": "size"
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M",
+                "creation_limit": {
+                  "max_records": 9,
+                  "window_minutes": 9
+                }
+              },
+              {
+                "key": "last",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M",
+                "active": false,
+                "applies_on": "update"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unchanged",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "tamanho_maximo",
+                "record_type": "custom.thing",
+                "name": "Teto novo",
+                "expression": "size > 90",
+                "message": "M",
+                "field": "size"
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M",
+                "creation_limit": {
+                  "max_records": 9,
+                  "window_minutes": 9
+                }
+              },
+              {
+                "key": "last",
+                "record_type": "custom.thing",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M",
+                "active": false,
+                "applies_on": "update"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "unsupported",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "last",
+                "record_type": "user",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "other",
+        "label_singular": "Outra",
+        "label_plural": "Outras"
+      }
+    },
+    {
+      "name": "mismatch",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "last",
+                "record_type": "custom.other",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "mismatch",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "validation_rules": [
+              {
+                "key": "last",
+                "record_type": "custom.other",
+                "name": "N",
+                "expression": "size > 90",
+                "message": "M"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

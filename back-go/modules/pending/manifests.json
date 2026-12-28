@@ -1325,24 +1325,6 @@
 			}
 		]
 	},
-	"validation_rules": {
-		"tables": [
-			"validation_rules",
-			"validation_rule_creations"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create validation rules",
-				"file": "2550_create_validation_rules.sql"
-			},
-			{
-				"version": 2,
-				"description": "validation rule creation limits",
-				"file": "2551_validation_rule_creation_limits.sql"
-			}
-		]
-	},
 	"webhooks": {
 		"description": "Outgoing webhooks over the open catalog of public events (signed deliveries, retries, redelivery) and incoming webhooks that create or update records",
 		"tables": [
