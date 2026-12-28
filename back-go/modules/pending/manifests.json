@@ -536,39 +536,6 @@
 			}
 		]
 	},
-	"organizations": {
-		"description": "Companies, their hierarchy (company groups) and group totals",
-		"tables": [
-			"organizations"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create organizations",
-				"file": "0001_create_organizations.sql"
-			},
-			{
-				"version": 2,
-				"description": "company detached parent",
-				"file": "0002_company_detached_parent.sql"
-			},
-			{
-				"version": 3,
-				"description": "add tax id",
-				"file": "0003_add_tax_id.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "organizations.archive",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"people": {
 		"description": "Contacts and their links to organizations",
 		"tables": [

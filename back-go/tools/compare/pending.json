@@ -16,7 +16,6 @@
     "goals.owner_removed",
     "knowledge.index",
     "lifecycle.transitions",
-    "organizations.hierarchy_restore",
     "publication.approvals",
     "quotes.approvals",
     "renewals.notifications",

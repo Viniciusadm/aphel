@@ -23,20 +23,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "organizations", Name: "Organizations", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "organizations.read", RecordScoped: true},
-			{Permission: "organizations.create", RecordScoped: true},
-			{Permission: "organizations.update", RecordScoped: true},
-			{Permission: "organizations.delete", RecordScoped: true},
-			{Permission: "organizations.export", RecordScoped: true},
-			{Permission: "organizations.archive", RecordScoped: true},
-		},
-		Entities: []*record.Entity{
-			{Type: "organizations.organization", Table: "organizations", OwnerColumn: "owner_id", Traits: record.Flags("automations.subject", "exports.exportable", "imports.fields", "imports.importable", "notifications.subject", "party.contact_points", "privacy.personal_data", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject"), Read: "organizations.read", Update: "organizations.update"},
-		},
-	},
-	{
 		Key: "leads", Name: "Leads", Required: false,
 		Requires: []string{"people", "organizations"},
 		Permissions: []access.Definition{
