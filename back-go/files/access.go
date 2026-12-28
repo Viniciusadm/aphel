@@ -8,6 +8,7 @@ import (
 	"aphel/clock"
 	"aphel/fault"
 	"aphel/module"
+	"aphel/query"
 	"aphel/record"
 )
 
@@ -50,7 +51,7 @@ func allowed(ctx context.Context, entity *record.Entity, permission access.Permi
 	if permission == "" {
 		return false, nil
 	}
-	return entity.Allows(ctx, permission, target.ID)
+	return query.Allows(ctx, entity, permission, target.ID)
 }
 
 func requireAccess(ctx context.Context, target change.Ref, check func(context.Context, change.Ref) (bool, error)) error {

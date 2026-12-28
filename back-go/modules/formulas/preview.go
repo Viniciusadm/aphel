@@ -14,6 +14,7 @@ import (
 	"aphel/fields"
 	"aphel/formula"
 	"aphel/module"
+	"aphel/query"
 	"aphel/record"
 )
 
@@ -229,7 +230,7 @@ func (w *workspace) object(ctx context.Context, entity *record.Entity, draft *fi
 
 func applied(ctx context.Context, plan *plan, draft *field.Definition, id string, answer *contract.Preview) error {
 	missing := fault.New(fault.NotFound, "record_not_found", "record was not found")
-	allowed, err := plan.entity.Allows(ctx, plan.entity.Read, id)
+	allowed, err := query.Allows(ctx, plan.entity, plan.entity.Read, id)
 	if err != nil {
 		return err
 	}

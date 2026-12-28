@@ -142,10 +142,18 @@ type pageQuery struct {
 	Size *string `query:"per_page"`
 }
 
-func Pagination(r *http.Request) (Page, error) {
-	query, err := Query[pageQuery](r)
+func CheckedQuery[T any](r *http.Request) (T, error) {
+	query, err := Query[T](r)
 	if err != nil {
-		return Page{}, fault.New(fault.Validation, "", err.Error())
+		err = fault.New(fault.Validation, "", err.Error())
+	}
+	return query, err
+}
+
+func Pagination(r *http.Request) (Page, error) {
+	query, err := CheckedQuery[pageQuery](r)
+	if err != nil {
+		return Page{}, err
 	}
 	page := Page{Number: 1, Size: defaultPageSize}
 	var violations []fault.Violation

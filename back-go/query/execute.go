@@ -8,7 +8,9 @@ import (
 	"sync"
 	"time"
 
+	"aphel/access"
 	"aphel/database"
+	"aphel/fault"
 	"aphel/module"
 	"aphel/record"
 	"aphel/tenant"
@@ -66,6 +68,34 @@ func Among(ctx context.Context, q database.Querier, entity *record.Entity, ids [
 func Visible(ctx context.Context, q database.Querier, entity *record.Entity, id string) (bool, error) {
 	ids, err := Among(ctx, q, entity, []string{id})
 	return len(ids) > 0, err
+}
+
+func Allowed(ctx context.Context, entity *record.Entity, permission access.Permission, ids []string) ([]string, error) {
+	scope, err := access.From(ctx)
+	if err != nil {
+		return nil, err
+	}
+	visible, err := scope.Visible(permission)
+	if err != nil || len(ids) == 0 {
+		return nil, err
+	}
+	plan := &Plan{Entity: entity, Scope: scope, Visible: visible, Archived: WithArchived}
+	if err := plan.Constrain(ctx); err != nil {
+		return nil, err
+	}
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return database.Select(ctx, db, database.Value[string], plan.IDs().Add(" AND r.id IN ").AddList(ids))
+}
+
+func Allows(ctx context.Context, entity *record.Entity, permission access.Permission, id string) (bool, error) {
+	found, err := Allowed(ctx, entity, permission, []string{id})
+	if fault.Forbids(err) {
+		return false, nil
+	}
+	return len(found) > 0, err
 }
 
 func (p *Plan) constrain(ctx context.Context, pick func(*Constraint) func(context.Context, *Plan) error) error {

@@ -15,6 +15,7 @@ import (
 	"aphel/fields"
 	"aphel/httpapi"
 	"aphel/module"
+	"aphel/query"
 	"aphel/record"
 	"aphel/tenant"
 )
@@ -29,7 +30,7 @@ const (
 
 var knownActors = []string{userActor, "system", "api_token", "automation", "plugin"}
 
-type query struct {
+type parameters struct {
 	RecordType *string `query:"record_type"`
 	RecordID   *string `query:"record_id"`
 	Actor      *string `query:"actor"`
@@ -72,7 +73,7 @@ func Mount(r *httpapi.Group) {
 		if err != nil {
 			return err
 		}
-		written, err := httpapi.Query[query](r)
+		written, err := httpapi.Query[parameters](r)
 		if err != nil {
 			return err
 		}
@@ -84,7 +85,7 @@ func Mount(r *httpapi.Group) {
 	})
 }
 
-func list(ctx context.Context, written query, page httpapi.Page) ([]entry, int, error) {
+func list(ctx context.Context, written parameters, page httpapi.Page) ([]entry, int, error) {
 	scope, err := access.From(ctx)
 	if err != nil {
 		return nil, 0, err
@@ -113,7 +114,7 @@ func list(ctx context.Context, written query, page httpapi.Page) ([]entry, int, 
 	return found, total, mask(ctx, scope, records, found)
 }
 
-func (q query) filter() (filter, fault.Problems) {
+func (q parameters) filter() (filter, fault.Problems) {
 	var problems fault.Problems
 	chosen := filter{recordType: httpapi.Trimmed(q.RecordType), recordID: httpapi.Trimmed(q.RecordID), actor: httpapi.Trimmed(q.Actor)}
 	if chosen.recordType != "" && !record.ValidType(chosen.recordType) {
@@ -142,7 +143,7 @@ func (f filter) readable(ctx context.Context, records *record.Registry) (bool, e
 	if entity == nil {
 		return false, nil
 	}
-	return entity.Allows(ctx, entity.Read, f.recordID)
+	return query.Allows(ctx, entity, entity.Read, f.recordID)
 }
 
 func (f filter) apply(statement *database.Statement) *database.Statement {

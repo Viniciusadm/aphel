@@ -13,6 +13,7 @@ import (
 	"aphel/database"
 	"aphel/fault"
 	"aphel/module"
+	"aphel/query"
 	"aphel/record"
 	"aphel/tenant"
 )
@@ -58,7 +59,7 @@ func findTarget(ctx context.Context, kind, written string) (target, error) {
 }
 
 func (t target) check(ctx context.Context, permission access.Permission) error {
-	allowed, err := t.entity.Allows(ctx, permission, t.ID)
+	allowed, err := query.Allows(ctx, t.entity, permission, t.ID)
 	if err == nil && !allowed {
 		err = recordDenied()
 	}
@@ -110,7 +111,7 @@ func tagsOfRecords(ctx context.Context, kind, list string) ([]RecordTags, error)
 	if len(ids) == 0 {
 		return entries, nil
 	}
-	visible, err := entity.Among(ctx, entity.Read, ids)
+	visible, err := query.Allowed(ctx, entity, entity.Read, ids)
 	if err != nil {
 		return nil, err
 	}

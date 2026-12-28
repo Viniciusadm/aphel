@@ -1,12 +1,8 @@
 package record
 
 import (
-	"context"
-
 	"aphel/access"
 	"aphel/database"
-	"aphel/fault"
-	"aphel/tenant"
 )
 
 const recordAlias = "r"
@@ -88,30 +84,4 @@ func (e *Entity) shared(s *database.Statement, scope *access.Scope, visible acce
 		s.Add(" AND rs.access = 'edit'")
 	}
 	s.Add(")")
-}
-
-func (e *Entity) Allows(ctx context.Context, permission access.Permission, id string) (bool, error) {
-	found, err := e.Among(ctx, permission, []string{id})
-	if fault.Forbids(err) {
-		return false, nil
-	}
-	return len(found) > 0, err
-}
-
-func (e *Entity) Among(ctx context.Context, permission access.Permission, ids []string) ([]string, error) {
-	scope, err := access.From(ctx)
-	if err != nil {
-		return nil, err
-	}
-	visible, err := scope.Visible(permission)
-	if err != nil || len(ids) == 0 {
-		return nil, err
-	}
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return nil, err
-	}
-	statement := database.NewStatement("SELECT r.id FROM " + database.Quote(e.Table) + " r WHERE r.id IN ").AddList(ids)
-	e.Restrict(statement, scope, visible, recordAlias)
-	return database.Select(ctx, db, database.Value[string], statement)
 }

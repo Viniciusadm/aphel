@@ -61,7 +61,7 @@ func includeTags(ctx context.Context, kind string, ids []string) (map[string]any
 	if err != nil {
 		return nil, err
 	}
-	visible, err := entity.Among(ctx, entity.Read, ids)
+	visible, err := query.Allowed(ctx, entity, entity.Read, ids)
 	if err != nil {
 		return nil, err
 	}

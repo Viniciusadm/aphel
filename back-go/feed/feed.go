@@ -15,6 +15,7 @@ import (
 	"aphel/jobs"
 	"aphel/module"
 	"aphel/outbox"
+	"aphel/query"
 	"aphel/record"
 	"aphel/tenant"
 )
@@ -233,7 +234,7 @@ func visibleOf(ctx context.Context, scope *access.Scope, entity *record.Entity, 
 		return visibility{all: true}, nil
 	}
 	slices.Sort(ids)
-	found, err := entity.Among(ctx, entity.Read, slices.Compact(ids))
+	found, err := query.Allowed(ctx, entity, entity.Read, slices.Compact(ids))
 	allowed := visibility{ids: map[string]bool{}}
 	for _, id := range found {
 		allowed.ids[id] = true

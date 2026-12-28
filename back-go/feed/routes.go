@@ -19,7 +19,7 @@ const (
 	silence     = 15 * time.Second
 )
 
-type query struct {
+type parameters struct {
 	RecordTypes *string `query:"record_types"`
 	Events      *string `query:"events"`
 	Since       *uint64 `query:"since"`
@@ -31,8 +31,8 @@ func Mount(r *httpapi.Group) {
 	r.Get("/changes/stream", stream)
 }
 
-func read(r *http.Request) (query, filter, error) {
-	wanted, err := httpapi.Query[query](r)
+func read(r *http.Request) (parameters, filter, error) {
+	wanted, err := httpapi.Query[parameters](r)
 	if err != nil {
 		return wanted, filter{}, fault.New(fault.Validation, "", err.Error())
 	}
