@@ -35,20 +35,12 @@ type View struct {
 
 var views = table.New[View]("saved_views")
 
-func audience(statement *database.Statement, scope *access.Scope) *database.Statement {
-	statement.Add(" AND (visibility = 'organization' OR owner_id = ?", scope.UserID)
-	if len(scope.TeamIDs) > 0 {
-		statement.Add(" OR (visibility = 'team' AND team_id IN (").AddList(scope.TeamIDs).Add("))")
-	}
-	return statement.Add(")")
-}
-
 func visibleOf(ctx context.Context, scope *access.Scope, kind string) ([]View, error) {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return nil, err
 	}
-	rest := audience(database.NewStatement("WHERE record_type = ?", kind), scope).Add(" ORDER BY position, name, id")
+	rest := contract.Restrict(database.NewStatement("WHERE record_type = ?", kind), scope).Add(" ORDER BY position, name, id")
 	return views.Where(ctx, db, rest)
 }
 
@@ -84,14 +76,6 @@ func nextPositions(ctx context.Context, kind string) (map[string]int, error) {
 		positions[known.kind] = known.position
 	}
 	return positions, err
-}
-
-func teamExists(ctx context.Context, id string) (bool, error) {
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return false, err
-	}
-	return database.Exists(ctx, db, "SELECT 1 FROM teams WHERE id = ?", id)
 }
 
 func chosenBy(ctx context.Context, scope *access.Scope, kind string) (string, error) {
@@ -150,5 +134,5 @@ func headings(ctx context.Context, scope *access.Scope, ids []string) ([]heading
 	statement := database.NewStatement("SELECT id, record_type, name FROM saved_views WHERE id IN (").AddList(ids).Add(")")
 	return database.Select(ctx, db, func(row database.Row) (found heading, err error) {
 		return found, row.Scan(&found.id, &found.kind, &found.name)
-	}, audience(statement, scope))
+	}, contract.Restrict(statement, scope))
 }

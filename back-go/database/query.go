@@ -15,9 +15,10 @@ import (
 )
 
 const (
-	duplicateEntry = 1062
-	lockTimeout    = 1205
-	deadlock       = 1213
+	duplicateEntry   = 1062
+	missingReference = 1452
+	lockTimeout      = 1205
+	deadlock         = 1213
 )
 
 type Querier interface {
@@ -91,6 +92,11 @@ func Arguments[T any](values []T) []any {
 func Duplicated(err error) bool {
 	var known *mysql.MySQLError
 	return errors.As(err, &known) && known.Number == duplicateEntry
+}
+
+func Unreferenced(err error) bool {
+	var known *mysql.MySQLError
+	return errors.As(err, &known) && known.Number == missingReference
 }
 
 func Deadlocked(err error) bool {

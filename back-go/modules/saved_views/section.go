@@ -148,8 +148,8 @@ func (v *packageView) check(ctx context.Context, set *fields.Set, path string, d
 	if err != nil {
 		return err
 	}
-	if len(written) > widestSetting {
-		issues.Add(path+".settings", "settings_too_large", fmt.Sprintf("must have at most %d bytes", widestSetting))
+	if len(written) > contract.WidestSettings {
+		issues.Add(path+".settings", "settings_too_large", fmt.Sprintf("must have at most %d bytes", contract.WidestSettings))
 	}
 	if v.Default {
 		if defaults[v.RecordType] {

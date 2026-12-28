@@ -54,9 +54,9 @@ func TestSettings(t *testing.T) {
 	for _, known := range []struct {
 		written any
 		problem bool
-	}{{nil, false}, {map[string]any{"a": 1}, false}, {[]any{}, true}, {map[string]any{"a": strings.Repeat("x", widestSetting)}, true}} {
+	}{{nil, false}, {map[string]any{"a": 1}, false}, {[]any{}, true}, {map[string]any{"a": strings.Repeat("x", contract.WidestSettings)}, true}} {
 		var problems fault.Problems
-		if _, err := settingsOf(known.written, &problems); err != nil || (len(problems) > 0) != known.problem {
+		if _, err := contract.ReadSettings(known.written, &problems); err != nil || (len(problems) > 0) != known.problem {
 			t.Error(problems, err)
 		}
 	}

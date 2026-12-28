@@ -124,7 +124,7 @@ func (credits) WonTotal(ctx context.Context, credited deals.Credited, amount str
 	if column == nil {
 		return deals.CreditTotals{}, fault.New(fault.Internal, "", "deal field "+amount+" is not a column")
 	}
-	return creditedTotal(ctx, plan, column.Column, credited)
+	return creditedTotal(ctx, plan, column.StoredIn(), credited)
 }
 
 func (c credits) WonMonths(ctx context.Context, credited deals.Credited, amount string, from, to time.Time) (map[string]deals.CreditTotals, error) {

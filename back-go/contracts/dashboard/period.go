@@ -1,6 +1,7 @@
 package dashboard
 
 import (
+	"errors"
 	"strings"
 	"time"
 
@@ -63,6 +64,9 @@ func (q *PeriodQuery) Selection(names PeriodNames) (chosen period.Selection, pro
 		return &parsed.Time
 	}
 	chosen.From, chosen.To = day(names.From, q.From), day(names.To, q.To)
+	if chosen.Preset != period.Custom {
+		chosen.From, chosen.To = nil, nil
+	}
 	if len(problems) > 0 || chosen.Preset != period.Custom {
 		return chosen, problems
 	}
@@ -83,7 +87,14 @@ func (q *PeriodQuery) Resolve(names PeriodNames, now time.Time, zone *time.Locat
 		return resolved, err
 	}
 	if resolved, err = chosen.Resolve(now, zone); err != nil {
-		return resolved, fault.Field(invalid, names.To, "must not be before from and span at most 731 days")
+		return resolved, fault.Field(invalid, names.To, RangeProblem(err))
 	}
 	return resolved, nil
+}
+
+func RangeProblem(err error) string {
+	if errors.Is(err, period.ErrRangeTooLong) {
+		return "a custom period spans at most 731 days"
+	}
+	return "must not be before from"
 }

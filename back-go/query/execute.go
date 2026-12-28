@@ -87,17 +87,25 @@ func Unrestricted(ctx context.Context, entity *record.Entity, permission access.
 	return len(plan.Filter) == 0, err
 }
 
-func Allowed(ctx context.Context, entity *record.Entity, permission access.Permission, ids []string) ([]string, error) {
+func Reaching(ctx context.Context, entity *record.Entity, permission access.Permission) (*Plan, error) {
 	scope, err := access.From(ctx)
 	if err != nil {
 		return nil, err
 	}
 	visible, err := scope.Visible(permission)
-	if err != nil || len(ids) == 0 {
+	if err != nil {
 		return nil, err
 	}
 	plan := &Plan{Entity: entity, Scope: scope, Visible: visible, Archived: WithArchived}
-	if err := plan.Constrain(ctx); err != nil {
+	return plan, plan.Constrain(ctx)
+}
+
+func Allowed(ctx context.Context, entity *record.Entity, permission access.Permission, ids []string) ([]string, error) {
+	if len(ids) == 0 {
+		return nil, access.Require(ctx, permission)
+	}
+	plan, err := Reaching(ctx, entity, permission)
+	if err != nil {
 		return nil, err
 	}
 	db, err := tenant.DB(ctx)

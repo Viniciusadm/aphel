@@ -24,15 +24,13 @@ import (
 const (
 	viewKind = "saved_view"
 
-	invalidView   = "invalid view"
-	longestName   = 140
-	mostColumns   = 100
-	widestSetting = 16 * 1024
+	invalidView = "invalid view"
+	longestName = 140
+	mostColumns = 100
 
-	audienceProblem = "must be private, team or organization"
-	typeProblem     = "must be table, kanban or calendar"
-	columnUnknown   = "is not a known field"
-	columnRepeated  = "is duplicated"
+	typeProblem    = "must be table, kanban or calendar"
+	columnUnknown  = "is not a known field"
+	columnRepeated = "is duplicated"
 )
 
 type CreateRequest struct {
@@ -88,33 +86,16 @@ func readable(ctx context.Context, kind string) (*access.Scope, *record.Entity, 
 	return scope, entity, scope.Require(entity.Read)
 }
 
-func (v *View) ownedBy(scope *access.Scope) bool {
-	return v.OwnerID != nil && *v.OwnerID == scope.UserID
+func (v *View) audience() contract.Audience {
+	return contract.Audience{Visibility: v.Visibility, OwnerID: v.OwnerID, TeamID: v.TeamID}
 }
 
-func (v *View) visibleTo(scope *access.Scope) bool {
-	switch v.Visibility {
-	case contract.Organization:
-		return true
-	case contract.Team:
-		return v.ownedBy(scope) || v.TeamID != nil && slices.Contains(scope.TeamIDs, *v.TeamID)
-	}
-	return v.ownedBy(scope)
-}
+func (v *View) visibleTo(scope *access.Scope) bool { return v.audience().VisibleTo(scope) }
 
-func (v *View) editableBy(scope *access.Scope) bool {
-	return scope.Has(access.SettingsManage) || v.ownedBy(scope) && v.Visibility != contract.Organization
-}
+func (v *View) editableBy(scope *access.Scope) bool { return v.audience().EditableBy(scope) }
 
 func (v *View) sharableBy(scope *access.Scope) bool {
-	manages := scope.Has(access.SettingsManage)
-	switch v.Visibility {
-	case contract.Organization:
-		return manages
-	case contract.Team:
-		return !v.Default && v.TeamID != nil && (manages || slices.Contains(scope.TeamIDs, *v.TeamID))
-	}
-	return !v.Default
+	return v.audience().SharableBy(scope) && (!v.Default || v.Visibility == contract.Organization)
 }
 
 func denied(message string) error {
@@ -171,48 +152,12 @@ func editable(ctx context.Context, kind, id string) (*access.Scope, *record.Enti
 	return scope, entity, view, err
 }
 
-func audienceOf(written string, problems *fault.Problems) contract.Visibility {
-	known := contract.Visibility(strings.TrimSpace(written))
-	if !slices.Contains(known.Choices(), string(known)) {
-		problems.Check("visibility", audienceProblem)
-	}
-	return known
-}
-
 func typeOf(written string, problems *fault.Problems) contract.Type {
 	known := contract.Type(strings.TrimSpace(written))
 	if !slices.Contains(known.Choices(), string(known)) {
 		problems.Check("view_type", typeProblem)
 	}
 	return known
-}
-
-func teamOf(written *string, problems *fault.Problems) *string {
-	if written == nil || strings.TrimSpace(*written) == "" {
-		return nil
-	}
-	id, valid := clock.ParseID(*written)
-	if !valid {
-		problems.Check("team_id", "must be a valid id")
-		return nil
-	}
-	return &id
-}
-
-func settingsOf(written any, problems *fault.Problems) (map[string]any, error) {
-	if written == nil {
-		return map[string]any{}, nil
-	}
-	chosen, valid := written.(map[string]any)
-	if !valid {
-		problems.Check("settings", "must be an object")
-		return nil, nil
-	}
-	content, err := payload.Encode(chosen)
-	if len(content) > widestSetting {
-		problems.Check("settings", fmt.Sprintf("must have at most %d bytes", widestSetting))
-	}
-	return chosen, err
 }
 
 func create(ctx context.Context, kind string, request CreateRequest) (*View, error) {
@@ -225,10 +170,10 @@ func create(ctx context.Context, kind string, request CreateRequest) (*View, err
 		ID: clock.NewID(), RecordType: entity.Type, Name: strings.TrimSpace(request.Name), OwnerID: &scope.UserID, Filter: request.Filter,
 		Sort: query.SortsOf(request.Sort), Columns: append([]string{}, request.Columns...), Default: request.Default,
 	}
-	view.Visibility, view.Type = audienceOf(request.Visibility, &problems), typeOf(request.Type, &problems)
+	view.Visibility, view.Type = contract.ReadVisibility(request.Visibility, &problems), typeOf(request.Type, &problems)
 	readableSoFar := len(problems) == 0
-	view.TeamID = teamOf(request.TeamID, &problems)
-	if view.Settings, err = settingsOf(request.Settings, &problems); err != nil {
+	view.TeamID = contract.ReadTeam(request.TeamID, &problems)
+	if view.Settings, err = contract.ReadSettings(request.Settings, &problems); err != nil {
 		return nil, err
 	}
 	if !readableSoFar || view.Settings == nil || slices.ContainsFunc(problems, func(known fault.Violation) bool { return known.Field == "settings" }) {
@@ -278,12 +223,12 @@ func (v *View) apply(request *UpdateRequest) (problems fault.Problems, err error
 		v.Name = strings.TrimSpace(*request.Name)
 	}
 	if request.Visibility != nil {
-		if chosen, known := audienceOf(*request.Visibility, &problems), len(problems); known == 0 {
+		if chosen, known := contract.ReadVisibility(*request.Visibility, &problems), len(problems); known == 0 {
 			v.Visibility = chosen
 		}
 	}
 	if request.TeamID.Set {
-		v.TeamID = teamOf(request.TeamID.Value, &problems)
+		v.TeamID = contract.ReadTeam(request.TeamID.Value, &problems)
 	}
 	if request.Type != nil {
 		if before, chosen := len(problems), typeOf(*request.Type, &problems); len(problems) == before {
@@ -301,7 +246,7 @@ func (v *View) apply(request *UpdateRequest) (problems fault.Problems, err error
 	}
 	if request.Settings != nil {
 		var chosen map[string]any
-		if chosen, err = settingsOf(*request.Settings, &problems); chosen != nil {
+		if chosen, err = contract.ReadSettings(*request.Settings, &problems); chosen != nil {
 			v.Settings = chosen
 		}
 	}
@@ -322,7 +267,7 @@ func (v *View) check(ctx context.Context, scope *access.Scope, entity *record.En
 	if problem := nameProblem(v.Name); problem != "" {
 		problems.Check("name", problem)
 	}
-	if err := v.checkTeam(ctx, &problems); err != nil {
+	if err := v.audience().CheckTeam(ctx, "view", &problems); err != nil {
 		return err
 	}
 	if v.Default && v.Visibility != contract.Organization {
@@ -356,26 +301,6 @@ func (v *View) check(ctx context.Context, scope *access.Scope, entity *record.En
 	}
 	if !v.sharableBy(scope) {
 		return denied("missing permission to share this view with this audience")
-	}
-	return nil
-}
-
-func (v *View) checkTeam(ctx context.Context, problems *fault.Problems) error {
-	switch {
-	case v.Visibility != contract.Team:
-		if v.TeamID != nil {
-			problems.Check("team_id", "is only accepted by team views")
-		}
-	case v.TeamID == nil:
-		problems.Check("team_id", "is required for team views")
-	default:
-		known, err := teamExists(ctx, *v.TeamID)
-		if err != nil {
-			return err
-		}
-		if !known {
-			problems.Check("team_id", "team was not found")
-		}
 	}
 	return nil
 }

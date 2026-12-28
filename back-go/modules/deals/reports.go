@@ -135,8 +135,12 @@ func (r *reporting) during(ctx context.Context, wanted *conversionQuery) error {
 		return err
 	}
 	written := dashboard.PeriodQuery{Preset: (*string)(wanted.Period), From: wanted.From, To: wanted.To}
-	if r.current, err = written.Resolve(dashboard.UsualPeriodNames, r.now, zone); err != nil {
+	chosen, problems := written.Selection(dashboard.UsualPeriodNames)
+	if err := problems.Failure("invalid period"); err != nil {
 		return err
+	}
+	if r.current, err = chosen.Resolve(r.now, zone); err != nil {
+		return fault.Field("invalid period", "to", "must not be before from and span at most 731 days")
 	}
 	if wanted.Compare != nil && *wanted.Compare {
 		r.previous = new(r.current.Previous())

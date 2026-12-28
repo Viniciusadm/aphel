@@ -37,6 +37,7 @@ type Widget struct {
 	Title         string
 	Category      string
 	Permissions   []access.Permission
+	Available     func(ctx context.Context, scope *access.Scope) (bool, error)
 	Order         *int
 	Size          Size
 	IgnoresPeriod bool
@@ -204,10 +205,4 @@ type Target struct {
 
 type ActivityScope interface {
 	Followed(ctx context.Context, userID string, records []Target) (map[Target]bool, error)
-}
-
-type ReferenceCatalog interface {
-	Kind() string
-	PackageKeys(sections map[string]any) []string
-	Keys(ctx context.Context) (map[string]string, error)
 }
