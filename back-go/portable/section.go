@@ -13,6 +13,7 @@ import (
 type Step struct {
 	Item      configuration.Item
 	Reference string
+	Resolves  string
 	Named     *Naming
 	ID        string
 	Subject   any
@@ -98,7 +99,13 @@ func (s *Section[T]) Apply(ctx context.Context, tx *database.Tx, run *configurat
 			}
 			written = append(written, step)
 		}
-		if step.Reference == "" || !executes && step.Item.Action != configuration.Unchanged {
+		if !executes && step.Item.Action != configuration.Unchanged {
+			continue
+		}
+		if step.Resolves != "" {
+			run.Applied.Resolve(step.Resolves, step.Item.Key, step.ID)
+		}
+		if step.Reference == "" {
 			continue
 		}
 		if err := remember(ctx, tx, run, step.Reference, step.naming(), step.ID); err != nil {

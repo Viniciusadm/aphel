@@ -7,10 +7,8 @@ import (
 	"strings"
 
 	"aphel/contracts/configuration"
-	"aphel/database"
 	"aphel/fault"
 	"aphel/payload"
-	"aphel/tenant"
 )
 
 const (
@@ -50,18 +48,6 @@ func readTemplate(key, locale string) (any, bool) {
 		}
 	}
 	return nil, false
-}
-
-func organizationLocale(ctx context.Context) (string, error) {
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return "", err
-	}
-	locale, err := database.First(ctx, db, database.Value[string], "SELECT locale FROM organization_settings WHERE id = 1")
-	if err != nil || locale == nil {
-		return defaultLocale, err
-	}
-	return *locale, nil
 }
 
 func listTemplates(ctx context.Context) ([]templateView, error) {

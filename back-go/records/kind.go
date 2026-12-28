@@ -47,8 +47,11 @@ type Kind struct {
 	Payload  func(verb string, write *record.Write) any
 	Moment   func(time.Time) string
 	Body     func(entity *record.Entity, content json.RawMessage) (*Input, error)
-	Show     func(ctx context.Context, entity *record.Entity, ids []string) ([]record.Values, error)
+	Show     Presenter
+	Routed   Presenter
 }
+
+type Presenter func(ctx context.Context, entity *record.Entity, ids []string) ([]record.Values, error)
 
 type Parser func(text string) (any, error)
 

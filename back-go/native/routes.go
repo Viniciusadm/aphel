@@ -119,7 +119,7 @@ func (c *Collection) list(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	items, total, err := records.Rows(r.Context(), c.Kind, wanted)
+	items, total, err := records.RoutedRows(r.Context(), c.Kind, wanted)
 	if err == nil {
 		err = includes.Enrich(r.Context(), items)
 	}
@@ -172,7 +172,7 @@ func Visible(ctx context.Context, kind, written string) (record.Values, error) {
 		return nil, err
 	}
 	id, _ := clock.ParseID(written)
-	return records.Load(ctx, entity, id)
+	return records.LoadRouted(ctx, entity, id)
 }
 
 func (c *Collection) create(ctx context.Context, input *records.Input) (record.Values, error) {
@@ -209,7 +209,7 @@ func (c *Collection) change(r *http.Request, apply func(ctx context.Context, ent
 }
 
 func (c *Collection) reload(ctx context.Context, entity *record.Entity, id string) (record.Values, error) {
-	items, err := records.Listed(ctx, entity, []string{id})
+	items, err := records.Routed(ctx, entity, []string{id})
 	if err == nil && len(items) == 0 {
 		err = c.Missing()
 	}

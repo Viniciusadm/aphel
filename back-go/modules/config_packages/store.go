@@ -194,3 +194,15 @@ func storedKey(ctx context.Context, statement, kind, value string) (string, erro
 	}
 	return *found, nil
 }
+
+func organizationLocale(ctx context.Context) (string, error) {
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return "", err
+	}
+	locale, err := database.First(ctx, db, database.Value[string], "SELECT locale FROM organization_settings WHERE id = 1")
+	if err != nil || locale == nil {
+		return defaultLocale, err
+	}
+	return *locale, nil
+}

@@ -41,6 +41,21 @@ func ReadBody(entity *record.Entity, content json.RawMessage) (*Input, error) {
 }
 
 func Load(ctx context.Context, entity *record.Entity, id string) (record.Values, error) {
+	return loaded(ctx, entity, id, Listed)
+}
+
+func LoadRouted(ctx context.Context, entity *record.Entity, id string) (record.Values, error) {
+	return loaded(ctx, entity, id, Routed)
+}
+
+func Routed(ctx context.Context, entity *record.Entity, ids []string) ([]record.Values, error) {
+	if known, ok := entity.Handler.(*Kind); ok && known.Routed != nil && len(ids) > 0 {
+		return known.Routed(ctx, entity, ids)
+	}
+	return Listed(ctx, entity, ids)
+}
+
+func loaded(ctx context.Context, entity *record.Entity, id string, present Presenter) (record.Values, error) {
 	if known, ok := entity.Handler.(*Kind); ok && known.Guard != nil {
 		scope, err := access.From(ctx)
 		if err != nil {
@@ -61,7 +76,7 @@ func Load(ctx context.Context, entity *record.Entity, id string) (record.Values,
 	if err != nil {
 		return nil, err
 	}
-	items, err := Listed(ctx, entity, visible)
+	items, err := present(ctx, entity, visible)
 	if err != nil || len(items) == 0 {
 		return nil, err
 	}

@@ -20,6 +20,14 @@ import (
 const mostRows = 1000
 
 func Rows(ctx context.Context, kind string, wanted *query.Query) ([]record.Values, int, error) {
+	return rows(ctx, kind, wanted, Listed)
+}
+
+func RoutedRows(ctx context.Context, kind string, wanted *query.Query) ([]record.Values, int, error) {
+	return rows(ctx, kind, wanted, Routed)
+}
+
+func rows(ctx context.Context, kind string, wanted *query.Query, present Presenter) ([]record.Values, int, error) {
 	if wanted.Limit < 1 || wanted.Limit > mostRows {
 		return nil, 0, fault.New(fault.Validation, "", "record context limit must be between 1 and 1000")
 	}
@@ -35,7 +43,7 @@ func Rows(ctx context.Context, kind string, wanted *query.Query) ([]record.Value
 	if err != nil {
 		return nil, 0, err
 	}
-	items, err := Listed(ctx, entity, ids)
+	items, err := present(ctx, entity, ids)
 	return items, total, err
 }
 
