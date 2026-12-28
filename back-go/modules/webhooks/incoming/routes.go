@@ -7,10 +7,10 @@ import (
 	"time"
 
 	"aphel/access"
-	"aphel/change"
 	"aphel/clock"
 	"aphel/fault"
 	"aphel/httpapi"
+	"aphel/identity"
 	"aphel/limit"
 )
 
@@ -114,7 +114,7 @@ func showRequest(w http.ResponseWriter, r *http.Request) error {
 
 func readDelivery(w http.ResponseWriter, r *http.Request) *delivery {
 	sent := &delivery{
-		signature: r.Header.Get("X-Aphel-Signature"), id: r.Header.Get("X-Aphel-Delivery"), headers: headersToLog(r.Header), ip: change.From(r.Context()).IP,
+		signature: r.Header.Get("X-Aphel-Signature"), id: r.Header.Get("X-Aphel-Delivery"), headers: headersToLog(r.Header), ip: identity.ClientOf(r.Context()).IP,
 	}
 	if kinds := r.Header.Values("Content-Type"); len(kinds) > 0 {
 		sent.contentType = &kinds[0]
