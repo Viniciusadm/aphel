@@ -51,9 +51,13 @@ func write(ctx context.Context, id string, withFiles bool, path string) (*summar
 	if err != nil {
 		return nil, err
 	}
+	enabled, err := enabledModules(ctx)
+	if err != nil {
+		return nil, err
+	}
 	if err := w.finish(manifest{
 		Format: format, FormatVersion: formatVersion, AphelVersion: version.Current, ExportedAt: clock.ExactText(clock.Now()), ExportID: id,
-		Organization: *owner, IncludeFiles: withFiles, Counts: w.counted, Entries: w.entries,
+		Organization: *owner, IncludeFiles: withFiles, Counts: w.counted, Modules: enabled, Entries: w.entries,
 	}); err != nil {
 		return nil, err
 	}

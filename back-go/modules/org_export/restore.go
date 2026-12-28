@@ -11,11 +11,11 @@ import (
 	"aphel/access"
 	"aphel/change"
 	"aphel/clock"
-	"aphel/contracts/configuration"
 	"aphel/database"
 	"aphel/fault"
 	"aphel/identity"
 	"aphel/installer"
+	"aphel/modadmin"
 	"aphel/module"
 	"aphel/organization"
 	"aphel/organization/settings"
@@ -35,6 +35,8 @@ type restoring struct {
 	definitions map[string]*record.Entity
 	deferred    []deferred
 	storageKeys []string
+	packaged    map[string]any
+	settled     map[string]bool
 }
 
 type deferred struct{ table, column, id, value string }
@@ -70,21 +72,28 @@ func restore(ctx context.Context, location string) (*report, error) {
 	if err != nil {
 		return nil, err
 	}
-	before, err := known.capture(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if err := found(ctx, content, owner); err != nil {
-		return nil, err
-	}
-	changed(ctx)
-	r := &restoring{reader: opened, schema: known, content: content}
-	r.mapper = mapper{owner: owner.ID, report: &report{
+	r := &restoring{reader: opened, schema: known, content: content, settled: map[string]bool{}}
+	r.mapper = mapper{owner: owner.ID, moved: map[string]string{}, report: &report{
 		Source: content.Organization.Name, AphelVersion: content.AphelVersion, ExportID: content.ExportID, Preserved: true,
 		Records: map[string]uint64{}, Datasets: map[string]uint64{}, MappedMembers: []string{}, UnmappedMembers: []string{},
 		Skipped: map[string]uint64{}, Warnings: map[string]uint64{},
 	}}
-	if err := r.run(ctx); err != nil {
+	if err := r.readPackage(); err != nil {
+		return nil, err
+	}
+	before, err := known.capture(ctx)
+	if err != nil {
+		return nil, err
+	}
+	modules, err := r.modules(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := found(ctx, content, owner, modules); err != nil {
+		return nil, err
+	}
+	changed(ctx)
+	if err := r.run(ctx, modules); err != nil {
 		slog.ErrorContext(ctx, "the backup restore failed; undoing the partial installation", "error", err)
 		within := context.WithoutCancel(ctx)
 		if failure := before.undo(within); failure != nil {
@@ -94,6 +103,9 @@ func restore(ctx context.Context, location string) (*report, error) {
 		return nil, err
 	}
 	changed(ctx)
+	for _, warning := range slices.Sorted(maps.Keys(r.report.Warnings)) {
+		slog.WarnContext(ctx, "part of the backup was not restored as it was", "reason", warning, "times", r.report.Warnings[warning])
+	}
 	return r.report, nil
 }
 
@@ -102,7 +114,7 @@ func changed(ctx context.Context) {
 	organization.ConfigurationChanged(ctx)
 }
 
-func found(ctx context.Context, content *manifest, owner *member) error {
+func found(ctx context.Context, content *manifest, owner *member, modules []*modadmin.Prepared) error {
 	email, valid := identity.ParseEmail(owner.Email)
 	name := strings.TrimSpace(content.Organization.Name)
 	switch {
@@ -116,8 +128,17 @@ func found(ctx context.Context, content *manifest, owner *member) error {
 		return err
 	}
 	chosen := settings.Preferences{Locale: content.Organization.Locale, Timezone: content.Organization.Timezone, Currency: content.Organization.Currency}
+	app, err := module.From(ctx)
+	if err != nil {
+		return err
+	}
+	ctx = access.With(unaddressed(ctx), access.NewScope(owner.ID, access.AdminRole, nil))
 	err = db.Transaction(ctx, func(tx *database.Tx) error {
-		return installer.Found(ctx, tx, name, chosen, installer.Owner{ID: owner.ID, Email: email, Name: strings.TrimSpace(owner.Name), Password: *owner.Password})
+		founder := installer.Owner{ID: owner.ID, Email: email, Name: strings.TrimSpace(owner.Name), Password: *owner.Password}
+		if err := installer.Found(ctx, tx, name, chosen, founder); err != nil {
+			return err
+		}
+		return installer.Enable(ctx, tx, app, modules)
 	})
 	if fault.From(err).Kind == fault.NotFound && err != nil {
 		return notEmpty("this installation is already set up; a backup is only restored into an empty installation")
@@ -125,28 +146,46 @@ func found(ctx context.Context, content *manifest, owner *member) error {
 	return err
 }
 
-func (r *restoring) run(ctx context.Context) error {
+func unaddressed(ctx context.Context) context.Context {
+	circumstances := change.From(ctx)
+	circumstances.IP = nil
+	return change.With(ctx, circumstances)
+}
+
+func (r *restoring) administered(ctx context.Context) (context.Context, error) {
+	changed(ctx)
 	app, err := module.From(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	scope, err := app.LoadScope(ctx, r.owner)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if scope == nil {
-		return fault.New(fault.Internal, "", "the restored administrator has no access scope")
+		return nil, fault.New(fault.Internal, "", "the restored administrator has no access scope")
 	}
-	circumstances := change.From(ctx)
-	circumstances.IP = nil
-	ctx = change.With(access.With(ctx, scope), circumstances)
+	return access.With(ctx, scope), nil
+}
+
+func (r *restoring) run(ctx context.Context, modules []*modadmin.Prepared) error {
+	ctx, err := r.administered(unaddressed(ctx))
+	if err != nil {
+		return err
+	}
 	if err := r.refuseRecords(ctx); err != nil {
 		return err
 	}
+	installer.Start(ctx, modules)
 	if r.report.Configuration, err = r.configure(ctx); err != nil {
 		return err
 	}
-	changed(ctx)
+	if ctx, err = r.administered(ctx); err != nil {
+		return err
+	}
+	if err := r.restoreRoles(ctx); err != nil {
+		return err
+	}
 	if err := r.mapMembers(ctx); err != nil {
 		return err
 	}
@@ -163,6 +202,9 @@ func (r *restoring) run(ctx context.Context) error {
 		return err
 	}
 	if err := r.mapConfiguration(ctx); err != nil {
+		return err
+	}
+	if err := r.reuse(ctx, entities, sets); err != nil {
 		return err
 	}
 	if err := r.write(ctx, entities, sets); err != nil {
@@ -186,54 +228,6 @@ func (r *restoring) refuseRecords(ctx context.Context) error {
 		err = notEmpty("the installation already has records; a backup is only restored into an empty installation")
 	}
 	return err
-}
-
-func (r *restoring) configure(ctx context.Context) (any, error) {
-	var content json.RawMessage
-	if err := r.document(packageFile, &content); err != nil {
-		return nil, err
-	}
-	if string(content) == "null" {
-		return map[string]any{"skipped": true}, nil
-	}
-	packages, err := configuration.PackagesOf(ctx)
-	if err != nil {
-		return nil, err
-	}
-	source := configuration.Source{Package: content}
-	plan, err := packages.Plan(ctx, source)
-	if err != nil {
-		return nil, err
-	}
-	if !plan.Valid {
-		violations := make([]fault.Violation, len(plan.Issues))
-		for index, issue := range plan.Issues {
-			violations[index] = fault.Violation{Field: issue.Path, Message: issue.Message}
-		}
-		failure := fault.From(fault.Fields("the configuration package of the export is not valid here", violations...))
-		failure.Code = configuration.CodeInvalidPackage
-		return nil, failure
-	}
-	decisions, unresolved := configuration.Decisions{}, []string{}
-	for index := range plan.Items {
-		item := &plan.Items[index]
-		if item.Action != configuration.SkipConflict {
-			continue
-		}
-		if item.Resolvable() {
-			decisions[item.ID] = configuration.ApplyConflict
-		} else {
-			unresolved = append(unresolved, item.ID)
-		}
-	}
-	applied, err := packages.Apply(ctx, configuration.ApplyRequest{Source: source, Decisions: decisions, Fingerprint: plan.Fingerprint})
-	if err != nil {
-		return nil, err
-	}
-	return map[string]any{
-		"install_id": applied.Install.ID, "create": applied.Summary.Create, "update": applied.Summary.Update,
-		"skip_conflict": applied.Summary.SkipConflict, "unchanged": applied.Summary.Unchanged, "unresolved_conflicts": unresolved,
-	}, nil
 }
 
 func (r *restoring) mapMembers(ctx context.Context) error {
@@ -389,7 +383,7 @@ func (r *restoring) mapConfiguration(ctx context.Context) error {
 		r.config[kind] = map[string]string{}
 		for id, key := range old[kind] {
 			if known, found := byKey[key]; found {
-				r.config[kind][id] = known
+				r.config[kind][id], r.moved[id], r.settled[id] = known, known, true
 			}
 		}
 	}

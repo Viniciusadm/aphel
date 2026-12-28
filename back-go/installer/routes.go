@@ -82,6 +82,16 @@ func Mount(r *httpapi.Group, gate *identity.Gate) {
 		_, err = prepare(gate.App, selection.Modules, selection.Settings)
 		return httpapi.Done(w, err)
 	})
+	r.Open(http.MethodPost, "/installer/restore", func(w http.ResponseWriter, r *http.Request) error {
+		found, err := module.AllExtensions[Restoration](r.Context())
+		if err != nil {
+			return err
+		}
+		if len(found) == 0 {
+			return module.Disabled()
+		}
+		return found[0](w, r)
+	})
 	r.Get("/blueprint", func(w http.ResponseWriter, r *http.Request) error {
 		return httpapi.Respond(w, http.StatusOK)(configured(r.Context()))
 	})

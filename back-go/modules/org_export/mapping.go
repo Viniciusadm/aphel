@@ -26,6 +26,7 @@ func (r *report) warn(message string, arguments ...any) {
 
 type mapper struct {
 	users  map[string]string
+	moved  map[string]string
 	config map[configKind]map[string]string
 	owner  string
 	report *report
@@ -35,6 +36,34 @@ func (m *mapper) user(value any) (string, bool) {
 	id, _ := value.(string)
 	known, found := m.users[id]
 	return known, found
+}
+
+func (m *mapper) follow(value any) any {
+	switch value := value.(type) {
+	case string:
+		if id, moved := m.moved[value]; moved {
+			return id
+		}
+	case []any:
+		followed := make([]any, len(value))
+		for index := range value {
+			followed[index] = m.follow(value[index])
+		}
+		return followed
+	case map[string]any:
+		followed := make(map[string]any, len(value))
+		for key := range value {
+			followed[key] = m.follow(value[key])
+		}
+		return followed
+	}
+	return value
+}
+
+func (m *mapper) quiet() *mapper {
+	silent := *m
+	silent.report = &report{Warnings: map[string]uint64{}, Skipped: map[string]uint64{}}
+	return &silent
 }
 
 func (m *mapper) row(table *shape, line row) row {
@@ -73,6 +102,10 @@ func (m *mapper) row(table *shape, line row) row {
 		case cleared:
 			if column.nullable {
 				mapped[column.name] = nil
+			}
+		default:
+			if len(m.moved) > 0 {
+				mapped[column.name] = m.follow(value)
 			}
 		}
 	}

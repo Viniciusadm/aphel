@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	teamsKey         = "teams"
+	teamsKey         = configuration.TeamsSection
 	teamItem         = "team"
 	teamReference    = "teams.team"
 	mostPackageTeams = 200

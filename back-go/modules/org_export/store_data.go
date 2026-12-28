@@ -32,6 +32,7 @@ type shape struct {
 	columns    []column
 	primary    []string
 	references []string
+	unique     map[string][]string
 }
 
 type schema struct{ tables map[string]*shape }
@@ -81,6 +82,26 @@ func loadSchema(ctx context.Context) (*schema, error) {
 		return none, nil
 	}, "SELECT table_name, column_name, constraint_name = 'PRIMARY' FROM information_schema.key_column_usage "+
 		"WHERE table_schema = DATABASE() AND (constraint_name = 'PRIMARY' OR referenced_table_name = table_name) ORDER BY table_name, ordinal_position")
+	if err != nil {
+		return nil, err
+	}
+	_, err = database.All(ctx, db, func(row database.Row) (none struct{}, err error) {
+		var table, index string
+		var name *string
+		if err := row.Scan(&table, &index, &name); err != nil || known.tables[table] == nil {
+			return none, err
+		}
+		one := known.tables[table]
+		if one.unique == nil {
+			one.unique = map[string][]string{}
+		}
+		if name == nil {
+			name = new("")
+		}
+		one.unique[index] = append(one.unique[index], *name)
+		return none, nil
+	}, "SELECT table_name, index_name, column_name FROM information_schema.statistics "+
+		"WHERE table_schema = DATABASE() AND non_unique = 0 AND index_name <> 'PRIMARY' ORDER BY table_name, index_name, seq_in_index")
 	return known, err
 }
 

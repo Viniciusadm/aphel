@@ -93,15 +93,16 @@ type profile struct {
 }
 
 type manifest struct {
-	Format        string  `json:"format"`
-	FormatVersion uint32  `json:"format_version"`
-	AphelVersion  string  `json:"aphel_version"`
-	ExportedAt    string  `json:"exported_at"`
-	ExportID      string  `json:"export_id"`
-	Organization  profile `json:"organization"`
-	IncludeFiles  bool    `json:"include_files"`
-	Counts        summary `json:"counts"`
-	Entries       []entry `json:"entries"`
+	Format        string   `json:"format"`
+	FormatVersion uint32   `json:"format_version"`
+	AphelVersion  string   `json:"aphel_version"`
+	ExportedAt    string   `json:"exported_at"`
+	ExportID      string   `json:"export_id"`
+	Organization  profile  `json:"organization"`
+	IncludeFiles  bool     `json:"include_files"`
+	Counts        summary  `json:"counts"`
+	Modules       []string `json:"modules,omitempty"`
+	Entries       []entry  `json:"entries"`
 }
 
 type member struct {

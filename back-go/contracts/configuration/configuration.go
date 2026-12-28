@@ -21,6 +21,13 @@ var Contract = module.Contract{Name: "configuration", Version: "1.0.0", Keys: []
 	{Key: "configuration.fragments", Kind: module.ExtensionPointKey, Description: "Owner-provided version fragment metadata"},
 }}
 
+const (
+	RolesSection = "roles"
+	TeamsSection = "teams"
+
+	CodeKeysUnavailable = "configuration_keys_unavailable"
+)
+
 type Section interface {
 	Key() string
 	Order() int
@@ -58,7 +65,7 @@ type Keys interface {
 }
 
 func KeysOf(ctx context.Context) (Keys, error) {
-	return module.Require[Keys](ctx, "configuration_keys_unavailable", "configuration key service is not enabled")
+	return module.Require[Keys](ctx, CodeKeysUnavailable, "configuration key service is not enabled")
 }
 
 type References struct {

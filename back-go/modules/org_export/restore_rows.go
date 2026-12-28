@@ -96,7 +96,7 @@ func (r *restoring) fallbacks(ctx context.Context, tx *database.Tx, source *conf
 		if err := table.insert(ctx, tx, mapped, false); err != nil {
 			return err
 		}
-		known[old] = id
+		known[old], r.moved[old], r.settled[old] = id, id, true
 		r.report.Fallbacks++
 		return nil
 	})
@@ -217,9 +217,12 @@ func (r *restoring) restoreRecords(ctx context.Context, tx *database.Tx, entity 
 			r.report.Skipped[table.name]++
 			return nil
 		}
-		r.postpone(table, mapped)
-		if err := table.insert(ctx, tx, mapped, false); err != nil {
-			return err
+		original, _ := content["id"].(string)
+		if !r.settled[original] {
+			r.postpone(table, mapped)
+			if err := table.insert(ctx, tx, mapped, r.moved[original] != ""); err != nil {
+				return err
+			}
 		}
 		count++
 		custom, _ := line["custom_fields"].(map[string]any)
@@ -286,7 +289,8 @@ func (r *restoring) restoreSets(ctx context.Context, tx *database.Tx, sets []*da
 				return nil
 			}
 			count++
-			return table.insert(ctx, tx, mapped, known.updates)
+			original, _ := line["id"].(string)
+			return table.insert(ctx, tx, mapped, known.updates || r.moved[original] != "" || table.column("id") == nil)
 		}); err != nil {
 			return err
 		}

@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	rolesKey         = "roles"
+	rolesKey         = configuration.RolesSection
 	roleItem         = "role"
 	mostPackageRoles = 50
 	codeInvalidName  = "invalid_name"

@@ -46,7 +46,7 @@ var Module = module.Module{
 	Jobs:        map[string]jobs.Handler{runKind: run},
 	Extensions: []any{
 		files.Reference{Table: "organization_exports", Column: "file_id", Generated: files.Restricted},
-		source, headlines, exporter{}, exportCommand, importCommand,
+		source, headlines, exporter{}, exportCommand, importCommand, installer.Restoration(restoreUpload),
 	},
 	Migrations: []module.Migration{{Version: 1, Description: "create organization exports", File: "0001_create_organization_exports.sql"}},
 }
@@ -118,7 +118,6 @@ func routes(r *httpapi.Group) {
 	r.Delete("/organization-exports/{export_id}", func(w http.ResponseWriter, r *http.Request) error {
 		return httpapi.Done(w, remove(r.Context(), r.PathValue("export_id")))
 	})
-	r.Open(http.MethodPost, "/installer/restore", restoreUpload)
 }
 
 func restoreUpload(w http.ResponseWriter, r *http.Request) error {

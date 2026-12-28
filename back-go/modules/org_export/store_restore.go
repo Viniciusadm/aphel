@@ -2,6 +2,7 @@ package org_export
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 	"time"
@@ -14,6 +15,8 @@ import (
 const (
 	idsAtOnce  = 500
 	mostTraced = 50_000
+
+	modulesTable = "installed_modules"
 )
 
 var statuses = []string{"active", "invited", "deactivated"}
@@ -74,7 +77,7 @@ func (m *member) insert(ctx context.Context, tx *database.Tx, joined time.Time) 
 	return err
 }
 
-func (s *shape) insert(ctx context.Context, tx *database.Tx, line row, updates bool) error {
+func (s *shape) insert(ctx context.Context, q database.Querier, line row, updates bool) error {
 	names, marks, updated := []string{}, []string{}, []string{}
 	var arguments []any
 	for index := range s.columns {
@@ -97,7 +100,7 @@ func (s *shape) insert(ctx context.Context, tx *database.Tx, line row, updates b
 	if updates {
 		statement += " ON DUPLICATE KEY UPDATE " + strings.Join(updated, ", ")
 	}
-	_, err := database.Exec(ctx, tx, statement, arguments...)
+	_, err := database.Exec(ctx, q, statement, arguments...)
 	return err
 }
 
@@ -107,8 +110,10 @@ func (d *deferred) link(ctx context.Context, tx *database.Tx) error {
 }
 
 type snapshot struct {
-	kept     map[string]map[string]bool
-	untraced []string
+	kept      map[string]map[string]bool
+	untraced  []string
+	modules   *shape
+	installed []row
 }
 
 func (s *shape) ids(ctx context.Context, q database.Querier) ([]string, error) {
@@ -126,6 +131,15 @@ func (s *schema) capture(ctx context.Context) (*snapshot, error) {
 		return nil, err
 	}
 	taken := &snapshot{kept: map[string]map[string]bool{}}
+	if taken.modules, err = s.require(modulesTable); err != nil {
+		return nil, err
+	}
+	if err := s.each(ctx, selection{table: modulesTable}, func(page []row) error {
+		taken.installed = append(taken.installed, page...)
+		return nil
+	}); err != nil {
+		return nil, err
+	}
 	for _, name := range bases {
 		known := s.tables[name]
 		if known == nil {
@@ -174,8 +188,20 @@ func (s *snapshot) undo(ctx context.Context) error {
 				failure = err
 			}
 		}
-		return failure
+		return errors.Join(failure, s.undoModules(ctx, session))
 	})
+}
+
+func (s *snapshot) undoModules(ctx context.Context, session *database.Session) error {
+	if _, err := database.Exec(ctx, session, "DELETE FROM "+database.Quote(modulesTable)); err != nil {
+		return err
+	}
+	for _, line := range s.installed {
+		if err := s.modules.insert(ctx, session, line, false); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func undoTable(ctx context.Context, session *database.Session, name string, kept map[string]bool) error {

@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"maps"
 	"slices"
 	"strings"
@@ -161,15 +160,8 @@ func (r *Request) business() (*Business, string) {
 	return read, ""
 }
 
-func prepare(app *module.App, selected []string, given ModuleSettings) ([]*modadmin.Prepared, error) {
-	wanted := map[string]bool{}
-	refuse := func(problem string) error { return fault.Field("invalid modules", "modules", problem) }
-	pending := slices.Sorted(slices.Values(selected))
-	for _, declared := range app.Modules() {
-		if declared.Required {
-			pending = append(pending, declared.Key)
-		}
-	}
+func required(app *module.App, selected []string) (map[string]bool, error) {
+	wanted, pending := map[string]bool{}, slices.Sorted(slices.Values(selected))
 	for len(pending) > 0 {
 		key := pending[0]
 		pending = pending[1:]
@@ -178,14 +170,30 @@ func prepare(app *module.App, selected []string, given ModuleSettings) ([]*modad
 		}
 		declared, known := app.Module(key)
 		if !known {
-			return nil, refuse("unknown module: " + key)
+			return nil, unknownModules("unknown module: " + key)
 		}
 		wanted[key] = true
 		pending = append(pending, declared.Requires...)
 	}
+	return wanted, nil
+}
+
+func unknownModules(problem string) error { return fault.Field("invalid modules", "modules", problem) }
+
+func prepare(app *module.App, selected []string, given ModuleSettings) ([]*modadmin.Prepared, error) {
+	pending := slices.Clone(selected)
+	for _, declared := range app.Modules() {
+		if declared.Required {
+			pending = append(pending, declared.Key)
+		}
+	}
+	wanted, err := required(app, pending)
+	if err != nil {
+		return nil, err
+	}
 	for key := range given {
 		if !wanted[key] {
-			return nil, refuse("settings provided for an unselected module")
+			return nil, unknownModules("settings provided for an unselected module")
 		}
 	}
 	var modules []*modadmin.Prepared
@@ -216,14 +224,7 @@ func (i *installation) configure(ctx context.Context, app *module.App, userID st
 		return fault.New(fault.Internal, "", "the installation administrator has no access scope")
 	}
 	ctx = access.With(ctx, scope)
-	for _, prepared := range i.modules {
-		if prepared.Module.Required || prepared.Module.Lifecycle.Enabled == nil {
-			continue
-		}
-		if err := prepared.Module.Lifecycle.Enabled(ctx); err != nil {
-			slog.ErrorContext(ctx, "on_enable failed", "module", prepared.Module.Key, "error", err)
-		}
-	}
+	Start(ctx, i.modules)
 	applyRecorded(ctx, app, i.business.blueprint())
 	return nil
 }
@@ -286,37 +287,8 @@ func (i *installation) store(ctx context.Context, tx *database.Tx, app *module.A
 }
 
 func (i *installation) enable(ctx context.Context, tx *database.Tx, app *module.App, userID string) error {
-	keys := i.keys()
-	for _, declared := range app.Modules() {
-		if declared.Required || slices.Contains(keys, declared.Key) {
-			continue
-		}
-		_, err := database.Exec(ctx, tx, "INSERT INTO installed_modules (module_key, enabled, settings, installed_version) VALUES (?, FALSE, JSON_OBJECT(), ?) ON DUPLICATE KEY UPDATE enabled = FALSE",
-			declared.Key, declared.Release())
-		if err != nil {
-			return err
-		}
-	}
-	for _, prepared := range i.modules {
-		written, err := database.JSON(prepared.Values)
-		if err != nil {
-			return err
-		}
-		_, err = database.Exec(ctx, tx, "INSERT INTO installed_modules (module_key, enabled, settings, installed_version, enabled_at) VALUES (?, TRUE, ?, ?, CURRENT_TIMESTAMP(6)) "+
-			"ON DUPLICATE KEY UPDATE enabled = TRUE, settings = VALUES(settings), installed_version = VALUES(installed_version), enabled_at = VALUES(enabled_at)",
-			prepared.Module.Key, written, prepared.Module.Release())
-		if err != nil {
-			return err
-		}
-		if err := prepared.StoreSecrets(ctx, tx); err != nil {
-			return err
-		}
-		if prepared.Module.Required {
-			continue
-		}
-		if err := change.Record(ctx, tx, enabledEvent(prepared)); err != nil {
-			return err
-		}
+	if err := Enable(ctx, tx, app, i.modules); err != nil {
+		return err
 	}
 	return change.Record(ctx, tx, i.event(userID))
 }
