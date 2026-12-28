@@ -58,3 +58,13 @@ func TestComputedChangesAreNotOfTheAuthor(t *testing.T) {
 		t.Errorf("%+v", authored)
 	}
 }
+
+func TestFieldsComputedByOtherModulesAreNotAudited(t *testing.T) {
+	entity := &record.Entity{Type: "sample", Handler: &Kind{Kept: []string{"seen"}}, Fields: []record.Field{
+		{Key: "title"}, {Key: "score", Computed: "SELECT 1", Module: "scoring"}, {Key: "size", Computed: "SELECT 2"},
+	}}
+	found := Between(entity, nil, record.Values{"title": "a", "score": int64(0), "size": int64(1), "seen": "x"})
+	if len(found) != 2 || found[0].Field != "size" || found[1].Field != "title" {
+		t.Errorf("%+v", found)
+	}
+}

@@ -89,7 +89,11 @@ func (k *Kind) require(scope *access.Scope, permission access.Permission) error 
 
 func keeps(entity *record.Entity, key string) bool {
 	kind, native := entity.Handler.(*Kind)
-	return native && slices.Contains(kind.Kept, key)
+	if !native {
+		return false
+	}
+	known := entity.Field(key)
+	return known != nil && known.Computed != "" && known.Contributed() || slices.Contains(kind.Kept, key)
 }
 
 func kindOf(entity *record.Entity) (*Kind, error) {

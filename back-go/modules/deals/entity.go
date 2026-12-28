@@ -185,7 +185,7 @@ var writing = &records.Kind{
 	Removed:  auditNote,
 	Missing:  missing,
 	Denied:   denied,
-	Kept:     []string{enteredField, activityField, workflow.DaysInStageField, workflow.IsRottingField},
+	Kept:     []string{enteredField, activityField},
 	Resolved: resolved,
 	Computed: append([]string{contractStartField, contractEndField}, computed...),
 	Order: []string{
