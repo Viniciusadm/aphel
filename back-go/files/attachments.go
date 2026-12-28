@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	eventAttached = "attachment.added"
-	eventDetached = "attachment.removed"
+	EventAttached = "attachment.added"
+	EventDetached = "attachment.removed"
 
 	attachmentQuery = "SELECT a.id, a.record_type, a.record_id, a.created_by, cu.display_name, a.created_at, " + fileColumns + " FROM attachments a " +
 		"JOIN files f ON f.id = a.file_id AND f.deleted_at IS NULL LEFT JOIN users fu ON fu.id = f.uploaded_by LEFT JOIN users cu ON cu.id = a.created_by WHERE "
@@ -59,7 +59,7 @@ func attachmentNotFound() error {
 }
 
 func Attachments(ctx context.Context, target change.Ref, page httpapi.Page) (total int, found []Attachment, err error) {
-	if err := requireAccess(ctx, target, canRead); err != nil {
+	if err := requireAccess(ctx, target, CanRead); err != nil {
 		return 0, nil, err
 	}
 	db, err := tenant.DB(ctx)
@@ -139,7 +139,7 @@ func attach(ctx context.Context, tx *database.Tx, file *File, target change.Ref)
 	}
 	return id, change.Record(ctx, tx, change.Mutation{
 		Record:  &target,
-		Type:    eventAttached,
+		Type:    EventAttached,
 		Payload: attachmentPayload(id, file),
 		Changes: []change.Field{{Field: "attachment", New: file.summary()}},
 	})
@@ -178,7 +178,7 @@ func Detach(ctx context.Context, id string) error {
 		}
 		return change.Record(ctx, tx, change.Mutation{
 			Record:  &target,
-			Type:    eventDetached,
+			Type:    EventDetached,
 			Payload: attachmentPayload(found.ID, &found.File),
 			Changes: []change.Field{{Field: "attachment", Old: found.File.summary()}},
 		})

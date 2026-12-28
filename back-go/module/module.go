@@ -21,6 +21,8 @@ import (
 
 const CodeDisabled = "module_disabled"
 
+func Disabled() error { return fault.New(fault.NotFound, CodeDisabled, "this module is disabled") }
+
 type Module struct {
 	Key         string
 	Name        string
@@ -166,7 +168,7 @@ func (a *App) gate(declared Module) httpapi.Guard {
 				return err
 			}
 			if !state.Enabled(declared.Key) {
-				return fault.New(fault.NotFound, CodeDisabled, "this module is disabled")
+				return Disabled()
 			}
 			return next(w, r)
 		}

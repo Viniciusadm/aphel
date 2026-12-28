@@ -30,7 +30,7 @@ func entityOf(ctx context.Context, kind string) (*record.Entity, error) {
 	return entity, err
 }
 
-func canRead(ctx context.Context, target change.Ref) (bool, error) {
+func CanRead(ctx context.Context, target change.Ref) (bool, error) {
 	entity, err := entityOf(ctx, target.Type)
 	if err != nil {
 		return false, err
@@ -59,4 +59,8 @@ func requireAccess(ctx context.Context, target change.Ref, check func(context.Co
 		return fault.Newf(fault.Forbidden, access.CodePermissionDenied, "missing permission to access %s records", target.Type)
 	}
 	return err
+}
+
+func RequireReadable(ctx context.Context, target change.Ref) error {
+	return requireAccess(ctx, target, CanRead)
 }

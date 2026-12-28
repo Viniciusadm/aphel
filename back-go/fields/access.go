@@ -1,8 +1,10 @@
 package fields
 
 import (
+	"bytes"
 	"cmp"
 	"context"
+	"encoding/json"
 	"slices"
 	"strings"
 
@@ -255,6 +257,24 @@ func (p *Policy) MaskPayload(event string, payload map[string]any) {
 			payload[key] = hiddenValue
 		}
 	}
+}
+
+func (p *Policy) MaskEvent(event string, written json.RawMessage) (json.RawMessage, error) {
+	if !p.Restricts() {
+		return written, nil
+	}
+	reader := json.NewDecoder(bytes.NewReader(written))
+	reader.UseNumber()
+	var payload any
+	if err := reader.Decode(&payload); err != nil {
+		return nil, err
+	}
+	members, isObject := payload.(map[string]any)
+	if !isObject {
+		return written, nil
+	}
+	p.MaskPayload(event, members)
+	return json.Marshal(members)
 }
 
 func (p *Policy) maskItems(changes any) {

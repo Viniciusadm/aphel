@@ -111,7 +111,7 @@ func Readable(ctx context.Context, id string) (*File, error) {
 		return nil, err
 	}
 	for _, record := range records {
-		if readable, err := canRead(ctx, record); err == nil && readable {
+		if readable, err := CanRead(ctx, record); err == nil && readable {
 			return file, nil
 		}
 	}
