@@ -17,3 +17,21 @@ func TestAbsentContentIsNull(t *testing.T) {
 		t.Errorf("%#v", arguments)
 	}
 }
+
+func TestWrittenKeepsWhatCannotChange(t *testing.T) {
+	type row struct {
+		ID     string `db:"id,key"`
+		Number int    `db:"number,fixed"`
+		Title  string `db:"title"`
+	}
+	rows, known := New[row]("rows"), &row{ID: "1", Number: 7, Title: "a"}
+	if created := rows.Written(known, true); len(created) != 2 || created["number"] != 7 || created["title"] != "a" {
+		t.Errorf("created %v", created)
+	}
+	if updated := rows.Written(known, false); len(updated) != 1 || updated["title"] != "a" {
+		t.Errorf("updated %v", updated)
+	}
+	if columns := rows.ColumnsOf("r"); columns != "r.`id`, r.`number`, r.`title`" && columns != "r.id, r.number, r.title" {
+		t.Errorf("columns %s", columns)
+	}
+}

@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"net/url"
+	"path"
 	"strconv"
 	"strings"
 	"time"
@@ -29,6 +30,9 @@ func linkParameter(link, name string) (string, error) {
 	parsed, err := url.Parse(link)
 	if err != nil {
 		return "", err
+	}
+	if name == "" {
+		return path.Base(parsed.Path), nil
 	}
 	if value := parsed.Query().Get(name); value != "" {
 		return value, nil

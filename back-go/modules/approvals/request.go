@@ -116,6 +116,9 @@ func (r *request) contract() approvals.Request {
 		Status: r.Status, CurrentStep: r.Step, LockedFields: r.Locked,
 	}
 	set(&shown.PolicyID, r.PolicyID)
+	if r.ResolvedAt != nil {
+		shown.ResolvedAt = &r.ResolvedAt.Time
+	}
 	return shown
 }
 

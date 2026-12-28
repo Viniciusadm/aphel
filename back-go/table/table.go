@@ -175,6 +175,41 @@ func (t *Table[T]) Insert(ctx context.Context, q database.Querier, row *T) error
 	return err
 }
 
+func (t *Table[T]) InsertAll(ctx context.Context, q database.Querier, rows []T) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	var names []string
+	var arguments []any
+	for index := range rows {
+		written, values, err := t.written(&rows[index], func(column) bool { return true })
+		if err != nil {
+			return err
+		}
+		names, arguments = written, append(arguments, values...)
+	}
+	row := "(" + database.Marks(len(names)) + ")"
+	_, err := database.Exec(ctx, q, "INSERT INTO "+database.Quote(t.name)+" ("+strings.Join(names, ", ")+") VALUES "+row+strings.Repeat(", "+row, len(rows)-1), arguments...)
+	return err
+}
+
+func (t *Table[T]) Written(row *T, creating bool) map[string]any {
+	written := map[string]any{}
+	names, values, _ := t.written(row, func(known column) bool { return !known.key && (creating || !known.fixed) })
+	for index, name := range names {
+		written[strings.Trim(name, "`")] = values[index]
+	}
+	return written
+}
+
+func (t *Table[T]) ColumnsOf(alias string) string {
+	reads := make([]string, len(t.columns))
+	for index, known := range t.columns {
+		reads[index] = known.expression(alias)
+	}
+	return strings.Join(reads, ", ")
+}
+
 func (t *Table[T]) Update(ctx context.Context, q database.Querier, row *T) error {
 	names, arguments, err := t.written(row, func(known column) bool { return !known.fixed })
 	if err != nil {

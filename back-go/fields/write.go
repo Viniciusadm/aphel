@@ -258,6 +258,15 @@ type Prepared struct {
 
 func (p *Prepared) Empty() bool { return len(p.writes) == 0 }
 
+func (p *Prepared) Tolerate() {
+	refused := map[string]bool{}
+	for _, problem := range p.Problems {
+		refused[problem.Field] = true
+	}
+	p.writes = slices.DeleteFunc(p.writes, func(write pendingWrite) bool { return refused[CustomPath(write.field.Key)] })
+	p.Problems = nil
+}
+
 func (p *Prepared) Failure() error { return p.Problems.Failure(invalidValues) }
 
 func (p *Prepared) Changes() []change.Field {

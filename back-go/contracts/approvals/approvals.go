@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"aphel/change"
 	"aphel/database"
@@ -110,6 +111,7 @@ type Request struct {
 	Status       Status
 	CurrentStep  int
 	LockedFields []string
+	ResolvedAt   *time.Time
 }
 
 type Outcome struct {

@@ -159,3 +159,9 @@ func TestNumbersWrittenInSinglePrecisionAreTheSame(t *testing.T) {
 		}
 	}
 }
+
+func TestLastPartOfALink(t *testing.T) {
+	if token, err := linkParameter("https://app.test/quote/abc-1", ""); err != nil || token != "abc-1" {
+		t.Errorf("%q %v", token, err)
+	}
+}

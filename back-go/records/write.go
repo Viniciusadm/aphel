@@ -28,6 +28,7 @@ type Input struct {
 	ID       string
 	Extra    any
 	Derived  bool
+	Copied   bool
 }
 
 func InputFrom(body record.Values) (*Input, error) {
@@ -370,10 +371,16 @@ func (w *writing) prepareCustom(ctx context.Context, tx *database.Tx) (*fields.P
 	if w.draft.Before != nil {
 		current = w.draft.Before.Custom
 	}
+	if w.Copied {
+		ctx = access.With(ctx, access.System())
+	}
 	prepared, err := fields.Prepare(ctx, tx, &fields.Input{
 		Entity: w.draft.Entity, Record: w.draft.Record, Mode: w.draft.Mode,
 		Values: w.draft.Custom, Current: current, System: w.draft.Values,
 	})
+	if err == nil && w.Copied {
+		prepared.Tolerate()
+	}
 	if err != nil || !w.kind.Together {
 		return prepared, err
 	}
@@ -471,27 +478,3 @@ func Announce(ctx context.Context, tx *database.Tx, kind *Kind, verb string, wri
 }
 
 var unaudited = []string{"created_at", versionField, "created_by"}
-
-func Between(entity *record.Entity, before, after record.Values) []change.Field {
-	names := maps.Clone(before)
-	if names == nil {
-		names = record.Values{}
-	}
-	maps.Copy(names, after)
-	changes := []change.Field{}
-	for _, name := range slices.Sorted(maps.Keys(names)) {
-		if slices.Contains(unaudited, name) || keeps(entity, name) || reflect.DeepEqual(before[name], after[name]) {
-			continue
-		}
-		if known := entity.Field(name); known != nil && known.Sensitive {
-			changes = append(changes, change.Redacted(name))
-			continue
-		}
-		changes = append(changes, change.Field{Field: name, Old: before[name], New: after[name]})
-	}
-	return changes
-}
-
-func ChangesPayload(changes []change.Field) any {
-	return map[string]any{"changes": append([]change.Field{}, changes...)}
-}
