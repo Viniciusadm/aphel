@@ -50,6 +50,9 @@ func Load(ctx context.Context, entity *record.Entity, id string) (record.Values,
 			return nil, err
 		}
 	}
+	if id == "" {
+		return nil, nil
+	}
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return nil, err

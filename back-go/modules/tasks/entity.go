@@ -120,6 +120,7 @@ func denied(permission access.Permission) error {
 
 var writing = &records.Kind{
 	Invalid: invalid,
+	Stamped: true,
 	Missing: missing,
 	Denied:  denied,
 	Wording: map[string]string{

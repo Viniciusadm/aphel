@@ -158,7 +158,7 @@ func deleteRow(ctx context.Context, tx *database.Tx, entity *record.Entity, id s
 	statement := "DELETE FROM " + database.Quote(entity.Table)
 	if entity.DeletedColumn != "" {
 		statement = "UPDATE " + database.Quote(entity.Table) + " SET " + database.Quote(entity.DeletedColumn) + " = UTC_TIMESTAMP(6)"
-		if !entity.Generic && entity.Field(versionField) != nil {
+		if kind, ok := entity.Handler.(*Kind); ok && kind.Stamped {
 			statement += ", " + database.Quote(versionField) + " = UTC_TIMESTAMP(6)"
 		}
 	}

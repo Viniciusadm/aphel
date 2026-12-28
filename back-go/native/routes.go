@@ -171,10 +171,7 @@ func Visible(ctx context.Context, kind, written string) (record.Values, error) {
 	if err := access.Require(ctx, entity.Read); err != nil {
 		return nil, err
 	}
-	id, valid := clock.ParseID(written)
-	if !valid {
-		return nil, nil
-	}
+	id, _ := clock.ParseID(written)
 	return records.Load(ctx, entity, id)
 }
 

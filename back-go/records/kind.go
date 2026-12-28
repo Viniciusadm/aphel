@@ -32,6 +32,7 @@ const (
 type Kind struct {
 	Invalid  string
 	Together bool
+	Stamped  bool
 	Missing  func() error
 	Denied   func(permission access.Permission) error
 	Wording  map[string]string
