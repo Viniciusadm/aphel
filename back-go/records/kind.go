@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
+	"aphel/access"
 	"aphel/change"
 	"aphel/clock"
 	"aphel/database"
@@ -27,8 +28,11 @@ const (
 type Kind struct {
 	Invalid string
 	Missing func() error
+	Denied  func(permission access.Permission) error
+	Wording map[string]string
 	Prepare func(ctx context.Context, tx *database.Tx, draft *record.Draft, problems *fault.Problems) (stored record.WriteHook, err error)
 	Columns func(ctx context.Context, draft *record.Draft, custom []change.Field) map[string]any
+	Removed func(ctx context.Context, tx *database.Tx, write *record.Write) error
 	Payload func(verb string, write *record.Write) any
 	Moment  func(time.Time) string
 	Body    func(entity *record.Entity, content json.RawMessage) (*Input, error)
@@ -61,6 +65,22 @@ func (k *Kind) missing() error {
 		return k.Missing()
 	}
 	return Missing()
+}
+
+func (k *Kind) denied(entity *record.Entity, permission access.Permission) error {
+	if k.Denied != nil {
+		return k.Denied(permission)
+	}
+	return outside(entity)
+}
+
+func (k *Kind) worded(problems fault.Problems) fault.Problems {
+	for index, known := range problems {
+		if written, found := k.Wording[known.Field+": "+known.Message]; found {
+			problems[index].Message = written
+		}
+	}
+	return problems
 }
 
 func (k *Kind) payload(verb string, write *record.Write) any {

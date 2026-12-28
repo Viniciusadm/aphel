@@ -27,6 +27,22 @@ func DeleteIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id st
 	if err != nil {
 		return err
 	}
+	return discard(ctx, tx, kind, entity, before)
+}
+
+func Discard(ctx context.Context, tx *database.Tx, entity *record.Entity, id string) error {
+	kind, err := kindOf(entity)
+	if err != nil {
+		return err
+	}
+	before, err := Locked(ctx, tx, entity, id)
+	if err != nil || before == nil {
+		return err
+	}
+	return discard(ctx, tx, kind, entity, before)
+}
+
+func discard(ctx context.Context, tx *database.Tx, kind *Kind, entity *record.Entity, before *record.Snapshot) error {
 	subject := before.Record
 	if err := Deleting(ctx, tx, entity, subject, before); err != nil {
 		return err
@@ -42,9 +58,13 @@ func DeleteIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id st
 			return err
 		}
 	}
-	return Announce(ctx, tx, kind, deletedVerb, &record.Write{
-		Entity: entity, Record: subject, Mode: record.Updating, Changes: removal(entity, before.Values), Values: before.Values,
-	})
+	write := &record.Write{Entity: entity, Record: subject, Mode: record.Updating, Changes: removal(entity, before.Values), Values: before.Values}
+	if kind.Removed != nil {
+		if err := kind.Removed(ctx, tx, write); err != nil {
+			return err
+		}
+	}
+	return Announce(ctx, tx, kind, deletedVerb, write)
 }
 
 func removal(entity *record.Entity, before record.Values) []change.Field {

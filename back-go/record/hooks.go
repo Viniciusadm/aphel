@@ -25,6 +25,8 @@ type Draft struct {
 	Values Values
 	Custom Values
 	Links  Values
+	Extra  any
+	Events []string
 }
 
 type Snapshot struct {
@@ -39,6 +41,8 @@ type Write struct {
 	Mode    Mode
 	Changes []change.Field
 	Values  Values
+	Extra   any
+	Events  []string
 }
 
 func (w *Write) Changed(field string) *change.Field {

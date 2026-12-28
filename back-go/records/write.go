@@ -1,6 +1,7 @@
 package records
 
 import (
+	"cmp"
 	"context"
 	"maps"
 	"reflect"
@@ -24,6 +25,9 @@ type Input struct {
 	Custom   record.Values
 	Links    record.Values
 	Expected *time.Time
+	ID       string
+	Extra    any
+	Derived  bool
 }
 
 func InputFrom(body record.Values) (*Input, error) {
@@ -93,12 +97,16 @@ func UpdateIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id st
 }
 
 func CreateIn(ctx context.Context, tx *database.Tx, entity *record.Entity, input *Input) (*record.Write, error) {
-	kind, err := allowed(ctx, entity, entity.Create)
+	kind, err := kindOf(entity)
+	if err == nil && !input.Derived {
+		kind, err = allowed(ctx, entity, entity.Create)
+	}
 	if err != nil {
 		return nil, err
 	}
 	return save(ctx, tx, kind, input, &record.Draft{
-		Entity: entity, Record: entity.Ref(clock.NewID()), Mode: record.Creating, Values: record.Values{}, Custom: input.Custom, Links: input.Links,
+		Entity: entity, Record: entity.Ref(cmp.Or(input.ID, clock.NewID())), Mode: record.Creating, Values: record.Values{},
+		Custom: input.Custom, Links: input.Links, Extra: input.Extra,
 	})
 }
 
@@ -115,7 +123,8 @@ func ChangeIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id st
 		return nil, err
 	}
 	return save(ctx, tx, kind, input, &record.Draft{
-		Entity: entity, Record: before.Record, Mode: record.Updating, Before: before, Values: maps.Clone(before.Values), Custom: input.Custom, Links: input.Links,
+		Entity: entity, Record: before.Record, Mode: record.Updating, Before: before, Values: maps.Clone(before.Values),
+		Custom: input.Custom, Links: input.Links, Extra: input.Extra,
 	})
 }
 
@@ -157,7 +166,7 @@ func changeable(ctx context.Context, tx *database.Tx, kind *Kind, entity *record
 	if reachable, err := Reachable(ctx, tx, entity, permission, id, ""); err != nil {
 		return nil, err
 	} else if !reachable {
-		return nil, outside(entity)
+		return nil, kind.denied(entity, permission)
 	}
 	return before, nil
 }
@@ -271,7 +280,7 @@ func (w *writing) problem(known *fields.Resolved, err error) string {
 
 func (w *writing) failure() error {
 	fields.SortProblems(w.problems)
-	return w.problems.Failure(w.kind.Invalid)
+	return w.kind.worded(w.problems).Failure(w.kind.Invalid)
 }
 
 func referenced(known *fields.Resolved) string {
@@ -309,6 +318,9 @@ func (w *writing) checkReferences(ctx context.Context, tx *database.Tx, referenc
 }
 
 func (w *writing) checkAccess(ctx context.Context) error {
+	if w.Derived {
+		return nil
+	}
 	scope, err := access.From(ctx)
 	if err != nil {
 		return err
@@ -345,8 +357,8 @@ func (w *writing) store(ctx context.Context, tx *database.Tx, custom *fields.Pre
 	if err := custom.Failure(w.kind.Invalid, native); err != nil {
 		return nil, err
 	}
-	write := &record.Write{Entity: entity, Record: w.draft.Record, Mode: w.draft.Mode, Values: w.draft.Values}
-	if native && write.Mode == record.Updating && len(w.changes(w.draft.Values)) == 0 && custom.Empty() {
+	write := &record.Write{Entity: entity, Record: w.draft.Record, Mode: w.draft.Mode, Values: w.draft.Values, Extra: w.draft.Extra, Events: w.draft.Events}
+	if native && write.Mode == record.Updating && w.stored == nil && len(w.changes(w.draft.Values)) == 0 && custom.Empty() {
 		return write, nil
 	}
 	var extra map[string]any
@@ -398,9 +410,18 @@ func (w *writing) announce(ctx context.Context, tx *database.Tx, write *record.W
 }
 
 func Announce(ctx context.Context, tx *database.Tx, kind *Kind, verb string, write *record.Write) error {
-	return change.Record(ctx, tx, change.Mutation{
-		Record: &write.Record, Type: write.Entity.Events(verb), Payload: kind.payload(verb, write), Changes: write.Changes,
-	})
+	mutation := change.Mutation{Record: &write.Record, Type: write.Entity.Events(verb), Payload: kind.payload(verb, write), Changes: write.Changes}
+	if len(write.Events) == 0 {
+		return change.Record(ctx, tx, mutation)
+	}
+	for _, event := range write.Events {
+		mutation.Type = event
+		if err := change.Publish(ctx, tx, mutation); err != nil {
+			return err
+		}
+	}
+	mutation.Type = write.Events[0]
+	return change.Audit(ctx, tx, mutation)
 }
 
 var unaudited = []string{"created_at", versionField, "created_by"}
