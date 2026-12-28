@@ -235,11 +235,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "sla", Name: "SLA", Required: false,
-		Requires: []string{"workflow"},
-		After:    []string{"business_calendar"},
-	},
-	{
 		Key: "bots", Name: "Bots", Required: false,
 		Requires: []string{"messaging"},
 		After:    []string{"ai", "tickets"},

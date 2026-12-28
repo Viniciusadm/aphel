@@ -1180,20 +1180,6 @@
 			}
 		]
 	},
-	"sla": {
-		"description": "Deadlines for any record with stages: policies by kind of record and rule, first response and resolution targets in working time, stages that pause the clock, attention and critical levels, and events when a deadline is at risk or missed",
-		"tables": [
-			"sla_policies",
-			"sla_clocks"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create sla policies and clocks",
-				"file": "0001_create_sla.sql"
-			}
-		]
-	},
 	"tickets": {
 		"description": "Requests handled by teams: requester, channel, service, responsible team and assignee, priority and stage, sub-tickets between teams that block the parent until they are done",
 		"settings": [
