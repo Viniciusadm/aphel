@@ -3,6 +3,8 @@ package module
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strings"
 
 	"aphel/record"
 )
@@ -72,6 +74,18 @@ func Registry(ctx context.Context) (*record.Registry, error) {
 		return nil, err
 	}
 	return state.registry, nil
+}
+
+func RecordEvent(ctx context.Context, eventType string) bool {
+	last := strings.LastIndexByte(eventType, '.')
+	app, err := From(ctx)
+	if last < 0 || err != nil {
+		return false
+	}
+	prefix := eventType[:last]
+	return strings.HasPrefix(prefix, record.CustomPrefix) || slices.ContainsFunc(app.records.All(), func(entity *record.Entity) bool {
+		return entity.Type == prefix || entity.Event == prefix
+	})
 }
 
 func (a *App) Entity(kind string) (*record.Entity, bool) {

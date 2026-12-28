@@ -262,7 +262,7 @@ func (c *Config) JSON() map[string]any {
 	return object
 }
 
-func (c *Config) decimals(kind Type) int {
+func (c *Config) AllowedDecimals(kind Type) int {
 	limit := mostDecimals
 	if kind == Currency {
 		limit = currencyDecimals

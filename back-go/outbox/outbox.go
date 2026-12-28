@@ -24,7 +24,12 @@ var Schedule = jobs.Schedule{Kind: jobs.DispatchKind, Cron: "*/30 * * * * *", Ma
 type Consumer struct {
 	Name    string
 	Accepts func(eventType string) bool
+	When    func(ctx context.Context, eventType string) bool
 	Consume func(ctx context.Context, event change.Event) error
+}
+
+func (c *Consumer) wants(ctx context.Context, eventType string) bool {
+	return c.When != nil && c.When(ctx, eventType) || c.Accepts != nil && c.Accepts(eventType)
 }
 
 type Outbox struct {
@@ -84,7 +89,7 @@ func dispatchBatch(ctx context.Context, consumers []Consumer) (dispatched int, e
 
 func deliver(ctx context.Context, tx *database.Tx, consumers []Consumer, id, kind string) error {
 	for _, consumer := range consumers {
-		if !consumer.Accepts(kind) {
+		if !consumer.wants(ctx, kind) {
 			continue
 		}
 		job := jobs.Job{Kind: ConsumeKind, Payload: delivery{id, consumer.Name}, UniqueKey: "event:" + id + ":" + consumer.Name}

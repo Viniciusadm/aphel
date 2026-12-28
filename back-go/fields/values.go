@@ -15,6 +15,10 @@ import (
 
 const valueColumns = "value_text, value_long_text, value_number, value_date, value_datetime, value_bool, value_option_id"
 
+const replaceCells = " AS new ON DUPLICATE KEY UPDATE value_text = new.value_text, value_long_text = new.value_long_text, " +
+	"value_number = new.value_number, value_date = new.value_date, value_datetime = new.value_datetime, " +
+	"value_bool = new.value_bool, value_option_id = new.value_option_id"
+
 type cells struct {
 	text, long, option *string
 	number             *decimal.Decimal
@@ -111,6 +115,18 @@ func scanCell(row database.Row) (found storedCell, err error) {
 }
 
 func Values(ctx context.Context, q database.Querier, kind string, known []*field.Definition, records []string) (map[string]record.Values, error) {
+	found, err := Raw(ctx, q, kind, known, records)
+	for _, values := range found {
+		for _, definition := range known {
+			if value, stored := values[definition.Key]; stored {
+				values[definition.Key] = definition.JSON(value)
+			}
+		}
+	}
+	return found, err
+}
+
+func Raw(ctx context.Context, q database.Querier, kind string, known []*field.Definition, records []string) (map[string]record.Values, error) {
 	found := make(map[string]record.Values, len(records))
 	if len(known) == 0 || len(records) == 0 {
 		return found, nil
@@ -120,6 +136,31 @@ func Values(ctx context.Context, q database.Querier, kind string, known []*field
 	for index, definition := range known {
 		places[definition.ID], ids[index] = definition, definition.ID
 	}
+	stored, err := database.Select(ctx, q, scanCell, storedCells(kind, ids, records))
+	if err != nil {
+		return nil, err
+	}
+	for index := range stored {
+		cell := &stored[index]
+		definition := places[cell.field]
+		if found[cell.record] == nil {
+			found[cell.record] = record.Values{}
+		}
+		if cell.choice != nil {
+			if definition.Type == field.MultiSelect {
+				chosen, _ := found[cell.record][definition.Key].([]string)
+				found[cell.record][definition.Key] = append(chosen, *cell.choice)
+			}
+			continue
+		}
+		if value := cell.cells.value(definition.Type); value != nil {
+			found[cell.record][definition.Key] = value
+		}
+	}
+	return found, nil
+}
+
+func storedCells(kind string, ids, records []string) *database.Statement {
 	filter := func(s *database.Statement) {
 		s.Add(" WHERE record_type = ? AND record_id IN ", kind).AddList(records).Add(" AND field_id IN ").AddList(ids)
 	}
@@ -128,36 +169,7 @@ func Values(ctx context.Context, q database.Querier, kind string, known []*field
 	filter(query)
 	query.Add(" UNION ALL SELECT record_id, field_id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, option_id FROM custom_field_multi_values")
 	filter(query)
-	stored, err := database.Select(ctx, q, scanCell, query)
-	if err != nil {
-		return nil, err
-	}
-	chosen := map[[2]string][]string{}
-	for index := range stored {
-		cell := &stored[index]
-		definition := places[cell.field]
-		if cell.choice != nil {
-			if definition.Type == field.MultiSelect {
-				place := [2]string{cell.record, cell.field}
-				chosen[place] = append(chosen[place], *cell.choice)
-			}
-			continue
-		}
-		if value := cell.cells.value(definition.Type); value != nil {
-			put(found, cell.record, definition, value)
-		}
-	}
-	for place, options := range chosen {
-		put(found, place[0], places[place[1]], options)
-	}
-	return found, nil
-}
-
-func put(found map[string]record.Values, id string, definition *field.Definition, value any) {
-	if found[id] == nil {
-		found[id] = record.Values{}
-	}
-	found[id][definition.Key] = definition.JSON(value)
+	return query
 }
 
 func (s *Set) Values(ctx context.Context, q database.Querier, records []string) (map[string]record.Values, error) {
@@ -210,9 +222,7 @@ func saveValues(ctx context.Context, tx *database.Tx, subject change.Ref, writes
 		}
 	}
 	if singles > 0 {
-		single.Add(" AS new ON DUPLICATE KEY UPDATE value_text = new.value_text, value_long_text = new.value_long_text, " +
-			"value_number = new.value_number, value_date = new.value_date, value_datetime = new.value_datetime, " +
-			"value_bool = new.value_bool, value_option_id = new.value_option_id")
+		single.Add(replaceCells)
 		if _, err := database.Run(ctx, tx, single); err != nil {
 			return err
 		}
@@ -250,4 +260,36 @@ func Erase(ctx context.Context, tx *database.Tx, subject change.Ref) error {
 		}
 	}
 	return nil
+}
+
+type Derived struct {
+	RecordID string
+	Field    *field.Definition
+	Value    any
+}
+
+func SaveDerived(ctx context.Context, tx *database.Tx, kind string, values []Derived) error {
+	stored := database.NewStatement("INSERT INTO custom_field_values (record_type, record_id, field_id, " + valueColumns + ") VALUES ")
+	emptied := database.NewStatement("DELETE FROM custom_field_values WHERE record_type = ? AND (record_id, field_id) IN (", kind)
+	kept, gone := 0, 0
+	for _, derived := range values {
+		if derived.Value == nil {
+			emptied.Add(comma(gone)+"(?, ?)", derived.RecordID, derived.Field.ID)
+			gone++
+			continue
+		}
+		filled := cellsOf(derived.Field.Type, derived.Value)
+		stored.Add(comma(kept)+"(?, ?, ?, ", kind, derived.RecordID, derived.Field.ID).Add(database.Marks(7)+")", filled.arguments()...)
+		kept++
+	}
+	if gone > 0 {
+		if _, err := database.Run(ctx, tx, emptied.Add(")")); err != nil {
+			return err
+		}
+	}
+	if kept == 0 {
+		return nil
+	}
+	_, err := database.Run(ctx, tx, stored.Add(replaceCells))
+	return err
 }

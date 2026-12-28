@@ -191,7 +191,7 @@ func (d *Definition) number(value any) (any, error) {
 	if d.Config.Max != nil && number.GreaterThan(*d.Config.Max) {
 		return nil, problemf("must be less than or equal to %s", d.Config.Max)
 	}
-	if allowed := d.Config.decimals(d.Type); !number.Equal(number.Truncate(int32(allowed))) {
+	if allowed := d.Config.AllowedDecimals(d.Type); !number.Equal(number.Truncate(int32(allowed))) {
 		return nil, problemf("must have at most %d decimal places", allowed)
 	}
 	return number, nil

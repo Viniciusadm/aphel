@@ -14,7 +14,11 @@ import (
 	"aphel/payload"
 )
 
-const duplicateEntry = 1062
+const (
+	duplicateEntry = 1062
+	lockTimeout    = 1205
+	deadlock       = 1213
+)
 
 type Querier interface {
 	query(ctx context.Context, statement string, arguments ...any) (*sql.Rows, error)
@@ -92,6 +96,11 @@ func Duplicated(err error) bool {
 func Deadlocked(err error) bool {
 	var known *mysql.MySQLError
 	return errors.As(err, &known) && string(known.SQLState[:]) == "40001"
+}
+
+func Contended(err error) bool {
+	var known *mysql.MySQLError
+	return errors.As(err, &known) && (known.Number == deadlock || known.Number == lockTimeout)
 }
 
 func failure(err error) error {

@@ -1,6 +1,7 @@
 package objects
 
 import (
+	"aphel/record"
 	"slices"
 	"strings"
 
@@ -10,7 +11,7 @@ import (
 )
 
 const (
-	Prefix          = "custom."
+	Prefix          = record.CustomPrefix
 	RecordsTable    = "custom_records"
 	DefaultTitleKey = "name"
 

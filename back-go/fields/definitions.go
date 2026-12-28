@@ -148,6 +148,14 @@ func Current(ctx context.Context, q database.Querier, entity *record.Entity) (*S
 	return newSet(entity, definitions), err
 }
 
+func Fresh(ctx context.Context, q database.Querier, kind string) ([]field.Definition, error) {
+	return loadDefinitions(ctx, q, kind)
+}
+
+func SetOf(entity *record.Entity, definitions []field.Definition) *Set {
+	return newSet(entity, definitions)
+}
+
 func newSet(entity *record.Entity, definitions []field.Definition) *Set {
 	set := &Set{Entity: entity, Fields: make([]Resolved, 0, len(definitions))}
 	for index := range definitions {

@@ -276,3 +276,7 @@ func (c *Compiled) SortedAggregates() []Aggregate {
 		return cmp.Or(cmp.Compare(slices.Index(aggregateOrder, a.Function), slices.Index(aggregateOrder, b.Function)), cmp.Compare(a.Relation, b.Relation), cmp.Compare(a.Field, b.Field))
 	})
 }
+
+func (c *Compiled) SortedFields() []string {
+	return slices.AppendSeq([]string{}, slices.Values(slices.Sorted(maps.Keys(c.Fields))))
+}

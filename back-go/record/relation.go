@@ -7,6 +7,8 @@ import (
 	"aphel/field"
 )
 
+const CustomPrefix = "custom."
+
 type PathKind int
 
 const (
