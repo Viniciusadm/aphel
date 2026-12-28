@@ -66,6 +66,10 @@ jobs:
         working-directory: back-go/tools
         run: go run ./limits
 
+      - name: Transactions use their own context
+        working-directory: back-go/tools
+        run: go run ./transactions
+
       - name: Generated documents are up to date
         run: |
           go run -C tools ./tokens -check

@@ -249,7 +249,7 @@ func (a *accepting) enrich(conversion *leads.Conversion) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(a.ctx, func(ctx context.Context, tx *database.Tx) error { return leads.Converting.Run(a.ctx, tx, conversion) })
+	return db.Transaction(a.ctx, func(ctx context.Context, tx *database.Tx) error { return leads.Converting.Run(ctx, tx, conversion) })
 }
 
 func (f *form) refusal(err error) error {
@@ -341,10 +341,10 @@ func (a *accepting) finish() error {
 	}
 	a.row.Status, a.row.CreatedAt = accepted, clock.Moment{Time: clock.Now()}
 	return db.Transaction(a.ctx, func(ctx context.Context, tx *database.Tx) error {
-		if err := submissionRows.Insert(a.ctx, tx, a.row); err != nil {
+		if err := submissionRows.Insert(ctx, tx, a.row); err != nil {
 			return err
 		}
-		return change.Record(a.ctx, tx, change.Mutation{
+		return change.Record(ctx, tx, change.Mutation{
 			Record: &change.Ref{Type: people.Record, ID: *a.row.ContactID}, Type: eventSubmitted,
 			Payload: map[string]any{
 				"form_id": a.ID, "form_name": a.Name, "submission_id": a.row.ID, "contact_id": a.row.ContactID,

@@ -158,7 +158,7 @@ func payments() *record.Entity {
 			choice("cash", "Cash", "Caixa", ""), choice("card", "Card", "Cartão", ""), choice("other", "Other", "Outra", ""))),
 		shown(plain("notes", "Notes", "Observações", field.Text)),
 	)
-	declared.Create, declared.Update, declared.Delete = "", "", ""
+	declared.Generic, declared.Create, declared.Update, declared.Delete = false, "", "", ""
 	return declared
 }
 
