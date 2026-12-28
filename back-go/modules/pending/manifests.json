@@ -264,31 +264,6 @@
 			}
 		]
 	},
-	"booking": {
-		"description": "Booking links: availability, meeting types, team links and the public booking page",
-		"tables": [
-			"booking_availability",
-			"meeting_bookings",
-			"meeting_types"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create booking",
-				"file": "0001_create_booking.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "booking.manage",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"esign": {
 		"description": "Sends PDFs attached to any record for electronic signature, one or several signers, in order when the provider supports it, through the providers that plugins contribute to `documents.signature_provider`, and tracks their status. It has no legal validity of its own: validity comes from the provider",
 		"settings": [

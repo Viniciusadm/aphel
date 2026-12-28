@@ -8,6 +8,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var errUnknownVariable = errors.New("unknown variable")
@@ -84,6 +85,10 @@ func expand(text string, variables map[string]string) (string, error) {
 		}
 		if secret, computed := strings.CutPrefix(name, "totp:"); computed {
 			value, known = authenticatorCode(secret, variables)
+		}
+		if days, computed := strings.CutPrefix(name, "date:"); computed {
+			ahead, err := strconv.Atoi(days)
+			value, known = time.Now().UTC().AddDate(0, 0, ahead).Format(time.DateOnly), err == nil
 		}
 		if !closed || !known {
 			return "", fmt.Errorf("%w %q", errUnknownVariable, name)

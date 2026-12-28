@@ -72,15 +72,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "booking", Name: "Booking", Required: false,
-		Extensions: []any{module.PublicPath("book")},
-		Requires:   []string{"tasks", "people"},
-		After:      []string{"assignment"},
-		Permissions: []access.Definition{
-			{Permission: "booking.manage", RecordScoped: true},
-		},
-	},
-	{
 		Key: "automations", Name: "Automations", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "automations.manage", RecordScoped: false},
