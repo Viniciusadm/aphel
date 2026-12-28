@@ -33,8 +33,7 @@
     "tickets.transfers",
     "tickets.triage",
     "wasm_runtime.events",
-    "webhooks.outgoing",
-    "workflow.default_pipelines"
+    "webhooks.outgoing"
   ],
   "tables": [
     "site_cache_invalidations"

@@ -13,9 +13,22 @@ import (
 type Step struct {
 	Item      configuration.Item
 	Reference string
+	Named     *Naming
 	ID        string
 	Subject   any
 	Write     func(ctx context.Context, tx *database.Tx, run *configuration.Run) error
+}
+
+type Naming struct {
+	Resolved string
+	Stored   string
+}
+
+func (s *Step) naming() Naming {
+	if s.Named != nil {
+		return *s.Named
+	}
+	return Naming{s.Item.Key, s.Item.Key}
 }
 
 type Section[T any] struct {
@@ -88,7 +101,7 @@ func (s *Section[T]) Apply(ctx context.Context, tx *database.Tx, run *configurat
 		if step.Reference == "" || !executes && step.Item.Action != configuration.Unchanged {
 			continue
 		}
-		if err := Remember(ctx, tx, run, step.Reference, step.Item.Key, step.ID); err != nil {
+		if err := remember(ctx, tx, run, step.Reference, step.naming(), step.ID); err != nil {
 			return err
 		}
 	}
@@ -115,12 +128,16 @@ func (s *Section[T]) Prune(ctx context.Context, content any, unavailable configu
 }
 
 func Remember(ctx context.Context, tx *database.Tx, run *configuration.Run, kind, key, id string) error {
+	return remember(ctx, tx, run, kind, Naming{key, key}, id)
+}
+
+func remember(ctx context.Context, tx *database.Tx, run *configuration.Run, kind string, named Naming, id string) error {
 	keys, err := configuration.KeysOf(ctx)
 	if err != nil {
 		return err
 	}
-	run.Applied.Resolve(kind, key, id)
-	return keys.Assign(ctx, tx, kind, id, key)
+	run.Applied.Resolve(kind, named.Resolved, id)
+	return keys.Assign(ctx, tx, kind, id, named.Stored)
 }
 
 func Plain(value any) (plain any, err error) {

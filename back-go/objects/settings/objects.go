@@ -210,7 +210,10 @@ func Create(ctx context.Context, request CreateRequest, managed *Managed) (*Admi
 		return nil, err
 	}
 	object.CreatedBy = &scope.UserID
-	return &AdminView{View: objects.ViewOf(object)}, definitions.Create(ctx, object, prepareNew(object, reach, true))
+	if err := definitions.Create(ctx, object, prepareNew(object, reach, true)); err != nil {
+		return nil, err
+	}
+	return &AdminView{View: objects.ViewOf(object)}, nil
 }
 
 func prepareNew(object *objects.Object, reach *access.Reach, titled bool) crud.Step {

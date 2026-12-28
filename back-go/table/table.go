@@ -2,6 +2,7 @@ package table
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"reflect"
@@ -23,6 +24,7 @@ type column struct {
 	key     bool
 	fixed   bool
 	audited bool
+	sparse  bool
 }
 
 type Table[T any] struct {
@@ -51,6 +53,7 @@ func New[T any](name string) *Table[T] {
 		added := column{name: parts[0], read: field.Tag.Get("read"), index: index, json: storedAsJSON(field.Type)}
 		options := parts[1:]
 		added.key = slices.Contains(options, "key")
+		added.sparse = slices.Contains(options, "sparse")
 		added.audit = added.name
 		for _, option := range options {
 			name, renamed := strings.CutPrefix(option, "audit=")
@@ -84,7 +87,7 @@ func storedAsJSON(kind reflect.Type) bool {
 	if kind.Kind() == reflect.Pointer {
 		kind = kind.Elem()
 	}
-	if kind == reflect.TypeFor[time.Time]() || kind == reflect.TypeFor[clock.Moment]() || kind == reflect.TypeFor[clock.Exact]() {
+	if kind == reflect.TypeFor[time.Time]() || reflect.PointerTo(kind).Implements(reflect.TypeFor[sql.Scanner]()) {
 		return false
 	}
 	return slices.Contains([]reflect.Kind{reflect.Slice, reflect.Map, reflect.Struct, reflect.Interface}, kind.Kind())
@@ -111,18 +114,25 @@ func (t *Table[T]) Targets(row *T) []any {
 	for index, known := range t.columns {
 		targets[index] = value.Field(known.index).Addr().Interface()
 		if known.json {
-			targets[index] = document{targets[index]}
+			targets[index] = document{targets[index], known.sparse}
 		}
 	}
 	return targets
 }
 
-type document struct{ target any }
+type document struct {
+	target any
+	sparse bool
+}
 
 func (d document) Scan(source any) error {
 	switch content := source.(type) {
 	case nil:
-		reflect.ValueOf(d.target).Elem().SetZero()
+		target := reflect.ValueOf(d.target).Elem()
+		target.SetZero()
+		if d.sparse {
+			target.Set(reflect.MakeSlice(target.Type(), 0, 0))
+		}
 		return nil
 	case []byte:
 		return json.Unmarshal(content, d.target)
@@ -138,6 +148,10 @@ func (t *Table[T]) Select(ctx context.Context, q database.Querier, rest string, 
 
 func (t *Table[T]) First(ctx context.Context, q database.Querier, rest string, arguments ...any) (*T, error) {
 	return database.First(ctx, q, t.scan, t.statement(rest), arguments...)
+}
+
+func (t *Table[T]) Where(ctx context.Context, q database.Querier, rest *database.Statement) ([]T, error) {
+	return database.Select(ctx, q, t.scan, database.NewStatement(t.statement("")).Append(rest))
 }
 
 func (t *Table[T]) statement(rest string) string {
@@ -183,7 +197,9 @@ func (t *Table[T]) written(row *T, chosen func(column) bool) (names []string, ar
 			continue
 		}
 		argument := value.Field(known.index).Interface()
-		if known.json && !absent(value.Field(known.index)) {
+		if known.sparse && value.Field(known.index).Len() == 0 {
+			argument = nil
+		} else if known.json && !absent(value.Field(known.index)) {
 			if argument, err = database.JSON(argument); err != nil {
 				return nil, nil, err
 			}

@@ -9,5 +9,5 @@ var Module = module.Module{
 	Key:        "objects",
 	Name:       "Objects",
 	Routes:     settings.Mount,
-	Extensions: []any{writer{}, section, sectionFragments},
+	Extensions: []any{writer{}, stagedRecords{}, section, sectionFragments},
 }

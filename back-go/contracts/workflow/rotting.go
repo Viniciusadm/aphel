@@ -3,6 +3,7 @@ package workflow
 import (
 	"time"
 
+	"aphel/change"
 	"aphel/fields"
 	"aphel/query"
 	"aphel/record"
@@ -53,16 +54,20 @@ func ChangeOf(write *record.Write) *StageChange {
 		to, _ := ValueIn(write.Values, mapping.StageField).(string)
 		return &StageChange{To: to}
 	}
-	changed := write.Changed(mapping.StageField)
-	if changed == nil {
-		changed = write.Changed(fields.CustomPath(mapping.StageField))
-	}
+	changed := Changed(write, mapping.StageField)
 	if changed == nil {
 		return nil
 	}
 	from, _ := changed.Old.(string)
 	to, _ := changed.New.(string)
 	return &StageChange{from, to}
+}
+
+func Changed(write *record.Write, key string) *change.Field {
+	if changed := write.Changed(key); changed != nil {
+		return changed
+	}
+	return write.Changed(fields.CustomPath(key))
 }
 
 func ValueIn(values map[string]any, key string) any {

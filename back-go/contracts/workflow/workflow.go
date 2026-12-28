@@ -3,10 +3,11 @@ package workflow
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"slices"
-	"time"
 
 	"aphel/access"
+	"aphel/clock"
 	"aphel/database"
 	"aphel/fault"
 	"aphel/field"
@@ -80,31 +81,36 @@ func Stage(change func(*Mapping)) record.Traits {
 }
 
 func MappingOf(entity *record.Entity) (Mapping, bool) {
-	if entity == nil {
+	if entity == nil || !entity.Has(Staged) {
 		return Mapping{}, false
 	}
-	written, found := entity.Traits[Staged]
-	if mapping, ok := written.(Mapping); ok {
-		return mapping, true
+	usual := Stage(nil)[Staged].(Mapping)
+	switch written := entity.Traits[Staged].(type) {
+	case nil, bool:
+		return usual, true
+	case Mapping:
+		return written, true
+	default:
+		content, err := json.Marshal(written)
+		if err == nil {
+			err = json.Unmarshal(content, &usual)
+		}
+		return usual, err == nil
 	}
-	if !found {
-		return Mapping{}, false
-	}
-	return Stage(nil)[Staged].(Mapping), true
 }
 
 func (m *Mapping) Requires(kind Kind) bool { return slices.Contains(m.RequiredKinds, kind) }
 
 type Pipeline struct {
-	ID         string
-	RecordType string
-	Name       string
-	IsDefault  bool
-	Position   int
-	Active     bool
-	TeamIDs    []string
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	ID         string       `json:"id" db:"id,key"`
+	RecordType string       `json:"record_type" db:"record_type,fixed"`
+	Name       string       `json:"name" db:"name,audit"`
+	IsDefault  bool         `json:"is_default" db:"is_default,fixed"`
+	Position   int          `json:"position" db:"position,fixed"`
+	Active     bool         `json:"is_active" db:"is_active,audit"`
+	TeamIDs    []string     `json:"team_ids" db:"team_ids,audit" read:"(SELECT COALESCE(JSON_ARRAYAGG(pt.team_id), JSON_ARRAY()) FROM workflow_teams pt WHERE pt.pipeline_id = workflow.id)"`
+	CreatedAt  clock.Moment `json:"created_at" db:"created_at"`
+	UpdatedAt  clock.Moment `json:"updated_at" db:"updated_at"`
 }
 
 func (p *Pipeline) Restricted() bool { return len(p.TeamIDs) > 0 }
@@ -130,18 +136,18 @@ func Restriction(scope *access.Scope, pipelines []Pipeline) (visible []string, r
 }
 
 type PipelineStage struct {
-	ID            string
-	PipelineID    string
-	Name          string
-	Position      int
-	Probability   int
-	RottingDays   *int
-	Kind          Kind
-	Active        bool
-	EntryRequired []string
-	ExitRequired  []string
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
+	ID            string       `json:"id" db:"id,key"`
+	PipelineID    string       `json:"pipeline_id" db:"pipeline_id,fixed"`
+	Name          string       `json:"name" db:"name,audit"`
+	Position      int          `json:"position" db:"position,fixed"`
+	Probability   int          `json:"probability" db:"probability,audit"`
+	RottingDays   *int         `json:"rotting_days" db:"rotting_days,audit"`
+	Kind          Kind         `json:"kind" db:"kind,audit"`
+	Active        bool         `json:"is_active" db:"is_active,audit"`
+	EntryRequired []string     `json:"entry_required_fields" db:"entry_required_fields,audit,sparse"`
+	ExitRequired  []string     `json:"exit_required_fields" db:"exit_required_fields,audit,sparse"`
+	CreatedAt     clock.Moment `json:"created_at" db:"created_at"`
+	UpdatedAt     clock.Moment `json:"updated_at" db:"updated_at"`
 }
 
 func (s *PipelineStage) Ref() Ref { return Ref{s.ID, s.Name} }
@@ -158,12 +164,12 @@ func FirstActive(stages []PipelineStage, kind Kind) *PipelineStage {
 }
 
 type Reason struct {
-	ID        string
-	Name      string
-	Position  int
-	Active    bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID        string       `json:"id" db:"id,key"`
+	Name      string       `json:"name" db:"name,audit"`
+	Position  int          `json:"position" db:"position,fixed"`
+	Active    bool         `json:"is_active" db:"is_active,audit"`
+	CreatedAt clock.Moment `json:"created_at" db:"created_at"`
+	UpdatedAt clock.Moment `json:"updated_at" db:"updated_at"`
 }
 
 type Ref struct {
@@ -189,12 +195,12 @@ func CatalogOf(ctx context.Context) (Catalog, error) {
 
 type PipelineView struct {
 	Pipeline
-	Stages []StageView
+	Stages []StageView `json:"stages"`
 }
 
 type StageView struct {
 	PipelineStage
-	Records int
+	Records int `json:"record_count"`
 }
 
 func PipelineMissing() error {
@@ -219,43 +225,28 @@ type Movement struct {
 
 type Source interface {
 	RecordType() string
-	Counts(ctx context.Context, pipelineID string) (map[string]int, error)
-	StageUsage(ctx context.Context, stageID string) (Usage, error)
-	PipelineUsage(ctx context.Context, pipelineID string) (Usage, error)
+	Counts(ctx context.Context, stages []PipelineStage) (map[string]int, error)
+	Usage(ctx context.Context, pipelineID string, stageIDs []string) (map[string]Usage, error)
 	Location(ctx context.Context, id string) (*Location, error)
 	Move(ctx context.Context, tx *database.Tx, movement Movement) (int, error)
 }
 
-type SourceProvider func(ctx context.Context) ([]Source, error)
+func Sources(ctx context.Context) ([]Source, error) { return module.Extensions[Source](ctx) }
 
-func Sources(ctx context.Context) ([]Source, error) {
-	declared, err := module.Extensions[Source](ctx)
-	if err != nil {
-		return nil, err
-	}
-	providers, err := module.Extensions[SourceProvider](ctx)
-	if err != nil {
-		return nil, err
-	}
-	for _, provider := range providers {
-		found, err := provider(ctx)
-		if err != nil {
-			return nil, err
-		}
-		declared = append(declared, found...)
-	}
-	return declared, nil
-}
+func EverySource(ctx context.Context) ([]Source, error) { return module.AllExtensions[Source](ctx) }
 
 func LocationOf(ctx context.Context, recordType, id string) (*Location, error) {
 	sources, err := Sources(ctx)
 	if err != nil {
 		return nil, err
 	}
-	owns := func(source Source) bool { return source.RecordType() == recordType }
-	if known := slices.IndexFunc(sources, owns); known >= 0 {
+	if known := slices.IndexFunc(sources, func(source Source) bool { return source.RecordType() == recordType }); known >= 0 {
 		return sources[known].Location(ctx, id)
 	}
+	return FindLocation(ctx, sources, id)
+}
+
+func FindLocation(ctx context.Context, sources []Source, id string) (*Location, error) {
 	for _, source := range sources {
 		if found, err := source.Location(ctx, id); err != nil || found != nil {
 			return found, err

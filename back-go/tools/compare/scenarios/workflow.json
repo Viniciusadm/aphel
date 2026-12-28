@@ -1,0 +1,3646 @@
+{
+  "name": "workflow",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "thing",
+        "label_singular": "Coisa",
+        "label_plural": "Coisas"
+      },
+      "save": {
+        "object": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/thing",
+      "expect": 200,
+      "body": {
+        "staged": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "workflow.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "custom.thing.read",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Nada",
+        "permissions": [
+          {
+            "permission": "users.manage",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "nothing": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "caio@compare.test",
+        "role_id": "{{nothing}}"
+      },
+      "save": {
+        "caio": "data.id",
+        "caio_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{caio_token}}",
+        "display_name": "Caio",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Vendas",
+        "member_ids": [
+          "{{bento}}"
+        ]
+      },
+      "save": {
+        "team": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Outra"
+      },
+      "save": {
+        "other": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "plain",
+        "label_singular": "Lisa",
+        "label_plural": "Lisas"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 200,
+      "save": {
+        "p0": "data.0.id",
+        "s0": "data.0.stages.0.id",
+        "s1": "data.0.stages.1.id",
+        "s2": "data.0.stages.2.id",
+        "s3": "data.0.stages.3.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow",
+      "expect": 400
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.plain",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=nope",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=%20custom.thing%20",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing&per_page=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p0}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/x",
+      "expect": 404
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p0}}",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/{{s0}}",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/workflow/required-fields",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 403,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "x"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PATCH",
+      "path": "/api/v1/workflow/{{p0}}",
+      "expect": 403,
+      "body": {
+        "name": "y"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p0}}",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "caio",
+      "method": "PUT",
+      "path": "/api/v1/workflow/order",
+      "expect": 403,
+      "body": {
+        "ids": []
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/default",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/activate",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/deactivate",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/stages",
+      "expect": 403,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p0}}/stages/order",
+      "expect": 403,
+      "body": {
+        "ids": []
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s0}}",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "caio",
+      "method": "DELETE",
+      "path": "/api/v1/pipeline-stages/{{s0}}",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s0}}/activate",
+      "expect": 403
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s0}}/deactivate",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "caio",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/lost-reasons",
+      "expect": 403,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PUT",
+      "path": "/api/v1/lost-reasons/order",
+      "expect": 403,
+      "body": {
+        "ids": []
+      }
+    },
+    {
+      "as": "caio",
+      "method": "PATCH",
+      "path": "/api/v1/lost-reasons/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "size",
+        "label": "Tamanho",
+        "field_type": "number"
+      },
+      "save": {
+        "size": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "note",
+        "label": "Nota",
+        "field_type": "text"
+      },
+      "save": {
+        "note": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "twice",
+        "label": "Dobro",
+        "field_type": "formula",
+        "config": {
+          "expression": "size * 2",
+          "result_type": "number"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/required-fields",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 422,
+      "body": {
+        "record_type": "nope",
+        "name": "A"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "A",
+        "team_ids": [
+          "x"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "team_ids": [
+          "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        ],
+        "stages": [
+          {
+            "name": "",
+            "probability": 101
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 409,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "A",
+        "stages": [
+          {
+            "name": "Só",
+            "kind": "open"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "A",
+        "stages": [
+          {
+            "name": "Só",
+            "kind": "zzz"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 422,
+      "body": {
+        "name": "A"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "A",
+        "stages": [
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          },
+          {
+            "name": "n"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 201,
+      "body": {
+        "record_type": " custom.thing ",
+        "name": " Segundo ",
+        "team_ids": [
+          "{{team}}",
+          "{{team}}"
+        ],
+        "stages": [
+          {
+            "name": "Entrada",
+            "probability": 10
+          },
+          {
+            "name": "Fim",
+            "kind": "done"
+          },
+          {
+            "name": "Fora",
+            "kind": "canceled",
+            "probability": 3
+          }
+        ]
+      },
+      "save": {
+        "p1": "data.id",
+        "t0": "data.stages.0.id",
+        "t1": "data.stages.1.id",
+        "t2": "data.stages.2.id",
+        "v1": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 201,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "Terceiro"
+      },
+      "save": {
+        "p2": "data.id",
+        "u0": "data.stages.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 201,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "Restrito",
+        "team_ids": [
+          "{{other}}"
+        ]
+      },
+      "save": {
+        "p3": "data.id",
+        "r0": "data.stages.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing&per_page=1&page=2",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p3}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/{{r0}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/{{r0}}/guidance",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages?pipeline_id={{p3}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 409,
+      "body": {
+        "name": "B"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 422,
+      "body": {
+        "name": "",
+        "team_ids": [
+          "zz"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 200,
+      "body": {
+        "name": "Segundo funil"
+      },
+      "headers": {
+        "If-Match": "{{v1}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 200,
+      "body": {
+        "team_ids": [
+          "{{other}}",
+          "{{team}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 200,
+      "body": {
+        "team_ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/workflow/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 422,
+      "body": {
+        "name": 3
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/order",
+      "expect": 422,
+      "body": {
+        "ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/order",
+      "expect": 422,
+      "body": {
+        "ids": [
+          "x"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/order",
+      "expect": 404,
+      "body": {
+        "ids": [
+          "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/order",
+      "expect": 422,
+      "body": {
+        "ids": [
+          "{{p1}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/order",
+      "expect": 422,
+      "body": {
+        "ids": [
+          "{{p1}}",
+          "{{p1}}",
+          "{{p0}}",
+          "{{p2}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/order",
+      "expect": 200,
+      "body": {
+        "ids": [
+          "{{p1}}",
+          "{{p0}}",
+          "{{p2}}",
+          "{{p3}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/order",
+      "expect": 200,
+      "body": {
+        "ids": [
+          "{{p1}}",
+          "{{p0}}",
+          "{{p2}}",
+          "{{p3}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/deactivate",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p2}}/deactivate",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p2}}/deactivate",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p2}}/default",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p2}}/activate",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p1}}/default",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p1}}/default",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/default",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p0}}",
+      "expect": 409,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/stages",
+      "expect": 422,
+      "body": {
+        "name": ""
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/stages",
+      "expect": 422,
+      "body": {
+        "name": "x",
+        "probability": -1,
+        "rotting_days": 0,
+        "entry_required_fields": [
+          "nope",
+          "size",
+          "id",
+          "twice",
+          " "
+        ],
+        "exit_required_fields": [
+          "created_at",
+          "title"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/stages",
+      "expect": 422,
+      "body": {
+        "name": "x",
+        "entry_required_fields": [
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "a8",
+          "a9",
+          "a10",
+          "a11",
+          "a12",
+          "a13",
+          "a14",
+          "a15",
+          "a16",
+          "a17",
+          "a18",
+          "a19",
+          "a20",
+          "a21",
+          "a22",
+          "a23",
+          "a24",
+          "a25",
+          "a26",
+          "a27",
+          "a28",
+          "a29",
+          "a30"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/stages",
+      "expect": 201,
+      "body": {
+        "name": "Análise",
+        "rotting_days": 3,
+        "probability": 20,
+        "entry_required_fields": [
+          " size ",
+          "size"
+        ],
+        "exit_required_fields": [
+          "note"
+        ]
+      },
+      "save": {
+        "s4": "data.id",
+        "v4": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/stages",
+      "expect": 201,
+      "body": {
+        "name": "Ganha",
+        "kind": "done",
+        "rotting_days": 3
+      },
+      "save": {
+        "s5": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/{{p0}}/stages",
+      "expect": 201,
+      "body": {
+        "name": "Vai"
+      },
+      "save": {
+        "s6": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/stages",
+      "expect": 404,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p0}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages?pipeline_id={{p0}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages?pipeline_id=%20",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages?pipeline_id=x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages?search=%20ANA",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages?search=GANH&include_inactive=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages?include_inactive=zz",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/x",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 409,
+      "body": {
+        "name": "A"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 422,
+      "body": {
+        "name": "",
+        "probability": 200,
+        "rotting_days": 9999,
+        "entry_required_fields": [
+          "zz"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 200,
+      "body": {
+        "rotting_days": 2
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 200,
+      "body": {
+        "rotting_days": 5
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 200,
+      "body": {
+        "rotting_days": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 200,
+      "body": {
+        "rotting_days": 7,
+        "name": "Avaliação",
+        "exit_required_fields": [
+          "note"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 200,
+      "body": {
+        "kind": "done"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 200,
+      "body": {
+        "kind": "open",
+        "rotting_days": 4
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s2}}",
+      "expect": 200,
+      "body": {
+        "kind": "open"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s5}}",
+      "expect": 409,
+      "body": {
+        "kind": "open"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s2}}",
+      "expect": 200,
+      "body": {
+        "kind": "done",
+        "rotting_days": 4
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 422,
+      "body": {
+        "kind": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p0}}/stages/order",
+      "expect": 422,
+      "body": {
+        "ids": [
+          "{{s0}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p0}}/stages/order",
+      "expect": 200,
+      "body": {
+        "ids": [
+          "{{s0}}",
+          "{{s4}}",
+          "{{s1}}",
+          "{{s6}}",
+          "{{s2}}",
+          "{{s5}}",
+          "{{s3}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p0}}/stages/order",
+      "expect": 200,
+      "body": {
+        "ids": [
+          "{{s0}}",
+          "{{s4}}",
+          "{{s1}}",
+          "{{s6}}",
+          "{{s2}}",
+          "{{s5}}",
+          "{{s3}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/guidance",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 200,
+      "body": {},
+      "save": {
+        "vg": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 422,
+      "body": {
+        "guidance": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "items": [
+          {
+            "label": ""
+          },
+          {
+            "label": "a",
+            "key": "Bad Key"
+          },
+          {
+            "label": "b",
+            "key": "same"
+          },
+          {
+            "label": "c",
+            "key": "same"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 422,
+      "body": {
+        "items": [
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          },
+          {
+            "label": "a"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 200,
+      "body": {
+        "guidance": " Fale com a pessoa ",
+        "items": [
+          {
+            "label": " Ligar já ",
+            "required": true
+          },
+          {
+            "label": "Ligar já"
+          },
+          {
+            "label": "Enviar",
+            "key": "send",
+            "required": true
+          }
+        ]
+      },
+      "save": {
+        "i0": "data.items.0.id",
+        "i1": "data.items.1.id",
+        "i2": "data.items.2.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 200,
+      "body": {
+        "guidance": "Fale com a pessoa"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 409,
+      "body": {
+        "guidance": "z"
+      },
+      "headers": {
+        "If-Match": "{{vg}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 200,
+      "body": {
+        "items": [
+          {
+            "label": "Mandar",
+            "key": "send",
+            "required": true
+          },
+          {
+            "id": "{{i0}}",
+            "label": "Ligar agora",
+            "required": true
+          },
+          {
+            "label": "Ligar já"
+          },
+          {
+            "id": "zzz",
+            "label": "Novo"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 200,
+      "body": {
+        "items": [
+          {
+            "id": "{{i0}}",
+            "label": "Ligar agora",
+            "required": true
+          },
+          {
+            "id": "{{i0}}",
+            "label": "Outra"
+          },
+          {
+            "id": "{{i2}}",
+            "label": "Mandar",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 422,
+      "body": {
+        "items": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pipeline-stages/{{t0}}/guidance",
+      "expect": 200,
+      "body": {
+        "items": [
+          {
+            "label": "De outro"
+          }
+        ]
+      },
+      "save": {
+        "i9": "data.items.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "stage": "{{s0}}"
+        }
+      },
+      "save": {
+        "one": "data.id"
+      }
+    },
+    {
+      "name": "needs size",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "stage": "{{s4}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "stage": "{{s4}}",
+          "size": 3
+        }
+      },
+      "save": {
+        "two": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "stage": "nope"
+        }
+      },
+      "save": {
+        "three": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um"
+        }
+      },
+      "save": {
+        "four": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "stage": "{{s1}}"
+        }
+      },
+      "save": {
+        "five": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p0}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist",
+      "expect": 404
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/records/custom.thing/{{four}}/checklist",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/records/custom.thing/x/checklist",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/records/nope/{{one}}/checklist",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/records/user/{{one}}/checklist",
+      "expect": 404
+    },
+    {
+      "name": "incomplete checklist",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "stage": "{{s1}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/{{i0}}",
+      "expect": 200,
+      "body": {
+        "done": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/{{i0}}",
+      "expect": 200,
+      "body": {
+        "done": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/{{i0}}",
+      "expect": 200,
+      "body": {
+        "done": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/{{i0}}",
+      "expect": 200,
+      "body": {
+        "done": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {
+        "done": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/x",
+      "expect": 404,
+      "body": {
+        "done": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/{{i9}}",
+      "expect": 404,
+      "body": {
+        "done": true
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/{{i0}}",
+      "expect": 403,
+      "body": {
+        "done": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/{{i0}}",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "name": "one item left",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "stage": "{{s1}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist/{{i2}}",
+      "expect": 200,
+      "body": {
+        "done": true
+      }
+    },
+    {
+      "name": "entry field",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "stage": "{{s4}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "stage": "{{s4}}",
+          "size": 2
+        }
+      }
+    },
+    {
+      "name": "exit field",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "stage": "{{s1}}"
+        }
+      }
+    },
+    {
+      "name": "no stage",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "stage": null
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "stage": "{{s1}}",
+          "note": "ok"
+        }
+      }
+    },
+    {
+      "name": "goes back",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "stage": "{{s0}}"
+        }
+      }
+    },
+    {
+      "name": "other pipeline",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "stage": "{{t0}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/records/custom.thing/{{one}}/checklist",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "name": "kind with records",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pipeline-stages/{{s4}}",
+      "expect": 409,
+      "body": {
+        "kind": "done"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s4}}/deactivate",
+      "expect": 409,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s4}}/deactivate",
+      "expect": 422,
+      "body": {
+        "target_stage_id": "{{s4}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s4}}/deactivate",
+      "expect": 422,
+      "body": {
+        "target_stage_id": "{{s2}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s4}}/deactivate",
+      "expect": 422,
+      "body": {
+        "target_stage_id": "{{t0}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s4}}/deactivate",
+      "expect": 200,
+      "body": {
+        "target_stage_id": "{{s6}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s4}}/deactivate",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s4}}/activate",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s4}}/activate",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s5}}/deactivate",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pipeline-stages/{{s2}}/deactivate",
+      "expect": 409,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages?pipeline_id={{p0}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages?pipeline_id={{p0}}&include_inactive=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pipeline-stages/{{s2}}",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pipeline-stages/{{s6}}",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pipeline-stages/{{s6}}?target_stage_id=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pipeline-stages/{{s6}}?target_stage_id={{s1}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pipeline-stages/{{s6}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pipeline-stages/{{s5}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p0}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 409,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 422,
+      "body": {
+        "target_pipeline_id": "{{p1}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 422,
+      "body": {
+        "target_pipeline_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 422,
+      "body": {
+        "target_pipeline_id": "{{p0}}",
+        "stage_mapping": {
+          "{{t0}}": "{{s2}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 204,
+      "body": {
+        "target_pipeline_id": "{{p0}}",
+        "stage_mapping": {
+          "{{t0}}": "{{s1}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p1}}",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p3}}",
+      "expect": 204,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{p2}}",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons",
+      "expect": 200,
+      "save": {
+        "l0": "data.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lost-reasons",
+      "expect": 422,
+      "body": {
+        "name": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lost-reasons",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lost-reasons",
+      "expect": 201,
+      "body": {
+        "name": " Prazo "
+      },
+      "save": {
+        "l1": "data.id",
+        "vl": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lost-reasons",
+      "expect": 201,
+      "body": {
+        "name": "Preço alto"
+      },
+      "save": {
+        "l2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons/{{l1}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons?search=pRE",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons?include_inactive=q",
+      "expect": 422
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lost-reasons/{{l1}}",
+      "expect": 409,
+      "body": {
+        "name": "x"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lost-reasons/{{l1}}",
+      "expect": 422,
+      "body": {
+        "name": ""
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lost-reasons/{{l1}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lost-reasons/{{l1}}",
+      "expect": 200,
+      "body": {
+        "name": "Prazo longo"
+      },
+      "headers": {
+        "If-Match": "{{vl}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lost-reasons/{{l1}}",
+      "expect": 200,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons?include_inactive=true&search=prazo",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lost-reasons/order",
+      "expect": 422,
+      "body": {
+        "ids": [
+          "{{l1}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "workflow",
+          "lost_reasons",
+          "stage_guidance"
+        ]
+      }
+    },
+    {
+      "name": "many problems",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "Bad K",
+                "record_type": "custom.plain",
+                "name": "",
+                "stages": []
+              },
+              {
+                "key": "a",
+                "record_type": "custom.thing",
+                "name": "A",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "x",
+                    "name": "",
+                    "kind": "zz",
+                    "probability": 200,
+                    "rotting_days": 0,
+                    "entry_required_fields": [
+                      "nope",
+                      "size"
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "a",
+                "record_type": "custom.thing",
+                "name": "B",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "x",
+                    "name": "X",
+                    "kind": "open",
+                    "probability": 0
+                  },
+                  {
+                    "key": "x",
+                    "name": "Y",
+                    "kind": "done",
+                    "probability": 0
+                  }
+                ]
+              }
+            ],
+            "lost_reasons": [
+              {
+                "key": "p",
+                "name": ""
+              },
+              {
+                "key": "p",
+                "name": "P"
+              }
+            ],
+            "stage_guidance": [
+              {
+                "pipeline": "a",
+                "stage": "x",
+                "items": [
+                  {
+                    "key": "i",
+                    "label": ""
+                  },
+                  {
+                    "key": "i",
+                    "label": "I"
+                  }
+                ]
+              },
+              {
+                "pipeline": "a",
+                "stage": "q"
+              },
+              {
+                "pipeline": "zz",
+                "stage": "q"
+              },
+              {
+                "pipeline": "a",
+                "stage": "x",
+                "guidance": "ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape workflow",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": {
+              "a": 1
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape workflow",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "a"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape lost_reasons",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "lost_reasons": [
+              {
+                "key": "a",
+                "zz": 1
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape stage_guidance",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "stage_guidance": [
+              {
+                "pipeline": "a"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "one",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "main",
+                "record_type": "custom.thing",
+                "name": " Principal ",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "nova",
+                    "name": "Nova",
+                    "kind": "open",
+                    "probability": 0
+                  },
+                  {
+                    "key": "proposta",
+                    "name": "Proposta",
+                    "kind": "open",
+                    "probability": 50,
+                    "rotting_days": 3,
+                    "entry_required_fields": [
+                      "size"
+                    ]
+                  },
+                  {
+                    "key": "concluida",
+                    "name": "Concluída",
+                    "kind": "done",
+                    "probability": 100,
+                    "rotting_days": 4
+                  }
+                ]
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "Extra",
+                "stages": [
+                  {
+                    "key": "a",
+                    "name": "A",
+                    "kind": "open",
+                    "probability": 0,
+                    "rotting_days": 2
+                  },
+                  {
+                    "key": "z",
+                    "name": "Z",
+                    "kind": "done",
+                    "probability": 0
+                  }
+                ]
+              }
+            ],
+            "lost_reasons": [
+              {
+                "key": "prazo_longo",
+                "name": "Prazo"
+              },
+              {
+                "key": "novo",
+                "name": "Novo motivo"
+              }
+            ],
+            "stage_guidance": [
+              {
+                "pipeline": "main",
+                "stage": "nova",
+                "guidance": "Oi",
+                "items": [
+                  {
+                    "key": "send",
+                    "label": "Mandar já",
+                    "required": false
+                  },
+                  {
+                    "key": "more",
+                    "label": "Mais"
+                  }
+                ]
+              },
+              {
+                "pipeline": "extra",
+                "stage": "a",
+                "guidance": " Olá ",
+                "items": [
+                  {
+                    "key": "b",
+                    "label": "B",
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "apply one",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "main",
+                "record_type": "custom.thing",
+                "name": " Principal ",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "nova",
+                    "name": "Nova",
+                    "kind": "open",
+                    "probability": 0
+                  },
+                  {
+                    "key": "proposta",
+                    "name": "Proposta",
+                    "kind": "open",
+                    "probability": 50,
+                    "rotting_days": 3,
+                    "entry_required_fields": [
+                      "size"
+                    ]
+                  },
+                  {
+                    "key": "concluida",
+                    "name": "Concluída",
+                    "kind": "done",
+                    "probability": 100,
+                    "rotting_days": 4
+                  }
+                ]
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "Extra",
+                "stages": [
+                  {
+                    "key": "a",
+                    "name": "A",
+                    "kind": "open",
+                    "probability": 0,
+                    "rotting_days": 2
+                  },
+                  {
+                    "key": "z",
+                    "name": "Z",
+                    "kind": "done",
+                    "probability": 0
+                  }
+                ]
+              }
+            ],
+            "lost_reasons": [
+              {
+                "key": "prazo_longo",
+                "name": "Prazo"
+              },
+              {
+                "key": "novo",
+                "name": "Novo motivo"
+              }
+            ],
+            "stage_guidance": [
+              {
+                "pipeline": "main",
+                "stage": "nova",
+                "guidance": "Oi",
+                "items": [
+                  {
+                    "key": "send",
+                    "label": "Mandar já",
+                    "required": false
+                  },
+                  {
+                    "key": "more",
+                    "label": "Mais"
+                  }
+                ]
+              },
+              {
+                "pipeline": "extra",
+                "stage": "a",
+                "guidance": " Olá ",
+                "items": [
+                  {
+                    "key": "b",
+                    "label": "B",
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lost-reasons?include_inactive=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-stages/{{s0}}/guidance",
+      "expect": 200
+    },
+    {
+      "name": "one again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "main",
+                "record_type": "custom.thing",
+                "name": " Principal ",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "nova",
+                    "name": "Nova",
+                    "kind": "open",
+                    "probability": 0
+                  },
+                  {
+                    "key": "proposta",
+                    "name": "Proposta",
+                    "kind": "open",
+                    "probability": 50,
+                    "rotting_days": 3,
+                    "entry_required_fields": [
+                      "size"
+                    ]
+                  },
+                  {
+                    "key": "concluida",
+                    "name": "Concluída",
+                    "kind": "done",
+                    "probability": 100,
+                    "rotting_days": 4
+                  }
+                ]
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "Extra",
+                "stages": [
+                  {
+                    "key": "a",
+                    "name": "A",
+                    "kind": "open",
+                    "probability": 0,
+                    "rotting_days": 2
+                  },
+                  {
+                    "key": "z",
+                    "name": "Z",
+                    "kind": "done",
+                    "probability": 0
+                  }
+                ]
+              }
+            ],
+            "lost_reasons": [
+              {
+                "key": "prazo_longo",
+                "name": "Prazo"
+              },
+              {
+                "key": "novo",
+                "name": "Novo motivo"
+              }
+            ],
+            "stage_guidance": [
+              {
+                "pipeline": "main",
+                "stage": "nova",
+                "guidance": "Oi",
+                "items": [
+                  {
+                    "key": "send",
+                    "label": "Mandar já",
+                    "required": false
+                  },
+                  {
+                    "key": "more",
+                    "label": "Mais"
+                  }
+                ]
+              },
+              {
+                "pipeline": "extra",
+                "stage": "a",
+                "guidance": " Olá ",
+                "items": [
+                  {
+                    "key": "b",
+                    "label": "B",
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "one unchanged",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "main",
+                "record_type": "custom.thing",
+                "name": " Principal ",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "nova",
+                    "name": "Nova",
+                    "kind": "open",
+                    "probability": 0
+                  },
+                  {
+                    "key": "proposta",
+                    "name": "Proposta",
+                    "kind": "open",
+                    "probability": 50,
+                    "rotting_days": 3,
+                    "entry_required_fields": [
+                      "size"
+                    ]
+                  },
+                  {
+                    "key": "concluida",
+                    "name": "Concluída",
+                    "kind": "done",
+                    "probability": 100,
+                    "rotting_days": 4
+                  }
+                ]
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "Extra",
+                "stages": [
+                  {
+                    "key": "a",
+                    "name": "A",
+                    "kind": "open",
+                    "probability": 0,
+                    "rotting_days": 2
+                  },
+                  {
+                    "key": "z",
+                    "name": "Z",
+                    "kind": "done",
+                    "probability": 0
+                  }
+                ]
+              }
+            ],
+            "lost_reasons": [
+              {
+                "key": "prazo_longo",
+                "name": "Prazo"
+              },
+              {
+                "key": "novo",
+                "name": "Novo motivo"
+              }
+            ],
+            "stage_guidance": [
+              {
+                "pipeline": "main",
+                "stage": "nova",
+                "guidance": "Oi",
+                "items": [
+                  {
+                    "key": "send",
+                    "label": "Mandar já",
+                    "required": false
+                  },
+                  {
+                    "key": "more",
+                    "label": "Mais"
+                  }
+                ]
+              },
+              {
+                "pipeline": "extra",
+                "stage": "a",
+                "guidance": " Olá ",
+                "items": [
+                  {
+                    "key": "b",
+                    "label": "B",
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "export after",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "workflow",
+          "lost_reasons",
+          "stage_guidance"
+        ]
+      }
+    },
+    {
+      "name": "kinds and order",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "main",
+                "record_type": "custom.thing",
+                "name": "Funil principal",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "concluida",
+                    "name": "Concluída",
+                    "kind": "done",
+                    "probability": 100,
+                    "rotting_days": 4
+                  },
+                  {
+                    "key": "proposta",
+                    "name": "Proposta",
+                    "kind": "open",
+                    "probability": 50,
+                    "rotting_days": 3,
+                    "entry_required_fields": [
+                      "size"
+                    ]
+                  },
+                  {
+                    "key": "nova",
+                    "name": "Nova",
+                    "kind": "open",
+                    "probability": 0
+                  }
+                ]
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "Extra",
+                "stages": [
+                  {
+                    "key": "z",
+                    "name": "Z",
+                    "kind": "open",
+                    "probability": 0
+                  },
+                  {
+                    "key": "a",
+                    "name": "A2",
+                    "kind": "open",
+                    "probability": 5
+                  },
+                  {
+                    "key": "n",
+                    "name": "N",
+                    "kind": "done",
+                    "probability": 0
+                  }
+                ]
+              }
+            ],
+            "lost_reasons": [
+              {
+                "key": "prazo_longo",
+                "name": "Prazo"
+              },
+              {
+                "key": "novo",
+                "name": "Novo motivo"
+              }
+            ],
+            "stage_guidance": [
+              {
+                "pipeline": "main",
+                "stage": "nova",
+                "guidance": "Oi",
+                "items": [
+                  {
+                    "key": "send",
+                    "label": "Mandar já",
+                    "required": false
+                  },
+                  {
+                    "key": "more",
+                    "label": "Mais"
+                  }
+                ]
+              },
+              {
+                "pipeline": "extra",
+                "stage": "a",
+                "guidance": " Olá ",
+                "items": [
+                  {
+                    "key": "b",
+                    "label": "B",
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "apply two",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "main",
+                "record_type": "custom.thing",
+                "name": "Funil principal",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "concluida",
+                    "name": "Concluída",
+                    "kind": "done",
+                    "probability": 100,
+                    "rotting_days": 4
+                  },
+                  {
+                    "key": "proposta",
+                    "name": "Proposta",
+                    "kind": "open",
+                    "probability": 50,
+                    "rotting_days": 3,
+                    "entry_required_fields": [
+                      "size"
+                    ]
+                  },
+                  {
+                    "key": "nova",
+                    "name": "Nova",
+                    "kind": "open",
+                    "probability": 0
+                  }
+                ]
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "Extra",
+                "stages": [
+                  {
+                    "key": "z",
+                    "name": "Z",
+                    "kind": "open",
+                    "probability": 0
+                  },
+                  {
+                    "key": "a",
+                    "name": "A2",
+                    "kind": "open",
+                    "probability": 5
+                  },
+                  {
+                    "key": "n",
+                    "name": "N",
+                    "kind": "done",
+                    "probability": 0
+                  }
+                ]
+              }
+            ],
+            "lost_reasons": [
+              {
+                "key": "prazo_longo",
+                "name": "Prazo"
+              },
+              {
+                "key": "novo",
+                "name": "Novo motivo"
+              }
+            ],
+            "stage_guidance": [
+              {
+                "pipeline": "main",
+                "stage": "nova",
+                "guidance": "Oi",
+                "items": [
+                  {
+                    "key": "send",
+                    "label": "Mandar já",
+                    "required": false
+                  },
+                  {
+                    "key": "more",
+                    "label": "Mais"
+                  }
+                ]
+              },
+              {
+                "pipeline": "extra",
+                "stage": "a",
+                "guidance": " Olá ",
+                "items": [
+                  {
+                    "key": "b",
+                    "label": "B",
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/graphql",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 403,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "main",
+                "record_type": "custom.thing",
+                "name": " Principal ",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "nova",
+                    "name": "Nova",
+                    "kind": "open",
+                    "probability": 0
+                  },
+                  {
+                    "key": "proposta",
+                    "name": "Proposta",
+                    "kind": "open",
+                    "probability": 50,
+                    "rotting_days": 3,
+                    "entry_required_fields": [
+                      "size"
+                    ]
+                  },
+                  {
+                    "key": "concluida",
+                    "name": "Concluída",
+                    "kind": "done",
+                    "probability": 100,
+                    "rotting_days": 4
+                  }
+                ]
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "Extra",
+                "stages": [
+                  {
+                    "key": "a",
+                    "name": "A",
+                    "kind": "open",
+                    "probability": 0,
+                    "rotting_days": 2
+                  },
+                  {
+                    "key": "z",
+                    "name": "Z",
+                    "kind": "done",
+                    "probability": 0
+                  }
+                ]
+              }
+            ],
+            "lost_reasons": [
+              {
+                "key": "prazo_longo",
+                "name": "Prazo"
+              },
+              {
+                "key": "novo",
+                "name": "Novo motivo"
+              }
+            ],
+            "stage_guidance": [
+              {
+                "pipeline": "main",
+                "stage": "nova",
+                "guidance": "Oi",
+                "items": [
+                  {
+                    "key": "send",
+                    "label": "Mandar já",
+                    "required": false
+                  },
+                  {
+                    "key": "more",
+                    "label": "Mais"
+                  }
+                ]
+              },
+              {
+                "pipeline": "extra",
+                "stage": "a",
+                "guidance": " Olá ",
+                "items": [
+                  {
+                    "key": "b",
+                    "label": "B",
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 403,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "workflow": [
+              {
+                "key": "main",
+                "record_type": "custom.thing",
+                "name": " Principal ",
+                "default": true,
+                "stages": [
+                  {
+                    "key": "nova",
+                    "name": "Nova",
+                    "kind": "open",
+                    "probability": 0
+                  },
+                  {
+                    "key": "proposta",
+                    "name": "Proposta",
+                    "kind": "open",
+                    "probability": 50,
+                    "rotting_days": 3,
+                    "entry_required_fields": [
+                      "size"
+                    ]
+                  },
+                  {
+                    "key": "concluida",
+                    "name": "Concluída",
+                    "kind": "done",
+                    "probability": 100,
+                    "rotting_days": 4
+                  }
+                ]
+              },
+              {
+                "key": "extra",
+                "record_type": "custom.thing",
+                "name": "Extra",
+                "stages": [
+                  {
+                    "key": "a",
+                    "name": "A",
+                    "kind": "open",
+                    "probability": 0,
+                    "rotting_days": 2
+                  },
+                  {
+                    "key": "z",
+                    "name": "Z",
+                    "kind": "done",
+                    "probability": 0
+                  }
+                ]
+              }
+            ],
+            "lost_reasons": [
+              {
+                "key": "prazo_longo",
+                "name": "Prazo"
+              },
+              {
+                "key": "novo",
+                "name": "Novo motivo"
+              }
+            ],
+            "stage_guidance": [
+              {
+                "pipeline": "main",
+                "stage": "nova",
+                "guidance": "Oi",
+                "items": [
+                  {
+                    "key": "send",
+                    "label": "Mandar já",
+                    "required": false
+                  },
+                  {
+                    "key": "more",
+                    "label": "Mais"
+                  }
+                ]
+              },
+              {
+                "pipeline": "extra",
+                "stage": "a",
+                "guidance": " Olá ",
+                "items": [
+                  {
+                    "key": "b",
+                    "label": "B",
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/custom.thing/records/{{one}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/custom-objects/thing",
+      "expect": 409
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

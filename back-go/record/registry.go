@@ -20,6 +20,8 @@ type Registry struct {
 
 type Addition struct {
 	Type      string
+	Trait     string
+	Derive    func(*Entity) ([]Field, error)
 	Module    string
 	SideTable *Extension
 	Fields    []Field
@@ -121,7 +123,23 @@ func (e *Entity) seen(enabled func(string) bool) *Entity {
 	return view
 }
 
+func (r *Registry) extendEach(addition Addition) error {
+	for _, entity := range r.With(addition.Trait) {
+		derived, err := addition.Derive(entity)
+		if err == nil {
+			err = r.Extend(Addition{Type: entity.Type, Module: addition.Module, Fields: derived})
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (r *Registry) Extend(addition Addition) error {
+	if addition.Derive != nil {
+		return r.extendEach(addition)
+	}
 	entity := r.known[addition.Type]
 	if entity == nil {
 		return fmt.Errorf("module %s extends the unknown record type %s", addition.Module, addition.Type)

@@ -33,5 +33,8 @@ func (m *Moment) Scan(source any) error {
 func ParseID(text string) (string, bool) {
 	text = strings.TrimSpace(text)
 	parsed, err := uuid.Parse(text)
-	return parsed.String(), err == nil && !strings.HasPrefix(text, `"`)
+	if err != nil || strings.HasPrefix(text, `"`) {
+		return "", false
+	}
+	return parsed.String(), true
 }

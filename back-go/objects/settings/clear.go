@@ -12,7 +12,7 @@ import (
 type TypedTable string
 
 func clearType(ctx context.Context, tx *database.Tx, kind string) error {
-	declared, err := module.Extensions[TypedTable](ctx)
+	declared, err := module.AllExtensions[TypedTable](ctx)
 	if err != nil {
 		return err
 	}

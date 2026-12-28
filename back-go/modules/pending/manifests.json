@@ -1415,40 +1415,6 @@
 			}
 		]
 	},
-	"workflow": {
-		"description": "Workflow stages (probability, rotting, required fields, guidance and checklist) and lost reasons",
-		"tables": [
-			"lost_reasons",
-			"workflow",
-			"workflow_stage_checklist_items",
-			"workflow_stage_guidance",
-			"workflow_stages",
-			"workflow_teams",
-			"workflow_checklist_progress"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create workflow",
-				"file": "0001_create_pipelines.sql"
-			},
-			{
-				"version": 2,
-				"description": "pipelines per record type",
-				"file": "0002_pipelines_per_record_type.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "workflow.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"deals": {
 		"description": "Deals, stage changes, the Kanban board and the team of each deal",
 		"tables": [
