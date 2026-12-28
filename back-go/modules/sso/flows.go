@@ -8,7 +8,6 @@ import (
 
 	"aphel/clock"
 	"aphel/contracts/sso"
-	"aphel/fault"
 	"aphel/identity"
 	"aphel/limit"
 	"aphel/module"
@@ -32,32 +31,9 @@ const (
 var (
 	loginScopes = []string{"openid", "email", "profile"}
 	documents   = tenant.NewLocal(func() *oauth.Documents { return &oauth.Documents{} })
-	shownCodes  = []string{
-		sso.CodeNoAccount, sso.CodeInvalidState, sso.CodeInvalidRequest, sso.CodeAccessDenied, sso.CodeDisabled,
-		sso.CodeNotConfigured, sso.CodeEmailNotVerified, sso.CodeDomainNotAllowed, sso.CodeRateLimited,
-		oauth.CodeExchangeFailed, oauth.CodeInvalidGrant, oauth.CodeInvalidToken, oauth.CodeProviderUnavailable,
-	}
 )
 
 type flows struct{}
-
-func shownCode(err error) string {
-	known := fault.From(err)
-	switch {
-	case known.Code == module.CodeDisabled:
-		return sso.CodeDisabled
-	case known.Kind == fault.RateLimited:
-		return sso.CodeRateLimited
-	case known.Kind == fault.Configuration:
-		return oauth.CodeProviderUnavailable
-	}
-	for _, code := range shownCodes {
-		if code == known.Code {
-			return code
-		}
-	}
-	return sso.CodeFailed
-}
 
 func safeRedirect(written *string) *string {
 	if written == nil {

@@ -98,16 +98,6 @@ var Modules = []module.Module{
 		Requires: []string{"deals"},
 	},
 	{
-		Key: "tasks", Name: "Tasks", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "tasks.read", RecordScoped: true},
-			{Permission: "tasks.create", RecordScoped: true},
-			{Permission: "tasks.update", RecordScoped: true},
-			{Permission: "tasks.delete", RecordScoped: true},
-			{Permission: "tasks.export", RecordScoped: true},
-		},
-	},
-	{
 		Key: "dashboard", Name: "Dashboard", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "dashboard.manage_boards", RecordScoped: false},

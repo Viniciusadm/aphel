@@ -46,7 +46,7 @@ func (flows) Mount(routes *httpapi.Group, provider *sso.Provider) {
 }
 
 func refuse(w http.ResponseWriter, r *http.Request, provider *sso.Provider, err error) error {
-	code := shownCode(err)
+	code := sso.ShownCode(err)
 	slog.InfoContext(r.Context(), "single sign-on refused", "module", provider.Key, "code", code, "error", err)
 	return refuseWith(w, code)
 }

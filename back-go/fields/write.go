@@ -258,12 +258,7 @@ type Prepared struct {
 
 func (p *Prepared) Empty() bool { return len(p.writes) == 0 }
 
-func (p *Prepared) Failure(invalid string, native bool) error {
-	if !native {
-		invalid = invalidValues
-	}
-	return p.Problems.Failure(invalid)
-}
+func (p *Prepared) Failure() error { return p.Problems.Failure(invalidValues) }
 
 func (p *Prepared) Changes() []change.Field {
 	changes := make([]change.Field, 0, len(p.writes))

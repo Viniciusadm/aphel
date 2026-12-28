@@ -21,8 +21,8 @@ func TestShownCodes(t *testing.T) {
 		sso.CodeNoAccount: sso.Refused(sso.CodeNoAccount, "x"), sso.CodeFailed: errors.New("x"), "provider_unavailable": fault.New(fault.Configuration, "", "x"),
 		sso.CodeRateLimited: fault.Limited("x", 1, nil),
 	} {
-		if shownCode(err) != code {
-			t.Error(code, shownCode(err))
+		if sso.ShownCode(err) != code {
+			t.Error(code, sso.ShownCode(err))
 		}
 	}
 }

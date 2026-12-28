@@ -32,7 +32,8 @@ type Kind struct {
 	Wording map[string]string
 	Prepare func(ctx context.Context, tx *database.Tx, draft *record.Draft, problems *fault.Problems) (stored record.WriteHook, err error)
 	Columns func(ctx context.Context, draft *record.Draft, custom []change.Field) map[string]any
-	Removed func(ctx context.Context, tx *database.Tx, write *record.Write) error
+	Storing func(ctx context.Context, tx *database.Tx, draft *record.Draft) error
+	Removed record.WriteHook
 	Payload func(verb string, write *record.Write) any
 	Moment  func(time.Time) string
 	Body    func(entity *record.Entity, content json.RawMessage) (*Input, error)

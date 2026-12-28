@@ -1071,34 +1071,6 @@
 			}
 		]
 	},
-	"tasks": {
-		"description": "Tasks, logged tasks, activity types, calendar and activity inbox",
-		"tables": [
-			"tasks",
-			"task_links",
-			"task_recurrences",
-			"task_types",
-			"task_calendar_connections",
-			"task_calendar_links"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create activity types",
-				"file": "0001_create_task_types.sql"
-			},
-			{
-				"version": 2,
-				"description": "create tasks",
-				"file": "0002_create_activities.sql"
-			},
-			{
-				"version": 3,
-				"description": "create task calendar sync",
-				"file": "0003_calendar_sync.sql"
-			}
-		]
-	},
 	"booking": {
 		"description": "Booking links: availability, meeting types, team links and the public booking page",
 		"tables": [

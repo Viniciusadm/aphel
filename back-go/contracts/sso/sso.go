@@ -3,6 +3,7 @@ package sso
 import (
 	"context"
 	"net/http"
+	"slices"
 
 	"aphel/fault"
 	"aphel/httpapi"
@@ -31,6 +32,28 @@ var Contract = module.Contract{Name: "sso", Version: "1.0.0", Keys: []module.Con
 	{Key: "sso.oauth_protocol", Kind: module.ExtensionPointKey, Description: "Enabled OAuth token and discovery protocol executor"},
 	{Key: "sso.oauth_states", Kind: module.ExtensionPointKey, Description: "Provider-partitioned single-use OAuth nonce and PKCE state"},
 }}
+
+var shownCodes = []string{
+	CodeNoAccount, CodeInvalidState, CodeInvalidRequest, CodeAccessDenied, CodeDisabled,
+	CodeNotConfigured, CodeEmailNotVerified, CodeDomainNotAllowed, CodeRateLimited,
+	oauth.CodeExchangeFailed, oauth.CodeInvalidGrant, oauth.CodeInvalidToken, oauth.CodeProviderUnavailable,
+}
+
+func ShownCode(err error) string {
+	known := fault.From(err)
+	switch {
+	case known.Code == module.CodeDisabled:
+		return CodeDisabled
+	case known.Kind == fault.RateLimited:
+		return CodeRateLimited
+	case known.Kind == fault.Configuration:
+		return oauth.CodeProviderUnavailable
+	}
+	if slices.Contains(shownCodes, known.Code) {
+		return known.Code
+	}
+	return CodeFailed
+}
 
 type Provider struct {
 	Key        string

@@ -294,13 +294,23 @@ func referenced(known *fields.Resolved) string {
 }
 
 func (w *writing) checkReferences(ctx context.Context, tx *database.Tx, references map[string][]string) error {
+	scope, err := access.From(ctx)
+	if err != nil {
+		return err
+	}
 	for _, target := range slices.Sorted(maps.Keys(references)) {
 		keys := references[target]
+		if target == string(field.User) {
+			keys = slices.DeleteFunc(keys, func(key string) bool { return w.draft.Values[key] == scope.UserID })
+		}
 		ids := make([]string, len(keys))
 		for index, key := range keys {
 			ids[index], _ = w.draft.Values[key].(string)
 		}
 		found, err := fields.Existing(ctx, tx, target, ids)
+		if err != nil && !w.draft.Entity.Generic && fault.Is(err, access.CodePermissionDenied) {
+			err = nil
+		}
 		if err != nil {
 			return err
 		}
@@ -333,19 +343,17 @@ func (w *writing) checkAccess(ctx context.Context) error {
 }
 
 func (w *writing) prepareCustom(ctx context.Context, tx *database.Tx) (*fields.Prepared, error) {
+	if !w.draft.Entity.Generic && len(w.problems) > 0 {
+		return nil, w.failure()
+	}
 	var current record.Values
 	if w.draft.Before != nil {
 		current = w.draft.Before.Custom
 	}
-	prepared, err := fields.Prepare(ctx, tx, &fields.Input{
+	return fields.Prepare(ctx, tx, &fields.Input{
 		Entity: w.draft.Entity, Record: w.draft.Record, Mode: w.draft.Mode,
 		Values: w.draft.Custom, Current: current, System: w.draft.Values,
 	})
-	if err != nil || w.draft.Entity.Generic || len(w.problems) == 0 {
-		return prepared, err
-	}
-	w.problems = append(w.problems, prepared.Problems...)
-	return nil, w.failure()
 }
 
 func (w *writing) changes(values record.Values) []change.Field {
@@ -354,12 +362,17 @@ func (w *writing) changes(values record.Values) []change.Field {
 
 func (w *writing) store(ctx context.Context, tx *database.Tx, custom *fields.Prepared) (*record.Write, error) {
 	entity, native := w.draft.Entity, !w.draft.Entity.Generic
-	if err := custom.Failure(w.kind.Invalid, native); err != nil {
+	if err := custom.Failure(); err != nil {
 		return nil, err
 	}
 	write := &record.Write{Entity: entity, Record: w.draft.Record, Mode: w.draft.Mode, Values: w.draft.Values, Extra: w.draft.Extra, Events: w.draft.Events}
 	if native && write.Mode == record.Updating && w.stored == nil && len(w.changes(w.draft.Values)) == 0 && custom.Empty() {
 		return write, nil
+	}
+	if w.kind.Storing != nil {
+		if err := w.kind.Storing(ctx, tx, w.draft); err != nil {
+			return nil, err
+		}
 	}
 	var extra map[string]any
 	if w.kind.Columns != nil {
