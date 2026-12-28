@@ -70,10 +70,18 @@ func Decode(input []byte, target any) error {
 
 var position = regexp.MustCompile(` at line \d+ column \d+$`)
 
+func DecodeText(input []byte, target any, subject string) error {
+	return decoded(input, target, subject, error.Error)
+}
+
 func DecodeValues(input []byte, target any, subject string) error {
+	return decoded(input, target, subject, func(err error) string { return position.ReplaceAllString(err.Error(), "") })
+}
+
+func decoded(input []byte, target any, subject string, written func(error) string) error {
 	reader := &scanner{input: input}
 	if err := reader.decode(reflect.ValueOf(target).Elem()); err != nil {
-		return fault.New(fault.Validation, "", "invalid "+subject+": "+position.ReplaceAllString(err.Error(), ""))
+		return fault.New(fault.Validation, "", "invalid "+subject+": "+written(err))
 	}
 	return nil
 }

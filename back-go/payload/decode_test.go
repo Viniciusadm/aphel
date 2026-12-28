@@ -116,3 +116,15 @@ func TestMisplacedProblemNamesTheKeyInside(t *testing.T) {
 		t.Errorf("the problem was placed at %v", refused)
 	}
 }
+
+func TestDecodeTextKeepsThePositionAndDecodeValuesDropsIt(t *testing.T) {
+	var kept, dropped StrictBody
+	written := []byte(`{"name": 3}`)
+	withPosition, without := DecodeText(written, &kept, "metadata"), DecodeValues(written, &dropped, "metadata")
+	if withPosition == nil || without == nil {
+		t.Fatalf("accepted: %v, %v", withPosition, without)
+	}
+	if !position.MatchString(withPosition.Error()) || position.ReplaceAllString(withPosition.Error(), "") != without.Error() {
+		t.Fatalf("%q and %q", withPosition, without)
+	}
+}
