@@ -61,8 +61,8 @@ func newComparison(ctx context.Context, db *sql.DB, options Options) (*Compariso
 	for index, binary := range []string{options.left, options.right} {
 		name := []string{"left", "right"}[index]
 		c.sides[index] = &Side{
-			name: name, binary: binary, schema: "aphel_compare_" + name,
-			port: options.port + index, server: Server{options.server.Address, "aphel_" + name, sideSecret}, logs: options.work, packages: filepath.Join(options.packages, name),
+			name: name, binary: binary, schema: options.schemas + "_" + name,
+			port: options.port + index, server: Server{options.server.Address, options.schemas + "_" + name, sideSecret}, logs: options.work, packages: filepath.Join(options.packages, name),
 			reference: index == 0,
 		}
 		c.sides[index].inherit(prepared)

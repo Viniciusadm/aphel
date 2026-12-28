@@ -20,6 +20,7 @@ type Options struct {
 	packages  string
 	server    Server
 	port      int
+	schemas   string
 	scenarios []string
 }
 
@@ -33,6 +34,7 @@ func main() {
 	flag.StringVar(&options.server.Address, "mysql", "127.0.0.1:3306", "MySQL address")
 	flag.StringVar(&options.server.User, "user", "root", "MySQL user allowed to create databases and read performance_schema")
 	flag.IntVar(&options.port, "port", 3981, "first of two free HTTP ports")
+	flag.StringVar(&options.schemas, "schemas", "aphel_compare", "start of the names of the databases and users, to run several comparisons at once")
 	flag.Parse()
 	options.server.Secret = os.Getenv("COMPARE_MYSQL_PASSWORD")
 	options.scenarios = flag.Args()

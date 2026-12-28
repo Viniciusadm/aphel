@@ -16,9 +16,7 @@ import (
 )
 
 const (
-	migratedSchema = "aphel_compare_migrated"
-	baseSchema     = "aphel_compare_base"
-	nowhere        = "127.0.0.1:1"
+	nowhere = "127.0.0.1:1"
 )
 
 type Prepared struct {
@@ -35,7 +33,9 @@ func (o Options) variant() string {
 	return "_" + name
 }
 
-func (o Options) base() string { return baseSchema + o.variant() }
+func (o Options) base() string { return o.schemas + "_base" + o.variant() }
+
+func (o Options) migrated() string { return o.schemas + "_migrated" }
 
 func prepare(ctx context.Context, db *sql.DB, options Options) (Prepared, error) {
 	state := filepath.Join(options.work, "prepared"+options.variant()+".json")
@@ -65,7 +65,7 @@ func build(ctx context.Context, db *sql.DB, options Options) (prepared Prepared,
 	if err := migrated(ctx, db, options); err != nil {
 		return prepared, fmt.Errorf("migrate: %w", err)
 	}
-	if err := restoreDatabase(ctx, db, migratedSchema, options.base()); err != nil {
+	if err := restoreDatabase(ctx, db, options.migrated(), options.base()); err != nil {
 		return prepared, err
 	}
 	ctx, stop := context.WithCancel(ctx)
@@ -101,12 +101,12 @@ func migrated(ctx context.Context, db *sql.DB, options Options) error {
 		return nil
 	}
 	os.Remove(mark)
-	for _, statement := range []string{"DROP DATABASE IF EXISTS " + migratedSchema, "CREATE DATABASE " + migratedSchema} {
+	for _, statement := range []string{"DROP DATABASE IF EXISTS " + options.migrated(), "CREATE DATABASE " + options.migrated()} {
 		if _, err := db.ExecContext(ctx, statement); err != nil {
 			return err
 		}
 	}
-	side := &Side{name: "migrate", binary: options.left, schema: migratedSchema, server: options.server, logs: options.work}
+	side := &Side{name: "migrate", binary: options.left, schema: options.migrated(), server: options.server, logs: options.work}
 	if err := side.migrate(ctx); err != nil {
 		return err
 	}
