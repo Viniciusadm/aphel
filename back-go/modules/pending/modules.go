@@ -128,9 +128,6 @@ var Modules = []module.Module{
 		After: []string{"tasks"},
 	},
 	{
-		Key: "timeline", Name: "Timeline", Required: false,
-	},
-	{
 		Key: "dashboard", Name: "Dashboard", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "dashboard.manage_boards", RecordScoped: false},

@@ -1369,9 +1369,6 @@
 			}
 		]
 	},
-	"timeline": {
-		"description": "Owner-contributed record timeline"
-	},
 	"trash": {
 		"description": "Deleted records: restore, permanent deletion and retention",
 		"migrations": [
