@@ -555,19 +555,6 @@
 			}
 		]
 	},
-	"favorites": {
-		"description": "Personal favorites: pinned records and saved views shown in the sidebar",
-		"tables": [
-			"favorites"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create favorites",
-				"file": "0001_create_favorites.sql"
-			}
-		]
-	},
 	"finance": {
 		"description": "Receivables and payables of any company or person, with full or partial payments, recurring billing from company fields (the monthly fee and due day), overdue notices to automations, totals per month, bank slip and Pix charges through billing plugins, and the company's charges in the customer area",
 		"tables": [
