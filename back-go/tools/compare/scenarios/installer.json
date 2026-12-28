@@ -1,0 +1,34 @@
+{
+  "name": "installer",
+  "steps": [
+    {"method": "GET", "path": "/api/v1/installer", "expect": 200},
+    {"method": "GET", "path": "/api/v1/public/modules", "expect": 200},
+    {"method": "GET", "path": "/api/v1/public/platform", "expect": 200},
+    {"method": "GET", "path": "/api/v1/auth/me", "expect": 401},
+    {"method": "GET", "path": "/api/v1/blueprint", "expect": 401},
+    {"method": "GET", "path": "/_aphel/health/ready", "expect": 503},
+    {"name": "validate nothing", "method": "POST", "path": "/api/v1/installer/modules/validate", "expect": 204, "body": {}},
+    {"name": "validate an unknown module", "method": "POST", "path": "/api/v1/installer/modules/validate", "expect": 422, "body": {"modules": ["nothing"]}},
+    {"name": "validate settings of another module", "method": "POST", "path": "/api/v1/installer/modules/validate", "expect": 422, "body": {"modules": ["people"], "module_settings": {"finance": {}}}},
+    {"name": "validate wrong settings", "method": "POST", "path": "/api/v1/installer/modules/validate", "expect": 422, "body": {"modules": ["finance", "tickets"], "module_settings": {"tickets": {"reopen_days": "x", "nothing": 1}}}},
+    {"name": "install without fields", "method": "POST", "path": "/api/v1/installer", "expect": 422, "body": {}},
+    {"name": "install with everything wrong", "method": "POST", "path": "/api/v1/installer", "expect": 422, "body": {
+      "organization_name": " ", "timezone": "Mars/Base", "currency": "real", "locale": "fr", "admin_name": "", "admin_email": "x", "admin_password": "short",
+      "public_base_url": "ftp://x", "business": {"business_type": "bakery", "offering": ["bread"], "team_size": "huge"}}},
+    {"name": "install with a malformed business", "method": "POST", "path": "/api/v1/installer", "expect": 422, "body": {
+      "organization_name": "Compare", "timezone": "America/Sao_Paulo", "currency": "BRL", "locale": "pt-BR", "admin_name": "Ana", "admin_email": "ana@compare.test", "admin_password": "compare-password-1",
+      "business": {"business_type": 5}}},
+    {"name": "install", "as": "admin", "method": "POST", "path": "/api/v1/installer", "expect": 201, "body": {
+      "organization_name": " Compare ", "timezone": "America/Sao_Paulo", "currency": "brl", "locale": "pt-BR", "admin_name": "Ana Souza", "admin_email": "Ana@Compare.test", "admin_password": "compare-password-1",
+      "public_base_url": "http://aphel.localhost/", "business": {"business_type": "service_desk", "offering": ["service", " recurring", "service"], "team_size": "small"},
+      "modules": ["finance", "tickets", "tagging", "notes", "calendar"], "module_settings": {"tickets": {"reopen_days": 9}}}},
+    {"name": "install again", "method": "POST", "path": "/api/v1/installer", "expect": 404, "body": {
+      "organization_name": "Compare", "timezone": "America/Sao_Paulo", "currency": "BRL", "locale": "pt-BR", "admin_name": "Ana", "admin_email": "ana@compare.test", "admin_password": "compare-password-1"}},
+    {"name": "installer closed", "method": "GET", "path": "/api/v1/installer", "expect": 404},
+    {"as": "admin", "method": "GET", "path": "/api/v1/auth/me", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/modules", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/roles", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/blueprint", "expect": 200},
+    {"as": "admin", "method": "POST", "path": "/api/v1/blueprint/configuration", "expect": 200}
+  ]
+}

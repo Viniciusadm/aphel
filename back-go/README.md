@@ -9,6 +9,9 @@
 | `modules/pending` | Manifests of modules not ported yet. An entry leaves when its module arrives. |
 | `records`, `query`, `fields`, `crud`, `entities` | The record engine shared by every module. |
 | `module` | Declaration of modules, extensions, hooks, operations and contracts. |
+| `cmd/aphel`, `cli` | The commands of the binary and what they share: options, `--tenant`, settings and connections. |
+| `migrate`, `installer`, `modadmin`, `system` | Migrations, first installation, module administration, health and upgrades. |
+| `tenancy`, `console`, `isolation` | Many companies on one server: hosts, databases and runtimes, the operators' console and the check that companies never see each other. |
 | `tools/compare` | Runs a scenario against the Rust and the Go servers and compares answers, rows and queries. |
 
 ## Rules

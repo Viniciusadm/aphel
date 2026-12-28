@@ -3,7 +3,13 @@ package module
 import (
 	"slices"
 
+	"aphel/payload"
 	"aphel/version"
+)
+
+const (
+	OldestSupported = "0.1.0"
+	Compatible      = "compatible"
 )
 
 type Migration struct {
@@ -57,6 +63,24 @@ type Setting struct {
 }
 
 func (s Setting) Secret() bool { return s.Kind == Secret }
+
+func (s Setting) MarshalJSON() ([]byte, error) {
+	type plain Setting
+	return payload.Encode(struct {
+		plain
+		Help       *string  `json:"help"`
+		Options    []Option `json:"options"`
+		RecordType *string  `json:"record_type"`
+		FieldTypes []string `json:"field_types"`
+	}{plain(s), filled(s.Help), append([]Option{}, s.Options...), filled(s.RecordType), append([]string{}, s.FieldTypes...)})
+}
+
+func filled(text string) *string {
+	if text == "" {
+		return nil
+	}
+	return &text
+}
 
 func (m Module) Release() string {
 	if m.Version != "" {

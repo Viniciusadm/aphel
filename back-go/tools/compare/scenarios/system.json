@@ -1,0 +1,31 @@
+{
+  "name": "system",
+  "steps": [
+    {"method": "GET", "path": "/_aphel/health", "expect": 200},
+    {"name": "ready without a worker", "method": "GET", "path": "/_aphel/health/ready", "expect": 503},
+    {"method": "GET", "path": "/_aphel/metrics", "expect": 404},
+    {"name": "overview without session", "method": "GET", "path": "/api/v1/system/overview", "expect": 401},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/overview", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/migrations", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/failures", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/jobs/stats", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/jobs/failed", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/jobs/failed?kind=event.consume&per_page=1", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/jobs/failed?per_page=0", "expect": 422},
+    {"as": "admin", "method": "POST", "path": "/api/v1/system/jobs/01900000-0000-7000-8000-000000000000/retry", "expect": 404},
+    {"as": "admin", "method": "POST", "path": "/api/v1/system/jobs/abc/retry", "expect": 404},
+    {"as": "admin", "method": "DELETE", "path": "/api/v1/system/jobs/abc", "expect": 404},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/updates", "expect": 200},
+    {"as": "admin", "method": "POST", "path": "/api/v1/system/updates/check", "expect": 503},
+    {"as": "admin", "method": "POST", "path": "/api/v1/system/updates/prepare", "expect": 503},
+    {"name": "apply without confirming", "as": "admin", "method": "POST", "path": "/api/v1/system/updates/apply", "expect": 422, "body": {"operation_id": "01900000-0000-7000-8000-000000000000", "confirm": false}},
+    {"name": "apply another id", "as": "admin", "method": "POST", "path": "/api/v1/system/updates/apply", "expect": 422, "body": {"operation_id": "x", "confirm": true}},
+    {"as": "admin", "method": "POST", "path": "/api/v1/system/updates/apply", "expect": 503, "body": {"operation_id": "01900000-0000-7000-8000-000000000000", "confirm": true}},
+    {"name": "a token", "as": "admin", "method": "POST", "path": "/api/v1/api-tokens", "expect": 201, "body": {"name": "read", "scopes": ["people:read"]}, "save": {"token": "data.secret"}},
+    {"name": "overview with a token", "method": "GET", "path": "/api/v1/system/overview", "headers": {"Authorization": "Bearer {{token}}"}, "expect": 403},
+    {"name": "updates with a token", "method": "GET", "path": "/api/v1/system/updates", "headers": {"Authorization": "Bearer {{token}}"}, "expect": 403},
+    {"worker": true},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/jobs/stats", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/platform/catalog", "expect": 200}
+  ]
+}

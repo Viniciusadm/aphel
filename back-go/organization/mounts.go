@@ -108,4 +108,6 @@ func TidyHost(written string) string { return tidied(written, tidyHost) }
 
 func TidyPath(written string) string { return tidied(written, tidyPath) }
 
+func ParseBaseURL(written string) (string, bool) { return tidyBaseURL(written) }
+
 func TidyBaseURL(written string) string { return tidied(written, tidyBaseURL) }

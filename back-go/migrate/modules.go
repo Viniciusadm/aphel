@@ -10,6 +10,7 @@ import (
 	"aphel/database"
 	"aphel/fault"
 	"aphel/module"
+	"aphel/schema"
 )
 
 func Run(ctx context.Context, db *database.DB, app *module.App) error {
@@ -22,12 +23,29 @@ func Run(ctx context.Context, db *database.DB, app *module.App) error {
 	if err != nil {
 		return err
 	}
+	if err := schema.EnsureAll(ctx, db, app.Records()); err != nil {
+		return err
+	}
 	for _, prepare := range module.Declared[module.Preparation](app) {
 		if err := prepare(ctx, db); err != nil {
 			return err
 		}
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return syncRequired(ctx, tx, app) })
+	return db.Transaction(ctx, func(tx *database.Tx) error {
+		if err := SeedAll(ctx, tx, app); err != nil {
+			return err
+		}
+		return syncRequired(ctx, tx, app)
+	})
+}
+
+func SeedAll(ctx context.Context, tx *database.Tx, app *module.App) error {
+	for _, seed := range module.Declared[module.Seed](app) {
+		if err := seed(ctx, tx, app); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 type moduleStep struct {

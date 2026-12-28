@@ -31,6 +31,12 @@ func (d *DB) Session(ctx context.Context, work func(*Session) error) error {
 	return single(ctx, settings, work)
 }
 
+func (d *DB) Sibling(ctx context.Context, name string, connections int) (*DB, error) {
+	settings := d.settings.Clone()
+	settings.DBName = name
+	return connect(ctx, settings, connections)
+}
+
 func (d *DB) Name() string { return d.settings.DBName }
 
 func Server(ctx context.Context, address string, work func(*Session) error) error {

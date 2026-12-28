@@ -29,6 +29,10 @@ func Open(ctx context.Context, address string, connections int) (*DB, error) {
 	if err != nil {
 		return nil, err
 	}
+	return connect(ctx, settings, connections)
+}
+
+func connect(ctx context.Context, settings *mysql.Config, connections int) (*DB, error) {
 	connector, err := mysql.NewConnector(settings)
 	if err != nil {
 		return nil, fmt.Errorf("invalid database address: %w", err)

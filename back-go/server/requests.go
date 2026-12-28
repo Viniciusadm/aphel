@@ -122,7 +122,7 @@ func hitToken(r *http.Request, token string) (limit.Decision, error) {
 	return limiter.Hit(r.Context(), auth.TokenDigest(token))
 }
 
-func sameSite(next http.Handler) http.Handler {
+func SameSite(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if changesData(r) && !strings.EqualFold(strings.TrimSpace(r.Header.Get(requestedWithHeader)), requestedWith) {
 			httpapi.Fail(w, r, fault.New(fault.Forbidden, CodeCSRF, "requests that change data must send the X-Requested-With: aphel header"))

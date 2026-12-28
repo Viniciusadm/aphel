@@ -1,0 +1,68 @@
+key = "service_desk"
+name = { en = "Service desk", pt-BR = "Central de serviços" }
+version = "1.0.0"
+description = { en = "Requests from customers and between teams, with tickets, deadlines and a knowledge base.", pt-BR = "Pedidos de clientes e entre equipes, com chamados, prazos e base de conhecimento." }
+position = 80
+
+[plugins]
+required = [
+  "people",
+  "organizations",
+  "workflow",
+  "service_catalog",
+  "dependencies",
+  "tickets",
+  "sla",
+  "notes",
+  "messaging",
+  "ai",
+  "integrations",
+  "exports",
+  "org_export",
+]
+recommended = [
+  "knowledge",
+  "approvals",
+  "bots",
+  "assistant",
+  "publication",
+  "business_calendar",
+  "assignment",
+  "automations",
+  "notifications",
+  "followers",
+  "timeline",
+  "dashboard",
+  "tasks",
+  "email",
+  "telephony",
+  "imports",
+  "bulk_actions",
+  "duplicates",
+  "trash",
+  "privacy",
+  "objects",
+  "search",
+  "saved_views",
+  "record_layouts",
+  "formulas",
+  "validation_rules",
+  "config_packages",
+  "tagging",
+  "reports",
+  "whatsapp",
+]
+
+[configuration]
+packages = ["service_desk"]
+
+[navigation]
+home = "/"
+
+[[navigation.sections]]
+key = "work"
+label = { "pt-BR" = "Meu trabalho", en = "My work" }
+
+[[navigation.sections]]
+key = "records"
+label = { "pt-BR" = "Atendimento", en = "Service" }

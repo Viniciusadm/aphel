@@ -1,0 +1,23 @@
+key = "consultancy"
+name = { en = "Consultancy", pt-BR = "Consultoria" }
+version = "1.0.0"
+description = { en = "Projects, advisory and specialized services.", pt-BR = "Projetos, assessoria e serviços especializados." }
+position = 40
+extends = "crm"
+
+[plugins]
+recommended = [
+  "booking",
+  "catalog_items",
+  "line_items",
+  "deals_revenue",
+  "quotes",
+  "proposals",
+  "approvals",
+  "email",
+  "reports",
+  "google",
+  "microsoft",
+  "ai",
+  "esign",
+]

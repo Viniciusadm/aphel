@@ -1,0 +1,40 @@
+key = "retail"
+name = { en = "Retail and point of sale", pt-BR = "Varejo e ponto de venda" }
+version = "1.0.0"
+description = { en = "Shops, snack bars and venues that sell at a register: catalog, prices and sales.", pt-BR = "Lojas, lanchonetes e espaços que vendem no caixa: catálogo, preços e vendas." }
+position = 70
+
+[plugins]
+required = [
+  "catalog_items",
+  "objects",
+]
+recommended = [
+  "money",
+  "documents",
+  "notifications",
+  "search",
+  "exports",
+  "saved_views",
+  "privacy",
+  "trash",
+  "site",
+  "publication",
+  "media",
+]
+
+[navigation]
+home = "/pendencias"
+
+[[navigation.sections]]
+key = "operations"
+label = { "pt-BR" = "Operação", en = "Operations" }
+
+[[navigation.sections]]
+key = "sales"
+label = { "pt-BR" = "Vendas", en = "Sales" }
+
+[[navigation.sections]]
+key = "records"
+label = { "pt-BR" = "Cadastros", en = "Records" }
+items = ["catalog_items"]

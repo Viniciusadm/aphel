@@ -1,0 +1,26 @@
+key = "real_estate"
+name = { en = "Real estate", pt-BR = "Imobiliária" }
+version = "1.0.0"
+description = { en = "Property sales and rentals, brokers and listings.", pt-BR = "Venda e locação de imóveis, corretores e captações." }
+position = 30
+extends = "crm"
+
+[plugins]
+recommended = [
+  "leads",
+  "assignment",
+  "forms",
+  "telephony",
+  "messaging",
+  "booking",
+  "email",
+  "automations",
+  "google",
+  "ai",
+  "enrichment",
+  "esign",
+  "whatsapp",
+]
+
+[configuration]
+packages = ["real_estate"]

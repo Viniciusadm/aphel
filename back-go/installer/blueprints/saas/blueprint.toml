@@ -1,0 +1,27 @@
+key = "saas"
+name = { en = "Software / SaaS", pt-BR = "Software / SaaS" }
+version = "1.0.0"
+description = { en = "Digital product sold by subscription or license.", pt-BR = "Produto digital vendido por assinatura ou licença." }
+position = 50
+extends = "crm"
+
+[plugins]
+recommended = [
+  "leads",
+  "scoring",
+  "line_items",
+  "deals_revenue",
+  "renewals",
+  "goals",
+  "forecast",
+  "segments",
+  "automations",
+  "webhooks",
+  "google",
+  "microsoft",
+  "sso",
+  "ai",
+]
+
+[configuration]
+packages = ["saas"]

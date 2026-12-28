@@ -66,7 +66,8 @@
 				"help": "0 não guarda o conteúdo enviado à IA. Acima de 0, o pedido e a resposta de cada chamada ficam disponíveis para revisão por esse número de dias",
 				"type": "number",
 				"default": 0,
-				"max": 90
+				"max": 90,
+				"min": 0
 			}
 		],
 		"tables": [
@@ -2491,7 +2492,8 @@
 				"help": "Se o cliente escrever até esse número de dias depois da resolução, o mesmo chamado é reaberto; depois disso, abre-se um novo",
 				"type": "number",
 				"default": 7,
-				"max": 90
+				"max": 90,
+				"min": 0
 			},
 			{
 				"key": "create_from_calls",

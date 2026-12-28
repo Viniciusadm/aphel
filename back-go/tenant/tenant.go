@@ -3,6 +3,7 @@ package tenant
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 
 	"aphel/database"
 	"aphel/fault"
@@ -13,6 +14,7 @@ type Tenant struct {
 	Slug   string
 	db     *database.DB
 	locals sync.Map
+	locked atomic.Bool
 }
 
 func New(id string, db *database.DB) *Tenant { return &Tenant{ID: id, db: db} }
@@ -59,3 +61,7 @@ func (l *Local[T]) In(ctx context.Context) (*T, error) {
 	stored, _ := current.locals.LoadOrStore(l, l.create())
 	return stored.(*T), nil
 }
+
+func (t *Tenant) ManagesPlugins() bool { return !t.locked.Load() }
+
+func (t *Tenant) AllowPlugins(allowed bool) { t.locked.Store(!allowed) }

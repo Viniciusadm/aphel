@@ -93,10 +93,10 @@ func (g *Gate) login(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	return g.answer(w, r, signed)
+	return g.answer(w, r, http.StatusOK, signed)
 }
 
-func (g *Gate) answer(w http.ResponseWriter, r *http.Request, signed *SignedIn) error {
+func (g *Gate) answer(w http.ResponseWriter, r *http.Request, status int, signed *SignedIn) error {
 	secure, err := organization.SecureCookies(r.Context())
 	if err != nil {
 		return err
@@ -108,7 +108,7 @@ func (g *Gate) answer(w http.ResponseWriter, r *http.Request, signed *SignedIn) 
 		}
 	}
 	writeCookie(w, sessionCookie, signed.Token, time.Until(signed.Expires), secure)
-	return httpapi.JSON(w, http.StatusOK, body)
+	return httpapi.JSON(w, status, body)
 }
 
 func (g *Gate) discover(w http.ResponseWriter, r *http.Request) error {

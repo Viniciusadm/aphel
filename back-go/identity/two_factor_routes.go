@@ -132,7 +132,7 @@ func (g *Gate) challenge(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	return g.answer(w, r, signed)
+	return g.answer(w, r, http.StatusOK, signed)
 }
 
 func policyCovers(policy string, scope *access.Scope) bool {

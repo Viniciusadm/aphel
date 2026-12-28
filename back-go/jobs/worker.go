@@ -55,6 +55,8 @@ type Worker struct {
 	Poll        time.Duration
 	Timeout     time.Duration
 	TickEvery   time.Duration
+	Beside      func(ctx context.Context, worker string)
+	Slots       chan struct{}
 
 	name string
 }
@@ -73,6 +75,9 @@ func (w *Worker) Run(ctx context.Context) error {
 	running.Go(func() {
 		repeat(ctx, w.TickEvery, func(ctx context.Context) error { return tick(ctx, w.Allowed) })
 	})
+	if w.Beside != nil {
+		running.Go(func() { w.Beside(ctx, w.name) })
+	}
 	slog.InfoContext(ctx, "job worker started", "worker", w.name, "handlers", len(w.Handlers))
 	running.Wait()
 	return nil
@@ -107,11 +112,9 @@ func (w *Worker) process(ctx context.Context, polls bool) {
 	}
 	idle := w.Poll
 	for ctx.Err() == nil {
-		job, err := w.reserve(ctx)
-		if err == nil && job != nil {
-			Wake(ctx)
+		job, err := w.next(ctx)
+		if job != nil {
 			idle = w.Poll
-			err = w.execute(context.WithoutCancel(ctx), *job)
 		}
 		if err != nil && ctx.Err() == nil {
 			slog.ErrorContext(ctx, "job worker failed to process the queue", "error", err)
@@ -129,6 +132,23 @@ func (w *Worker) process(ctx context.Context, polls bool) {
 			idle = min(idle*2, max(w.Poll, longestIdle))
 		}
 	}
+}
+
+func (w *Worker) next(ctx context.Context) (*Reserved, error) {
+	if w.Slots != nil {
+		select {
+		case w.Slots <- struct{}{}:
+			defer func() { <-w.Slots }()
+		case <-ctx.Done():
+			return nil, nil
+		}
+	}
+	job, err := w.reserve(ctx)
+	if err != nil || job == nil {
+		return nil, err
+	}
+	Wake(ctx)
+	return job, w.execute(context.WithoutCancel(ctx), *job)
 }
 
 func (w *Worker) reserve(ctx context.Context) (job *Reserved, err error) {

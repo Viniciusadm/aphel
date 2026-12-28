@@ -64,7 +64,7 @@ func newComparison(ctx context.Context, db *sql.DB, options Options) (*Compariso
 		c.sides[index].inherit(prepared)
 	}
 	err = c.both(func(_ int, side *Side) error {
-		if err := restoreDatabase(ctx, db, baseSchema, side.schema); err != nil {
+		if err := restoreDatabase(ctx, db, options.base(), side.schema); err != nil {
 			return err
 		}
 		if err := side.createUser(ctx, db); err != nil {

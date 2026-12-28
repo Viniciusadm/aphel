@@ -128,24 +128,13 @@ func names(changes []change.Field) []string {
 func (u *profileUpdate) over(ctx context.Context, next organization.Profile) (*organization.Profile, error) {
 	var problems fault.Problems
 	next.Name = strings.TrimSpace(u.Name)
-	if letters := utf8.RuneCountInString(next.Name); letters == 0 || letters > longestName {
-		problems.Check("name", fmt.Sprintf("must have between 1 and %d characters", longestName))
-	}
+	problems.Check("name", NameProblem(next.Name))
 	next.PrimaryColor = trimmed(u.PrimaryColor, strings.ToLower)
 	if next.PrimaryColor != nil && !colorShape.MatchString(*next.PrimaryColor) {
 		problems.Check("primary_color", "must be a color like "+organization.DefaultColor)
 	}
-	next.Locale, next.Timezone = strings.TrimSpace(u.Locale), strings.TrimSpace(u.Timezone)
-	next.Currency = strings.ToUpper(strings.TrimSpace(u.Currency))
-	if !slices.Contains(locales, next.Locale) {
-		problems.Check("locale", "is not supported")
-	}
-	if !knownTimezone(next.Timezone) {
-		problems.Check("timezone", "must be an IANA time zone")
-	}
-	if !currencyShape.MatchString(next.Currency) {
-		problems.Check("currency", "must be an ISO 4217 code")
-	}
+	preferences := Preferences{u.Locale, u.Timezone, u.Currency}.Tidy(&problems)
+	next.Locale, next.Timezone, next.Currency = preferences.Locale, preferences.Timezone, preferences.Currency
 	if u.Texts != nil {
 		next.Texts = tidyTexts(*u.Texts, &problems)
 	}
@@ -153,6 +142,29 @@ func (u *profileUpdate) over(ctx context.Context, next organization.Profile) (*o
 		return nil, err
 	}
 	return &next, problems.Failure(invalidSettings)
+}
+
+type Preferences struct{ Locale, Timezone, Currency string }
+
+func (p Preferences) Tidy(problems *fault.Problems) Preferences {
+	tidied := Preferences{strings.TrimSpace(p.Locale), strings.TrimSpace(p.Timezone), strings.ToUpper(strings.TrimSpace(p.Currency))}
+	if !slices.Contains(locales, tidied.Locale) {
+		problems.Check("locale", "is not supported")
+	}
+	if !knownTimezone(tidied.Timezone) {
+		problems.Check("timezone", "must be an IANA time zone")
+	}
+	if !currencyShape.MatchString(tidied.Currency) {
+		problems.Check("currency", "must be an ISO 4217 code")
+	}
+	return tidied
+}
+
+func NameProblem(name string) string {
+	if letters := utf8.RuneCountInString(name); letters == 0 || letters > longestName {
+		return fmt.Sprintf("must have between 1 and %d characters", longestName)
+	}
+	return ""
 }
 
 func knownTimezone(name string) bool {

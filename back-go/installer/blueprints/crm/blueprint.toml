@@ -1,0 +1,57 @@
+key = "crm"
+name = { en = "CRM", pt-BR = "CRM" }
+version = "1.0.0"
+description = { en = "Sales and customer relationship management: contacts, companies, deals, tasks and history.", pt-BR = "Vendas e relacionamento com clientes: contatos, empresas, negócios, tarefas e histórico." }
+listed = false
+
+[plugins]
+required = [
+  "people",
+  "organizations",
+  "deals",
+  "notes",
+  "tagging",
+  "integrations",
+  "exports",
+  "org_export",
+]
+recommended = [
+  "timeline",
+  "dashboard",
+  "reminders",
+  "favorites",
+  "followers",
+  "imports",
+  "bulk_actions",
+  "duplicates",
+  "trash",
+  "privacy",
+  "notifications",
+  "objects",
+  "search",
+  "saved_views",
+  "record_layouts",
+  "formulas",
+  "validation_rules",
+  "config_packages",
+  "calendar",
+  "business_calendar",
+  "tasks",
+  "workflow",
+  "money",
+  "documents",
+]
+
+[navigation]
+home = "/"
+
+[[navigation.sections]]
+key = "work"
+label = { "pt-BR" = "Meu trabalho", en = "My work" }
+
+[[navigation.sections]]
+key = "records"
+label = "CRM"
+
+[configuration]
+packages = ["crm"]

@@ -1,0 +1,30 @@
+key = "sales"
+name = { en = "B2B sales", pt-BR = "Vendas B2B" }
+version = "1.0.0"
+description = { en = "A sales team selling products or services to other organizations.", pt-BR = "Equipe comercial vendendo produtos ou serviços para empresas." }
+position = 60
+extends = "crm"
+
+[plugins]
+recommended = [
+  "leads",
+  "assignment",
+  "scoring",
+  "goals",
+  "forecast",
+  "reports",
+  "telephony",
+  "email",
+  "sequences",
+  "segments",
+  "automations",
+  "approvals",
+  "google",
+  "microsoft",
+  "sso",
+  "ai",
+  "enrichment",
+]
+
+[configuration]
+packages = ["sales"]

@@ -4,18 +4,22 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"time"
 
 	"aphel/httpapi"
 	"aphel/identity"
+	"aphel/installer"
 	"aphel/module"
+	"aphel/system"
 	"aphel/tenant"
 	"aphel/webapp"
 )
 
+const headerTime = 30 * time.Second
+
 type Server struct {
 	App     *module.App
 	Proxies httpapi.Proxies
-	Tenant  func(*http.Request) (*tenant.Tenant, error)
 }
 
 func (s *Server) Handler() http.Handler {
@@ -24,36 +28,31 @@ func (s *Server) Handler() http.Handler {
 	routes := httpapi.NewGroup(router, gate.Member)
 	gate.Mount(routes)
 	s.App.Mount(routes)
-	router.Handle(http.MethodGet, "/_aphel/health", http.HandlerFunc(health))
+	system.MountUpdates(routes, gate)
+	installer.Mount(routes, gate)
+	router.Handle(http.MethodGet, "/_aphel/health", http.HandlerFunc(Health))
+	router.Handle(http.MethodGet, "/_aphel/health/ready", httpapi.Handler(system.Ready))
+	router.Handle(http.MethodGet, "/_aphel/metrics", httpapi.Handler(responses.Expose))
 	var handler http.Handler = idempotent{gate, router}
-	handler = sameSite(identity.Remember(handler))
-	handler = crossOrigin(tokenLimited(handler))
-	return identified(recovered(s.located(handler)))
+	handler = SameSite(identity.Remember(handler))
+	return crossOrigin(tokenLimited(handler))
 }
 
-func (s *Server) located(next http.Handler) http.Handler {
+func Alone(app *module.App, current *tenant.Tenant, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		current, err := s.Tenant(r)
-		if err != nil {
-			httpapi.Fail(w, r, err)
-			return
-		}
-		ctx := module.With(tenant.With(r.Context(), current), s.App)
-		next.ServeHTTP(w, r.WithContext(ctx))
+		next.ServeHTTP(w, r.WithContext(module.With(tenant.With(r.Context(), current), app)))
 	})
 }
 
-func Single(current *tenant.Tenant) func(*http.Request) (*tenant.Tenant, error) {
-	return func(*http.Request) (*tenant.Tenant, error) { return current, nil }
-}
+func Observed(next http.Handler) http.Handler { return identified(counted(recovered(next))) }
 
-func health(w http.ResponseWriter, _ *http.Request) {
+func Health(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	io.WriteString(w, "ok")
 }
 
-func (s *Server) Run(ctx context.Context, address string) error {
-	server := &http.Server{Addr: address, Handler: s.Handler()}
+func Run(ctx context.Context, address string, handler http.Handler) error {
+	server := &http.Server{Addr: address, Handler: Observed(handler), ReadHeaderTimeout: headerTime}
 	stopped := make(chan error, 1)
 	go func() {
 		<-ctx.Done()

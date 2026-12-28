@@ -1,0 +1,7064 @@
+{
+	"field_types": [
+		{
+			"key": "text",
+			"provider": "kernel",
+			"storage": "value_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"contains",
+				"not_contains",
+				"starts_with",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "long_text",
+			"provider": "kernel",
+			"storage": "value_long_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"contains",
+				"not_contains",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "number",
+			"provider": "kernel",
+			"storage": "value_number",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"gt",
+				"gte",
+				"lt",
+				"lte",
+				"between",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "currency",
+			"provider": "kernel",
+			"storage": "value_number",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"gt",
+				"gte",
+				"lt",
+				"lte",
+				"between",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "date",
+			"provider": "kernel",
+			"storage": "value_date",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"gt",
+				"gte",
+				"lt",
+				"lte",
+				"between",
+				"today",
+				"yesterday",
+				"tomorrow",
+				"this_week",
+				"last_week",
+				"next_week",
+				"this_month",
+				"last_month",
+				"next_month",
+				"this_year",
+				"within_last_days",
+				"within_next_days",
+				"older_than_days",
+				"anniversary",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "datetime",
+			"provider": "kernel",
+			"storage": "value_datetime",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"gt",
+				"gte",
+				"lt",
+				"lte",
+				"between",
+				"today",
+				"yesterday",
+				"tomorrow",
+				"this_week",
+				"last_week",
+				"next_week",
+				"this_month",
+				"last_month",
+				"next_month",
+				"this_year",
+				"within_last_days",
+				"within_next_days",
+				"older_than_days",
+				"anniversary",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "select",
+			"provider": "kernel",
+			"storage": "value_option_id",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "multi_select",
+			"provider": "kernel",
+			"storage": "value_option_id",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "checkbox",
+			"provider": "kernel",
+			"storage": "value_bool",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq"
+			]
+		},
+		{
+			"key": "url",
+			"provider": "kernel",
+			"storage": "value_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"contains",
+				"not_contains",
+				"starts_with",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "email",
+			"provider": "kernel",
+			"storage": "value_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"contains",
+				"not_contains",
+				"starts_with",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "phone",
+			"provider": "kernel",
+			"storage": "value_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"contains",
+				"not_contains",
+				"starts_with",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "user",
+			"provider": "kernel",
+			"storage": "value_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "team",
+			"provider": "kernel",
+			"storage": "value_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "record",
+			"provider": "kernel",
+			"storage": "value_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"eq",
+				"neq",
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "references",
+			"provider": "kernel",
+			"storage": "value_option_id",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"in",
+				"not_in",
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "file",
+			"provider": "kernel",
+			"storage": "value_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "image",
+			"provider": "kernel",
+			"storage": "value_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"is_empty",
+				"is_not_empty"
+			]
+		},
+		{
+			"key": "document",
+			"provider": "kernel",
+			"storage": "value_long_text",
+			"config": {
+				"type": "object"
+			},
+			"operators": [
+				"contains",
+				"not_contains",
+				"is_empty",
+				"is_not_empty"
+			]
+		}
+	],
+	"reference_kinds": [
+		{
+			"key": "assignment.rule",
+			"provider": "assignment"
+		},
+		{
+			"key": "tagging.tag",
+			"provider": "tagging"
+		},
+		{
+			"key": "tasks.activity_type",
+			"provider": "tasks"
+		},
+		{
+			"key": "webhooks.incoming",
+			"provider": "webhooks"
+		},
+		{
+			"key": "workflow.stage",
+			"provider": "workflow"
+		}
+	],
+	"contracts": [
+		{
+			"name": "ai",
+			"version": "2.1.0",
+			"provider": "ai",
+			"keys": [
+				{
+					"key": "ai.task",
+					"kind": "extension point",
+					"description": "Kinds of AI work a module performs (classify, summarize, transcribe...), each with a default model tier the organization routes to its providers"
+				},
+				{
+					"key": "ai.gateway",
+					"kind": "extension point",
+					"description": "Completions, structured output, tool calls, embeddings and transcription routed by task to the configured providers, with fallback, limits and a cost log"
+				},
+				{
+					"key": "ai.context_source",
+					"kind": "extension point",
+					"description": "Sections a module adds to the context the AI sees about a record (notes, related records, deadlines...), cleaned of sensitive and, when the organization says so, personal fields"
+				},
+				{
+					"key": "ai.record_context",
+					"kind": "extension point",
+					"description": "The context of one record for a prompt: its readable fields plus every applicable context section, with the records it came from"
+				},
+				{
+					"key": "ai.vector_index",
+					"kind": "extension point",
+					"description": "Texts embedded by the routed embedding model, kept per collection and group, and searched by meaning"
+				},
+				{
+					"key": "ai.vector_source",
+					"kind": "extension point",
+					"description": "A collection owner that can hand back all its texts, so the index is rebuilt when the embedding model changes"
+				},
+				{
+					"key": "ai.complete",
+					"kind": "operation",
+					"description": "Free completion for plugins under the ai.plugin task: { system?, prompt? | messages?, max_tokens?, temperature? } -> { text, model }"
+				},
+				{
+					"key": "ai.summary",
+					"kind": "operation",
+					"description": "Summary of a contact, company or deal: { record_type, record_id } -> { summary, sources, model }"
+				},
+				{
+					"key": "ai.next_actions",
+					"kind": "operation",
+					"description": "Suggested next actions for a record: { record_type, record_id } -> { actions, sources, model }"
+				},
+				{
+					"key": "ai.compose",
+					"kind": "operation",
+					"description": "Draft a note, email or message about a record: { record_type, record_id, kind, instructions? } -> { subject?, body, model }"
+				}
+			]
+		},
+		{
+			"name": "approvals",
+			"version": "1.1.0",
+			"provider": "approvals",
+			"keys": [
+				{
+					"key": "approvals.gate",
+					"kind": "extension point",
+					"description": "Scoped approval checkpoints and submissions"
+				},
+				{
+					"key": "approvals.moments",
+					"kind": "extension point",
+					"description": "Owner-contributed approval moments and how they target records"
+				},
+				{
+					"key": "approvals.defaults",
+					"kind": "extension point",
+					"description": "Owner-contributed default approval policies"
+				}
+			]
+		},
+		{
+			"name": "assignment",
+			"version": "1.0.0",
+			"provider": "assignment",
+			"keys": [
+				{
+					"key": "assignment.workload",
+					"kind": "extension point",
+					"description": "Owner-declared active workload states"
+				},
+				{
+					"key": "assignment.rule",
+					"kind": "reference kind",
+					"description": "A record assignment rule"
+				}
+			]
+		},
+		{
+			"name": "booking",
+			"version": "1.0.0",
+			"provider": "booking",
+			"keys": []
+		},
+		{
+			"name": "calendar",
+			"version": "1.0.0",
+			"provider": "calendar",
+			"keys": [
+				{
+					"key": "calendar.source",
+					"kind": "extension point",
+					"description": "Authorized calendar entries supplied by their owner"
+				},
+				{
+					"key": "calendar.availability",
+					"kind": "extension point",
+					"description": "Owner-provided busy intervals for a member"
+				},
+				{
+					"key": "calendar.working_time",
+					"kind": "extension point",
+					"description": "Working hours and closed days of the organization, of a calendar or of a team, for business-time arithmetic"
+				}
+			]
+		},
+		{
+			"name": "calendar",
+			"version": "1.0.0",
+			"provider": "tasks",
+			"keys": [
+				{
+					"key": "calendar.source",
+					"kind": "extension point",
+					"description": "Authorized calendar entries supplied by their owner"
+				},
+				{
+					"key": "calendar.availability",
+					"kind": "extension point",
+					"description": "Owner-provided busy intervals for a member"
+				},
+				{
+					"key": "calendar.working_time",
+					"kind": "extension point",
+					"description": "Working hours and closed days of the organization, of a calendar or of a team, for business-time arithmetic"
+				}
+			]
+		},
+		{
+			"name": "catalog_items",
+			"version": "1.0.0",
+			"provider": "catalog_items",
+			"keys": [
+				{
+					"key": "catalog_items.item",
+					"kind": "reference kind",
+					"description": "A catalog item record"
+				},
+				{
+					"key": "catalog_items.references",
+					"kind": "extension point",
+					"description": "Authorized catalog identities and portable code references"
+				}
+			]
+		},
+		{
+			"name": "configuration",
+			"version": "1.0.0",
+			"provider": "config_packages",
+			"keys": [
+				{
+					"key": "configuration.versions",
+					"kind": "extension point",
+					"description": "Scoped configuration package version comparison and application"
+				},
+				{
+					"key": "configuration.references",
+					"kind": "extension point",
+					"description": "Owner-provided portable reference keys"
+				},
+				{
+					"key": "configuration.packages",
+					"kind": "extension point",
+					"description": "Scoped configuration package execution"
+				},
+				{
+					"key": "configuration.catalog",
+					"kind": "extension point",
+					"description": "Scoped configuration template and installation references"
+				},
+				{
+					"key": "configuration.section",
+					"kind": "extension point",
+					"description": "Owner-provided portable configuration sections"
+				},
+				{
+					"key": "configuration.fragments",
+					"kind": "extension point",
+					"description": "Owner-provided version fragment metadata"
+				}
+			]
+		},
+		{
+			"name": "deals",
+			"version": "1.0.0",
+			"provider": "deals",
+			"keys": [
+				{
+					"key": "deals.deal",
+					"kind": "reference kind",
+					"description": "A deal record"
+				},
+				{
+					"key": "deals.probability_reader",
+					"kind": "extension point",
+					"description": "Scoped probability groups and deal snapshots"
+				},
+				{
+					"key": "deals.credit_reader",
+					"kind": "extension point",
+					"description": "Scoped split-credit totals and monthly buckets"
+				}
+			]
+		},
+		{
+			"name": "dependencies",
+			"version": "1.0.0",
+			"provider": "dependencies",
+			"keys": [
+				{
+					"key": "dependencies.writer",
+					"kind": "extension point",
+					"description": "Adds and lists \"record A depends on record B\" links between staged records of any type, inside the caller's transaction"
+				},
+				{
+					"key": "dependency.added",
+					"kind": "event",
+					"description": "A record started depending on another record"
+				},
+				{
+					"key": "dependency.removed",
+					"kind": "event",
+					"description": "A dependency between two records was removed"
+				},
+				{
+					"key": "dependency.resolved",
+					"kind": "event",
+					"description": "A record this one depends on reached a done or canceled stage; payload carries how many dependencies are still open"
+				}
+			]
+		},
+		{
+			"name": "documents",
+			"version": "1.0.0",
+			"provider": "documents",
+			"keys": [
+				{
+					"key": "documents.source",
+					"kind": "extension point",
+					"description": "Owner-authorized documents"
+				},
+				{
+					"key": "documents.renderer",
+					"kind": "extension point",
+					"description": "Document layout and output rendering"
+				},
+				{
+					"key": "documents.signature_provider",
+					"kind": "extension point",
+					"description": "Electronic signature providers contributed by plugins: send, cancel and signed_document, with notices back through esign.notice"
+				}
+			]
+		},
+		{
+			"name": "documents",
+			"version": "1.0.0",
+			"provider": "esign",
+			"keys": [
+				{
+					"key": "documents.source",
+					"kind": "extension point",
+					"description": "Owner-authorized documents"
+				},
+				{
+					"key": "documents.renderer",
+					"kind": "extension point",
+					"description": "Document layout and output rendering"
+				},
+				{
+					"key": "documents.signature_provider",
+					"kind": "extension point",
+					"description": "Electronic signature providers contributed by plugins: send, cancel and signed_document, with notices back through esign.notice"
+				}
+			]
+		},
+		{
+			"name": "email",
+			"version": "1.0.0",
+			"provider": "email",
+			"keys": [
+				{
+					"key": "email.mailbox_oauth",
+					"kind": "extension point",
+					"description": "Owner-managed mailbox OAuth connection, token acquisition and recovery"
+				},
+				{
+					"key": "email.mailbox_provider",
+					"kind": "extension point",
+					"description": "Native mailbox provider operations and credential persistence callbacks"
+				},
+				{
+					"key": "email.sender",
+					"kind": "extension point",
+					"description": "Transactional scoped email enqueue"
+				},
+				{
+					"key": "email.engagement_projection",
+					"kind": "extension point",
+					"description": "Owner-controlled transactional email engagement maintenance"
+				}
+			]
+		},
+		{
+			"name": "exports",
+			"version": "1.0.0",
+			"provider": "exports",
+			"keys": [
+				{
+					"key": "exports.request",
+					"kind": "extension point",
+					"description": "Scoped queued record exports"
+				}
+			]
+		},
+		{
+			"name": "imports",
+			"version": "1.0.0",
+			"provider": "imports",
+			"keys": [
+				{
+					"key": "imports.fields",
+					"kind": "extension point",
+					"description": "Owner-declared import fields, aliases and reference creation policy"
+				}
+			]
+		},
+		{
+			"name": "leads",
+			"version": "1.0.0",
+			"provider": "leads",
+			"keys": [
+				{
+					"key": "leads.qualifying",
+					"kind": "veto hook",
+					"description": "Before lead qualification"
+				},
+				{
+					"key": "leads.converting",
+					"kind": "filter hook",
+					"description": "Enrich owner-managed lead conversion values"
+				},
+				{
+					"key": "leads.converter",
+					"kind": "extension point",
+					"description": "Transactional lead conversion and pending commits"
+				}
+			]
+		},
+		{
+			"name": "line-items",
+			"version": "1.0.0",
+			"provider": "line_items",
+			"keys": [
+				{
+					"key": "line_items.attachable",
+					"kind": "extension point",
+					"description": "Currency and amount fields of line-item hosts"
+				},
+				{
+					"key": "line_items.totals_changed",
+					"kind": "action hook",
+					"description": "Line changes in their owner's transaction"
+				}
+			]
+		},
+		{
+			"name": "messaging",
+			"version": "1.1.0",
+			"provider": "email",
+			"keys": [
+				{
+					"key": "messaging.channel",
+					"kind": "extension point",
+					"description": "Transport, validation, threading and delivery policy supplied by channel owners"
+				}
+			]
+		},
+		{
+			"name": "messaging",
+			"version": "1.1.0",
+			"provider": "messaging",
+			"keys": [
+				{
+					"key": "messaging.channel",
+					"kind": "extension point",
+					"description": "Transport, validation, threading and delivery policy supplied by channel owners"
+				}
+			]
+		},
+		{
+			"name": "messaging",
+			"version": "1.1.0",
+			"provider": "whatsapp",
+			"keys": [
+				{
+					"key": "messaging.channel",
+					"kind": "extension point",
+					"description": "Transport, validation, threading and delivery policy supplied by channel owners"
+				}
+			]
+		},
+		{
+			"name": "money",
+			"version": "1.0.0",
+			"provider": "money",
+			"keys": [
+				{
+					"key": "money.amount",
+					"kind": "extension point",
+					"description": "Owner-declared monetary amount and conversion fields"
+				},
+				{
+					"key": "money.recalculation",
+					"kind": "extension point",
+					"description": "Owner-provided conversion recalculation"
+				}
+			]
+		},
+		{
+			"name": "notifications",
+			"version": "1.0.0",
+			"provider": "notifications",
+			"keys": [
+				{
+					"key": "notifications.source",
+					"kind": "extension point",
+					"description": "Owner-provided notification intents"
+				},
+				{
+					"key": "notifications.texts",
+					"kind": "extension point",
+					"description": "Owner-provided notification presentation"
+				}
+			]
+		},
+		{
+			"name": "organizations",
+			"version": "1.0.0",
+			"provider": "organizations",
+			"keys": [
+				{
+					"key": "organizations.organization",
+					"kind": "reference kind",
+					"description": "An organization record"
+				}
+			]
+		},
+		{
+			"name": "party",
+			"version": "1.0.0",
+			"provider": "organizations",
+			"keys": [
+				{
+					"key": "party.associations",
+					"kind": "extension point",
+					"description": "Owner-provided associated record identities for parties"
+				},
+				{
+					"key": "party.contact_points",
+					"kind": "extension point",
+					"description": "Entity field mappings for party email, phone and web contact points and for identifiers such as CPF or CNPJ"
+				},
+				{
+					"key": "party.capture_defaults",
+					"kind": "extension point",
+					"description": "Optional owner-provided initial fields for captured parties"
+				}
+			]
+		},
+		{
+			"name": "party",
+			"version": "1.0.0",
+			"provider": "people",
+			"keys": [
+				{
+					"key": "party.associations",
+					"kind": "extension point",
+					"description": "Owner-provided associated record identities for parties"
+				},
+				{
+					"key": "party.contact_points",
+					"kind": "extension point",
+					"description": "Entity field mappings for party email, phone and web contact points and for identifiers such as CPF or CNPJ"
+				},
+				{
+					"key": "party.capture_defaults",
+					"kind": "extension point",
+					"description": "Optional owner-provided initial fields for captured parties"
+				}
+			]
+		},
+		{
+			"name": "people",
+			"version": "1.0.0",
+			"provider": "people",
+			"keys": [
+				{
+					"key": "people.person",
+					"kind": "reference kind",
+					"description": "A person record"
+				},
+				{
+					"key": "people.primary_organizations",
+					"kind": "extension point",
+					"description": "Bounded primary organization maintenance snapshots"
+				}
+			]
+		},
+		{
+			"name": "pricing",
+			"version": "1.0.0",
+			"provider": "pricing",
+			"keys": [
+				{
+					"key": "pricing.resolve",
+					"kind": "extension point",
+					"description": "Scoped price list and tier resolution"
+				},
+				{
+					"key": "pricing.bundle",
+					"kind": "extension point",
+					"description": "Catalog bundle expansion"
+				},
+				{
+					"key": "pricing.discounts",
+					"kind": "extension point",
+					"description": "Scoped role discount limits"
+				}
+			]
+		},
+		{
+			"name": "privacy",
+			"version": "1.0.0",
+			"provider": "privacy",
+			"keys": [
+				{
+					"key": "privacy.source",
+					"kind": "extension point",
+					"description": "Owner-managed personal content discovery, export and erasure"
+				},
+				{
+					"key": "privacy.data_subject",
+					"kind": "extension point",
+					"description": "External data subject lifecycle handlers"
+				}
+			]
+		},
+		{
+			"name": "publication",
+			"version": "1.0.0",
+			"provider": "publication",
+			"keys": [
+				{
+					"key": "publication.publishable",
+					"kind": "extension point",
+					"description": "Entities whose fields declared with published_by = \"publication\" are published as immutable revisions; data: entity, permission and optional format"
+				},
+				{
+					"key": "publication.capture",
+					"kind": "operation",
+					"description": "Capture the saved draft of a record as an immutable revision"
+				},
+				{
+					"key": "publication.request",
+					"kind": "operation",
+					"description": "Publish a revision now or at a time, subject to approval policies"
+				},
+				{
+					"key": "publication.withdraw",
+					"kind": "operation",
+					"description": "Withdraw the published revision of a record"
+				},
+				{
+					"key": "publication.cancel",
+					"kind": "operation",
+					"description": "Cancel an open publication request"
+				},
+				{
+					"key": "publication.restore",
+					"kind": "operation",
+					"description": "Copy a revision back into the draft fields"
+				},
+				{
+					"key": "publication.retry",
+					"kind": "operation",
+					"description": "Retry a failed publication request"
+				},
+				{
+					"key": "publication.status",
+					"kind": "operation",
+					"description": "Publication state of a record"
+				},
+				{
+					"key": "publication.revisions",
+					"kind": "operation",
+					"description": "Revisions of a record without payloads"
+				},
+				{
+					"key": "publication.revision",
+					"kind": "operation",
+					"description": "One revision with its payload"
+				},
+				{
+					"key": "publication.activated",
+					"kind": "event",
+					"description": "A revision became the published one"
+				},
+				{
+					"key": "publication.withdrawn",
+					"kind": "event",
+					"description": "The published revision of a record was withdrawn"
+				}
+			]
+		},
+		{
+			"name": "reminders",
+			"version": "1.0.0",
+			"provider": "reminders",
+			"keys": [
+				{
+					"key": "reminders.list",
+					"kind": "operation",
+					"description": "Reminders of the acting user sorted by remind_at (needs a user actor): { status?, record_type?, record_id?, page?, per_page? } -> { data, total }"
+				},
+				{
+					"key": "reminders.create",
+					"kind": "operation",
+					"description": "Create a reminder for the acting user (needs a user actor): { remind_at, note?, record_type?, record_id? }"
+				},
+				{
+					"key": "reminders.delete",
+					"kind": "operation",
+					"description": "Delete a reminder of the acting user (needs a user actor): { id }"
+				}
+			]
+		},
+		{
+			"name": "segments",
+			"version": "1.0.0",
+			"provider": "segments",
+			"keys": [
+				{
+					"key": "segments.segment",
+					"kind": "reference kind",
+					"description": "A saved record filter"
+				},
+				{
+					"key": "segments.target_reader",
+					"kind": "extension point",
+					"description": "Readable saved filter target metadata"
+				}
+			]
+		},
+		{
+			"name": "sequences",
+			"version": "1.0.0",
+			"provider": "sequences",
+			"keys": [
+				{
+					"key": "sequences.enrollment",
+					"kind": "extension point",
+					"description": "Scoped sequence enrollment"
+				}
+			]
+		},
+		{
+			"name": "site",
+			"version": "1.2.0",
+			"provider": "site",
+			"keys": []
+		},
+		{
+			"name": "sso",
+			"version": "1.0.0",
+			"provider": "sso",
+			"keys": [
+				{
+					"key": "sso.identity_flows",
+					"kind": "extension point",
+					"description": "Owner-managed scoped identity login and token exchange flows"
+				},
+				{
+					"key": "sso.oauth_protocol",
+					"kind": "extension point",
+					"description": "Enabled OAuth token and discovery protocol executor"
+				},
+				{
+					"key": "sso.oauth_states",
+					"kind": "extension point",
+					"description": "Provider-partitioned single-use OAuth nonce and PKCE state"
+				}
+			]
+		},
+		{
+			"name": "tagging",
+			"version": "1.1.0",
+			"provider": "tagging",
+			"keys": [
+				{
+					"key": "tagging.taggable",
+					"kind": "extension point",
+					"description": "Entities that accept tags"
+				},
+				{
+					"key": "tagging.classifiable",
+					"kind": "extension point",
+					"description": "Entities that keep their own selection of terms in a references field"
+				},
+				{
+					"key": "tagging.apply",
+					"kind": "operation",
+					"description": "Tag a record the actor can edit"
+				},
+				{
+					"key": "tagging.remove",
+					"kind": "operation",
+					"description": "Remove a tag from a record the actor can edit"
+				},
+				{
+					"key": "tagging.list",
+					"kind": "operation",
+					"description": "Tags of the organization with their usage, optionally only those allowed on a record type"
+				},
+				{
+					"key": "tagging.get",
+					"kind": "operation",
+					"description": "One tag by id"
+				},
+				{
+					"key": "tagging.tag",
+					"kind": "reference kind",
+					"description": "A tag"
+				}
+			]
+		},
+		{
+			"name": "tasks",
+			"version": "1.0.0",
+			"provider": "tasks",
+			"keys": [
+				{
+					"key": "tasks.create",
+					"kind": "operation",
+					"description": "Create a task: { title, activity_type_id, due_at?, owner_id?, record_type?, record_id?, description?, duration_minutes? } -> { id }"
+				},
+				{
+					"key": "tasks.types",
+					"kind": "operation",
+					"description": "Active task types: {} -> { items: [{ id, key, name }] }"
+				},
+				{
+					"key": "tasks.complete",
+					"kind": "operation",
+					"description": "Mark an open task as done now: { id }"
+				},
+				{
+					"key": "tasks.remote_calendars",
+					"kind": "extension point",
+					"description": "Owner remote calendar connection, availability and synchronization execution"
+				},
+				{
+					"key": "tasks.reminder_source",
+					"kind": "extension point",
+					"description": "Owned task reminder selection and delivery receipts"
+				},
+				{
+					"key": "tasks.calendar_api",
+					"kind": "extension point",
+					"description": "Native remote calendar provider protocol and snapshots"
+				}
+			]
+		},
+		{
+			"name": "telephony",
+			"version": "1.0.0",
+			"provider": "telephony",
+			"keys": [
+				{
+					"key": "telephony.providers",
+					"kind": "extension point",
+					"description": "Telephony providers"
+				}
+			]
+		},
+		{
+			"name": "timeline",
+			"version": "1.0.0",
+			"provider": "timeline",
+			"keys": [
+				{
+					"key": "timeline.source",
+					"kind": "extension point",
+					"description": "Owner-authorized timeline sources"
+				},
+				{
+					"key": "timeline.kind",
+					"kind": "extension point",
+					"description": "Open timeline kinds and localized labels"
+				}
+			]
+		},
+		{
+			"name": "views",
+			"version": "1.0.0",
+			"provider": "saved_views",
+			"keys": [
+				{
+					"key": "views.view",
+					"kind": "reference kind",
+					"description": "A saved record view"
+				},
+				{
+					"key": "views.reader",
+					"kind": "extension point",
+					"description": "Scoped saved view definitions"
+				}
+			]
+		},
+		{
+			"name": "webhooks",
+			"version": "1.0.0",
+			"provider": "webhooks",
+			"keys": [
+				{
+					"key": "webhooks.incoming",
+					"kind": "reference kind",
+					"description": "An incoming webhook definition"
+				}
+			]
+		},
+		{
+			"name": "workflow",
+			"version": "1.0.0",
+			"provider": "workflow",
+			"keys": [
+				{
+					"key": "workflow.staged",
+					"kind": "extension point",
+					"description": "Entity stage, pipeline and completion field mappings"
+				},
+				{
+					"key": "workflow.stage",
+					"kind": "reference kind",
+					"description": "A workflow stage"
+				}
+			]
+		}
+	],
+	"plugins": [
+		{
+			"key": "bulk_actions",
+			"layer": "capability",
+			"provides": [],
+			"requires": [
+				"tagging@1"
+			],
+			"optional": []
+		},
+		{
+			"key": "config_packages",
+			"layer": "capability",
+			"provides": [],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "formulas",
+			"layer": "capability",
+			"provides": [],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "media",
+			"layer": "capability",
+			"provides": [],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "notifications",
+			"layer": "capability",
+			"provides": [],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "objects",
+			"layer": "capability",
+			"provides": [],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "publication",
+			"layer": "capability",
+			"provides": [
+				"publication@1"
+			],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "record_layouts",
+			"layer": "capability",
+			"provides": [],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "saved_views",
+			"layer": "capability",
+			"provides": [],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "search",
+			"layer": "capability",
+			"provides": [],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "tagging",
+			"layer": "capability",
+			"provides": [
+				"tagging@1"
+			],
+			"requires": [],
+			"optional": []
+		},
+		{
+			"key": "validation_rules",
+			"layer": "capability",
+			"provides": [],
+			"requires": [],
+			"optional": []
+		}
+	],
+	"operations": [
+		{
+			"key": "ai.complete",
+			"module": "ai",
+			"description": "Free completion with the configured AI provider, counted in the daily and per-user limits and logged as feature plugin: { system?, prompt } or { system?, messages: [{ role: user|assistant, content }] }, max_tokens? (1-4096, default 1024), temperature? (0-1) -> { text, input_tokens, output_tokens, provider, model }",
+			"effect": "external",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "ai.compose",
+			"module": "ai",
+			"description": "Write or rewrite a text: { context: note|email|message, instruction, draft?, record_type?, record_id? } -> { text, sources, provider, model }",
+			"effect": "external",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "ai.next_actions",
+			"module": "ai",
+			"description": "Up to 5 suggested next actions for a record: { record_type: contact|company|deal, record_id } -> { suggestions: [{ title, due_in_days, reason }], sources, provider, model }",
+			"effect": "external",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "ai.summary",
+			"module": "ai",
+			"description": "AI summary of a record the actor can read: { record_type: contact|company|deal, record_id } -> { text, sources, provider, model }",
+			"effect": "external",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "ai_fields.fill",
+			"module": "ai",
+			"description": "Ask the AI to fill the empty fields of a record it is set up for, from the record's own text or from the text given, and from files attached to the record (PDF or image, up to 5, read by models with the files capability): { record_type, record_id, text?, file_ids? } -> { queued: true }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "approvals.approve",
+			"module": "approvals",
+			"description": "Approve a request as an approver of its current step (needs a user actor): { id, comment? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "approvals.cancel",
+			"module": "approvals",
+			"description": "Cancel a pending request (needs a user actor): { id, comment? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "approvals.reject",
+			"module": "approvals",
+			"description": "Reject a request as an approver of its current step (needs a user actor): { id, comment }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "approvals.requests",
+			"module": "approvals",
+			"description": "Approval requests of a record the actor can read: { record_type, record_id, status?, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "approvals.revoke",
+			"module": "approvals",
+			"description": "Revoke an approval that was not used yet (needs approvals.manage and a user actor): { id, comment? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "approvals.submit",
+			"module": "approvals",
+			"description": "Ask for the approvals a record needs at a moment (needs edit access): { record_type, record_id, moment: on_demand, stage_change, quote_send or a contributed moment, target_id?, comment?, policy_key? } -> { outcome, requests }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "assignment.assign",
+			"module": "assignment",
+			"description": "Pick the next owner of a record with a lead distribution rule and set its owner_id (needs update access to the record): { record_type, record_id, rule? (rule id; optional when exactly one active rule distributes the type), idempotency_key? } -> { rule_id, user_id, user_name, selection, route_index, reused, skipped }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "booking.bookings",
+			"module": "booking",
+			"description": "Meeting bookings of the hosts within the actor's booking.manage scope: { status?: confirmed|canceled, meeting_type_id?, upcoming?, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "booking.cancel",
+			"module": "booking",
+			"description": "Cancel a booking as the host (the guest receives the cancellation): { id, reason? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "certificates.info",
+			"module": "certificates",
+			"description": "The A1 certificate of a record without the key: { record_type, record_id } -> { kind, holder_name, holder_document, issuer, not_after, status: ok|expiring|expired, chain }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "certificates.sign",
+			"module": "certificates",
+			"description": "Sign data with the A1 certificate of a record (needs certificates.use; each use is audited as certificate.used): { record_type, record_id, algorithm?: rsa_pkcs1_sha256|rsa_pkcs1_sha512, data_base64 (up to 1 MB), purpose? } -> { signature_base64, chain: [base64 DER, leaf first], holder_name, holder_document, not_after }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "connectors.query",
+			"module": "connectors",
+			"description": "Run a query that a module or plugin declared on a local data source through a connected agent, and wait for its rows: { source, query, params?, connector_id?, timeout_seconds? } -> { rows }. Fails with connector_offline when no online agent has the source configured, connector_query_timeout after the wait (8 s by default, up to 60 s; a plugin route or hook has its own call time, so keep it shorter there) and connector_query_failed when the source answers an error",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "currencies.convert",
+			"module": "money",
+			"description": "Today's exchange rate of a currency to the base currency: { currency } -> { base, currency, enabled, rate }; or convert an amount: { amount, from, to? (default: base currency) } -> { amount, from, to, base, rate, converted } (decimals as strings, rate/converted null when a rate is missing)",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "customer_portal.access",
+			"module": "customer_portal",
+			"description": "Check that a person reaches a company in the customer area, for plugin sections serving a signed-in customer: { customer_id (request.customer.id) or person_id, company_id } -> { role, sections: [section keys the role sees], slots: [customer_portal.slot names those sections reserve], person_id }, or 403 customer_portal_no_access",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "deals.move_pipeline",
+			"module": "deals",
+			"description": "Move a deal to another pipeline: { id, pipeline_id, stage_id?, lost_reason_id?, lost_reason_note?, fields? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "deals.move_stage",
+			"module": "deals",
+			"description": "Move a deal to a stage (a won/lost stage wins/loses it): { id, stage_id, lost_reason_id?, lost_reason_note?, fields? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "document_library.deliver",
+			"module": "document_library",
+			"description": "Deliver a document of a known type to a record, as a plugin that fetched it (a certificate, a tax slip): { record_type, record_id, document_type (key), file_name, content_base64 (up to 20 MB), issued_on?, expires_on?, identifier?, source_detail?, replaces? } -> { outcome: stored|already_stored|pending, document_id?, pending_id?, reason? }. Dates the caller gives win over what is read from the text. With replaces true (a fresh copy fetched from the issuing agency) the document replaces the one of the same date or a newer one instead of waiting in the pending documents. Needs document_library.upload and read access to the record",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "document_library.find",
+			"module": "document_library",
+			"description": "Latest document of each type kept for a record, or of one type, or the one of a given month (period YYYY-MM, the competência), with its file, whether it is still valid today and the months kept for that type: { record_type, record_id, document_type? (key), period? } -> { today, items: [{ document_id, document_type, document_type_name, file_id, file_name, issued_on, expires_on, period, valid, periods_kept }] }",
+			"effect": "read",
+			"permission": "document_library.read",
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "documents.render",
+			"module": "documents",
+			"description": "Render a document as an A4 PDF; nothing is stored: { header: { issuer, title, subtitle, page_label, page_of_label }, blocks: [{ type: heading, level, spans: [{ text, bold }] } | { type: paragraph, lines: [[span]] } | { type: list, items: [[span]] } | { type: field, label, value } | { type: gap } | { type: rule } | { type: page_break } | { type: table, table: { columns: [{ label, weight, right_aligned }], rows: [[text]], summary: [{ label, value, bold }], empty_message? } }] } -> { content_base64, bytes }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "duplicates.check",
+			"module": "duplicates",
+			"description": "Visible records the enabled rules consider possible duplicates of the given values (at most 10); nothing is stored: { record_type, exclude_id?, name?, first_name?, last_name?, email?, phone?, mobile?, company_id?, domain?, website?, values?: { field_key: text } } -> [{ record_id, title, rules }]",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "duplicates.dismiss",
+			"module": "duplicates",
+			"description": "Mark a duplicate candidate as not a duplicate: { id } -> candidate",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "duplicates.merge",
+			"module": "duplicates",
+			"description": "Merge duplicate_id into primary_id (the duplicate goes to the trash): { record_type, primary_id, duplicate_id, fields?: { field_key: primary|duplicate }, expected_updated_at? (primary's updated_at, ISO-8601) } -> { record_type, survivor_id, merged_id, moved }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "email.link",
+			"module": "email",
+			"description": "Link an e-mail conversation to a record by hand: { thread_id, record_type, record_id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "email.send",
+			"module": "email",
+			"description": "Send (or schedule) an e-mail from one of the acting user's mailboxes through the delivery queue: { to: [{ address, name? }], cc?, bcc?, mailbox_id?, subject?, body_html?, body_text?, template_id?, record?: { record_type, record_id }, reply_to_message_id?, attachment_file_ids?, scheduled_at?, tracking? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "email.unlink",
+			"module": "email",
+			"description": "Remove the link between an e-mail conversation and a record: { thread_id, record_type, record_id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "enrichment.apply",
+			"module": "enrichment",
+			"description": "Apply chosen items of a lookup (within 60 minutes) to the company: { lookup_id, items: [data_key], only_blank? } -> { company_id, source, cnpj, fields }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "enrichment.cnpj",
+			"module": "enrichment",
+			"description": "Look up a CNPJ in the sources contributed by plugins and return every item the source gave, nothing stored or applied: { cnpj } -> { cnpj (14 digits), source, data: { legal_name?, trade_name?, activity?, cnae_main? (7 digits), cnae_secondary? (7-digit codes separated by commas), address_*?, ... } }. Needs enrichment.use",
+			"effect": "external",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "enrichment.lookup",
+			"module": "enrichment",
+			"description": "Look up a company's CNPJ in the sources contributed by plugins and cache the field-by-field proposal without changing the company: { company_id, cnpj? } -> { id, company_id, cnpj, source, fetched_at, items: [{ data_key, label, field_key, current, proposed, changed }] }",
+			"effect": "external",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "enrichment.postal_code",
+			"module": "enrichment",
+			"description": "Look up the address of a Brazilian postal code (CEP) in the sources contributed by plugins; nothing is stored: { postal_code } -> { postal_code, source, address: { address_street?, address_complement?, address_district?, address_city?, address_city_code?, address_state?, address_postal_code } }",
+			"effect": "external",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "esign.cancel",
+			"module": "esign",
+			"description": "Queue cancellation of an open signature request (needs esign.send): { id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "esign.get",
+			"module": "esign",
+			"description": "A signature request with its status and signers (needs esign.view or esign.send and read access to the record): { id } -> { id, record_type, record_id, file_id, file_name, provider, status, signed_file_id, completed_at, signers }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "esign.notice",
+			"module": "esign",
+			"description": "Deliver a notice of a signature provider (only the plugin that contributes the provider to documents.signature_provider may call it): { event_id, event_name, kind?: signer_signed|signer_refused|completed|cancelled|expired, references: [envelope or document id], signer_email? } -> { result: applied|ignored|duplicate }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "esign.providers",
+			"module": "esign",
+			"description": "Installed signature providers (needs esign.view or esign.send): -> { items: [{ key, label, self_signing }] }; self_signing providers sign with their own certificates and pick the signers",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "esign.send",
+			"module": "esign",
+			"description": "Queue a PDF attached to a record for electronic signature (needs esign.send and read access to the record): { record_type, record_id, file_id, signers: [{ name, email, contact_id? }], message?, provider?, signed_by?: \"provider\" (pick a provider that signs with its own certificates instead of naming one), ordered?, related_type?, related_id? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "exports.request",
+			"module": "exports",
+			"description": "Queue a CSV or XLSX export of records the actor can read (at most 100 000); the requester is notified when the file is ready: { record_type, format: csv|xlsx, filter?, sort?, search?, archived?: exclude|include|only, columns? } -> { id, record_type, format, status, columns, file_id, row_count, failure_reason, requested_by, created_at, .. }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "favorites.add",
+			"module": "favorites",
+			"description": "Add a favorite for the acting user (needs a user actor): { favorite_type: record|view, record_type?, record_id?, view_id? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "favorites.list",
+			"module": "favorites",
+			"description": "Favorites of the acting user in display order (needs a user actor): {} -> { data }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "favorites.remove",
+			"module": "favorites",
+			"description": "Remove a favorite of the acting user (needs a user actor): { id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "finance.charge_paid",
+			"module": "finance",
+			"description": "Report that a charge created by a billing plugin was paid; only the plugin that contributes the provider may call it, idempotent by event_id: { reference, amount, paid_on?, method?, event_id? } -> { entry_id, paid_amount, status }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "finance.record_payment",
+			"module": "finance",
+			"description": "Register a full or partial payment of a finance entry (finance.manage): { entry_id, amount, paid_on?, method?: pix|boleto|transfer|cash|card|other, notes? } -> { entry_id, paid_amount, status }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "followers.follow",
+			"module": "followers",
+			"description": "Make the acting user follow a record (needs a user actor): { record_type, record_id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "followers.list",
+			"module": "followers",
+			"description": "Followers of a record the actor can read: { record_type, record_id } -> { record_type, record_id, following, total, followers }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "followers.unfollow",
+			"module": "followers",
+			"description": "Make the acting user stop following a record (needs a user actor): { record_type, record_id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "forecast.deals",
+			"module": "forecast",
+			"description": "Open deals expected to close in a month, largest first: { month: YYYY-MM, category?: pipeline|best_case|commit, owner_id?, team_id?, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "forecast.summary",
+			"module": "forecast",
+			"description": "Revenue forecast per month from the current month, within the actor's deals.read scope: { owner_id?, team_id?, months? (at most 18) } -> { currency, timezone, from, to, probability_source, settings, months: [..], totals }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "goals.get",
+			"module": "goals",
+			"description": "One goal with its progress: { id }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "goals.list",
+			"module": "goals",
+			"description": "Goals the actor reaches, newest period first, each with its progress: { owner_type?: user|team|organization, user_id?, team_id?, metric?, period?, active_on? (YYYY-MM-DD), current?, progress? (default true), page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "knowledge.search",
+			"module": "knowledge",
+			"description": "Search the published knowledge base articles the actor can read: { query, limit? (1-10, default 5) } -> { mode: meaning|text, items: [{ article_id, title, excerpt, score }] }",
+			"effect": "read",
+			"permission": "knowledge.article.read",
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "leads.convert",
+			"module": "leads",
+			"description": "Convert an open lead into a deal: { contact_id, pipeline_id, stage_id?, title?, amount?, currency? } -> { contact_id, lifecycle_stage, deal_id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "leads.disqualify",
+			"module": "leads",
+			"description": "Disqualify an open lead with a reason: { contact_id, reason_id, note? } -> { contact_id, lifecycle_stage, deal_id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "leads.qualify",
+			"module": "leads",
+			"description": "Qualify a contact in the lead stage: { contact_id } -> { contact_id, lifecycle_stage, deal_id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "line_items.list",
+			"module": "line_items",
+			"description": "Line items and totals of a record: { record_type, record_id }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "line_items.replace",
+			"module": "line_items",
+			"description": "Replace all line items of a record: { record_type, record_id, items: [{ product_id?, name?, unit?, quantity?, unit_price?, discount_type?: none|percent|amount, discount_value?, tax_percent?, recurrence?: none|monthly|quarterly|yearly, term_months? }] }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "messaging.ingest",
+			"module": "messaging",
+			"description": "Deliver messages received and delivery statuses of a channel provided by the calling plugin (only the plugin that contributes the channel kind may call it): { channel_id, messages: [{ external_id, from, from_name?, subject?, body, message_type, sent_at?, attachments?: [{ kind, mime_type?, filename?, file_id?, media_ref? }], option_id? }], statuses: [{ external_id, status: sent|delivered|read|failed, at?, error? }] } -> { queued, statuses }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "messaging.reply",
+			"module": "messaging",
+			"description": "Queue a reply in a shared inbox conversation (needs messaging view and reply permissions): { conversation_id, body }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "messaging.reply_on_record",
+			"module": "messaging",
+			"description": "Reply to the customer in the latest shared inbox conversation linked to a record, through the same channel (e-mail or WhatsApp), optionally with a stored file attached: { record_type, record_id, body, file_id?, file_name? } -> { conversation_id, message_id, status }",
+			"effect": "external",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "messaging.send_to",
+			"module": "messaging",
+			"description": "Queue a message to a phone, a user or a record with a phone, opening the conversation when there is none (needs messaging view and reply permissions; opt-outs and the reply window of the channel apply): { channel_id?, phone? | user_id? | record?: { record_type, record_id }, about?: { record_type, record_id }, body?, content?, closed_window_content?, purpose?: transactional|marketing } -> { conversation_id, message_id, status }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "notes.create",
+			"module": "notes",
+			"description": "Create a note on a record: { record_type, record_id, body, visibility?: team|private, pinned? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "notes.delete",
+			"module": "notes",
+			"description": "Delete a note: { id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "notes.get",
+			"module": "notes",
+			"description": "One note: { id }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "notes.list",
+			"module": "notes",
+			"description": "Notes of a record visible to the actor: { record_type, record_id, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "notes.pin",
+			"module": "notes",
+			"description": "Pin or unpin a note: { id, pinned }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "notes.update",
+			"module": "notes",
+			"description": "Edit a note: { id, body?, visibility?, pinned? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "people.link_organization",
+			"module": "people",
+			"description": "Link one more organization to a person: { person_id, organization_id } -> { changed }. Nothing happens when they are already linked; without a main organization, it becomes the main one",
+			"effect": "write",
+			"permission": null,
+			"idempotent": true,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "people.unlink_organization",
+			"module": "people",
+			"description": "Remove an additional organization from a person: { person_id, organization_id } -> { changed }. The main organization is never removed",
+			"effect": "write",
+			"permission": null,
+			"idempotent": true,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "pricing.list",
+			"module": "pricing",
+			"description": "Price lists, the default of each currency first: { currency?, active?, search?, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "pricing.resolve",
+			"module": "pricing",
+			"description": "Unit price of a product from a price list (quantity tiers applied): { product_id, price_list_id? , currency? (required without price_list_id; picks the list for the company or the currency default), company_id?, quantity? (default 1), on? (YYYY-MM-DD, default today) } -> { price_list: { id, name, currency } | null, unit_price (string) | null, currency, quantity, on }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "proposals.generate",
+			"module": "proposals",
+			"description": "Generate a PDF proposal for a deal and attach it (needs proposals.generate and edit access to the deal; the default active template when none is given): { deal_id, template_id?, template_key?, quote_id? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "publication.cancel",
+			"module": "publication",
+			"description": "Cancel an open publication request: { id } -> request",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "publication.capture",
+			"module": "publication",
+			"description": "Capture the saved draft of a publishable record as a revision: { record_type, record_id, expected_version, note? } -> revision",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "publication.request",
+			"module": "publication",
+			"description": "Publish a revision now or at a time (UTC), subject to approval policies: { revision_id, at?, idempotency_key } -> request",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "publication.restore",
+			"module": "publication",
+			"description": "Copy a revision back into the draft fields: { revision_id, expected_version } -> record",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "publication.retry",
+			"module": "publication",
+			"description": "Retry a failed publication request: { id } -> request",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "publication.revision",
+			"module": "publication",
+			"description": "One revision with its payload: { id } -> revision",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "publication.revisions",
+			"module": "publication",
+			"description": "Revisions of a record without payloads: { record_type, record_id, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "publication.status",
+			"module": "publication",
+			"description": "Publication status of a record: { record_type, record_id } -> status",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "publication.withdraw",
+			"module": "publication",
+			"description": "Withdraw the published revision of a record: { record_type, record_id, idempotency_key } -> request",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "quotes.accept",
+			"module": "quotes",
+			"description": "Record the acceptance of a quote on behalf of the customer: { id, name?, email?, note? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "quotes.new_version",
+			"module": "quotes",
+			"description": "Create a new version of the current quote: { id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "quotes.send",
+			"module": "quotes",
+			"description": "Queue the quote link e-mail to the customer: { id, to?: [{ address, name? }], cc?: [{ address, name? }], subject?, body_html?, mailbox_id? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "quotes.submit",
+			"module": "quotes",
+			"description": "Send a draft quote for approval (approved right away when no policy applies): { id, comment? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "records.archive",
+			"module": "wasm_runtime",
+			"description": "Archive a record (hides it from default lists; not a deletion): { record_type, id }. Supported by contact, company, deal and custom object (custom.*) records; other types fail with 422 record_operation_not_supported",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "records.restore",
+			"module": "wasm_runtime",
+			"description": "Unarchive an archived record (not a trash restore): { record_type, id }. Supported by contact, company, deal and custom object (custom.*) records; other types fail with 422 record_operation_not_supported",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "reminders.create",
+			"module": "reminders",
+			"description": "Create a reminder for the acting user (needs a user actor): { remind_at, note?, record_type?, record_id? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "reminders.delete",
+			"module": "reminders",
+			"description": "Delete a reminder of the acting user (needs a user actor): { id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "reminders.list",
+			"module": "reminders",
+			"description": "Reminders of the acting user sorted by remind_at (needs a user actor): { status?: pending|sent|dismissed, record_type?, record_id?, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "reports.list",
+			"module": "reports",
+			"description": "Saved reports visible to the actor, ordered by name: { record_type?, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "reports.run",
+			"module": "reports",
+			"description": "Run a saved report with the actor's read scope and field permissions: { id, preset?, from? (YYYY-MM-DD), to?, compare_to_previous? } -> { record_type, timezone, groups, metrics, rows, totals, period, previous_period }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "scoring.scores",
+			"module": "scoring",
+			"description": "Scores of a record in every active scoring model of its type, primary first: { record_type, record_id } -> [{ model_id, model_key, model_name, is_primary, score, band, warm_from, hot_from, explanation, calculated_at }]",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "scoring.signal",
+			"module": "scoring",
+			"description": "Record a behavior signal on a record the actor can update and queue score recalculation; idempotent per record, signal and source: { record_type, record_id, signal: email_opened|email_clicked|email_replied|meeting_booked|form_submitted|call_connected, source } -> { recorded }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "segments.get",
+			"module": "segments",
+			"description": "One segment with its member count: { id }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "segments.list",
+			"module": "segments",
+			"description": "Segments of the record types the actor can read: { record_type?, counts?, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "segments.members",
+			"module": "segments",
+			"description": "Records of a segment visible to the actor: { id, filter? (filter AST), sort? (e.g. -created_at,name), search?, archived?: exclude|include|only, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "sequences.enroll",
+			"module": "sequences",
+			"description": "Enroll a contact in a sequence: { sequence_id, contact_id, mailbox_id? }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "sequences.exit",
+			"module": "sequences",
+			"description": "Remove a contact from a sequence (ends a live enrollment): { id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "sequences.list",
+			"module": "sequences",
+			"description": "Sequences with their steps and enrollment counts: { active?, search?, page?, per_page? } -> { data, total }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "sequences.pause",
+			"module": "sequences",
+			"description": "Pause an active enrollment: { id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "sequences.resume",
+			"module": "sequences",
+			"description": "Resume a paused enrollment: { id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "site.customers.invite",
+			"module": "site",
+			"description": "Create a site customer account for an email when missing, link it to a person and email an invitation to set the password (valid 7 days): { email, name, person_id?, title?, message? } -> { customer_id, email, sent }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "tagging.apply",
+			"module": "tagging",
+			"description": "Tag a record the actor can edit: { record_type, record_id, tag_id } -> { changed, tags }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": true,
+			"durable": true,
+			"expose_automation": true,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "tagging.get",
+			"module": "tagging",
+			"description": "One tag by id: { id } -> tag",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "tagging.list",
+			"module": "tagging",
+			"description": "Tags of the organization with their usage, optionally only those allowed on a record type: { record_type? } -> { data }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "tagging.remove",
+			"module": "tagging",
+			"description": "Remove a tag from a record the actor can edit: { record_type, record_id, tag_id } -> { changed, tags }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": true,
+			"durable": true,
+			"expose_automation": true,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "tasks.complete",
+			"module": "tasks",
+			"description": "Mark an open activity as done now: { id }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "tasks.create",
+			"module": "tasks",
+			"description": "Create a task: { title, activity_type_id?, due_at?, owner_id?, record_type?, record_id?, description?, duration_minutes? } -> { id }; without a type it is a plain task",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "tasks.types",
+			"module": "tasks",
+			"description": "Active task types: {} -> { items: [{ id, key, name }] }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "telephony.event",
+			"module": "telephony",
+			"description": "Report an event of a call handled by a telephony provider or plugin: { provider, provider_call_id, direction?: inbound|outbound, phone_number?, outcome_key?, duration_seconds?, recording_url?, recording_file_id?, record_type?, record_id?, occurred_at? } -> the activity. The first event of a provider_call_id logs the call (call.logged) and the next ones update it (call.updated). A plugin reports its own calls with provider = its key or <key>.<name>",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "telephony.log",
+			"module": "telephony",
+			"description": "Log a call as an activity: { outcome_key, record_type?, record_id?, direction?: inbound|outbound, duration_seconds?, phone_number?, recording_url?, title?, notes?, occurred_at?, provider?, provider_call_id?, custom_fields? } -> the activity",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": true,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "tickets.change",
+			"module": "tickets",
+			"description": "Change the stage (by name), priority, owner or team of the ticket: { ticket_id, stage?, priority?: low|normal|high|urgent, owner_id?, team_id? } -> { ticket_id, changed }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "tickets.complete_task",
+			"module": "tickets",
+			"description": "Mark a task of the ticket as done; an agent may only complete tasks marked ai_can_complete: { ticket_id, task_id } -> { task_id, status }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "tickets.mine",
+			"module": "tickets",
+			"description": "Tickets of the customer the conversation is with, newest first: { open_only? } -> { items: [{ number, subject, service, stage, situation, priority, created_at, updated_at, resolved_at }] }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "tickets.open",
+			"module": "tickets",
+			"description": "Open a ticket for the customer of the conversation and link it to the conversation: { subject, description? } -> { number, subject }",
+			"effect": "write",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "tickets.status",
+			"module": "tickets",
+			"description": "Where one ticket of the customer stands, by its number: { number } -> { number, subject, service, stage, situation, priority, created_at, updated_at, resolved_at }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "tickets.tasks",
+			"module": "tickets",
+			"description": "Tasks the service created on the ticket and the stages it can move to: { ticket_id } -> { tasks: [{ task_id, title, status, owner_id, due_at, ai_can_complete }], stages: [{ name, situation }] }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "timeline.kinds",
+			"module": "timeline",
+			"description": "Available timeline kinds and localized labels: { record_type, record_id }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		},
+		{
+			"key": "timeline.page",
+			"module": "timeline",
+			"description": "Owner-authorized record timeline, newest first: { record_type, record_id, cursor?, kinds?: comma-separated contributed keys, per_page? } -> { data, meta: { next_cursor } }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": true
+		},
+		{
+			"key": "workflow.list",
+			"module": "workflow",
+			"description": "Pipelines of a record type visible to the actor, with their stages: { record_type } -> { data }",
+			"effect": "read",
+			"permission": null,
+			"idempotent": false,
+			"durable": false,
+			"expose_automation": false,
+			"expose_bulk": false,
+			"expose_ai": false
+		}
+	],
+	"hooks": [
+		{
+			"key": "activity.completing",
+			"module": "tasks",
+			"kind": "veto",
+			"record_type": "tasks.task",
+			"args": null,
+			"description": "Before an activity is completed; values: { activity, previous, type_key }. An error blocks it",
+			"listeners": []
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordArchiving",
+			"module": "kernel",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::RemovedRecord",
+			"description": "Before a record is archived; an error blocks the archive",
+			"listeners": [
+				"wasm_runtime (action 5)",
+				"wasm_runtime (action 50)",
+				"site (action 90)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordCommitted",
+			"module": "kernel",
+			"kind": "action",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::ChangedRecord",
+			"description": "After the transaction that wrote a record was committed",
+			"listeners": []
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordDeleted",
+			"module": "kernel",
+			"kind": "action",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::RemovedRecord",
+			"description": "After a record was deleted, inside the same transaction",
+			"listeners": [
+				"leads (action 40)",
+				"wasm_runtime (action 50)",
+				"site (action 90)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordDeleting",
+			"module": "kernel",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::RemovedRecord",
+			"description": "Before a record is deleted; an error blocks the deletion (restrict relationships)",
+			"listeners": [
+				"wasm_runtime (action 5)",
+				"kernel (action 10)",
+				"media (action 20)",
+				"wasm_runtime (action 50)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordPurged",
+			"module": "kernel",
+			"kind": "action",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::RemovedRecord",
+			"description": "After a record was permanently deleted (trash purge, erasure, retention), inside the same transaction, before the kernel removes its custom values, relationship links, attachments, shares and the record fields that pointed to it",
+			"listeners": [
+				"ai (action 10)",
+				"ai (action 10)",
+				"ai (action 10)",
+				"certificates (action 10)",
+				"customer_portal (action 10)",
+				"deals (action 10)",
+				"dependencies (action 10)",
+				"duplicates (action 10)",
+				"line_items (action 10)",
+				"messaging (action 10)",
+				"notes (action 10)",
+				"people (action 10)",
+				"pricing (action 10)",
+				"quotes (action 10)",
+				"renewals (action 10)",
+				"sequences (action 10)",
+				"sla (action 10)",
+				"tagging (action 10)",
+				"tasks (action 10)",
+				"telephony (action 10)",
+				"workflow (action 10)",
+				"leads (action 40)",
+				"wasm_runtime (action 50)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordQueryFilter",
+			"module": "kernel",
+			"kind": "filter",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::QueryConstraints",
+			"description": "Extra AND conditions and sorting applied to every query of a record type",
+			"listeners": [
+				"deals (filter 10)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordRestored",
+			"module": "kernel",
+			"kind": "action",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::RemovedRecord",
+			"description": "After a deleted record was restored from the trash, inside the same transaction, after RecordValidating and before RecordSaved",
+			"listeners": [
+				"wasm_runtime (action 5)",
+				"leads (action 40)",
+				"wasm_runtime (action 50)",
+				"site (action 90)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordSaved",
+			"module": "kernel",
+			"kind": "action",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::ChangedRecord",
+			"description": "After a record was written, inside the same transaction",
+			"listeners": [
+				"ai (action 10)",
+				"dependencies (action 10)",
+				"imports (action 10)",
+				"sla (action 10)",
+				"tickets (action 10)",
+				"validation_rules (action 30)",
+				"wasm_runtime (action 50)",
+				"ai (action 60)",
+				"site (action 90)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordSaving",
+			"module": "kernel",
+			"kind": "filter",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::SavingRecord",
+			"description": "Values and custom fields of a record before they are written (create and update of every record type)",
+			"listeners": [
+				"workflow (filter 5)",
+				"document_library (filter 10)",
+				"finance (filter 10)",
+				"service_catalog (filter 10)",
+				"tagging (filter 10)",
+				"tickets (filter 10)",
+				"site (filter 30)",
+				"wasm_runtime (filter 50)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordSchemaFilter",
+			"module": "kernel",
+			"kind": "filter",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::RecordSchema",
+			"description": "The field schema of a record type returned to forms, lists and filters",
+			"listeners": []
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordSerializing",
+			"module": "kernel",
+			"kind": "filter",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::SerializedRecords",
+			"description": "Records before they are returned by the API (after the field permissions)",
+			"listeners": [
+				"tasks (filter 10)",
+				"telephony (filter 10)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::RecordValidating",
+			"module": "kernel",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_kernel::records::hooks::ChangedRecord",
+			"description": "After a record was written and before the commit; an error rolls the write back (approvals, stage checklists, validation rules, lifecycle)",
+			"listeners": [
+				"line_items (action 4)",
+				"wasm_runtime (action 5)",
+				"workflow (action 5)",
+				"workflow (action 5)",
+				"workflow (action 5)",
+				"workflow (action 5)",
+				"approvals (action 10)",
+				"dependencies (action 10)",
+				"organizations (action 10)",
+				"people (action 10)",
+				"tagging (action 10)",
+				"tickets (action 10)",
+				"site (action 20)",
+				"workflow (action 20)",
+				"site (action 21)",
+				"site (action 30)",
+				"validation_rules (action 30)",
+				"leads (action 40)",
+				"wasm_runtime (action 50)"
+			]
+		},
+		{
+			"key": "aphel_kernel::records::hooks::SearchPlanFilter",
+			"module": "kernel",
+			"kind": "filter",
+			"record_type": null,
+			"args": "aphel_kernel::application::query::plan::QueryPlan",
+			"description": "The query plan of the global search for one record type (extra restrictions)",
+			"listeners": [
+				"deals (filter 10)"
+			]
+		},
+		{
+			"key": "aphel_mod_automations::hooks::ActionRunning",
+			"module": "automations",
+			"kind": "veto, filter",
+			"record_type": null,
+			"args": "aphel_mod_automations::hooks::RunningAction",
+			"description": "Before an automation action runs (dry run and execution; an error skips it) and, as a filter, the result recorded for the step",
+			"listeners": [
+				"automations (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_deals::hooks::DealLosing",
+			"module": "deals",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_mod_deals::hooks::ClosingDeal",
+			"description": "Before a deal is marked as lost; an error blocks it",
+			"listeners": [
+				"deals (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_deals::hooks::DealLost",
+			"module": "deals",
+			"kind": "action",
+			"record_type": null,
+			"args": "aphel_mod_deals::hooks::ClosingDeal",
+			"description": "After a deal was lost, inside the same transaction",
+			"listeners": [
+				"deals (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_deals::hooks::DealStageChanging",
+			"module": "deals",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_mod_deals::hooks::StageChange",
+			"description": "Before a deal moves to another stage; an error blocks the move",
+			"listeners": [
+				"deals (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_deals::hooks::DealWinning",
+			"module": "deals",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_mod_deals::hooks::ClosingDeal",
+			"description": "Before a deal is marked as won; an error blocks it",
+			"listeners": [
+				"deals (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_deals::hooks::DealWon",
+			"module": "deals",
+			"kind": "action",
+			"record_type": null,
+			"args": "aphel_mod_deals::hooks::ClosingDeal",
+			"description": "After a deal was won, inside the same transaction",
+			"listeners": [
+				"deals (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_email::hooks::InboundLinking",
+			"module": "email",
+			"kind": "filter",
+			"record_type": null,
+			"args": "aphel_mod_email::hooks::LinkingEmail",
+			"description": "The records an incoming e-mail is linked to automatically by the mailbox synchronization",
+			"listeners": []
+		},
+		{
+			"key": "aphel_mod_email::hooks::OutgoingEmail",
+			"module": "email",
+			"kind": "filter",
+			"record_type": null,
+			"args": "aphel_mod_email::hooks::OutgoingMessage",
+			"description": "An e-mail before it is saved and sent; without recipients or subject the send fails with 422",
+			"listeners": [
+				"email (filter 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_leads::hooks::LeadConverted",
+			"module": "leads",
+			"kind": "action",
+			"record_type": null,
+			"args": "aphel_mod_leads::hooks::ConvertedLead",
+			"description": "After a lead was converted, inside the conversion transaction",
+			"listeners": [
+				"leads (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_leads::hooks::LeadDisqualifying",
+			"module": "leads",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_mod_leads::hooks::DisqualifyingLead",
+			"description": "Before a lead is disqualified with a reason; an error blocks it",
+			"listeners": [
+				"leads (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_quotes::hooks::QuoteAccepting",
+			"module": "quotes",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_mod_quotes::hooks::AcceptingQuote",
+			"description": "Before a quote is accepted (on its public page or manually by a user); an error blocks the acceptance",
+			"listeners": [
+				"quotes (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_quotes::hooks::QuoteTotals",
+			"module": "quotes",
+			"kind": "filter",
+			"record_type": null,
+			"args": "aphel_mod_quotes::hooks::PricedQuote",
+			"description": "Totals of a quote (items, discounts and taxes) before they are saved",
+			"listeners": []
+		},
+		{
+			"key": "aphel_mod_sequences::hooks::StepRunning",
+			"module": "sequences",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_mod_sequences::hooks::RunningStep",
+			"description": "Before a sequence step runs; a definitive error removes the contact from the sequence, a transient one retries the job",
+			"listeners": [
+				"sequences (action 50)"
+			]
+		},
+		{
+			"key": "aphel_mod_tasks::hooks::ActivityCompleting",
+			"module": "tasks",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_mod_tasks::hooks::CompletingActivity",
+			"description": "Before an activity is completed; an error blocks it",
+			"listeners": [
+				"tasks (action 50)"
+			]
+		},
+		{
+			"key": "automation.action_running",
+			"module": "automations",
+			"kind": "veto",
+			"record_type": "*",
+			"args": null,
+			"description": "Before an automation action runs on a record (dry run and execution), for the record's type; values: { automation_id, run_id, step_id, action, record: { record_type, record_id }, config, dry_run }. An error skips the action",
+			"listeners": []
+		},
+		{
+			"key": "deal.losing",
+			"module": "deals",
+			"kind": "veto",
+			"record_type": "deals.deal",
+			"args": null,
+			"description": "Before a deal is lost; values: { deal, previous, stage, lost_reason }. An error blocks it",
+			"listeners": []
+		},
+		{
+			"key": "deal.lost",
+			"module": "deals",
+			"kind": "action",
+			"record_type": "deals.deal",
+			"args": null,
+			"description": "After a deal is lost, inside the transaction; values: { deal, previous, stage, lost_reason }",
+			"listeners": []
+		},
+		{
+			"key": "deal.stage_changing",
+			"module": "deals",
+			"kind": "veto",
+			"record_type": "deals.deal",
+			"args": null,
+			"description": "Before a deal moves to another stage; values: { deal, previous, from, to }. An error blocks the move",
+			"listeners": []
+		},
+		{
+			"key": "deal.winning",
+			"module": "deals",
+			"kind": "veto",
+			"record_type": "deals.deal",
+			"args": null,
+			"description": "Before a deal is won; values: { deal, previous, stage, lost_reason }. An error blocks it",
+			"listeners": []
+		},
+		{
+			"key": "deal.won",
+			"module": "deals",
+			"kind": "action",
+			"record_type": "deals.deal",
+			"args": null,
+			"description": "After a deal is won, inside the transaction; values: { deal, previous, stage }",
+			"listeners": []
+		},
+		{
+			"key": "email.outgoing",
+			"module": "email",
+			"kind": "filter",
+			"record_type": "email",
+			"args": null,
+			"description": "Before an e-mail is saved and sent; record_type is the linked record's type (or email when unlinked); values: { mailbox_id, sender_id, from, to, cc, bcc, subject, body: { text, html }, record, thread_id, scheduled, tracking }. Return { subject?, body?: { text?, html? } } to change them (html is sanitized)",
+			"listeners": []
+		},
+		{
+			"key": "lead.converted",
+			"module": "leads",
+			"kind": "action",
+			"record_type": "people.person",
+			"args": null,
+			"description": "After a lead was converted, inside the transaction; values: { lead, deal_id, company_id }",
+			"listeners": []
+		},
+		{
+			"key": "lead.converting",
+			"module": "leads",
+			"kind": "filter",
+			"record_type": "people.person",
+			"args": null,
+			"description": "Values of the deal (and optional company) a lead conversion creates; values: { contact_id, lead, deal, company }. Return { deal?: {..}, company?: {..} } to merge field values into them (a company object makes the conversion create a company when the contact has none)",
+			"listeners": []
+		},
+		{
+			"key": "lead.disqualifying",
+			"module": "leads",
+			"kind": "veto",
+			"record_type": "people.person",
+			"args": null,
+			"description": "Before a lead is disqualified; values: { lead, reason: { id, key, name }, note }. An error blocks it",
+			"listeners": []
+		},
+		{
+			"key": "lead.qualifying",
+			"module": "leads",
+			"kind": "veto",
+			"record_type": "people.person",
+			"args": null,
+			"description": "Before a lead is qualified in the lead inbox; values: { lead }. An error blocks the qualification",
+			"listeners": []
+		},
+		{
+			"key": "leads.converting",
+			"module": "leads",
+			"kind": "filter",
+			"record_type": null,
+			"args": "aphel_sdk::leads::LeadConversion",
+			"description": "Values of the deal (and optional company) created by the lead conversion; return them changed to enrich the conversion",
+			"listeners": [
+				"leads (filter 50)"
+			]
+		},
+		{
+			"key": "leads.qualifying",
+			"module": "leads",
+			"kind": "veto",
+			"record_type": null,
+			"args": "aphel_sdk::leads::Lead",
+			"description": "Before a lead is qualified in the lead inbox; an error blocks the qualification",
+			"listeners": [
+				"leads (action 50)"
+			]
+		},
+		{
+			"key": "quote.accepting",
+			"module": "quotes",
+			"kind": "veto",
+			"record_type": "quotes.quote",
+			"args": null,
+			"description": "Before a quote is accepted (public page or manually); values: { quote, deal_id, acceptor: { name, email }, manual }. An error blocks the acceptance",
+			"listeners": []
+		},
+		{
+			"key": "record.archiving",
+			"module": "wasm_runtime",
+			"kind": "veto",
+			"record_type": "any",
+			"args": null,
+			"description": "The custom record or company being archived",
+			"listeners": []
+		},
+		{
+			"key": "record.committed",
+			"module": "wasm_runtime",
+			"kind": "action",
+			"record_type": "any",
+			"args": null,
+			"description": "`values` and `changes`, after the commit (errors only logged)",
+			"listeners": []
+		},
+		{
+			"key": "record.deleted",
+			"module": "wasm_runtime",
+			"kind": "action",
+			"record_type": "any",
+			"args": null,
+			"description": "The deleted record, inside the transaction",
+			"listeners": []
+		},
+		{
+			"key": "record.deleting",
+			"module": "wasm_runtime",
+			"kind": "veto",
+			"record_type": "any",
+			"args": null,
+			"description": "The record being deleted",
+			"listeners": []
+		},
+		{
+			"key": "record.purged",
+			"module": "wasm_runtime",
+			"kind": "action",
+			"record_type": "any",
+			"args": null,
+			"description": "The purged record, inside the transaction",
+			"listeners": []
+		},
+		{
+			"key": "record.restored",
+			"module": "wasm_runtime",
+			"kind": "action",
+			"record_type": "any",
+			"args": null,
+			"description": "The restored record, inside the transaction",
+			"listeners": []
+		},
+		{
+			"key": "record.saved",
+			"module": "wasm_runtime",
+			"kind": "action",
+			"record_type": "any",
+			"args": null,
+			"description": "`values` and `changes`, inside the transaction",
+			"listeners": []
+		},
+		{
+			"key": "record.saving",
+			"module": "wasm_runtime",
+			"kind": "filter",
+			"record_type": "any",
+			"args": null,
+			"description": "The draft `values`/`custom_fields`; return changes",
+			"listeners": []
+		},
+		{
+			"key": "record.validating",
+			"module": "wasm_runtime",
+			"kind": "veto",
+			"record_type": "any",
+			"args": null,
+			"description": "`values` and `changes` of the write",
+			"listeners": []
+		},
+		{
+			"key": "sequence.step_running",
+			"module": "sequences",
+			"kind": "veto",
+			"record_type": "people.person",
+			"args": null,
+			"description": "Before a sequence step runs for an enrolled contact; values: { enrollment_id, sequence_id, contact_id, enrolled_by, position, kind, template_id }. A definitive error removes the contact from the sequence, a transient one retries the step",
+			"listeners": []
+		},
+		{
+			"key": "session.revoked",
+			"module": "kernel",
+			"kind": "action",
+			"record_type": null,
+			"args": "aphel_kernel::application::security::revocation::SessionRevocation",
+			"description": "A session or a user session set was revoked in the current transaction",
+			"listeners": [
+				"notifications (action 10)"
+			]
+		}
+	],
+	"events": [
+		{
+			"event_type": "activity.completed",
+			"resource": "tasks.task",
+			"description": "An activity was completed"
+		},
+		{
+			"event_type": "activity.created",
+			"resource": "tasks.task",
+			"description": "An activity was created"
+		},
+		{
+			"event_type": "activity.deleted",
+			"resource": "tasks.task",
+			"description": "An activity was deleted"
+		},
+		{
+			"event_type": "activity.reopened",
+			"resource": "tasks.task",
+			"description": "A completed activity was reopened"
+		},
+		{
+			"event_type": "activity.updated",
+			"resource": "tasks.task",
+			"description": "Fields of an activity changed"
+		},
+		{
+			"event_type": "approval.approved",
+			"resource": "deals.deal",
+			"description": "Every step of an approval request of the deal was approved"
+		},
+		{
+			"event_type": "approval.cancelled",
+			"resource": "deals.deal",
+			"description": "An approval request of the deal was cancelled"
+		},
+		{
+			"event_type": "approval.rejected",
+			"resource": "deals.deal",
+			"description": "An approval request of the deal was rejected"
+		},
+		{
+			"event_type": "approval.requested",
+			"resource": "deals.deal",
+			"description": "An approval was requested for the deal (stage change or on demand)"
+		},
+		{
+			"event_type": "call.logged",
+			"resource": "tasks.task",
+			"description": "A call was logged as an activity (details in `call`: direction, outcome, duration)"
+		},
+		{
+			"event_type": "call.transcribed",
+			"resource": "tasks.task",
+			"description": "The recording of a call was transcribed (`transcript` holds the first 2,000 characters)"
+		},
+		{
+			"event_type": "call.updated",
+			"resource": "tasks.task",
+			"description": "The details of a logged call changed"
+		},
+		{
+			"event_type": "certificate.added",
+			"resource": "certificates.certificate",
+			"description": "An A1 certificate was stored for a record"
+		},
+		{
+			"event_type": "certificate.expired",
+			"resource": "certificates.certificate",
+			"description": "The A1 certificate of a record expired"
+		},
+		{
+			"event_type": "certificate.expiring",
+			"resource": "certificates.certificate",
+			"description": "The A1 certificate of a record expires in 30, 15, 7 or 1 day"
+		},
+		{
+			"event_type": "certificate.removed",
+			"resource": "certificates.certificate",
+			"description": "The A1 certificate of a record was removed"
+		},
+		{
+			"event_type": "certificate.replaced",
+			"resource": "certificates.certificate",
+			"description": "A new A1 certificate replaced the one of a record"
+		},
+		{
+			"event_type": "company.archived",
+			"resource": "organizations.organization",
+			"description": "A company was archived"
+		},
+		{
+			"event_type": "company.created",
+			"resource": "organizations.organization",
+			"description": "A company was created"
+		},
+		{
+			"event_type": "company.deleted",
+			"resource": "organizations.organization",
+			"description": "A company was moved to the trash"
+		},
+		{
+			"event_type": "company.enriched",
+			"resource": "organizations.organization",
+			"description": "Fields of the company were filled from a public CNPJ lookup"
+		},
+		{
+			"event_type": "company.merged",
+			"resource": "organizations.organization",
+			"description": "Another company was merged into this one"
+		},
+		{
+			"event_type": "company.unarchived",
+			"resource": "organizations.organization",
+			"description": "A company was unarchived"
+		},
+		{
+			"event_type": "company.updated",
+			"resource": "organizations.organization",
+			"description": "Fields of a company changed"
+		},
+		{
+			"event_type": "contact.archived",
+			"resource": "people.person",
+			"description": "A contact was archived"
+		},
+		{
+			"event_type": "contact.created",
+			"resource": "people.person",
+			"description": "A contact was created"
+		},
+		{
+			"event_type": "contact.deleted",
+			"resource": "people.person",
+			"description": "A contact was moved to the trash"
+		},
+		{
+			"event_type": "contact.merged",
+			"resource": "people.person",
+			"description": "Another contact was merged into this one"
+		},
+		{
+			"event_type": "contact.unarchived",
+			"resource": "people.person",
+			"description": "A contact was unarchived"
+		},
+		{
+			"event_type": "contact.updated",
+			"resource": "people.person",
+			"description": "Fields of a contact changed"
+		},
+		{
+			"event_type": "currency.disabled",
+			"resource": "currency",
+			"description": "A currency was disabled for the organization (`data` has `currency` and `base`)"
+		},
+		{
+			"event_type": "currency.enabled",
+			"resource": "currency",
+			"description": "A currency was enabled for the organization (`data` has `currency` and `base`)"
+		},
+		{
+			"event_type": "deal.amount_changed",
+			"resource": "deals.deal",
+			"description": "The amount of a deal changed"
+		},
+		{
+			"event_type": "deal.archived",
+			"resource": "deals.deal",
+			"description": "A deal was archived"
+		},
+		{
+			"event_type": "deal.created",
+			"resource": "deals.deal",
+			"description": "A deal was created"
+		},
+		{
+			"event_type": "deal.deleted",
+			"resource": "deals.deal",
+			"description": "A deal was moved to the trash"
+		},
+		{
+			"event_type": "deal.expected_close_date_changed",
+			"resource": "deals.deal",
+			"description": "The expected close date of a deal changed"
+		},
+		{
+			"event_type": "deal.lost",
+			"resource": "deals.deal",
+			"description": "A deal was lost"
+		},
+		{
+			"event_type": "deal.member_added",
+			"resource": "deals.deal",
+			"description": "A user joined the team of a deal (`previous` has `member.user_id`, `member.role` and `member.credit_percent` as null; the team is at `GET /deals/{id}/members`)"
+		},
+		{
+			"event_type": "deal.member_removed",
+			"resource": "deals.deal",
+			"description": "A user left the team of a deal (`previous` has the user, role and credit of the member)"
+		},
+		{
+			"event_type": "deal.member_updated",
+			"resource": "deals.deal",
+			"description": "The role or revenue credit of a member of a deal changed"
+		},
+		{
+			"event_type": "deal.owner_changed",
+			"resource": "deals.deal",
+			"description": "The owner of a deal changed"
+		},
+		{
+			"event_type": "deal.pipeline_changed",
+			"resource": "deals.deal",
+			"description": "A deal moved to another pipeline"
+		},
+		{
+			"event_type": "deal.renewal_created",
+			"resource": "deals.deal",
+			"description": "A renewal deal was created for a won deal whose contract is ending (the body is the renewal; `renewal_of_deal_id` points to the original)"
+		},
+		{
+			"event_type": "deal.reopened",
+			"resource": "deals.deal",
+			"description": "A won or lost deal was reopened"
+		},
+		{
+			"event_type": "deal.stage_changed",
+			"resource": "deals.deal",
+			"description": "A deal moved to another stage"
+		},
+		{
+			"event_type": "deal.unarchived",
+			"resource": "deals.deal",
+			"description": "A deal was unarchived"
+		},
+		{
+			"event_type": "deal.updated",
+			"resource": "deals.deal",
+			"description": "Fields of a deal changed (stage, pipeline and status have their own events)"
+		},
+		{
+			"event_type": "deal.won",
+			"resource": "deals.deal",
+			"description": "A deal was won"
+		},
+		{
+			"event_type": "esign.cancel_queued",
+			"resource": "esign.request",
+			"description": "A signature cancellation was queued"
+		},
+		{
+			"event_type": "esign.cancelled",
+			"resource": "esign.request",
+			"description": "A signature request of a record was cancelled"
+		},
+		{
+			"event_type": "esign.completed",
+			"resource": "esign.request",
+			"description": "Every signer signed a document of a record"
+		},
+		{
+			"event_type": "esign.expired",
+			"resource": "esign.request",
+			"description": "A signature request of a record expired"
+		},
+		{
+			"event_type": "esign.failed",
+			"resource": "esign.request",
+			"description": "A signature delivery could not be confirmed"
+		},
+		{
+			"event_type": "esign.queued",
+			"resource": "esign.request",
+			"description": "A signature request was queued for delivery"
+		},
+		{
+			"event_type": "esign.refused",
+			"resource": "esign.request",
+			"description": "A signer refused a document of a record"
+		},
+		{
+			"event_type": "esign.sent",
+			"resource": "esign.request",
+			"description": "A document of a record was sent for electronic signature"
+		},
+		{
+			"event_type": "esign.signed",
+			"resource": "esign.request",
+			"description": "A signer signed a document of a record"
+		},
+		{
+			"event_type": "esign.signed_file_attached",
+			"resource": "esign.request",
+			"description": "The signed file was attached to the record"
+		},
+		{
+			"event_type": "esign.signed_file_emailed",
+			"resource": "esign.request",
+			"description": "The signed file was sent by e-mail from the signature request"
+		},
+		{
+			"event_type": "exchange_rate.created",
+			"resource": "money.exchange_rate",
+			"description": "An exchange rate was registered, by hand or fetched from the configured provider"
+		},
+		{
+			"event_type": "exchange_rate.deleted",
+			"resource": "money.exchange_rate",
+			"description": "An exchange rate was removed"
+		},
+		{
+			"event_type": "exchange_rate.rebased",
+			"resource": "currency_base",
+			"description": "The base currency of the organization changed and the stored rates were converted to it"
+		},
+		{
+			"event_type": "exchange_rate.updated",
+			"resource": "money.exchange_rate",
+			"description": "An exchange rate changed (edited by hand or refreshed by the provider)"
+		},
+		{
+			"event_type": "finance_entry.cancelled",
+			"resource": "finance.entry",
+			"description": "A finance entry was cancelled"
+		},
+		{
+			"event_type": "finance_entry.overdue",
+			"resource": "finance.entry",
+			"description": "A finance entry passed its due date unpaid"
+		},
+		{
+			"event_type": "finance_entry.paid",
+			"resource": "finance.entry",
+			"description": "A finance entry was fully paid"
+		},
+		{
+			"event_type": "finance_entry.payment_received",
+			"resource": "finance.entry",
+			"description": "A full or partial payment was registered on a finance entry"
+		},
+		{
+			"event_type": "finance_entry.payment_reverted",
+			"resource": "finance.entry",
+			"description": "A payment of a finance entry was reversed"
+		},
+		{
+			"event_type": "lead.converted",
+			"resource": "people.person",
+			"description": "A lead was converted: a deal was created with the contact and the contact moved to the converted stage"
+		},
+		{
+			"event_type": "lead.disqualified",
+			"resource": "people.person",
+			"description": "A lead was disqualified in the lead inbox with a reason"
+		},
+		{
+			"event_type": "lead.qualified",
+			"resource": "people.person",
+			"description": "A lead was qualified in the lead inbox (the contact moved from `lead` to `qualified`)"
+		},
+		{
+			"event_type": "lead_form.submitted",
+			"resource": "people.person",
+			"description": "A lead form was submitted, creating or updating the contact"
+		},
+		{
+			"event_type": "meeting.booked",
+			"resource": "people.person",
+			"description": "The contact booked a meeting through a booking link"
+		},
+		{
+			"event_type": "meeting.canceled",
+			"resource": "people.person",
+			"description": "A meeting booked by the contact through a booking link was canceled"
+		},
+		{
+			"event_type": "meeting.rescheduled",
+			"resource": "people.person",
+			"description": "A meeting booked by the contact through a booking link was rescheduled"
+		},
+		{
+			"event_type": "note.created",
+			"resource": "notes.note",
+			"description": "A note was created"
+		},
+		{
+			"event_type": "note.deleted",
+			"resource": "notes.note",
+			"description": "A note was deleted"
+		},
+		{
+			"event_type": "note.updated",
+			"resource": "notes.note",
+			"description": "A note was edited"
+		},
+		{
+			"event_type": "organization.updated",
+			"resource": "organization",
+			"description": "The organization settings changed (`data` has `changed_fields` and the current `currency`; `previous_currency` when the base currency changed)"
+		},
+		{
+			"event_type": "price_list.created",
+			"resource": "pricing.price_list",
+			"description": "A price list was created"
+		},
+		{
+			"event_type": "price_list.deleted",
+			"resource": "pricing.price_list",
+			"description": "A price list was removed"
+		},
+		{
+			"event_type": "price_list.items_replaced",
+			"resource": "pricing.price_list",
+			"description": "The prices of a price list were replaced (items at `GET /pricing/{id}/items`)"
+		},
+		{
+			"event_type": "price_list.updated",
+			"resource": "pricing.price_list",
+			"description": "Fields of a price list changed"
+		},
+		{
+			"event_type": "product.created",
+			"resource": "catalog_items.item",
+			"description": "A product was added to the catalog"
+		},
+		{
+			"event_type": "product.deleted",
+			"resource": "catalog_items.item",
+			"description": "A product was removed from the catalog"
+		},
+		{
+			"event_type": "product.updated",
+			"resource": "catalog_items.item",
+			"description": "Fields of a product changed"
+		},
+		{
+			"event_type": "product_bundle.removed",
+			"resource": "catalog_items.item",
+			"description": "A product stopped being a bundle"
+		},
+		{
+			"event_type": "product_bundle.updated",
+			"resource": "catalog_items.item",
+			"description": "The bundle of a product was saved (components at `GET /pricing/items/{id}/bundle`)"
+		},
+		{
+			"event_type": "proposal.generated",
+			"resource": "deals.deal",
+			"description": "A proposal PDF was generated and attached to the deal"
+		},
+		{
+			"event_type": "quote.accepted",
+			"resource": "quotes.quote",
+			"description": "The quote was accepted: by the customer through its public link, or recorded manually by a user (`manual: true`)"
+		},
+		{
+			"event_type": "quote.approved",
+			"resource": "quotes.quote",
+			"description": "A quote was approved"
+		},
+		{
+			"event_type": "quote.created",
+			"resource": "quotes.quote",
+			"description": "A quote was created for a deal"
+		},
+		{
+			"event_type": "quote.deal_sync_failed",
+			"resource": "quotes.quote",
+			"description": "The deal could not be fully updated after the quote was accepted"
+		},
+		{
+			"event_type": "quote.deal_synced",
+			"resource": "quotes.quote",
+			"description": "The deal received the items and the amount of the accepted quote"
+		},
+		{
+			"event_type": "quote.deleted",
+			"resource": "quotes.quote",
+			"description": "A quote version was deleted"
+		},
+		{
+			"event_type": "quote.expired",
+			"resource": "quotes.quote",
+			"description": "A sent quote passed its validity date"
+		},
+		{
+			"event_type": "quote.rejected",
+			"resource": "quotes.quote",
+			"description": "The customer rejected the quote through its public link"
+		},
+		{
+			"event_type": "quote.returned_to_draft",
+			"resource": "quotes.quote",
+			"description": "An approval of the quote was rejected or cancelled and it went back to draft"
+		},
+		{
+			"event_type": "quote.sent",
+			"resource": "quotes.quote",
+			"description": "A quote was sent to the customer by e-mail with its public link"
+		},
+		{
+			"event_type": "quote.submitted",
+			"resource": "quotes.quote",
+			"description": "A quote was sent for approval"
+		},
+		{
+			"event_type": "quote.updated",
+			"resource": "quotes.quote",
+			"description": "Fields or items of a quote changed"
+		},
+		{
+			"event_type": "quote.version_created",
+			"resource": "quotes.quote",
+			"description": "A new version of a quote was created from the current one"
+		},
+		{
+			"event_type": "quote.viewed",
+			"resource": "quotes.quote",
+			"description": "The customer opened the public link of the quote for the first time"
+		},
+		{
+			"event_type": "score.band_changed",
+			"resource": "people.person",
+			"description": "The score of the contact crossed into another band (cold, warm, hot) of a scoring model"
+		},
+		{
+			"event_type": "score.company_band_changed",
+			"resource": "organizations.organization",
+			"description": "The score of the company crossed into another band (cold, warm, hot) of a scoring model"
+		},
+		{
+			"event_type": "sequence.completed",
+			"resource": "people.person",
+			"description": "A contact went through every step of a sequence"
+		},
+		{
+			"event_type": "sequence.enrolled",
+			"resource": "people.person",
+			"description": "A contact was enrolled in a sequence"
+		},
+		{
+			"event_type": "sequence.exited",
+			"resource": "people.person",
+			"description": "A contact left a sequence (reply, meeting, deal won or lost, bounce, objection or removal)"
+		},
+		{
+			"event_type": "workflow.checklist_item_checked",
+			"resource": "workflow.record",
+			"description": "An item of the stage checklist of the record was checked"
+		},
+		{
+			"event_type": "workflow.checklist_item_unchecked",
+			"resource": "workflow.record",
+			"description": "An item of the stage checklist of the record was unchecked"
+		}
+	],
+	"contribution_points": [
+		{
+			"name": "ContractDescriptor",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 1
+				},
+				{
+					"module": "approvals",
+					"count": 1
+				},
+				{
+					"module": "assignment",
+					"count": 1
+				},
+				{
+					"module": "booking",
+					"count": 1
+				},
+				{
+					"module": "calendar",
+					"count": 1
+				},
+				{
+					"module": "catalog_items",
+					"count": 1
+				},
+				{
+					"module": "config_packages",
+					"count": 1
+				},
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "dependencies",
+					"count": 1
+				},
+				{
+					"module": "documents",
+					"count": 1
+				},
+				{
+					"module": "email",
+					"count": 2
+				},
+				{
+					"module": "esign",
+					"count": 1
+				},
+				{
+					"module": "exports",
+					"count": 1
+				},
+				{
+					"module": "imports",
+					"count": 1
+				},
+				{
+					"module": "leads",
+					"count": 1
+				},
+				{
+					"module": "line_items",
+					"count": 1
+				},
+				{
+					"module": "messaging",
+					"count": 1
+				},
+				{
+					"module": "money",
+					"count": 1
+				},
+				{
+					"module": "notifications",
+					"count": 1
+				},
+				{
+					"module": "organizations",
+					"count": 2
+				},
+				{
+					"module": "people",
+					"count": 2
+				},
+				{
+					"module": "pricing",
+					"count": 1
+				},
+				{
+					"module": "privacy",
+					"count": 1
+				},
+				{
+					"module": "publication",
+					"count": 1
+				},
+				{
+					"module": "reminders",
+					"count": 1
+				},
+				{
+					"module": "saved_views",
+					"count": 1
+				},
+				{
+					"module": "segments",
+					"count": 1
+				},
+				{
+					"module": "sequences",
+					"count": 1
+				},
+				{
+					"module": "site",
+					"count": 1
+				},
+				{
+					"module": "sso",
+					"count": 1
+				},
+				{
+					"module": "tagging",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 2
+				},
+				{
+					"module": "telephony",
+					"count": 1
+				},
+				{
+					"module": "timeline",
+					"count": 1
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				},
+				{
+					"module": "whatsapp",
+					"count": 1
+				},
+				{
+					"module": "workflow",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "AiTask",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 12
+				},
+				{
+					"module": "assistant",
+					"count": 1
+				},
+				{
+					"module": "knowledge",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 6
+				}
+			]
+		},
+		{
+			"name": "TimeTriggerPlanner",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "NotificationKindDefinition",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 1
+				},
+				{
+					"module": "approvals",
+					"count": 3
+				},
+				{
+					"module": "automations",
+					"count": 3
+				},
+				{
+					"module": "bulk_actions",
+					"count": 2
+				},
+				{
+					"module": "deals",
+					"count": 3
+				},
+				{
+					"module": "exports",
+					"count": 2
+				},
+				{
+					"module": "followers",
+					"count": 1
+				},
+				{
+					"module": "imports",
+					"count": 2
+				},
+				{
+					"module": "messaging",
+					"count": 3
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "notifications",
+					"count": 1
+				},
+				{
+					"module": "org_export",
+					"count": 2
+				},
+				{
+					"module": "privacy",
+					"count": 2
+				},
+				{
+					"module": "reminders",
+					"count": 1
+				},
+				{
+					"module": "renewals",
+					"count": 1
+				},
+				{
+					"module": "sla",
+					"count": 2
+				},
+				{
+					"module": "tasks",
+					"count": 2
+				},
+				{
+					"module": "tickets",
+					"count": 2
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "PublishableDeclaration",
+			"contributors": [
+				{
+					"module": "knowledge",
+					"count": 1
+				},
+				{
+					"module": "site",
+					"count": 3
+				}
+			]
+		},
+		{
+			"name": "KindDefinition",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 2
+				}
+			]
+		},
+		{
+			"name": "FieldTypeDefinition",
+			"contributors": [
+				{
+					"module": "kernel",
+					"count": 19
+				}
+			]
+		},
+		{
+			"name": "ReferenceSetField",
+			"contributors": [
+				{
+					"module": "tagging",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "RecordTypeScopedTable",
+			"contributors": [
+				{
+					"module": "favorites",
+					"count": 1
+				},
+				{
+					"module": "line_items",
+					"count": 1
+				},
+				{
+					"module": "record_layouts",
+					"count": 1
+				},
+				{
+					"module": "reports",
+					"count": 1
+				},
+				{
+					"module": "saved_views",
+					"count": 1
+				},
+				{
+					"module": "search",
+					"count": 1
+				},
+				{
+					"module": "segments",
+					"count": 1
+				},
+				{
+					"module": "workflow",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "LookupTitleSource",
+			"contributors": [
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "workflow",
+					"count": 3
+				}
+			]
+		},
+		{
+			"name": "ReferenceSetStorage",
+			"contributors": [
+				{
+					"module": "tagging",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "OperationEntry",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 5
+				},
+				{
+					"module": "approvals",
+					"count": 6
+				},
+				{
+					"module": "assignment",
+					"count": 1
+				},
+				{
+					"module": "booking",
+					"count": 2
+				},
+				{
+					"module": "certificates",
+					"count": 2
+				},
+				{
+					"module": "connectors",
+					"count": 1
+				},
+				{
+					"module": "customer_portal",
+					"count": 1
+				},
+				{
+					"module": "deals",
+					"count": 2
+				},
+				{
+					"module": "document_library",
+					"count": 2
+				},
+				{
+					"module": "documents",
+					"count": 1
+				},
+				{
+					"module": "duplicates",
+					"count": 3
+				},
+				{
+					"module": "email",
+					"count": 3
+				},
+				{
+					"module": "enrichment",
+					"count": 4
+				},
+				{
+					"module": "esign",
+					"count": 5
+				},
+				{
+					"module": "exports",
+					"count": 1
+				},
+				{
+					"module": "favorites",
+					"count": 3
+				},
+				{
+					"module": "finance",
+					"count": 2
+				},
+				{
+					"module": "followers",
+					"count": 3
+				},
+				{
+					"module": "forecast",
+					"count": 2
+				},
+				{
+					"module": "goals",
+					"count": 2
+				},
+				{
+					"module": "knowledge",
+					"count": 1
+				},
+				{
+					"module": "leads",
+					"count": 3
+				},
+				{
+					"module": "line_items",
+					"count": 2
+				},
+				{
+					"module": "messaging",
+					"count": 4
+				},
+				{
+					"module": "money",
+					"count": 1
+				},
+				{
+					"module": "notes",
+					"count": 6
+				},
+				{
+					"module": "people",
+					"count": 2
+				},
+				{
+					"module": "pricing",
+					"count": 2
+				},
+				{
+					"module": "proposals",
+					"count": 1
+				},
+				{
+					"module": "publication",
+					"count": 9
+				},
+				{
+					"module": "quotes",
+					"count": 4
+				},
+				{
+					"module": "reminders",
+					"count": 3
+				},
+				{
+					"module": "reports",
+					"count": 2
+				},
+				{
+					"module": "scoring",
+					"count": 2
+				},
+				{
+					"module": "segments",
+					"count": 3
+				},
+				{
+					"module": "sequences",
+					"count": 5
+				},
+				{
+					"module": "site",
+					"count": 1
+				},
+				{
+					"module": "tagging",
+					"count": 4
+				},
+				{
+					"module": "tasks",
+					"count": 3
+				},
+				{
+					"module": "telephony",
+					"count": 2
+				},
+				{
+					"module": "tickets",
+					"count": 6
+				},
+				{
+					"module": "timeline",
+					"count": 2
+				},
+				{
+					"module": "workflow",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "PluginHook",
+			"contributors": [
+				{
+					"module": "automations",
+					"count": 1
+				},
+				{
+					"module": "deals",
+					"count": 5
+				},
+				{
+					"module": "email",
+					"count": 1
+				},
+				{
+					"module": "leads",
+					"count": 4
+				},
+				{
+					"module": "quotes",
+					"count": 1
+				},
+				{
+					"module": "sequences",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "PluginOperation",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 5
+				},
+				{
+					"module": "approvals",
+					"count": 6
+				},
+				{
+					"module": "assignment",
+					"count": 1
+				},
+				{
+					"module": "booking",
+					"count": 2
+				},
+				{
+					"module": "certificates",
+					"count": 2
+				},
+				{
+					"module": "connectors",
+					"count": 1
+				},
+				{
+					"module": "customer_portal",
+					"count": 1
+				},
+				{
+					"module": "deals",
+					"count": 2
+				},
+				{
+					"module": "document_library",
+					"count": 2
+				},
+				{
+					"module": "documents",
+					"count": 1
+				},
+				{
+					"module": "duplicates",
+					"count": 3
+				},
+				{
+					"module": "email",
+					"count": 3
+				},
+				{
+					"module": "enrichment",
+					"count": 4
+				},
+				{
+					"module": "esign",
+					"count": 5
+				},
+				{
+					"module": "exports",
+					"count": 1
+				},
+				{
+					"module": "favorites",
+					"count": 3
+				},
+				{
+					"module": "finance",
+					"count": 2
+				},
+				{
+					"module": "followers",
+					"count": 3
+				},
+				{
+					"module": "forecast",
+					"count": 2
+				},
+				{
+					"module": "goals",
+					"count": 2
+				},
+				{
+					"module": "knowledge",
+					"count": 1
+				},
+				{
+					"module": "leads",
+					"count": 3
+				},
+				{
+					"module": "line_items",
+					"count": 2
+				},
+				{
+					"module": "messaging",
+					"count": 4
+				},
+				{
+					"module": "money",
+					"count": 1
+				},
+				{
+					"module": "notes",
+					"count": 6
+				},
+				{
+					"module": "people",
+					"count": 2
+				},
+				{
+					"module": "pricing",
+					"count": 2
+				},
+				{
+					"module": "proposals",
+					"count": 1
+				},
+				{
+					"module": "publication",
+					"count": 9
+				},
+				{
+					"module": "quotes",
+					"count": 4
+				},
+				{
+					"module": "reminders",
+					"count": 3
+				},
+				{
+					"module": "reports",
+					"count": 2
+				},
+				{
+					"module": "scoring",
+					"count": 2
+				},
+				{
+					"module": "segments",
+					"count": 3
+				},
+				{
+					"module": "sequences",
+					"count": 5
+				},
+				{
+					"module": "site",
+					"count": 1
+				},
+				{
+					"module": "tagging",
+					"count": 4
+				},
+				{
+					"module": "tasks",
+					"count": 3
+				},
+				{
+					"module": "telephony",
+					"count": 2
+				},
+				{
+					"module": "tickets",
+					"count": 6
+				},
+				{
+					"module": "timeline",
+					"count": 2
+				},
+				{
+					"module": "wasm_runtime",
+					"count": 2
+				},
+				{
+					"module": "workflow",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "RuntimeContribution",
+			"contributors": [
+				{
+					"module": "document_library",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "PublicAppPath",
+			"contributors": [
+				{
+					"module": "booking",
+					"count": 1
+				},
+				{
+					"module": "quotes",
+					"count": 1
+				},
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "AiFieldDefault",
+			"contributors": [
+				{
+					"module": "tickets",
+					"count": 6
+				}
+			]
+		},
+		{
+			"name": "AiFieldsTask",
+			"contributors": [
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "ConfigSectionFactory",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 4
+				},
+				{
+					"module": "approvals",
+					"count": 1
+				},
+				{
+					"module": "assignment",
+					"count": 1
+				},
+				{
+					"module": "automations",
+					"count": 1
+				},
+				{
+					"module": "bots",
+					"count": 1
+				},
+				{
+					"module": "business_calendar",
+					"count": 1
+				},
+				{
+					"module": "dashboard",
+					"count": 2
+				},
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "document_library",
+					"count": 1
+				},
+				{
+					"module": "email",
+					"count": 1
+				},
+				{
+					"module": "finance",
+					"count": 1
+				},
+				{
+					"module": "forecast",
+					"count": 1
+				},
+				{
+					"module": "knowledge",
+					"count": 1
+				},
+				{
+					"module": "leads",
+					"count": 1
+				},
+				{
+					"module": "line_items",
+					"count": 1
+				},
+				{
+					"module": "money",
+					"count": 1
+				},
+				{
+					"module": "objects",
+					"count": 1
+				},
+				{
+					"module": "pricing",
+					"count": 2
+				},
+				{
+					"module": "record_layouts",
+					"count": 1
+				},
+				{
+					"module": "renewals",
+					"count": 1
+				},
+				{
+					"module": "saved_views",
+					"count": 1
+				},
+				{
+					"module": "scoring",
+					"count": 1
+				},
+				{
+					"module": "sequences",
+					"count": 1
+				},
+				{
+					"module": "service_catalog",
+					"count": 1
+				},
+				{
+					"module": "sla",
+					"count": 1
+				},
+				{
+					"module": "tagging",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "telephony",
+					"count": 1
+				},
+				{
+					"module": "validation_rules",
+					"count": 1
+				},
+				{
+					"module": "workflow",
+					"count": 3
+				}
+			]
+		},
+		{
+			"name": "NestedFragmentLayout",
+			"contributors": [
+				{
+					"module": "workflow",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "SectionFragmentLayout",
+			"contributors": [
+				{
+					"module": "automations",
+					"count": 1
+				},
+				{
+					"module": "config_packages",
+					"count": 1
+				},
+				{
+					"module": "dashboard",
+					"count": 1
+				},
+				{
+					"module": "objects",
+					"count": 1
+				},
+				{
+					"module": "record_layouts",
+					"count": 1
+				},
+				{
+					"module": "saved_views",
+					"count": 1
+				},
+				{
+					"module": "tagging",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "workflow",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "ConversationOwner",
+			"contributors": [
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ApprovalMomentSource",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 1
+				},
+				{
+					"module": "publication",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn AutomationAction",
+			"contributors": [
+				{
+					"module": "approvals",
+					"count": 1
+				},
+				{
+					"module": "assignment",
+					"count": 1
+				},
+				{
+					"module": "automations",
+					"count": 5
+				},
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "email",
+					"count": 1
+				},
+				{
+					"module": "enrichment",
+					"count": 1
+				},
+				{
+					"module": "messaging",
+					"count": 2
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "proposals",
+					"count": 1
+				},
+				{
+					"module": "sequences",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn AutomationActionSource",
+			"contributors": [
+				{
+					"module": "automations",
+					"count": 1
+				},
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn AutomationTrigger",
+			"contributors": [
+				{
+					"module": "approvals",
+					"count": 4
+				},
+				{
+					"module": "automations",
+					"count": 7
+				},
+				{
+					"module": "booking",
+					"count": 3
+				},
+				{
+					"module": "certificates",
+					"count": 3
+				},
+				{
+					"module": "deals",
+					"count": 4
+				},
+				{
+					"module": "document_library",
+					"count": 3
+				},
+				{
+					"module": "email",
+					"count": 5
+				},
+				{
+					"module": "enrichment",
+					"count": 1
+				},
+				{
+					"module": "esign",
+					"count": 7
+				},
+				{
+					"module": "finance",
+					"count": 3
+				},
+				{
+					"module": "forms",
+					"count": 1
+				},
+				{
+					"module": "messaging",
+					"count": 3
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "proposals",
+					"count": 1
+				},
+				{
+					"module": "scoring",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 3
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn AutomationTriggerSource",
+			"contributors": [
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn SiteApiHandler",
+			"contributors": [
+				{
+					"module": "customer_portal",
+					"count": 1
+				},
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn SiteContentSource",
+			"contributors": [
+				{
+					"module": "customer_portal",
+					"count": 1
+				},
+				{
+					"module": "document_library",
+					"count": 1
+				},
+				{
+					"module": "finance",
+					"count": 1
+				},
+				{
+					"module": "site",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 1
+				},
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn SiteEmbedSource",
+			"contributors": [
+				{
+					"module": "booking",
+					"count": 1
+				},
+				{
+					"module": "forms",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn SiteSignInIdentifiers",
+			"contributors": [
+				{
+					"module": "customer_portal",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn TermResolver",
+			"contributors": [
+				{
+					"module": "tagging",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn LoginProvider",
+			"contributors": [
+				{
+					"module": "google",
+					"count": 1
+				},
+				{
+					"module": "microsoft",
+					"count": 1
+				},
+				{
+					"module": "sso",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn FieldDefinitionValidator",
+			"contributors": [
+				{
+					"module": "formulas",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ConditionalRulesFactory",
+			"contributors": [
+				{
+					"module": "record_layouts",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn FileReferenceSource",
+			"contributors": [
+				{
+					"module": "connectors",
+					"count": 1
+				},
+				{
+					"module": "document_library",
+					"count": 1
+				},
+				{
+					"module": "email",
+					"count": 1
+				},
+				{
+					"module": "esign",
+					"count": 1
+				},
+				{
+					"module": "exports",
+					"count": 1
+				},
+				{
+					"module": "imports",
+					"count": 1
+				},
+				{
+					"module": "messaging",
+					"count": 1
+				},
+				{
+					"module": "org_export",
+					"count": 1
+				},
+				{
+					"module": "privacy",
+					"count": 1
+				},
+				{
+					"module": "proposals",
+					"count": 1
+				},
+				{
+					"module": "publication",
+					"count": 1
+				},
+				{
+					"module": "telephony",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn BlueprintConfigurator",
+			"contributors": [
+				{
+					"module": "config_packages",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn InstallerBlueprintSource",
+			"contributors": [
+				{
+					"module": "kernel",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn MailRecipientPolicy",
+			"contributors": [
+				{
+					"module": "messaging",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn OrganizationConfigExtension",
+			"contributors": [
+				{
+					"module": "site",
+					"count": 1
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn OutboundHttpPolicy",
+			"contributors": [
+				{
+					"module": "webhooks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn RuntimePublicEventSource",
+			"contributors": [
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn PublicResourceLoader",
+			"contributors": [
+				{
+					"module": "money",
+					"count": 1
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "pricing",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ModuleCommand",
+			"contributors": [
+				{
+					"module": "messaging",
+					"count": 1
+				},
+				{
+					"module": "org_export",
+					"count": 1
+				},
+				{
+					"module": "search",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn FileReferenceSource",
+			"contributors": [
+				{
+					"module": "email",
+					"count": 1
+				},
+				{
+					"module": "exports",
+					"count": 1
+				},
+				{
+					"module": "org_export",
+					"count": 1
+				},
+				{
+					"module": "privacy",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn HealthSource",
+			"contributors": [
+				{
+					"module": "automations",
+					"count": 1
+				},
+				{
+					"module": "integrations",
+					"count": 1
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ModuleSettingsTester",
+			"contributors": [
+				{
+					"module": "google",
+					"count": 1
+				},
+				{
+					"module": "microsoft",
+					"count": 1
+				},
+				{
+					"module": "sso",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn RecordTeamAccess",
+			"contributors": [
+				{
+					"module": "messaging",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ReferenceKeySource",
+			"contributors": [
+				{
+					"module": "config_packages",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ReferenceProvider",
+			"contributors": [
+				{
+					"module": "assignment",
+					"count": 1
+				},
+				{
+					"module": "tagging",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				},
+				{
+					"module": "workflow",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn RouteTakeover",
+			"contributors": [
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn PluginAdministration",
+			"contributors": [
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn RuntimeCatalogSource",
+			"contributors": [
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn SiteRequestHandler",
+			"contributors": [
+				{
+					"module": "site",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ModuleToggleGuard",
+			"contributors": [
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn CatalogContributor",
+			"contributors": [
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn CatalogExtension",
+			"contributors": [
+				{
+					"module": "notifications",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn AiContextSource",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "dependencies",
+					"count": 1
+				},
+				{
+					"module": "messaging",
+					"count": 1
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "people",
+					"count": 1
+				},
+				{
+					"module": "sla",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn AiVectorSource",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 1
+				},
+				{
+					"module": "knowledge",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn AgentModeSource",
+			"contributors": [
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn AiFieldScope",
+			"contributors": [
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn KnowledgeScope",
+			"contributors": [
+				{
+					"module": "service_catalog",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn KnowledgeSource",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 3
+				},
+				{
+					"module": "knowledge",
+					"count": 1
+				},
+				{
+					"module": "service_catalog",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ApprovalRequirementSource",
+			"contributors": [
+				{
+					"module": "approvals",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn AssignmentSelector",
+			"contributors": [
+				{
+					"module": "assignment",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn BusinessCalendars",
+			"contributors": [
+				{
+					"module": "business_calendar",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn CalendarAvailability",
+			"contributors": [
+				{
+					"module": "google",
+					"count": 1
+				},
+				{
+					"module": "microsoft",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn CalendarSource",
+			"contributors": [
+				{
+					"module": "booking",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn RecordIdentityProvider",
+			"contributors": [
+				{
+					"module": "certificates",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ConfigurationReferences",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 1
+				},
+				{
+					"module": "business_calendar",
+					"count": 1
+				},
+				{
+					"module": "config_packages",
+					"count": 1
+				},
+				{
+					"module": "knowledge",
+					"count": 1
+				},
+				{
+					"module": "segments",
+					"count": 1
+				},
+				{
+					"module": "sequences",
+					"count": 1
+				},
+				{
+					"module": "service_catalog",
+					"count": 1
+				},
+				{
+					"module": "sla",
+					"count": 1
+				},
+				{
+					"module": "tagging",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "workflow",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ConfigSection<Tx>",
+			"contributors": [
+				{
+					"module": "proposals",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn PortalSection",
+			"contributors": [
+				{
+					"module": "document_library",
+					"count": 1
+				},
+				{
+					"module": "finance",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn WidgetProvider<WidgetPorts>",
+			"contributors": [
+				{
+					"module": "dashboard",
+					"count": 3
+				},
+				{
+					"module": "deals",
+					"count": 3
+				},
+				{
+					"module": "deals_revenue",
+					"count": 1
+				},
+				{
+					"module": "goals",
+					"count": 1
+				},
+				{
+					"module": "people",
+					"count": 1
+				},
+				{
+					"module": "renewals",
+					"count": 1
+				},
+				{
+					"module": "reports",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 4
+				}
+			]
+		},
+		{
+			"name": "dyn ActivityScope",
+			"contributors": [
+				{
+					"module": "followers",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn DashboardEventScope",
+			"contributors": [
+				{
+					"module": "notes",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn DashboardReferenceCatalog",
+			"contributors": [
+				{
+					"module": "workflow",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn DashboardSource",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 2
+				},
+				{
+					"module": "people",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 2
+				},
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn RecentEventExclusion",
+			"contributors": [
+				{
+					"module": "imports",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn DocumentSource",
+			"contributors": [
+				{
+					"module": "quotes",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn EmailEngagementProjection",
+			"contributors": [
+				{
+					"module": "organizations",
+					"count": 1
+				},
+				{
+					"module": "people",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn MailboxProvider",
+			"contributors": [
+				{
+					"module": "google",
+					"count": 1
+				},
+				{
+					"module": "microsoft",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn MailOAuth",
+			"contributors": [
+				{
+					"module": "google",
+					"count": 1
+				},
+				{
+					"module": "microsoft",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn FavoriteViewSource",
+			"contributors": [
+				{
+					"module": "saved_views",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn FollowedEventSource",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "email",
+					"count": 1
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ItemCatalog",
+			"contributors": [
+				{
+					"module": "catalog_items",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn LineItemProjection",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn MergeOwner",
+			"contributors": [
+				{
+					"module": "catalog_items",
+					"count": 1
+				},
+				{
+					"module": "organizations",
+					"count": 1
+				},
+				{
+					"module": "people",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn MergeReferences",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "people",
+					"count": 1
+				},
+				{
+					"module": "site",
+					"count": 1
+				},
+				{
+					"module": "tagging",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn BlockedSenders",
+			"contributors": [
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ConversationRouter",
+			"contributors": [
+				{
+					"module": "bots",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn MessagingChannel",
+			"contributors": [
+				{
+					"module": "email",
+					"count": 1
+				},
+				{
+					"module": "whatsapp",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn SilentConversations",
+			"contributors": [
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn MoneyRecalculationSource",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn DigestSource",
+			"contributors": [
+				{
+					"module": "tasks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn NotificationMessenger",
+			"contributors": [
+				{
+					"module": "messaging",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn NotificationSource",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 1
+				},
+				{
+					"module": "approvals",
+					"count": 1
+				},
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "exports",
+					"count": 1
+				},
+				{
+					"module": "followers",
+					"count": 1
+				},
+				{
+					"module": "imports",
+					"count": 1
+				},
+				{
+					"module": "messaging",
+					"count": 1
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "org_export",
+					"count": 1
+				},
+				{
+					"module": "privacy",
+					"count": 1
+				},
+				{
+					"module": "sla",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 1
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn NotificationTexts",
+			"contributors": [
+				{
+					"module": "ai",
+					"count": 1
+				},
+				{
+					"module": "approvals",
+					"count": 1
+				},
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "exports",
+					"count": 1
+				},
+				{
+					"module": "followers",
+					"count": 1
+				},
+				{
+					"module": "imports",
+					"count": 1
+				},
+				{
+					"module": "messaging",
+					"count": 1
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "org_export",
+					"count": 1
+				},
+				{
+					"module": "privacy",
+					"count": 1
+				},
+				{
+					"module": "reminders",
+					"count": 1
+				},
+				{
+					"module": "sla",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 1
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn UserPhones",
+			"contributors": [
+				{
+					"module": "notifications",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn PartyAssociationSource",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "people",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn PartyCaptureDefaults",
+			"contributors": [
+				{
+					"module": "leads",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn DataSubjectSource",
+			"contributors": [
+				{
+					"module": "site",
+					"count": 1
+				},
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn PrivacySource",
+			"contributors": [
+				{
+					"module": "duplicates",
+					"count": 1
+				},
+				{
+					"module": "imports",
+					"count": 1
+				},
+				{
+					"module": "messaging",
+					"count": 1
+				},
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "webhooks",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn Provisioner",
+			"contributors": [
+				{
+					"module": "site",
+					"count": 4
+				},
+				{
+					"module": "tagging",
+					"count": 1
+				},
+				{
+					"module": "wasm_runtime",
+					"count": 2
+				}
+			]
+		},
+		{
+			"name": "dyn RecordListSource",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "organizations",
+					"count": 1
+				},
+				{
+					"module": "people",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn RecordCreationGuard",
+			"contributors": [
+				{
+					"module": "wasm_runtime",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn RecordIncludeSource",
+			"contributors": [
+				{
+					"module": "tagging",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn ReferenceCleanup",
+			"contributors": [
+				{
+					"module": "booking",
+					"count": 1
+				},
+				{
+					"module": "pricing",
+					"count": 1
+				},
+				{
+					"module": "renewals",
+					"count": 1
+				},
+				{
+					"module": "sequences",
+					"count": 1
+				},
+				{
+					"module": "telephony",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn SearchContentSource",
+			"contributors": [
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "tagging",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn SlaExemption",
+			"contributors": [
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn CalendarApi",
+			"contributors": [
+				{
+					"module": "google",
+					"count": 1
+				},
+				{
+					"module": "microsoft",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn TimelineEventExtension",
+			"contributors": [
+				{
+					"module": "automations",
+					"count": 1
+				},
+				{
+					"module": "email",
+					"count": 1
+				},
+				{
+					"module": "messaging",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn TimelineEventScope",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "duplicates",
+					"count": 1
+				},
+				{
+					"module": "people",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn TimelineSource",
+			"contributors": [
+				{
+					"module": "notes",
+					"count": 1
+				},
+				{
+					"module": "tasks",
+					"count": 1
+				},
+				{
+					"module": "timeline",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn TrashExclusion",
+			"contributors": [
+				{
+					"module": "duplicates",
+					"count": 1
+				}
+			]
+		},
+		{
+			"name": "dyn StagedRecordSource",
+			"contributors": [
+				{
+					"module": "deals",
+					"count": 1
+				},
+				{
+					"module": "objects",
+					"count": 1
+				},
+				{
+					"module": "tickets",
+					"count": 1
+				}
+			]
+		}
+	],
+	"entity_traits": [
+		{
+			"key": "ai_fields.fill_blank_only",
+			"entities": [
+				"tickets.inbound"
+			]
+		},
+		{
+			"key": "ai_fields.own_review",
+			"entities": [
+				"tickets.inbound"
+			]
+		},
+		{
+			"key": "ai_fields.trusted_corrections",
+			"entities": [
+				"tickets.inbound"
+			]
+		},
+		{
+			"key": "assignment.workload",
+			"entities": [
+				"deals.deal",
+				"tasks.task"
+			]
+		},
+		{
+			"key": "assignment.workload_open_while_empty",
+			"entities": [
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "automations.subject",
+			"entities": [
+				"deals.deal",
+				"document_library.document",
+				"organizations.organization",
+				"people.person",
+				"tasks.task",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "exports.exportable",
+			"entities": [
+				"catalog_items.item",
+				"deals.deal",
+				"knowledge.article",
+				"organizations.organization",
+				"people.person",
+				"site.page",
+				"tasks.task",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "imports.fields",
+			"entities": [
+				"catalog_items.item",
+				"deals.deal",
+				"organizations.organization",
+				"people.person"
+			]
+		},
+		{
+			"key": "imports.importable",
+			"entities": [
+				"catalog_items.item",
+				"deals.deal",
+				"knowledge.article",
+				"organizations.organization",
+				"people.person",
+				"site.page",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "line_items.attachable",
+			"entities": [
+				"deals.deal"
+			]
+		},
+		{
+			"key": "messaging.sequenceable",
+			"entities": [
+				"people.person"
+			]
+		},
+		{
+			"key": "money.amount",
+			"entities": [
+				"deals.deal"
+			]
+		},
+		{
+			"key": "notifications.subject",
+			"entities": [
+				"deals.deal",
+				"organizations.organization",
+				"people.person",
+				"tasks.task",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "party.contact_points",
+			"entities": [
+				"organizations.organization",
+				"people.person"
+			]
+		},
+		{
+			"key": "privacy.fields",
+			"entities": [
+				"deals.deal",
+				"tasks.task"
+			]
+		},
+		{
+			"key": "privacy.personal_data",
+			"entities": [
+				"deals.deal",
+				"knowledge.article",
+				"organizations.organization",
+				"people.person",
+				"site.page",
+				"tasks.task"
+			]
+		},
+		{
+			"key": "privacy.retention",
+			"entities": [
+				"deals.deal"
+			]
+		},
+		{
+			"key": "records.attached_to_parent",
+			"entities": [
+				"tasks.task"
+			]
+		},
+		{
+			"key": "records.global",
+			"entities": [
+				"document_library.type",
+				"money.exchange_rate",
+				"tasks.type",
+				"workflow.lost_reason",
+				"workflow.pipeline",
+				"workflow.stage"
+			]
+		},
+		{
+			"key": "records.owner_assigned_later",
+			"entities": [
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "records.relatable",
+			"entities": [
+				"catalog_items.item",
+				"deals.deal",
+				"organizations.organization",
+				"people.person",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "records.team_access",
+			"entities": [
+				"tickets.inbound",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "scoring.subject",
+			"entities": [
+				"deals.deal",
+				"organizations.organization",
+				"people.person"
+			]
+		},
+		{
+			"key": "tagging.taggable",
+			"entities": [
+				"deals.deal",
+				"organizations.organization",
+				"people.person",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "ui.plural_labels",
+			"entities": [
+				"catalog_items.item",
+				"deals.deal",
+				"document_library.document",
+				"document_library.type",
+				"finance.account",
+				"finance.category",
+				"finance.entry",
+				"finance.payment",
+				"finance.plan",
+				"knowledge.article",
+				"media.asset",
+				"media.folder",
+				"money.exchange_rate",
+				"organizations.organization",
+				"people.person",
+				"quotes.quote",
+				"service_catalog.service",
+				"site.customer",
+				"site.page",
+				"tasks.task",
+				"tasks.type",
+				"tickets.inbound",
+				"tickets.ticket",
+				"workflow.lost_reason",
+				"workflow.pipeline",
+				"workflow.stage"
+			]
+		},
+		{
+			"key": "ui.primary_type",
+			"entities": [
+				"catalog_items.item",
+				"deals.deal",
+				"document_library.document",
+				"finance.entry",
+				"knowledge.article",
+				"media.asset",
+				"media.folder",
+				"money.exchange_rate",
+				"organizations.organization",
+				"people.person",
+				"service_catalog.service",
+				"site.page",
+				"tasks.task",
+				"tasks.type",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "ui.singular_labels",
+			"entities": [
+				"catalog_items.item",
+				"deals.deal",
+				"document_library.document",
+				"document_library.type",
+				"finance.account",
+				"finance.category",
+				"finance.entry",
+				"finance.payment",
+				"finance.plan",
+				"knowledge.article",
+				"media.asset",
+				"media.folder",
+				"money.exchange_rate",
+				"organizations.organization",
+				"people.person",
+				"quotes.quote",
+				"service_catalog.service",
+				"site.customer",
+				"site.page",
+				"tasks.task",
+				"tasks.type",
+				"tickets.inbound",
+				"tickets.ticket",
+				"workflow.lost_reason",
+				"workflow.pipeline",
+				"workflow.stage"
+			]
+		},
+		{
+			"key": "ui.web_path",
+			"entities": [
+				"catalog_items.item",
+				"deals.deal",
+				"knowledge.article",
+				"organizations.organization",
+				"people.person",
+				"tasks.task",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "validation_rules.subject",
+			"entities": [
+				"catalog_items.item",
+				"deals.deal",
+				"organizations.organization",
+				"people.person",
+				"quotes.quote",
+				"tasks.task",
+				"tickets.ticket"
+			]
+		},
+		{
+			"key": "workflow.staged",
+			"entities": [
+				"deals.deal",
+				"tickets.ticket"
+			]
+		}
+	],
+	"entities": [
+		{
+			"record_type": "catalog_items.item",
+			"storage": "table",
+			"read_permission": "catalog_items.read"
+		},
+		{
+			"record_type": "deals.deal",
+			"storage": "table",
+			"read_permission": "deals.read"
+		},
+		{
+			"record_type": "document_library.document",
+			"storage": "table",
+			"read_permission": "document_library.read"
+		},
+		{
+			"record_type": "document_library.type",
+			"storage": "table",
+			"read_permission": "document_library.read"
+		},
+		{
+			"record_type": "finance.account",
+			"storage": "table",
+			"read_permission": "finance.read"
+		},
+		{
+			"record_type": "finance.category",
+			"storage": "table",
+			"read_permission": "finance.read"
+		},
+		{
+			"record_type": "finance.entry",
+			"storage": "table",
+			"read_permission": "finance.read"
+		},
+		{
+			"record_type": "finance.payment",
+			"storage": "table",
+			"read_permission": "finance.read"
+		},
+		{
+			"record_type": "finance.plan",
+			"storage": "table",
+			"read_permission": "finance.read"
+		},
+		{
+			"record_type": "knowledge.article",
+			"storage": "managed",
+			"read_permission": "knowledge.article.read"
+		},
+		{
+			"record_type": "media.asset",
+			"storage": "managed",
+			"read_permission": "media.assets.read"
+		},
+		{
+			"record_type": "media.folder",
+			"storage": "managed",
+			"read_permission": "media.assets.read"
+		},
+		{
+			"record_type": "money.exchange_rate",
+			"storage": "table",
+			"read_permission": "money.read"
+		},
+		{
+			"record_type": "organizations.organization",
+			"storage": "table",
+			"read_permission": "organizations.read"
+		},
+		{
+			"record_type": "people.person",
+			"storage": "table",
+			"read_permission": "people.read"
+		},
+		{
+			"record_type": "quotes.quote",
+			"storage": "table",
+			"read_permission": "quotes.read"
+		},
+		{
+			"record_type": "service_catalog.service",
+			"storage": "table",
+			"read_permission": "service_catalog.read"
+		},
+		{
+			"record_type": "site.appearance",
+			"storage": "managed",
+			"read_permission": "site.appearance.edit"
+		},
+		{
+			"record_type": "site.customer",
+			"storage": "table",
+			"read_permission": "site.customers.read"
+		},
+		{
+			"record_type": "site.design",
+			"storage": "managed",
+			"read_permission": "site.design.edit"
+		},
+		{
+			"record_type": "site.page",
+			"storage": "managed",
+			"read_permission": "site.page.read"
+		},
+		{
+			"record_type": "tasks.task",
+			"storage": "table",
+			"read_permission": "tasks.read"
+		},
+		{
+			"record_type": "tasks.type",
+			"storage": "table",
+			"read_permission": "tasks.read"
+		},
+		{
+			"record_type": "tickets.inbound",
+			"storage": "table",
+			"read_permission": "tickets.triage"
+		},
+		{
+			"record_type": "tickets.ticket",
+			"storage": "table",
+			"read_permission": "tickets.read"
+		},
+		{
+			"record_type": "workflow.lost_reason",
+			"storage": "table",
+			"read_permission": "workflow.read"
+		},
+		{
+			"record_type": "workflow.pipeline",
+			"storage": "table",
+			"read_permission": "workflow.read"
+		},
+		{
+			"record_type": "workflow.stage",
+			"storage": "table",
+			"read_permission": "workflow.read"
+		}
+	],
+	"notification_kinds": [
+		{
+			"email_default": false,
+			"kind": "ai_rule_changed",
+			"push_default": false
+		},
+		{
+			"email_default": true,
+			"kind": "approval_requested",
+			"push_default": true
+		},
+		{
+			"email_default": true,
+			"kind": "approval_decided",
+			"push_default": true
+		},
+		{
+			"email_default": true,
+			"kind": "approval_overdue",
+			"push_default": true
+		},
+		{
+			"email_default": false,
+			"kind": "automation_message",
+			"push_default": false
+		},
+		{
+			"email_default": true,
+			"kind": "automation_email",
+			"push_default": false
+		},
+		{
+			"email_default": true,
+			"kind": "automation_skipped",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "export_ready",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "export_failed",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "bulk_operation_finished",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "bulk_operation_failed",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "followed_record_activity",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "import_finished",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "import_failed",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "daily_digest",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "export_ready",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "export_failed",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "export_ready",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "export_failed",
+			"push_default": false
+		},
+		{
+			"email_default": true,
+			"kind": "task_assigned",
+			"push_default": true
+		},
+		{
+			"email_default": true,
+			"kind": "task_due",
+			"push_default": true
+		},
+		{
+			"email_default": true,
+			"kind": "reminder",
+			"push_default": true
+		},
+		{
+			"email_default": true,
+			"kind": "note_mention",
+			"push_default": true
+		},
+		{
+			"email_default": true,
+			"kind": "webhook_endpoint_disabled",
+			"push_default": false
+		},
+		{
+			"email_default": true,
+			"kind": "deal_assigned",
+			"push_default": true
+		},
+		{
+			"email_default": false,
+			"kind": "deal_stage_changed",
+			"push_default": false
+		},
+		{
+			"email_default": false,
+			"kind": "deal_team_member_added",
+			"push_default": true
+		},
+		{
+			"email_default": false,
+			"kind": "conversation_message",
+			"push_default": true
+		},
+		{
+			"email_default": false,
+			"kind": "conversation_assigned",
+			"push_default": true
+		},
+		{
+			"email_default": false,
+			"kind": "conversation_transferred",
+			"push_default": true
+		},
+		{
+			"email_default": true,
+			"kind": "renewal_created",
+			"push_default": false
+		},
+		{
+			"email_default": true,
+			"kind": "sla_at_risk",
+			"push_default": true
+		},
+		{
+			"email_default": true,
+			"kind": "sla_breached",
+			"push_default": true
+		},
+		{
+			"email_default": false,
+			"kind": "ticket_assigned",
+			"push_default": true
+		},
+		{
+			"email_default": true,
+			"kind": "subticket_resolved",
+			"push_default": true
+		}
+	]
+}

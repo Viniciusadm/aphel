@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 const (
@@ -25,8 +26,18 @@ type Prepared struct {
 	Cookies     map[string]map[string]string
 }
 
+func (o Options) variant() string {
+	name := strings.TrimSuffix(filepath.Base(o.setup), ".json")
+	if name == "setup" {
+		return ""
+	}
+	return "_" + name
+}
+
+func (o Options) base() string { return baseSchema + o.variant() }
+
 func prepare(ctx context.Context, db *sql.DB, options Options) (Prepared, error) {
-	state := filepath.Join(options.work, "prepared.json")
+	state := filepath.Join(options.work, "prepared"+options.variant()+".json")
 	fingerprint, err := fingerprintOf(options.left, options.setup)
 	if err != nil {
 		return Prepared{}, err
@@ -53,11 +64,11 @@ func build(ctx context.Context, db *sql.DB, options Options) (prepared Prepared,
 	if err := migrated(ctx, db, options); err != nil {
 		return prepared, fmt.Errorf("migrate: %w", err)
 	}
-	if err := restoreDatabase(ctx, db, migratedSchema, baseSchema); err != nil {
+	if err := restoreDatabase(ctx, db, migratedSchema, options.base()); err != nil {
 		return prepared, err
 	}
 	ctx, stop := context.WithCancel(ctx)
-	side := &Side{name: "base", binary: options.left, schema: baseSchema, port: options.port, server: options.server, logs: options.work}
+	side := &Side{name: "base", binary: options.left, schema: options.base(), port: options.port, server: options.server, logs: options.work}
 	defer func() { stop(); side.stop() }()
 	side.inherit(Prepared{Variables: map[string]string{}})
 	if err := side.start(ctx); err != nil {
@@ -75,7 +86,7 @@ func build(ctx context.Context, db *sql.DB, options Options) (prepared Prepared,
 	if err := side.drain(ctx, db); err != nil {
 		return prepared, err
 	}
-	_, err = db.ExecContext(ctx, "UPDATE "+baseSchema+".scheduled_jobs SET enabled = 0")
+	_, err = db.ExecContext(ctx, "UPDATE "+options.base()+".scheduled_jobs SET enabled = 0")
 	return Prepared{Variables: side.variables, Cookies: side.cookies}, err
 }
 

@@ -64,6 +64,30 @@ func (r *Router) Handle(method, pattern string, handler http.Handler) {
 	current.methods[method] = &endpoint{names: names, handler: handler}
 }
 
+func (r *Router) Patterns() map[string][]string {
+	found := map[string][]string{}
+	r.root.collect("", found)
+	return found
+}
+
+func (n *node) collect(path string, found map[string][]string) {
+	for method, known := range n.methods {
+		named := path
+		for _, name := range known.names {
+			named = strings.Replace(named, "{}", "{"+name+"}", 1)
+		}
+		found[named] = append(found[named], method)
+	}
+	for segment, next := range n.static {
+		next.collect(path+"/"+segment, found)
+	}
+	for _, next := range []*node{n.variable, n.rest} {
+		if next != nil {
+			next.collect(path+"/{}", found)
+		}
+	}
+}
+
 func (n *node) child(segment string) *node {
 	if n.static == nil {
 		n.static = map[string]*node{}

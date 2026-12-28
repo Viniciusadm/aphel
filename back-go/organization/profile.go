@@ -12,7 +12,7 @@ import (
 
 const (
 	DefaultColor   = "#4f46e5"
-	defaultProduct = "Aphel"
+	DefaultProduct = "Aphel"
 
 	profileColumns = "name, logo_file_id, logo_dark_file_id, icon_file_id, login_image_file_id, branding, primary_color, locale, timezone, currency"
 )
@@ -78,7 +78,7 @@ func (p *Profile) scan(row database.Row, more ...any) error {
 
 func (p *Profile) ProductName() string {
 	if p.Texts.ProductName == nil {
-		return defaultProduct
+		return DefaultProduct
 	}
 	return *p.Texts.ProductName
 }
@@ -102,7 +102,7 @@ func (p *Profile) brand() Brand {
 		LogoDarkURL:      ImagePath("logo-dark", p.LogoDark),
 		IconURL:          ImagePath("icon", p.Icon),
 		LoginImageURL:    ImagePath("login-image", p.LoginImage),
-		Custom:           product != defaultProduct,
+		Custom:           product != DefaultProduct,
 	}
 }
 

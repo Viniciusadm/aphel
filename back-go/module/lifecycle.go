@@ -29,9 +29,15 @@ type Hint struct {
 	Value string `json:"value"`
 }
 
+type Holders func(context.Context) (map[string]string, error)
+
+type Dependents func(context.Context) (map[string][]string, error)
+
 type Preparation func(context.Context, *database.DB) error
 
-type Seed func(context.Context, *database.Tx) error
+type Probe func(*App) []string
+
+type Seed func(context.Context, *database.Tx, *App) error
 
 func Declared[T any](app *App) []T {
 	var found []T

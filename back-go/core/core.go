@@ -6,20 +6,25 @@ import (
 	"aphel/access"
 	"aphel/administration"
 	"aphel/audit"
+	"aphel/catalog"
 	"aphel/change"
+	"aphel/database"
 	"aphel/entities"
 	"aphel/feed"
+	"aphel/fields"
 	fieldsettings "aphel/fields/settings"
 	"aphel/files"
 	"aphel/httpapi"
 	"aphel/identity"
 	"aphel/jobs"
+	"aphel/modadmin"
 	"aphel/module"
 	"aphel/objects"
 	"aphel/organization/settings"
 	"aphel/outbox"
 	"aphel/preferences"
 	"aphel/sharing"
+	"aphel/system"
 )
 
 const purgeAnswers = "idempotency.purge"
@@ -36,7 +41,6 @@ var Module = module.Module{
 		{Permission: access.SystemManage},
 		{Permission: access.RecordsShare, Roles: []string{access.AdminRole}},
 	},
-	Events: []module.Event{{Type: settings.EventProfile, Description: settings.ProfileDescription}},
 	Public: []change.PublicEvent{{
 		Type:        settings.EventProfile,
 		Resource:    change.PublicResource{Key: "organization", Payload: true},
@@ -54,6 +58,9 @@ var Module = module.Module{
 		objects.Mount(r)
 		entities.Mount(r)
 		sharing.Mount(r)
+		modadmin.Mount(r)
+		system.Mount(r)
+		catalog.Mount(r)
 	},
 	Jobs: map[string]jobs.Handler{
 		purgeAnswers:       purgeStoredAnswers,
@@ -61,10 +68,18 @@ var Module = module.Module{
 		identity.NoticeJob: identity.SendNotice,
 	},
 	Schedules:  []jobs.Schedule{{Kind: purgeAnswers, Cron: "0 40 * * * *", MaxAttempts: 1}, feed.Schedule},
-	Extensions: []any{module.PermissionSource(objects.Permissions), module.RecordSource(objects.Register), objects.Hooks},
+	Extensions: []any{module.PermissionSource(objects.Permissions), module.RecordSource(objects.Register), objects.Hooks, module.Seed(seedFields)},
 	Consumers:  []outbox.Consumer{feed.Consumer},
 }
 
 func purgeStoredAnswers(ctx context.Context, _ jobs.Reserved) error {
 	return jobs.Purge(ctx, "DELETE FROM idempotency_keys WHERE expires_at <= UTC_TIMESTAMP(6) LIMIT ?")
+}
+
+func seedFields(ctx context.Context, tx *database.Tx, app *module.App) error {
+	var keys []string
+	for _, declared := range app.Modules() {
+		keys = append(keys, declared.Key)
+	}
+	return fields.Seed(ctx, tx, app.Records().All(), keys)
 }

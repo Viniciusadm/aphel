@@ -91,7 +91,7 @@ func (g *Gate) mountAccounts(routes *httpapi.Group) {
 		if err != nil {
 			return err
 		}
-		return g.answer(w, r, signed)
+		return g.answer(w, r, http.StatusOK, signed)
 	})
 }
 
