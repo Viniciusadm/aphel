@@ -90,17 +90,19 @@ type CategoryBucket struct {
 }
 
 type Summary struct {
-	Open       Bucket           `json:"open"`
-	Forecast   Money            `json:"forecast"`
-	Categories []CategoryBucket `json:"categories"`
-	Won        *Bucket          `json:"won"`
+	Open       Bucket            `json:"open"`
+	Forecast   Money             `json:"forecast"`
+	Categories *[]CategoryBucket `json:"categories"`
+	Won        *Bucket           `json:"won"`
 }
 
 func (s *Settings) empty() (blank Summary) {
 	if s.categorized() {
-		for _, category := range categories {
-			blank.Categories = append(blank.Categories, CategoryBucket{Category: category})
+		buckets := make([]CategoryBucket, len(categories))
+		for index, category := range categories {
+			buckets[index].Category = category
 		}
+		blank.Categories = &buckets
 	}
 	return blank
 }
@@ -108,7 +110,7 @@ func (s *Settings) empty() (blank Summary) {
 func (s *Summary) add(settings *Settings, row *deals.ProbabilityGroup) {
 	s.Open.add(row.Count, row.Amount)
 	if s.Categories != nil {
-		s.Categories[slices.Index(categories, settings.category(row.Probability))].add(row.Count, row.Amount)
+		(*s.Categories)[slices.Index(categories, settings.category(row.Probability))].add(row.Count, row.Amount)
 	}
 	s.Forecast.Decimal = s.Forecast.Add(settings.weighted(row.Amount, row.Probability))
 }

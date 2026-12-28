@@ -4,8 +4,8 @@ version = "0.1.0"
 description = "Calls the operations of the CRM modules and answers as a billing provider, for the comparator"
 api = 1
 requires_aphel = ">=0.1.0"
-requires = ["organizations.read", "people.read", "deals.read", "deals.update", "finance.read", "finance.manage", "quotes.read", "quotes.create", "quotes.update"]
-operations = ["finance.record_payment", "finance.charge_paid"]
+requires = ["catalog_items.read", "deals.create", "deals.read", "deals.update", "finance.manage", "finance.read", "organizations.read", "organizations.update", "people.read", "people.update", "proposals.generate", "proposals.manage", "quotes.create", "quotes.read", "quotes.send", "quotes.update", "tasks.read"]
+operations = ["assignment.assign", "deals.move_pipeline", "deals.move_stage", "finance.charge_paid", "finance.record_payment", "forecast.deals", "forecast.summary", "goals.get", "goals.list", "leads.convert", "leads.disqualify", "leads.qualify", "line_items.list", "line_items.replace", "people.link_organization", "people.unlink_organization", "pricing.list", "pricing.resolve", "proposals.generate", "quotes.accept", "quotes.new_version", "quotes.send", "quotes.submit", "reports.list", "reports.run", "scoring.scores", "scoring.signal", "segments.get", "segments.list", "segments.members"]
 
 [[routes]]
 method = "POST"

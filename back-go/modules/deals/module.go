@@ -47,7 +47,7 @@ func extensions() []any {
 		deals.Financials(financials{}), deals.Lifecycle(lifecycle{}), deals.ProbabilityReader(probabilities{}), deals.CreditReader(credits{}),
 		deals.RenewalWriter(renewals{}), deals.RenewalReader(renewals{}),
 		summarySource, staleSource, salesWidget, stagesWidget, sourcesWidget, noticeSource, noticeTexts,
-		stageTrigger, wonTrigger, lostTrigger, rottingTime, rottingPlanner, moveAction,
+		rottingTime, stageTrigger, wonTrigger, lostTrigger, rottingPlanner, moveAction,
 	}
 	for _, more := range [][]any{noticeKinds, operations, movingHooks()} {
 		listed = append(listed, more...)

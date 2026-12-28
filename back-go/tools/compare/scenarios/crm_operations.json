@@ -1,0 +1,2585 @@
+{
+  "name": "crm_operations",
+  "steps": [
+    {
+      "name": "install crm_probe",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/wasm-runtime?acknowledge_conflicts=true&acknowledge_web_version=0.2.0",
+      "expect": -1,
+      "package": "crm_probe.aphelplugin"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Vê",
+        "permissions": [
+          {
+            "permission": "deals.read",
+            "scope": "own"
+          },
+          {
+            "permission": "people.read",
+            "scope": "own"
+          },
+          {
+            "permission": "quotes.read",
+            "scope": "own"
+          },
+          {
+            "permission": "organizations.read",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "ro": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{ro}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "ana": "user.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "bid": "user.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=deals.deal",
+      "expect": 200,
+      "save": {
+        "pi": "data.0.id",
+        "s1": "data.0.stages.0.id",
+        "s2": "data.0.stages.1.id",
+        "won": "data.0.stages.4.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": -1,
+      "body": {
+        "record_type": "deals.deal",
+        "name": "Outro",
+        "stages": [
+          {
+            "name": "Um"
+          },
+          {
+            "name": "Dois"
+          }
+        ]
+      },
+      "save": {
+        "p2": "data.id",
+        "p2s": "data.stages.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Alfa"
+      },
+      "save": {
+        "o": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Beta"
+      },
+      "save": {
+        "o2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Rita",
+        "email": "c@cliente.test",
+        "lifecycle_stage": "lead"
+      },
+      "save": {
+        "c": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Beto",
+        "email": "b@cliente.test",
+        "lifecycle_stage": "lead"
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Caio",
+        "email": "e@cliente.test",
+        "lifecycle_stage": "lead"
+      },
+      "save": {
+        "e": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Projeto",
+        "amount": "100",
+        "contact_id": "{{c}}",
+        "expected_close_date": "{{date:0}}"
+      },
+      "save": {
+        "d": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Segundo"
+      },
+      "save": {
+        "d2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Plano",
+        "code": "PLA",
+        "price": "100"
+      },
+      "save": {
+        "p": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 201,
+      "body": {
+        "name": "Lista",
+        "is_default": true
+      },
+      "save": {
+        "l": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{l}}/items",
+      "expect": 200,
+      "body": {
+        "items": [
+          {
+            "product_id": "{{p}}",
+            "unit_price": "90"
+          },
+          {
+            "product_id": "{{p}}",
+            "unit_price": "80",
+            "min_quantity": "10"
+          }
+        ]
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.link_organization",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.link_organization",
+        "input": {
+          "person_id": "x",
+          "organization_id": "{{o}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.link_organization",
+        "input": {
+          "person_id": "{{c}}",
+          "organization_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.unlink_organization",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.unlink_organization",
+        "input": {
+          "person_id": "x",
+          "organization_id": "{{o}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.unlink_organization",
+        "input": {
+          "person_id": "{{c}}",
+          "organization_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.link_organization",
+        "input": {
+          "person_id": "{{c}}",
+          "organization_id": "{{o}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.link_organization",
+        "input": {
+          "person_id": "{{c}}",
+          "organization_id": "{{o}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.link_organization",
+        "input": {
+          "person_id": "{{c}}",
+          "organization_id": "{{o2}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.unlink_organization",
+        "input": {
+          "person_id": "{{c}}",
+          "organization_id": "{{o}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.unlink_organization",
+        "input": {
+          "person_id": "{{c}}",
+          "organization_id": "{{o2}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.unlink_organization",
+        "input": {
+          "person_id": "{{c}}",
+          "organization_id": "{{o2}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "people.link_organization",
+        "input": {
+          "person_id": "{{c}}",
+          "organization_id": "{{o}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.list",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.list",
+        "input": {
+          "record_type": "zz.zz",
+          "record_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.list",
+        "input": {
+          "record_type": "deals.deal",
+          "record_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.list",
+        "input": {
+          "record_type": "deals.deal",
+          "record_id": "{{d}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.replace",
+        "input": {
+          "record_type": "deals.deal",
+          "record_id": "{{d}}",
+          "items": [
+            {}
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.replace",
+        "input": {
+          "record_type": "deals.deal",
+          "record_id": "{{d}}",
+          "items": [
+            {
+              "product_id": "{{p}}",
+              "quantity": 2
+            },
+            {
+              "name": "Livre",
+              "unit_price": "33.33",
+              "quantity": "1.5",
+              "discount_type": "percent",
+              "discount_value": 10,
+              "recurrence": "monthly",
+              "term_months": 12
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.list",
+        "input": {
+          "record_type": "deals.deal",
+          "record_id": "{{d}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.list",
+        "input": {
+          "record_type": "deals.deal",
+          "record_id": "{{d}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.replace",
+        "input": {
+          "record_type": "deals.deal",
+          "record_id": "{{d}}",
+          "items": []
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "line_items.replace",
+        "input": {
+          "record_type": "deals.deal",
+          "record_id": "{{d}}",
+          "items": [
+            {
+              "name": "Só",
+              "unit_price": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_stage",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_stage",
+        "input": {
+          "id": "x",
+          "stage_id": "{{s2}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_stage",
+        "input": {
+          "id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+          "stage_id": "{{s2}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_stage",
+        "input": {
+          "id": "{{d}}",
+          "stage_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_stage",
+        "input": {
+          "id": "{{d}}",
+          "stage_id": "{{s2}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_stage",
+        "input": {
+          "id": "{{d}}",
+          "stage_id": "{{s2}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_stage",
+        "input": {
+          "id": "{{d}}",
+          "stage_id": "{{s1}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_pipeline",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_pipeline",
+        "input": {
+          "id": "{{d2}}",
+          "pipeline_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_pipeline",
+        "input": {
+          "id": "{{d2}}",
+          "pipeline_id": "{{p2}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_pipeline",
+        "input": {
+          "id": "{{d2}}",
+          "pipeline_id": "{{pi}}",
+          "stage_id": "{{p2s}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "deals.move_pipeline",
+        "input": {
+          "id": "{{d2}}",
+          "pipeline_id": "{{pi}}",
+          "stage_id": "{{won}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{d2}}",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.summary",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.summary",
+        "input": {
+          "months": 3
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.summary",
+        "input": {
+          "months": 99
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.summary",
+        "input": {
+          "owner_id": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.summary",
+        "input": {
+          "owner_id": "{{ana}}",
+          "months": 1
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.summary",
+        "input": {
+          "months": 1
+        }
+      }
+    },
+    {
+      "sql": "UPDATE deals SET expected_close_date = '2027-05-10' WHERE id = '{{d}}'"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.deals",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.deals",
+        "input": {
+          "month": "2027-05"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.deals",
+        "input": {
+          "month": "2027-13"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.deals",
+        "input": {
+          "month": "2027-05",
+          "category": "commit"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.deals",
+        "input": {
+          "month": "2027-05",
+          "category": "zz"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "forecast.deals",
+        "input": {
+          "month": "2027-05",
+          "page": 0,
+          "per_page": 500
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/leads/disqualification-reasons",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": -1,
+      "body": {
+        "name": "Sem verba"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/automations/catalog",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.qualify",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.qualify",
+        "input": {
+          "contact_id": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.qualify",
+        "input": {
+          "contact_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.qualify",
+        "input": {
+          "contact_id": "{{c}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.qualify",
+        "input": {
+          "contact_id": "{{c}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.qualify",
+        "input": {
+          "contact_id": "{{b}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.disqualify",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.disqualify",
+        "input": {
+          "contact_id": "{{b}}",
+          "reason_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.convert",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.convert",
+        "input": {
+          "contact_id": "{{e}}",
+          "pipeline_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.convert",
+        "input": {
+          "contact_id": "{{e}}",
+          "pipeline_id": "{{pi}}",
+          "title": "Do lead",
+          "amount": "250.5"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "leads.convert",
+        "input": {
+          "contact_id": "{{e}}",
+          "pipeline_id": "{{pi}}"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 201,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "is_primary": true,
+        "criteria": [
+          {
+            "label": "Abriu",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Tem e-mail",
+            "kind": "profile",
+            "filter": {
+              "field": "email",
+              "operator": "is_not_empty"
+            },
+            "points": 5
+          }
+        ]
+      },
+      "save": {
+        "m": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.scores",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.scores",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.scores",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.signal",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.signal",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}",
+          "signal": "zz",
+          "source": "a"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.signal",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}",
+          "signal": "email_opened",
+          "source": " "
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.signal",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}",
+          "signal": "email_opened",
+          "source": "a:1"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.signal",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}",
+          "signal": "email_opened",
+          "source": "a:1"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.signal",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}",
+          "signal": "email_opened",
+          "source": "b"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.scores",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "scoring.scores",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.list",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.list",
+        "input": {
+          "currency": "usd"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.list",
+        "input": {
+          "active": true,
+          "search": "lis",
+          "per_page": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.list",
+        "input": {
+          "zz": 1
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.list",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.resolve",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.resolve",
+        "input": {
+          "product_id": "{{p}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.resolve",
+        "input": {
+          "product_id": "{{p}}",
+          "currency": "BRL"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.resolve",
+        "input": {
+          "product_id": "{{p}}",
+          "price_list_id": "{{l}}",
+          "quantity": "12"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.resolve",
+        "input": {
+          "product_id": "{{p}}",
+          "price_list_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.resolve",
+        "input": {
+          "product_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+          "currency": "BRL"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.resolve",
+        "input": {
+          "product_id": "{{p}}",
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.resolve",
+        "input": {
+          "product_id": "{{p}}",
+          "currency": "BRL",
+          "company_id": "{{o}}",
+          "quantity": 10,
+          "on": "2027-01-01"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "pricing.resolve",
+        "input": {
+          "product_id": "{{p}}",
+          "currency": "BRL",
+          "quantity": 0
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "organization",
+        "metric": "won_amount",
+        "period": "year",
+        "starts_on": "2027-05-20",
+        "target": "1000"
+      },
+      "save": {
+        "g": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "expect": 201,
+      "body": {
+        "owner_type": "user",
+        "user_id": "{{bid}}",
+        "metric": "won_count",
+        "period": "month",
+        "starts_on": "2027-05-20",
+        "target": "3"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.list",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.list",
+        "input": {
+          "owner_type": "user"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.list",
+        "input": {
+          "owner_type": "zz"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.list",
+        "input": {
+          "metric": "won_amount",
+          "progress": false
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.list",
+        "input": {
+          "active_on": "2027-05-21",
+          "per_page": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.list",
+        "input": {
+          "active_on": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.list",
+        "input": {
+          "user_id": "x"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.list",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.get",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.get",
+        "input": {
+          "id": "{{g}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.get",
+        "input": {
+          "id": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.get",
+        "input": {
+          "id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "goals.get",
+        "input": {
+          "id": "{{g}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "stage_id"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "count"
+            },
+            {
+              "fn": "sum",
+              "field": "amount"
+            }
+          ],
+          "period": {
+            "field": "created_at"
+          }
+        }
+      },
+      "save": {
+        "r": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.list",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.list",
+        "input": {
+          "record_type": "people.person"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.list",
+        "input": {
+          "record_type": "deals.deal",
+          "per_page": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.list",
+        "input": {
+          "page": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.run",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.run",
+        "input": {
+          "id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.run",
+        "input": {
+          "id": "{{r}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.run",
+        "input": {
+          "id": "{{r}}",
+          "preset": "this_month",
+          "compare_to_previous": true
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.run",
+        "input": {
+          "id": "{{r}}",
+          "from": "2026-01-01",
+          "to": "2025-01-01"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.run",
+        "input": {
+          "id": "{{r}}",
+          "preset": "zz"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "reports.run",
+        "input": {
+          "id": "{{r}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 201,
+      "body": {
+        "record_type": "people.person",
+        "name": "Com e-mail",
+        "filter": {
+          "field": "email",
+          "operator": "is_not_empty"
+        }
+      },
+      "save": {
+        "sg": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.list",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.list",
+        "input": {
+          "record_type": "people.person",
+          "counts": true
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.list",
+        "input": {
+          "record_type": "zz.zz"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.list",
+        "input": {
+          "per_page": 0
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.get",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.get",
+        "input": {
+          "id": "{{sg}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.get",
+        "input": {
+          "id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.members",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.members",
+        "input": {
+          "id": "{{sg}}",
+          "sort": "-first_name",
+          "per_page": 2
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.members",
+        "input": {
+          "id": "{{sg}}",
+          "filter": {
+            "field": "first_name",
+            "operator": "eq",
+            "value": "Rita"
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.members",
+        "input": {
+          "id": "{{sg}}",
+          "search": "beto",
+          "archived": "only"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.members",
+        "input": {
+          "id": "{{sg}}",
+          "sort": "zz"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "segments.members",
+        "input": {
+          "id": "{{sg}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "assignment.assign",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "assignment.assign",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 201,
+      "body": {
+        "name": "Rodízio",
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "members": [
+          {
+            "user_id": "{{bid}}"
+          },
+          {
+            "user_id": "{{ana}}"
+          }
+        ]
+      },
+      "save": {
+        "ru": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "assignment.assign",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "assignment.assign",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}",
+          "idempotency_key": "k1"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "assignment.assign",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}",
+          "idempotency_key": "k1"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "assignment.assign",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}",
+          "rule": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "assignment.assign",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "{{c}}",
+          "rule": "{{ru}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "assignment.assign",
+        "input": {
+          "record_type": "people.person",
+          "record_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "assignment.assign",
+        "input": {
+          "record_type": "deals.deal",
+          "record_id": "{{d}}"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "proposals.generate",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "proposals.generate",
+        "input": {
+          "deal_id": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "proposals.generate",
+        "input": {
+          "deal_id": "{{d}}",
+          "template_id": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "proposals.generate",
+        "input": {
+          "deal_id": "{{d}}",
+          "template_key": "nada"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "proposals.generate",
+        "input": {
+          "deal_id": "{{d}}",
+          "template_key": " proposta_comercial "
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "proposals.generate",
+        "input": {
+          "deal_id": "{{d}}",
+          "quote_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "proposals.generate",
+        "input": {
+          "deal_id": "{{d}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "proposals.generate",
+        "input": {
+          "deal_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/quotes",
+      "expect": 201,
+      "body": {
+        "deal_id": "{{d}}",
+        "title": "Cotação",
+        "items": [
+          {
+            "name": "Serviço",
+            "unit_price": "50",
+            "quantity": 2
+          }
+        ]
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/quotes",
+      "expect": 201,
+      "body": {
+        "deal_id": "{{d}}",
+        "title": "Vazia"
+      },
+      "save": {
+        "qv": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.submit",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.submit",
+        "input": {
+          "id": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.submit",
+        "input": {
+          "id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.submit",
+        "input": {
+          "id": "{{qv}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.submit",
+        "input": {
+          "id": "{{q}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.send",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.send",
+        "input": {
+          "id": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.send",
+        "input": {
+          "id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.send",
+        "input": {
+          "id": "{{qv}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.send",
+        "input": {
+          "id": "{{q}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.accept",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.accept",
+        "input": {
+          "id": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.accept",
+        "input": {
+          "id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.accept",
+        "input": {
+          "id": "{{qv}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.accept",
+        "input": {
+          "id": "{{q}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.new_version",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.new_version",
+        "input": {
+          "id": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.new_version",
+        "input": {
+          "id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.new_version",
+        "input": {
+          "id": "{{qv}}"
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.new_version",
+        "input": {
+          "id": "{{q}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "proposals.generate",
+        "input": {
+          "deal_id": "{{d}}",
+          "quote_id": "{{q}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.submit",
+        "input": {
+          "id": "{{q}}",
+          "comment": "Vai"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.submit",
+        "input": {
+          "id": "{{q}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.send",
+        "input": {
+          "id": "{{q}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.send",
+        "input": {
+          "id": "{{q}}",
+          "to": [
+            {
+              "address": "torto"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.accept",
+        "input": {
+          "id": "{{q}}",
+          "name": " Cliente ",
+          "email": "c@cliente.test",
+          "note": "ok"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.accept",
+        "input": {
+          "id": "{{q}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "quotes.new_version",
+        "input": {
+          "id": "{{q}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/quotes?include_versions=true",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{d}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

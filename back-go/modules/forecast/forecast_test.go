@@ -58,7 +58,7 @@ func TestSummaryFillsEveryMonth(t *testing.T) {
 	if shown.Months[2].Month != "2027-01" || shown.Months[0].Forecast.String() != "50" || shown.Months[1].Won.Count != 2 || shown.Months[2].Won.Count != 0 {
 		t.Errorf("%+v", shown.Months)
 	}
-	if shown.Totals.Forecast.String() != "90" || shown.Totals.Categories[1].Count != 1 || shown.Totals.Won.Amount.String() != "7" {
+	if shown.Totals.Forecast.String() != "90" || (*shown.Totals.Categories)[1].Count != 1 || shown.Totals.Won.Amount.String() != "7" {
 		t.Errorf("%+v", shown.Totals)
 	}
 	if hidden := settings.summarize(from, 1, nil, nil); hidden.Totals.Won != nil || hidden.Months[0].Won != nil {

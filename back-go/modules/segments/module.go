@@ -118,7 +118,7 @@ type identified struct {
 type membersInput struct {
 	module.Window
 	ID       string          `json:"id"`
-	Filter   json.RawMessage `json:"filter"`
+	Filter   json.RawMessage `json:"filter,default"`
 	Sort     *string         `json:"sort"`
 	Search   *string         `json:"search"`
 	Archived *string         `json:"archived"`
