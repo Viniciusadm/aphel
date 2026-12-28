@@ -1,0 +1,22 @@
+{
+  "passwords": [
+    {
+      "hash": "$argon2id$v=19$m=19456,t=2,p=1$ff6ekXA88E88Ib3fwzJ1CA$G+pjSPBp9EgP66b3H+OmnWpdH/qYCHdnGKwW/EfMbH4",
+      "password": "correta 123"
+    },
+    {
+      "hash": "$argon2id$v=19$m=19456,t=2,p=1$my1d4XK+e18f8IP82/DGgQ$U9Yq/HaeP+Sdvl6+px59PZBJjH/XoNJnAZiKtL/d5Ag",
+      "password": "ação çãõ 🔐"
+    },
+    {
+      "hash": "$argon2id$v=19$m=19456,t=2,p=1$QlFNhOqRyyk/Y3ysYG7SSw$oH0fJfbFSKKTJbMc08c0Nkq+cv0F14GXquqtIc+N0dA",
+      "password": " espaços "
+    }
+  ],
+  "tokens": [
+    {
+      "digest": "4c7eb450c2a7a256449a52f242e45b148aa60f34fb469733f41c0ff17b838ded",
+      "token": "59498e90701bf82783feb64e0141462c1266c068154f77c8a2b4242074fa5401"
+    }
+  ]
+}
