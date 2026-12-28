@@ -182,20 +182,29 @@ func (s *Side) stop() {
 }
 
 func (c *Comparison) observeIdle(ctx context.Context) error {
-	if err := c.log.restart(ctx); err != nil {
-		return err
-	}
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	case <-time.After(idleObservation):
-	}
-	for _, side := range c.sides {
-		statements, err := c.log.read(ctx, side.server.User)
-		if err != nil {
+	var seen [2]map[string]bool
+	for window := range seen {
+		if err := c.log.restart(ctx); err != nil {
 			return err
 		}
-		for statement := range statements {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(idleObservation):
+		}
+		seen[window] = map[string]bool{}
+		for _, side := range c.sides {
+			statements, err := c.log.read(ctx, side.server.User)
+			if err != nil {
+				return err
+			}
+			for statement := range statements {
+				seen[window][statement] = true
+			}
+		}
+	}
+	for statement := range seen[1] {
+		if seen[0][statement] {
 			c.idle[statement] = true
 		}
 	}

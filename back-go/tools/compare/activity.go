@@ -57,7 +57,7 @@ func (l *StatementLog) restart(ctx context.Context) error {
 	if err := executeAll(ctx, l.db, "SET GLOBAL general_log = ON"); err != nil {
 		return err
 	}
-	return l.db.QueryRowContext(ctx, "SELECT CAST(NOW(6) AS CHAR)").Scan(&l.since)
+	return l.db.QueryRowContext(ctx, "SELECT CAST(UTC_TIMESTAMP(6) AS CHAR)").Scan(&l.since)
 }
 
 func (l *StatementLog) stop(ctx context.Context) error {
