@@ -1438,58 +1438,6 @@
 			}
 		]
 	},
-	"notes": {
-		"description": "Notes attached to records, with mentions and private notes",
-		"tables": [
-			"notes"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create notes",
-				"file": "0001_create_notes.sql"
-			},
-			{
-				"version": 2,
-				"description": "add note threads",
-				"file": "0002_add_note_threads.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "notes.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "notes.create",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "notes.update",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "notes.delete",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"validation_rules": {
 		"tables": [
 			"validation_rules",

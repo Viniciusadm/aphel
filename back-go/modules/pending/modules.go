@@ -124,16 +124,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "notes", Name: "Notes", Required: false,
-		After: []string{"timeline", "search", "followers", "dashboard", "privacy", "automations", "duplicates"},
-		Permissions: []access.Definition{
-			{Permission: "notes.read", RecordScoped: true},
-			{Permission: "notes.create", RecordScoped: true},
-			{Permission: "notes.update", RecordScoped: true},
-			{Permission: "notes.delete", RecordScoped: true},
-		},
-	},
-	{
 		Key: "reminders", Name: "Reminders", Required: false,
 		After: []string{"tasks"},
 	},
