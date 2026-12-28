@@ -19,10 +19,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "forecast", Name: "Forecast", Required: false,
-		Requires: []string{"deals"},
-	},
-	{
 		Key: "reports", Name: "Reports", Required: false,
 	},
 	{

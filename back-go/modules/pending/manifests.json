@@ -102,16 +102,6 @@
 			}
 		]
 	},
-	"forecast": {
-		"description": "Revenue forecast per month from open deals, with the organization method, categories and horizon",
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create forecast settings",
-				"file": "0001_create_forecast_settings.sql"
-			}
-		]
-	},
 	"goals": {
 		"description": "Sales goals per user, team or organization (won amount, won deals, completed tasks, new people) and their progress",
 		"tables": [
