@@ -51,6 +51,7 @@ import (
 	"aphel/modules/notes"
 	"aphel/modules/notifications"
 	"aphel/modules/objects"
+	"aphel/modules/org_export"
 	"aphel/modules/organizations"
 	"aphel/modules/pending"
 	"aphel/modules/people"
@@ -86,7 +87,7 @@ import (
 var scripts embed.FS
 
 func All() []module.Module {
-	declared := append(slices.Clone(pending.Modules), ai.Module, approvals.Module, assignment.Module, assistant.Module, automations.Module, booking.Module, bots.Module, bulk_actions.Module, business_calendar.Module, calendar.Module, catalog_items.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, customer_portal.Module, dashboard.Module, deals.Module, deals_revenue.Module, dependencies.Module, document_library.Module, documents.Module, duplicates.Module, email.Module, enrichment.Module, esign.Module, exports.Module, favorites.Module, followers.Module, forecast.Module, forms.Module, formulas.Module, goals.Module, google.Module, imports.Module, integrations.Module, knowledge.Module, leads.Module, line_items.Module, media.Module, messaging.Module, microsoft.Module, money.Module, notes.Module, notifications.Module, objects.Module, organizations.Module, people.Module, pricing.Module, privacy.Module, publication.Module, record_layouts.Module, reminders.Module, reports.Module, saved_views.Module, scoring.Module, search.Module, segments.Module, sequences.Module, service_catalog.Module, site.Module, sla.Module, sso.Module, tagging.Module, tasks.Module, telephony.Module, tickets.Module, timeline.Module, trash.Module, validation_rules.Module, wasm_runtime.Module, webhooks.Module, whatsapp.Module, workflow.Module)
+	declared := append(slices.Clone(pending.Modules), ai.Module, approvals.Module, assignment.Module, assistant.Module, automations.Module, booking.Module, bots.Module, bulk_actions.Module, business_calendar.Module, calendar.Module, catalog_items.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, customer_portal.Module, dashboard.Module, deals.Module, deals_revenue.Module, dependencies.Module, document_library.Module, documents.Module, duplicates.Module, email.Module, enrichment.Module, esign.Module, exports.Module, favorites.Module, followers.Module, forecast.Module, forms.Module, formulas.Module, goals.Module, google.Module, imports.Module, integrations.Module, knowledge.Module, leads.Module, line_items.Module, media.Module, messaging.Module, microsoft.Module, money.Module, notes.Module, notifications.Module, objects.Module, org_export.Module, organizations.Module, people.Module, pricing.Module, privacy.Module, publication.Module, record_layouts.Module, reminders.Module, reports.Module, saved_views.Module, scoring.Module, search.Module, segments.Module, sequences.Module, service_catalog.Module, site.Module, sla.Module, sso.Module, tagging.Module, tasks.Module, telephony.Module, tickets.Module, timeline.Module, trash.Module, validation_rules.Module, wasm_runtime.Module, webhooks.Module, whatsapp.Module, workflow.Module)
 	for index := range declared {
 		declared[index].Migrations = slices.Clone(declared[index].Migrations)
 		for step := range declared[index].Migrations {

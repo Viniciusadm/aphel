@@ -32,27 +32,6 @@
 		]
 	},
 	"objects": {},
-	"org_export": {
-		"description": "Full export of the organization (zip with records, relationships, files, configuration and manifest) and its restoration",
-		"tables": [
-			"organization_exports"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create organization exports",
-				"file": "0001_create_organization_exports.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "organization.export",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"quotes": {
 		"description": "Quotes of deals: versions, items, discounts and taxes, approval, sending, the signed public page and acceptance",
 		"tables": [

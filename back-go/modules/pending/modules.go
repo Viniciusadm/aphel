@@ -19,12 +19,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "org_export", Name: "Full export", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "organization.export", RecordScoped: false},
-		},
-	},
-	{
 		Key: "quotes", Name: "Quotes", Required: false,
 		Extensions: []any{module.PublicPath("quote")},
 		Requires:   []string{"documents", "workflow", "deals"},
