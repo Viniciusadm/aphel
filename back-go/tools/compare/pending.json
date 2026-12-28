@@ -4,8 +4,7 @@
     "publication.approvals",
     "quotes.approvals",
     "renewals.notifications",
-    "reports.deal_stage_history",
-    "sequences.exits"
+    "reports.deal_stage_history"
   ],
   "tables": [
     "plugins_compiled"
