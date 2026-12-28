@@ -29,6 +29,7 @@ type Comparison struct {
 	log      *StatementLog
 	sides    [2]*Side
 	matcher  *Matcher
+	service  *Service
 	idle     map[string]bool
 	reported map[string]bool
 	cancel   context.CancelFunc
@@ -63,6 +64,9 @@ func newComparison(ctx context.Context, db *sql.DB, options Options) (*Compariso
 			reference: index == 0,
 		}
 		c.sides[index].inherit(prepared)
+	}
+	if c.service, err = newService(c.sides); err != nil {
+		return nil, err
 	}
 	err = c.both(func(_ int, side *Side) error {
 		if err := restoreDatabase(ctx, db, options.base(), side.schema); err != nil {
@@ -236,6 +240,9 @@ func (c *Comparison) play(ctx context.Context, scenario Scenario) error {
 }
 
 func (c *Comparison) step(ctx context.Context, step Step) error {
+	if step.Answers != nil {
+		return c.prepareAnswers(step)
+	}
 	var differences []Difference
 	activity, err := c.observe(ctx, func() (err error) {
 		if step.SQL != "" {
@@ -259,7 +266,7 @@ func (c *Comparison) step(ctx context.Context, step Step) error {
 	if err != nil {
 		return err
 	}
-	differences = append(differences, c.unreported(stored)...)
+	differences = append(append(differences, c.exchanged()...), c.unreported(stored)...)
 	if step.sent() {
 		differences = append(differences, c.countQueries(step, activity)...)
 	}

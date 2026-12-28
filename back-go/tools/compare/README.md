@@ -12,6 +12,7 @@ go run ./compare -left <rust binary> -right <go binary> -work <folder> -mysql 12
 - `"save": {"id": "data.id"}` keeps a value of the answer for the next steps; `"Location:state"` takes a parameter of the redirect.
 - `{"worker": true}` starts the worker on both sides and waits for the queue to empty. Schedules are disabled.
 - `{"sql": "INSERT ..."}` runs one statement on both databases, to prepare what no route writes, such as a scheduled job or an old date.
+- `{"answers": [{"text": "..."}, {"object": {...}}, {"tools": [...]}, {"status": 500, "body": {...}}]}` queues what the fake external service answers next. Its address is `{{service}}` and the key that tells the sides apart is `{{service_key}}`. It speaks as an Anthropic or OpenAI-compatible provider by path, and what each side sent to it is compared.
 - Generated ids are tied in pairs: an id of the left must always correspond to the same id of the right. Times may differ by 10 seconds.
 - `50` and `50.0` are the same number.
 - More queries on the right is a difference. Fewer is not.

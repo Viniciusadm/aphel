@@ -29,6 +29,7 @@ type Step struct {
 	Save    map[string]string `json:"save"`
 	Worker  bool              `json:"worker"`
 	SQL     string            `json:"sql"`
+	Answers json.RawMessage   `json:"answers"`
 }
 
 func loadScenario(path string) (Scenario, error) {
@@ -50,7 +51,7 @@ func loadScenario(path string) (Scenario, error) {
 	return scenario, nil
 }
 
-func (s Step) sent() bool { return !s.Worker && s.SQL == "" }
+func (s Step) sent() bool { return !s.Worker && s.SQL == "" && s.Answers == nil }
 
 func (s Step) title() string {
 	switch {
@@ -60,6 +61,8 @@ func (s Step) title() string {
 		return "worker"
 	case s.SQL != "":
 		return "sql"
+	case s.Answers != nil:
+		return "answers"
 	}
 	return s.Method + " " + s.Path
 }
