@@ -210,7 +210,9 @@ func (t *Table[T]) written(row *T, chosen func(column) bool) (names []string, ar
 	return names, arguments, nil
 }
 
-func absent(value reflect.Value) bool { return value.Kind() == reflect.Pointer && value.IsNil() }
+func absent(value reflect.Value) bool {
+	return (value.Kind() == reflect.Pointer || value.Kind() == reflect.Interface) && value.IsNil()
+}
 
 func (t *Table[T]) Touch(row *T, now time.Time, created bool) {
 	value := reflect.ValueOf(row).Elem()

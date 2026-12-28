@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
+	"aphel/access"
 	"aphel/clock"
 	"aphel/fault"
 	"aphel/fields"
@@ -40,6 +41,15 @@ func ReadBody(entity *record.Entity, content json.RawMessage) (*Input, error) {
 }
 
 func Load(ctx context.Context, entity *record.Entity, id string) (record.Values, error) {
+	if known, ok := entity.Handler.(*Kind); ok && known.Guard != nil {
+		scope, err := access.From(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if err := known.Guard(scope, entity.Read); err != nil {
+			return nil, err
+		}
+	}
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return nil, err

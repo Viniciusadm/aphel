@@ -27,6 +27,10 @@ func Rows(ctx context.Context, kind string, wanted *query.Query) ([]record.Value
 	if err != nil || !enabled {
 		return nil, 0, err
 	}
+	if known, native := entity.Handler.(*Kind); native && known.Search != nil {
+		searched := *wanted
+		searched.Search, wanted = known.Search(wanted.Search), &searched
+	}
 	ids, total, err := query.List(ctx, entity, wanted)
 	if err != nil {
 		return nil, 0, err

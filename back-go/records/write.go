@@ -140,7 +140,7 @@ func allowed(ctx context.Context, entity *record.Entity, permission access.Permi
 	if err != nil {
 		return nil, err
 	}
-	return kind, scope.Require(permission)
+	return kind, kind.require(scope, permission)
 }
 
 func changeable(ctx context.Context, tx *database.Tx, kind *Kind, entity *record.Entity, permission access.Permission, written string) (*record.Snapshot, error) {
@@ -228,7 +228,7 @@ func (w *writing) normalize(ctx context.Context, tx *database.Tx) error {
 	references := map[string][]string{}
 	for index := range w.set.Fields {
 		known := &w.set.Fields[index]
-		if known.System == nil || !known.System.Writable() {
+		if known.System == nil || !known.System.Writable() || keeps(w.draft.Entity, known.Key) {
 			continue
 		}
 		value, given := w.draft.Values[known.Key]
@@ -239,14 +239,14 @@ func (w *writing) normalize(ctx context.Context, tx *database.Tx) error {
 		if unchanged {
 			continue
 		}
-		parsed, err := known.Parse(value)
+		parsed, err := w.kind.parse(known, value)
 		switch {
 		case err != nil:
 			w.problems.Check(known.Key, w.problem(known, err))
 		case parsed == nil && known.Required:
 			w.problems.Check(known.Key, field.Required)
 		default:
-			w.draft.Values[known.Key] = known.JSON(parsed)
+			w.draft.Values[known.Key] = parsed
 			if target := referenced(known); target != "" && parsed != nil {
 				references[target] = append(references[target], known.Key)
 			}
@@ -343,17 +343,24 @@ func (w *writing) checkAccess(ctx context.Context) error {
 }
 
 func (w *writing) prepareCustom(ctx context.Context, tx *database.Tx) (*fields.Prepared, error) {
-	if !w.draft.Entity.Generic && len(w.problems) > 0 {
+	if !w.draft.Entity.Generic && !w.kind.Together && len(w.problems) > 0 {
 		return nil, w.failure()
 	}
 	var current record.Values
 	if w.draft.Before != nil {
 		current = w.draft.Before.Custom
 	}
-	return fields.Prepare(ctx, tx, &fields.Input{
+	prepared, err := fields.Prepare(ctx, tx, &fields.Input{
 		Entity: w.draft.Entity, Record: w.draft.Record, Mode: w.draft.Mode,
 		Values: w.draft.Custom, Current: current, System: w.draft.Values,
 	})
+	if err != nil || !w.kind.Together {
+		return prepared, err
+	}
+	if w.problems = append(w.problems, prepared.Problems...); len(w.problems) > 0 {
+		return nil, w.failure()
+	}
+	return prepared, nil
 }
 
 func (w *writing) changes(values record.Values) []change.Field {
@@ -450,7 +457,7 @@ func Between(entity *record.Entity, before, after record.Values) []change.Field 
 	maps.Copy(names, after)
 	changes := []change.Field{}
 	for _, name := range slices.Sorted(maps.Keys(names)) {
-		if slices.Contains(unaudited, name) || reflect.DeepEqual(before[name], after[name]) {
+		if slices.Contains(unaudited, name) || keeps(entity, name) || reflect.DeepEqual(before[name], after[name]) {
 			continue
 		}
 		if known := entity.Field(name); known != nil && known.Sensitive {

@@ -136,13 +136,16 @@ type Related struct {
 	Type   string
 }
 
-const defaultRestoreOrder = 6
+const (
+	RestoredFirst       = -1
+	defaultRestoreOrder = 6
+)
 
 func (e *Entity) Name() string { return cmp.Or(e.Key, e.Type) }
 
 func (e *Entity) Events(verb string) string { return cmp.Or(e.Event, e.Type) + "." + verb }
 
-func (e *Entity) Restores() int { return cmp.Or(e.RestoreOrder, defaultRestoreOrder) }
+func (e *Entity) Restores() int { return max(0, cmp.Or(e.RestoreOrder, defaultRestoreOrder)) }
 
 func (e *Entity) Has(trait string) bool {
 	_, found := e.Traits[trait]

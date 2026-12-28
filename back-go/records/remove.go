@@ -118,10 +118,8 @@ func ArchiveIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id s
 	verb := archivedVerb
 	if !archived {
 		verb = unarchivedVerb
-		if entity.Generic {
-			if err := Restored(ctx, tx, entity, subject); err != nil {
-				return err
-			}
+		if err := Restored(ctx, tx, entity, subject); err != nil {
+			return err
 		}
 	}
 	changed := change.Field{Field: "archived_at", Old: kind.moment(previous), New: kind.moment(moment)}

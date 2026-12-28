@@ -1,5 +1,7 @@
 package fault
 
+import "slices"
+
 type Problems []Violation
 
 func (p *Problems) Check(field, problem string) {
@@ -13,4 +15,8 @@ func (p Problems) Failure(message string) error {
 		return nil
 	}
 	return Fields(message, p...)
+}
+
+func (p Problems) On(field string) bool {
+	return slices.ContainsFunc(p, func(known Violation) bool { return known.Field == field })
 }

@@ -2,6 +2,7 @@ package module
 
 import (
 	"fmt"
+	"reflect"
 	"slices"
 	"strings"
 )
@@ -49,13 +50,16 @@ func (h *Hook[A]) Info() HookInfo {
 }
 
 func (a *App) checkContracts() error {
-	owners, names := map[string]string{}, map[string]bool{}
+	owners, known := map[string]string{}, map[string]Contract{}
 	for _, declared := range a.modules {
 		for _, contract := range declared.Contracts {
-			if names[contract.Name] {
-				return fmt.Errorf("contract %s is registered twice", contract.Name)
+			if same, repeated := known[contract.Name]; repeated {
+				if !reflect.DeepEqual(same, contract) {
+					return fmt.Errorf("contract %s is registered twice", contract.Name)
+				}
+				continue
 			}
-			names[contract.Name] = true
+			known[contract.Name] = contract
 			for _, key := range contract.Keys {
 				if key.Kind != EventKey && !strings.HasPrefix(key.Key, strings.ReplaceAll(contract.Name, "-", "_")+".") {
 					return fmt.Errorf("key %s does not belong to contract %s", key.Key, contract.Name)

@@ -182,6 +182,12 @@ func (a *attempts) failure() error {
 	return nil
 }
 
+func (a Access) Check(path string) error {
+	var refusals attempts
+	refusals.refuse(a, path)
+	return refusals.failure()
+}
+
 func refused(code, message string, problems fault.Problems) error {
 	SortProblems(problems)
 	failure := fault.Fields(message, problems...)

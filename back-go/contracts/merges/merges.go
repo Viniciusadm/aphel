@@ -51,3 +51,30 @@ func UseDuplicate(choices map[string]bool, key string, primaryEmpty, duplicateEm
 	}
 	return primaryEmpty && !duplicateEmpty
 }
+
+type Duplicate struct {
+	RecordID string   `json:"record_id"`
+	Title    string   `json:"title"`
+	Rules    []string `json:"rules"`
+}
+
+type Detector interface {
+	Detect(ctx context.Context, recordType, id string) []Duplicate
+	Survivor(ctx context.Context, recordType, id string) (string, error)
+}
+
+func PossibleDuplicates(ctx context.Context, recordType, id string) ([]Duplicate, error) {
+	detector, enabled, err := module.Provider[Detector](ctx)
+	if err != nil || !enabled {
+		return []Duplicate{}, err
+	}
+	return append([]Duplicate{}, detector.Detect(ctx, recordType, id)...), nil
+}
+
+func SurvivorOf(ctx context.Context, recordType, id string) (string, error) {
+	detector, enabled, err := module.Provider[Detector](ctx)
+	if err != nil || !enabled {
+		return "", err
+	}
+	return detector.Survivor(ctx, recordType, id)
+}

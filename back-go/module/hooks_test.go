@@ -76,10 +76,14 @@ func TestOperations(t *testing.T) {
 
 func TestContractsOwnTheirKeys(t *testing.T) {
 	key := ContractKey{Key: "hello.greet", Kind: OperationKey}
-	for _, wrong := range [][]Contract{{{Name: "other", Version: "1.0.0", Keys: []ContractKey{key}}}, {{Name: "hello", Version: "1.0.0"}, {Name: "hello", Version: "1.0.0"}}} {
+	for _, wrong := range [][]Contract{{{Name: "other", Version: "1.0.0", Keys: []ContractKey{key}}}, {{Name: "hello", Version: "1.0.0"}, {Name: "hello", Version: "1.1.0"}}} {
 		if _, err := NewApp(Module{Key: "a", Contracts: wrong}); err == nil {
 			t.Errorf("accepted %+v", wrong)
 		}
+	}
+	shared := []Contract{{Name: "hello", Version: "1.0.0", Keys: []ContractKey{key}}}
+	if _, err := NewApp(Module{Key: "a", Contracts: shared}, Module{Key: "b", Contracts: shared}); err != nil {
+		t.Errorf("two modules may implement one contract: %v", err)
 	}
 	app, err := NewApp(Module{Key: "a", Contracts: []Contract{{Name: "hello", Version: "2.1.0", Keys: []ContractKey{key}}}})
 	if err != nil || !app.Provides("hello@2") || app.Provides("hello@1") {

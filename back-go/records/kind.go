@@ -3,6 +3,8 @@ package records
 import (
 	"context"
 	"encoding/json"
+	"slices"
+	"strings"
 	"time"
 
 	"aphel/access"
@@ -11,6 +13,8 @@ import (
 	"aphel/database"
 	"aphel/fault"
 	"aphel/field"
+	"aphel/fields"
+	"aphel/payload"
 	"aphel/record"
 )
 
@@ -26,18 +30,57 @@ const (
 )
 
 type Kind struct {
-	Invalid string
-	Missing func() error
-	Denied  func(permission access.Permission) error
-	Wording map[string]string
-	Prepare func(ctx context.Context, tx *database.Tx, draft *record.Draft, problems *fault.Problems) (stored record.WriteHook, err error)
-	Columns func(ctx context.Context, draft *record.Draft, custom []change.Field) map[string]any
-	Storing func(ctx context.Context, tx *database.Tx, draft *record.Draft) error
-	Removed record.WriteHook
-	Payload func(verb string, write *record.Write) any
-	Moment  func(time.Time) string
-	Body    func(entity *record.Entity, content json.RawMessage) (*Input, error)
-	Show    func(ctx context.Context, entity *record.Entity, ids []string) ([]record.Values, error)
+	Invalid  string
+	Together bool
+	Missing  func() error
+	Denied   func(permission access.Permission) error
+	Wording  map[string]string
+	Parsers  map[string]Parser
+	Kept     []string
+	Guard    func(scope *access.Scope, permission access.Permission) error
+	Search   func(term string) string
+	Prepare  func(ctx context.Context, tx *database.Tx, draft *record.Draft, problems *fault.Problems) (stored record.WriteHook, err error)
+	Columns  func(ctx context.Context, draft *record.Draft, custom []change.Field) map[string]any
+	Storing  func(ctx context.Context, tx *database.Tx, draft *record.Draft) error
+	Removed  record.WriteHook
+	Payload  func(verb string, write *record.Write) any
+	Moment   func(time.Time) string
+	Body     func(entity *record.Entity, content json.RawMessage) (*Input, error)
+	Show     func(ctx context.Context, entity *record.Entity, ids []string) ([]record.Values, error)
+}
+
+type Parser func(text string) (any, error)
+
+func (k *Kind) parse(known *fields.Resolved, value any) (any, error) {
+	parser := k.Parsers[known.Key]
+	if parser == nil {
+		parsed, err := known.Parse(value)
+		return known.JSON(parsed), err
+	}
+	if field.Empty(value) {
+		return nil, nil
+	}
+	written, ok := value.(string)
+	if !ok {
+		content, err := payload.Encode(value)
+		if err != nil {
+			return nil, err
+		}
+		written = string(content)
+	}
+	return parser(strings.TrimSpace(written))
+}
+
+func (k *Kind) require(scope *access.Scope, permission access.Permission) error {
+	if k.Guard != nil {
+		return k.Guard(scope, permission)
+	}
+	return scope.Require(permission)
+}
+
+func keeps(entity *record.Entity, key string) bool {
+	kind, native := entity.Handler.(*Kind)
+	return native && slices.Contains(kind.Kept, key)
 }
 
 func kindOf(entity *record.Entity) (*Kind, error) {

@@ -39,3 +39,11 @@ func EmailEngagementFields() []record.Field {
 		{Key: "last_contacted_by", Labels: field.Localized("Last contacted by", "Último contato por"), Type: field.User},
 	}
 }
+
+func EmailEngagementKeys() []string {
+	var keys []string
+	for _, known := range EmailEngagementFields() {
+		keys = append(keys, known.Key)
+	}
+	return keys
+}

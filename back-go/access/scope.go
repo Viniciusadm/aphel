@@ -120,6 +120,16 @@ type Visibility struct {
 	Shares  Shares
 }
 
+func (s *Scope) RequireOrganization(permission Permission) error {
+	if err := s.Require(permission); err != nil {
+		return err
+	}
+	if reach, _ := s.ReachOf(permission); reach != Organization {
+		return fault.New(fault.Forbidden, CodePermissionDenied, "you are not allowed to change this record")
+	}
+	return nil
+}
+
 func (s *Scope) Visible(permission Permission) (Visibility, error) {
 	if err := s.Require(permission); err != nil {
 		return Visibility{}, err
