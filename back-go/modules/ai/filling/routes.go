@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"aphel/access"
+	"aphel/contracts/aifields"
 	"aphel/httpapi"
 	"aphel/payload"
 	"aphel/records"
@@ -17,18 +18,6 @@ const (
 	usualSuggestions = 50
 	mostSuggestions  = 200
 )
-
-type fillRequest struct {
-	_     payload.Strict
-	Type  string   `json:"record_type"`
-	ID    string   `json:"record_id"`
-	Text  *string  `json:"text"`
-	Files []string `json:"file_ids,default"`
-}
-
-type queued struct {
-	Queued bool `json:"queued"`
-}
 
 func Routes(r *httpapi.Group) {
 	r.Get("/ai-fields/rules", listing(manage, rulesShown))
@@ -107,12 +96,12 @@ func answerSuggestions(w http.ResponseWriter, r *http.Request) error {
 }
 
 func answerFill(w http.ResponseWriter, r *http.Request) error {
-	input, err := httpapi.Body[fillRequest](w, r)
+	input, err := httpapi.Body[aifields.FillRequest](w, r)
 	if err != nil {
 		return err
 	}
 	ctx := r.Context()
-	wanted, err := input.command(ctx, byHand)
+	wanted, err := commandOf(ctx, &input, byHand)
 	if err != nil {
 		return err
 	}
@@ -123,7 +112,7 @@ func answerFill(w http.ResponseWriter, r *http.Request) error {
 	return httpapi.Respond(w, http.StatusOK)(latest(ctx, input.Type, input.ID))
 }
 
-func (r *fillRequest) command(ctx context.Context, trigger string) (*command, error) {
+func commandOf(ctx context.Context, r *aifields.FillRequest, trigger string) (*command, error) {
 	subject, err := records.Accessible(ctx, r.Type, r.ID, records.Updating)
 	if err != nil {
 		return nil, err

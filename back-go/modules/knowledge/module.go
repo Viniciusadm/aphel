@@ -40,7 +40,7 @@ var Module = module.Module{
 		&aiknowledge.Source{Items: allItems, ForMessage: itemsFor},
 		section{},
 		&configuration.References{Kind: article, PackageKeys: packageKeys, Keys: referenceKeys},
-		module.Handle(searchKnowledge, module.Spec{
+		module.Handle(aiknowledge.Search, module.Spec{
 			Description: "Search the published knowledge base articles the actor can read: { query, limit? (1-10, default 5) } -> { mode: meaning|text, items: [{ article_id, title, excerpt, score }] }",
 			Permission:  canRead, Effect: module.Reads, AI: true, Labels: field.Localized("Knowledge base search", "Busca na base de conhecimento"),
 			Input: inputSchema, Output: outputSchema,
@@ -58,5 +58,5 @@ func answerSearch(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	return httpapi.Respond(w, http.StatusOK)(find(r.Context(), searchInput{Query: wanted.Q, Limit: wanted.Limit}))
+	return httpapi.Respond(w, http.StatusOK)(find(r.Context(), aiknowledge.SearchInput{Query: wanted.Q, Limit: wanted.Limit}))
 }

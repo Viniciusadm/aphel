@@ -30,7 +30,7 @@ func Extensions() []any {
 	}
 }
 
-var fillOperation = module.Handle(module.Operation[fillRequest, queued]{Key: aifields.FillTask}, module.Spec{
+var fillOperation = module.Handle(aifields.Fill, module.Spec{
 	Effect: module.Writes,
 	Description: "Ask the AI to fill the empty fields of a record it is set up for, from the record's own text or from the text given, " +
 		"and from files attached to the record (PDF or image, up to 5, read by models with the files capability): { record_type, record_id, text?, file_ids? } -> { queued: true }",
@@ -44,8 +44,8 @@ var fillOperation = module.Handle(module.Operation[fillRequest, queued]{Key: aif
 	Output: map[string]any{"type": "object", "properties": map[string]any{"queued": map[string]any{"type": "boolean"}}},
 }, queueFill)
 
-func queueFill(ctx context.Context, request fillRequest) (answer queued, err error) {
-	wanted, err := request.command(ctx, byOperation)
+func queueFill(ctx context.Context, request aifields.FillRequest) (answer aifields.Queued, err error) {
+	wanted, err := commandOf(ctx, &request, byOperation)
 	if err != nil {
 		return answer, err
 	}
@@ -60,7 +60,7 @@ func queueFill(ctx context.Context, request fillRequest) (answer queued, err err
 		_, err := jobs.Enqueue(ctx, tx, wanted.job())
 		return err
 	})
-	return queued{true}, err
+	return aifields.Queued{Queued: true}, err
 }
 
 func Fill(ctx context.Context, reserved jobs.Reserved) error {

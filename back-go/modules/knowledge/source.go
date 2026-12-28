@@ -56,7 +56,7 @@ func itemsFor(ctx context.Context, message string, limit int) ([]aiknowledge.Ite
 		return nil, nil
 	}
 	most := uint32(limit)
-	found, err := find(ctx, searchInput{Query: question, Limit: &most})
+	found, err := find(ctx, aiknowledge.SearchInput{Query: question, Limit: &most})
 	if err != nil {
 		return nil, err
 	}

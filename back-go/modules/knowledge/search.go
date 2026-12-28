@@ -16,7 +16,6 @@ import (
 	"aphel/contracts/search"
 	"aphel/fault"
 	"aphel/module"
-	"aphel/payload"
 	"aphel/text"
 )
 
@@ -34,27 +33,7 @@ const (
 	comparedPerItem = 4
 )
 
-type searchInput struct {
-	_     payload.Strict
-	Query string  `json:"query"`
-	Limit *uint32 `json:"limit"`
-}
-
-type searchItem struct {
-	ArticleID string  `json:"article_id"`
-	Title     string  `json:"title"`
-	Excerpt   string  `json:"excerpt"`
-	Score     float64 `json:"score"`
-}
-
-type searchOutput struct {
-	Mode  string       `json:"mode"`
-	Items []searchItem `json:"items"`
-}
-
 var (
-	searchKnowledge = module.Operation[searchInput, *searchOutput]{Key: "knowledge.search"}
-
 	inputSchema = map[string]any{
 		"type": "object",
 		"properties": map[string]any{
@@ -86,7 +65,7 @@ func refused(field, problem string) error {
 	return refusal
 }
 
-func (i searchInput) checked() (words string, limit int, err error) {
+func checked(i aiknowledge.SearchInput) (words string, limit int, err error) {
 	words, limit = strings.TrimSpace(i.Query), usualResults
 	if length := utf8.RuneCountInString(words); length < shortestQuery || length > longestQuery {
 		return "", 0, refused("query", "write between 2 and 500 characters")
@@ -100,7 +79,7 @@ func (i searchInput) checked() (words string, limit int, err error) {
 	return words, limit, nil
 }
 
-func compareMeaning(ctx context.Context, words string, limit int) ([]searchItem, error) {
+func compareMeaning(ctx context.Context, words string, limit int) ([]aiknowledge.SearchItem, error) {
 	vectors, err := ai.FindVectors(ctx)
 	if err != nil {
 		return nil, err
@@ -123,7 +102,7 @@ func compareMeaning(ctx context.Context, words string, limit int) ([]searchItem,
 	if err != nil {
 		return nil, err
 	}
-	items := []searchItem{}
+	items := []aiknowledge.SearchItem{}
 	for _, match := range matches {
 		found, ok := texts[match.Group]
 		if !ok || len(items) == limit {
@@ -133,7 +112,7 @@ func compareMeaning(ctx context.Context, words string, limit int) ([]searchItem,
 		if position, err := strconv.Atoi(match.ID); err == nil && position >= 0 && position < len(chunks) {
 			excerpt = chunks[position]
 		}
-		items = append(items, searchItem{match.Group, found.title, text.Truncate(excerpt, longestExcerpt), float64(match.Score)})
+		items = append(items, aiknowledge.SearchItem{ArticleID: match.Group, Title: found.title, Excerpt: text.Truncate(excerpt, longestExcerpt), Score: float64(match.Score)})
 	}
 	return items, nil
 }
@@ -192,8 +171,8 @@ func eachWord(ctx context.Context, finder search.Finder, sentence string, limit 
 	return best, nil
 }
 
-func compareWords(ctx context.Context, words string, limit int) ([]searchItem, error) {
-	items := []searchItem{}
+func compareWords(ctx context.Context, words string, limit int) ([]aiknowledge.SearchItem, error) {
+	items := []aiknowledge.SearchItem{}
 	finder, enabled, err := module.Provider[search.Finder](ctx)
 	if err != nil || !enabled {
 		return items, err
@@ -215,13 +194,13 @@ func compareWords(ctx context.Context, words string, limit int) ([]searchItem, e
 	}
 	for _, hit := range found {
 		if known, ok := texts[hit.ID]; ok && len(items) < limit {
-			items = append(items, searchItem{hit.ID, known.title, text.Truncate(known.whole(), longestExcerpt), hit.Score})
+			items = append(items, aiknowledge.SearchItem{ArticleID: hit.ID, Title: known.title, Excerpt: text.Truncate(known.whole(), longestExcerpt), Score: hit.Score})
 		}
 	}
 	return items, nil
 }
 
-func find(ctx context.Context, input searchInput) (*searchOutput, error) {
+func find(ctx context.Context, input aiknowledge.SearchInput) (*aiknowledge.SearchOutput, error) {
 	scope, err := access.From(ctx)
 	if err != nil {
 		return nil, err
@@ -229,7 +208,7 @@ func find(ctx context.Context, input searchInput) (*searchOutput, error) {
 	if _, err := scope.Visible(canRead); err != nil {
 		return nil, err
 	}
-	words, limit, err := input.checked()
+	words, limit, err := checked(input)
 	if err != nil {
 		return nil, err
 	}
@@ -243,14 +222,14 @@ func find(ctx context.Context, input searchInput) (*searchOutput, error) {
 			slog.WarnContext(ctx, "knowledge search by meaning failed, using text search", "error", err)
 		}
 		if len(items) > 0 {
-			return &searchOutput{byMeaning, items}, nil
+			return &aiknowledge.SearchOutput{Mode: byMeaning, Items: items}, nil
 		}
 	}
 	items, err := compareWords(ctx, words, limit)
-	return &searchOutput{byText, items}, err
+	return &aiknowledge.SearchOutput{Mode: byText, Items: items}, err
 }
 
-func findForTool(ctx context.Context, input searchInput) (*searchOutput, error) {
+func findForTool(ctx context.Context, input aiknowledge.SearchInput) (*aiknowledge.SearchOutput, error) {
 	output, err := find(ctx, input)
 	if err != nil {
 		return nil, err

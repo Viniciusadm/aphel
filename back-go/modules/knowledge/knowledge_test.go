@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"aphel/contracts/aiknowledge"
 	"unicode/utf8"
 )
 
@@ -34,8 +36,8 @@ func TestOnlySignificantWordsAreSearched(t *testing.T) {
 
 func TestSearchLimits(t *testing.T) {
 	eleven := uint32(11)
-	for _, input := range []searchInput{{Query: " a "}, {Query: strings.Repeat("a", 501)}, {Query: "abc", Limit: &eleven}} {
-		if _, _, err := input.checked(); err == nil {
+	for _, input := range []aiknowledge.SearchInput{{Query: " a "}, {Query: strings.Repeat("a", 501)}, {Query: "abc", Limit: &eleven}} {
+		if _, _, err := checked(input); err == nil {
 			t.Error(input)
 		}
 	}
