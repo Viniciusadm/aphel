@@ -151,14 +151,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "forms", Name: "Lead forms", Required: false,
-		Requires: []string{"people"},
-		After:    []string{"leads", "deals", "tasks", "assignment"},
-		Permissions: []access.Definition{
-			{Permission: "forms.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "google", Name: "Google", Required: false,
 		Requires: []string{"sso"},
 		Permissions: []access.Definition{

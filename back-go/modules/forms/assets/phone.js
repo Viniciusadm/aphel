@@ -1,0 +1,1 @@
+var maskPhone = function(i){i.addEventListener('input',function(){var v=i.value;if(v.trim().charAt(0)==='+')return;var d=v.replace(/\D/g,'').slice(0,11);var f=d;if(d.length>2){f='('+d.slice(0,2)+') '+(d.length>10?d.slice(2,7)+'-'+d.slice(7):d.length>6?d.slice(2,6)+'-'+d.slice(6):d.slice(2));}else if(d.length>0){f='('+d;}i.value=f;});};
