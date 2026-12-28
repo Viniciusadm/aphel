@@ -75,9 +75,12 @@ func viewOf(app *module.App, entity *record.Entity, scope *access.Scope) View {
 	}
 	holds := func(permission *access.Permission) bool { return permission != nil && scope.Has(*permission) }
 	view := View{
-		Key: entity.Name(), Type: entity.Type, Storage: entity.Storage, Labels: entity.PluralLabels(), Singular: entity.SingularLabels(),
+		Key: entity.Name(), Type: entity.Type, Storage: entity.Storage, Labels: entity.PluralLabels(),
 		Traits: entity.Traits, Indexes: listed(entity.Indexes), References: listed(entity.References), Bulk: listed(entity.Bulk), Permissions: permissions,
 		Access: Reach{Read: scope.Has(entity.Read), Create: holds(permissions.Create), Update: holds(permissions.Update)},
+	}
+	if labels := entity.SingularLabels(); len(labels) > 0 {
+		view.Singular = labels
 	}
 	if entity.Title != "" {
 		view.Title = &entity.Title
