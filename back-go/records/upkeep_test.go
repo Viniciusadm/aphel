@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"aphel/database"
+	"aphel/record"
 )
 
 func TestTextMatchesEscapeWildcards(t *testing.T) {
@@ -19,5 +20,14 @@ func TestTextMatchesEscapeWildcards(t *testing.T) {
 	TextMatch{Equal: "ANA@X.COM"}.add(statement, "r.email")
 	if written := statement.String(); !strings.Contains(written, "LOWER(r.email) = ?") || !strings.Contains(written, "ana@x.com") {
 		t.Error(written)
+	}
+}
+
+func TestTheOwnerCanBeCopiedByAMerge(t *testing.T) {
+	entity := &record.Entity{Table: "things", OwnerColumn: "owner_id", DeletedColumn: "deleted_at", Locked: []string{"code"}}
+	for key, expected := range map[string]bool{"name": true, "owner_id": true, "code": false, "created_at": false, "deleted_at": false} {
+		if copied(entity, &record.Field{Key: key}) != expected {
+			t.Error(key)
+		}
 	}
 }

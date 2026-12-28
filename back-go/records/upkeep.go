@@ -251,7 +251,7 @@ func CopyColumns(ctx context.Context, tx *database.Tx, entity *record.Entity, fr
 func copied(entity *record.Entity, known *record.Field) bool {
 	column := known.StoredIn()
 	parted := entity.Partition != nil && entity.Partition.Column == column
-	return known.Computed == "" && known.Extension == nil && !known.Contributed() && !parted && !entity.IsLocked(known.Key) &&
+	return known.Computed == "" && known.Extension == nil && !known.Contributed() && !parted && !slices.Contains(entity.Locked, known.Key) &&
 		column != entity.DeletedColumn && column != entity.ArchivedColumn &&
 		!slices.Contains([]string{"id", "created_by", "created_at", versionField}, known.Key)
 }
