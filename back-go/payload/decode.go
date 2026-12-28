@@ -44,6 +44,13 @@ type dataError struct {
 
 func (e *dataError) Error() string { return e.message }
 
+type Misplaced struct {
+	Key     string
+	Problem string
+}
+
+func (m *Misplaced) Error() string { return m.Problem }
+
 func Decode(input []byte, target any) error {
 	reader := &scanner{input: input}
 	err := reader.decode(reflect.ValueOf(target).Elem())
@@ -76,7 +83,11 @@ func (s *scanner) accept(target Accepting) error {
 		if following, _ := s.peek(); following == '}' {
 			s.at++
 		}
-		return &dataError{message: err.Error() + s.place(s.at)}
+		refused := &dataError{message: err.Error() + s.place(s.at)}
+		if misplaced, known := errors.AsType[*Misplaced](err); known {
+			refused.path = []string{misplaced.Key}
+		}
+		return refused
 	}
 	return nil
 }

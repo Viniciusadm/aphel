@@ -101,3 +101,18 @@ func outcome(t *testing.T, failure error, target any) map[string]any {
 	}
 	return map[string]any{"value": value}
 }
+
+type choiceBody struct {
+	Action namedChoice `json:"action"`
+}
+
+type namedChoice struct{}
+
+func (namedChoice) Accept(any) error { return &Misplaced{Key: "kind", Problem: "unknown variant"} }
+
+func TestMisplacedProblemNamesTheKeyInside(t *testing.T) {
+	refused := outcome(t, Decode([]byte(`{"action":{"kind":"zz"}}`), &choiceBody{}), nil)
+	if refused["field"] != "action.kind" {
+		t.Errorf("the problem was placed at %v", refused)
+	}
+}
