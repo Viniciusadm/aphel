@@ -1,8 +1,10 @@
 package jobs
 
 import (
+	"cmp"
 	"context"
 	"log/slog"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -22,6 +24,10 @@ const (
 	longestQueue    = 64
 	longestKind     = 150
 	longestKey      = 191
+	mostAtOnce      = 200
+
+	insertion = "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at, unique_key) VALUES "
+	places    = "(?, ?, ?, ?, ?, COALESCE(?, UTC_TIMESTAMP(6)), ?)"
 )
 
 type Job struct {
@@ -53,34 +59,58 @@ func EnqueueNow(ctx context.Context, job Job) (bool, error) {
 	return added, err
 }
 
+func EnqueueAll(ctx context.Context, tx *database.Tx, wanted []Job) error {
+	for some := range slices.Chunk(wanted, mostAtOnce) {
+		statement := database.NewStatement(insertion)
+		for index, job := range some {
+			row, err := job.row()
+			if err != nil {
+				return err
+			}
+			if index > 0 {
+				statement.Add(", ")
+			}
+			statement.Add(places, row...)
+		}
+		if _, err := database.Run(ctx, tx, statement.Add(" ON DUPLICATE KEY UPDATE id = jobs.id")); err != nil {
+			return err
+		}
+	}
+	if len(wanted) > 0 {
+		tx.AfterCommit(Wake)
+	}
+	return nil
+}
+
 func insert(ctx context.Context, q database.Querier, job Job) (bool, error) {
-	if job.Queue == "" {
-		job.Queue = defaultQueue
-	}
-	if job.MaxAttempts == 0 {
-		job.MaxAttempts = defaultAttempts
-	}
-	if job.Payload == nil {
-		job.Payload = struct{}{}
-	}
-	if err := job.validate(); err != nil {
-		return false, err
-	}
-	payload, err := database.JSON(job.Payload)
+	row, err := job.row()
 	if err != nil {
 		return false, err
 	}
-	var key *string
-	if job.UniqueKey != "" {
-		key = &job.UniqueKey
-	}
-	_, err = database.Exec(ctx, q,
-		"INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at, unique_key) VALUES (?, ?, ?, ?, ?, COALESCE(?, UTC_TIMESTAMP(6)), ?)",
-		clock.NewID(), job.Queue, job.Kind, payload, job.MaxAttempts, job.RunAt, key)
-	if key != nil && database.Duplicated(err) {
+	_, err = database.Exec(ctx, q, insertion+places, row...)
+	if job.UniqueKey != "" && database.Duplicated(err) {
 		return false, nil
 	}
 	return err == nil, err
+}
+
+func (j Job) row() ([]any, error) {
+	j.Queue, j.MaxAttempts = cmp.Or(j.Queue, defaultQueue), cmp.Or(j.MaxAttempts, defaultAttempts)
+	if j.Payload == nil {
+		j.Payload = struct{}{}
+	}
+	if err := j.validate(); err != nil {
+		return nil, err
+	}
+	payload, err := database.JSON(j.Payload)
+	if err != nil {
+		return nil, err
+	}
+	var key *string
+	if j.UniqueKey != "" {
+		key = &j.UniqueKey
+	}
+	return []any{clock.NewID(), j.Queue, j.Kind, payload, j.MaxAttempts, j.RunAt, key}, nil
 }
 
 func (j Job) validate() error {

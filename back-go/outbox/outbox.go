@@ -68,11 +68,13 @@ func dispatchBatch(ctx context.Context, consumers []Consumer) (dispatched int, e
 			return err
 		}
 		var ids []string
+		var wanted []jobs.Job
 		for _, event := range events {
 			ids = append(ids, event[0])
-			if err := deliver(ctx, tx, consumers, event[0], event[1]); err != nil {
-				return err
-			}
+			wanted = append(wanted, deliveries(ctx, consumers, event[0], event[1])...)
+		}
+		if err := jobs.EnqueueAll(ctx, tx, wanted); err != nil {
+			return err
 		}
 		dispatched = len(events)
 		if _, err := database.Run(ctx, tx, database.NewStatement("UPDATE domain_events SET dispatched_at = UTC_TIMESTAMP(6) WHERE id IN ").AddList(ids)); err != nil {
@@ -87,17 +89,13 @@ func dispatchBatch(ctx context.Context, consumers []Consumer) (dispatched int, e
 	return dispatched, err
 }
 
-func deliver(ctx context.Context, tx *database.Tx, consumers []Consumer, id, kind string) error {
+func deliveries(ctx context.Context, consumers []Consumer, id, kind string) (wanted []jobs.Job) {
 	for _, consumer := range consumers {
-		if !consumer.wants(ctx, kind) {
-			continue
-		}
-		job := jobs.Job{Kind: ConsumeKind, Payload: delivery{id, consumer.Name}, UniqueKey: "event:" + id + ":" + consumer.Name}
-		if _, err := jobs.Enqueue(ctx, tx, job); err != nil {
-			return err
+		if consumer.wants(ctx, kind) {
+			wanted = append(wanted, jobs.Job{Kind: ConsumeKind, Payload: delivery{id, consumer.Name}, UniqueKey: "event:" + id + ":" + consumer.Name})
 		}
 	}
-	return nil
+	return wanted
 }
 
 func (o *Outbox) Consume(ctx context.Context, job jobs.Reserved) error {
