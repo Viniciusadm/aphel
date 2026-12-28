@@ -362,41 +362,6 @@
 			}
 		]
 	},
-	"certificates": {
-		"description": "A vault of A1 digital certificates (PKCS#12) per record: only the password given opens a file and its holder, read with the profiles that plugins contribute, must be the record's document, the private key stays encrypted, the holder, responsible person, authority and validity are read from it, expiry is announced to automations, and authorized modules and plugins sign with a record's certificate, each use audited",
-		"tables": [
-			"certificates"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create certificates",
-				"file": "0001_create_certificates.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "certificates.view",
-				"roles": [
-					"admin",
-					"manager"
-				]
-			},
-			{
-				"permission": "certificates.manage",
-				"roles": [
-					"admin"
-				]
-			},
-			{
-				"permission": "certificates.use",
-				"roles": [
-					"admin",
-					"manager"
-				]
-			}
-		]
-	},
 	"connectors": {
 		"description": "Agents installed on the organization's own computers: watched folders whose files go to the modules and plugins that receive them, and queries on local data sources (such as an on-premises ERP database) that plugins ask for",
 		"tables": [

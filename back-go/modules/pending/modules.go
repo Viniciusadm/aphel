@@ -219,14 +219,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "certificates", Name: "Digital certificates", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "certificates.view", RecordScoped: false},
-			{Permission: "certificates.manage", RecordScoped: false},
-			{Permission: "certificates.use", RecordScoped: false},
-		},
-	},
-	{
 		Key: "finance", Name: "Finance", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "finance.read", RecordScoped: false},

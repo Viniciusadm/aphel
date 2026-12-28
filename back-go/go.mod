@@ -21,6 +21,7 @@ require (
 	golang.org/x/term v0.49.0
 	golang.org/x/text v0.45.0
 	rsc.io/qr v0.2.0
+	software.sslmate.com/src/go-pkcs12 v0.8.0
 )
 
 require (

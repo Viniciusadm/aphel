@@ -235,6 +235,9 @@ func (c *Comparison) play(ctx context.Context, scenario Scenario) error {
 func (c *Comparison) step(ctx context.Context, step Step) error {
 	var differences []Difference
 	activity, err := c.observe(ctx, func() (err error) {
+		if step.SQL != "" {
+			return c.both(func(_ int, side *Side) error { return side.arrange(ctx, c.db, step.SQL) })
+		}
 		if step.Worker {
 			return c.both(func(_ int, side *Side) error { return side.drain(ctx, c.db) })
 		}
@@ -254,7 +257,7 @@ func (c *Comparison) step(ctx context.Context, step Step) error {
 		return err
 	}
 	differences = append(differences, c.unreported(stored)...)
-	if !step.Worker {
+	if step.sent() {
 		differences = append(differences, c.countQueries(step, activity)...)
 	}
 	c.report(step, differences)

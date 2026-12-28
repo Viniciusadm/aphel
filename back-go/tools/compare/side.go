@@ -200,6 +200,23 @@ func (s *Side) save(step Step, reply Reply) error {
 	return nil
 }
 
+func (s *Side) arrange(ctx context.Context, db *sql.DB, written string) error {
+	statement, err := expand(written, s.variables)
+	if err != nil {
+		return err
+	}
+	connection, err := db.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer connection.Close()
+	if _, err := connection.ExecContext(ctx, "USE `"+s.schema+"`"); err != nil {
+		return err
+	}
+	_, err = connection.ExecContext(ctx, statement)
+	return err
+}
+
 func (s *Side) drain(ctx context.Context, db *sql.DB) error {
 	ctx, cancel := context.WithTimeout(ctx, drainTimeout)
 	defer cancel()

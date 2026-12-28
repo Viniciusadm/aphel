@@ -11,8 +11,8 @@ go run ./compare -left <rust binary> -right <go binary> -work <folder> -mysql 12
 - Every step needs `expect`, the status of the left side, so a scenario that stops exercising what it should is reported.
 - `"save": {"id": "data.id"}` keeps a value of the answer for the next steps; `"Location:state"` takes a parameter of the redirect.
 - `{"worker": true}` starts the worker on both sides and waits for the queue to empty. Schedules are disabled.
+- `{"sql": "INSERT ..."}` runs one statement on both databases, to prepare what no route writes, such as a scheduled job or an old date.
 - Generated ids are tied in pairs: an id of the left must always correspond to the same id of the right. Times may differ by 10 seconds.
-- `50` and `50.0` are the same number.
 - `50` and `50.0` are the same number.
 - More queries on the right is a difference. Fewer is not.
 - The exit code is 0 without differences, 1 with differences and 2 when the comparison could not run.

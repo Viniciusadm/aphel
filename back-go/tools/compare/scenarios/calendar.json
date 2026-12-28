@@ -1,0 +1,21 @@
+{
+  "name": "calendar",
+  "steps": [
+    {"as": "admin", "method": "POST", "path": "/api/v1/roles", "expect": 201, "body": {"name": "Sem", "permissions": [{"permission": "users.manage", "scope": "own"}]}, "save": {"sem": "data.id"}},
+    {"as": "admin", "method": "POST", "path": "/api/v1/members/invitations", "expect": 201, "body": {"email": "bento@compare.test", "role_id": "{{sem}}"}, "save": {"bento": "data.id", "bento_token": "data.invitation_link?token"}},
+    {"as": "bento", "method": "POST", "path": "/api/v1/auth/accept-invitation", "expect": 200, "body": {"token": "{{bento_token}}", "display_name": "Bento", "password": "compare-password-1"}},
+    {"as": "bento", "method": "GET", "path": "/api/v1/calendar?from=2026-01-01T00:00:00Z&to=2026-01-31T00:00:00-03:00", "expect": 403},
+    {"method": "GET", "path": "/api/v1/calendar?from=2026-01-01T00:00:00Z&to=2026-01-31T00:00:00-03:00", "expect": 401},
+    {"as": "admin", "method": "GET", "path": "/api/v1/calendar", "expect": 400},
+    {"as": "admin", "method": "GET", "path": "/api/v1/calendar?from=x&to=y", "expect": 422},
+    {"as": "admin", "method": "GET", "path": "/api/v1/calendar?from=2026-01-01T00:00:00Z&to=y", "expect": 422},
+    {"as": "admin", "method": "GET", "path": "/api/v1/calendar?from=2026-01-01T00:00:00Z&to=2026-01-01T00:00:00Z", "expect": 422},
+    {"as": "admin", "method": "GET", "path": "/api/v1/calendar?from=2026-01-01T00:00:00Z&to=2026-04-01T00:00:00Z", "expect": 422},
+    {"as": "admin", "method": "GET", "path": "/api/v1/calendar?from=2026-01-01T00:00:00Z&to=2026-01-31T00:00:00-03:00&source=nope", "expect": 422},
+    {"as": "admin", "method": "PATCH", "path": "/api/v1/calendar/nope/x", "expect": 404, "body": {"due_at": "x"}},
+    {"as": "admin", "method": "PATCH", "path": "/api/v1/calendar/nope/x", "expect": 422, "body": {"due_at": "x", "z": 1}},
+    {"as": "bento", "method": "PATCH", "path": "/api/v1/calendar/nope/x", "expect": 403, "body": {"due_at": "x"}},
+    {"as": "admin", "method": "POST", "path": "/api/v1/modules/calendar/disable", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/calendar?from=2026-01-01T00:00:00Z&to=2026-01-31T00:00:00-03:00", "expect": 404}
+  ]
+}

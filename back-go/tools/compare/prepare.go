@@ -116,6 +116,9 @@ func setupStep(ctx context.Context, db *sql.DB, side *Side, step Step) error {
 	if step.Worker {
 		return side.drain(ctx, db)
 	}
+	if step.SQL != "" {
+		return side.arrange(ctx, db, step.SQL)
+	}
 	reply, err := side.send(ctx, step)
 	if err != nil {
 		return err

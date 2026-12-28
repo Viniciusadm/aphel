@@ -287,3 +287,17 @@ func Text(config map[string]any, key string) string {
 	text, _ := config[key].(string)
 	return strings.TrimSpace(text)
 }
+
+func OnEvent(event, label, description string) *Trigger {
+	return &Trigger{
+		Key: event, Label: label, Description: description,
+		Supports: func(*record.Entity) bool { return true },
+		Listens:  func(happened string) bool { return happened == event },
+		Candidates: func(_ context.Context, happened *change.Event) ([]Candidate, error) {
+			if happened.Record == nil {
+				return nil, nil
+			}
+			return Single(event, happened, *happened.Record), nil
+		},
+	}
+}

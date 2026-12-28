@@ -28,6 +28,7 @@ type Step struct {
 	Expect  int               `json:"expect"`
 	Save    map[string]string `json:"save"`
 	Worker  bool              `json:"worker"`
+	SQL     string            `json:"sql"`
 }
 
 func loadScenario(path string) (Scenario, error) {
@@ -42,12 +43,14 @@ func loadScenario(path string) (Scenario, error) {
 		return scenario, fmt.Errorf("%s: %w", path, err)
 	}
 	for index, step := range scenario.Steps {
-		if !step.Worker && (step.Method == "" || step.Path == "" || step.Expect == 0) {
+		if step.sent() && (step.Method == "" || step.Path == "" || step.Expect == 0) {
 			return scenario, fmt.Errorf("%s: step %d needs method, path and expect", path, index+1)
 		}
 	}
 	return scenario, nil
 }
+
+func (s Step) sent() bool { return !s.Worker && s.SQL == "" }
 
 func (s Step) title() string {
 	switch {
@@ -55,6 +58,8 @@ func (s Step) title() string {
 		return s.Name
 	case s.Worker:
 		return "worker"
+	case s.SQL != "":
+		return "sql"
 	}
 	return s.Method + " " + s.Path
 }

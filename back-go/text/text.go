@@ -45,3 +45,12 @@ func Cut(written string, most int) string {
 	letters := []rune(written)
 	return string(letters[:min(len(letters), most)])
 }
+
+func Digits(written string) string {
+	return strings.Map(func(letter rune) rune {
+		if letter < '0' || letter > '9' {
+			return -1
+		}
+		return letter
+	}, written)
+}
