@@ -11,7 +11,7 @@ import (
 func Restrict(statement *database.Statement, scope *access.Scope) *database.Statement {
 	statement.Add(" AND (visibility = 'organization' OR owner_id = ?", scope.UserID)
 	if len(scope.TeamIDs) > 0 {
-		statement.Add(" OR (visibility = 'team' AND team_id IN (").AddList(scope.TeamIDs).Add("))")
+		statement.Add(" OR (visibility = 'team' AND team_id IN ").AddList(scope.TeamIDs).Add(")")
 	}
 	return statement.Add(")")
 }

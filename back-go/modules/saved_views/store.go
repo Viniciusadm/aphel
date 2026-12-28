@@ -131,7 +131,7 @@ func headings(ctx context.Context, scope *access.Scope, ids []string) ([]heading
 	if err != nil {
 		return nil, err
 	}
-	statement := database.NewStatement("SELECT id, record_type, name FROM saved_views WHERE id IN (").AddList(ids).Add(")")
+	statement := database.NewStatement("SELECT id, record_type, name FROM saved_views WHERE id IN ").AddList(ids)
 	return database.Select(ctx, db, func(row database.Row) (found heading, err error) {
 		return found, row.Scan(&found.id, &found.kind, &found.name)
 	}, contract.Restrict(statement, scope))
