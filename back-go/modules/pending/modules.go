@@ -186,13 +186,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "customer_portal", Name: "Customer area", Required: false,
-		Requires: []string{"site", "people"},
-		Permissions: []access.Definition{
-			{Permission: "customer_portal.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "finance", Name: "Finance", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "finance.read", RecordScoped: false},

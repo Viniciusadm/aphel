@@ -1101,28 +1101,6 @@
 			}
 		]
 	},
-	"customer_portal": {
-		"description": "The customer area on the site: people of a client company sign in with their own account, switch between the companies they reach and see the sections modules and plugins contribute (documents, requests, finance, payroll), each limited by the person's role in that company",
-		"tables": [
-			"customer_portal_access"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create customer area access",
-				"file": "0001_create_customer_portal.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "customer_portal.manage",
-				"roles": [
-					"admin",
-					"manager"
-				]
-			}
-		]
-	},
 	"tasks": {
 		"description": "Tasks, logged tasks, activity types, calendar and activity inbox",
 		"tables": [
