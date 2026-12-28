@@ -41,6 +41,8 @@ func Mount(r *httpapi.Group) {
 		return httpapi.Respond(w, http.StatusOK)(list(r.Context()))
 	})
 	r.Get("/entities/{entity}/fields/{field}/options", answerOptions)
+	r.Post("/aggregates", aggregate)
+	r.Get("/aggregates/{record_type}/schema", describeAggregate)
 	r.Get("/entities/{entity}/records", listRecords)
 	r.Post("/entities/{entity}/records", createRecord)
 	r.Get("/entities/{entity}/records/{id}", onRecord(readRecord))

@@ -33,6 +33,16 @@ type Filter struct {
 
 var errFilter = errors.New("data did not match any variant of untagged enum Filter")
 
+func (f *Filter) Accept(content any) error {
+	parsed, err := ParseFilter(content)
+	if err == nil {
+		*f = *parsed
+	}
+	return err
+}
+
+func (Archived) Choices() []string { return []string{"exclude", "include", "only"} }
+
 func ParseFilter(content any) (*Filter, error) {
 	members, ok := content.(map[string]any)
 	if !ok {

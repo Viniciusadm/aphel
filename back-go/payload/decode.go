@@ -32,6 +32,8 @@ type optional interface{ target() reflect.Value }
 
 type Choice interface{ Choices() []string }
 
+type Accepting interface{ Accept(value any) error }
+
 type dataError struct {
 	path    []string
 	message string
@@ -62,6 +64,20 @@ func DecodeValues(input []byte, target any) error {
 	return nil
 }
 
+func (s *scanner) accept(target Accepting) error {
+	value, err := s.anything()
+	if err != nil {
+		return err
+	}
+	if err := target.Accept(value); err != nil {
+		if following, _ := s.peek(); following == '}' {
+			s.at++
+		}
+		return &dataError{message: err.Error() + s.place(s.at)}
+	}
+	return nil
+}
+
 func (s *scanner) raw(target reflect.Value) error {
 	s.peek()
 	start := s.at
@@ -83,9 +99,10 @@ func (s *scanner) wrong(kind string, found any, expected string) error {
 }
 
 var (
-	optionalType = reflect.TypeFor[optional]()
-	choiceType   = reflect.TypeFor[Choice]()
-	rawType      = reflect.TypeFor[json.RawMessage]()
+	optionalType  = reflect.TypeFor[optional]()
+	choiceType    = reflect.TypeFor[Choice]()
+	acceptingType = reflect.TypeFor[Accepting]()
+	rawType       = reflect.TypeFor[json.RawMessage]()
 )
 
 func (s *scanner) decode(target reflect.Value) error {
@@ -101,6 +118,8 @@ func (s *scanner) decode(target reflect.Value) error {
 			target.Set(reflect.ValueOf(value))
 		}
 		return err
+	case reflect.PointerTo(kind).Implements(acceptingType):
+		return s.accept(target.Addr().Interface().(Accepting))
 	case kind == rawType:
 		return s.raw(target)
 	case kind == momentType:

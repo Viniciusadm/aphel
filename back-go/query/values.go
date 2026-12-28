@@ -138,3 +138,5 @@ func choice(known *fields.Resolved, written string) (any, error) {
 	}
 	return nil, field.Problem(fmt.Sprintf("option %q does not exist", written))
 }
+
+func trimmed(written string) string { return strings.TrimSpace(written) }

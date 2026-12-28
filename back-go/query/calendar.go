@@ -9,6 +9,7 @@ import (
 	"aphel/clock"
 	"aphel/database"
 	"aphel/field"
+	"aphel/period"
 	"aphel/tenant"
 )
 
@@ -60,19 +61,9 @@ func calendarNow(ctx context.Context) (calendar, error) {
 	return calendar{clock.Now(), zone}, err
 }
 
-func (c calendar) today() time.Time {
-	year, month, day := c.now.In(c.zone).Date()
-	return time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
-}
+func (c calendar) today() time.Time { return period.LocalDay(c.now, c.zone) }
 
-func (c calendar) start(day time.Time) time.Time {
-	year, month, number := day.Date()
-	start := time.Date(year, month, number, 0, 0, 0, 0, c.zone)
-	if start.Day() != number {
-		start = time.Date(year, month, number, 1, 0, 0, 0, c.zone)
-	}
-	return start.UTC()
-}
+func (c calendar) start(day time.Time) time.Time { return period.StartOfDay(c.zone, day) }
 
 func monthsAfter(first time.Time, months int) time.Time { return first.AddDate(0, months, 0) }
 

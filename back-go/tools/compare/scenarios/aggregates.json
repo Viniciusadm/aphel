@@ -1,0 +1,3605 @@
+{
+  "name": "aggregates",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "contract",
+        "label_singular": "Contrato",
+        "label_plural": "Contratos"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "visit",
+        "label_singular": "Visita",
+        "label_plural": "Visitas"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "code",
+        "label": "Código",
+        "field_type": "text",
+        "is_searchable": true,
+        "config": {
+          "title_code": true
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "amount",
+        "label": "Valor",
+        "field_type": "currency"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "units",
+        "label": "Unidades",
+        "field_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "stage",
+        "label": "Fase",
+        "field_type": "select",
+        "options": [
+          {
+            "label": "Novo"
+          },
+          {
+            "label": "Fechado"
+          },
+          {
+            "label": "Análise"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "areas",
+        "label": "Áreas",
+        "field_type": "multi_select",
+        "options": [
+          {
+            "label": "Fiscal"
+          },
+          {
+            "label": "Contábil"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "signed",
+        "label": "Assinado",
+        "field_type": "checkbox"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "starts",
+        "label": "Início",
+        "field_type": "date"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "ends",
+        "label": "Fim",
+        "field_type": "date"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "due_at",
+        "label": "Prazo",
+        "field_type": "datetime"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "story",
+        "label": "História",
+        "field_type": "long_text"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.visit",
+      "expect": 201,
+      "body": {
+        "key": "contract",
+        "label": "Contrato",
+        "field_type": "record",
+        "config": {
+          "target_record_type": "custom.contract"
+        }
+      },
+      "save": {
+        "reference": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.visit",
+      "expect": 201,
+      "body": {
+        "key": "notes",
+        "label": "Notas",
+        "field_type": "text"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.visit",
+      "expect": 201,
+      "body": {
+        "key": "cost",
+        "label": "Custo",
+        "field_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Vendedor",
+        "permissions": [
+          {
+            "permission": "custom.contract.read",
+            "scope": "own"
+          },
+          {
+            "permission": "custom.contract.update",
+            "scope": "own"
+          },
+          {
+            "permission": "custom.visit.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "seller": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Visitante",
+        "permissions": [
+          {
+            "permission": "custom.visit.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "custom.visit.create",
+            "scope": "organization"
+          },
+          {
+            "permission": "custom.visit.update",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "visitor": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Vendas"
+      },
+      "save": {
+        "sales": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/members",
+      "expect": 200,
+      "save": {
+        "ana": "data.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{seller}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "dora@compare.test",
+        "role_id": "{{visitor}}"
+      },
+      "save": {
+        "dora": "data.id",
+        "dora_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{dora_token}}",
+        "display_name": "Dora",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "name": "team members",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/teams/{{sales}}",
+      "expect": 200,
+      "body": {
+        "members": [
+          {
+            "user_id": "{{bento}}"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Alfa",
+          "code": "A-1",
+          "amount": 1500.5,
+          "units": 3,
+          "stage": "novo",
+          "areas": [
+            "fiscal"
+          ],
+          "signed": true,
+          "starts": "2026-01-10",
+          "ends": "2026-01-20",
+          "due_at": "2026-01-11T01:30:00Z",
+          "story": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Beta",
+          "code": "B-2",
+          "amount": 20,
+          "units": 7,
+          "stage": "fechado",
+          "areas": [
+            "fiscal",
+            "contabil"
+          ],
+          "signed": false,
+          "starts": "2026-02-15",
+          "ends": "2026-04-01",
+          "due_at": "2026-02-16T15:00:00Z"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Gama",
+          "amount": 99.99,
+          "stage": "novo",
+          "starts": "2026-02-20",
+          "ends": "2026-02-21"
+        },
+        "owner_id": "{{bento}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Delta",
+          "units": 1,
+          "due_at": "2026-03-01T02:59:00Z",
+          "starts": "2026-03-02"
+        },
+        "owner_id": "{{bento}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Eps",
+          "amount": 99.99,
+          "units": 1.5,
+          "stage": "analise",
+          "due_at": "2026-03-01T03:00:00Z",
+          "starts": "2025-12-31"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/aggregates/custom.contract/schema",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/aggregates/custom.visit/schema",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/aggregates/nope/schema",
+      "expect": 404
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/aggregates/custom.contract/schema",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 403,
+      "body": {
+        "record_type": "custom.contract"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 404,
+      "body": {
+        "record_type": "nope"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "stage"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "areas"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "signed"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "owner_id"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "owner_team"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "code"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "amount"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "units"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "starts"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "due_at"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "title"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "created_by"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "day"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "week"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "quarter"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "year"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "day"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "week"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "quarter"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "year"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "stage"
+          },
+          {
+            "field": "starts",
+            "granularity": "month"
+          },
+          {
+            "field": "owner_id"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "stage"
+          }
+        ],
+        "sort": [
+          {
+            "key": "count",
+            "direction": "desc"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "stage"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ],
+        "sort": [
+          {
+            "key": "sum:amount"
+          },
+          {
+            "key": "stage",
+            "direction": "desc"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "stage"
+          }
+        ],
+        "sort": [
+          {
+            "key": "stage",
+            "direction": "desc"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "code"
+          }
+        ],
+        "limit": 2
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "amount"
+          }
+        ],
+        "sort": [
+          {
+            "key": "amount",
+            "direction": "desc"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "metrics": [
+          {
+            "fn": "avg",
+            "field": "starts",
+            "to": "ends"
+          },
+          {
+            "fn": "sum",
+            "field": "starts",
+            "to": "ends",
+            "unit": "hours"
+          },
+          {
+            "fn": "max",
+            "field": "starts",
+            "to": "due_at"
+          },
+          {
+            "fn": "count",
+            "field": "starts",
+            "to": "ends"
+          }
+        ],
+        "group_by": [
+          {
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "day"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "week"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "month"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "stage"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "group_by": [
+          {
+            "field": "starts"
+          }
+        ],
+        "sort": [
+          {
+            "key": "starts",
+            "direction": "desc"
+          }
+        ],
+        "limit": 1000
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "week"
+          }
+        ],
+        "sort": [
+          {
+            "key": "count"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "month"
+          },
+          {
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "day"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "week"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "stage"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "group_by": [
+          {
+            "field": "due_at"
+          }
+        ],
+        "sort": [
+          {
+            "key": "due_at",
+            "direction": "desc"
+          }
+        ],
+        "limit": 1000
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "week"
+          }
+        ],
+        "sort": [
+          {
+            "key": "count"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          },
+          {
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-10",
+          "to": "2026-02-21"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-10",
+          "to": "2026-02-21"
+        },
+        "compare_to_previous": true,
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-10",
+          "to": "2026-02-21"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "day"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-10",
+          "to": "2026-02-21"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "week"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-10",
+          "to": "2026-02-21"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "month"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-10",
+          "to": "2026-02-21"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "stage"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-10",
+          "to": "2026-02-21"
+        },
+        "group_by": [
+          {
+            "field": "starts"
+          }
+        ],
+        "sort": [
+          {
+            "key": "starts",
+            "direction": "desc"
+          }
+        ],
+        "limit": 1000
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-10",
+          "to": "2026-02-21"
+        },
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "week"
+          }
+        ],
+        "sort": [
+          {
+            "key": "count"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-10",
+          "to": "2026-02-21"
+        },
+        "compare_to_previous": true,
+        "group_by": [
+          {
+            "field": "starts",
+            "granularity": "month"
+          },
+          {
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "today"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "today"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "yesterday"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "yesterday"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "last_7_days"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "last_7_days"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "last_30_days"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "last_30_days"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "week"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "week"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "last_week"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "last_week"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "month"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "month"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "last_month"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "last_month"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "quarter"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "quarter"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "last_quarter"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "last_quarter"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "year"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "year"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "last_year"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "due_at",
+          "preset": "last_year"
+        },
+        "group_by": [
+          {
+            "field": "due_at",
+            "granularity": "month"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "created_at"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "created_at"
+        },
+        "group_by": [
+          {
+            "field": "created_at"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "filter": {
+          "field": "stage",
+          "operator": "in",
+          "value": [
+            "novo"
+          ]
+        },
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "amount"
+          },
+          {
+            "fn": "min",
+            "field": "units"
+          },
+          {
+            "fn": "max",
+            "field": "units"
+          },
+          {
+            "fn": "count",
+            "field": "stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "filter": {
+          "op": "or",
+          "conditions": [
+            {
+              "field": "amount",
+              "operator": "gt",
+              "value": 100
+            },
+            {
+              "field": "signed",
+              "operator": "eq",
+              "value": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "filter": {
+          "field": "stage",
+          "operator": "in",
+          "value": [
+            "novo"
+          ]
+        },
+        "period": {
+          "field": "starts",
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-02-28"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "archived": "only"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "archived": "include"
+      }
+    },
+    {
+      "name": "unknown filter field",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "filter": {
+          "field": "nope",
+          "operator": "eq",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "wrong filter",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "filter": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "archived": "all"
+      }
+    },
+    {
+      "name": "unknown member",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "extra": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "stage"
+          },
+          {
+            "field": "code"
+          },
+          {
+            "field": "signed"
+          },
+          {
+            "field": "title"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "metrics": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "limit": 0
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "limit": 1001
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "limit": -1
+      }
+    },
+    {
+      "name": "everything wrong",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "story"
+          },
+          {
+            "field": "nope"
+          },
+          {
+            "field": "stage",
+            "granularity": "day"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "sum"
+          },
+          {
+            "fn": "sum",
+            "field": "stage"
+          },
+          {
+            "fn": "sum",
+            "field": "nope"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "a.b"
+          },
+          {
+            "fn": "count",
+            "unit": "days"
+          },
+          {
+            "fn": "sum",
+            "field": "amount",
+            "unit": "days"
+          },
+          {
+            "fn": "sum",
+            "field": "amount",
+            "to": "amount"
+          },
+          {
+            "fn": "avg",
+            "field": "starts",
+            "to": "starts"
+          }
+        ],
+        "sort": [
+          {
+            "key": "zzz"
+          }
+        ],
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "x.y"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "stage",
+            "granularity": "decade"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "sort": [
+          {
+            "key": "count"
+          },
+          {
+            "key": "count"
+          },
+          {
+            "key": "count"
+          },
+          {
+            "key": "count"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "sort": [
+          {
+            "key": "count",
+            "direction": "up"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "metrics": [
+          {
+            "fn": "median"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "amount"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "nope"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "preset": "custom"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-01-01"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2026-02-01",
+          "to": "2026-01-01"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "2020-01-01",
+          "to": "2026-01-01"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "from": "x",
+          "to": "2026-13-01"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "period": {
+          "field": "starts",
+          "zzz": 1
+        }
+      }
+    },
+    {
+      "name": "relationship",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 201,
+      "body": {
+        "key": "buys",
+        "inverse_key": "bought",
+        "from_type": "custom.contract",
+        "to_type": "custom.visit",
+        "from_label": "Visitas",
+        "to_label": "Compra",
+        "cardinality": "one_to_many"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/relationships",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/aggregates/custom.visit/schema",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records?search=Alfa",
+      "expect": 200,
+      "save": {
+        "alpha": "data.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records?search=Gama",
+      "expect": 200,
+      "save": {
+        "gamma": "data.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Primeira",
+          "contract": "{{alpha}}",
+          "cost": 10
+        }
+      },
+      "save": {
+        "visit": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Segunda",
+          "contract": "{{gamma}}",
+          "cost": 5
+        }
+      },
+      "save": {
+        "second": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Terceira",
+          "cost": 2.5
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "contract"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "sum",
+            "field": "cost"
+          }
+        ]
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "contract"
+          }
+        ]
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "contract"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.visit/{{visit}}/relations",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/buys",
+      "expect": 200,
+      "body": {
+        "record_id": "{{visit}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{gamma}}/relations/buys",
+      "expect": 200,
+      "body": {
+        "record_id": "{{second}}"
+      }
+    },
+    {
+      "name": "through the relation: stage",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "bought.stage"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "cost"
+          }
+        ]
+      }
+    },
+    {
+      "name": "through the relation: title",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "bought.title"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "cost"
+          }
+        ]
+      }
+    },
+    {
+      "name": "through the relation: starts",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "bought.starts"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "cost"
+          }
+        ]
+      }
+    },
+    {
+      "name": "through the relation: owner_id",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "bought.owner_id"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "cost"
+          }
+        ]
+      }
+    },
+    {
+      "name": "through the relation: areas",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "bought.areas"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "cost"
+          }
+        ]
+      }
+    },
+    {
+      "name": "through the relation: nope",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "bought.nope"
+          }
+        ],
+        "metrics": [
+          {
+            "fn": "count"
+          },
+          {
+            "fn": "sum",
+            "field": "cost"
+          }
+        ]
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "bought.stage"
+          }
+        ]
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.visit",
+        "group_by": [
+          {
+            "field": "bought.stage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "through many",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/aggregates",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "group_by": [
+          {
+            "field": "buys.cost"
+          }
+        ]
+      }
+    }
+  ]
+}

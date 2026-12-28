@@ -73,6 +73,11 @@ func Prepare(ctx context.Context, entity *record.Entity, query *Query) (*Plan, e
 	if err != nil {
 		return nil, err
 	}
+	return r.prepare(query)
+}
+
+func (r *resolver) prepare(query *Query) (*Plan, error) {
+	entity := r.entity
 	visible, err := r.scope.Visible(entity.Read)
 	if err != nil {
 		return nil, err
