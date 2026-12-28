@@ -48,7 +48,7 @@ type heavyStep struct {
 }
 
 func newComparison(ctx context.Context, db *sql.DB, options Options) (*Comparison, error) {
-	if err := ensureKey(options.work); err != nil {
+	if err := errors.Join(ensureKey(options.work), stayOffline()); err != nil {
 		return nil, err
 	}
 	prepared, err := prepare(ctx, db, options)

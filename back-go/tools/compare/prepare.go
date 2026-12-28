@@ -18,6 +18,7 @@ import (
 const (
 	migratedSchema = "aphel_compare_migrated"
 	baseSchema     = "aphel_compare_base"
+	nowhere        = "127.0.0.1:1"
 )
 
 type Prepared struct {
@@ -156,4 +157,8 @@ func ensureKey(work string) error {
 		return err
 	}
 	return os.Setenv("APP_ENCRYPTION_KEY", string(raw))
+}
+
+func stayOffline() error {
+	return errors.Join(os.Setenv("HTTPS_PROXY", "http://"+nowhere), os.Setenv("NO_PROXY", "127.0.0.1,localhost"))
 }

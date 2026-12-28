@@ -151,3 +151,11 @@ func paths(differences []Difference) string {
 	}
 	return strings.Join(found, " ")
 }
+
+func TestNumbersWrittenInSinglePrecisionAreTheSame(t *testing.T) {
+	for right, expected := range map[string]string{`{"t":0.2}`: "", `{"t":0.21}`: "body.t"} {
+		if found := paths(compareBodies(NewMatcher(), []byte(`{"t":0.20000000298023224}`), []byte(right))); found != expected {
+			t.Errorf("%s: got %q", right, found)
+		}
+	}
+}

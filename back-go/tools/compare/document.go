@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -69,7 +70,7 @@ func compareValues(m *Matcher, path string, left, right any) []Difference {
 			return nil
 		}
 	case json.Number:
-		if after, ok := right.(json.Number); ok && (whole(before) == whole(after) || m.Text(string(before), string(after))) {
+		if after, ok := right.(json.Number); ok && (whole(before) == whole(after) || narrow(before, after) || m.Text(string(before), string(after))) {
 			return nil
 		}
 	default:
@@ -81,6 +82,12 @@ func compareValues(m *Matcher, path string, left, right any) []Difference {
 }
 
 func whole(number json.Number) string { return strings.TrimSuffix(string(number), ".0") }
+
+func narrow(left, right json.Number) bool {
+	before, beforeErr := left.Float64()
+	after, afterErr := right.Float64()
+	return beforeErr == nil && afterErr == nil && math.Abs(before) < 1 && float32(before) == float32(after)
+}
 
 func compareObjects(m *Matcher, path string, left, right map[string]any) []Difference {
 	var differences []Difference
