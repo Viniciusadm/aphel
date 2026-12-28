@@ -7,6 +7,7 @@ import (
 	"math"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -33,6 +34,8 @@ type optional interface{ target() reflect.Value }
 type Choice interface{ Choices() []string }
 
 type Accepting interface{ Accept(value any) error }
+
+type Defaulting interface{ Defaults() }
 
 type dataError struct {
 	path    []string
@@ -99,10 +102,11 @@ func (s *scanner) wrong(kind string, found any, expected string) error {
 }
 
 var (
-	optionalType  = reflect.TypeFor[optional]()
-	choiceType    = reflect.TypeFor[Choice]()
-	acceptingType = reflect.TypeFor[Accepting]()
-	rawType       = reflect.TypeFor[json.RawMessage]()
+	optionalType   = reflect.TypeFor[optional]()
+	choiceType     = reflect.TypeFor[Choice]()
+	defaultingType = reflect.TypeFor[Defaulting]()
+	acceptingType  = reflect.TypeFor[Accepting]()
+	rawType        = reflect.TypeFor[json.RawMessage]()
 )
 
 func (s *scanner) decode(target reflect.Value) error {
@@ -264,7 +268,7 @@ func (s *scanner) dictionary(target reflect.Value, found any) error {
 }
 
 type field struct {
-	index    int
+	index    []int
 	name     string
 	required bool
 }
@@ -284,14 +288,23 @@ func shapeOf(kind reflect.Type) *shape {
 		return known.(*shape)
 	}
 	built := &shape{byName: map[string]int{}, rest: -1}
+	built.add(kind, nil)
+	shapes.Store(kind, built)
+	return built
+}
+
+func (b *shape) add(kind reflect.Type, within []int) {
 	for index := range kind.NumField() {
 		declared := kind.Field(index)
-		if declared.Type == reflect.TypeFor[Strict]() {
-			built.strict = true
+		switch {
+		case declared.Type == reflect.TypeFor[Strict]():
+			b.strict = b.strict || within == nil
 			continue
-		}
-		if declared.Type == reflect.TypeFor[Rest]() {
-			built.rest = index
+		case declared.Type == reflect.TypeFor[Rest]():
+			b.rest = index
+			continue
+		case declared.Anonymous && declared.Tag.Get("json") == "" && declared.Type.Kind() == reflect.Struct:
+			b.add(declared.Type, append(slices.Clone(within), index))
 			continue
 		}
 		name, options, _ := strings.Cut(declared.Tag.Get("json"), ",")
@@ -300,12 +313,10 @@ func shapeOf(kind reflect.Type) *shape {
 		}
 		free := declared.Type.Kind() == reflect.Pointer || strings.Contains(options, "default") ||
 			reflect.PointerTo(declared.Type).Implements(optionalType)
-		built.byName[name] = len(built.fields)
-		built.fields = append(built.fields, field{index: index, name: name, required: !free})
-		built.names = append(built.names, name)
+		b.byName[name] = len(b.fields)
+		b.fields = append(b.fields, field{index: append(slices.Clone(within), index), name: name, required: !free})
+		b.names = append(b.names, name)
 	}
-	shapes.Store(kind, built)
-	return built
 }
 
 func (s *scanner) object(target reflect.Value, found any) error {
@@ -319,6 +330,7 @@ func (s *scanner) object(target reflect.Value, found any) error {
 	}
 	known := shapeOf(target.Type())
 	seen := make([]bool, len(known.fields))
+	setDefaults(target)
 	err := s.members(func(key string) error { return s.member(known, seen, key) }, func(key string) error {
 		position, ok := known.byName[key]
 		if !ok {
@@ -328,7 +340,7 @@ func (s *scanner) object(target reflect.Value, found any) error {
 			}
 			return err
 		}
-		return under(key, s.decode(target.Field(known.fields[position].index)))
+		return under(key, s.decode(target.FieldByIndex(known.fields[position].index)))
 	})
 	if err != nil {
 		return err
@@ -340,7 +352,7 @@ func (s *scanner) object(target reflect.Value, found any) error {
 		if field.required {
 			return &dataError{message: "missing field `" + field.name + "`" + s.place(s.at)}
 		}
-		empty(target.Field(field.index))
+		empty(target.FieldByIndex(field.index))
 	}
 	return nil
 }
@@ -381,8 +393,40 @@ func (s *scanner) sequenceAsObject(target reflect.Value, expected string) error 
 		len(items.([]any)), expected, len(shapeOf(target.Type()).fields)) + s.place(s.at)}
 }
 
-func empty(target reflect.Value) {
-	if target.Kind() == reflect.Slice {
-		target.Set(reflect.MakeSlice(target.Type(), 0, 0))
+func setDefaults(target reflect.Value) {
+	if reflect.PointerTo(target.Type()).Implements(defaultingType) {
+		target.Addr().Interface().(Defaulting).Defaults()
 	}
+}
+
+func empty(target reflect.Value) {
+	switch target.Kind() {
+	case reflect.Slice:
+		if target.IsNil() && target.Type() != rawType {
+			target.Set(reflect.MakeSlice(target.Type(), 0, 0))
+		}
+	case reflect.Map:
+		if target.IsNil() {
+			target.Set(reflect.MakeMap(target.Type()))
+		}
+	case reflect.Struct:
+		setDefaults(target)
+		for _, inner := range shapeOf(target.Type()).fields {
+			if !inner.required {
+				empty(target.FieldByIndex(inner.index))
+			}
+		}
+	}
+}
+
+func Convert(value, target any) error {
+	written, err := Encode(value)
+	if err != nil {
+		return err
+	}
+	reader := &scanner{input: written}
+	if err := reader.decode(reflect.ValueOf(target).Elem()); err != nil {
+		return errors.New(position.ReplaceAllString(err.Error(), ""))
+	}
+	return nil
 }
