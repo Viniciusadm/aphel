@@ -1,6 +1,7 @@
 package fields
 
 import (
+	"cmp"
 	"context"
 	"slices"
 	"time"
@@ -290,4 +291,13 @@ func SaveDerived(ctx context.Context, tx *database.Tx, kind string, values []Der
 	}
 	_, err := database.Run(ctx, tx, stored.Add(replaceCells))
 	return err
+}
+
+func SaveParsed(ctx context.Context, tx *database.Tx, subject change.Ref, values map[*field.Definition]any) error {
+	writes := make([]pendingWrite, 0, len(values))
+	for known, value := range values {
+		writes = append(writes, pendingWrite{field: known, value: value})
+	}
+	slices.SortFunc(writes, func(left, right pendingWrite) int { return cmp.Compare(left.field.ID, right.field.ID) })
+	return saveValues(ctx, tx, subject, writes)
 }

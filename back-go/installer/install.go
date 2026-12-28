@@ -17,7 +17,6 @@ import (
 	"aphel/database"
 	"aphel/fault"
 	"aphel/identity"
-	"aphel/migrate"
 	"aphel/modadmin"
 	"aphel/module"
 	"aphel/organization"
@@ -273,28 +272,8 @@ func enabledEvent(prepared *modadmin.Prepared) change.Mutation {
 }
 
 func (i *installation) store(ctx context.Context, tx *database.Tx, app *module.App, userID string) error {
-	if err := unclaimed(ctx, tx, " FOR UPDATE"); err != nil {
-		return err
-	}
-	_, err := database.Exec(ctx, tx, "INSERT INTO organization_settings (id, name, locale, timezone, currency, installed_at) VALUES (1, ?, ?, ?, ?, CURRENT_TIMESTAMP(6))",
-		i.name, i.preferences.Locale, i.preferences.Timezone, i.preferences.Currency)
-	if err != nil {
-		return err
-	}
-	admin, err := createRoles(ctx, tx, app)
-	if err != nil {
-		return err
-	}
-	now := clock.Now()
-	_, err = database.Exec(ctx, tx, "INSERT INTO users (id, email, password_hash, display_name, status, role_id, joined_at, email_verified_at) VALUES (?, ?, ?, ?, 'active', ?, ?, ?)",
-		userID, i.email, auth.HashPassword(i.password), i.admin, admin, now, now)
-	if database.Duplicated(err) {
-		return fault.New(fault.Conflict, "email_taken", "email is already registered")
-	}
-	if err != nil {
-		return err
-	}
-	if err := migrate.SeedAll(ctx, tx, app); err != nil {
+	owner := Owner{ID: userID, Email: i.email, Name: i.admin, Password: auth.HashPassword(i.password)}
+	if err := Found(ctx, tx, i.name, i.preferences, owner); err != nil {
 		return err
 	}
 	if err := i.config.Save(ctx, tx); err != nil {
