@@ -36,7 +36,7 @@ func SoftDelete(ctx context.Context, tx *database.Tx, entity *record.Entity, id 
 	return deleteRow(ctx, tx, entity, id)
 }
 
-func natives(ctx context.Context, entity *record.Entity, ids []string, wanted func(*record.Field) bool) (map[string]record.Values, error) {
+func natives(ctx context.Context, entity *record.Entity, ids []string, wanted func(*record.Field) bool, beside *reading) (map[string]record.Values, error) {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return nil, err
@@ -51,7 +51,7 @@ func natives(ctx context.Context, entity *record.Entity, ids []string, wanted fu
 	if entity.ArchivedColumn != "" {
 		detailed.Fields = append(detailed.Fields, record.Field{Key: archivedKey, Column: entity.ArchivedColumn, Type: field.DateTime})
 	}
-	found, err := systemValues(ctx, db, &detailed, ids, every, "")
+	found, err := completeValues(ctx, db, &detailed, ids, every, "", beside)
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +76,7 @@ func ownerOf(entity *record.Entity, item record.Values) any {
 }
 
 func Identities(ctx context.Context, entity *record.Entity, ids []string) (map[string]record.Values, error) {
-	return natives(ctx, entity, ids, func(known *record.Field) bool { return known.Key == entity.Title || known.Key == entity.OwnerKey() })
+	return natives(ctx, entity, ids, func(known *record.Field) bool { return known.Key == entity.Title || known.Key == entity.OwnerKey() }, nil)
 }
 
 func Columns(ctx context.Context, entity *record.Entity, ids []string, keys ...string) (map[string]record.Values, error) {
@@ -88,7 +88,17 @@ func Columns(ctx context.Context, entity *record.Entity, ids []string, keys ...s
 }
 
 func Details(ctx context.Context, entity *record.Entity, ids []string) ([]record.Values, error) {
-	found, err := natives(ctx, entity, ids, every)
+	return details(ctx, entity, ids, nil)
+}
+
+func DetailsBeside(ctx context.Context, entity *record.Entity, ids []string) ([]record.Values, map[string]any, error) {
+	beside := besideOf(entity)
+	items, err := details(ctx, entity, ids, beside)
+	return items, beside.found, err
+}
+
+func details(ctx context.Context, entity *record.Entity, ids []string, beside *reading) ([]record.Values, error) {
+	found, err := natives(ctx, entity, ids, every, beside)
 	if err != nil {
 		return nil, err
 	}

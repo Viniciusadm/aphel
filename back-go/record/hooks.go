@@ -33,6 +33,7 @@ type Snapshot struct {
 	Record change.Ref `json:"-"`
 	Values Values     `json:"values"`
 	Custom Values     `json:"custom_fields"`
+	Beside any        `json:"-"`
 }
 
 type Write struct {

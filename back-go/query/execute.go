@@ -70,6 +70,23 @@ func Visible(ctx context.Context, q database.Querier, entity *record.Entity, id 
 	return len(ids) > 0, err
 }
 
+func Unrestricted(ctx context.Context, entity *record.Entity, permission access.Permission) (bool, error) {
+	scope, err := access.From(ctx)
+	if err != nil {
+		return false, err
+	}
+	visible, err := scope.Visible(permission)
+	if err != nil || visible.Reach != access.Organization && !entity.Has(record.Global) {
+		return false, nil
+	}
+	if permission != entity.Read {
+		return true, nil
+	}
+	plan := &Plan{Entity: entity, Scope: scope, Visible: visible}
+	err = plan.Constrain(ctx)
+	return len(plan.Filter) == 0, err
+}
+
 func Allowed(ctx context.Context, entity *record.Entity, permission access.Permission, ids []string) ([]string, error) {
 	scope, err := access.From(ctx)
 	if err != nil {

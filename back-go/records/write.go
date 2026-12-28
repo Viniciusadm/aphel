@@ -76,7 +76,7 @@ func Create(ctx context.Context, entity *record.Entity, input *Input) (id string
 func Update(ctx context.Context, entity *record.Entity, id string, input *Input) error {
 	return inTransaction(ctx, func(tx *database.Tx) error {
 		_, err := ChangeIn(ctx, tx, entity, id, input)
-		return err
+		return hidden(ctx, tx, entity, id, err)
 	})
 }
 
@@ -148,27 +148,41 @@ func changeable(ctx context.Context, tx *database.Tx, kind *Kind, entity *record
 	if !ok {
 		return nil, kind.missing()
 	}
-	before, err := Locked(ctx, tx, entity, id)
+	if visible, err := passes(ctx, entity, entity.Read, func() (bool, error) { return query.Visible(ctx, tx, entity, id) }); err != nil {
+		return nil, err
+	} else if !visible {
+		return nil, kind.missing()
+	}
+	before, err := capture(ctx, tx, entity, id, live(entity)+locking)
 	if err != nil {
 		return nil, err
 	}
 	if before == nil {
 		return nil, kind.missing()
 	}
-	if visible, err := query.Visible(ctx, tx, entity, id); err != nil {
-		return nil, err
-	} else if !visible {
-		return nil, kind.missing()
-	}
 	if permission == entity.Read {
 		return before, nil
 	}
-	if reachable, err := Reachable(ctx, tx, entity, permission, id, ""); err != nil {
+	if reachable, err := passes(ctx, entity, permission, func() (bool, error) { return Reachable(ctx, tx, entity, permission, id, "") }); err != nil {
 		return nil, err
 	} else if !reachable {
 		return nil, kind.denied(entity, permission)
 	}
 	return before, nil
+}
+
+func passes(ctx context.Context, entity *record.Entity, permission access.Permission, check func() (bool, error)) (bool, error) {
+	if free, err := query.Unrestricted(ctx, entity, permission); free || err != nil {
+		return free, err
+	}
+	return check()
+}
+
+func live(entity *record.Entity) string {
+	if entity.DeletedColumn == "" {
+		return ""
+	}
+	return " AND " + database.Column("r", entity.DeletedColumn) + " IS NULL"
 }
 
 func outside(entity *record.Entity) error {

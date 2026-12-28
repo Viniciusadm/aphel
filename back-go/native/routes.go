@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"slices"
+	"strings"
 
 	"aphel/access"
 	"aphel/change"
@@ -29,6 +31,8 @@ type Collection struct {
 	Kind    string
 	Missing func() error
 	Plain   bool
+
+	Embedded []string
 }
 
 func Routes[T any, R Request[T]](r *httpapi.Group, c Collection) {
@@ -110,12 +114,24 @@ func inputFrom[T any, R Request[T]](w http.ResponseWriter, r *http.Request, kind
 	return R(&request).Input(entity), nil
 }
 
+func (c *Collection) includes(r *http.Request) (*records.Includes, error) {
+	if c.Embedded == nil {
+		return records.IncludesOf(r, c.Kind)
+	}
+	for name := range strings.SplitSeq(r.URL.Query().Get("include"), ",") {
+		if name = strings.TrimSpace(name); name != "" && !slices.Contains(c.Embedded, name) {
+			return nil, fault.Field("invalid include", "include", name+" is not available; allowed: "+strings.Join(c.Embedded, ", "))
+		}
+	}
+	return &records.Includes{}, nil
+}
+
 func (c *Collection) list(w http.ResponseWriter, r *http.Request) error {
 	wanted, page, err := query.FromRequest(r)
 	if err != nil {
 		return err
 	}
-	includes, err := records.IncludesOf(r, c.Kind)
+	includes, err := c.includes(r)
 	if err != nil {
 		return err
 	}
@@ -130,7 +146,7 @@ func (c *Collection) list(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (c *Collection) get(w http.ResponseWriter, r *http.Request) error {
-	includes, err := records.IncludesOf(r, c.Kind)
+	includes, err := c.includes(r)
 	if err != nil {
 		return err
 	}

@@ -41,6 +41,7 @@ type Kind struct {
 	Resolved []string
 	Computed []string
 	Order    []string
+	Beside   *Beside
 	Guard    func(scope *access.Scope, permission access.Permission) error
 	Search   func(term string) string
 	Prepare  func(ctx context.Context, tx *database.Tx, draft *record.Draft, problems *fault.Problems) (stored record.WriteHook, err error)

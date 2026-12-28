@@ -18,7 +18,10 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-const versionField = "updated_at"
+const (
+	versionField = "updated_at"
+	locking      = " FOR UPDATE"
+)
 
 type cell struct {
 	kind    field.Type
@@ -103,6 +106,10 @@ func selected(entity *record.Entity, wanted func(*record.Field) bool) []*record.
 }
 
 func systemValues(ctx context.Context, q database.Querier, entity *record.Entity, ids []string, wanted func(*record.Field) bool, lock string) (map[string]record.Values, error) {
+	return completeValues(ctx, q, entity, ids, wanted, lock, nil)
+}
+
+func completeValues(ctx context.Context, q database.Querier, entity *record.Entity, ids []string, wanted func(*record.Field) bool, lock string, beside *reading) (map[string]record.Values, error) {
 	known := selected(entity, wanted)
 	found := make(map[string]record.Values, len(ids))
 	if len(ids) == 0 {
@@ -111,6 +118,9 @@ func systemValues(ctx context.Context, q database.Querier, entity *record.Entity
 	query := database.NewStatement("SELECT r.id")
 	for _, system := range known {
 		query.Add(", " + system.Expression("r"))
+	}
+	if beside != nil {
+		query.Add(", " + beside.Columns)
 	}
 	query.Add(" FROM " + database.Quote(entity.Table) + " r WHERE r.id IN ").AddList(ids)
 	entity.Parted(query, "r")
@@ -121,6 +131,11 @@ func systemValues(ctx context.Context, q database.Querier, entity *record.Entity
 		for index, system := range known {
 			cells[index] = cell{kind: system.Type, precise: system.Key == versionField}
 			targets = append(targets, &cells[index])
+		}
+		if beside != nil {
+			value, more := beside.New()
+			targets = append(targets, more...)
+			defer func() { beside.found[id] = value }()
 		}
 		if err := row.Scan(targets...); err != nil {
 			return id, err
@@ -138,7 +153,8 @@ func systemValues(ctx context.Context, q database.Querier, entity *record.Entity
 func every(*record.Field) bool { return true }
 
 func capture(ctx context.Context, q database.Querier, entity *record.Entity, id, lock string) (*record.Snapshot, error) {
-	system, err := systemValues(ctx, q, entity, []string{id}, every, lock)
+	beside := besideOf(entity)
+	system, err := completeValues(ctx, q, entity, []string{id}, every, lock, beside)
 	if err != nil || system[id] == nil {
 		return nil, err
 	}
@@ -150,11 +166,33 @@ func capture(ctx context.Context, q database.Querier, entity *record.Entity, id,
 	if err != nil {
 		return nil, err
 	}
-	return &record.Snapshot{Record: entity.Ref(id), Values: system[id], Custom: custom[id]}, nil
+	snapshot := &record.Snapshot{Record: entity.Ref(id), Values: system[id], Custom: custom[id]}
+	if beside != nil {
+		snapshot.Beside = beside.found[id]
+	}
+	return snapshot, nil
+}
+
+type Beside struct {
+	Columns string
+	New     func() (value any, targets []any)
+}
+
+type reading struct {
+	*Beside
+	found map[string]any
+}
+
+func besideOf(entity *record.Entity) *reading {
+	known, ok := entity.Handler.(*Kind)
+	if !ok || known.Beside == nil {
+		return nil
+	}
+	return &reading{known.Beside, map[string]any{}}
 }
 
 func Locked(ctx context.Context, tx *database.Tx, entity *record.Entity, id string) (*record.Snapshot, error) {
-	return capture(ctx, tx, entity, id, " FOR UPDATE")
+	return capture(ctx, tx, entity, id, locking)
 }
 
 func Read(ctx context.Context, entity *record.Entity, id string) (*record.Snapshot, error) {

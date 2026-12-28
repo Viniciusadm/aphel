@@ -4,12 +4,33 @@ import (
 	"context"
 
 	"aphel/change"
+	"aphel/clock"
 	"aphel/database"
+	"aphel/fault"
+	"aphel/query"
 	"aphel/record"
 )
 
 func Delete(ctx context.Context, entity *record.Entity, id string) error {
-	return inTransaction(ctx, func(tx *database.Tx) error { return DeleteIn(ctx, tx, entity, id) })
+	return inTransaction(ctx, func(tx *database.Tx) error { return hidden(ctx, tx, entity, id, DeleteIn(ctx, tx, entity, id)) })
+}
+
+func hidden(ctx context.Context, tx *database.Tx, entity *record.Entity, id string, refused error) error {
+	if !fault.Forbids(refused) {
+		return refused
+	}
+	kind, err := kindOf(entity)
+	if err != nil {
+		return refused
+	}
+	known, valid := clock.ParseID(id)
+	if !valid {
+		return kind.missing()
+	}
+	if visible, err := query.Visible(ctx, tx, entity, known); err != nil || visible {
+		return refused
+	}
+	return kind.missing()
 }
 
 func DeleteIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id string) error {
@@ -58,7 +79,7 @@ func discard(ctx context.Context, tx *database.Tx, kind *Kind, entity *record.En
 			return err
 		}
 	}
-	write := &record.Write{Entity: entity, Record: subject, Mode: record.Updating, Changes: removal(entity, before.Values), Values: before.Values}
+	write := &record.Write{Entity: entity, Record: subject, Mode: record.Updating, Changes: removal(entity, before.Values), Values: before.Values, Extra: before.Beside}
 	if kind.Removed != nil {
 		if err := kind.Removed(ctx, tx, write); err != nil {
 			return err
