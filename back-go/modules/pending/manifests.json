@@ -32,69 +32,6 @@
 		]
 	},
 	"objects": {},
-	"quotes": {
-		"description": "Quotes of deals: versions, items, discounts and taxes, approval, sending, the signed public page and acceptance",
-		"tables": [
-			"quotes",
-			"quote_counters",
-			"quote_items",
-			"quote_settings"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create quotes",
-				"file": "0001_create_quotes.sql"
-			},
-			{
-				"version": 2,
-				"description": "add quote accepted_by",
-				"file": "0002_add_quote_accepted_by.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "quotes.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "quotes.create",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "quotes.update",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "quotes.delete",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "quotes.send",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"proposals": {
 		"version": "0.1.0",
 		"description": "Document templates and PDF proposals generated from deals",

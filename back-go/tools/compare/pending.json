@@ -1,7 +1,6 @@
 {
   "consumers": [
     "publication.approvals",
-    "quotes.approvals",
     "renewals.notifications"
   ],
   "tables": [

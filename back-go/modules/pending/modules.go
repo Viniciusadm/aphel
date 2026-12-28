@@ -19,19 +19,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "quotes", Name: "Quotes", Required: false,
-		Extensions: []any{module.PublicPath("quote")},
-		Requires:   []string{"documents", "workflow", "deals"},
-		After:      []string{"pricing"},
-		Permissions: []access.Definition{
-			{Permission: "quotes.read", RecordScoped: true},
-			{Permission: "quotes.create", RecordScoped: true},
-			{Permission: "quotes.update", RecordScoped: true},
-			{Permission: "quotes.delete", RecordScoped: true},
-			{Permission: "quotes.send", RecordScoped: true},
-		},
-	},
-	{
 		Key: "proposals", Name: "Proposals", Required: false,
 		Requires: []string{"documents", "deals"},
 		After:    []string{"quotes"},
