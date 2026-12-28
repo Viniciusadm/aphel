@@ -12,6 +12,7 @@ import (
 	"aphel/fault"
 	"aphel/fields"
 	"aphel/module"
+	"aphel/payload"
 	"aphel/query"
 	"aphel/record"
 )
@@ -26,6 +27,12 @@ type Moment struct {
 	Changed    []string        `json:"changed_fields"`
 	Previous   map[string]any  `json:"previous"`
 	Payload    json.RawMessage `json:"payload"`
+}
+
+func (m Moment) MarshalJSON() ([]byte, error) {
+	type written Moment
+	m.Changed, m.Previous = append([]string{}, m.Changed...), m.previous()
+	return json.Marshal(written(m))
 }
 
 func (m *Moment) Shown() map[string]any {
@@ -72,6 +79,30 @@ func (s TriggerSpec) MarshalJSON() ([]byte, error) {
 		shown[key] = value
 	}
 	return json.Marshal(shown)
+}
+
+func ParseTrigger(written any) (*TriggerSpec, error) {
+	type TriggerSpec struct {
+		Type    string `json:"type"`
+		Options payload.Rest
+	}
+	var parsed TriggerSpec
+	if err := payload.Convert(written, &parsed); err != nil {
+		return nil, err
+	}
+	return newSpec(parsed.Type, parsed.Options), nil
+}
+
+func newSpec(kind string, options map[string]any) *TriggerSpec {
+	return &TriggerSpec{Type: kind, Options: options}
+}
+
+func (s *TriggerSpec) UnmarshalJSON(written []byte) error {
+	parsed, err := ParseTrigger(json.RawMessage(written))
+	if err == nil {
+		*s = *parsed
+	}
+	return err
 }
 
 type SpecReference struct {

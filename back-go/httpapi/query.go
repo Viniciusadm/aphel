@@ -6,10 +6,12 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
 	"aphel/fault"
+	"aphel/payload"
 
 	"github.com/google/uuid"
 )
@@ -90,6 +92,9 @@ func assign(field reflect.Value, name, written string, present bool) error {
 	}
 	switch field.Kind() {
 	case reflect.String:
+		if limited, ok := field.Interface().(payload.Choice); ok && !slices.Contains(limited.Choices(), written) {
+			return refused(name + ": " + payload.UnknownChoice(written, limited.Choices()))
+		}
 		field.SetString(written)
 	case reflect.Bool:
 		if written != "true" && written != "false" {

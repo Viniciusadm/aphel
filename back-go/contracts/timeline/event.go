@@ -14,4 +14,10 @@ type EventMetadata struct {
 	RecordID   string          `json:"record_id"`
 	Payload    json.RawMessage `json:"payload"`
 	Actor      Performer       `json:"service_actor"`
+	Automation *Automation     `json:"automation,omitempty"`
+}
+
+type Automation struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }

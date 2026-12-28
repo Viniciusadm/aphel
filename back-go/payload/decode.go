@@ -203,7 +203,7 @@ func (s *scanner) choice(target reflect.Value) error {
 			return nil
 		}
 	}
-	return &dataError{message: fmt.Sprintf("unknown variant `%s`, %s", value, choices(names)) + s.place(s.at)}
+	return &dataError{message: UnknownChoice(value, names) + s.place(s.at)}
 }
 
 func (s *scanner) decimal(target reflect.Value, found any) error {

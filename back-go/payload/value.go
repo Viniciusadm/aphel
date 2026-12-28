@@ -121,6 +121,10 @@ func quoted(value string) string {
 	return built.String()
 }
 
+func UnknownChoice(written string, names []string) string {
+	return "unknown variant `" + written + "`, " + choices(names)
+}
+
 func choices(names []string) string {
 	marked := make([]string, len(names))
 	for index, name := range names {
