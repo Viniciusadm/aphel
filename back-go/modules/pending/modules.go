@@ -46,12 +46,4 @@ var Modules = []module.Module{
 			{Permission: "proposals.generate", RecordScoped: false},
 		},
 	},
-	{
-		Key: "esign", Name: "Electronic signature", Required: false,
-		After: []string{"tasks"},
-		Permissions: []access.Definition{
-			{Permission: "esign.send", RecordScoped: false},
-			{Permission: "esign.view", RecordScoped: false},
-		},
-	},
 }
