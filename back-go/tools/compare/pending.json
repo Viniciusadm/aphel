@@ -24,7 +24,6 @@
     "scoring.events",
     "sequences.exits",
     "site.invalidate",
-    "tasks.calendar_export",
     "tickets.call_intake",
     "tickets.distribution",
     "tickets.intake",
