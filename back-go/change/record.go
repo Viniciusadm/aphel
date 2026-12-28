@@ -146,6 +146,11 @@ func collect(tx *database.Tx) *pending {
 	})
 }
 
+func (p *pending) Mark() func() {
+	events, audits := len(p.events), len(p.audits)
+	return func() { p.events, p.audits = p.events[:events], p.audits[:audits] }
+}
+
 func (p *pending) write(ctx context.Context, tx *database.Tx) error {
 	if len(p.events) > 0 {
 		if err := insert(ctx, tx, "domain_events", "payload, execution, causation, origin_type, origin_id", "event_type", p.events); err != nil {
