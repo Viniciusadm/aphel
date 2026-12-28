@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"fmt"
 	"math"
 	"net/http"
 	"net/url"
@@ -228,29 +227,7 @@ func PathID(r *http.Request, name string) (string, error) {
 	written := r.PathValue(name)
 	parsed, err := uuid.Parse(written)
 	if err != nil {
-		return "", &plainError{http.StatusBadRequest, "Invalid URL: Cannot parse `" + name + "` with value `" + written + "`: UUID parsing failed: " + idProblem(written)}
+		return "", &plainError{http.StatusBadRequest, "Invalid URL: Cannot parse `" + name + "` with value `" + written + "`: UUID parsing failed: " + payload.UUIDProblem(written)}
 	}
 	return parsed.String(), nil
-}
-
-var idGroups = []int{8, 4, 4, 4, 12}
-
-func idProblem(written string) string {
-	for place, character := range written {
-		if character != '-' && !strings.ContainsRune("0123456789abcdefABCDEF", character) {
-			return fmt.Sprintf("invalid character: found `%c` at %d", character, place)
-		}
-	}
-	groups := strings.Split(written, "-")
-	switch len(groups) {
-	case 1:
-		return fmt.Sprintf("invalid length: found %d", len(written))
-	case len(idGroups):
-		for index, group := range groups {
-			if len(group) != idGroups[index] {
-				return fmt.Sprintf("invalid group length in group %d: expected %d, found %d", index, idGroups[index], len(group))
-			}
-		}
-	}
-	return fmt.Sprintf("invalid group count: expected 5, found %d", len(groups))
 }

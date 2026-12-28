@@ -37,6 +37,10 @@ type Accepting interface{ Accept(value any) error }
 
 type Defaulting interface{ Defaults() }
 
+type Conditional interface {
+	Missing(given func(name string) bool) string
+}
+
 type dataError struct {
 	path    []string
 	message string
@@ -80,7 +84,7 @@ func (s *scanner) accept(target Accepting) error {
 		return err
 	}
 	if err := target.Accept(value); err != nil {
-		if following, _ := s.peek(); following == '}' {
+		if following, _ := s.peek(); following == '}' && !textual(target) {
 			s.at++
 		}
 		if misplaced, known := errors.AsType[*Misplaced](err); known {
@@ -89,6 +93,11 @@ func (s *scanner) accept(target Accepting) error {
 		return &dataError{message: err.Error() + s.place(s.at)}
 	}
 	return nil
+}
+
+func textual(target Accepting) bool {
+	_, id := target.(*UUID)
+	return id
 }
 
 func (s *scanner) raw(target reflect.Value) error {
@@ -124,12 +133,13 @@ func (s *scanner) wrong(kind string, found any, expected string) error {
 }
 
 var (
-	optionalType   = reflect.TypeFor[optional]()
-	choiceType     = reflect.TypeFor[Choice]()
-	defaultingType = reflect.TypeFor[Defaulting]()
-	acceptingType  = reflect.TypeFor[Accepting]()
-	ownType        = reflect.TypeFor[json.Unmarshaler]()
-	rawType        = reflect.TypeFor[json.RawMessage]()
+	optionalType    = reflect.TypeFor[optional]()
+	choiceType      = reflect.TypeFor[Choice]()
+	defaultingType  = reflect.TypeFor[Defaulting]()
+	conditionalType = reflect.TypeFor[Conditional]()
+	acceptingType   = reflect.TypeFor[Accepting]()
+	ownType         = reflect.TypeFor[json.Unmarshaler]()
+	rawType         = reflect.TypeFor[json.RawMessage]()
 )
 
 func (s *scanner) decode(target reflect.Value) error {
@@ -381,6 +391,17 @@ func (s *scanner) object(target reflect.Value, found any) error {
 		if !field.omitted {
 			empty(target.FieldByIndex(field.index))
 		}
+	}
+	return s.conditional(target, known, seen)
+}
+
+func (s *scanner) conditional(target reflect.Value, known *shape, seen []bool) error {
+	if !reflect.PointerTo(target.Type()).Implements(conditionalType) {
+		return nil
+	}
+	given := func(name string) bool { return seen[known.byName[name]] }
+	if name := target.Addr().Interface().(Conditional).Missing(given); name != "" {
+		return &dataError{message: "missing field `" + name + "`" + s.afterKey()}
 	}
 	return nil
 }
