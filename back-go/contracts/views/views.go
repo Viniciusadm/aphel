@@ -7,7 +7,10 @@ import (
 	"aphel/query"
 )
 
-const View = "views.view"
+const (
+	View  = "views.view"
+	Saved = "saved_views.view"
+)
 
 var Contract = module.Contract{Name: "views", Version: "1.0.0", Keys: []module.ContractKey{
 	{Key: View, Kind: module.ReferenceKey, Description: "A saved record view"},

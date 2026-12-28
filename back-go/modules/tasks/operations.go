@@ -145,26 +145,29 @@ func (transactions) CreateCompleted(ctx context.Context, tx *database.Tx, draft 
 	return write.Record.ID, nil
 }
 
-func (transactions) Get(ctx context.Context, id string) (*tasks.Task, error) {
-	if _, err := get(ctx, id); err != nil {
+func (transactions) Linked(ctx context.Context, written string) (*change.Ref, error) {
+	if err := access.Require(ctx, crm.ReadTasks); err != nil {
 		return nil, err
 	}
-	found, err := load(ctx, []string{strings.ToLower(id)})
-	if err == nil && len(found) == 0 {
+	id, valid := clock.ParseID(written)
+	if !valid {
+		return nil, missing()
+	}
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	visible, err := records.Reachable(ctx, db, entity, crm.ReadTasks, id, "")
+	if err == nil && !visible {
 		err = missing()
 	}
 	if err != nil {
 		return nil, err
 	}
-	if err := fillCustom(ctx, found); err != nil {
-		return nil, err
-	}
-	task := &tasks.Task{ID: found[0].ID, Response: &found[0].ActivityResponse}
-	if linked := found[0].Record; linked != nil {
-		task.Record = &change.Ref{Type: linked.Type, ID: linked.ID}
-	}
-	return task, nil
+	return linkedRecord(ctx, db, id)
 }
+
+func (transactions) Show(ctx context.Context, id string) (record.Values, error) { return get(ctx, id) }
 
 type reports struct{}
 

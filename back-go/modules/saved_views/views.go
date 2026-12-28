@@ -22,8 +22,7 @@ import (
 )
 
 const (
-	viewKind    = "saved_view"
-	cleanupKind = "saved_views.view"
+	viewKind = "saved_view"
 
 	invalidView   = "invalid view"
 	longestName   = 140

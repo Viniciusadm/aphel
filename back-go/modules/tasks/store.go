@@ -227,3 +227,13 @@ func keyTaken(err error) error {
 	}
 	return err
 }
+
+func linkedRecord(ctx context.Context, q database.Querier, id string) (*change.Ref, error) {
+	found, err := database.First(ctx, q, func(row database.Row) (subject [2]*string, err error) {
+		return subject, row.Scan(&subject[0], &subject[1])
+	}, "SELECT record_type, record_id FROM tasks WHERE id = ?", id)
+	if err != nil || found == nil || found[0] == nil || found[1] == nil {
+		return nil, err
+	}
+	return &change.Ref{Type: *found[0], ID: *found[1]}, nil
+}

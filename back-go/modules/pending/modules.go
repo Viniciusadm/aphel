@@ -59,10 +59,6 @@ var Modules = []module.Module{
 		Key: "reports", Name: "Reports", Required: false,
 	},
 	{
-		Key: "telephony", Name: "Calls", Required: false,
-		Requires: []string{"tasks", "people", "saved_views"},
-	},
-	{
 		Key: "sequences", Name: "Sequences", Required: false,
 		After: []string{"email", "people", "tasks"},
 		Permissions: []access.Definition{

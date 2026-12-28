@@ -137,7 +137,7 @@ func dropped(ctx context.Context, q database.Querier, view *View) error {
 	if err := views.Delete(ctx, q, view); err != nil {
 		return err
 	}
-	return cleanup.Removed(ctx, q.(*database.Tx), cleanupKind, view.ID)
+	return cleanup.Removed(ctx, q.(*database.Tx), contract.Saved, view.ID)
 }
 
 type heading struct{ id, kind, name string }

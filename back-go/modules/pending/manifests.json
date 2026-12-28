@@ -322,53 +322,6 @@
 			}
 		]
 	},
-	"telephony": {
-		"description": "Call logging as tasks, call outcomes, call sessions, telephony providers and the calls report",
-		"settings": [
-			{
-				"key": "transcribe_calls",
-				"label": "Transcrever gravações de ligações",
-				"help": "Usa a camada de IA (tarefa de transcrição) para transformar a gravação de cada ligação em texto",
-				"type": "boolean",
-				"default": true
-			},
-			{
-				"key": "keep_audio_after_transcription",
-				"label": "Guardar a gravação depois de transcrita",
-				"help": "Desligado, o arquivo de áudio da ligação é apagado assim que a transcrição dá certo; fica só o texto",
-				"type": "boolean",
-				"default": false
-			}
-		],
-		"tables": [
-			"activity_calls",
-			"call_outcomes",
-			"call_session_items",
-			"call_sessions"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create call outcomes",
-				"file": "0001_create_call_outcomes.sql"
-			},
-			{
-				"version": 2,
-				"description": "create activity calls",
-				"file": "0002_create_activity_calls.sql"
-			},
-			{
-				"version": 3,
-				"description": "create call sessions",
-				"file": "0003_create_call_sessions.sql"
-			},
-			{
-				"version": 4,
-				"description": "add call transcripts",
-				"file": "0004_add_call_transcripts.sql"
-			}
-		]
-	},
 	"duplicates": {
 		"description": "Duplicate detection rules, the duplicate queue and record merging",
 		"tables": [

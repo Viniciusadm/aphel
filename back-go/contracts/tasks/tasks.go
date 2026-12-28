@@ -191,16 +191,11 @@ func FindMeetings(ctx context.Context) (Meetings, error) {
 	return module.Require[Meetings](ctx, CodeMeetingsUnavailable, "meeting scheduling is not enabled")
 }
 
-type Task struct {
-	ID       string
-	Record   *change.Ref
-	Response *ActivityResponse
-}
-
 type Transactions interface {
 	TypeForCreation(ctx context.Context, key string) (*Type, error)
 	CreateCompleted(ctx context.Context, tx *database.Tx, draft *Draft) (string, error)
-	Get(ctx context.Context, id string) (*Task, error)
+	Linked(ctx context.Context, id string) (*change.Ref, error)
+	Show(ctx context.Context, id string) (record.Values, error)
 }
 
 func FindTransactions(ctx context.Context) (Transactions, error) {
