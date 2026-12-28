@@ -1,10 +1,12 @@
 package payload
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
 	"reflect"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -50,6 +52,24 @@ func Decode(input []byte, target any) error {
 	return nil
 }
 
+var position = regexp.MustCompile(` at line \d+ column \d+$`)
+
+func DecodeValues(input []byte, target any) error {
+	reader := &scanner{input: input}
+	if err := reader.decode(reflect.ValueOf(target).Elem()); err != nil {
+		return fault.New(fault.Validation, "", "invalid field values: "+position.ReplaceAllString(err.Error(), ""))
+	}
+	return nil
+}
+
+func (s *scanner) raw(target reflect.Value) error {
+	s.peek()
+	start := s.at
+	_, err := s.anything()
+	target.SetBytes(s.input[start:s.at])
+	return err
+}
+
 func under(name string, err error) error {
 	var data *dataError
 	if errors.As(err, &data) {
@@ -65,6 +85,7 @@ func (s *scanner) wrong(kind string, found any, expected string) error {
 var (
 	optionalType = reflect.TypeFor[optional]()
 	choiceType   = reflect.TypeFor[Choice]()
+	rawType      = reflect.TypeFor[json.RawMessage]()
 )
 
 func (s *scanner) decode(target reflect.Value) error {
@@ -80,6 +101,8 @@ func (s *scanner) decode(target reflect.Value) error {
 			target.Set(reflect.ValueOf(value))
 		}
 		return err
+	case kind == rawType:
+		return s.raw(target)
 	case kind == momentType:
 		return s.moment(target)
 	case kind.Implements(choiceType):

@@ -57,6 +57,7 @@ func (r *Registry) Register(declared *Entity) error {
 func (e *Entity) own() *Entity {
 	copied := *e
 	copied.Fields, copied.Items, copied.Contracted = slices.Clone(e.Fields), slices.Clone(e.Items), slices.Clone(e.Contracted)
+	copied.Storage = cmp.Or(e.Storage, Native)
 	copied.Relations = slices.Clip(e.Relations)
 	return &copied
 }

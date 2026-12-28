@@ -207,3 +207,20 @@ func (e *Entity) Singular(locale string) string {
 	}
 	return cmp.Or(e.labels(SingularLabels).In(locale), e.Plural(locale))
 }
+
+func (e *Entity) PluralLabels() field.Labels {
+	if e.Custom != nil && e.labels(PluralLabels) == nil {
+		return field.Label(e.Custom.Plural)
+	}
+	if labels := e.labels(PluralLabels); labels != nil {
+		return labels
+	}
+	return field.Label(e.Type)
+}
+
+func (e *Entity) SingularLabels() field.Labels {
+	if e.Custom != nil {
+		return field.Label(e.Custom.Singular)
+	}
+	return e.labels(SingularLabels)
+}

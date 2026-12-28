@@ -1,0 +1,1171 @@
+{
+  "name": "entities",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "contract",
+        "label_singular": "Contrato",
+        "label_plural": "Contratos"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "visit",
+        "label_singular": "Visita",
+        "label_plural": "Visitas"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "code",
+        "label": "Código",
+        "field_type": "text",
+        "is_searchable": true,
+        "config": {
+          "title_code": true
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "amount",
+        "label": "Valor",
+        "field_type": "currency"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "units",
+        "label": "Unidades",
+        "field_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "stage",
+        "label": "Fase",
+        "field_type": "select",
+        "options": [
+          {
+            "label": "Novo"
+          },
+          {
+            "label": "Fechado"
+          },
+          {
+            "label": "Análise"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "areas",
+        "label": "Áreas",
+        "field_type": "multi_select",
+        "options": [
+          {
+            "label": "Fiscal"
+          },
+          {
+            "label": "Contábil"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "signed",
+        "label": "Assinado",
+        "field_type": "checkbox"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "starts",
+        "label": "Início",
+        "field_type": "date"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "ends",
+        "label": "Fim",
+        "field_type": "date"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "due_at",
+        "label": "Prazo",
+        "field_type": "datetime"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "story",
+        "label": "História",
+        "field_type": "long_text"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.visit",
+      "expect": 201,
+      "body": {
+        "key": "contract",
+        "label": "Contrato",
+        "field_type": "record",
+        "config": {
+          "target_record_type": "custom.contract"
+        }
+      },
+      "save": {
+        "reference": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.visit",
+      "expect": 201,
+      "body": {
+        "key": "notes",
+        "label": "Notas",
+        "field_type": "text"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.visit",
+      "expect": 201,
+      "body": {
+        "key": "cost",
+        "label": "Custo",
+        "field_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Vendedor",
+        "permissions": [
+          {
+            "permission": "custom.contract.read",
+            "scope": "own"
+          },
+          {
+            "permission": "custom.contract.update",
+            "scope": "own"
+          },
+          {
+            "permission": "custom.visit.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "seller": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Visitante",
+        "permissions": [
+          {
+            "permission": "custom.visit.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "custom.visit.create",
+            "scope": "organization"
+          },
+          {
+            "permission": "custom.visit.update",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "visitor": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Vendas"
+      },
+      "save": {
+        "sales": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/members",
+      "expect": 200,
+      "save": {
+        "ana": "data.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{seller}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "dora@compare.test",
+        "role_id": "{{visitor}}"
+      },
+      "save": {
+        "dora": "data.id",
+        "dora_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{dora_token}}",
+        "display_name": "Dora",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Alfa",
+          "code": "A-1",
+          "amount": 1500.5,
+          "units": 3,
+          "stage": "novo",
+          "areas": [
+            "fiscal"
+          ],
+          "signed": true,
+          "starts": "2026-01-10",
+          "ends": "2026-01-20",
+          "due_at": "2026-01-11T01:30:00Z",
+          "story": "x"
+        }
+      },
+      "save": {
+        "alpha": "data.id",
+        "alpha_v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Beta",
+          "code": "B-2",
+          "amount": 20,
+          "units": 7,
+          "stage": "fechado",
+          "areas": [
+            "fiscal",
+            "contabil"
+          ],
+          "signed": false,
+          "starts": "2026-02-15",
+          "ends": "2026-04-01",
+          "due_at": "2026-02-16T15:00:00Z"
+        }
+      },
+      "save": {
+        "beta": "data.id",
+        "beta_v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Gama",
+          "amount": 99.99,
+          "stage": "novo",
+          "starts": "2026-02-20"
+        },
+        "owner_id": "{{bento}}"
+      },
+      "save": {
+        "gamma": "data.id",
+        "gamma_v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Delta",
+          "units": 1,
+          "due_at": "2025-12-31T23:59:00Z"
+        },
+        "owner_id": "{{bento}}"
+      },
+      "save": {
+        "delta": "data.id",
+        "delta_v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {}
+      }
+    },
+    {
+      "name": "not an object",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 422,
+      "body": "x"
+    },
+    {
+      "name": "wrong custom fields",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": 5
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/nope/records",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records?per_page=2&sort=-title",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records?search=B-2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records?sort=nope",
+      "expect": 422
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/nope/records",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/nope",
+      "expect": 400
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8",
+      "expect": 400
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/aaaaaaaaaaaaaaaaaaaa",
+      "expect": 400
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{gamma}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}/access",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}/access",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{gamma}}/access",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/access",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}/access",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/nope/records/{{alpha}}/access",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "amount": 1600
+        }
+      },
+      "save": {
+        "alpha_v": "data.updated_at"
+      }
+    },
+    {
+      "name": "right version",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "units": 4
+        }
+      },
+      "headers": {
+        "If-Match": "{{alpha_v}}"
+      }
+    },
+    {
+      "name": "old version",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 409,
+      "body": {
+        "custom_fields": {
+          "units": 5
+        }
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "version of a missing record",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {
+        "custom_fields": {
+          "units": 5
+        }
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {
+        "custom_fields": {
+          "units": 5
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 404,
+      "body": {
+        "custom_fields": {
+          "units": 5
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/{{gamma}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "units": 5
+        }
+      }
+    },
+    {
+      "name": "give away",
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/{{gamma}}",
+      "expect": 403,
+      "body": {
+        "owner_id": "{{ana}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Primeira",
+          "contract": "{{alpha}}",
+          "notes": "ok",
+          "cost": 10
+        }
+      },
+      "save": {
+        "visit": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Segunda",
+          "contract": "{{beta}}",
+          "cost": 5
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Terceira",
+          "cost": 2.5
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?search=alf",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?search=B-2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?limit=1",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?limit=0",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?limit=900",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?ids={{alpha}},{{gamma}},0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?ids={{beta}},%20{{beta}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?ids=nope",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?limit=x",
+      "expect": 400
+    },
+    {
+      "name": "too many ids",
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?ids=0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f,0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/notes/options",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/nope/options",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/nope/fields/contract/options",
+      "expect": 404
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?ids={{alpha}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?ids={{alpha}}",
+      "expect": 200
+    },
+    {
+      "name": "read-only reference",
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/field-permissions/custom.visit",
+      "expect": 200,
+      "body": {
+        "entries": [
+          {
+            "field_id": "{{reference}}",
+            "role_id": "{{visitor}}",
+            "access": "read_only"
+          }
+        ]
+      }
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options",
+      "expect": 403
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.visit/fields/contract/options?ids={{alpha}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 404
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/nope/x/shares",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/nope/shares",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 422,
+      "body": {
+        "grantee_type": "x",
+        "grantee_id": "x",
+        "access": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 422,
+      "body": {
+        "grantee_type": "user",
+        "grantee_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+        "access": "read"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 422,
+      "body": {
+        "grantee_type": "team",
+        "grantee_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+        "access": "read"
+      }
+    },
+    {
+      "name": "owner",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 422,
+      "body": {
+        "grantee_type": "user",
+        "grantee_id": "{{ana}}",
+        "access": "read"
+      }
+    },
+    {
+      "name": "missing members",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 422,
+      "body": {
+        "grantee_type": "user"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 201,
+      "body": {
+        "grantee_type": " user ",
+        "grantee_id": "{{bento}}",
+        "access": " read "
+      },
+      "save": {
+        "share": "data.id",
+        "share_v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 409,
+      "body": {
+        "grantee_type": "user",
+        "grantee_id": "{{bento}}",
+        "access": "edit"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 201,
+      "body": {
+        "grantee_type": "team",
+        "grantee_id": "{{sales}}",
+        "access": "edit"
+      },
+      "save": {
+        "team_share": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 200
+    },
+    {
+      "name": "shared for reading",
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 403,
+      "body": {
+        "custom_fields": {
+          "units": 6
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares",
+      "expect": 403,
+      "body": {
+        "grantee_type": "user",
+        "grantee_id": "{{dora}}",
+        "access": "read"
+      }
+    },
+    {
+      "name": "same access",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/{{share}}",
+      "expect": 200,
+      "body": {
+        "access": "read"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/{{share}}",
+      "expect": 409,
+      "body": {
+        "access": "edit"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/{{share}}",
+      "expect": 422,
+      "body": {
+        "access": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/nope",
+      "expect": 404,
+      "body": {
+        "access": "edit"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {
+        "access": "edit"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/{{share}}",
+      "expect": 200,
+      "body": {
+        "access": "edit"
+      },
+      "headers": {
+        "If-Match": "{{share_v}}"
+      }
+    },
+    {
+      "name": "shared for editing",
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "units": 6
+        }
+      }
+    },
+    {
+      "name": "owner shares",
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{gamma}}/shares",
+      "expect": 201,
+      "body": {
+        "grantee_type": "user",
+        "grantee_id": "{{ana}}",
+        "access": "read"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/{{team_share}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/{{team_share}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/{{share}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/shares/{{share}}",
+      "expect": 204
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/custom.contract/records/{{delta}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/custom.contract/records/{{delta}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/entities/custom.contract/records/{{gamma}}",
+      "expect": 403
+    }
+  ]
+}

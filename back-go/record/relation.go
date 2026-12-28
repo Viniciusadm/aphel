@@ -1,6 +1,11 @@
 package record
 
-import "aphel/field"
+import (
+	"cmp"
+	"encoding/json"
+
+	"aphel/field"
+)
 
 type PathKind int
 
@@ -101,4 +106,33 @@ type ItemTable struct {
 type ItemColumn struct {
 	Column string
 	Labels field.Labels
+}
+
+type writtenReference struct {
+	Field  string `json:"field"`
+	Target struct {
+		Kind      string `json:"kind"`
+		Entity    string `json:"entity,omitempty"`
+		Trait     string `json:"trait_key,omitempty"`
+		TypeField string `json:"type_field,omitempty"`
+	} `json:"target"`
+	OnDelete OnDelete `json:"on_delete"`
+}
+
+func (r Reference) MarshalJSON() ([]byte, error) {
+	written := writtenReference{Field: r.Field, OnDelete: cmp.Or(r.OnDelete, Restrict)}
+	written.Target.Kind, written.Target.Entity = "entity", r.Target
+	if r.Trait != "" {
+		written.Target.Kind, written.Target.Trait, written.Target.TypeField = "trait", r.Trait, r.TypeField
+	}
+	return json.Marshal(written)
+}
+
+func (r *Reference) UnmarshalJSON(content []byte) error {
+	var written writtenReference
+	if err := json.Unmarshal(content, &written); err != nil {
+		return err
+	}
+	*r = Reference{written.Field, written.Target.Entity, written.Target.Trait, written.Target.TypeField, cmp.Or(written.OnDelete, Restrict)}
+	return nil
 }

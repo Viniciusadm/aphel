@@ -54,19 +54,9 @@ func (d *Declaration) references() []record.Reference {
 	if err != nil {
 		return nil
 	}
-	var declared []struct {
-		Field     string          `json:"field"`
-		Target    string          `json:"target"`
-		Trait     string          `json:"trait"`
-		TypeField string          `json:"type_field"`
-		OnDelete  record.OnDelete `json:"on_delete"`
-	}
+	var declared []record.Reference
 	if json.Unmarshal(written, &declared) != nil {
 		return nil
 	}
-	references := make([]record.Reference, len(declared))
-	for index, known := range declared {
-		references[index] = record.Reference(known)
-	}
-	return references
+	return declared
 }

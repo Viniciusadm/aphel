@@ -7,6 +7,7 @@ import (
 	"aphel/administration"
 	"aphel/audit"
 	"aphel/change"
+	"aphel/entities"
 	"aphel/feed"
 	fieldsettings "aphel/fields/settings"
 	"aphel/files"
@@ -18,6 +19,7 @@ import (
 	"aphel/organization/settings"
 	"aphel/outbox"
 	"aphel/preferences"
+	"aphel/sharing"
 )
 
 const purgeAnswers = "idempotency.purge"
@@ -50,6 +52,8 @@ var Module = module.Module{
 		files.Mount(r)
 		fieldsettings.Mount(r)
 		objects.Mount(r)
+		entities.Mount(r)
+		sharing.Mount(r)
 	},
 	Jobs: map[string]jobs.Handler{
 		purgeAnswers:       purgeStoredAnswers,

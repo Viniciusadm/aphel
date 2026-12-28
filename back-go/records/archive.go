@@ -35,3 +35,17 @@ func setArchived(ctx context.Context, tx *database.Tx, entity *record.Entity, id
 		" = ?, updated_at = ? WHERE id = ?", moment, now, id)
 	return moment, err
 }
+
+func archiveMoments(ctx context.Context, q database.Querier, entity *record.Entity, ids []string) (map[string]*time.Time, error) {
+	moments := map[string]*time.Time{}
+	if entity.ArchivedColumn == "" {
+		return moments, nil
+	}
+	_, err := database.Select(ctx, q, func(row database.Row) (id string, err error) {
+		var moment *time.Time
+		err = row.Scan(&id, &moment)
+		moments[id] = moment
+		return id, err
+	}, database.NewStatement("SELECT id, "+database.Quote(entity.ArchivedColumn)+" FROM "+database.Quote(entity.Table)+" WHERE id IN ").AddList(ids))
+	return moments, err
+}

@@ -2,6 +2,7 @@ package records
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"aphel/change"
@@ -30,6 +31,8 @@ type Kind struct {
 	Columns func(ctx context.Context, draft *record.Draft, custom []change.Field) map[string]any
 	Payload func(verb string, write *record.Write) any
 	Moment  func(time.Time) string
+	Body    func(entity *record.Entity, content json.RawMessage) (*Input, error)
+	Show    func(ctx context.Context, entity *record.Entity, ids []string) ([]record.Values, error)
 }
 
 func kindOf(entity *record.Entity) (*Kind, error) {
@@ -52,7 +55,7 @@ func (k *Kind) missing() error {
 	if k.Missing != nil {
 		return k.Missing()
 	}
-	return fault.New(fault.NotFound, CodeNotFound, "record was not found")
+	return Missing()
 }
 
 func (k *Kind) payload(verb string, write *record.Write) any {

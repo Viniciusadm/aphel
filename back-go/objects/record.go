@@ -2,6 +2,7 @@ package objects
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -10,6 +11,7 @@ import (
 	"aphel/database"
 	"aphel/fault"
 	"aphel/fields"
+	"aphel/payload"
 	"aphel/record"
 	"aphel/records"
 )
@@ -33,6 +35,12 @@ func kindOf(object *Object, schema *Schema) *records.Kind {
 		Invalid: invalidRecord,
 		Missing: missing,
 		Moment:  clock.Offset,
+		Show:    show,
+		Body: func(entity *record.Entity, content json.RawMessage) (*records.Input, error) {
+			var request CustomRecordRequest
+			err := payload.DecodeValues(content, &request)
+			return request.input(entity), err
+		},
 		Prepare: func(ctx context.Context, tx *database.Tx, draft *record.Draft, problems *fault.Problems) (record.WriteHook, error) {
 			if draft.Mode == record.Updating {
 				if len(draft.Links) > 0 {

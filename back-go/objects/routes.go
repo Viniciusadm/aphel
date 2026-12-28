@@ -12,13 +12,13 @@ import (
 	"aphel/records"
 )
 
-type RecordRequest struct {
+type CustomRecordRequest struct {
 	Owner     payload.Optional[string] `json:"owner_id"`
 	Custom    *record.Values           `json:"custom_fields"`
 	Relations *record.Values           `json:"relations"`
 }
 
-func (r *RecordRequest) input(entity *record.Entity) *records.Input {
+func (r *CustomRecordRequest) input(entity *record.Entity) *records.Input {
 	input := &records.Input{Values: record.Values{}, Custom: record.Values{}}
 	if r.Owner.Set && entity.OwnerColumn != "" {
 		input.Values[ownerField] = nil
@@ -89,7 +89,7 @@ func listRecords(w http.ResponseWriter, r *http.Request) error {
 }
 
 func createRecord(w http.ResponseWriter, r *http.Request) error {
-	request, err := httpapi.Body[RecordRequest](w, r)
+	request, err := httpapi.Body[CustomRecordRequest](w, r)
 	if err != nil {
 		return err
 	}
@@ -109,7 +109,7 @@ func updateRecord(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	request, err := httpapi.Body[RecordRequest](w, r)
+	request, err := httpapi.Body[CustomRecordRequest](w, r)
 	if err != nil {
 		return err
 	}
