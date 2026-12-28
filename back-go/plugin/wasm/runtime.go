@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"runtime"
 	"time"
 
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
+	"github.com/tetratelabs/wazero/experimental"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"
 )
 
@@ -71,7 +73,7 @@ func NewRuntime(ctx context.Context, cache wazero.CompilationCache) (*Runtime, e
 func (r *Runtime) Close(ctx context.Context) error { return r.engine.Close(ctx) }
 
 func (r *Runtime) Compile(ctx context.Context, code []byte) (*Plugin, error) {
-	compiled, err := r.engine.CompileModule(ctx, code)
+	compiled, err := r.engine.CompileModule(experimental.WithCompilationWorkers(ctx, runtime.GOMAXPROCS(0)), code)
 	if err != nil {
 		return nil, fmt.Errorf("compile plugin: %w", err)
 	}

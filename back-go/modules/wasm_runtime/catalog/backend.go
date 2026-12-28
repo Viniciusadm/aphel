@@ -4,6 +4,7 @@ import (
 	"context"
 	"sync"
 
+	"aphel/config"
 	"aphel/fault"
 	"aphel/plugin/wasm"
 )
@@ -18,7 +19,9 @@ type backend struct {
 
 var (
 	backends sync.Map
-	engine   = sync.OnceValues(func() (*wasm.Runtime, error) { return wasm.NewRuntime(context.Background(), nil) })
+	engine   = sync.OnceValues(func() (*wasm.Runtime, error) {
+		return wasm.NewRuntime(context.Background(), wasm.DiskCache(config.PluginCacheDirectory()))
+	})
 )
 
 func compiled(ctx context.Context, checksum string, read func() ([]byte, error)) (*wasm.Plugin, error) {

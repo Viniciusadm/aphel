@@ -79,6 +79,8 @@ func EncryptionFromEnvironment() Encryption {
 	return Encryption{Key: text("APP_ENCRYPTION_KEY"), Previous: list("APP_ENCRYPTION_PREVIOUS_KEYS")}
 }
 
+func PluginCacheDirectory() string { return fallback("PLUGIN_CACHE_DIR", "storage/plugin-cache") }
+
 func (c Config) MultiTenant() bool { return c.Control.DatabaseURL != "" }
 
 func (c Config) validate() error {
