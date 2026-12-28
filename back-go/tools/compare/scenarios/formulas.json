@@ -1,0 +1,1656 @@
+{
+  "name": "formulas",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "contract",
+        "label_singular": "Contrato",
+        "label_plural": "Contratos"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "visit",
+        "label_singular": "Visita",
+        "label_plural": "Visitas"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "amount",
+        "label": "Amount",
+        "field_type": "currency"
+      },
+      "save": {
+        "f_amount": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "units",
+        "label": "Units",
+        "field_type": "number"
+      },
+      "save": {
+        "f_units": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "starts",
+        "label": "Starts",
+        "field_type": "date"
+      },
+      "save": {
+        "f_starts": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "due_at",
+        "label": "Due_at",
+        "field_type": "datetime"
+      },
+      "save": {
+        "f_due_at": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "signed",
+        "label": "Signed",
+        "field_type": "checkbox"
+      },
+      "save": {
+        "f_signed": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "note",
+        "label": "Note",
+        "field_type": "text"
+      },
+      "save": {
+        "f_note": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "story",
+        "label": "Story",
+        "field_type": "long_text"
+      },
+      "save": {
+        "f_story": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "stage",
+        "label": "Fase",
+        "field_type": "select",
+        "options": [
+          {
+            "label": "Novo"
+          },
+          {
+            "label": "Fechado"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "areas",
+        "label": "Áreas",
+        "field_type": "multi_select",
+        "options": [
+          {
+            "label": "Fiscal"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.visit",
+      "expect": 201,
+      "body": {
+        "key": "cost",
+        "label": "Custo",
+        "field_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 201,
+      "body": {
+        "key": "visits",
+        "inverse_key": "contract",
+        "from_type": "custom.contract",
+        "to_type": "custom.visit",
+        "from_label": "Visitas",
+        "to_label": "Contrato",
+        "cardinality": "one_to_many"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/relationships",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "custom.contract.read",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/members",
+      "expect": 200,
+      "save": {
+        "ana": "data.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/formula/catalog?record_type=custom.contract",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/formula/catalog?record_type=custom.visit",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/formula/catalog?record_type=nope",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/formula/catalog",
+      "expect": 400
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/fields/formula/catalog?record_type=custom.contract",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Alfa",
+          "amount": 1500.55,
+          "units": 3,
+          "starts": "2026-01-10",
+          "due_at": "2026-01-11T01:30:00Z",
+          "signed": true,
+          "note": " oi ",
+          "stage": "novo"
+        }
+      },
+      "save": {
+        "alpha": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Beta",
+          "units": 0
+        }
+      },
+      "save": {
+        "beta": "data.id"
+      }
+    },
+    {
+      "name": "amount * units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount * units",
+        "result_type": "number",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "amount * units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount * units",
+        "result_type": "number",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "amount * units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount * units",
+        "result_type": "currency",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "amount * units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount * units",
+        "result_type": "currency",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "amount / units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount / units",
+        "result_type": "number",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "amount / units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount / units",
+        "result_type": "number",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "concat(name, ' - ', note)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "concat(name, ' - ', note)",
+        "result_type": "text",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "concat(name, ' - ', note)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "concat(name, ' - ', note)",
+        "result_type": "text",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "stage = 'Novo'",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "stage = 'Novo'",
+        "result_type": "boolean",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "stage = 'Novo'",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "stage = 'Novo'",
+        "result_type": "boolean",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "signed",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "signed",
+        "result_type": "boolean",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "signed",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "signed",
+        "result_type": "boolean",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "starts + 30",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "starts + 30",
+        "result_type": "date",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "starts + 30",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "starts + 30",
+        "result_type": "date",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "due_at",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "due_at",
+        "result_type": "date",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "due_at",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "due_at",
+        "result_type": "date",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "today() - starts",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "today() - starts",
+        "result_type": "number",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "today() - starts",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "today() - starts",
+        "result_type": "number",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "coalesce(note, 'x')",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "coalesce(note, 'x')",
+        "result_type": "text",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "coalesce(note, 'x')",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "coalesce(note, 'x')",
+        "result_type": "text",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "if(signed, 'sim', 'não')",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "if(signed, 'sim', 'não')",
+        "result_type": "text",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "if(signed, 'sim', 'não')",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "if(signed, 'sim', 'não')",
+        "result_type": "text",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "count(visits)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "count(visits)",
+        "result_type": "number",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "count(visits)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "count(visits)",
+        "result_type": "number",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "sum(visits.cost)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "sum(visits.cost)",
+        "result_type": "number",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "sum(visits.cost)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "sum(visits.cost)",
+        "result_type": "number",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "avg(visits.cost) + max(visits.cost)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "avg(visits.cost) + max(visits.cost)",
+        "result_type": "number",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "avg(visits.cost) + max(visits.cost)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "avg(visits.cost) + max(visits.cost)",
+        "result_type": "number",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "round(amount, 1)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "round(amount, 1)",
+        "result_type": "number",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "round(amount, 1)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "round(amount, 1)",
+        "result_type": "number",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "amount",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount",
+        "result_type": "text",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "amount",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount",
+        "result_type": "text",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "starts",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "starts",
+        "result_type": "text",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "starts",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "starts",
+        "result_type": "text",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "null",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "null",
+        "result_type": "number",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "null",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "null",
+        "result_type": "number",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "-units ^ 2",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "-units ^ 2",
+        "result_type": "number",
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "-units ^ 2",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "-units ^ 2",
+        "result_type": "number",
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "amount *",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount *",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "nope + 1",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "nope + 1",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "areas",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "areas",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "sum(visits.nope)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "sum(visits.nope)",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "sum(nope.cost)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "sum(nope.cost)",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "foo(1)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "foo(1)",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "1 + 'a'",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "1 + 'a'",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "(1",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "(1",
+        "result_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "'abc",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "'abc",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "units # 2",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "units # 2",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "a b",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "a b",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "if(1,2)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "if(1,2)",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "count(visits.cost, 1)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "count(visits.cost, 1)",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "sum(visits)",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "sum(visits)",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "name * 2",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "name * 2",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "starts + starts",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "starts + starts",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "amount",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount",
+        "result_type": "date"
+      }
+    },
+    {
+      "name": "name",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "name",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "units",
+        "result_type": "nope"
+      }
+    },
+    {
+      "name": "units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "units",
+        "result_type": "number",
+        "record_id": "nope"
+      }
+    },
+    {
+      "name": "units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 404,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "units",
+        "result_type": "number",
+        "record_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "name": "units",
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 403,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "units",
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "units",
+        "result_type": "number",
+        "decimals": 1,
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "amount/7",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "amount/7",
+        "result_type": "number",
+        "decimals": 9,
+        "record_id": "{{alpha}}"
+      }
+    },
+    {
+      "name": "units",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "units",
+        "result_type": "number",
+        "field_key": "amount"
+      }
+    },
+    {
+      "name": "total",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 200,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": "total",
+        "result_type": "number",
+        "field_key": "total"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 404,
+      "body": {
+        "record_type": "nope",
+        "expression": "1",
+        "result_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/formula/preview",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "expression": 5,
+        "result_type": "number"
+      }
+    },
+    {
+      "name": "formula total",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "total",
+        "label": "Total",
+        "field_type": "formula",
+        "config": {
+          "expression": "amount * units",
+          "result_type": "currency"
+        }
+      },
+      "save": {
+        "f_total": "data.id"
+      }
+    },
+    {
+      "name": "formula doubled",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "doubled",
+        "label": "Doubled",
+        "field_type": "formula",
+        "config": {
+          "expression": "total * 2",
+          "result_type": "number",
+          "decimals": 1
+        }
+      },
+      "save": {
+        "f_doubled": "data.id"
+      }
+    },
+    {
+      "name": "formula label",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "label",
+        "label": "Label",
+        "field_type": "formula",
+        "config": {
+          "expression": "concat(name, ' ', coalesce(stage, '-'))",
+          "result_type": "text"
+        }
+      },
+      "save": {
+        "f_label": "data.id"
+      }
+    },
+    {
+      "name": "formula ends",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "ends",
+        "label": "Ends",
+        "field_type": "formula",
+        "config": {
+          "expression": "starts + 30",
+          "result_type": "date"
+        }
+      },
+      "save": {
+        "f_ends": "data.id"
+      }
+    },
+    {
+      "name": "formula late",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "late",
+        "label": "Late",
+        "field_type": "formula",
+        "config": {
+          "expression": "due_at < today()",
+          "result_type": "boolean"
+        }
+      },
+      "save": {
+        "f_late": "data.id"
+      }
+    },
+    {
+      "name": "formula spent",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "spent",
+        "label": "Spent",
+        "field_type": "formula",
+        "config": {
+          "expression": "sum(visits.cost)",
+          "result_type": "number"
+        }
+      },
+      "save": {
+        "f_spent": "data.id"
+      }
+    },
+    {
+      "name": "formula visited",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "visited",
+        "label": "Visited",
+        "field_type": "formula",
+        "config": {
+          "expression": "count(visits)",
+          "result_type": "number"
+        }
+      },
+      "save": {
+        "f_visited": "data.id"
+      }
+    },
+    {
+      "name": "formula taxed",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.visit",
+      "expect": 201,
+      "body": {
+        "key": "taxed",
+        "label": "Taxed",
+        "field_type": "formula",
+        "config": {
+          "expression": "cost * 1.1",
+          "result_type": "number"
+        }
+      },
+      "save": {
+        "f_taxed": "data.id"
+      }
+    },
+    {
+      "name": "formula alltax",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "alltax",
+        "label": "Alltax",
+        "field_type": "formula",
+        "config": {
+          "expression": "sum(visits.taxed)",
+          "result_type": "number"
+        }
+      },
+      "save": {
+        "f_alltax": "data.id"
+      }
+    },
+    {
+      "name": "formula back",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.visit",
+      "expect": 201,
+      "body": {
+        "key": "back",
+        "label": "Back",
+        "field_type": "formula",
+        "config": {
+          "expression": "count(contract)",
+          "result_type": "number"
+        }
+      },
+      "save": {
+        "f_back": "data.id"
+      }
+    },
+    {
+      "name": "formula bad",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 422,
+      "body": {
+        "key": "bad",
+        "label": "Bad",
+        "field_type": "formula",
+        "config": {
+          "expression": "amount *",
+          "result_type": "number"
+        }
+      }
+    },
+    {
+      "name": "formula bad",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 422,
+      "body": {
+        "key": "bad",
+        "label": "Bad",
+        "field_type": "formula",
+        "config": {
+          "expression": "name",
+          "result_type": "number"
+        }
+      }
+    },
+    {
+      "name": "formula bad",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 422,
+      "body": {
+        "key": "bad",
+        "label": "Bad",
+        "field_type": "formula",
+        "config": {
+          "expression": "bad + 1",
+          "result_type": "number"
+        }
+      }
+    },
+    {
+      "name": "formula bad",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 422,
+      "body": {
+        "key": "bad",
+        "label": "Bad",
+        "field_type": "formula",
+        "config": {
+          "expression": "1",
+          "result_type": "nope"
+        }
+      }
+    },
+    {
+      "name": "formula bad",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 422,
+      "body": {
+        "key": "bad",
+        "label": "Bad",
+        "field_type": "formula",
+        "config": {
+          "expression": "",
+          "result_type": "number"
+        }
+      }
+    },
+    {
+      "name": "cycle",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/fields/custom.contract/{{f_total}}",
+      "expect": 422,
+      "body": {
+        "config": {
+          "expression": "doubled + 1",
+          "result_type": "currency"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records?sort=title",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "V1",
+          "cost": 10
+        }
+      },
+      "save": {
+        "v1": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "V2",
+          "cost": 20.5
+        }
+      },
+      "save": {
+        "v2": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/visits",
+      "expect": 200,
+      "body": {
+        "record_id": "{{v1}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/visits",
+      "expect": 200,
+      "body": {
+        "record_id": "{{v2}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.visit/records/{{v1}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "cost": 15
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "units": null,
+          "stage": "fechado"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/custom.visit/records/{{v2}}",
+      "expect": 204
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200
+    },
+    {
+      "name": "new expression",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/fields/custom.contract/{{f_doubled}}",
+      "expect": 200,
+      "body": {
+        "label": "Dobro",
+        "config": {
+          "expression": "total * 3",
+          "result_type": "number"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records?sort=-doubled",
+      "expect": 200
+    },
+    {
+      "name": "nested expression",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/fields/custom.visit/{{f_taxed}}",
+      "expect": 200,
+      "body": {
+        "config": {
+          "expression": "cost * 2",
+          "result_type": "number"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/custom.contract/records/{{beta}}",
+      "expect": 204
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/visits/{{v1}}",
+      "expect": 204
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.contract/records/{{alpha}}",
+      "expect": 200
+    }
+  ]
+}

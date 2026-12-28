@@ -21,9 +21,6 @@ var Modules = []module.Module{
 		Key: "record_layouts", Name: "RecordLayouts", Required: false,
 	},
 	{
-		Key: "formulas", Name: "Formulas", Required: false,
-	},
-	{
 		Key: "validation_rules", Name: "ValidationRules", Required: false,
 	},
 	{

@@ -14,7 +14,6 @@
     "email.engagement",
     "email.reply_detection",
     "followers.owners",
-    "formulas.recalculate",
     "goals.owner_removed",
     "knowledge.index",
     "lifecycle.transitions",

@@ -174,11 +174,9 @@ func storedCells(kind string, ids, records []string) *database.Statement {
 
 func (s *Set) Values(ctx context.Context, q database.Querier, records []string) (map[string]record.Values, error) {
 	custom := s.CustomFields()
-	stored := make([]*field.Definition, 0, len(custom))
-	for _, known := range custom {
-		if !known.IsFormula() {
-			stored = append(stored, known.Definition)
-		}
+	stored := make([]*field.Definition, len(custom))
+	for index, known := range custom {
+		stored[index] = known.Definition
 	}
 	found, err := Values(ctx, q, s.Entity.Type, stored, records)
 	if err != nil {
