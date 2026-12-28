@@ -1,0 +1,676 @@
+{
+  "name": "segments",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "thing",
+        "label_singular": "Coisa",
+        "label_plural": "Coisas"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "other",
+        "label_singular": "Outra",
+        "label_plural": "Outras"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "size",
+        "label": "Tamanho",
+        "field_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "custom.thing.read",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Item 0",
+          "size": 0
+        }
+      },
+      "save": {
+        "r0": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Item 1",
+          "size": 1
+        }
+      },
+      "save": {
+        "r1": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Item 2",
+          "size": 2
+        }
+      },
+      "save": {
+        "r2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Item 3",
+          "size": 3
+        }
+      },
+      "save": {
+        "r3": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments?record_type=custom.thing&counts=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments?record_type=nope",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments?counts=zz",
+      "expect": 400
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 404,
+      "body": {
+        "record_type": "nope",
+        "name": "a",
+        "filter": {
+          "field": "size",
+          "operator": "gt",
+          "value": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": " ",
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "filter": {
+          "op": "and",
+          "conditions": []
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "filter": {
+          "field": "nope",
+          "operator": "eq",
+          "value": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "filter": {
+          "field": "size",
+          "operator": "gt",
+          "value": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "a",
+        "filter": 3
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 201,
+      "body": {
+        "record_type": " custom.thing ",
+        "name": " Grandes ",
+        "description": " ",
+        "filter": {
+          "field": "size",
+          "operator": "gt",
+          "value": 1
+        }
+      },
+      "save": {
+        "a": "data.id",
+        "va": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 409,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "Grandes",
+        "filter": {
+          "field": "size",
+          "operator": "gt",
+          "value": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "Aninhado",
+        "filter": {
+          "field": "segment",
+          "operator": "in_saved_filter",
+          "value": "{{a}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 201,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "Nomes",
+        "description": "Com nome",
+        "filter": {
+          "op": "or",
+          "conditions": [
+            {
+              "field": "name",
+              "operator": "contains",
+              "value": "Item 0"
+            },
+            {
+              "field": "size",
+              "operator": "gt",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 201,
+      "body": {
+        "record_type": "custom.other",
+        "name": "Outras",
+        "filter": {
+          "field": "name",
+          "operator": "is_not_empty"
+        }
+      },
+      "save": {
+        "c": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments?counts=true&per_page=1&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments?record_type=custom.thing&counts=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/segments?counts=true",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/segments/{{c}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/segments/{{a}}/members",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 403,
+      "body": {
+        "record_type": "custom.thing",
+        "name": "q",
+        "filter": {
+          "field": "size",
+          "operator": "gt",
+          "value": 1
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{b}}/members",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{b}}/members?sort=-size&per_page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{b}}/members?filter[size][lt]=3",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{b}}/members?search=Item%202",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{b}}/members?archived=only",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{b}}/members?archived=zz",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{b}}/members?sort=zz",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/members",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.thing/records?filter[segment][in_saved_filter]={{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.thing/records?filter[segment][in_saved_filter]={{c}}",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.thing/records?filter[segment][in_saved_filter]=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 409,
+      "body": {
+        "name": "x"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 409,
+      "body": {
+        "name": "Nomes"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 422,
+      "body": {
+        "name": "",
+        "filter": {
+          "field": "zz",
+          "operator": "eq",
+          "value": 1
+        },
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 200,
+      "body": {
+        "name": "Maiores",
+        "description": "Só as grandes"
+      },
+      "headers": {
+        "If-Match": "{{va}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 200,
+      "body": {
+        "filter": {
+          "field": "size",
+          "operator": "gte",
+          "value": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 200,
+      "body": {
+        "description": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 200,
+      "body": {
+        "filter": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{a}}/members",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/segments/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.thing/records?filter[segment][in_saved_filter]={{a}}",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/custom.thing/records/{{r0}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/other",
+      "expect": 200,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments?counts=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments/{{c}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/custom-objects/other",
+      "expect": 204
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/segments",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

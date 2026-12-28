@@ -41,6 +41,14 @@ func (f *Filter) Accept(content any) error {
 	return err
 }
 
+func (f *Filter) UnmarshalJSON(written []byte) error {
+	parsed, err := ReadFilter(written)
+	if err == nil && parsed != nil {
+		*f = *parsed
+	}
+	return err
+}
+
 func (Archived) Choices() []string { return []string{"exclude", "include", "only"} }
 
 func ParseFilter(content any) (*Filter, error) {
@@ -178,6 +186,29 @@ func (s Sort) MarshalJSON() ([]byte, error) {
 		direction = "desc"
 	}
 	return json.Marshal(map[string]string{"field": s.Field, "direction": direction})
+}
+
+type sortForm struct {
+	_         payload.Strict
+	Field     string    `json:"field"`
+	Direction Direction `json:"direction,default"`
+}
+
+func (s *Sort) Accept(content any) error {
+	var form sortForm
+	if err := payload.Convert(content, &form); err != nil {
+		return err
+	}
+	s.Field, s.Descending = form.Field, form.Direction == Descending
+	return nil
+}
+
+func (s *Sort) UnmarshalJSON(written []byte) error {
+	var content any
+	if err := payload.Decode(written, &content); err != nil {
+		return err
+	}
+	return s.Accept(content)
 }
 
 func ParseSort(written string) []Sort {

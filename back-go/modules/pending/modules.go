@@ -129,9 +129,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "segments", Name: "Segments", Required: false,
-	},
-	{
 		Key: "telephony", Name: "Calls", Required: false,
 		Requires: []string{"tasks", "people", "saved_views"},
 	},

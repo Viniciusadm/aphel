@@ -105,6 +105,19 @@ func Check(ctx context.Context, entity *record.Entity, filter *Filter, sort []So
 	if err != nil {
 		return nil, err
 	}
+	return r.check(filter, sort)
+}
+
+func CheckAmong(ctx context.Context, set *fields.Set, filter *Filter, sort []Sort) (fault.Problems, error) {
+	r, err := newResolver(ctx, set.Entity)
+	if err != nil {
+		return nil, err
+	}
+	r.set, r.nested = set, true
+	return r.check(filter, sort)
+}
+
+func (r *resolver) check(filter *Filter, sort []Sort) (fault.Problems, error) {
 	r.saved = acceptSaved
 	if filter != nil {
 		if _, err := r.node(filter, "filter", 1); err != nil {
@@ -112,6 +125,22 @@ func Check(ctx context.Context, entity *record.Entity, filter *Filter, sort []So
 		}
 	}
 	r.sorts(sort)
+	return r.problems, nil
+}
+
+func CheckSaved(ctx context.Context, entity *record.Entity, filter *Filter) (fault.Problems, error) {
+	r, err := newResolver(ctx, entity)
+	if err != nil {
+		return nil, err
+	}
+	r.saved = rejectSaved
+	node, err := r.node(filter, "filter", 1)
+	if err != nil {
+		return nil, err
+	}
+	if node == nil && len(r.problems) == 0 {
+		r.problems.Check("filter", "must have at least one condition")
+	}
 	return r.problems, nil
 }
 

@@ -89,6 +89,11 @@ type AggregatePeriod struct {
 
 type Direction string
 
+const (
+	Ascending  Direction = "asc"
+	Descending Direction = "desc"
+)
+
 func (Direction) Choices() []string { return []string{"asc", "desc"} }
 
 type AggregateSort struct {
