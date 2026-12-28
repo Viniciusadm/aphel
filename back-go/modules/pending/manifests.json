@@ -297,27 +297,6 @@
 			}
 		]
 	},
-	"duplicates": {
-		"description": "Duplicate detection rules, the duplicate queue and record merging",
-		"tables": [
-			"duplicate_candidates",
-			"duplicate_rules",
-			"duplicate_scan_status",
-			"record_merges"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create duplicates",
-				"file": "0001_create_duplicates.sql"
-			},
-			{
-				"version": 2,
-				"description": "create duplicate scan status",
-				"file": "0002_create_duplicate_scan_status.sql"
-			}
-		]
-	},
 	"forecast": {
 		"description": "Revenue forecast per month from open deals, with the organization method, categories and horizon",
 		"migrations": [
