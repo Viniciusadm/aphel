@@ -8,6 +8,8 @@ import (
 	"aphel/plugin/wasm"
 )
 
+const codeInvalidBackend = "plugin_backend_invalid"
+
 type backend struct {
 	mutex   sync.Mutex
 	plugin  *wasm.Plugin
@@ -55,7 +57,7 @@ func Compile(ctx context.Context, code []byte) error {
 	}
 	checked, err := running.Compile(ctx, code)
 	if err != nil {
-		return fault.New(fault.Validation, CodeFailed, err.Error())
+		return fault.New(fault.Validation, codeInvalidBackend, "backend.wasm is not a component of the aphel:plugin world; build it with aphel-plugin-sdk ("+err.Error()+")")
 	}
 	return checked.Close(ctx)
 }

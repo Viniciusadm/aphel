@@ -171,3 +171,14 @@ func Duplicates(ctx context.Context, q database.Querier, entity *record.Entity, 
 	found, err := database.SelectFirst(ctx, q, database.Value[int], query.Add(" GROUP BY v."+column+" HAVING COUNT(*) > 1 LIMIT 1"))
 	return found != nil, err
 }
+
+func DuplicatedRecords(ctx context.Context, q database.Querier, entity *record.Entity, known *field.Definition, most int) ([]string, error) {
+	if !known.Type.Unique() {
+		return nil, nil
+	}
+	query := database.NewStatement("SELECT v.record_id FROM custom_field_values v JOIN (SELECT "+uniqueKey+" AS value_key FROM custom_field_values v WHERE v.field_id = ?", known.ID)
+	onlyLive(query, entity)
+	query.Add(" AND "+hasKey+" GROUP BY value_key HAVING COUNT(*) > 1) d ON d.value_key = "+uniqueKey+" WHERE v.field_id = ?", known.ID)
+	onlyLive(query, entity)
+	return database.Select(ctx, q, database.Value[string], query.Add(" ORDER BY v.record_id LIMIT ?", most))
+}

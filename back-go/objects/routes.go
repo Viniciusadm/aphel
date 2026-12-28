@@ -51,9 +51,13 @@ func Mount(r *httpapi.Group) {
 	r.Get("/objects", func(w http.ResponseWriter, r *http.Request) error {
 		return httpapi.Respond(w, http.StatusOK)(listVisible(r.Context()))
 	})
-	r.Get("/objects/{key}/schema", onObject(func(w http.ResponseWriter, r *http.Request, object *Object, entity *record.Entity) error {
+	r.Get("/objects/{key}/schema", func(w http.ResponseWriter, r *http.Request) error {
+		object, entity, err := declared(r.Context(), r)
+		if err != nil {
+			return err
+		}
 		return httpapi.Respond(w, http.StatusOK)(describe(r.Context(), object, entity))
-	}))
+	})
 	r.Get("/objects/{key}/records", listRecords)
 	r.Post("/objects/{key}/records", createRecord)
 	r.Get("/objects/{key}/records/{record_id}", onObject(func(w http.ResponseWriter, r *http.Request, _ *Object, entity *record.Entity) error {

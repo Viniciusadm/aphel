@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"os"
@@ -33,6 +34,7 @@ type Side struct {
 	port      int
 	server    Server
 	logs      string
+	packages  string
 	variables map[string]string
 	cookies   map[string]map[string]string
 	process   *exec.Cmd
@@ -123,6 +125,12 @@ func (s *Side) send(ctx context.Context, step Step) (Reply, error) {
 	if err != nil {
 		return Reply{}, err
 	}
+	kind := "application/json"
+	if step.Package != "" {
+		if body, kind, err = s.upload(step.Package); err != nil {
+			return Reply{}, err
+		}
+	}
 	request, err := http.NewRequestWithContext(ctx, step.Method, fmt.Sprintf("http://127.0.0.1:%d%s", s.port, path), strings.NewReader(body))
 	if err != nil {
 		return Reply{}, err
@@ -131,7 +139,7 @@ func (s *Side) send(ctx context.Context, step Step) (Reply, error) {
 	request.Header.Set("X-Requested-With", "aphel")
 	request.Header.Set("User-Agent", "aphel-compare")
 	if body != "" {
-		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("Content-Type", kind)
 	}
 	for name, value := range step.Headers {
 		if value, err = expand(value, s.variables); err != nil {
@@ -154,6 +162,24 @@ func (s *Side) send(ctx context.Context, step Step) (Reply, error) {
 	reply := Reply{response.StatusCode, response.Header, content, time.Since(started)}
 	s.remember(step.As, response.Cookies())
 	return reply, err
+}
+
+func (s *Side) upload(name string) (body, kind string, err error) {
+	content, err := os.ReadFile(filepath.Join(s.packages, name))
+	if err != nil {
+		return "", "", err
+	}
+	var form bytes.Buffer
+	writer := multipart.NewWriter(&form)
+	part, err := writer.CreateFormFile("package", name)
+	if err != nil {
+		return "", "", err
+	}
+	_, _ = part.Write(content)
+	if err := writer.Close(); err != nil {
+		return "", "", err
+	}
+	return form.String(), writer.FormDataContentType(), nil
 }
 
 func (s *Side) remember(actor string, cookies []*http.Cookie) {

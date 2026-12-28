@@ -22,6 +22,7 @@ import (
 	"aphel/objects"
 	"aphel/organization/settings"
 	"aphel/outbox"
+	"aphel/permissions"
 	"aphel/preferences"
 	"aphel/records"
 	"aphel/sharing"
@@ -69,7 +70,7 @@ var Module = module.Module{
 		identity.NoticeJob: identity.SendNotice,
 	},
 	Schedules:  []jobs.Schedule{{Kind: purgeAnswers, Cron: "0 40 * * * *", MaxAttempts: 1}, feed.Schedule},
-	Extensions: []any{module.PermissionSource(objects.Permissions), module.RecordSource(objects.Register), objects.Hooks, module.Seed(seedFields), records.FileCleaner(files.DeleteUnreferenced)},
+	Extensions: []any{module.PermissionSource(objects.Permissions), module.PermissionSource(permissions.Active), module.RecordSource(objects.Register), objects.Hooks, module.Seed(seedFields), records.FileCleaner(files.DeleteUnreferenced)},
 	Consumers:  []outbox.Consumer{feed.Consumer},
 }
 

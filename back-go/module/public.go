@@ -8,6 +8,8 @@ import (
 	"aphel/change"
 )
 
+type PublicPath string
+
 func (a *App) PublicEvents() []change.PublicEvent {
 	var catalog []change.PublicEvent
 	for _, declared := range a.modules {

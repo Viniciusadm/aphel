@@ -48,7 +48,7 @@ func TestEntityPublishesItsTexts(t *testing.T) {
 			t.Error(key)
 		}
 	}
-	if built.Field(draft+"title").Labels["pt-BR"] != "Título" {
+	if built.Field(draft + "title").Labels["pt-BR"] != "Título" {
 		t.Error("labels")
 	}
 }

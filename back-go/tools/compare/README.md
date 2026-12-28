@@ -9,6 +9,8 @@ go run ./compare -left <rust binary> -right <go binary> -work <folder> -mysql 12
 - The MySQL user needs to create databases and users, change global variables and read `performance_schema`. `COMPARE_MYSQL_PASSWORD` holds its password. Use a throwaway server: the general log is turned on during the run.
 - `scenarios/setup.json` prepares the database and runs only on the left. The result is kept in the work folder and rebuilt when the binary or the setup changes.
 - Every step needs `expect`, the status of the left side, so a scenario that stops exercising what it should is reported.
+- `"expect": -1` accepts whatever the left answers. It is for scenarios generated from plugin manifests.
+- `"package": "example.aphelplugin"` uploads the file of that name found in `<packages>/left` or `<packages>/right`, because each server runs plugins built for it. `-packages` names the folder.
 - `"save": {"id": "data.id"}` keeps a value of the answer for the next steps; `"Location:state"` takes a parameter of the redirect.
 - `{"worker": true}` starts the worker on both sides and waits for the queue to empty. Schedules are disabled.
 - `{"sql": "INSERT ..."}` runs one statement on both databases, to prepare what no route writes, such as a scheduled job or an old date.

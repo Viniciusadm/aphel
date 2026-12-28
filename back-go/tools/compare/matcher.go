@@ -231,10 +231,12 @@ func sameMoment(left, right string) bool {
 	return before.Sub(after).Abs() <= clockTolerance
 }
 
+var wholeMilliseconds = regexp.MustCompile(`(\.[0-9]{3})(Z|[+-]|$)`)
+
 var finerThanMicroseconds = regexp.MustCompile(`(\.[0-9]{6})[0-9]+`)
 
 func shape(text string) string {
-	text = finerThanMicroseconds.ReplaceAllString(text, "$1")
+	text = wholeMilliseconds.ReplaceAllString(finerThanMicroseconds.ReplaceAllString(text, "$1"), "${1}000$2")
 	return strings.Map(func(character rune) rune {
 		if character >= '0' && character <= '9' {
 			return '0'

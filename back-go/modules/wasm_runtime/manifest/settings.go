@@ -1,7 +1,9 @@
 package manifest
 
 import (
+	"encoding/json"
 	"slices"
+	"strconv"
 	"strings"
 
 	"aphel/field"
@@ -69,6 +71,43 @@ func (s *Setting) Normalize(text string) (string, bool) {
 		return "", true
 	}
 	return field.Mask(*s.Mask).Normalize(text)
+}
+
+func integer(value any) (number int64, whole bool) {
+	switch written := value.(type) {
+	case int64:
+		return written, true
+	case json.Number:
+		number, err := strconv.ParseInt(written.String(), 10, 64)
+		return number, err == nil
+	}
+	return 0, false
+}
+
+func (s *Setting) Accept(value any) (accepted any, problem string) {
+	valid := false
+	switch s.Kind {
+	case "number":
+		number, whole := integer(value)
+		valid = whole && (s.Min == nil || number >= *s.Min) && (s.Max == nil || number <= *s.Max)
+	case "boolean":
+		_, valid = value.(bool)
+	case SelectSetting:
+		text, written := value.(string)
+		valid = written && slices.ContainsFunc(s.Options, func(option SettingOption) bool { return option.Value == text })
+	default:
+		text, written := value.(string)
+		if written {
+			value, valid = s.Normalize(text)
+		}
+	}
+	if valid {
+		return value, ""
+	}
+	if s.Mask != nil {
+		return nil, "must be a valid " + *s.Mask
+	}
+	return nil, "must be a valid " + s.Kind
 }
 
 func (m *Manifest) Setting(key string) *Setting {

@@ -29,8 +29,6 @@ type AppPages interface {
 	ServeApp(w http.ResponseWriter, r *http.Request) (served bool)
 }
 
-type PublicPath string
-
 type target int
 
 const (
@@ -213,9 +211,9 @@ func page(w http.ResponseWriter, r *http.Request, config *organization.Config, s
 }
 
 func isPublicTool(r *http.Request, prefix string) (bool, error) {
-	paths, err := module.Extensions[PublicPath](r.Context())
+	paths, err := module.Extensions[module.PublicPath](r.Context())
 	first, _, _ := strings.Cut(strings.TrimLeft(strings.TrimPrefix(r.URL.EscapedPath(), prefix), "/"), "/")
-	return first != "" && slices.Contains(paths, PublicPath(first)), err
+	return first != "" && slices.Contains(paths, module.PublicPath(first)), err
 }
 
 var Handler httpapi.Handler = Serve

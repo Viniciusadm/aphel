@@ -152,12 +152,27 @@ func (a *App) compiled(key string) bool {
 func (a *App) Mount(routes *httpapi.Group) {
 	for _, declared := range a.modules {
 		if declared.Routes != nil {
-			declared.Routes(routes.Through(a.gate(declared)))
+			declared.Routes(routes.Through(a.gate(declared, routes)))
 		}
 	}
 }
 
-func (a *App) gate(declared Module) httpapi.Guard {
+type Takeover func(r *http.Request, module string) (httpapi.Handler, error)
+
+func takenOver(r *http.Request, key string) (httpapi.Handler, error) {
+	sources, err := Extensions[Takeover](r.Context())
+	if err != nil {
+		return nil, err
+	}
+	for _, source := range sources {
+		if handler, err := source(r, key); err != nil || handler != nil {
+			return handler, err
+		}
+	}
+	return nil, nil
+}
+
+func (a *App) gate(declared Module, routes *httpapi.Group) httpapi.Guard {
 	return func(next httpapi.Handler) httpapi.Handler {
 		if declared.Required {
 			return next
@@ -167,10 +182,17 @@ func (a *App) gate(declared Module) httpapi.Guard {
 			if err != nil {
 				return err
 			}
-			if !state.Enabled(declared.Key) {
+			if state.Enabled(declared.Key) {
+				return next(w, r)
+			}
+			taken, err := takenOver(r, declared.Key)
+			if err != nil {
+				return err
+			}
+			if taken == nil {
 				return Disabled()
 			}
-			return next(w, r)
+			return routes.Member(taken)(w, r)
 		}
 	}
 }

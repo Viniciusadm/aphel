@@ -25,6 +25,7 @@ type Step struct {
 	Headers map[string]string `json:"headers"`
 	Body    json.RawMessage   `json:"body"`
 	Text    string            `json:"text"`
+	Package string            `json:"package"`
 	Expect  int               `json:"expect"`
 	Save    map[string]string `json:"save"`
 	Worker  bool              `json:"worker"`

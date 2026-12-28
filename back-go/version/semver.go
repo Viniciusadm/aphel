@@ -235,4 +235,3 @@ func (r Requirement) Accepts(text string) bool {
 	}
 	return named
 }
-

@@ -86,6 +86,14 @@ func listVisible(ctx context.Context) ([]View, error) {
 }
 
 func opened(ctx context.Context, r *http.Request) (*Object, *record.Entity, error) {
+	object, entity, err := declared(ctx, r)
+	if err == nil && entity.Storage != record.Dynamic {
+		err = records.Unsupported(entity, "use the generic entity record routes for this storage backend")
+	}
+	return object, entity, err
+}
+
+func declared(ctx context.Context, r *http.Request) (*Object, *record.Entity, error) {
 	schema, err := SchemaOf(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -104,9 +112,6 @@ func opened(ctx context.Context, r *http.Request) (*Object, *record.Entity, erro
 		if entity, err = Entity(object, schema); err != nil {
 			return nil, nil, err
 		}
-	}
-	if entity.Storage != record.Dynamic {
-		return nil, nil, records.Unsupported(entity, "use the generic entity record routes for this storage backend")
 	}
 	return object, entity, nil
 }

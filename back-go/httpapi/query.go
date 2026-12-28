@@ -42,13 +42,18 @@ func decoded(text string) string {
 	return text
 }
 
+func queryField(field reflect.StructField) (name string, optional bool) {
+	return strings.CutSuffix(field.Tag.Get("query"), ",default")
+}
+
 func Query[T any](r *http.Request) (T, error) {
 	var target T
 	value := reflect.ValueOf(&target).Elem()
 	given := map[string]string{}
 	fields := map[string]bool{}
 	for index := range value.NumField() {
-		fields[value.Type().Field(index).Tag.Get("query")] = true
+		name, _ := queryField(value.Type().Field(index))
+		fields[name] = true
 	}
 	for _, pair := range pairs(r) {
 		if !fields[pair.key] {
@@ -60,8 +65,11 @@ func Query[T any](r *http.Request) (T, error) {
 		given[pair.key] = pair.value
 	}
 	for index := range value.NumField() {
-		name := value.Type().Field(index).Tag.Get("query")
+		name, optional := queryField(value.Type().Field(index))
 		written, present := given[name]
+		if optional && !present {
+			continue
+		}
 		if err := assign(value.Field(index), name, written, present); err != nil {
 			return target, err
 		}

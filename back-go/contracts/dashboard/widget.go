@@ -9,6 +9,7 @@ import (
 	"aphel/database"
 	"aphel/fault"
 	"aphel/organization"
+	"aphel/payload"
 	"aphel/period"
 	"aphel/query"
 
@@ -107,6 +108,22 @@ func (s *Settings) Read(key string) any {
 }
 
 func (s *Settings) Refuse(key, problem string) { s.Problems.Check("settings."+key, problem) }
+
+func (s *Settings) Keep(largest int, otherwise map[string]any) {
+	for key := range s.written {
+		s.known[key] = true
+	}
+	content, err := payload.Encode(s.written)
+	if len(s.Problems) > 0 || err != nil || len(content) > largest {
+		s.Problems = nil
+		s.Problems.Check("settings", "must be an object of at most "+strconv.Itoa(largest>>10)+" KB")
+		return
+	}
+	s.values = s.written
+	if s.written == nil {
+		s.values = otherwise
+	}
+}
 
 func (s *Settings) Integer(key string, otherwise, least, most int64) int64 {
 	value := otherwise

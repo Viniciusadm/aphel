@@ -1,6 +1,7 @@
 package access
 
 import (
+	"database/sql/driver"
 	"slices"
 	"strings"
 )
@@ -79,6 +80,8 @@ const (
 var reaches = []string{Own: "own", Team: "team", Organization: "organization"}
 
 func (r Reach) String() string { return reaches[r] }
+
+func (r Reach) Value() (driver.Value, error) { return r.String(), nil }
 
 func ParseReach(value string) (Reach, bool) {
 	found := slices.Index(reaches, value)

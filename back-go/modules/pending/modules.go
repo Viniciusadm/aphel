@@ -4,7 +4,6 @@ import (
 	"aphel/access"
 	"aphel/module"
 	"aphel/record"
-	"aphel/webapp"
 )
 
 var Modules = []module.Module{
@@ -161,7 +160,7 @@ var Modules = []module.Module{
 	},
 	{
 		Key: "booking", Name: "Booking", Required: false,
-		Extensions: []any{webapp.PublicPath("book")},
+		Extensions: []any{module.PublicPath("book")},
 		Requires:   []string{"tasks", "people"},
 		After:      []string{"assignment"},
 		Permissions: []access.Definition{
@@ -205,10 +204,6 @@ var Modules = []module.Module{
 			{Permission: "finance.read", RecordScoped: false},
 			{Permission: "finance.manage", RecordScoped: false},
 		},
-	},
-	{
-		Key: "wasm_runtime", Name: "WebAssembly runtime", Required: true,
-		Extensions: []any{webapp.PublicPath("p")},
 	},
 	{
 		Key: "imports", Name: "Imports", Required: false,
@@ -256,7 +251,7 @@ var Modules = []module.Module{
 	},
 	{
 		Key: "quotes", Name: "Quotes", Required: false,
-		Extensions: []any{webapp.PublicPath("quote")},
+		Extensions: []any{module.PublicPath("quote")},
 		Requires:   []string{"documents", "workflow", "deals"},
 		After:      []string{"pricing"},
 		Permissions: []access.Definition{

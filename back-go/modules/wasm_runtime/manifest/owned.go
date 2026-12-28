@@ -8,6 +8,9 @@ import (
 	"time"
 
 	"aphel/access"
+	"aphel/field"
+	"aphel/payload"
+	"aphel/schema"
 )
 
 var EntityActions = []string{"read", "create", "update", "delete", "archive", "export"}
@@ -41,6 +44,37 @@ func (m *Manifest) ExtensibleTypes() []string {
 
 func (m *Manifest) Entity(recordType string) *Entity {
 	return find(m.Entities, func(known *Entity) bool { return m.RecordType(known.Key) == recordType })
+}
+
+func (e *Entity) Declaration() (*schema.Declaration, error) {
+	written, err := payload.Encode(e)
+	if err != nil {
+		return nil, err
+	}
+	return schema.Read(written)
+}
+
+func (m *Manifest) Targets() []string {
+	var targets []string
+	add := func(known *Field) {
+		if known.Type == string(field.Record) && known.Target != nil {
+			targets = append(targets, *known.Target)
+		}
+	}
+	for index := range m.Entities {
+		for at := range m.Entities[index].Fields {
+			add(&m.Entities[index].Fields[at])
+		}
+		for _, reference := range m.Entities[index].References {
+			if reference.Target != "" {
+				targets = append(targets, reference.Target)
+			}
+		}
+	}
+	for index := range m.Fields {
+		add(&m.Fields[index].Field)
+	}
+	return targets
 }
 
 func (m *Manifest) OwnsKey(key string) bool {

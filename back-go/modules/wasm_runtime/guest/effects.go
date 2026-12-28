@@ -99,7 +99,7 @@ func execute(ctx context.Context, db *database.DB, plugin *catalog.Plugin, known
 	if known.Authority == nil || known.Execution == nil {
 		return fault.New(fault.Internal, "", "the stored effect has no authority or execution")
 	}
-	scope, err := delegated(ctx, plugin, known.Authority)
+	scope, err := Delegated(ctx, plugin, known.Authority)
 	if err != nil {
 		return err
 	}

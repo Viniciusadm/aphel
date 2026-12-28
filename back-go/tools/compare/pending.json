@@ -32,10 +32,10 @@
     "tickets.service_tasks",
     "tickets.transfers",
     "tickets.triage",
-    "wasm_runtime.events",
     "webhooks.outgoing"
   ],
   "tables": [
+    "plugins_compiled",
     "site_cache_invalidations"
   ]
 }

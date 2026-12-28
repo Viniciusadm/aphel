@@ -24,7 +24,7 @@ const (
 	pruneKind     = "record_changes.prune"
 	pruneBatch    = "DELETE FROM record_changes WHERE created_at < UTC_TIMESTAMP(6) - INTERVAL 24 HOUR LIMIT ?"
 	mostFields    = 100
-	largestPage   = 500
+	LargestPage   = 500
 	mostPrefixes  = 10
 	longestPrefix = 100
 	prefixLetters = "abcdefghijklmnopqrstuvwxyz0123456789._"
@@ -51,10 +51,9 @@ type Changes struct {
 	Reset bool     `json:"reset"`
 }
 
-type filter struct {
-	recordTypes []string
-	prefixes    []string
-	userID      string
+type Filter struct {
+	RecordTypes []string
+	Events      []string
 }
 
 func Prune(ctx context.Context, _ jobs.Reserved) error { return jobs.Purge(ctx, pruneBatch) }
@@ -98,17 +97,13 @@ func keep(ctx context.Context, event change.Event) error {
 	return err
 }
 
-func newFilter(ctx context.Context, recordTypes, events *string) (filter, error) {
-	scope, err := access.From(ctx)
-	if err != nil {
-		return filter{}, err
-	}
-	wanted := filter{listed(recordTypes), listed(events), scope.UserID}
+func newFilter(recordTypes, events *string) (Filter, error) {
+	wanted := Filter{listed(recordTypes), listed(events)}
 	invalid := func(prefix string) bool {
 		return len(prefix) > longestPrefix || strings.Trim(prefix, prefixLetters) != ""
 	}
-	if len(wanted.prefixes) > mostPrefixes || slices.ContainsFunc(wanted.prefixes, invalid) {
-		return filter{}, fault.Newf(fault.Validation, "", "events must be at most %d lowercase event type prefixes", mostPrefixes)
+	if len(wanted.Events) > mostPrefixes || slices.ContainsFunc(wanted.Events, invalid) {
+		return Filter{}, fault.Newf(fault.Validation, "", "events must be at most %d lowercase event type prefixes", mostPrefixes)
 	}
 	return wanted, nil
 }
@@ -126,16 +121,16 @@ func listed(written *string) []string {
 	return values
 }
 
-func (f filter) apply(s *database.Statement) *database.Statement {
-	s.Add(" AND (audience_user_id IS NULL OR audience_user_id = ?)", f.userID)
-	if len(f.recordTypes)+len(f.prefixes) == 0 {
+func (f Filter) apply(userID string, s *database.Statement) *database.Statement {
+	s.Add(" AND (audience_user_id IS NULL OR audience_user_id = ?)", userID)
+	if len(f.RecordTypes)+len(f.Events) == 0 {
 		return s
 	}
 	s.Add(" AND (FALSE")
-	if len(f.recordTypes) > 0 {
-		s.Add(" OR record_type IN ").AddList(f.recordTypes)
+	if len(f.RecordTypes) > 0 {
+		s.Add(" OR record_type IN ").AddList(f.RecordTypes)
 	}
-	for _, prefix := range f.prefixes {
+	for _, prefix := range f.Events {
 		s.Add(" OR event_type LIKE ?", strings.ReplaceAll(prefix, "_", `\_`)+"%")
 	}
 	return s.Add(")")
@@ -153,21 +148,25 @@ func latest(ctx context.Context) (uint64, error) {
 	return *seq, nil
 }
 
-func after(ctx context.Context, wanted filter, since uint64, limit int) (*Changes, error) {
+func Page(ctx context.Context, wanted Filter, since uint64, limit int) (*Changes, error) {
 	db, err := tenant.DB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	scope, err := access.From(ctx)
 	if err != nil {
 		return nil, err
 	}
 	page := &Changes{Data: []Change{}, Next: since}
 	if since > 0 {
-		oldest, err := database.SelectFirst(ctx, db, database.Value[*uint64], wanted.apply(database.NewStatement("SELECT MIN(seq) FROM record_changes WHERE TRUE")))
+		oldest, err := database.SelectFirst(ctx, db, database.Value[*uint64], wanted.apply(scope.UserID, database.NewStatement("SELECT MIN(seq) FROM record_changes WHERE TRUE")))
 		if err != nil {
 			return nil, err
 		}
 		page.Reset = *oldest != nil && **oldest > since+1
 	}
-	statement := wanted.apply(database.NewStatement("SELECT seq, event_type, record_type, record_id, fields, occurred_at FROM record_changes WHERE seq > ?", since))
-	rows, err := database.Select(ctx, db, scanChange, statement.Add(" ORDER BY seq LIMIT ?", max(1, min(limit, largestPage))))
+	statement := wanted.apply(scope.UserID, database.NewStatement("SELECT seq, event_type, record_type, record_id, fields, occurred_at FROM record_changes WHERE seq > ?", since))
+	rows, err := database.Select(ctx, db, scanChange, statement.Add(" ORDER BY seq LIMIT ?", max(1, min(limit, LargestPage))))
 	if err != nil {
 		return nil, err
 	}

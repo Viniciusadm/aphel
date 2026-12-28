@@ -17,8 +17,8 @@ var removed = map[string]string{
 }
 
 func Parse(text string) (*Manifest, error) {
-	var table map[string]any
-	if err := toml.Unmarshal([]byte(text), &table); err != nil {
+	table, err := Table(text)
+	if err != nil {
 		return nil, Invalid(err.Error())
 	}
 	for field, hint := range sorted(removed) {
@@ -26,7 +26,16 @@ func Parse(text string) (*Manifest, error) {
 			return nil, Invalid(fmt.Sprintf("`%s` was removed; %s", field, hint))
 		}
 	}
-	return convert(plain(table))
+	return convert(table)
+}
+
+func Table(text string) (map[string]any, error) {
+	var table map[string]any
+	if err := toml.Unmarshal([]byte(text), &table); err != nil {
+		return nil, err
+	}
+	plain(table)
+	return table, nil
 }
 
 func Decode(written []byte) (*Manifest, error) { return convert(json.RawMessage(written)) }

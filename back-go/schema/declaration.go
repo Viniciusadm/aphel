@@ -220,7 +220,7 @@ func (d *Declaration) name(entity *record.Entity, fields []Field) error {
 	return nil
 }
 
-func (f *Field) config() (field.Config, error) {
+func (f *Field) Settings() (field.Config, error) {
 	written := map[string]any{
 		"min": f.Min, "max": f.Max, "decimals": f.Decimals, "max_length": f.MaxLength, "pattern": f.Pattern, "mask": f.Mask,
 		"currency": f.Currency, "default_value": f.Default, "target_record_type": f.Target,
@@ -261,7 +261,7 @@ func (f *Field) stored() (*record.Field, error) {
 			return nil, invalid("invalid writer %q on field %s", writer, f.Key)
 		}
 	}
-	config, err := f.config()
+	config, err := f.Settings()
 	if err != nil || len(config.Problems(f.Type)) > 0 {
 		return nil, invalid("invalid configuration for %s", f.Key)
 	}

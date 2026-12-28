@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	longestSecret     = 8 * 1024
+	Longest           = 8 * 1024
 	organizationOwner = "organization"
 	organizationID    = "default"
 )
@@ -87,8 +87,8 @@ func Reveal(ctx context.Context, key Key) (*string, error) {
 }
 
 func Store(ctx context.Context, tx *database.Tx, key Key, value string) error {
-	if len(value) > longestSecret {
-		return fault.Newf(fault.Validation, "", "secret must have at most %d bytes", longestSecret)
+	if len(value) > Longest {
+		return fault.Newf(fault.Validation, "", "secret must have at most %d bytes", Longest)
 	}
 	sealed, err := EncryptText(value, string(key.context()))
 	if err != nil {

@@ -43,6 +43,8 @@ func (g *Group) Personal() *Group {
 	return g.As(g.personal)
 }
 
+func (g *Group) Member(handler Handler) Handler { return g.member(handler) }
+
 func (g *Group) Open(method, path string, handler Handler) {
 	g.router.Handle(method, g.prefix+path, g.wrap(handler))
 }

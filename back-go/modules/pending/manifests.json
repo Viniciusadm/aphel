@@ -1343,61 +1343,6 @@
 			}
 		]
 	},
-	"wasm_runtime": {
-		"description": "Runtime plugins: install .aphelplugin packages (WebAssembly backend and web bundle) without rebuilding or restarting Aphel",
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create plugins",
-				"file": "0001_create_plugins.sql"
-			},
-			{
-				"version": 2,
-				"description": "create plugins compiled",
-				"file": "0002_create_plugins_compiled.sql"
-			},
-			{
-				"version": 3,
-				"description": "populate permission metadata",
-				"file": "0003_permission_metadata.sql"
-			},
-			{
-				"version": 4,
-				"description": "durable plugin effects",
-				"file": "0004_durable_effects.sql"
-			},
-			{
-				"version": 5,
-				"description": "external operation query results",
-				"file": "0005_external_queries.sql"
-			},
-			{
-				"version": 6,
-				"description": "plugin change feed",
-				"file": "0006_create_plugins_changes.sql"
-			},
-			{
-				"version": 7,
-				"description": "plugin module conflicts",
-				"file": "0007_create_plugins_module_conflicts.sql"
-			},
-			{
-				"version": 8,
-				"description": "plugin packs",
-				"file": "0008_create_plugins_packs.sql"
-			},
-			{
-				"version": 9,
-				"description": "plugin pack resources",
-				"file": "0009_create_plugins_pack_resources.sql"
-			},
-			{
-				"version": 10,
-				"description": "drop plugin change feed",
-				"file": "0010_drop_plugins_changes.sql"
-			}
-		]
-	},
 	"webhooks": {
 		"description": "Outgoing webhooks over the open catalog of public events (signed deliveries, retries, redelivery) and incoming webhooks that create or update records",
 		"tables": [

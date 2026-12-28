@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"maps"
 	"net/http"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -60,7 +61,7 @@ func newComparison(ctx context.Context, db *sql.DB, options Options) (*Compariso
 		name := []string{"left", "right"}[index]
 		c.sides[index] = &Side{
 			name: name, binary: binary, schema: "aphel_compare_" + name,
-			port: options.port + index, server: Server{options.server.Address, "aphel_" + name, sideSecret}, logs: options.work,
+			port: options.port + index, server: Server{options.server.Address, "aphel_" + name, sideSecret}, logs: options.work, packages: filepath.Join(options.packages, name),
 			reference: index == 0,
 		}
 		c.sides[index].inherit(prepared)
@@ -300,6 +301,12 @@ func (c *Comparison) request(ctx context.Context, step Step) ([]Difference, erro
 	}
 	if step.Expect < 0 && left.Status >= http.StatusBadRequest {
 		step.Save = nil
+	}
+	if step.Expect < 0 {
+		fmt.Printf("  %d   %s\n", left.Status, clip(string(left.Body)))
+		if left.Status >= http.StatusBadRequest {
+			step.Save = nil
+		}
 	}
 	differences := compareBodies(c.matcher, left.Body, right.Body)
 	for _, name := range comparedHeaders {

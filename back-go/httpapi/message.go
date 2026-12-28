@@ -14,7 +14,7 @@ import (
 	"aphel/payload"
 )
 
-const maxBody = 2 << 20
+const LargestBody = 2 << 20
 
 type Data[T any] struct {
 	Data T `json:"data"`
@@ -72,15 +72,23 @@ func Body[T any](w http.ResponseWriter, r *http.Request) (T, error) {
 	if !hasJSON(r) {
 		return value, fault.New(fault.Validation, "", "Expected request with `Content-Type: application/json`")
 	}
-	content, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
-		return value, fault.New(fault.TooLarge, "payload_too_large", "the request body is larger than this route accepts")
-	}
+	content, err := ReadAll(w, r, LargestBody)
 	if err != nil {
-		return value, fault.New(fault.Validation, "", "could not read the body: "+err.Error())
+		return value, err
 	}
 	return value, payload.Decode(content, &value)
+}
+
+func ReadAll(w http.ResponseWriter, r *http.Request, largest int64) ([]byte, error) {
+	content, err := io.ReadAll(http.MaxBytesReader(w, r.Body, largest))
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		return nil, fault.New(fault.TooLarge, "payload_too_large", "the request body is larger than this route accepts")
+	}
+	if err != nil {
+		return nil, fault.New(fault.Validation, "", "could not read the body: "+err.Error())
+	}
+	return content, nil
 }
 
 func hasJSON(r *http.Request) bool {

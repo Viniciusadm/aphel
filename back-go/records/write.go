@@ -260,7 +260,7 @@ func (w *writing) normalize(ctx context.Context, tx *database.Tx) error {
 		w.stored = stored
 	}
 	if w.draft.Entity.Generic {
-		if err := w.failure(); err != nil {
+		if err := w.kind.worded(w.problems).Failure(w.kind.Invalid); err != nil {
 			return err
 		}
 	}

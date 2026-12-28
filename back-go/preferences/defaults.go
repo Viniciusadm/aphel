@@ -132,3 +132,11 @@ func ForgetInterface(ctx context.Context, tx *database.Tx, plugin string) error 
 	}
 	return writeInterface(ctx, tx, nil)
 }
+
+func DefaultInterface(ctx context.Context, q database.Querier) (*string, error) {
+	stored, err := database.First(ctx, q, database.Value[*string], "SELECT "+interfaceStored+" FROM organization_settings WHERE id = 1")
+	if err != nil || stored == nil {
+		return nil, err
+	}
+	return *stored, nil
+}

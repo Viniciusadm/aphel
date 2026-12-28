@@ -89,6 +89,18 @@ func (s *scanner) raw(target reflect.Value) error {
 	return err
 }
 
+func (s *scanner) own(target json.Unmarshaler) error {
+	s.peek()
+	start := s.at
+	if _, err := s.anything(); err != nil {
+		return err
+	}
+	if err := target.UnmarshalJSON(s.input[start:s.at]); err != nil {
+		return &dataError{message: err.Error() + s.place(s.at)}
+	}
+	return nil
+}
+
 func under(name string, err error) error {
 	var data *dataError
 	if errors.As(err, &data) {
@@ -106,6 +118,7 @@ var (
 	choiceType     = reflect.TypeFor[Choice]()
 	defaultingType = reflect.TypeFor[Defaulting]()
 	acceptingType  = reflect.TypeFor[Accepting]()
+	ownType        = reflect.TypeFor[json.Unmarshaler]()
 	rawType        = reflect.TypeFor[json.RawMessage]()
 )
 
@@ -130,6 +143,8 @@ func (s *scanner) decode(target reflect.Value) error {
 		return s.moment(target)
 	case kind.Implements(choiceType):
 		return s.choice(target)
+	case kind.Kind() == reflect.Struct && reflect.PointerTo(kind).Implements(ownType):
+		return s.own(target.Addr().Interface().(json.Unmarshaler))
 	}
 	found, err := s.scalar()
 	if err != nil {

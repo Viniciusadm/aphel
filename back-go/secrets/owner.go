@@ -49,8 +49,8 @@ var (
 )
 
 func insertOnce(ctx context.Context, db *database.DB, kept vault, key Key, value string) (bool, error) {
-	if len(value) > longestSecret {
-		return false, fault.Newf(fault.Validation, "", "secret must have at most %d bytes", longestSecret)
+	if len(value) > Longest {
+		return false, fault.Newf(fault.Validation, "", "secret must have at most %d bytes", Longest)
 	}
 	sealed, err := EncryptText(value, string(kept.context(key)))
 	if err != nil {

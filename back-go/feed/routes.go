@@ -31,12 +31,12 @@ func Mount(r *httpapi.Group) {
 	r.Get("/changes/stream", stream)
 }
 
-func read(r *http.Request) (parameters, filter, error) {
+func read(r *http.Request) (parameters, Filter, error) {
 	wanted, err := httpapi.Query[parameters](r)
 	if err != nil {
-		return wanted, filter{}, fault.New(fault.Validation, "", err.Error())
+		return wanted, Filter{}, fault.New(fault.Validation, "", err.Error())
 	}
-	chosen, err := newFilter(r.Context(), wanted.RecordTypes, wanted.Events)
+	chosen, err := newFilter(wanted.RecordTypes, wanted.Events)
 	return wanted, chosen, err
 }
 
@@ -56,11 +56,11 @@ func list(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	limit := largestPage
+	limit := LargestPage
 	if wanted.Limit != nil {
-		limit = int(min(*wanted.Limit, largestPage))
+		limit = int(min(*wanted.Limit, LargestPage))
 	}
-	page, err := after(r.Context(), chosen, since, limit)
+	page, err := Page(r.Context(), chosen, since, limit)
 	if err != nil {
 		return err
 	}
@@ -72,13 +72,22 @@ func stream(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	if resumed, err := strconv.ParseUint(r.Header.Get("Last-Event-ID"), 10, 64); err == nil {
-		wanted.Since = &resumed
+	if since, resumed := Resumed(r); resumed {
+		wanted.Since = &since
 	}
 	cursor, err := start(r.Context(), wanted.Since)
 	if err != nil {
 		return err
 	}
+	return Stream(w, r, chosen, cursor)
+}
+
+func Resumed(r *http.Request) (since uint64, resumed bool) {
+	since, err := strconv.ParseUint(r.Header.Get("Last-Event-ID"), 10, 64)
+	return since, err == nil
+}
+
+func Stream(w http.ResponseWriter, r *http.Request, chosen Filter, cursor uint64) error {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.WriteHeader(http.StatusOK)
@@ -106,8 +115,8 @@ func stream(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
-func follow(ctx context.Context, w http.ResponseWriter, chosen filter, cursor uint64) (written bool, next uint64) {
-	page, err := after(ctx, chosen, cursor, streamBatch)
+func follow(ctx context.Context, w http.ResponseWriter, chosen Filter, cursor uint64) (written bool, next uint64) {
+	page, err := Page(ctx, chosen, cursor, streamBatch)
 	if err != nil {
 		fmt.Fprintf(w, "event: error\ndata: %s\n\n", fault.From(err).Public())
 		return true, cursor

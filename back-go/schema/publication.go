@@ -7,6 +7,25 @@ import (
 	"aphel/record"
 )
 
+func (d *Declaration) Expanded() []Field {
+	fields, _, err := d.expanded()
+	if err != nil {
+		return d.Fields
+	}
+	return fields
+}
+
+func (d *Declaration) FieldKeys() []string {
+	var keys []string
+	for _, known := range d.Expanded() {
+		keys = append(keys, known.Key)
+	}
+	if at := slices.IndexFunc(d.Fields, func(known Field) bool { return known.PublishedBy != "" }); at >= 0 {
+		keys = append(keys, d.Fields[at].PublishedBy+"_state", publishedAt, revisedAt)
+	}
+	return keys
+}
+
 func (d *Declaration) expanded() (fields []Field, publisher string, err error) {
 	translated, err := d.translated()
 	if err != nil {

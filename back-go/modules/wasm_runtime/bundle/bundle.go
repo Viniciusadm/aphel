@@ -76,7 +76,7 @@ func Checksum(content []byte) string {
 }
 
 func Read(content []byte) (*Package, error) {
-	files, err := unpack(content)
+	files, err := packaged.Unpack(content)
 	if err != nil {
 		return nil, err
 	}
@@ -94,19 +94,30 @@ func Read(content []byte) (*Package, error) {
 	return read, read.checkWeb()
 }
 
-func unpack(content []byte) ([]File, error) {
-	if len(content) > LargestBytes {
-		return nil, invalid("the package is larger than 50 MB")
+type Archive struct {
+	Name    string
+	Largest int
+	Size    string
+	Files   int
+	Refuse  func(message string) error
+	Strict  bool
+}
+
+var packaged = &Archive{Name: "package", Largest: LargestBytes, Size: "50 MB", Files: mostFiles, Refuse: invalid, Strict: true}
+
+func (a *Archive) Unpack(content []byte) ([]File, error) {
+	if len(content) > a.Largest {
+		return nil, a.Refuse("the " + a.Name + " is larger than " + a.Size)
 	}
 	archive, err := zip.NewReader(bytes.NewReader(content), int64(len(content)))
 	if err != nil {
-		return nil, invalid("the package is not a valid zip file")
+		return nil, a.Refuse("the " + a.Name + " is not a valid zip file")
 	}
-	if len(archive.File) > mostFiles {
-		return nil, invalid("the package has too many files")
+	if len(archive.File) > a.Files {
+		return nil, a.Refuse("the " + a.Name + " has too many files")
 	}
 	var files []File
-	remaining := LargestBytes
+	remaining := a.Largest
 	for _, entry := range archive.File {
 		if strings.HasSuffix(entry.Name, "/") {
 			continue
@@ -116,17 +127,17 @@ func unpack(content []byte) ([]File, error) {
 			name = strings.TrimPrefix(name, "./")
 		}
 		if !utf8.ValidString(name) {
-			return nil, invalid("the package has an entry with an invalid name")
+			return nil, a.Refuse("the " + a.Name + " has an entry with an invalid name")
 		}
-		if !Safe(name) {
-			return nil, invalid("the package has an unsafe path: " + name)
+		if a.Strict && !Safe(name) {
+			return nil, a.Refuse("the " + a.Name + " has an unsafe path: " + name)
 		}
 		unpacked, err := inflate(entry, int64(remaining)+1)
 		if err != nil {
-			return nil, invalid("could not read " + name)
+			return nil, a.Refuse("could not read " + name)
 		}
 		if remaining -= len(unpacked); remaining < 0 {
-			return nil, invalid("the unpacked package is larger than 50 MB")
+			return nil, a.Refuse("the unpacked " + a.Name + " is larger than " + a.Size)
 		}
 		files = append(files, File{Path: name, ContentType: ContentType(name), Content: unpacked})
 	}

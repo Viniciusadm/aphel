@@ -72,7 +72,7 @@ func ScopeFor(ctx context.Context, plugin *catalog.Plugin) (*access.Scope, error
 	return narrowed(ctx, plugin, scope)
 }
 
-func delegated(ctx context.Context, plugin *catalog.Plugin, given *authority.Authority) (*access.Scope, error) {
+func Delegated(ctx context.Context, plugin *catalog.Plugin, given *authority.Authority) (*access.Scope, error) {
 	scope, err := given.Resolve(ctx)
 	if err != nil {
 		return nil, err

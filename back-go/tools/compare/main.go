@@ -17,6 +17,7 @@ type Options struct {
 	right     string
 	setup     string
 	work      string
+	packages  string
 	server    Server
 	port      int
 	scenarios []string
@@ -28,6 +29,7 @@ func main() {
 	flag.StringVar(&options.right, "right", "", "binary under test")
 	flag.StringVar(&options.setup, "setup", "compare/scenarios/setup.json", "requests that prepare the database, sent only to the reference")
 	flag.StringVar(&options.work, "work", "", "folder for logs and the prepared state")
+	flag.StringVar(&options.packages, "packages", "", "folder with left/ and right/, the plugin packages built for each side")
 	flag.StringVar(&options.server.Address, "mysql", "127.0.0.1:3306", "MySQL address")
 	flag.StringVar(&options.server.User, "user", "root", "MySQL user allowed to create databases and read performance_schema")
 	flag.IntVar(&options.port, "port", 3981, "first of two free HTTP ports")
@@ -50,7 +52,7 @@ func run(ctx context.Context, options Options) (int, error) {
 	if options.left == "" || options.right == "" || options.work == "" || len(options.scenarios) == 0 {
 		return 0, fmt.Errorf("-left, -right, -work and at least one scenario are required")
 	}
-	for _, path := range []*string{&options.left, &options.right, &options.work} {
+	for _, path := range []*string{&options.left, &options.right, &options.work, &options.packages} {
 		absolute, err := filepath.Abs(*path)
 		if err != nil {
 			return 0, err
