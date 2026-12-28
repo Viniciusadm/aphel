@@ -37,7 +37,7 @@ var portuguese = &phrases{
 	accessOff:       "Seu acesso ao assistente está desligado. Peça ao administrador do Aphel.",
 	unlinked:        "Esta conta foi desligada do seu usuário no Aphel.",
 	restarted:       "Certo, começando do zero.",
-	help:            "Pergunte em português, como faria a um colega: \"qual a data base da Alta Pressão?\" ou \"marca vale-transporte na Alta Pressão\". Eu só vejo e altero o que você pode ver e alterar no Aphel, e sempre peço confirmação antes de gravar.\n\n/novo começa uma conversa nova\n/sair desliga esta conta do seu usuário",
+	help:            "Pergunte em português, como faria a um colega: \"qual a data base da Padaria Central?\" ou \"marca vale-transporte na Padaria Central\". Eu só vejo e altero o que você pode ver e alterar no Aphel, e sempre peço confirmação antes de gravar.\n\n/novo começa uma conversa nova\n/sair desliga esta conta do seu usuário",
 	confirm:         "Confirmar",
 	cancel:          "Cancelar",
 	cancelled:       "Cancelado, nada foi alterado.",
