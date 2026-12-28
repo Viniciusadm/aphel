@@ -85,12 +85,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "approvals", Name: "Approvals", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "approvals.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "automations", Name: "Automations", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "automations.manage", RecordScoped: false},

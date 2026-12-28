@@ -1,6 +1,5 @@
 {
   "consumers": [
-    "approvals.cleanup",
     "automations.cancel_waiting",
     "automations.time_catch_up",
     "automations.trigger",

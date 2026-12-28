@@ -7,6 +7,7 @@ import (
 	"aphel/core"
 	"aphel/module"
 	"aphel/modules/ai"
+	"aphel/modules/approvals"
 	"aphel/modules/assignment"
 	"aphel/modules/business_calendar"
 	"aphel/modules/calendar"
@@ -62,7 +63,7 @@ import (
 var scripts embed.FS
 
 func All() []module.Module {
-	declared := append(slices.Clone(pending.Modules), ai.Module, assignment.Module, business_calendar.Module, calendar.Module, catalog_items.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, customer_portal.Module, dependencies.Module, documents.Module, email.Module, enrichment.Module, exports.Module, favorites.Module, followers.Module, forms.Module, formulas.Module, integrations.Module, knowledge.Module, leads.Module, line_items.Module, media.Module, money.Module, notes.Module, notifications.Module, objects.Module, organizations.Module, people.Module, pricing.Module, privacy.Module, publication.Module, record_layouts.Module, reminders.Module, saved_views.Module, search.Module, segments.Module, service_catalog.Module, site.Module, sla.Module, sso.Module, tagging.Module, tasks.Module, timeline.Module, trash.Module, validation_rules.Module, wasm_runtime.Module, webhooks.Module, workflow.Module)
+	declared := append(slices.Clone(pending.Modules), ai.Module, approvals.Module, assignment.Module, business_calendar.Module, calendar.Module, catalog_items.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, customer_portal.Module, dependencies.Module, documents.Module, email.Module, enrichment.Module, exports.Module, favorites.Module, followers.Module, forms.Module, formulas.Module, integrations.Module, knowledge.Module, leads.Module, line_items.Module, media.Module, money.Module, notes.Module, notifications.Module, objects.Module, organizations.Module, people.Module, pricing.Module, privacy.Module, publication.Module, record_layouts.Module, reminders.Module, saved_views.Module, search.Module, segments.Module, service_catalog.Module, site.Module, sla.Module, sso.Module, tagging.Module, tasks.Module, timeline.Module, trash.Module, validation_rules.Module, wasm_runtime.Module, webhooks.Module, workflow.Module)
 	for index := range declared {
 		declared[index].Migrations = slices.Clone(declared[index].Migrations)
 		for step := range declared[index].Migrations {

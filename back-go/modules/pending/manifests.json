@@ -1,28 +1,4 @@
 {
-	"approvals": {
-		"description": "Approval policies (record type, moment, condition, sequential steps), approval requests with decisions and the approval gate of record changes",
-		"tables": [
-			"approval_policies",
-			"approval_policy_steps",
-			"approval_request_approvers",
-			"approval_requests"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create approvals",
-				"file": "0001_create_approvals.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "approvals.manage",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"assistant": {
 		"description": "An AI assistant for the organization's members on an internal Telegram bot: they link their Telegram account and look up or change Aphel data in plain language, with their own permissions and a confirmation before every change. It is separate from the customer channels of the inbox",
 		"permission_labels": [
