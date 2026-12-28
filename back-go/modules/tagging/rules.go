@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"aphel/contracts/tagging"
 	"aphel/fault"
 	"aphel/module"
 	"aphel/text"
@@ -21,7 +22,6 @@ const (
 	CodeNotAllowed         = "tag_not_allowed"
 	CodeNotTaggable        = "record_type_not_taggable"
 	CodeVocabularyNotFound = "tag_vocabulary_not_found"
-	Taggable               = "tagging.taggable"
 
 	defaultColor      = "#64748b"
 	generalVocabulary = "general"
@@ -89,7 +89,7 @@ func checkTaggable(ctx context.Context, written string) (string, error) {
 	if app.Custom(kind) {
 		return kind, nil
 	}
-	if entity, known := app.Entity(kind); known && entity.Has(Taggable) {
+	if entity, known := app.Entity(kind); known && entity.Has(tagging.Taggable) {
 		return kind, nil
 	}
 	return "", fault.Newf(fault.Validation, CodeNotTaggable, "%s records cannot be tagged", kind)

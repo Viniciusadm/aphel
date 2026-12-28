@@ -3,10 +3,10 @@ package tagging
 import (
 	"net/http"
 
+	"aphel/contracts/tagging"
 	"aphel/httpapi"
 	"aphel/module"
 	"aphel/payload"
-	"aphel/query"
 )
 
 var Module = module.Module{
@@ -15,7 +15,8 @@ var Module = module.Module{
 	Description: "Tags of the organization and tagging of opted-in records",
 	Routes:      routes,
 	Tables:      []string{"tags", "taggings", "tag_vocabularies"},
-	Extensions:  []any{&query.ReferenceSet{Key: "tags", Label: "Tags", Links: "taggings", ValueColumn: "tag_id", Labels: "tags"}},
+	Contracts:   []module.Contract{tagging.Contract},
+	Extensions:  extensions,
 	Migrations: []module.Migration{
 		{Version: 1, Description: "create tags and taggings", File: "0001_create_tags.sql"},
 		{Version: 2, Description: "create tag vocabularies", File: "0002_create_tag_vocabularies.sql"},
@@ -100,7 +101,8 @@ func recordRoutes(r *httpapi.Group) {
 		return httpapi.Respond(w, http.StatusOK)(tagRecord(r.Context(), r.PathValue("record_type"), r.PathValue("record_id"), request.TagID))
 	})
 	r.Delete("/tagging/records/{record_type}/{record_id}/{tag_id}", func(w http.ResponseWriter, r *http.Request) error {
-		return httpapi.Done(w, untagRecord(r.Context(), r.PathValue("record_type"), r.PathValue("record_id"), r.PathValue("tag_id")))
+		_, err := untagRecord(r.Context(), r.PathValue("record_type"), r.PathValue("record_id"), r.PathValue("tag_id"))
+		return httpapi.Done(w, err)
 	})
 }
 

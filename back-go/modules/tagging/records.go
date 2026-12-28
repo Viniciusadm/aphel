@@ -9,6 +9,7 @@ import (
 	"aphel/access"
 	"aphel/change"
 	"aphel/clock"
+	"aphel/contracts/tagging"
 	"aphel/database"
 	"aphel/fault"
 	"aphel/module"
@@ -19,13 +20,8 @@ import (
 const mostRecords = 100
 
 type RecordTags struct {
-	RecordID string    `json:"record_id"`
-	Tags     []Summary `json:"tags"`
-}
-
-type Tagging struct {
-	Changed bool      `json:"changed"`
-	Tags    []Summary `json:"tags"`
+	RecordID string               `json:"record_id"`
+	Tags     []tagging.TagSummary `json:"tags"`
 }
 
 type target struct {
@@ -69,7 +65,7 @@ func (t target) check(ctx context.Context, permission access.Permission) error {
 	return err
 }
 
-func recordTags(ctx context.Context, kind, id string) ([]Summary, error) {
+func recordTags(ctx context.Context, kind, id string) ([]tagging.TagSummary, error) {
 	found, err := findTarget(ctx, kind, id)
 	if err != nil {
 		return nil, err
@@ -80,9 +76,9 @@ func recordTags(ctx context.Context, kind, id string) ([]Summary, error) {
 	return tagsOn(ctx, found.Ref)
 }
 
-func tagsOn(ctx context.Context, record change.Ref) ([]Summary, error) {
+func tagsOn(ctx context.Context, record change.Ref) ([]tagging.TagSummary, error) {
 	found, err := summariesOf(ctx, record.Type, []string{record.ID})
-	summaries := []Summary{}
+	summaries := []tagging.TagSummary{}
 	for _, entry := range found {
 		summaries = append(summaries, entry.tag)
 	}
@@ -118,13 +114,9 @@ func tagsOfRecords(ctx context.Context, kind, list string) ([]RecordTags, error)
 	if err != nil {
 		return nil, err
 	}
-	found, err := summariesOf(ctx, entity.Type, visible)
+	grouped, err := tagsByRecord(ctx, entity.Type, visible)
 	if err != nil {
 		return nil, err
-	}
-	grouped := map[string][]Summary{}
-	for _, entry := range found {
-		grouped[entry.recordID] = append(grouped[entry.recordID], entry.tag)
 	}
 	slices.Sort(visible)
 	for _, id := range visible {
@@ -147,7 +139,7 @@ func changeable(ctx context.Context, kind, id, tagID string) (target, *Tag, erro
 	return found, tag, found.check(ctx, found.entity.Update)
 }
 
-func tagRecord(ctx context.Context, kind, id, tagID string) (*Tagging, error) {
+func tagRecord(ctx context.Context, kind, id, tagID string) (*tagging.Tagging, error) {
 	found, tag, err := changeable(ctx, kind, id, tagID)
 	if err != nil {
 		return nil, err
@@ -155,7 +147,7 @@ func tagRecord(ctx context.Context, kind, id, tagID string) (*Tagging, error) {
 	if !tag.accepts(found.Type) {
 		return nil, fault.Newf(fault.Validation, CodeNotAllowed, "tag %s cannot be used on %s records", tag.Name, found.Type)
 	}
-	changed, err := retag(ctx, found, tag, "record.tagged", change.Field{Field: "tags", New: tag.Name}, addTagging)
+	changed, err := retag(ctx, found, tag, eventTagged, change.Field{Field: "tags", New: tag.Name}, addTagging)
 	if err != nil {
 		return nil, err
 	}
@@ -163,16 +155,15 @@ func tagRecord(ctx context.Context, kind, id, tagID string) (*Tagging, error) {
 		return nil, err
 	}
 	summaries, err := tagsOn(ctx, found.Ref)
-	return &Tagging{changed, summaries}, err
+	return &tagging.Tagging{Changed: changed, Tags: summaries}, err
 }
 
-func untagRecord(ctx context.Context, kind, id, tagID string) error {
+func untagRecord(ctx context.Context, kind, id, tagID string) (bool, error) {
 	found, tag, err := changeable(ctx, kind, id, tagID)
 	if err != nil {
-		return err
+		return false, err
 	}
-	_, err = retag(ctx, found, tag, "record.untagged", change.Field{Field: "tags", Old: tag.Name}, removeTagging)
-	return err
+	return retag(ctx, found, tag, eventUntagged, change.Field{Field: "tags", Old: tag.Name}, removeTagging)
 }
 
 func retag(ctx context.Context, found target, tag *Tag, event string, changed change.Field,
@@ -193,4 +184,13 @@ func retag(ctx context.Context, found target, tag *Tag, event string, changed ch
 		})
 	})
 	return done, err
+}
+
+func tagsByRecord(ctx context.Context, kind string, ids []string) (map[string][]tagging.TagSummary, error) {
+	found, err := summariesOf(ctx, kind, ids)
+	grouped := map[string][]tagging.TagSummary{}
+	for _, entry := range found {
+		grouped[entry.recordID] = append(grouped[entry.recordID], entry.tag)
+	}
+	return grouped, err
 }

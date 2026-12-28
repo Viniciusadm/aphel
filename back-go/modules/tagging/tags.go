@@ -3,6 +3,7 @@ package tagging
 import (
 	"context"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -11,7 +12,6 @@ import (
 	"aphel/clock"
 	"aphel/crud"
 	"aphel/fault"
-	"aphel/module"
 	"aphel/payload"
 )
 
@@ -34,22 +34,6 @@ type UpdateTagRequest struct {
 	RecordTypes *[]string                `json:"record_types"`
 }
 
-type Classifiable struct {
-	Entity           string
-	Field            string
-	Published        string
-	Vocabularies     []string
-	ManagePermission access.Permission
-}
-
-type ClassifiableSource interface {
-	Classifiables(ctx context.Context) ([]Classifiable, error)
-}
-
-type UsageSource interface {
-	TagUses(ctx context.Context, tagID string) (map[string]int64, error)
-}
-
 func blank(text string) bool { return strings.TrimSpace(text) == "" }
 
 func requireManage(ctx context.Context, vocabulary string) error {
@@ -57,21 +41,16 @@ func requireManage(ctx context.Context, vocabulary string) error {
 	if err != nil {
 		return err
 	}
-	sources, err := module.Extensions[ClassifiableSource](ctx)
+	if scope.Has(access.SettingsManage) {
+		return nil
+	}
+	declared, err := classifications(ctx)
 	if err != nil {
 		return err
 	}
-	for _, source := range sources {
-		definitions, err := source.Classifiables(ctx)
-		if err != nil {
-			return err
-		}
-		for _, definition := range definitions {
-			for _, key := range definition.Vocabularies {
-				if key == vocabulary && definition.ManagePermission != "" && scope.Has(definition.ManagePermission) {
-					return nil
-				}
-			}
+	for _, known := range declared {
+		if known.Permission != nil && slices.Contains(known.Vocabularies, vocabulary) && scope.Has(access.Permission(*known.Permission)) {
+			return nil
 		}
 	}
 	return scope.Require(access.SettingsManage)
@@ -286,21 +265,13 @@ func deleteTag(ctx context.Context, id string) error {
 }
 
 func checkUnused(ctx context.Context, tag *Tag) error {
-	sources, err := module.Extensions[UsageSource](ctx)
+	records, err := classifiedWith(ctx, tag.ID)
 	if err != nil {
 		return err
 	}
 	var total int64
-	records := map[string]int64{}
-	for _, source := range sources {
-		uses, err := source.TagUses(ctx, tag.ID)
-		if err != nil {
-			return err
-		}
-		for kind, count := range uses {
-			records[kind] += count
-			total += count
-		}
+	for _, count := range records {
+		total += count
 	}
 	if total == 0 {
 		return nil

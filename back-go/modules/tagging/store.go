@@ -6,6 +6,7 @@ import (
 	"aphel/access"
 	"aphel/change"
 	"aphel/clock"
+	"aphel/contracts/tagging"
 	"aphel/crud"
 	"aphel/database"
 	"aphel/table"
@@ -35,12 +36,6 @@ type Vocabulary struct {
 	Public       bool         `json:"public" db:"public,audit"`
 	CreatedAt    clock.Moment `json:"created_at" db:"created_at"`
 	UpdatedAt    clock.Moment `json:"updated_at" db:"updated_at"`
-}
-
-type Summary struct {
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	Color string `json:"color"`
 }
 
 var tags = &crud.Resource[Tag]{
@@ -167,7 +162,7 @@ func findVocabularyKey(ctx context.Context, key string) (*Vocabulary, error) {
 
 type labelled struct {
 	recordID string
-	tag      Summary
+	tag      tagging.TagSummary
 }
 
 func summariesOf(ctx context.Context, kind string, ids []string) ([]labelled, error) {
