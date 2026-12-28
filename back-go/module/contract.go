@@ -57,7 +57,7 @@ func (a *App) checkContracts() error {
 			}
 			names[contract.Name] = true
 			for _, key := range contract.Keys {
-				if !strings.HasPrefix(key.Key, strings.ReplaceAll(contract.Name, "-", "_")+".") {
+				if key.Kind != EventKey && !strings.HasPrefix(key.Key, strings.ReplaceAll(contract.Name, "-", "_")+".") {
 					return fmt.Errorf("key %s does not belong to contract %s", key.Key, contract.Name)
 				}
 				if owners[key.Key] != "" {

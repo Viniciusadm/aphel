@@ -11,10 +11,12 @@ import (
 	"aphel/modules/certificates"
 	"aphel/modules/config_packages"
 	"aphel/modules/connectors"
+	"aphel/modules/dependencies"
 	"aphel/modules/documents"
 	"aphel/modules/favorites"
 	"aphel/modules/followers"
 	"aphel/modules/formulas"
+	"aphel/modules/integrations"
 	"aphel/modules/knowledge"
 	"aphel/modules/media"
 	"aphel/modules/notes"
@@ -33,7 +35,7 @@ import (
 var scripts embed.FS
 
 func All() []module.Module {
-	declared := append(slices.Clone(pending.Modules), business_calendar.Module, calendar.Module, certificates.Module, config_packages.Module, core.Module, connectors.Module, documents.Module, favorites.Module, followers.Module, formulas.Module, knowledge.Module, media.Module, notes.Module, notifications.Module, objects.Module, publication.Module, reminders.Module, search.Module, sso.Module, tagging.Module, timeline.Module)
+	declared := append(slices.Clone(pending.Modules), business_calendar.Module, calendar.Module, certificates.Module, config_packages.Module, core.Module, dependencies.Module, integrations.Module, connectors.Module, documents.Module, favorites.Module, followers.Module, formulas.Module, knowledge.Module, media.Module, notes.Module, notifications.Module, objects.Module, publication.Module, reminders.Module, search.Module, sso.Module, tagging.Module, timeline.Module)
 	for index := range declared {
 		declared[index].Migrations = slices.Clone(declared[index].Migrations)
 		for step := range declared[index].Migrations {

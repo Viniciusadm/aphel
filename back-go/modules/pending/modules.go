@@ -191,9 +191,6 @@ var Modules = []module.Module{
 		Extensions: []any{webhookSettings},
 	},
 	{
-		Key: "integrations", Name: "Integrations", Required: false,
-	},
-	{
 		Key: "document_library", Name: "Document library", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "document_library.read", RecordScoped: true},
@@ -350,10 +347,6 @@ var Modules = []module.Module{
 			{Permission: "service_catalog.read", RecordScoped: true},
 			{Permission: "service_catalog.manage", RecordScoped: false},
 		},
-	},
-	{
-		Key: "dependencies", Name: "Dependencies", Required: false,
-		Requires: []string{"workflow"},
 	},
 	{
 		Key: "tickets", Name: "Tickets", Required: false,

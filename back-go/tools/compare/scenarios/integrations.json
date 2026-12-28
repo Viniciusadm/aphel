@@ -1,0 +1,30 @@
+{
+  "name": "integrations",
+  "steps": [
+    {"as": "admin", "method": "POST", "path": "/api/v1/roles", "expect": 201, "body": {"name": "Blind", "permissions": [{"permission": "people.read", "scope": "own"}]}, "save": {"blind": "data.id"}},
+    {"as": "admin", "method": "POST", "path": "/api/v1/members/invitations", "expect": 201, "body": {"email": "dora@compare.test", "role_id": "{{blind}}"}, "save": {"dora": "data.id", "dora_token": "data.invitation_link?token"}},
+    {"as": "dora", "method": "POST", "path": "/api/v1/auth/accept-invitation", "expect": 200, "body": {"token": "{{dora_token}}", "display_name": "Dora", "password": "compare-password-1"}},
+    {"as": "admin", "method": "GET", "path": "/api/v1/integrations", "expect": 200},
+    {"as": "dora", "method": "GET", "path": "/api/v1/integrations", "expect": 403},
+    {"as": "nobody", "method": "GET", "path": "/api/v1/integrations", "expect": 401},
+    {"as": "admin", "method": "GET", "path": "/api/v1/integrations/smtp", "expect": 404},
+    {"as": "dora", "method": "GET", "path": "/api/v1/integrations/smtp", "expect": 403},
+    {"as": "admin", "method": "PUT", "path": "/api/v1/integrations/smtp", "expect": 404, "body": {"config": {"host": "a"}}},
+    {"as": "admin", "method": "PUT", "path": "/api/v1/integrations/smtp", "expect": 422, "body": {}},
+    {"as": "admin", "method": "PUT", "path": "/api/v1/integrations/smtp", "expect": 422, "body": {"config": {}, "x": 1}},
+    {"as": "admin", "method": "PUT", "path": "/api/v1/integrations/smtp", "expect": 422, "body": {"config": []}},
+    {"as": "dora", "method": "PUT", "path": "/api/v1/integrations/smtp", "expect": 403, "body": {"config": {}}},
+    {"as": "admin", "method": "PUT", "path": "/api/v1/integrations/smtp", "expect": 422, "body": {"config": {}}, "headers": {"If-Match": "ontem"}},
+    {"as": "admin", "method": "DELETE", "path": "/api/v1/integrations/smtp", "expect": 404},
+    {"as": "dora", "method": "DELETE", "path": "/api/v1/integrations/smtp", "expect": 403},
+    {"as": "admin", "method": "POST", "path": "/api/v1/integrations/smtp/test", "expect": 404, "body": {}},
+    {"as": "admin", "method": "POST", "path": "/api/v1/integrations/smtp/test", "expect": 422, "body": {"a": 1}},
+    {"as": "admin", "method": "POST", "path": "/api/v1/integrations/smtp/test", "expect": 404, "body": {"send_test_email": true}},
+    {"as": "admin", "method": "POST", "path": "/api/v1/integrations/smtp/activate", "expect": 404},
+    {"as": "admin", "method": "POST", "path": "/api/v1/integrations/smtp/deactivate", "expect": 404},
+    {"as": "dora", "method": "POST", "path": "/api/v1/integrations/smtp/deactivate", "expect": 403},
+    {"sql": "INSERT INTO integrations (id,provider_key,config,status,last_error,last_error_at,recent_errors) VALUES ('0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f','smtp','{}','error','recusado',UTC_TIMESTAMP(6),'[]')"},
+    {"name": "card without provider", "as": "admin", "method": "GET", "path": "/api/v1/integrations", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/system/failures", "expect": 200}
+  ]
+}
