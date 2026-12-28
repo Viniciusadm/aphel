@@ -53,37 +53,6 @@
 			}
 		]
 	},
-	"reports": {
-		"description": "Saved entity reports, exports and e-mail schedules",
-		"tables": [
-			"report_deliveries",
-			"report_schedule_recipients",
-			"report_schedules",
-			"reports"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create reports",
-				"file": "0001_create_reports.sql"
-			},
-			{
-				"version": 2,
-				"description": "create report schedules",
-				"file": "0002_create_report_schedules.sql"
-			},
-			{
-				"version": 3,
-				"description": "create report schedule recipients",
-				"file": "0003_create_report_schedule_recipients.sql"
-			},
-			{
-				"version": 4,
-				"description": "create report deliveries",
-				"file": "0004_create_report_deliveries.sql"
-			}
-		]
-	},
 	"esign": {
 		"description": "Sends PDFs attached to any record for electronic signature, one or several signers, in order when the provider supports it, through the providers that plugins contribute to `documents.signature_provider`, and tracks their status. It has no legal validity of its own: validity comes from the provider",
 		"settings": [

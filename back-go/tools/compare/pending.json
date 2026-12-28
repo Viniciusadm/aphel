@@ -2,8 +2,7 @@
   "consumers": [
     "publication.approvals",
     "quotes.approvals",
-    "renewals.notifications",
-    "reports.deal_stage_history"
+    "renewals.notifications"
   ],
   "tables": [
     "plugins_compiled"

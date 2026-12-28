@@ -1,0 +1,14 @@
+<!doctype html><html lang="{{.Language}}"><body style="margin:0;padding:24px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
+<div style="max-width:720px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px">{{.Header}}
+<p style="margin:0 0 16px">{{escape .Greeting}}</p>
+{{range .Lines}}<p style="margin:0 0 12px">{{escape .}}</p>{{end}}
+<div style="overflow-x:auto;margin:16px 0"><table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr>
+{{range .Headers}}<th style="padding:6px 8px;border-bottom:2px solid #d4d4d8;text-align:left;white-space:nowrap">{{escape .}}</th>{{end}}
+</tr></thead><tbody>
+{{range .Rows}}<tr>{{range .}}<td style="padding:6px 8px;border-bottom:1px solid #e4e4e7;text-align:{{.Side}};{{.Weight}}white-space:nowrap">{{escape .Text}}</td>{{end}}</tr>{{end}}
+{{if .Empty}}<tr><td colspan="{{.Width}}" style="padding:12px 8px;color:#52525b">{{escape .Empty}}</td></tr>{{end}}
+</tbody></table></div>
+<p style="margin:24px 0"><a href="{{escape .Link}}" style="background:{{escape .Color}};color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">{{escape .Action}}</a></p>
+<p style="margin:0 0 16px;font-size:13px;color:#52525b">{{escape .Footer}}</p>
+<p style="margin:0;font-size:13px;color:#52525b">{{escape .Signature}}</p>
+</div></body></html>

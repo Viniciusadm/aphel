@@ -1,0 +1,3218 @@
+{
+  "name": "reports",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Time",
+        "permissions": [
+          {
+            "permission": "deals.read",
+            "scope": "team"
+          },
+          {
+            "permission": "people.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "lead": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Nada",
+        "permissions": []
+      },
+      "save": {
+        "nada": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Pessoas",
+        "permissions": [
+          {
+            "permission": "people.read",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "ppl": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{lead}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "caio@compare.test",
+        "role_id": "{{nada}}"
+      },
+      "save": {
+        "caio": "data.id",
+        "caio_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{caio_token}}",
+        "display_name": "Caio",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "dora@compare.test",
+        "role_id": "{{ppl}}"
+      },
+      "save": {
+        "dora": "data.id",
+        "dora_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{dora_token}}",
+        "display_name": "Dora",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/organization/settings",
+      "expect": 200,
+      "body": {
+        "mail": {
+          "host": "127.0.0.1",
+          "port": 4189,
+          "from": "ola@compare.test",
+          "security": "none"
+        },
+        "timezone": "America/Sao_Paulo"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "ana": "user.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Vendas",
+        "members": [
+          {
+            "user_id": "{{bento}}"
+          },
+          {
+            "user_id": "{{ana}}"
+          }
+        ]
+      },
+      "save": {
+        "t": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Apoio",
+        "members": [
+          {
+            "user_id": "{{bento}}"
+          }
+        ]
+      },
+      "save": {
+        "t2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Fora"
+      },
+      "save": {
+        "t3": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/entities",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/entities",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports/entities",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/reports/entities",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "ninguem",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 401
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/entities?zz=1",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields",
+      "expect": -1,
+      "body": {
+        "entity": "deals.deal",
+        "key": "etapa_extra",
+        "label": "Extra",
+        "field_type": "checkbox"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "Négócio 0 <&>",
+        "amount": "1500.5",
+        "owner_id": "{{ana}}",
+        "expected_close_date": "2026-01-10"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "Négócio 1 <&>",
+        "amount": "250",
+        "owner_id": "{{bento}}",
+        "expected_close_date": "2026-02-10"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "Négócio 2 <&>",
+        "amount": "-70.255",
+        "owner_id": "{{bento}}",
+        "expected_close_date": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "Négócio 3 <&>",
+        "amount": "1234567.89",
+        "owner_id": "{{caio}}",
+        "expected_close_date": "2025-12-31"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "Négócio 4 <&>",
+        "amount": null,
+        "owner_id": "{{ana}}",
+        "expected_close_date": "2026-05-05"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Ganho",
+        "amount": "99.9",
+        "owner_id": "{{bento}}"
+      },
+      "save": {
+        "d": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Ana"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Bia",
+        "owner_id": "{{dora}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": " Funil ",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "description": " Tudo "
+      },
+      "save": {
+        "r": "data.id",
+        "v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Relatório de Vendas/2026: é",
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "owner_id"
+            },
+            {
+              "field": "expected_close_date",
+              "granularity": "quarter"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "count"
+            },
+            {
+              "fn": "sum",
+              "field": "amount"
+            },
+            {
+              "fn": "avg",
+              "field": "amount"
+            }
+          ],
+          "period": {
+            "field": "created_at",
+            "preset": "month"
+          },
+          "compare_to_previous": true,
+          "sort": [
+            {
+              "key": "count"
+            }
+          ],
+          "limit": 50
+        },
+        "visibility": "organization",
+        "visualization": "bar",
+        "settings": {
+          "b": 1,
+          "a": [
+            1,
+            2
+          ]
+        }
+      },
+      "save": {
+        "f": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Do time",
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "created_at",
+              "granularity": "month"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "sum",
+              "field": "amount"
+            }
+          ],
+          "period": {
+            "field": "created_at",
+            "preset": "year"
+          }
+        },
+        "visibility": "team",
+        "team_id": "{{t}}",
+        "visualization": "line"
+      },
+      "save": {
+        "te": "data.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Bento time",
+        "definition": {
+          "record_type": "deals.deal",
+          "metrics": [
+            {
+              "fn": "sum",
+              "field": "amount"
+            },
+            {
+              "fn": "max",
+              "field": "amount"
+            },
+            {
+              "fn": "min",
+              "field": "amount"
+            }
+          ]
+        },
+        "visibility": "team",
+        "team_id": "{{t2}}"
+      },
+      "save": {
+        "bt": "data.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Bento só",
+        "definition": {
+          "record_type": "deals.deal"
+        }
+      },
+      "save": {
+        "b1": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Pessoas",
+        "definition": {
+          "record_type": "people.person",
+          "group_by": [
+            {
+              "field": "owner_id"
+            }
+          ],
+          "filter": {
+            "field": "first_name",
+            "operator": "is_not_empty"
+          },
+          "archived": "include"
+        },
+        "visibility": "organization",
+        "visualization": "pie"
+      },
+      "save": {
+        "pp": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Por day",
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "expected_close_date",
+              "granularity": "day"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "count"
+            },
+            {
+              "fn": "sum",
+              "field": "amount"
+            }
+          ]
+        }
+      },
+      "save": {
+        "gday": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Por week",
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "expected_close_date",
+              "granularity": "week"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "count"
+            },
+            {
+              "fn": "sum",
+              "field": "amount"
+            }
+          ]
+        }
+      },
+      "save": {
+        "gweek": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Por month",
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "expected_close_date",
+              "granularity": "month"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "count"
+            },
+            {
+              "fn": "sum",
+              "field": "amount"
+            }
+          ]
+        }
+      },
+      "save": {
+        "gmonth": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Por quarter",
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "expected_close_date",
+              "granularity": "quarter"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "count"
+            },
+            {
+              "fn": "sum",
+              "field": "amount"
+            }
+          ]
+        }
+      },
+      "save": {
+        "gquarter": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Por year",
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "expected_close_date",
+              "granularity": "year"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "count"
+            },
+            {
+              "fn": "sum",
+              "field": "amount"
+            }
+          ]
+        }
+      },
+      "save": {
+        "gyear": "data.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 403,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "visibility": "organization"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 403,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "visibility": "team",
+        "team_id": "{{t3}}"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 403,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        }
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 403,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        }
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Dora",
+        "definition": {
+          "record_type": "people.person"
+        }
+      },
+      "save": {
+        "do": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": " ",
+        "definition": {
+          "record_type": "deals.deal"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "visibility": "team"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "visibility": "zz",
+        "team_id": "x",
+        "settings": [
+          1
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "visibility": "team",
+        "team_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "team_id": "{{t}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "team_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "settings": {
+          "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "settings": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "visualization": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": -1,
+      "body": {
+        "name": "Extra",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal",
+          "zz": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": -1,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "zz.zz"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": -1,
+      "body": {
+        "name": "Tarefas",
+        "definition": {
+          "record_type": "tasks.task"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "zz"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "sum"
+            }
+          ],
+          "sort": [
+            {
+              "key": "zz"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 201,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal",
+          "limit": 0
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal",
+          "period": {
+            "field": "title"
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal",
+          "period": {
+            "field": "created_at",
+            "preset": "custom"
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal",
+          "filter": {
+            "field": "zz",
+            "operator": "eq",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {
+        "name": "Funil",
+        "definition": {
+          "record_type": "deals.deal",
+          "metrics": []
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": -1,
+      "body": {
+        "name": "Nulo",
+        "definition": {
+          "record_type": "deals.deal"
+        },
+        "settings": null,
+        "description": null,
+        "team_id": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "expect": 422,
+      "body": [
+        1
+      ]
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports?record_type=deals.deal",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports?record_type=deals.deal",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports?record_type=deals.deal",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/reports?record_type=deals.deal",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports?record_type=%20",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports?record_type=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports?per_page=2&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports?per_page=0",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{te}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{te}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{te}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports/{{te}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports/{{te}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/reports/{{te}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/reports/{{te}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/reports/{{te}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{bt}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{bt}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{bt}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports/{{bt}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports/{{bt}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/reports/{{bt}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/reports/{{bt}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/reports/{{bt}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{pp}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{pp}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{pp}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports/{{pp}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports/{{pp}}",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/reports/{{pp}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/reports/{{pp}}",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/reports/{{pp}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/x/run",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "last_month"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "last_month"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "custom",
+        "from": "2025-12-01",
+        "to": "2026-12-31"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "custom",
+        "from": "2025-12-01",
+        "to": "2026-12-31"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "from": "2026-12-01",
+        "to": "2026-12-31"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "from": "2026-12-01",
+        "to": "2026-12-31"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "from": "2026-12-01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "from": "2026-12-01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "custom"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "custom"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "custom",
+        "from": "x",
+        "to": "y"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "custom",
+        "from": "x",
+        "to": "y"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "month",
+        "from": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "preset": "month",
+        "from": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "compare_to_previous": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "compare_to_previous": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "preset": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "preset": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": [
+        1
+      ]
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": [
+        1
+      ]
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {
+        "preset": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {
+        "preset": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{r}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{te}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{te}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{bt}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{bt}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{pp}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{pp}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{gday}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{gday}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{gweek}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{gweek}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{gmonth}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{gmonth}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{gquarter}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{gquarter}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{gyear}}/export?format=csv",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{gyear}}/run",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/export",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/export?format=pdf",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/x/export?format=pdf",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/export?format=%20csv%20&preset=custom&from=2025-12-01&to=2026-12-31&compare_to_previous=false",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{r}}/export?format=csv&preset=month",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/export?format=csv&compare_to_previous=x",
+      "expect": 422
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/export?format=csv",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{r}}/export?format=csv",
+      "expect": 404
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {
+        "name": " Funil "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {
+        "definition": {
+          "record_type": "deals.deal",
+          "metrics": [
+            {
+              "fn": "count"
+            }
+          ],
+          "archived": "exclude",
+          "group_by": []
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {
+        "name": "Outro",
+        "description": null,
+        "settings": {
+          "z": 1
+        },
+        "visualization": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "owner_id"
+            },
+            {
+              "field": "expected_close_date",
+              "granularity": "quarter"
+            }
+          ],
+          "metrics": [
+            {
+              "fn": "count"
+            },
+            {
+              "fn": "sum",
+              "field": "amount"
+            },
+            {
+              "fn": "avg",
+              "field": "amount"
+            }
+          ],
+          "period": {
+            "field": "created_at",
+            "preset": "month"
+          },
+          "compare_to_previous": true,
+          "sort": [
+            {
+              "key": "count"
+            }
+          ],
+          "limit": 50
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {
+        "definition": {
+          "record_type": "people.person"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {
+        "definition": {
+          "record_type": "deals.deal"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 422,
+      "body": {
+        "visibility": "team"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {
+        "visibility": "team",
+        "team_id": "{{t3}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 422,
+      "body": {
+        "visibility": "organization"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {
+        "visibility": "organization",
+        "team_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 200,
+      "body": {
+        "visibility": "private"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 422,
+      "body": {
+        "name": "",
+        "visibility": "zz",
+        "team_id": "x",
+        "settings": 3
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 422,
+      "body": {
+        "visualization": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 422,
+      "body": {
+        "definition": {
+          "record_type": "deals.deal",
+          "group_by": [
+            {
+              "field": "zz"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": -1,
+      "body": {
+        "definition": {
+          "record_type": "zz.zz"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": -1,
+      "body": {
+        "name": null,
+        "settings": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 409,
+      "body": {
+        "name": "V"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": -1,
+      "body": {
+        "name": "V"
+      },
+      "headers": {
+        "If-Match": "x"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}",
+      "expect": 403,
+      "body": {
+        "name": "X"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{b1}}",
+      "expect": 404,
+      "body": {
+        "name": "X"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{bt}}",
+      "expect": -1,
+      "body": {
+        "name": "Admin"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{bt}}",
+      "expect": 403,
+      "body": {
+        "visibility": "organization",
+        "team_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/x",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 201,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "{{bento}}",
+          "{{ana}}",
+          "{{bento}}"
+        ],
+        "period_preset": "last_month"
+      },
+      "save": {
+        "s1": "data.id",
+        "sv": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 201,
+      "body": {
+        "frequency": "weekly",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ],
+        "weekday": 7,
+        "day_of_month": 3,
+        "minute": 30
+      },
+      "save": {
+        "s2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 201,
+      "body": {
+        "frequency": "monthly",
+        "hour": 23,
+        "recipients": [
+          "{{ana}}"
+        ],
+        "day_of_month": 31,
+        "weekday": 2,
+        "minute": 59,
+        "is_active": false
+      },
+      "save": {
+        "s3": "data.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports/{{bt}}/schedules",
+      "expect": 201,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "{{bento}}"
+        ]
+      },
+      "save": {
+        "s4": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "x",
+          "{{caio}}",
+          "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+          "{{dora}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "weekly",
+        "hour": 24,
+        "recipients": [
+          "{{ana}}"
+        ],
+        "minute": 60
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "monthly",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ],
+        "day_of_month": 32
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "weekly",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ],
+        "weekday": 0
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "zz",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "daily",
+        "hour": 300,
+        "recipients": [
+          "{{ana}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "daily",
+        "hour": -1,
+        "recipients": [
+          "{{ana}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ],
+        "period_preset": "custom"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ],
+        "period_preset": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{r}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ],
+        "period_preset": "month"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "daily",
+        "recipients": [
+          "{{ana}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": -1,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ],
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 422,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+          "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+          "x0",
+          "x1",
+          "x2",
+          "x3",
+          "x4",
+          "x5",
+          "x6",
+          "x7",
+          "x8",
+          "x9",
+          "x10",
+          "x11",
+          "x12",
+          "x13",
+          "x14",
+          "x15",
+          "x16",
+          "x17",
+          "x18",
+          "x19",
+          "x20",
+          "x21",
+          "x22",
+          "x23",
+          "x24",
+          "x25",
+          "x26",
+          "x27",
+          "x28",
+          "x29",
+          "x30",
+          "x31",
+          "x32",
+          "x33",
+          "x34",
+          "x35",
+          "x36",
+          "x37",
+          "x38",
+          "x39",
+          "x40",
+          "x41",
+          "x42",
+          "x43",
+          "x44",
+          "x45",
+          "x46",
+          "x47",
+          "x48",
+          "x49",
+          "x50"
+        ]
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 403,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ]
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/reports/{{b1}}/schedules",
+      "expect": 404,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "{{ana}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/reports/{{do}}/schedules",
+      "expect": -1,
+      "body": {
+        "frequency": "daily",
+        "hour": 8,
+        "recipients": [
+          "{{dora}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules?per_page=1&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules?per_page=0",
+      "expect": 422
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{bt}}/schedules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/x/schedules",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 200,
+      "body": {
+        "hour": 8
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 200,
+      "body": {
+        "hour": 9,
+        "minute": 15,
+        "period_preset": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 422,
+      "body": {
+        "frequency": "weekly"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 200,
+      "body": {
+        "frequency": "weekly",
+        "weekday": 3
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 200,
+      "body": {
+        "frequency": "daily"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 200,
+      "body": {
+        "recipients": [
+          "{{ana}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 200,
+      "body": {
+        "recipients": [
+          "{{bento}}",
+          "{{ana}}"
+        ],
+        "period_preset": "quarter"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s3}}",
+      "expect": 200,
+      "body": {
+        "is_active": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s3}}",
+      "expect": 200,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 422,
+      "body": {
+        "hour": 30,
+        "recipients": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 422,
+      "body": {
+        "recipients": [
+          "x"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 409,
+      "body": {
+        "hour": 1
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/x",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{te}}/schedules/{{s1}}",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}/deliveries",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/x/deliveries",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}/deliveries?per_page=0",
+      "expect": 422
+    },
+    {
+      "worker": true
+    },
+    {
+      "sql": "UPDATE report_schedules SET next_run_at = '2026-12-01 11:00:00'"
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(), 'default', 'report_schedules.dispatch', '{}', 1, UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}/deliveries",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s2}}/deliveries",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{bt}}/schedules/{{s4}}/deliveries",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}/deliveries?per_page=1&page=2",
+      "expect": 200
+    },
+    {
+      "sql": "UPDATE report_deliveries SET scheduled_for = '2026-11-01 11:00:00', created_at = '2026-11-01 11:00:00'"
+    },
+    {
+      "sql": "DELETE FROM jobs WHERE kind = 'report_schedule.deliver'"
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/teams/{{t2}}",
+      "expect": 200,
+      "body": {
+        "members": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/roles/{{lead}}",
+      "expect": -1,
+      "body": {
+        "permissions": [
+          {
+            "permission": "people.read",
+            "scope": "organization"
+          }
+        ]
+      }
+    },
+    {
+      "sql": "UPDATE report_schedules SET period_preset = 'zz' WHERE minute = 30"
+    },
+    {
+      "sql": "UPDATE report_schedules SET next_run_at = '2026-12-01 11:00:00'"
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(), 'default', 'report_schedules.dispatch', '{}', 1, UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}/deliveries",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s2}}/deliveries",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{bt}}/schedules/{{s4}}/deliveries",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/organization/settings",
+      "expect": 200,
+      "body": {
+        "mail": {
+          "host": "127.0.0.1",
+          "port": 4190,
+          "from": "ola@compare.test",
+          "security": "none"
+        }
+      }
+    },
+    {
+      "sql": "UPDATE report_deliveries SET scheduled_for = '2026-10-01 11:00:00' WHERE scheduled_for > '2026-11-15'"
+    },
+    {
+      "sql": "DELETE FROM jobs WHERE kind = 'report_schedule.deliver'"
+    },
+    {
+      "sql": "UPDATE report_schedules SET next_run_at = '2026-12-01 11:00:00'"
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(), 'default', 'report_schedules.dispatch', '{}', 1, UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}/deliveries",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s2}}/deliveries",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports/{{bt}}/schedules/{{s4}}/deliveries",
+      "expect": -1
+    },
+    {
+      "sql": "UPDATE jobs SET run_at = UTC_TIMESTAMP(6) WHERE kind = 'report_schedule.deliver' AND finished_at IS NULL AND failed_at IS NULL"
+    },
+    {
+      "worker": true
+    },
+    {
+      "sql": "UPDATE jobs SET run_at = UTC_TIMESTAMP(6) WHERE kind = 'report_schedule.deliver' AND finished_at IS NULL AND failed_at IS NULL"
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}/deliveries",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%20null%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%20%22x%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{f}}%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{f}}%22%2C%22use_dashboard_period%22%3Afalse%7D&period=year",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{f}}%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{f}}%22%2C%22use_dashboard_period%22%3Afalse%7D&period=year",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{r}}%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{r}}%22%2C%22use_dashboard_period%22%3Afalse%7D&period=year",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{r}}%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{r}}%22%2C%22use_dashboard_period%22%3Afalse%7D&period=year",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{pp}}%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{pp}}%22%2C%22use_dashboard_period%22%3Afalse%7D&period=year",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{pp}}%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{pp}}%22%2C%22use_dashboard_period%22%3Afalse%7D&period=year",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{te}}%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{te}}%22%2C%22use_dashboard_period%22%3Afalse%7D&period=year",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{te}}%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{te}}%22%2C%22use_dashboard_period%22%3Afalse%7D&period=year",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{f}}%22%7D&period=custom&from=2026-01-01&to=2026-12-31",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%220192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f%22%7D",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22use_dashboard_period%22%3A1%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200,
+      "body": {
+        "widgets": [
+          {
+            "id": "a",
+            "key": "saved_report",
+            "size": "large",
+            "settings": {
+              "report_id": "{{f}}"
+            }
+          }
+        ],
+        "period": {
+          "preset": "month"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s2}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s2}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/reports/{{f}}/schedules/x",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/reports/{{f}}/schedules/{{s1}}",
+      "expect": 403
+    },
+    {
+      "as": "dora",
+      "method": "DELETE",
+      "path": "/api/v1/reports/{{f}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/reports/{{f}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/reports/{{f}}",
+      "expect": 404
+    },
+    {
+      "as": "dora",
+      "method": "DELETE",
+      "path": "/api/v1/reports/{{r}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/saved_report/data?settings=%7B%22report_id%22%3A%22{{f}}%22%7D",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/reports/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/teams/{{t}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

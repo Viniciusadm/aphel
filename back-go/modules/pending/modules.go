@@ -12,9 +12,6 @@ var Modules = []module.Module{
 		After:    []string{"deals", "workflow", "line_items"},
 	},
 	{
-		Key: "reports", Name: "Reports", Required: false,
-	},
-	{
 		Key: "finance", Name: "Finance", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "finance.read", RecordScoped: false},
