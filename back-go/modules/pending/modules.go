@@ -63,10 +63,6 @@ var Modules = []module.Module{
 		Requires: []string{"tasks", "people", "saved_views"},
 	},
 	{
-		Key: "whatsapp", Name: "WhatsApp", Required: false,
-		Requires: []string{"messaging"},
-	},
-	{
 		Key: "sequences", Name: "Sequences", Required: false,
 		After: []string{"email", "people", "tasks"},
 		Permissions: []access.Definition{

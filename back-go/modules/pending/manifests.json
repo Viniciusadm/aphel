@@ -798,8 +798,5 @@
 				]
 			}
 		]
-	},
-	"whatsapp": {
-		"description": "WhatsApp channel for the inbox through Meta's official Cloud API: messages, files, buttons, lists, approved templates and delivery status"
 	}
 }
