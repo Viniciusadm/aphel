@@ -536,35 +536,6 @@
 			}
 		]
 	},
-	"people": {
-		"description": "Contacts and their links to organizations",
-		"tables": [
-			"people",
-			"people_organizations"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create people",
-				"file": "0001_create_people.sql"
-			},
-			{
-				"version": 2,
-				"description": "add tax id",
-				"file": "0002_add_tax_id.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "people.archive",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"leads": {
 		"description": "Lifecycle stages of people and organizations, automatic transitions, the lead inbox (qualify, disqualify, convert) and disqualification reasons",
 		"tables": [

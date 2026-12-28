@@ -9,6 +9,7 @@ import (
 	"aphel/database"
 	"aphel/fault"
 	"aphel/module"
+	"aphel/payload"
 	"aphel/record"
 	"aphel/records"
 )
@@ -33,6 +34,21 @@ var Contract = module.Contract{Name: Key, Version: "1.0.0", Keys: []module.Contr
 }}
 
 var Resource = change.PublicResource{Key: Record, Schema: "ContactResponse", Nested: map[string]string{"company": organizations.Record}}
+
+type Pair struct {
+	_              payload.Strict
+	PersonID       payload.UUID `json:"person_id"`
+	OrganizationID payload.UUID `json:"organization_id"`
+}
+
+type Linked struct {
+	Changed bool `json:"changed"`
+}
+
+var (
+	LinkOrganization   = module.Operation[Pair, Linked]{Key: "people.link_organization"}
+	UnlinkOrganization = module.Operation[Pair, Linked]{Key: "people.unlink_organization"}
+)
 
 type PrimaryOrganization struct {
 	PersonID       string

@@ -8,21 +8,6 @@ import (
 
 var Modules = []module.Module{
 	{
-		Key: "people", Name: "People", Required: false,
-		Requires: []string{"organizations"},
-		Permissions: []access.Definition{
-			{Permission: "people.read", RecordScoped: true},
-			{Permission: "people.create", RecordScoped: true},
-			{Permission: "people.update", RecordScoped: true},
-			{Permission: "people.delete", RecordScoped: true},
-			{Permission: "people.export", RecordScoped: true},
-			{Permission: "people.archive", RecordScoped: true},
-		},
-		Entities: []*record.Entity{
-			{Type: "people.person", Table: "people", OwnerColumn: "owner_id", Traits: record.Flags("automations.subject", "exports.exportable", "imports.fields", "imports.importable", "messaging.sequenceable", "notifications.subject", "party.contact_points", "privacy.personal_data", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject"), Read: "people.read", Update: "people.update"},
-		},
-	},
-	{
 		Key: "leads", Name: "Leads", Required: false,
 		Requires: []string{"people", "organizations"},
 		Permissions: []access.Definition{
