@@ -91,12 +91,4 @@ var Modules = []module.Module{
 			{Permission: "bots.manage", RecordScoped: false},
 		},
 	},
-	{
-		Key: "assistant", Name: "Assistente", Required: false,
-		Requires: []string{"ai"},
-		Permissions: []access.Definition{
-			{Permission: "assistant.use", RecordScoped: false},
-			{Permission: "assistant.manage", RecordScoped: false},
-		},
-	},
 }
