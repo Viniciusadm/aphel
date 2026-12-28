@@ -502,33 +502,6 @@
 			}
 		]
 	},
-	"privacy": {
-		"description": "Privacy (LGPD): personal data subjects, data subject requests and retention policies",
-		"tables": [
-			"retention_policies",
-			"retention_runs"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create privacy",
-				"file": "0001_create_privacy.sql"
-			},
-			{
-				"version": 2,
-				"description": "privacy progress",
-				"file": "0002_privacy_progress.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "privacy.manage",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"reports": {
 		"description": "Saved entity reports, exports and e-mail schedules",
 		"tables": [

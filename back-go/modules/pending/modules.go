@@ -147,12 +147,6 @@ var Modules = []module.Module{
 		After: []string{"leads", "trash"},
 	},
 	{
-		Key: "privacy", Name: "Privacy", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "privacy.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "org_export", Name: "Full export", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "organization.export", RecordScoped: false},

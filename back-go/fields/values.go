@@ -215,7 +215,7 @@ func saveValues(ctx context.Context, tx *database.Tx, subject change.Ref, writes
 		}
 	}
 	if len(emptied) > 0 {
-		if err := eraseValues(ctx, tx, subject, emptied); err != nil {
+		if err := EraseValues(ctx, tx, subject, emptied); err != nil {
 			return err
 		}
 	}
@@ -241,7 +241,7 @@ func comma(count int) string {
 
 var valueTables = []string{"custom_field_values", "custom_field_multi_values"}
 
-func eraseValues(ctx context.Context, tx *database.Tx, subject change.Ref, ids []string) error {
+func EraseValues(ctx context.Context, tx *database.Tx, subject change.Ref, ids []string) error {
 	for _, table := range valueTables {
 		erased := database.NewStatement("DELETE FROM "+table+" WHERE record_type = ? AND record_id = ? AND field_id IN ", subject.Type, subject.ID).AddList(ids)
 		if _, err := database.Run(ctx, tx, erased); err != nil {

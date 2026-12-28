@@ -12,6 +12,8 @@ import (
 	"aphel/redaction"
 )
 
+const PersonalData = "privacy.personal_data"
+
 const (
 	fieldsTrait    = "privacy.fields"
 	retentionTrait = "privacy.retention"
