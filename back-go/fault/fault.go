@@ -95,7 +95,7 @@ func From(err error) *Error {
 
 func Is(err error, code string) bool {
 	var known *Error
-	return errors.As(err, &known) && known.code() == code
+	return errors.As(err, &known) && known.CodeName() == code
 }
 
 func Forbids(err error) bool {
@@ -120,7 +120,7 @@ func (e *Error) MarshalJSON() ([]byte, error) {
 			Code    string `json:"code"`
 			Message string `json:"message"`
 			Details any    `json:"details"`
-		}{e.code(), e.Public(), details},
+		}{e.CodeName(), e.Public(), details},
 	})
 }
 
@@ -150,10 +150,10 @@ func (e *Error) label() string {
 	case e.Kind == Persistence:
 		return "persistence error"
 	}
-	return strings.ReplaceAll(e.code(), "_", " ")
+	return strings.ReplaceAll(e.CodeName(), "_", " ")
 }
 
-func (e *Error) code() string {
+func (e *Error) CodeName() string {
 	if e.Code != "" {
 		return e.Code
 	}

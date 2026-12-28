@@ -81,3 +81,12 @@ func (r *Redaction) Apply(item record.Values) {
 		}
 	}
 }
+
+func (r *Redaction) Hides(path string) bool {
+	key, rest, nested := strings.Cut(path, ".")
+	if key == CustomPrefix && nested {
+		key, _, _ = strings.Cut(rest, ".")
+		return slices.Contains(r.custom, key)
+	}
+	return slices.Contains(r.system, key) || slices.Contains(r.custom, key)
+}

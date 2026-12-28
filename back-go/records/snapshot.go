@@ -207,4 +207,17 @@ func begin(tx *database.Tx, subject change.Ref, phase string, before *record.Sna
 	return state
 }
 
+func Described(tx *database.Tx, subject change.Ref) State {
+	if known := StateOf(tx, subject); known != nil {
+		return *known
+	}
+	return State{OperationID: operationOf(tx).id, RecordType: subject.Type, RecordID: subject.ID}
+}
+
+func Resume(tx *database.Tx, state *State) {
+	known := operationOf(tx)
+	known.id = state.OperationID
+	known.states[change.Ref{Type: state.RecordType, ID: state.RecordID}] = state
+}
+
 func (s *State) JSON() (json.RawMessage, error) { return payload.Encode(s) }

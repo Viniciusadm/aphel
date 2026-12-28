@@ -2,6 +2,7 @@ package outbound
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
@@ -104,6 +105,13 @@ func (p Policy) newClient() *http.Client {
 			IdleConnTimeout:     keptIdle,
 		},
 	}
+}
+
+func (p Policy) ClientAs(identity tls.Certificate) *http.Client {
+	client := p.newClient()
+	transport := client.Transport.(*http.Transport)
+	transport.TLSClientConfig, transport.DisableKeepAlives = &tls.Config{Certificates: []tls.Certificate{identity}}, true
+	return client
 }
 
 type connectError struct{ cause error }

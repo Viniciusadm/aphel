@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"aphel/fault"
+	"aphel/module"
 	"aphel/modules/wasm_runtime/manifest"
 	"aphel/modules/wasm_runtime/store"
 	"aphel/plugin/wasm"
@@ -44,7 +45,10 @@ func (p *Plugin) Failure() string {
 
 func (p *Plugin) Backend(ctx context.Context) (*wasm.Plugin, error) {
 	if !p.backend {
-		return nil, fault.New(fault.Unavailable, CodeFailed, cmp.Or(p.Failure(), "the plugin has no backend"))
+		if p.Failure() != "" {
+			return nil, fault.Newf(fault.Unavailable, CodeFailed, "the plugin %s could not be loaded; an administrator must reinstall it", p.Key)
+		}
+		return nil, fault.Newf(fault.Configuration, "", "the plugin %s has no backend", p.Key)
 	}
 	return compiled(ctx, p.Checksum, func() ([]byte, error) { return p.code(ctx) })
 }
@@ -117,4 +121,29 @@ func (s *Snapshot) Subscribers(hook, recordType string) []*Plugin {
 
 func (s *Snapshot) Consumers(event string) []*Plugin {
 	return slices.DeleteFunc(slices.Clone(s.Plugins), func(known *Plugin) bool { return !known.Manifest.Consumes(event) })
+}
+
+func (s *Snapshot) Contracts(ctx context.Context, except string) ([]string, error) {
+	app, err := module.From(ctx)
+	if err != nil {
+		return nil, err
+	}
+	state, err := app.State(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var provided []string
+	for _, declared := range app.Modules() {
+		if state.Enabled(declared.Key) {
+			for _, contract := range declared.Contracts {
+				provided = append(provided, contract.Requirement())
+			}
+		}
+	}
+	for _, known := range s.Plugins {
+		if known.Key != except {
+			provided = append(provided, known.Manifest.Provides.Contracts...)
+		}
+	}
+	return provided, nil
 }

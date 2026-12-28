@@ -45,6 +45,11 @@ func kindOf(entity *record.Entity) (*Kind, error) {
 	return nil, Unsupported(entity, "generic mutations require an entity migration")
 }
 
+func Changeable(entity *record.Entity) bool {
+	_, err := kindOf(entity)
+	return err == nil
+}
+
 var generic = Kind{Invalid: "invalid record values", Moment: field.MomentText}
 
 func Unsupported(entity *record.Entity, operation string) error {
