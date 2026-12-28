@@ -1,0 +1,578 @@
+{
+  "name": "line_items",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "people.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Ana"
+      },
+      "save": {
+        "p": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/modules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/line-items/people.person/{{p}}/items",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/people.person/{{p}}/items",
+      "expect": -1,
+      "body": {
+        "name": "A"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/line-items/people.person/{{p}}/items/order",
+      "expect": -1,
+      "body": {
+        "item_ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/people.person/{{p}}/items/apply-total",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/line-items/people.person/{{p}}/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1,
+      "body": {
+        "name": "B"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/line-items/people.person/{{p}}/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/line-items/people.person/x/items",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/people.person/x/items",
+      "expect": -1,
+      "body": {
+        "name": "A"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/line-items/people.person/x/items/order",
+      "expect": -1,
+      "body": {
+        "item_ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/people.person/x/items/apply-total",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/line-items/people.person/x/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1,
+      "body": {
+        "name": "B"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/line-items/people.person/x/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/line-items/A B/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/A B/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items",
+      "expect": -1,
+      "body": {
+        "name": "A"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/line-items/A B/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/order",
+      "expect": -1,
+      "body": {
+        "item_ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/A B/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/apply-total",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/line-items/A B/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1,
+      "body": {
+        "name": "B"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/line-items/A B/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/line-items/nada/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/nada/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items",
+      "expect": -1,
+      "body": {
+        "name": "A"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/line-items/nada/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/order",
+      "expect": -1,
+      "body": {
+        "item_ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/nada/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/apply-total",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/line-items/nada/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1,
+      "body": {
+        "name": "B"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/line-items/nada/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/line-items/a..b/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/a..b/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items",
+      "expect": -1,
+      "body": {
+        "name": "A"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/line-items/a..b/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/order",
+      "expect": -1,
+      "body": {
+        "item_ids": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/a..b/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/apply-total",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/line-items/a..b/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1,
+      "body": {
+        "name": "B"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/line-items/a..b/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/people.person/{{p}}/items",
+      "expect": 422,
+      "body": {
+        "discount_type": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/people.person/{{p}}/items",
+      "expect": -1,
+      "body": {
+        "quantity": [
+          1
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/line-items/people.person/{{p}}/items/order",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/line-items/people.person/{{p}}/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 422,
+      "body": {
+        "name": "B"
+      },
+      "headers": {
+        "If-Match": "zz"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/line-items/people.person/{{p}}/items",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "line_items"
+        ]
+      }
+    },
+    {
+      "name": "invalid",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {
+              "amount_mode": "soma"
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unknown",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {
+              "zz": 1
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": [
+              1
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "empty",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {}
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "null",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {
+              "amount_mode": null
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "same",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {
+              "amount_mode": "manual"
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "items",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {
+              "amount_mode": " items "
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {
+              "amount_mode": " items "
+            }
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {
+              "amount_mode": " items "
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "line_items"
+        ]
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

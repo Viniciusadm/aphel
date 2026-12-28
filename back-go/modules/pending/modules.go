@@ -37,12 +37,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "line_items", Name: "Line items", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "line_items.read", RecordScoped: false},
-		},
-	},
-	{
 		Key: "deals_revenue", Name: "Deal revenue", Required: false,
 		Requires: []string{"deals", "line_items"},
 	},

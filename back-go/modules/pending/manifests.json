@@ -467,53 +467,6 @@
 			}
 		]
 	},
-	"line_items": {
-		"description": "Quantity, pricing, discounts and totals attached to records",
-		"settings": [
-			{
-				"key": "amount_mode",
-				"label": "Valor da oportunidade",
-				"help": "Digitado: o valor é preenchido na oportunidade e os itens servem de referência. Soma dos itens: quando há itens, o valor é a soma deles e o campo fica só para leitura; sem itens, continua manual. Valores já gravados não mudam até os itens serem alterados.",
-				"type": "select",
-				"default": "manual",
-				"options": [
-					{
-						"value": "manual",
-						"label": "Digitado manualmente"
-					},
-					{
-						"value": "items",
-						"label": "Soma dos itens"
-					}
-				]
-			}
-		],
-		"tables": [
-			"line_items"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create line items",
-				"file": "0001_create_line_items.sql"
-			},
-			{
-				"version": 2,
-				"description": "move amount mode to module settings",
-				"file": "0002_amount_mode_to_module_settings.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "line_items.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"objects": {},
 	"org_export": {
 		"description": "Full export of the organization (zip with records, relationships, files, configuration and manifest) and its restoration",
