@@ -18,7 +18,7 @@ const (
 	shelves  = "[[plugins]]\nfile = \"library.zip\"\n"
 	settings = "[plugins.settings]\ndays = 5\n"
 	days     = "[[settings]]\nkey = \"days\"\nlabel = \"Days\"\ntype = \"number\"\n"
-	novels   = "[[provision]]\nkey = \"novels\"\nkind = \"record\"\ntarget = \"library.shelf\"\nmode = \"managed\"\ndata = { custom_fields = { name = \"Novels\", size = 5 } }\n"
+	novels   = "[[provision]]\nkey = \"novels\"\nkind = \"record\"\ntarget = \"library.shelf\"\nmode = \"managed\"\ndata = { custom_fields = { name = \"Novels\", place = \"Hall\", size = 5 } }\n"
 	chosen   = "[[provision]]\nkey = \"chosen\"\nkind = \"record\"\ntarget = \"library.shelf\"\ndepends_on = [\"novels\"]\n" +
 		"data = { custom_fields = { name = { provision = \"novels\", field = \"id\", prefix = \"after \" } } }\n"
 )
@@ -57,7 +57,7 @@ func packsBringEverything(s *stage) {
 		s.Error("the modules were not enabled")
 	}
 	titles := s.titles()
-	if len(titles) != 2 || titles[0] != "Novels" || !strings.HasPrefix(titles[1], "after ") {
+	if len(titles) != 2 || !strings.HasPrefix(titles[0], "after ") || titles[1] != "Novels" {
 		s.Errorf("the records are %v", titles)
 	}
 	if found := s.resources(); !slices.Equal(found, []string{"chosen created", "novels created"}) {

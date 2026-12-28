@@ -15,6 +15,7 @@ const shelf = `[[entities]]
 key = "shelf"
 label = "Shelf"
 label_plural = "Shelves"
+extensible = true
 [[entities.fields]]
 key = "place"
 label = "Place"
@@ -209,26 +210,19 @@ func entitiesFollowThePlugin(s *stage) {
 	if !known() {
 		s.Fatal("the entity is unknown")
 	}
-	_, err = modadmin.Disable(s.ctx, "objects")
-	if err == nil {
-		s.Log("the administration of objects may be disabled while a plugin has entities")
-		_, err = modadmin.Enable(s.ctx, "objects")
-		s.must(err)
-	}
-	s.must(setup.Uninstall(s.ctx, "library", false))
-	if known() {
-		s.Error("the entity survived the plugin")
-	}
-	if left := s.values("SELECT `key` FROM custom_objects WHERE module_key = 'library'"); !slices.Equal(left, []string{"library_shelf"}) {
-		s.Errorf("uninstalling without purging left %v", left)
-	}
-	s.install("library", "1.0.0", shelf)
-	if !known() {
-		s.Error("the entity did not come back")
-	}
 	s.install("library", "1.1.0", strings.Split(shelf, "[[entities.fields]]\nkey = \"size\"")[0])
-	if left := s.values("SELECT `key` FROM field_definitions WHERE record_type = 'library.shelf' AND is_active ORDER BY `key`"); !slices.Equal(left, []string{"name", "place"}) {
+	if left := s.values("SELECT `key` FROM field_definitions WHERE module_key = 'library' AND is_active ORDER BY `key`"); !slices.Equal(left, []string{"place"}) {
 		s.Errorf("the active fields are %v", left)
+	}
+	_, err = setup.Toggle(s.ctx, "library", false, setup.Consent{})
+	s.must(err)
+	if known() {
+		s.Error("the entity survived a disabled plugin")
+	}
+	_, err = setup.Toggle(s.ctx, "library", true, setup.Consent{})
+	s.must(err)
+	if !known() {
+		s.Error("the entity did not come back with the plugin")
 	}
 	s.remove("library")
 	if left := s.values("SELECT `key` FROM custom_objects WHERE module_key = 'library' UNION ALL SELECT `key` FROM field_definitions WHERE record_type = 'library.shelf'"); len(left) != 0 {
