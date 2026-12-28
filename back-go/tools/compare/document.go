@@ -39,6 +39,9 @@ func compareBodies(m *Matcher, left, right []byte) []Difference {
 }
 
 func decode(raw []byte) (any, error) {
+	if bytes.HasPrefix(raw, []byte("PK\x03\x04")) {
+		return unpacked(raw)
+	}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
 	var value any
