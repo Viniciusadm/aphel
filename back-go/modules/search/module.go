@@ -15,7 +15,7 @@ var Module = module.Module{
 	Name:       "Search",
 	Routes:     routes,
 	Tables:     []string{indexTable, "search_index_terms"},
-	Extensions: []any{settings.TypedTable(indexTable), maintenance{}, finder{}},
+	Extensions: []any{settings.TypedTable(indexTable), maintenance{}, finder{}, reindexCommand},
 	Consumers:  []outbox.Consumer{{Name: "search.index", When: listens, Consume: consume}},
 	Jobs:       map[string]jobs.Handler{reindexKind: reindex},
 	Migrations: []module.Migration{

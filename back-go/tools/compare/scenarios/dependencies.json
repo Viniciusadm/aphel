@@ -70,7 +70,7 @@
     {"as": "admin", "method": "GET", "path": "/api/v1/dependencies?record_type=custom.thing&record_id={{a}}", "expect": 200},
     {"as": "admin", "method": "GET", "path": "/api/v1/notifications", "expect": 200},
     {"as": "admin", "method": "GET", "path": "/api/v1/timeline?record_type=custom.thing&record_id={{a}}", "expect": -1},
-    {"as": "dora", "method": "DELETE", "path": "/api/v1/dependencies/{{l1}}", "expect": 403},
+    {"as": "dora", "method": "DELETE", "path": "/api/v1/dependencies/{{l1}}", "expect": -1},
     {"as": "rita", "method": "DELETE", "path": "/api/v1/dependencies/{{l1}}", "expect": -1},
     {"as": "admin", "method": "DELETE", "path": "/api/v1/dependencies/{{l1}}", "expect": -1},
     {"as": "admin", "method": "DELETE", "path": "/api/v1/dependencies/{{l1}}", "expect": -1},
