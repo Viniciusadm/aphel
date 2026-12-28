@@ -84,3 +84,17 @@ func TestOffsetsSplitAtDaylightSaving(t *testing.T) {
 		t.Errorf("without changes: %+v", found)
 	}
 }
+
+func TestEarliestFindsTheFirstOfRepeatedHoursAndNoSkippedOne(t *testing.T) {
+	zone, err := time.LoadLocation("America/New_York")
+	if err != nil {
+		t.Fatal(err)
+	}
+	repeated, exists := Earliest(time.Date(2026, 11, 1, 1, 30, 0, 0, time.UTC), zone)
+	if !exists || !repeated.Equal(time.Date(2026, 11, 1, 5, 30, 0, 0, time.UTC)) {
+		t.Error(repeated, exists)
+	}
+	if skipped, exists := Earliest(time.Date(2026, 3, 8, 2, 30, 0, 0, time.UTC), zone); exists {
+		t.Error(skipped)
+	}
+}

@@ -2,6 +2,7 @@ package record
 
 import (
 	"cmp"
+	"encoding/json"
 	"maps"
 	"slices"
 	"strings"
@@ -146,6 +147,21 @@ func (e *Entity) Restores() int { return cmp.Or(e.RestoreOrder, defaultRestoreOr
 func (e *Entity) Has(trait string) bool {
 	_, found := e.Traits[trait]
 	return found
+}
+
+func TraitOf[T any](entity *Entity, name string) (found T, declared bool, err error) {
+	switch value := entity.Traits[name].(type) {
+	case nil:
+		return found, false, nil
+	case T:
+		return value, true, nil
+	default:
+		written, err := json.Marshal(value)
+		if err == nil {
+			err = json.Unmarshal(written, &found)
+		}
+		return found, err == nil, err
+	}
 }
 
 func (e *Entity) Ref(id string) change.Ref { return change.Ref{Type: e.Type, ID: id} }

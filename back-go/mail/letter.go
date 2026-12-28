@@ -43,6 +43,8 @@ func (l Locale) Pick(portuguese, english string) string {
 	return portuguese
 }
 
+func (l Locale) Tag() string { return l.Pick("pt-BR", "en") }
+
 func (l Locale) greeting(name string) string {
 	hello := l.Pick("Olá", "Hi")
 	switch name = strings.TrimSpace(name); {
@@ -129,7 +131,7 @@ func Write(ctx context.Context, to string, locale Locale, letter Letter) (Messag
 	letter.Paragraphs, letter.Subject, letter.Footer = paragraphs, brand.Apply(letter.Subject), brand.Apply(letter.Footer)
 	view := letterView{
 		Letter:    letter,
-		Language:  locale.Pick("pt-BR", "en"),
+		Language:  locale.Tag(),
 		Header:    brand.Header(),
 		Greeting:  locale.greeting(letter.Name),
 		Color:     brand.Color,

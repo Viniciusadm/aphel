@@ -143,3 +143,17 @@ func (p Preset) span(today time.Time) (from, to time.Time) {
 	}
 	return today, today
 }
+
+func Earliest(clock time.Time, zone *time.Location) (found time.Time, exists bool) {
+	written := time.Date(clock.Year(), clock.Month(), clock.Day(), clock.Hour(), clock.Minute(), clock.Second(), clock.Nanosecond(), time.UTC)
+	for _, around := range []time.Duration{-24 * time.Hour, 24 * time.Hour} {
+		candidate := written.Add(-time.Duration(offsetAt(zone, written.Add(around))) * time.Second)
+		if time.Duration(offsetAt(zone, candidate))*time.Second != written.Sub(candidate) {
+			continue
+		}
+		if !exists || candidate.Before(found) {
+			found, exists = candidate, true
+		}
+	}
+	return found, exists
+}
