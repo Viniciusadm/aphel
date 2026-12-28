@@ -8,12 +8,16 @@ import (
 	"aphel/audit"
 	"aphel/change"
 	"aphel/feed"
+	fieldsettings "aphel/fields/settings"
+	"aphel/files"
 	"aphel/httpapi"
 	"aphel/identity"
 	"aphel/jobs"
 	"aphel/module"
+	"aphel/objects"
 	"aphel/organization/settings"
 	"aphel/outbox"
+	"aphel/preferences"
 )
 
 const purgeAnswers = "idempotency.purge"
@@ -30,6 +34,7 @@ var Module = module.Module{
 		{Permission: access.SystemManage},
 		{Permission: access.RecordsShare, Roles: []string{access.AdminRole}},
 	},
+	Events: []module.Event{{Type: settings.EventProfile, Description: settings.ProfileDescription}},
 	Public: []change.PublicEvent{{
 		Type:        settings.EventProfile,
 		Resource:    change.PublicResource{Key: "organization", Payload: true},
@@ -40,14 +45,20 @@ var Module = module.Module{
 		administration.Mount(r)
 		audit.Mount(r)
 		feed.Mount(r)
+		settings.Mount(r)
+		preferences.Mount(r)
+		files.Mount(r)
+		fieldsettings.Mount(r)
+		objects.Mount(r)
 	},
 	Jobs: map[string]jobs.Handler{
 		purgeAnswers:       purgeStoredAnswers,
 		feed.Schedule.Kind: feed.Prune,
 		identity.NoticeJob: identity.SendNotice,
 	},
-	Schedules: []jobs.Schedule{{Kind: purgeAnswers, Cron: "0 40 * * * *", MaxAttempts: 1}, feed.Schedule},
-	Consumers: []outbox.Consumer{feed.Consumer},
+	Schedules:  []jobs.Schedule{{Kind: purgeAnswers, Cron: "0 40 * * * *", MaxAttempts: 1}, feed.Schedule},
+	Extensions: []any{module.PermissionSource(objects.Permissions), module.RecordSource(objects.Register), objects.Hooks},
+	Consumers:  []outbox.Consumer{feed.Consumer},
 }
 
 func purgeStoredAnswers(ctx context.Context, _ jobs.Reserved) error {

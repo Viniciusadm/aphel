@@ -4,12 +4,10 @@ import (
 	"aphel/access"
 	"aphel/module"
 	"aphel/record"
+	"aphel/webapp"
 )
 
 var Modules = []module.Module{
-	{
-		Key: "objects", Name: "Objects", Required: false,
-	},
 	{
 		Key: "notifications", Name: "Notifications", Required: false,
 	},
@@ -43,7 +41,7 @@ var Modules = []module.Module{
 			{Permission: "people.archive", RecordScoped: true},
 		},
 		Entities: []*record.Entity{
-			{Type: "people.person", Table: "people", OwnerColumn: "owner_id", Traits: []string{"automations.subject", "exports.exportable", "imports.fields", "imports.importable", "messaging.sequenceable", "notifications.subject", "party.contact_points", "privacy.personal_data", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject"}, Read: "people.read", Update: "people.update"},
+			{Type: "people.person", Table: "people", OwnerColumn: "owner_id", Traits: record.Flags("automations.subject", "exports.exportable", "imports.fields", "imports.importable", "messaging.sequenceable", "notifications.subject", "party.contact_points", "privacy.personal_data", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject"), Read: "people.read", Update: "people.update"},
 		},
 	},
 	{
@@ -57,7 +55,7 @@ var Modules = []module.Module{
 			{Permission: "organizations.archive", RecordScoped: true},
 		},
 		Entities: []*record.Entity{
-			{Type: "organizations.organization", Table: "organizations", OwnerColumn: "owner_id", Traits: []string{"automations.subject", "exports.exportable", "imports.fields", "imports.importable", "notifications.subject", "party.contact_points", "privacy.personal_data", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject"}, Read: "organizations.read", Update: "organizations.update"},
+			{Type: "organizations.organization", Table: "organizations", OwnerColumn: "owner_id", Traits: record.Flags("automations.subject", "exports.exportable", "imports.fields", "imports.importable", "notifications.subject", "party.contact_points", "privacy.personal_data", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject"), Read: "organizations.read", Update: "organizations.update"},
 		},
 	},
 	{
@@ -98,7 +96,7 @@ var Modules = []module.Module{
 			{Permission: "deals.archive", RecordScoped: true},
 		},
 		Entities: []*record.Entity{
-			{Type: "deals.deal", Table: "deals", OwnerColumn: "owner_id", Partition: &record.Partition{Column: "record_type", Value: "deals.deal"}, Members: &record.Members{Table: "deal_members", RecordColumn: "deal_id", UserColumn: "user_id", RecordKey: "id"}, Traits: []string{"assignment.workload", "automations.subject", "exports.exportable", "imports.fields", "imports.importable", "line_items.attachable", "money.amount", "notifications.subject", "privacy.fields", "privacy.personal_data", "privacy.retention", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject", "workflow.staged"}, Read: "deals.read", Update: "deals.update"},
+			{Type: "deals.deal", Table: "deals", OwnerColumn: "owner_id", Partition: &record.Partition{Column: "record_type", Value: "deals.deal"}, Members: &record.Members{Table: "deal_members", RecordColumn: "deal_id", UserColumn: "user_id", RecordKey: "id"}, Traits: record.Flags("assignment.workload", "automations.subject", "exports.exportable", "imports.fields", "imports.importable", "line_items.attachable", "money.amount", "notifications.subject", "privacy.fields", "privacy.personal_data", "privacy.retention", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject", "workflow.staged"), Read: "deals.read", Update: "deals.update"},
 		},
 	},
 	{
@@ -204,8 +202,9 @@ var Modules = []module.Module{
 	},
 	{
 		Key: "booking", Name: "Booking", Required: false,
-		Requires: []string{"tasks", "people"},
-		After:    []string{"assignment"},
+		Extensions: []any{webapp.PublicPath("book")},
+		Requires:   []string{"tasks", "people"},
+		After:      []string{"assignment"},
 		Permissions: []access.Definition{
 			{Permission: "booking.manage", RecordScoped: true},
 		},
@@ -224,6 +223,7 @@ var Modules = []module.Module{
 	},
 	{
 		Key: "webhooks", Name: "Webhooks", Required: false,
+		Extensions: []any{webhookSettings},
 	},
 	{
 		Key: "integrations", Name: "Integrations", Required: false,
@@ -263,6 +263,7 @@ var Modules = []module.Module{
 	},
 	{
 		Key: "wasm_runtime", Name: "WebAssembly runtime", Required: true,
+		Extensions: []any{webapp.PublicPath("p")},
 	},
 	{
 		Key: "imports", Name: "Imports", Required: false,
@@ -310,8 +311,9 @@ var Modules = []module.Module{
 	},
 	{
 		Key: "quotes", Name: "Quotes", Required: false,
-		Requires: []string{"documents", "workflow", "deals"},
-		After:    []string{"pricing"},
+		Extensions: []any{webapp.PublicPath("quote")},
+		Requires:   []string{"documents", "workflow", "deals"},
+		After:      []string{"pricing"},
 		Permissions: []access.Definition{
 			{Permission: "quotes.read", RecordScoped: true},
 			{Permission: "quotes.create", RecordScoped: true},
@@ -423,7 +425,7 @@ var Modules = []module.Module{
 			{Permission: "tickets.triage", RecordScoped: true},
 		},
 		Entities: []*record.Entity{
-			{Type: "tickets.ticket", Table: "tickets", OwnerColumn: "owner_id", TeamColumn: "team_id", Traits: []string{"assignment.workload_open_while_empty", "automations.subject", "exports.exportable", "imports.importable", "notifications.subject", "records.owner_assigned_later", "records.relatable", "records.team_access", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject", "workflow.staged"}, Read: "tickets.read", Update: "tickets.update"},
+			{Type: "tickets.ticket", Table: "tickets", OwnerColumn: "owner_id", TeamColumn: "team_id", Traits: record.Flags("assignment.workload_open_while_empty", "automations.subject", "exports.exportable", "imports.importable", "notifications.subject", "records.owner_assigned_later", "records.relatable", "records.team_access", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject", "workflow.staged"), Read: "tickets.read", Update: "tickets.update"},
 		},
 	},
 	{
@@ -465,8 +467,9 @@ var Modules = []module.Module{
 	},
 	{
 		Key: "site", Name: "Public site", Required: false,
-		Requires: []string{"publication"},
-		After:    []string{"tagging"},
+		Extensions: []any{unwrittenSite{}, siteSettings},
+		Requires:   []string{"publication"},
+		After:      []string{"tagging"},
 		Permissions: []access.Definition{
 			{Permission: "site.appearance.edit", RecordScoped: false},
 			{Permission: "site.design.edit", RecordScoped: false},
