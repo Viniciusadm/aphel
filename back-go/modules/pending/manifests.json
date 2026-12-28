@@ -1133,16 +1133,6 @@
 			}
 		]
 	},
-	"trash": {
-		"description": "Deleted records: restore, permanent deletion and retention",
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create trash settings",
-				"file": "0001_create_trash_settings.sql"
-			}
-		]
-	},
 	"duplicates": {
 		"description": "Duplicate detection rules, the duplicate queue and record merging",
 		"tables": [
