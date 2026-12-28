@@ -1,0 +1,327 @@
+package payload
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"reflect"
+	"strconv"
+	"strings"
+	"sync"
+
+	"aphel/fault"
+)
+
+type Strict struct{}
+
+type Optional[T any] struct {
+	Set   bool
+	Value *T
+}
+
+func (o *Optional[T]) target() reflect.Value {
+	o.Set = true
+	return reflect.ValueOf(&o.Value).Elem()
+}
+
+type optional interface{ target() reflect.Value }
+
+type Choice interface{ Choices() []string }
+
+type dataError struct {
+	path    []string
+	message string
+}
+
+func (e *dataError) Error() string { return e.message }
+
+func Decode(input []byte, target any) error {
+	reader := &scanner{input: input}
+	err := reader.decode(reflect.ValueOf(target).Elem())
+	var data *dataError
+	if errors.As(err, &data) && len(data.path) > 0 {
+		return fault.Field("the request body has invalid fields", strings.Join(data.path, "."), data.message)
+	}
+	if err != nil {
+		return fault.New(fault.Validation, "", "invalid JSON body: "+err.Error())
+	}
+	return nil
+}
+
+func under(name string, err error) error {
+	var data *dataError
+	if errors.As(err, &data) {
+		data.path = append([]string{name}, data.path...)
+	}
+	return err
+}
+
+func (s *scanner) wrong(kind string, found any, expected string) error {
+	return &dataError{message: fmt.Sprintf("invalid %s: %s, expected %s", kind, describe(found), expected) + s.place(s.at)}
+}
+
+var (
+	optionalType = reflect.TypeFor[optional]()
+	choiceType   = reflect.TypeFor[Choice]()
+)
+
+func (s *scanner) decode(target reflect.Value) error {
+	kind := target.Type()
+	switch {
+	case reflect.PointerTo(kind).Implements(optionalType):
+		return s.decode(target.Addr().Interface().(optional).target())
+	case kind.Kind() == reflect.Pointer:
+		return s.nullable(target)
+	case kind.Kind() == reflect.Interface:
+		value, err := s.anything()
+		if err == nil && value != nil {
+			target.Set(reflect.ValueOf(value))
+		}
+		return err
+	case kind.Implements(choiceType):
+		return s.choice(target)
+	}
+	found, err := s.scalar()
+	if err != nil {
+		return err
+	}
+	switch kind.Kind() {
+	case reflect.String:
+		return assign(s, target.SetString, found, "a string")
+	case reflect.Bool:
+		return assign(s, target.SetBool, found, "a boolean")
+	case reflect.Float32, reflect.Float64:
+		return s.decimal(target, found)
+	case reflect.Slice:
+		return s.list(target, found)
+	case reflect.Map:
+		return s.dictionary(target, found)
+	case reflect.Struct:
+		return s.object(target, found)
+	}
+	return s.integer(target, found)
+}
+
+func assign[T any](s *scanner, set func(T), found any, expected string) error {
+	value, ok := found.(T)
+	if !ok {
+		return s.wrong("type", found, expected)
+	}
+	set(value)
+	return nil
+}
+
+func (s *scanner) nullable(target reflect.Value) error {
+	if found, ok := s.peek(); ok && found == 'n' {
+		target.SetZero()
+		return s.word("null")
+	}
+	value := reflect.New(target.Type().Elem())
+	target.Set(value)
+	return s.decode(value.Elem())
+}
+
+func (s *scanner) choice(target reflect.Value) error {
+	if found, ok := s.peek(); !ok {
+		return s.failNext("EOF while parsing a value")
+	} else if found != '"' {
+		return s.failNext("expected value")
+	}
+	value, err := s.text()
+	if err != nil {
+		return err
+	}
+	names := target.Interface().(Choice).Choices()
+	for _, name := range names {
+		if name == value {
+			target.SetString(value)
+			return nil
+		}
+	}
+	return &dataError{message: fmt.Sprintf("unknown variant `%s`, %s", value, choices(names)) + s.place(s.at)}
+}
+
+func (s *scanner) decimal(target reflect.Value, found any) error {
+	switch value := found.(type) {
+	case float64:
+		target.SetFloat(value)
+	case int64:
+		target.SetFloat(float64(value))
+	case uint64:
+		target.SetFloat(float64(value))
+	default:
+		return s.wrong("type", found, "f"+strconv.Itoa(target.Type().Bits()))
+	}
+	return nil
+}
+
+func (s *scanner) integer(target reflect.Value, found any) error {
+	bits := strconv.Itoa(target.Type().Bits())
+	if target.CanInt() {
+		switch value := found.(type) {
+		case int64:
+			if !target.OverflowInt(value) {
+				target.SetInt(value)
+				return nil
+			}
+			return s.wrong("value", found, "i"+bits)
+		case uint64:
+			return s.wrong("value", found, "i"+bits)
+		}
+		return s.wrong("type", found, "i"+bits)
+	}
+	switch value := found.(type) {
+	case int64:
+		if value >= 0 && !target.OverflowUint(uint64(value)) {
+			target.SetUint(uint64(value))
+			return nil
+		}
+		return s.wrong("value", found, "u"+bits)
+	case uint64:
+		if value <= math.MaxUint64 && !target.OverflowUint(value) {
+			target.SetUint(value)
+			return nil
+		}
+		return s.wrong("value", found, "u"+bits)
+	}
+	return s.wrong("type", found, "u"+bits)
+}
+
+func (s *scanner) list(target reflect.Value, found any) error {
+	if _, ok := found.(sequence); !ok {
+		return s.wrong("type", found, "a sequence")
+	}
+	target.Set(reflect.MakeSlice(target.Type(), 0, 0))
+	return s.elements(func(index int) error {
+		item := reflect.New(target.Type().Elem()).Elem()
+		if err := s.decode(item); err != nil {
+			return under(strconv.Itoa(index), err)
+		}
+		target.Set(reflect.Append(target, item))
+		return nil
+	})
+}
+
+func (s *scanner) dictionary(target reflect.Value, found any) error {
+	if _, ok := found.(mapping); !ok {
+		return s.wrong("type", found, "a map")
+	}
+	target.Set(reflect.MakeMap(target.Type()))
+	return s.members(func(string) error { return nil }, func(key string) error {
+		item := reflect.New(target.Type().Elem()).Elem()
+		if err := s.decode(item); err != nil {
+			return under(key, err)
+		}
+		target.SetMapIndex(reflect.ValueOf(key).Convert(target.Type().Key()), item)
+		return nil
+	})
+}
+
+type field struct {
+	index    int
+	name     string
+	required bool
+}
+
+type shape struct {
+	fields []field
+	byName map[string]int
+	names  []string
+	strict bool
+}
+
+var shapes sync.Map
+
+func shapeOf(kind reflect.Type) *shape {
+	if known, ok := shapes.Load(kind); ok {
+		return known.(*shape)
+	}
+	built := &shape{byName: map[string]int{}}
+	for index := range kind.NumField() {
+		declared := kind.Field(index)
+		if declared.Type == reflect.TypeFor[Strict]() {
+			built.strict = true
+			continue
+		}
+		name, options, _ := strings.Cut(declared.Tag.Get("json"), ",")
+		if name == "" || name == "-" {
+			continue
+		}
+		free := declared.Type.Kind() == reflect.Pointer || strings.Contains(options, "default") ||
+			reflect.PointerTo(declared.Type).Implements(optionalType)
+		built.byName[name] = len(built.fields)
+		built.fields = append(built.fields, field{index: index, name: name, required: !free})
+		built.names = append(built.names, name)
+	}
+	shapes.Store(kind, built)
+	return built
+}
+
+func (s *scanner) object(target reflect.Value, found any) error {
+	expected := "struct " + target.Type().Name()
+	switch found.(type) {
+	case mapping:
+	case sequence:
+		return s.sequenceAsObject(target, expected)
+	default:
+		return s.wrong("type", found, expected)
+	}
+	known := shapeOf(target.Type())
+	seen := make([]bool, len(known.fields))
+	err := s.members(func(key string) error { return s.member(known, seen, key) }, func(key string) error {
+		position, ok := known.byName[key]
+		if !ok {
+			_, err := s.anything()
+			return err
+		}
+		return under(key, s.decode(target.Field(known.fields[position].index)))
+	})
+	if err != nil {
+		return err
+	}
+	for index, field := range known.fields {
+		if seen[index] {
+			continue
+		}
+		if field.required {
+			return &dataError{message: "missing field `" + field.name + "`" + s.place(s.at)}
+		}
+		empty(target.Field(field.index))
+	}
+	return nil
+}
+
+func (s *scanner) member(known *shape, seen []bool, key string) error {
+	position, ok := known.byName[key]
+	switch {
+	case !ok && known.strict:
+		return &dataError{path: []string{key}, message: fmt.Sprintf("unknown field `%s`, %s", key, choices(known.names)) + s.afterKey()}
+	case ok && seen[position]:
+		return &dataError{message: "duplicate field `" + key + "`" + s.afterKey()}
+	case ok:
+		seen[position] = true
+	}
+	return nil
+}
+
+func (s *scanner) afterKey() string {
+	if found, ok := s.peek(); ok && found == '}' {
+		s.at++
+	}
+	return s.place(s.at)
+}
+
+func (s *scanner) sequenceAsObject(target reflect.Value, expected string) error {
+	items, err := s.anything()
+	if err != nil {
+		return err
+	}
+	return &dataError{message: fmt.Sprintf("invalid length %d, expected %s with %d elements",
+		len(items.([]any)), expected, len(shapeOf(target.Type()).fields)) + s.place(s.at)}
+}
+
+func empty(target reflect.Value) {
+	if target.Kind() == reflect.Slice {
+		target.Set(reflect.MakeSlice(target.Type(), 0, 0))
+	}
+}

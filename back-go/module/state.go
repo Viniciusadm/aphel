@@ -1,0 +1,117 @@
+package module
+
+import (
+	"context"
+	"slices"
+	"sync"
+	"time"
+
+	"aphel/access"
+	"aphel/database"
+	"aphel/tenant"
+)
+
+const stateLifetime = 2 * time.Second
+
+type State struct {
+	Modules   []string
+	Extension []access.Definition
+	loaded    time.Time
+}
+
+func (s *State) Enabled(key string) bool {
+	_, found := slices.BinarySearch(s.Modules, key)
+	return found
+}
+
+type cache struct {
+	mutex   sync.Mutex
+	current *State
+}
+
+var states = tenant.NewLocal(func() *cache { return &cache{} })
+
+type PermissionSource func(context.Context, *database.DB) ([]access.Definition, error)
+
+func (a *App) State(ctx context.Context) (*State, error) {
+	known, err := states.In(ctx)
+	if err != nil {
+		return nil, err
+	}
+	known.mutex.Lock()
+	defer known.mutex.Unlock()
+	if known.current != nil && time.Since(known.current.loaded) < stateLifetime {
+		return known.current, nil
+	}
+	loaded, err := a.load(ctx)
+	if err != nil {
+		return nil, err
+	}
+	known.current = loaded
+	return loaded, nil
+}
+
+func Changed(ctx context.Context) {
+	if known, err := states.In(ctx); err == nil {
+		known.mutex.Lock()
+		known.current = nil
+		known.mutex.Unlock()
+	}
+}
+
+func (a *App) load(ctx context.Context) (*State, error) {
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	stored, err := database.All(ctx, db, database.Value[string],
+		"SELECT module_key FROM installed_modules WHERE enabled ORDER BY module_key")
+	if err != nil {
+		return nil, err
+	}
+	keys := slices.Concat(a.required(), slices.DeleteFunc(stored, func(key string) bool { return !a.compiled(key) }))
+	slices.Sort(keys)
+	state := &State{Modules: slices.Compact(keys), loaded: time.Now()}
+	for _, declared := range a.modules {
+		for _, extension := range declared.Extensions {
+			source, ok := extension.(PermissionSource)
+			if !ok {
+				continue
+			}
+			definitions, err := source(ctx, db)
+			if err != nil {
+				return nil, err
+			}
+			state.Extension = append(state.Extension, definitions...)
+		}
+	}
+	return state, nil
+}
+
+func (a *App) LoadScope(ctx context.Context, userID string) (*access.Scope, error) {
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	stored, err := access.Load(ctx, db, userID)
+	if err != nil || stored == nil {
+		return nil, err
+	}
+	return a.Scope(ctx, userID, stored)
+}
+
+func (a *App) Scope(ctx context.Context, userID string, stored *access.Stored) (*access.Scope, error) {
+	state, err := a.State(ctx)
+	if err != nil {
+		return nil, err
+	}
+	scope, err := stored.Scope(userID, func(permission access.Permission) bool {
+		owner, declared := a.permissions[permission]
+		return !declared || state.Enabled(owner)
+	})
+	if err != nil {
+		return nil, err
+	}
+	scope.Modules, scope.Extension = state.Modules, state.Extension
+	return scope, nil
+}
