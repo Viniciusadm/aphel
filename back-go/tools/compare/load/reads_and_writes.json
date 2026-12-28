@@ -1,0 +1,135 @@
+{
+  "name": "load",
+  "steps": [
+    {
+      "sql": "INSERT INTO people (id, first_name, last_name, email, owner_id, created_by, created_at) SELECT UUID(), CONCAT('Pessoa ', a.n + 10 * b.n + 100 * c.n + 1000 * d.n + 10000 * e.n), 'Souza', CONCAT('pessoa', a.n + 10 * b.n + 100 * c.n + 1000 * d.n + 10000 * e.n, '@compare.test'), (SELECT id FROM users LIMIT 1), (SELECT id FROM users LIMIT 1), TIMESTAMPADD(SECOND, a.n + 10 * b.n + 100 * c.n + 1000 * d.n + 10000 * e.n, '2026-01-01') FROM (SELECT 0 n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) a, (SELECT 0 n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) b, (SELECT 0 n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) c, (SELECT 0 n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) d, (SELECT 0 n UNION SELECT 1) e",
+      "load": {}
+    },
+    {
+      "sql": "INSERT INTO organizations (id, name, owner_id, created_by, created_at) SELECT UUID(), CONCAT('Empresa ', a.n + 10 * b.n + 100 * c.n + 1000 * d.n + 10000 * e.n), (SELECT id FROM users LIMIT 1), (SELECT id FROM users LIMIT 1), TIMESTAMPADD(SECOND, a.n + 10 * b.n + 100 * c.n + 1000 * d.n + 10000 * e.n, '2026-01-01') FROM (SELECT 0 n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) a, (SELECT 0 n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) b, (SELECT 0 n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) c, (SELECT 0 n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) d, (SELECT 0 n UNION SELECT 1) e",
+      "load": {}
+    },
+    {
+      "sql": "ANALYZE TABLE people",
+      "load": {}
+    },
+    {
+      "sql": "ANALYZE TABLE organizations",
+      "load": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people?per_page=25",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people?per_page=25&page=400",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people?search=pessoa%20199",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/search?q=empresa%20199",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/people.person",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/tasks?per_page=25",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/pending_center/data",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people?per_page=25",
+      "expect": 200,
+      "load": {
+        "seconds": 6,
+        "connections": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Nova",
+        "last_name": "Pessoa"
+      },
+      "load": {
+        "seconds": 6,
+        "connections": 16
+      }
+    }
+  ]
+}

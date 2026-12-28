@@ -32,6 +32,7 @@ type Step struct {
 	Worker  bool              `json:"worker"`
 	SQL     string            `json:"sql"`
 	Answers json.RawMessage   `json:"answers"`
+	Load    *Load             `json:"load"`
 }
 
 func loadScenario(path string) (Scenario, error) {

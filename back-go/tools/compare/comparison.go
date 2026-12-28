@@ -254,6 +254,12 @@ func (c *Comparison) step(ctx context.Context, step Step) error {
 	if step.Answers != nil {
 		return c.prepareAnswers(step)
 	}
+	if step.Load != nil && step.SQL != "" {
+		return c.both(func(_ int, side *Side) error { return side.arrange(ctx, c.db, step.SQL) })
+	}
+	if step.Load != nil {
+		return c.load(ctx, step)
+	}
 	var differences []Difference
 	activity, err := c.observe(ctx, func() (err error) {
 		if step.SQL != "" {

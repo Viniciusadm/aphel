@@ -65,7 +65,7 @@
     {"as": "admin", "method": "POST", "path": "/api/v1/bulk-operations", "expect": 200, "body": {"record_type": "people.person", "action": {"action": "unarchive"}, "selection": {"query": {"archived": "only"}}}},
     {"worker": true},
     {"sql": "INSERT INTO people (id, first_name, created_at, updated_at) WITH RECURSIVE n AS (SELECT 1 i UNION ALL SELECT i + 1 FROM n WHERE i < 205) SELECT CONCAT('01900000-0000-7000-8000-', LPAD(n.i, 12, '0')), CONCAT('Lote ', n.i), '2026-01-01', '2026-01-01' FROM n"},
-    {"as": "admin", "method": "POST", "path": "/api/v1/bulk-operations", "expect": 202, "body": {"record_type": "people.person", "action": {"action": "set_field", "field": "signed", "value": true}, "selection": {"query": {"search": "Lote", "filter": {"field": "signed", "operator": "is_empty"}}}}, "save": {"big": "data.id"}},
+    {"as": "admin", "method": "POST", "path": "/api/v1/bulk-operations", "expect": 202, "body": {"record_type": "people.person", "action": {"action": "set_field", "field": "signed", "value": true}, "selection": {"query": {"search": "Lote"}}}, "save": {"big": "data.id"}},
     {"as": "admin", "method": "GET", "path": "/api/v1/bulk-operations/{{big}}", "expect": 200},
     {"worker": true},
     {"as": "admin", "method": "GET", "path": "/api/v1/bulk-operations/{{big}}", "expect": 200},

@@ -22,6 +22,8 @@ go run ./compare -left <rust binary> -right <go binary> -work <folder> -mysql 12
 - More queries on the right is a difference. Fewer is not.
 - The exit code is 0 without differences, 1 with differences and 2 when the comparison could not run.
 
+A step with `load` measures speed instead of comparing: each server in turn answers the same request for `seconds` with `connections` at a time. It is a difference when Go serves less than 90% of what Rust serves. `compare/load` has the scenario used by the CI. A `sql` step with `load` prepares rows without comparing them.
+
 The Rust server also asks `webhooks.outgoing` to handle events such as `plugin.installed`, which are not public and are never delivered. The Go server does not, and those jobs are left out of the comparison.
 
 Four behaviours of the Rust server depend on timing and are not reported:

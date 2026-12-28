@@ -119,6 +119,10 @@ func (s *Side) start(ctx context.Context) error {
 }
 
 func (s *Side) send(ctx context.Context, step Step) (Reply, error) {
+	return s.sendWith(ctx, http.DefaultTransport, step)
+}
+
+func (s *Side) sendWith(ctx context.Context, transport http.RoundTripper, step Step) (Reply, error) {
 	path, err := expand(step.Path, s.variables)
 	if err != nil {
 		return Reply{}, err
@@ -155,14 +159,16 @@ func (s *Side) send(ctx context.Context, step Step) (Reply, error) {
 		request.AddCookie(&http.Cookie{Name: name, Value: value})
 	}
 	started := time.Now()
-	response, err := http.DefaultTransport.RoundTrip(request)
+	response, err := transport.RoundTrip(request)
 	if err != nil {
 		return Reply{}, err
 	}
 	defer response.Body.Close()
 	content, err := io.ReadAll(response.Body)
 	reply := Reply{response.StatusCode, response.Header, content, time.Since(started)}
-	s.remember(step.As, response.Cookies())
+	if step.Load == nil {
+		s.remember(step.As, response.Cookies())
+	}
 	return reply, err
 }
 
