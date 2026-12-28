@@ -19,54 +19,6 @@
 			}
 		]
 	},
-	"document_library": {
-		"description": "Documents kept for each record by type (certificates, contracts, monthly tax slips): recognized from the text or the file name, matched to their owner, versioned, with validity and expiry, and a queue for what needs a person",
-		"tables": [
-			"document_types",
-			"library_documents",
-			"document_inbox",
-			"document_owner_rules",
-			"library_gaps",
-			"library_downloads"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create document library",
-				"file": "0001_create_document_library.sql"
-			},
-			{
-				"version": 2,
-				"description": "document type tracking field",
-				"file": "0002_document_type_tracking_field.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "document_library.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "document_library.upload",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "document_library.manage",
-				"roles": [
-					"admin",
-					"manager"
-				]
-			}
-		]
-	},
 	"finance": {
 		"description": "Receivables and payables of any company or person, with full or partial payments, recurring billing from company fields (the monthly fee and due day), overdue notices to automations, totals per month, bank slip and Pix charges through billing plugins, and the company's charges in the customer area",
 		"tables": [

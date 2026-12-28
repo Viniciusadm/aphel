@@ -5,6 +5,7 @@ go 1.27
 require (
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/google/uuid v1.6.0
+	github.com/ledongthuc/pdf v0.0.0-20261209143936-5d80f2d4399e
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/mitsuhiko/minijinja/minijinja-go/v3 v3.1.0
 	github.com/nyaruka/phonenumbers v1.8.1

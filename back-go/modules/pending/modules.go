@@ -32,14 +32,6 @@ var Modules = []module.Module{
 		Key: "reports", Name: "Reports", Required: false,
 	},
 	{
-		Key: "document_library", Name: "Document library", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "document_library.read", RecordScoped: true},
-			{Permission: "document_library.upload", RecordScoped: true},
-			{Permission: "document_library.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "finance", Name: "Finance", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "finance.read", RecordScoped: false},
