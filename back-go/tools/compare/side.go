@@ -10,6 +10,7 @@ import (
 	"io"
 	"maps"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -177,11 +178,19 @@ func (s *Side) save(step Step, reply Reply) error {
 	if len(step.Save) == 0 {
 		return nil
 	}
-	document, err := decode(bytes.TrimSpace(reply.Body))
-	if err != nil {
-		return fmt.Errorf("%s: %w", step.title(), err)
-	}
+	document, unreadable := decode(bytes.TrimSpace(reply.Body))
 	for name, path := range step.Save {
+		if parameter, found := strings.CutPrefix(path, "Location:"); found {
+			address, err := url.Parse(reply.Headers.Get("Location"))
+			if err != nil {
+				return fmt.Errorf("%s: %w", step.title(), err)
+			}
+			s.variables[name] = address.Query().Get(parameter)
+			continue
+		}
+		if unreadable != nil {
+			return fmt.Errorf("%s: %w", step.title(), unreadable)
+		}
 		value, err := lookup(document, path)
 		if err != nil {
 			return fmt.Errorf("%s: %w", step.title(), err)

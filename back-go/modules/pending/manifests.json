@@ -1147,62 +1147,6 @@
 			}
 		]
 	},
-	"sso": {
-		"description": "Single sign-on with any corporate OpenID Connect provider (Okta, Keycloak, Auth0, Entra ID…)",
-		"settings": [
-			{
-				"key": "discovery_url",
-				"label": "Emissor (issuer) ou URL de descoberta",
-				"help": "Ex.: https://empresa.okta.com ou https://sso.empresa.com/realms/main/.well-known/openid-configuration",
-				"type": "url",
-				"required": true
-			},
-			{
-				"key": "button_label",
-				"label": "Rótulo do botão",
-				"help": "Texto exibido no botão da tela de login",
-				"type": "text",
-				"default": "Login corporativo"
-			},
-			{
-				"key": "client_id",
-				"label": "Client ID",
-				"help": "Identificador do aplicativo cadastrado no provedor",
-				"type": "text",
-				"required": true
-			},
-			{
-				"key": "client_secret",
-				"label": "Client secret",
-				"help": "Segredo do aplicativo; fica cifrado e nunca é exibido de novo",
-				"type": "secret",
-				"required": true
-			},
-			{
-				"key": "domains",
-				"label": "Domínios de e-mail",
-				"help": "Domínios que entram pelo login único, separados por vírgula (ex.: empresa.com.br). Vazio = o botão não aparece no login",
-				"type": "long_text"
-			},
-			{
-				"key": "require_sso",
-				"label": "Exigir login único",
-				"help": "Recusa o login por senha de e-mails desses domínios",
-				"type": "boolean",
-				"default": false
-			}
-		],
-		"tables": [
-			"sso_oauth_states"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create oauth states",
-				"file": "0001_oauth_states.sql"
-			}
-		]
-	},
 	"google": {
 		"description": "Sign-in with Google, meeting sync with Google Calendar and Gmail mailboxes",
 		"settings": [

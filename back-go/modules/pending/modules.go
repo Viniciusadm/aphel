@@ -346,9 +346,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "sso", Name: "Single sign-on (OIDC)", Required: false,
-	},
-	{
 		Key: "google", Name: "Google", Required: false,
 		Requires: []string{"sso"},
 		Permissions: []access.Definition{
