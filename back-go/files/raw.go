@@ -20,16 +20,20 @@ const (
 )
 
 func Put(ctx context.Context, name, kind string, content []byte) (*File, error) {
+	sum := sha256.Sum256(content)
+	return PutFrom(ctx, name, kind, bytes.NewReader(content), int64(len(content)), hex.EncodeToString(sum[:]))
+}
+
+func PutFrom(ctx context.Context, name, kind string, content io.Reader, size int64, checksum string) (*File, error) {
 	scope, err := access.From(ctx)
 	if err != nil {
 		return nil, err
 	}
-	sum, size := sha256.Sum256(content), int64(len(content))
 	file := &File{
 		ID: clock.NewID(), Name: text.Cut(name, storedName), Type: text.Cut(kind, storedType), Size: size,
-		Checksum: hex.EncodeToString(sum[:]), CreatedAt: clock.Moment{Time: clock.Now()},
+		Checksum: checksum, CreatedAt: clock.Moment{Time: clock.Now()},
 	}
-	file.StorageKey = storageKey(file.ID, file.CreatedAt.Time)
+	file.StorageKey = StorageKey(file.ID, file.CreatedAt.Time)
 	if !scope.IsSystem() {
 		file.UploadedBy = &User{ID: scope.UserID}
 	}
@@ -37,7 +41,7 @@ func Put(ctx context.Context, name, kind string, content []byte) (*File, error) 
 	if err != nil {
 		return nil, err
 	}
-	return file, kept.Put(ctx, file.StorageKey, bytes.NewReader(content), size)
+	return file, kept.Put(ctx, file.StorageKey, content, size)
 }
 
 func Register(ctx context.Context, tx *database.Tx, file *File) error {

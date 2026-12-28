@@ -246,28 +246,9 @@ func remove(ctx context.Context, id string) error {
 	if !found.finished() {
 		return fault.New(fault.Conflict, codeInProgress, "an export that is still being prepared cannot be deleted")
 	}
-	var file *files.File
-	if found.FileID != nil {
-		if file, err = files.Find(ctx, *found.FileID); err != nil && fault.From(err).Kind != fault.NotFound {
-			return err
-		}
-	}
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return err
-	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
-		if err := found.erase(ctx, tx); err != nil {
-			return err
-		}
-		return change.Record(ctx, tx, change.Mutation{
-			Record: found.ref(), Type: eventDeleted, Payload: map[string]any{"export_id": found.ID}, Changes: []change.Field{{Field: "export", Old: found.ID}},
-		})
+	return files.Retire(ctx, found.FileID, found.erase, change.Mutation{
+		Record: found.ref(), Type: eventDeleted, Payload: map[string]any{"export_id": found.ID}, Changes: []change.Field{{Field: "export", Old: found.ID}},
 	})
-	if err == nil && file != nil {
-		files.Discard(ctx, file)
-	}
-	return err
 }
 
 func Run(ctx context.Context, reserved jobs.Reserved) error {
@@ -349,7 +330,7 @@ func (j *runJob) fail(ctx context.Context, reason string) error {
 	}
 	at, reason := clock.Moment{Time: clock.Now()}, text.Cut(reason, longestReason)
 	found.Status, found.FailureReason, found.FinishedAt, found.UpdatedAt = failed, &reason, &at, at
-	return found.settle(ctx, nil, change.Mutation{
+	return files.Settle(ctx, nil, found.update, change.Mutation{
 		Record: found.ref(), Type: eventFailed, Payload: found.outcome(), Changes: []change.Field{{Field: "failure_reason", New: reason}},
 	})
 }
@@ -371,31 +352,13 @@ func (s *stored) complete(ctx context.Context, columns []column, lines [][]sheet
 	s.Status, s.FileID, s.RowCount, s.FinishedAt, s.UpdatedAt = completed, &file.ID, &count, &at, at
 	sent := s.outcome()
 	sent["file_id"], sent["row_count"] = file.ID, count
-	err = s.settle(ctx, file, change.Mutation{
+	err = files.Settle(ctx, file, s.update, change.Mutation{
 		Record: s.ref(), Type: eventCompleted, Payload: sent, Changes: []change.Field{{Field: "file_id", New: file.ID}, {Field: "row_count", New: count}},
 	})
 	if err != nil {
 		files.Discard(ctx, file)
 	}
 	return err
-}
-
-func (s *stored) settle(ctx context.Context, file *files.File, mutation change.Mutation) error {
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return err
-	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		if file != nil {
-			if err := files.Register(ctx, tx, file); err != nil {
-				return err
-			}
-		}
-		if err := rows.Update(ctx, tx, s); err != nil {
-			return err
-		}
-		return change.Record(ctx, tx, mutation)
-	})
 }
 
 func (s *stored) save(ctx context.Context) error {

@@ -44,13 +44,9 @@ func list(ctx context.Context, page httpapi.Page) ([]exports.Job, int, error) {
 	return shown, *total, err
 }
 
-func (s *stored) erase(ctx context.Context, tx *database.Tx) error {
-	if err := rows.Delete(ctx, tx, s); err != nil || s.FileID == nil {
-		return err
-	}
-	_, err := database.Exec(ctx, tx, "DELETE FROM files WHERE id = ?", *s.FileID)
-	return err
-}
+func (s *stored) erase(ctx context.Context, tx *database.Tx) error { return rows.Delete(ctx, tx, s) }
+
+func (s *stored) update(ctx context.Context, tx *database.Tx) error { return rows.Update(ctx, tx, s) }
 
 func valuesOf(ctx context.Context, set *fields.Set, columns []column, ids []string) (map[string]record.Values, error) {
 	db, err := tenant.DB(ctx)

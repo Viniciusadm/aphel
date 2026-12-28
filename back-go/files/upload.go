@@ -95,7 +95,7 @@ func Keep(ctx context.Context, upload Upload) (*File, error) {
 	return Put(ctx, name, kind, upload.Content)
 }
 
-func storageKey(id string, moment time.Time) string { return moment.Format("2006/01/") + id }
+func StorageKey(id string, moment time.Time) string { return moment.Format("2006/01/") + id }
 
 func Record(ctx context.Context, tx *database.Tx, file *File, attachTo *change.Ref) (attachment string, err error) {
 	if err = Register(ctx, tx, file); err != nil {
