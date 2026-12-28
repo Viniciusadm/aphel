@@ -14,7 +14,10 @@ import (
 	"aphel/text"
 )
 
-const longestType = 127
+const (
+	storedName = 255
+	storedType = 127
+)
 
 func Put(ctx context.Context, name, kind string, content []byte) (*File, error) {
 	scope, err := access.From(ctx)
@@ -23,7 +26,7 @@ func Put(ctx context.Context, name, kind string, content []byte) (*File, error) 
 	}
 	sum, size := sha256.Sum256(content), int64(len(content))
 	file := &File{
-		ID: clock.NewID(), Name: text.Cut(name, longestName), Type: text.Cut(kind, longestType), Size: size,
+		ID: clock.NewID(), Name: text.Cut(name, storedName), Type: text.Cut(kind, storedType), Size: size,
 		Checksum: hex.EncodeToString(sum[:]), CreatedAt: clock.Moment{Time: clock.Now()},
 	}
 	file.StorageKey = storageKey(file.ID, file.CreatedAt.Time)
