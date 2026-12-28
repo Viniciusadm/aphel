@@ -39,6 +39,7 @@ type Kind struct {
 	Parsers  map[string]Parser
 	Kept     []string
 	Resolved []string
+	Computed []string
 	Order    []string
 	Guard    func(scope *access.Scope, permission access.Permission) error
 	Search   func(term string) string

@@ -46,3 +46,15 @@ func TestTheKindMayAnnounceItsOwnWrites(t *testing.T) {
 		t.Error(announced)
 	}
 }
+
+func TestComputedChangesAreNotOfTheAuthor(t *testing.T) {
+	entity := &record.Entity{Type: "sample"}
+	w := &writing{
+		kind: &Kind{Computed: []string{"base", "end"}}, before: record.Values{"title": "a", "base": 1.0, "end": "x"}, provided: []string{"end"},
+		draft: &record.Draft{Entity: entity, Values: record.Values{"title": "b", "base": 2.0, "end": "y"}},
+	}
+	authored := w.authored()
+	if len(authored) != 2 || authored[0].Field != "end" || authored[1].Field != "title" {
+		t.Errorf("%+v", authored)
+	}
+}

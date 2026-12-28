@@ -317,9 +317,14 @@ func (p *Plan) order(s *database.Statement, joined bool) {
 	s.Add("r.id DESC")
 }
 
-func (p *Plan) IDs() *database.Statement {
-	s := database.NewStatement("SELECT r.id")
+func (p *Plan) IDs() *database.Statement { return p.Reading(database.NewStatement("r.id"), nil) }
+
+func (p *Plan) Reading(columns, joins *database.Statement) *database.Statement {
+	s := database.NewStatement("SELECT ").Append(columns)
 	p.from(s)
+	if joins != nil {
+		s.Append(joins)
+	}
 	p.where(s, false)
 	return s
 }

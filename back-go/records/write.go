@@ -339,7 +339,13 @@ func (w *writing) checkAccess(ctx context.Context) error {
 	if err != nil || !policy.Restricts() {
 		return err
 	}
-	return policy.CheckWrites(w.provided, w.changes(w.draft.Values))
+	return policy.CheckWrites(w.provided, w.authored())
+}
+
+func (w *writing) authored() []change.Field {
+	return slices.DeleteFunc(w.changes(w.draft.Values), func(changed change.Field) bool {
+		return slices.Contains(w.kind.Computed, changed.Field) && !slices.Contains(w.provided, changed.Field)
+	})
 }
 
 func (w *writing) prepareCustom(ctx context.Context, tx *database.Tx) (*fields.Prepared, error) {
