@@ -124,10 +124,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "reminders", Name: "Reminders", Required: false,
-		After: []string{"tasks"},
-	},
-	{
 		Key: "dashboard", Name: "Dashboard", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "dashboard.manage_boards", RecordScoped: false},
