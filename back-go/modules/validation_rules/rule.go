@@ -18,9 +18,8 @@ import (
 )
 
 const (
-	subject    = "validation_rules.subject"
-	customKind = "custom."
-	ruleKind   = "validation_rule"
+	subject  = "validation_rules.subject"
+	ruleKind = "validation_rule"
 
 	codeFailed   = "validation_rule_failed"
 	codeNotFound = "validation_rule_not_found"
@@ -118,8 +117,8 @@ func plain(limit *Limit) any {
 }
 
 func validated(ctx context.Context, kind string) (bool, error) {
-	if strings.HasPrefix(kind, customKind) {
-		return true, nil
+	if app, err := module.From(ctx); err != nil || app.Custom(kind) {
+		return err == nil, err
 	}
 	registry, err := module.Registry(ctx)
 	if err != nil {

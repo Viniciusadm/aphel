@@ -24,6 +24,7 @@ const (
 	startTimeout = 60 * time.Second
 	drainTimeout = 60 * time.Second
 	stuckSeconds = 8
+	idlePolls    = 15
 	publicHost   = "aphel.localhost"
 )
 
@@ -258,7 +259,7 @@ func (s *Side) drain(ctx context.Context, db *sql.DB) error {
 	}
 	exited := make(chan error, 1)
 	go func() { exited <- worker.Wait() }()
-	for quiet := 0; quiet < 5; {
+	for quiet, idle := 0, 0; quiet < 5; {
 		select {
 		case err := <-exited:
 			return fmt.Errorf("%s worker stopped early: %w", s.name, errors.Join(err, errors.New("see its log")))
@@ -266,11 +267,20 @@ func (s *Side) drain(ctx context.Context, db *sql.DB) error {
 			return fmt.Errorf("%s worker did not finish its queue: %w", s.name, ctx.Err())
 		case <-time.After(100 * time.Millisecond):
 		}
-		pending, err := s.pending(ctx, db)
+		events, due, err := s.pending(ctx, db)
 		if err != nil {
 			return err
 		}
-		if quiet++; pending > 0 {
+		if idle++; events == 0 || due > 0 {
+			idle = 0
+		}
+		if idle == idlePolls {
+			idle = 0
+			if err := s.requestDispatch(ctx, db); err != nil {
+				return err
+			}
+		}
+		if quiet++; events+due > 0 {
 			quiet = 0
 			if err := s.finishStuckJobs(ctx, db); err != nil {
 				return err
@@ -301,12 +311,17 @@ func (s *Side) finishStuckJobs(ctx context.Context, db *sql.DB) error {
 	return nil
 }
 
-func (s *Side) pending(ctx context.Context, db *sql.DB) (count int, err error) {
+func (s *Side) requestDispatch(ctx context.Context, db *sql.DB) error {
+	_, err := db.ExecContext(ctx, "INSERT INTO `"+s.schema+"`.jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(), 'default', 'outbox.dispatch', '{}', 1, UTC_TIMESTAMP(6))")
+	return err
+}
+
+func (s *Side) pending(ctx context.Context, db *sql.DB) (events, due int, err error) {
 	statement := strings.ReplaceAll(`SELECT
-		(SELECT COUNT(*) FROM #.domain_events WHERE dispatched_at IS NULL) +
+		(SELECT COUNT(*) FROM #.domain_events WHERE dispatched_at IS NULL),
 		(SELECT COUNT(*) FROM #.jobs WHERE finished_at IS NULL AND failed_at IS NULL AND run_at <= UTC_TIMESTAMP(6))`, "#", "`"+s.schema+"`")
-	err = db.QueryRowContext(ctx, statement).Scan(&count)
-	return count, err
+	err = db.QueryRowContext(ctx, statement).Scan(&events, &due)
+	return events, due, err
 }
 
 func (s *Side) inherit(prepared Prepared) {

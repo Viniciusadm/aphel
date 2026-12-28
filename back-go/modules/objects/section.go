@@ -15,6 +15,7 @@ import (
 	"aphel/database"
 	"aphel/fields"
 	fieldsettings "aphel/fields/settings"
+	"aphel/module"
 	"aphel/objects"
 	"aphel/objects/settings"
 	"aphel/portable"
@@ -53,10 +54,12 @@ func stored(ctx context.Context) ([]objects.Object, []objects.Relationship, erro
 	return known, related, err
 }
 
-func isCustom(kind string) bool { return strings.HasPrefix(kind, objects.Prefix) }
-
 func readSection(ctx context.Context) (any, error) {
 	known, related, err := stored(ctx)
+	if err != nil {
+		return nil, err
+	}
+	app, err := module.From(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -77,7 +80,7 @@ func readSection(ctx context.Context) (any, error) {
 		written.Objects = append(written.Objects, entry)
 	}
 	for _, relationship := range related {
-		if isCustom(relationship.FromType) && !exported[relationship.FromType] || isCustom(relationship.ToType) && !exported[relationship.ToType] {
+		if app.Custom(relationship.FromType) && !exported[relationship.FromType] || app.Custom(relationship.ToType) && !exported[relationship.ToType] {
 			continue
 		}
 		written.Relationships = append(written.Relationships, portable.Relationship{
@@ -119,9 +122,7 @@ func checkSection(ctx context.Context, _ *configuration.Package, declared portab
 		return err
 	}
 	for index := range existing {
-		if kind := existing[index].RecordType(); isCustom(kind) {
-			known[kind] = true
-		}
+		known[existing[index].RecordType()] = true
 	}
 	relates, err := relatable(ctx, known)
 	if err != nil {

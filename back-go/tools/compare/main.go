@@ -62,7 +62,7 @@ func run(ctx context.Context, options Options) (int, error) {
 	if err := os.MkdirAll(options.work, 0o700); err != nil {
 		return 0, err
 	}
-	db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(%s)/", options.server.User, options.server.Secret, options.server.Address))
+	db, err := sql.Open("mysql", fmt.Sprintf("%s:%s@tcp(%s)/?time_zone=%%27%%2B00%%3A00%%27", options.server.User, options.server.Secret, options.server.Address))
 	if err != nil {
 		return 0, err
 	}

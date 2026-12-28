@@ -10,6 +10,7 @@ import (
 	"aphel/contracts/formulas"
 	"aphel/database"
 	"aphel/fault"
+	"aphel/module"
 	"aphel/record"
 )
 
@@ -30,12 +31,13 @@ func counted(ctx context.Context, write *record.Write) (userID string, counts bo
 	return scope.UserID, write.Mode == record.Creating && !scope.IsSystem() && scope.Service == nil, nil
 }
 
-func subjectOf(entity *record.Entity) bool {
-	return entity.Has(subject) || len(entity.Type) > len(customKind) && entity.Type[:len(customKind)] == customKind
+func subjectOf(ctx context.Context, entity *record.Entity) bool {
+	app, err := module.From(ctx)
+	return entity.Has(subject) || err == nil && app.Custom(entity.Type)
 }
 
 func check(ctx context.Context, tx *database.Tx, write *record.Write) error {
-	if !subjectOf(write.Entity) {
+	if !subjectOf(ctx, write.Entity) {
 		return nil
 	}
 	active, err := activeOf(ctx, tx, write.Entity.Type)
@@ -112,7 +114,7 @@ func checkConditions(ctx context.Context, tx *database.Tx, write *record.Write, 
 
 func countCreation(ctx context.Context, tx *database.Tx, write *record.Write) error {
 	userID, counts, err := counted(ctx, write)
-	if err != nil || !counts || !subjectOf(write.Entity) {
+	if err != nil || !counts || !subjectOf(ctx, write.Entity) {
 		return err
 	}
 	active, err := activeOf(ctx, tx, write.Entity.Type)

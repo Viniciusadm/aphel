@@ -157,6 +157,8 @@ type Exposure struct {
 
 var alwaysPublic = []string{"id", "created_at", "updated_at"}
 
+func (e *Exposure) Shown() []string { return slices.Compact(slices.Concat(alwaysPublic, e.Fields)) }
+
 func AlwaysPublic(field string) bool { return slices.Contains(alwaysPublic, field) }
 
 func (e *Exposure) Exposes(field string) bool {

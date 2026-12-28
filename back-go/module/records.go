@@ -92,7 +92,15 @@ func RecordEvent(ctx context.Context, eventType string) bool {
 		return false
 	}
 	prefix := eventType[:last]
-	return strings.HasPrefix(prefix, record.CustomPrefix) || slices.ContainsFunc(app.records.All(), func(entity *record.Entity) bool {
+	if app.Custom(prefix) || announces(app.records, prefix) {
+		return true
+	}
+	state, err := app.State(ctx)
+	return err == nil && announces(state.registry, prefix)
+}
+
+func announces(registry *record.Registry, prefix string) bool {
+	return slices.ContainsFunc(registry.All(), func(entity *record.Entity) bool {
 		return entity.Type == prefix || entity.Event == prefix
 	})
 }

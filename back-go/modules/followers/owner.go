@@ -11,8 +11,6 @@ import (
 	"aphel/record"
 )
 
-const customPrefix = "custom."
-
 var ownerActions = []string{"created", "updated", "owner_changed"}
 
 func splitEvent(kind string) (prefix, action string) {
@@ -33,7 +31,7 @@ func concernsOwner(ctx context.Context, kind string) bool {
 	if !slices.Contains(ownerActions, action) {
 		return false
 	}
-	if strings.HasPrefix(prefix, customPrefix) {
+	if app, err := module.From(ctx); err == nil && app.Custom(prefix) {
 		return true
 	}
 	registry, err := module.Registry(ctx)
