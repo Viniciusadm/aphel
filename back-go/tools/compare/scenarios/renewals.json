@@ -1,0 +1,2371 @@
+{
+  "name": "renewals",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Vende",
+        "permissions": [
+          {
+            "permission": "deals.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "deals.create",
+            "scope": "organization"
+          },
+          {
+            "permission": "deals.update",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "sell": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Próprio",
+        "permissions": [
+          {
+            "permission": "deals.read",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "own": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Nada",
+        "permissions": []
+      },
+      "save": {
+        "nada": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{sell}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "caio@compare.test",
+        "role_id": "{{own}}"
+      },
+      "save": {
+        "caio": "data.id",
+        "caio_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{caio_token}}",
+        "display_name": "Caio",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "dora@compare.test",
+        "role_id": "{{nada}}"
+      },
+      "save": {
+        "dora": "data.id",
+        "dora_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{dora_token}}",
+        "display_name": "Dora",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "ana": "user.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=deals.deal",
+      "expect": 200,
+      "save": {
+        "p": "data.0.id",
+        "s0": "data.0.stages.0.id",
+        "s1": "data.0.stages.1.id",
+        "s4": "data.0.stages.4.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 201,
+      "body": {
+        "record_type": "deals.deal",
+        "name": "Renovações"
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=deals.deal",
+      "expect": 200,
+      "save": {
+        "q0": "data.1.stages.0.id",
+        "q1": "data.1.stages.1.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{q}}/renewal",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/x/renewal",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/renewal",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/workflow/x/renewal",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 403
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 403
+    },
+    {
+      "as": "dora",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/workflow/x/renewal",
+      "expect": -1
+    },
+    {
+      "as": "ninguem",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 401
+    },
+    {
+      "as": "ninguem",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 401,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "days_before": -1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "days_before": 366
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "days_before": "3"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "days_before": 1.5
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "title_prefix": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "title_prefix": "ççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç",
+        "days_before": 999,
+        "target_pipeline_id": "x",
+        "target_stage_id": "y"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "target_pipeline_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "target_stage_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "target_stage_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "target_stage_id": "{{q0}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "target_stage_id": "{{s4}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "owner_mode": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "is_enabled": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": []
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 409,
+      "body": {},
+      "headers": {
+        "if-match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200,
+      "save": {
+        "v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200,
+      "body": {
+        "is_enabled": null,
+        "days_before": null,
+        "target_pipeline_id": null,
+        "target_stage_id": null,
+        "title_prefix": null,
+        "owner_mode": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 409,
+      "body": {
+        "days_before": 31
+      },
+      "headers": {
+        "if-match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200,
+      "body": {
+        "days_before": 45
+      },
+      "headers": {
+        "if-match": "{{v}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200,
+      "body": {
+        "days_before": 365,
+        "title_prefix": "çççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200,
+      "body": {
+        "target_pipeline_id": "{{q}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "target_pipeline_id": "{{p}}",
+        "target_stage_id": "{{q0}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200,
+      "body": {
+        "target_pipeline_id": "{{q}}",
+        "target_stage_id": "{{q1}}",
+        "title_prefix": "Renovação: ",
+        "days_before": 30,
+        "owner_mode": "original"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/deals.deal",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Lia",
+        "last_name": "Reis"
+      },
+      "save": {
+        "lia": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Usina"
+      },
+      "save": {
+        "usi": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 0",
+        "amount": "1200.50",
+        "owner_id": "{{ana}}",
+        "contact_id": "{{lia}}",
+        "company_id": "{{usi}}",
+        "source": "Indicação",
+        "contract_start": "2026-03-03",
+        "contract_end": "2027-01-07"
+      },
+      "save": {
+        "d0": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d0}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 1",
+        "amount": "1200.50",
+        "owner_id": "{{bento}}",
+        "contract_start": "2026-01-12",
+        "contract_end": "2027-01-27"
+      },
+      "save": {
+        "d1": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/deals.deal/{{d1}}/items",
+      "expect": 201,
+      "body": {
+        "name": "Item 0",
+        "quantity": "2",
+        "unit_price": "100.25",
+        "recurrence": "monthly"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/deals.deal/{{d1}}/items",
+      "expect": 201,
+      "body": {
+        "name": "Item 1",
+        "quantity": "2",
+        "unit_price": "200.25",
+        "recurrence": "none"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/deals.deal/{{d1}}/items",
+      "expect": 201,
+      "body": {
+        "name": "Item 2",
+        "quantity": "2",
+        "unit_price": "300.25",
+        "recurrence": "yearly"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d1}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 2",
+        "amount": "1200.50",
+        "owner_id": "{{ana}}",
+        "contract_start": "2026-03-03",
+        "contract_end": "2027-01-28"
+      },
+      "save": {
+        "d2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d2}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 3",
+        "amount": "1200.50",
+        "owner_id": "{{ana}}",
+        "contract_start": "2026-03-03",
+        "contract_end": "2026-12-27"
+      },
+      "save": {
+        "d3": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d3}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 4",
+        "amount": "1200.50",
+        "owner_id": "{{ana}}",
+        "contract_start": "2026-03-03",
+        "contract_end": "2027-01-02"
+      },
+      "save": {
+        "d4": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 5",
+        "amount": "1200.50",
+        "contract_start": "2026-03-03",
+        "contract_end": "2026-12-28"
+      },
+      "save": {
+        "d5": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d5}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 6",
+        "amount": "1200.50",
+        "owner_id": "{{caio}}",
+        "contract_start": "2026-03-03",
+        "contract_end": "2027-01-17"
+      },
+      "save": {
+        "d6": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d6}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 7",
+        "amount": "1200.50",
+        "owner_id": "{{ana}}",
+        "contract_start": "2026-03-03",
+        "contract_end": "2027-01-22"
+      },
+      "save": {
+        "d7": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/deals.deal/{{d7}}/items",
+      "expect": 201,
+      "body": {
+        "name": "Item 0",
+        "quantity": "2",
+        "unit_price": "100.25",
+        "recurrence": "none"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d7}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        "amount": "1200.50",
+        "owner_id": "{{ana}}",
+        "contract_start": "2026-03-03",
+        "contract_end": "2027-01-09"
+      },
+      "save": {
+        "d8": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d8}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 9",
+        "amount": "1200.50",
+        "owner_id": "{{ana}}",
+        "contract_start": "2026-03-03",
+        "contract_end": "2027-01-12"
+      },
+      "save": {
+        "d9": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d9}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{d9}}",
+      "expect": -1
+    },
+    {
+      "worker": true
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(),'default','renewals.scan','{}',1,UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?per_page=100&sort=title,contract_start",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/notifications?per_page=50",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200,
+      "body": {
+        "is_enabled": true
+      }
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(),'default','renewals.scan','{}',1,UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?per_page=100&sort=title,contract_start",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/notifications?per_page=50",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deals?per_page=100&sort=title,contract_start",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/notifications?per_page=50",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/deals?per_page=100&sort=title,contract_start",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/notifications?per_page=50",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?filter[renewal_of_deal_id]={{d1}}",
+      "expect": -1,
+      "save": {
+        "r1": "data.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/line-items/deals.deal/{{r1}}/items",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{r1}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?filter[renewal_of_deal_id]={{d0}}",
+      "expect": -1,
+      "save": {
+        "r0": "data.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/timeline/deals.deal/{{r1}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/line-items/deals.deal/{{d1}}/items",
+      "expect": -1
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(),'default','renewals.scan','{}',1,UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?per_page=100&sort=title,contract_start",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/notifications?per_page=50",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": 200,
+      "body": {
+        "owner_mode": "none",
+        "title_prefix": "",
+        "days_before": 31,
+        "target_pipeline_id": "{{p}}"
+      }
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(),'default','renewals.scan','{}',1,UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?per_page=100&sort=title,contract_start",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/notifications?per_page=50",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{r0}}",
+      "expect": -1
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(),'default','renewals.scan','{}',1,UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?per_page=100&sort=title,contract_start",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/notifications?per_page=50",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d3}}/reopen",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{d3}}",
+      "expect": -1,
+      "body": {
+        "contract_end": "2026-12-31"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d3}}/won",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22days%22%3A%20365%2C%20%22only_mine%22%3A%20true%2C%20%22limit%22%3A%202%7D",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22days%22%3A%20365%2C%20%22only_mine%22%3A%20true%2C%20%22limit%22%3A%202%7D",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22days%22%3A%20365%2C%20%22only_mine%22%3A%20true%2C%20%22limit%22%3A%202%7D",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22days%22%3A%20365%2C%20%22only_mine%22%3A%20true%2C%20%22limit%22%3A%202%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22days%22%3A%200%2C%20%22only_mine%22%3A%201%2C%20%22limit%22%3A%2021%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22days%22%3A%20366%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22days%22%3A%20%22x%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22zz%22%3A%201%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22days%22%3A%201%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?settings=%7B%22limit%22%3A%201%2C%20%22days%22%3A%2090%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/renewals_due/data?period=today&user_id={{bento}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/field-permissions",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "pipeline_renewals",
+          "workflow"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "workflow"
+        ]
+      },
+      "save": {
+        "k0": "data.sections.workflow.0.key",
+        "k1": "data.sections.workflow.1.key",
+        "g0": "data.sections.workflow.0.stages.0.key",
+        "g4": "data.sections.workflow.0.stages.4.key",
+        "h0": "data.sections.workflow.1.stages.0.key"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "nada",
+                "target_pipeline": "nada",
+                "target_stage": "{{h0}}",
+                "days_before": 366,
+                "title_prefix": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "owner": "zz"
+              },
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              },
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "nada"
+              },
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k0}}",
+                "target_stage": "{{g4}}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "issues",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "nada",
+                "target_pipeline": "nada",
+                "target_stage": "{{h0}}",
+                "days_before": 366,
+                "title_prefix": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "owner": "zz"
+              },
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              },
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "nada"
+              },
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k0}}",
+                "target_stage": "{{g4}}"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "a"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "a"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "zz": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "zz": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "days_before": -1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "days_before": -1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "days_before": 70000
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "days_before": 70000
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": {}
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "enabled": "x"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "enabled": "x"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": []
+          }
+        }
+      }
+    },
+    {
+      "name": "vazio",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": []
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "padrões",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "aplica padrões",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "de novo",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "enabled": false,
+                "days_before": 7,
+                "owner": "none",
+                "title_prefix": "R "
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mudado",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "enabled": false,
+                "days_before": 7,
+                "owner": "none",
+                "title_prefix": "R "
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "aplica mudado",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}",
+                "enabled": false,
+                "days_before": 7,
+                "owner": "none",
+                "title_prefix": "R "
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              },
+              {
+                "pipeline": "{{k1}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "dois",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              },
+              {
+                "pipeline": "{{k1}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "aplica dois",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "{{k0}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              },
+              {
+                "pipeline": "{{k1}}",
+                "target_pipeline": "{{k1}}",
+                "target_stage": "{{h0}}"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "novo_funil",
+                "target_pipeline": "novo_funil",
+                "target_stage": "ganho"
+              }
+            ],
+            "workflow": [
+              {
+                "key": "novo_funil",
+                "record_type": "deals.deal",
+                "name": "Novo funil",
+                "stages": [
+                  {
+                    "key": "entrada",
+                    "name": "Entrada",
+                    "kind": "open",
+                    "probability": 10
+                  },
+                  {
+                    "key": "ganho",
+                    "name": "Ganho",
+                    "kind": "won",
+                    "probability": 100
+                  },
+                  {
+                    "key": "perdido",
+                    "name": "Perdido",
+                    "kind": "lost",
+                    "probability": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "ganho",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "novo_funil",
+                "target_pipeline": "novo_funil",
+                "target_stage": "ganho"
+              }
+            ],
+            "workflow": [
+              {
+                "key": "novo_funil",
+                "record_type": "deals.deal",
+                "name": "Novo funil",
+                "stages": [
+                  {
+                    "key": "entrada",
+                    "name": "Entrada",
+                    "kind": "open",
+                    "probability": 10
+                  },
+                  {
+                    "key": "ganho",
+                    "name": "Ganho",
+                    "kind": "won",
+                    "probability": 100
+                  },
+                  {
+                    "key": "perdido",
+                    "name": "Perdido",
+                    "kind": "lost",
+                    "probability": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "novo_funil",
+                "target_pipeline": "novo_funil",
+                "target_stage": "entrada"
+              }
+            ],
+            "workflow": [
+              {
+                "key": "novo_funil",
+                "record_type": "deals.deal",
+                "name": "Novo funil",
+                "stages": [
+                  {
+                    "key": "entrada",
+                    "name": "Entrada",
+                    "kind": "open",
+                    "probability": 10
+                  },
+                  {
+                    "key": "ganho",
+                    "name": "Ganho",
+                    "kind": "won",
+                    "probability": 100
+                  },
+                  {
+                    "key": "perdido",
+                    "name": "Perdido",
+                    "kind": "lost",
+                    "probability": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "com funil",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "novo_funil",
+                "target_pipeline": "novo_funil",
+                "target_stage": "entrada"
+              }
+            ],
+            "workflow": [
+              {
+                "key": "novo_funil",
+                "record_type": "deals.deal",
+                "name": "Novo funil",
+                "stages": [
+                  {
+                    "key": "entrada",
+                    "name": "Entrada",
+                    "kind": "open",
+                    "probability": 10
+                  },
+                  {
+                    "key": "ganho",
+                    "name": "Ganho",
+                    "kind": "won",
+                    "probability": 100
+                  },
+                  {
+                    "key": "perdido",
+                    "name": "Perdido",
+                    "kind": "lost",
+                    "probability": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "aplica com funil",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "pipeline_renewals": [
+              {
+                "pipeline": "novo_funil",
+                "target_pipeline": "novo_funil",
+                "target_stage": "entrada"
+              }
+            ],
+            "workflow": [
+              {
+                "key": "novo_funil",
+                "record_type": "deals.deal",
+                "name": "Novo funil",
+                "stages": [
+                  {
+                    "key": "entrada",
+                    "name": "Entrada",
+                    "kind": "open",
+                    "probability": 10
+                  },
+                  {
+                    "key": "ganho",
+                    "name": "Ganho",
+                    "kind": "won",
+                    "probability": 100
+                  },
+                  {
+                    "key": "perdido",
+                    "name": "Perdido",
+                    "kind": "lost",
+                    "probability": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "pipeline_renewals",
+          "workflow"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/workflow/{{q}}",
+      "expect": -1
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/trash/deals.deal/{{d9}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{d1}}",
+      "expect": -1
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/trash/deals.deal/{{d1}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/trash/deals.deal/{{r0}}",
+      "expect": -1
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/modules/line_items/disable",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/workflow/{{p}}/renewal",
+      "expect": -1,
+      "body": {
+        "is_enabled": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Contrato 10",
+        "amount": "1200.50",
+        "owner_id": "{{ana}}",
+        "contract_start": "2026-12-18",
+        "contract_end": "2026-12-30"
+      },
+      "save": {
+        "d10": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d10}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(),'default','renewals.scan','{}',1,UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?per_page=100&sort=title,contract_start",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/notifications?per_page=50",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/modules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/modules/renewals/disable",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pipeline-renewals",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/deals.deal",
+      "expect": 200
+    }
+  ]
+}

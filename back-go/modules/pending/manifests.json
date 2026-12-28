@@ -70,19 +70,5 @@
 				"file": "0001_templates_documents.sql"
 			}
 		]
-	},
-	"renewals": {
-		"description": "Automatic renewal of won deals whose contract is ending, configured per pipeline",
-		"tables": [
-			"deal_renewals",
-			"pipeline_renewal_settings"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create renewals",
-				"file": "0001_create_renewals.sql"
-			}
-		]
 	}
 }

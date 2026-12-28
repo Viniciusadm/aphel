@@ -1,7 +1,6 @@
 {
   "consumers": [
-    "publication.approvals",
-    "renewals.notifications"
+    "publication.approvals"
   ],
   "tables": [
     "plugins_compiled"

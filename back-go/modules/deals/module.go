@@ -56,9 +56,8 @@ func extensions() []any {
 }
 
 func publicEvents() []change.PublicEvent {
-	resource := change.PublicResource{Key: kind, Schema: "DealResponse", Nested: map[string]string{"company": crm.Company, "contact": crm.Contact}}
 	event := func(name, description string, previous *change.Previous) change.PublicEvent {
-		return change.PublicEvent{Type: name, Resource: resource, Description: description, Previous: previous}
+		return change.PublicEvent{Type: name, Resource: deals.Resource, Description: description, Previous: previous}
 	}
 	field := func(key string) *change.Previous { return &change.Previous{Field: key} }
 	return []change.PublicEvent{
@@ -72,7 +71,7 @@ func publicEvents() []change.PublicEvent {
 		event(deals.Won, "A deal was won", nil),
 		event(deals.Lost, "A deal was lost", nil),
 		event(deals.Reopened, "A won or lost deal was reopened", nil),
-		{Type: deals.Deleted, Resource: resource, Description: "A deal was moved to the trash", Deleted: true},
+		{Type: deals.Deleted, Resource: deals.Resource, Description: "A deal was moved to the trash", Deleted: true},
 		event("deal.archived", "A deal was archived", nil),
 		event("deal.unarchived", "A deal was unarchived", nil),
 		event(memberAdded, "A user joined the team of a deal (`previous` has `member.user_id`, `member.role` and `member.credit_percent` as null; the team is at `GET /deals/{id}/members`)", &change.Previous{Changes: true}),

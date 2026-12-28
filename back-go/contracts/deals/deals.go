@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"aphel/change"
+	"aphel/contracts/crm"
 	lines "aphel/contracts/line_items"
 	"aphel/database"
 	"aphel/module"
@@ -99,3 +101,5 @@ type CreditReader interface {
 	WonTotal(ctx context.Context, credited Credited, amount string, from, to time.Time) (CreditTotals, error)
 	WonMonths(ctx context.Context, credited Credited, amount string, from, to time.Time) (map[string]CreditTotals, error)
 }
+
+var Resource = change.PublicResource{Key: RecordType, Schema: "DealResponse", Nested: map[string]string{"company": crm.Company, "contact": crm.Contact}}
