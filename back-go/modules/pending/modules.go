@@ -8,13 +8,6 @@ import (
 
 var Modules = []module.Module{
 	{
-		Key: "leads", Name: "Leads", Required: false,
-		Requires: []string{"people", "organizations"},
-		Permissions: []access.Definition{
-			{Permission: "lifecycle.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "scoring", Name: "Scoring", Required: false,
 		Requires: []string{"people", "organizations"},
 		Permissions: []access.Definition{

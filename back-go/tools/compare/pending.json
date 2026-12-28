@@ -11,7 +11,6 @@
     "email.engagement",
     "email.reply_detection",
     "goals.owner_removed",
-    "lifecycle.transitions",
     "publication.approvals",
     "quotes.approvals",
     "renewals.notifications",

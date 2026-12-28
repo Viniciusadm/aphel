@@ -1,0 +1,1048 @@
+{
+  "name": "leads",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/people.person",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Vendas",
+        "permissions": [
+          {
+            "permission": "people.read",
+            "scope": "own"
+          },
+          {
+            "permission": "people.create",
+            "scope": "own"
+          },
+          {
+            "permission": "people.update",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "own": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{own}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 403,
+      "body": {
+        "name": "X"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 422,
+      "body": {
+        "name": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 422,
+      "body": {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "key": "Á b"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 422,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 201,
+      "body": {
+        "name": " Sem orçamento "
+      },
+      "save": {
+        "r1": "data.id",
+        "v1": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 201,
+      "body": {
+        "name": "Sem orçamento"
+      },
+      "save": {
+        "r2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 201,
+      "body": {
+        "name": "Fora da região",
+        "key": "region"
+      },
+      "save": {
+        "r3": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 409,
+      "body": {
+        "name": "Outra",
+        "key": "region"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lead-disqualification-reasons/{{r1}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lead-disqualification-reasons/{{r1}}",
+      "expect": 409,
+      "body": {
+        "name": "Z"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lead-disqualification-reasons/{{r1}}",
+      "expect": 200,
+      "body": {
+        "name": "Sem verba"
+      },
+      "headers": {
+        "If-Match": "{{v1}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lead-disqualification-reasons/{{r1}}",
+      "expect": 422,
+      "body": {
+        "name": ""
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lead-disqualification-reasons/{{r2}}",
+      "expect": 200,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lead-disqualification-reasons/x",
+      "expect": 404,
+      "body": {
+        "name": "a"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lead-disqualification-reasons/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {
+        "name": "a"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lead-disqualification-reasons?include_inactive=true",
+      "expect": 200,
+      "save": {
+        "first": "data.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lead-disqualification-reasons?include_inactive=x",
+      "expect": 400
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lead-disqualification-reasons/order",
+      "expect": 422,
+      "body": {
+        "ids": [
+          "{{r1}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lead-disqualification-reasons/order",
+      "expect": 422,
+      "body": {
+        "ids": [
+          "x"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/lead-disqualification-reasons/{{r2}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/lead-disqualification-reasons/{{r2}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 422,
+      "body": {
+        "rules": [
+          {
+            "trigger": "x"
+          },
+          {
+            "trigger": "deal_won",
+            "target_stage": "zz",
+            "from_stages": [
+              "yy"
+            ]
+          },
+          {
+            "trigger": "deal_won"
+          }
+        ],
+        "disqualified_stage": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 422,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 200,
+      "body": {
+        "rules": [
+          {
+            "trigger": "deal_won",
+            "from_stages": [
+              "lead",
+              "lead",
+              "opportunity"
+            ],
+            "from_empty": false
+          }
+        ]
+      },
+      "save": {
+        "vl": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 409,
+      "body": {
+        "rules": []
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Acme",
+        "lifecycle_stage": "lead"
+      },
+      "save": {
+        "o": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Ana",
+        "lifecycle_stage": "lead",
+        "company_id": "{{o}}",
+        "source": "site"
+      },
+      "save": {
+        "a": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Beto",
+        "lifecycle_stage": "lead"
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Caio"
+      },
+      "save": {
+        "c": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 422,
+      "body": {
+        "first_name": "Duda",
+        "lifecycle_stage": "zz"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Bia",
+        "lifecycle_stage": "lead"
+      },
+      "save": {
+        "d": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{c}}",
+      "expect": 200,
+      "body": {
+        "lifecycle_stage": "customer"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{c}}",
+      "expect": 200,
+      "body": {
+        "lifecycle_stage": "former_customer"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{c}}",
+      "expect": 200,
+      "body": {
+        "lifecycle_stage": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{c}}",
+      "expect": 200,
+      "body": {
+        "first_name": "Caio B"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/organizations/{{o}}",
+      "expect": 200,
+      "body": {
+        "lifecycle_stage": "qualified"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{a}}/qualify",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{a}}/qualify",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{c}}/qualify",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/x/qualify",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/qualify",
+      "expect": 409
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/leads/{{b}}/qualify",
+      "expect": 409
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/leads/{{d}}/qualify",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{a}}/disqualify",
+      "expect": 422,
+      "body": {
+        "reason_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{a}}/disqualify",
+      "expect": 422,
+      "body": {
+        "reason_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+        "note": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{a}}/disqualify",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{c}}/disqualify",
+      "expect": 409,
+      "body": {
+        "reason_id": "{{r1}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{a}}/disqualify",
+      "expect": 200,
+      "body": {
+        "reason_id": "{{r1}}",
+        "note": " Voltar depois "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 200,
+      "body": {
+        "disqualified_stage": "former_customer"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{b}}/disqualify",
+      "expect": 200,
+      "body": {
+        "reason_id": "{{r3}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 200,
+      "body": {
+        "disqualified_stage": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{b}}",
+      "expect": 200,
+      "body": {
+        "lifecycle_stage": "lead"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{b}}/convert",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/leads/{{b}}/convert",
+      "expect": 403,
+      "body": {
+        "pipeline_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/leads/{{c}}/convert",
+      "expect": 409,
+      "body": {
+        "pipeline_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/history/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/history/people.person/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/history/people.person/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/history/people.person/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/history/deals.deal/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/history/organizations.organization/{{o}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/history/organizations.organization/{{o}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/report",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/report?record_type=organizations.organization",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/report?record_type=zz&from=x&to=2026-02-30",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/report?from=2030-01-01",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/report?from=2020-01-01",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/report?from=2020-01-01&to=2020-02-01",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/report",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/people/{{c}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/people/{{b}}",
+      "expect": 204
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people?filter[lifecycle_stage][eq]=lead",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/organizations?sort=lifecycle_stage",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "lifecycle"
+        ]
+      }
+    },
+    {
+      "name": "issues",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "lifecycle": {
+              "disqualification_reasons": [
+                {
+                  "key": "1x",
+                  "name": ""
+                },
+                {
+                  "key": "a",
+                  "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                },
+                {
+                  "key": "a",
+                  "name": "A"
+                }
+              ],
+              "transitions": [
+                {
+                  "trigger": "x",
+                  "enabled": true,
+                  "target_stage": ""
+                },
+                {
+                  "trigger": "deal_won",
+                  "enabled": true,
+                  "target_stage": "lead",
+                  "from_stages": [
+                    "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  ]
+                },
+                {
+                  "trigger": "deal_won",
+                  "enabled": true,
+                  "target_stage": "lead"
+                }
+              ],
+              "disqualified_stage": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "lifecycle": []
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unknown",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "lifecycle": {
+              "zz": 1
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "empty",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "lifecycle": {}
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "one",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "lifecycle": {
+              "disqualification_reasons": [
+                {
+                  "key": "region",
+                  "name": "Fora da área"
+                },
+                {
+                  "key": "duplicado",
+                  "name": "Duplicado"
+                }
+              ],
+              "transitions": [
+                {
+                  "trigger": "all_deals_lost",
+                  "enabled": false,
+                  "target_stage": "lead"
+                }
+              ],
+              "disqualified_stage": "lead"
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "lifecycle": {
+              "disqualification_reasons": [
+                {
+                  "key": "region",
+                  "name": "Fora da área"
+                },
+                {
+                  "key": "duplicado",
+                  "name": "Duplicado"
+                }
+              ],
+              "transitions": [
+                {
+                  "trigger": "all_deals_lost",
+                  "enabled": false,
+                  "target_stage": "lead"
+                }
+              ],
+              "disqualified_stage": "lead"
+            }
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "lifecycle": {
+              "disqualification_reasons": [
+                {
+                  "key": "region",
+                  "name": "Fora da área"
+                },
+                {
+                  "key": "duplicado",
+                  "name": "Duplicado"
+                }
+              ],
+              "transitions": [
+                {
+                  "trigger": "all_deals_lost",
+                  "enabled": false,
+                  "target_stage": "lead"
+                }
+              ],
+              "disqualified_stage": "lead"
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lifecycle/settings",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/lead-disqualification-reasons",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "lifecycle"
+        ]
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

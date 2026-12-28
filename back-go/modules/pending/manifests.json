@@ -307,32 +307,6 @@
 			}
 		]
 	},
-	"leads": {
-		"description": "Lifecycle stages of people and organizations, automatic transitions, the lead inbox (qualify, disqualify, convert) and disqualification reasons",
-		"tables": [
-			"lead_disqualification_reasons",
-			"lead_disqualifications",
-			"lifecycle_settings",
-			"lifecycle_stage_history",
-			"leads_contact_extension",
-			"leads_company_extension"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create leads",
-				"file": "0001_create_leads.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "lifecycle.manage",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"reports": {
 		"description": "Saved entity reports, exports and e-mail schedules",
 		"tables": [
