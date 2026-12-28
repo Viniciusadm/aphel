@@ -1,0 +1,596 @@
+{
+  "name": "enrichment",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Consulta",
+        "permissions": [
+          {
+            "permission": "organizations.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "organizations.update",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "r": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{r}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Dados",
+        "permissions": [
+          {
+            "permission": "enrichment.use",
+            "scope": "organization"
+          },
+          {
+            "permission": "organizations.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "r2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "carla@compare.test",
+        "role_id": "{{r2}}"
+      },
+      "save": {
+        "carla": "data.id",
+        "carla_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{carla_token}}",
+        "display_name": "Carla",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/modules/enrichment",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/organizations.organization",
+      "expect": 201,
+      "body": {
+        "key": "legal",
+        "label": "Razão",
+        "field_type": "text"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/organizations.organization",
+      "expect": 201,
+      "body": {
+        "key": "opened",
+        "label": "Abertura",
+        "field_type": "date"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Alfa",
+        "tax_id": "11.222.333/0001-81",
+        "phone": "1133334444"
+      },
+      "save": {
+        "a": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Sem documento"
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/organizations/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/organizations/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/organizations/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/organizations/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/enrichment/organizations/{{a}}",
+      "expect": 403
+    },
+    {
+      "as": "carla",
+      "method": "GET",
+      "path": "/api/v1/enrichment/organizations/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/modules/enrichment/settings",
+      "expect": 200,
+      "body": {
+        "settings": {
+          "field_legal_name": "legal",
+          "field_opened_on": "opened",
+          "field_trade_name": "industry",
+          "automatic": true
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/modules/enrichment",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/modules/enrichment/settings",
+      "expect": 422,
+      "body": {
+        "settings": {
+          "field_legal_name": "nope",
+          "automatic": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups",
+      "expect": 422,
+      "body": {
+        "company_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups",
+      "expect": 404,
+      "body": {
+        "company_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups",
+      "expect": 422,
+      "body": {
+        "company_id": "{{b}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups",
+      "expect": 422,
+      "body": {
+        "company_id": "{{b}}",
+        "cnpj": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups",
+      "expect": 422,
+      "body": {
+        "company_id": "{{b}}",
+        "cnpj": "123"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups",
+      "expect": 409,
+      "body": {
+        "company_id": "{{b}}",
+        "cnpj": "11222333000181"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups",
+      "expect": 409,
+      "body": {
+        "company_id": "{{a}}"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups",
+      "expect": 403,
+      "body": {
+        "company_id": "{{a}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/postal-codes/123",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/postal-codes/00000-000",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/postal-codes/01001-000",
+      "expect": 409
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/enrichment/postal-codes/01001-000",
+      "expect": 403
+    },
+    {
+      "sql": "INSERT INTO enrichment_lookups (id, record_type, record_id, cnpj, source, data, fetched_by, fetched_at) VALUES ('0192f0c4-7d0e-7a8a-9f3e-000000000001', 'organizations.organization', '{{a}}', '11222333000181', 'Fonte', '{\"cnpj\": \"11.222.333/0001-81\", \"legal_name\": \"Alfa Ltda\", \"trade_name\": \"Alfa\", \"activity\": \"Comércio\", \"opened_on\": \"2001-02-03\", \"phone\": \"1133334444\", \"email\": \"contato@alfa.com\", \"address_street\": \"Rua A\", \"address_city\": \"Santos\", \"address\": \"Rua A - Santos\"}', NULL, UTC_TIMESTAMP(6))"
+    },
+    {
+      "sql": "INSERT INTO enrichment_lookups (id, record_type, record_id, cnpj, source, data, fetched_by, fetched_at) VALUES ('0192f0c4-7d0e-7a8a-9f3e-000000000002', 'organizations.organization', '{{b}}', '11222333000181', 'Fonte', '{\"cnpj\": \"11.222.333/0001-81\", \"legal_name\": \"Alfa Ltda\", \"trade_name\": \"Alfa\", \"activity\": \"Comércio\", \"opened_on\": \"2001-02-03\", \"phone\": \"1133334444\", \"email\": \"contato@alfa.com\", \"address_street\": \"Rua A\", \"address_city\": \"Santos\", \"address\": \"Rua A - Santos\"}', NULL, UTC_TIMESTAMP(6))"
+    },
+    {
+      "sql": "INSERT INTO enrichment_lookups (id, record_type, record_id, cnpj, source, data, fetched_by, fetched_at) VALUES ('0192f0c4-7d0e-7a8a-9f3e-000000000003', 'organizations.organization', '{{a}}', '11222333000181', 'Fonte', '{\"cnpj\": \"11.222.333/0001-81\", \"legal_name\": \"Alfa Ltda\", \"trade_name\": \"Alfa\", \"activity\": \"Comércio\", \"opened_on\": \"2001-02-03\", \"phone\": \"1133334444\", \"email\": \"contato@alfa.com\", \"address_street\": \"Rua A\", \"address_city\": \"Santos\", \"address\": \"Rua A - Santos\"}', NULL, UTC_TIMESTAMP(6) - INTERVAL 2 HOUR)"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/x/apply",
+      "expect": 404,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/apply",
+      "expect": 404,
+      "body": {
+        "items": [
+          "phone"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000001/apply",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000001/apply",
+      "expect": 422,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000001/apply",
+      "expect": 422,
+      "body": {
+        "items": [
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x",
+          "x"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000003/apply",
+      "expect": 422,
+      "body": {
+        "items": [
+          "email"
+        ]
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000001/apply",
+      "expect": 403,
+      "body": {
+        "items": [
+          "email"
+        ]
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000001/apply",
+      "expect": 403,
+      "body": {
+        "items": [
+          "email"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000001/apply",
+      "expect": 200,
+      "body": {
+        "items": [
+          "cnpj",
+          "legal_name",
+          "trade_name",
+          "activity",
+          "opened_on",
+          "email",
+          "address_street",
+          "address",
+          "zz"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000001/apply",
+      "expect": 422,
+      "body": {
+        "items": [
+          "legal_name"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/organizations/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/organizations/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/organizations/{{a}}",
+      "expect": 200,
+      "body": {
+        "email": "outro@alfa.com",
+        "address_street": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000001/apply",
+      "expect": 200,
+      "body": {
+        "items": [
+          "email",
+          "address_street",
+          "address_city"
+        ],
+        "only_blank": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/organizations/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000002/apply",
+      "expect": 200,
+      "body": {
+        "items": [
+          "cnpj",
+          "phone"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/enrichment/organizations/{{b}}",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/organizations/{{b}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000002/apply",
+      "expect": 404,
+      "body": {
+        "items": [
+          "email"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

@@ -237,13 +237,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "enrichment", Name: "Data enrichment", Required: false,
-		After: []string{"deals", "tasks"},
-		Permissions: []access.Definition{
-			{Permission: "enrichment.use", RecordScoped: false},
-		},
-	},
-	{
 		Key: "messaging", Name: "Messaging channels", Required: false,
 		Requires: []string{"people"},
 		After:    []string{"deals", "tasks", "notifications"},
