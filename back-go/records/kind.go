@@ -38,6 +38,8 @@ type Kind struct {
 	Wording  map[string]string
 	Parsers  map[string]Parser
 	Kept     []string
+	Resolved []string
+	Order    []string
 	Guard    func(scope *access.Scope, permission access.Permission) error
 	Search   func(term string) string
 	Prepare  func(ctx context.Context, tx *database.Tx, draft *record.Draft, problems *fault.Problems) (stored record.WriteHook, err error)
@@ -45,6 +47,7 @@ type Kind struct {
 	Storing  func(ctx context.Context, tx *database.Tx, draft *record.Draft) error
 	Removed  record.WriteHook
 	Payload  func(verb string, write *record.Write) any
+	Announce record.WriteHook
 	Moment   func(time.Time) string
 	Body     func(entity *record.Entity, content json.RawMessage) (*Input, error)
 	Show     Presenter
@@ -120,6 +123,20 @@ func (k *Kind) denied(entity *record.Entity, permission access.Permission) error
 		return k.Denied(permission)
 	}
 	return outside(entity)
+}
+
+func (k *Kind) sort(problems fault.Problems) {
+	if len(k.Order) == 0 {
+		fields.SortProblems(problems)
+		return
+	}
+	rank := func(key string) int {
+		if place := slices.Index(k.Order, key); place >= 0 {
+			return place
+		}
+		return len(k.Order)
+	}
+	slices.SortStableFunc(problems, func(left, right fault.Violation) int { return rank(left.Field) - rank(right.Field) })
 }
 
 func (k *Kind) worded(problems fault.Problems) fault.Problems {

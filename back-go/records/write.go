@@ -228,7 +228,7 @@ func (w *writing) normalize(ctx context.Context, tx *database.Tx) error {
 	references := map[string][]string{}
 	for index := range w.set.Fields {
 		known := &w.set.Fields[index]
-		if known.System == nil || !known.System.Writable() || keeps(w.draft.Entity, known.Key) {
+		if known.System == nil || !known.System.Writable() || keeps(w.draft.Entity, known.Key) || slices.Contains(w.kind.Resolved, known.Key) {
 			continue
 		}
 		value, given := w.draft.Values[known.Key]
@@ -279,7 +279,7 @@ func (w *writing) problem(known *fields.Resolved, err error) string {
 }
 
 func (w *writing) failure() error {
-	fields.SortProblems(w.problems)
+	w.kind.sort(w.problems)
 	return w.kind.worded(w.problems).Failure(w.kind.Invalid)
 }
 
@@ -433,6 +433,9 @@ func (w *writing) announce(ctx context.Context, tx *database.Tx, write *record.W
 }
 
 func Announce(ctx context.Context, tx *database.Tx, kind *Kind, verb string, write *record.Write) error {
+	if kind.Announce != nil && (verb == createdVerb || verb == updatedVerb) {
+		return kind.Announce(ctx, tx, write)
+	}
 	mutation := change.Mutation{Record: &write.Record, Type: write.Entity.Events(verb), Payload: kind.payload(verb, write), Changes: write.Changes}
 	if len(write.Events) == 0 {
 		return change.Record(ctx, tx, mutation)

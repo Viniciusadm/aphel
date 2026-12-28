@@ -1,0 +1,48 @@
+package records
+
+import (
+	"context"
+	"testing"
+
+	"aphel/database"
+	"aphel/fault"
+	"aphel/record"
+)
+
+func TestProblemsFollowTheOrderOfTheKind(t *testing.T) {
+	names := func(kind *Kind) string {
+		var problems fault.Problems
+		for _, key := range []string{"stage_id", "amount", "title", "lost_reason_id"} {
+			problems.Check(key, "is wrong")
+		}
+		kind.sort(problems)
+		joined := ""
+		for _, problem := range problems {
+			joined += problem.Field + " "
+		}
+		return joined
+	}
+	if sorted := names(&Kind{}); sorted != "amount lost_reason_id stage_id title " {
+		t.Error(sorted)
+	}
+	if ordered := names(&Kind{Order: []string{"title", "amount"}}); ordered != "title amount stage_id lost_reason_id " {
+		t.Error(ordered)
+	}
+}
+
+func TestTheKindMayAnnounceItsOwnWrites(t *testing.T) {
+	announced := 0
+	kind := &Kind{Announce: func(context.Context, *database.Tx, *record.Write) error {
+		announced++
+		return nil
+	}}
+	write := &record.Write{Entity: &record.Entity{Type: "sample"}}
+	for _, verb := range []string{createdVerb, updatedVerb} {
+		if err := Announce(context.Background(), nil, kind, verb, write); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if announced != 2 {
+		t.Error(announced)
+	}
+}
