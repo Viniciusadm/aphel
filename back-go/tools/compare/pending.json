@@ -4,7 +4,6 @@
     "automations.time_catch_up",
     "automations.trigger",
     "bots.conversations",
-    "bulk_actions.notifications",
     "deals.last_activity",
     "deals.team_notifications",
     "goals.owner_removed",

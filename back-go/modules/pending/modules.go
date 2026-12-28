@@ -105,10 +105,6 @@ var Modules = []module.Module{
 		Key: "imports", Name: "Imports", Required: false,
 	},
 	{
-		Key: "bulk_actions", Name: "Bulk actions", Required: false,
-		After: []string{"exports"},
-	},
-	{
 		Key: "duplicates", Name: "Duplicates", Required: false,
 		After: []string{"leads", "trash"},
 	},
