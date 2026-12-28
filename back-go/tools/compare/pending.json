@@ -1,6 +1,5 @@
 {
   "consumers": [
-    "bots.conversations",
     "goals.owner_removed",
     "publication.approvals",
     "quotes.approvals",

@@ -323,46 +323,5 @@
 				"file": "0001_create_renewals.sql"
 			}
 		]
-	},
-	"bots": {
-		"description": "Chat bots on the messaging channels: a menu chosen by the contact's profile, answers, a conversation with an AI agent and passing to a person with the ticket already open",
-		"permission_labels": [
-			{
-				"permission": "bots.read",
-				"label": "Ver o que o bot fez nas conversas"
-			},
-			{
-				"permission": "bots.manage",
-				"label": "Configurar os bots"
-			}
-		],
-		"tables": [
-			"bot_flows",
-			"bot_sessions",
-			"bot_session_steps"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create bot flows and sessions",
-				"file": "0001_create_bots.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "bots.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "bots.manage",
-				"roles": [
-					"admin"
-				]
-			}
-		]
 	}
 }

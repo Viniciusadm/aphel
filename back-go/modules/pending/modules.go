@@ -82,13 +82,4 @@ var Modules = []module.Module{
 			{Permission: "esign.view", RecordScoped: false},
 		},
 	},
-	{
-		Key: "bots", Name: "Bots", Required: false,
-		Requires: []string{"messaging"},
-		After:    []string{"ai", "tickets"},
-		Permissions: []access.Definition{
-			{Permission: "bots.read", RecordScoped: false},
-			{Permission: "bots.manage", RecordScoped: false},
-		},
-	},
 }
