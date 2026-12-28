@@ -1,36 +1,4 @@
 {
-	"finance": {
-		"description": "Receivables and payables of any company or person, with full or partial payments, recurring billing from company fields (the monthly fee and due day), overdue notices to automations, totals per month, bank slip and Pix charges through billing plugins, and the company's charges in the customer area",
-		"tables": [
-			"finance_accounts",
-			"finance_categories",
-			"finance_plans",
-			"finance_entries",
-			"finance_payments"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create finance",
-				"file": "0001_create_finance.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "finance.read",
-				"roles": [
-					"admin",
-					"manager"
-				]
-			},
-			{
-				"permission": "finance.manage",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"objects": {},
 	"proposals": {
 		"version": "0.1.0",

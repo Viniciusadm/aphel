@@ -1,0 +1,2793 @@
+{
+  "name": "finance",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Lê",
+        "permissions": [
+          {
+            "permission": "finance.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "reads": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Nada",
+        "permissions": []
+      },
+      "save": {
+        "nada": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reads}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "dora@compare.test",
+        "role_id": "{{nada}}"
+      },
+      "save": {
+        "dora": "data.id",
+        "dora_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{dora_token}}",
+        "display_name": "Dora",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "ana": "user.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Usina Sul",
+        "email": "contas@usina.com"
+      },
+      "save": {
+        "usi": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Padaria"
+      },
+      "save": {
+        "pad": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Lia",
+        "last_name": "Reis"
+      },
+      "save": {
+        "lia": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/finance.account",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.account/records",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.account/records",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.account/records",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.account/records",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.account/records",
+      "expect": -1,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/finance.category",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.category/records",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.category/records",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.category/records",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.category/records",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.category/records",
+      "expect": -1,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/finance.plan",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": -1,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/finance.entry",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/finance.payment",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.payment/records",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.payment/records",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.payment/records",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.payment/records",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.payment/records",
+      "expect": -1,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.account/records",
+      "expect": 201,
+      "body": {
+        "name": "Banco",
+        "kind": "bank",
+        "opening_balance": 10.5,
+        "is_active": true
+      },
+      "save": {
+        "acc": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.account/records",
+      "expect": 201,
+      "body": {
+        "name": "Caixa",
+        "kind": "cash",
+        "opening_balance": 0,
+        "is_active": true
+      },
+      "save": {
+        "acc2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.account/records",
+      "expect": -1,
+      "body": {
+        "name": "X",
+        "kind": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.category/records",
+      "expect": 201,
+      "body": {
+        "name": "Honorários",
+        "direction": "in",
+        "is_active": true
+      },
+      "save": {
+        "cat": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.category/records",
+      "expect": -1,
+      "body": {
+        "name": "X"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 0,
+        "due_on": "2027-01-07"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": -1,
+        "due_on": "2027-01-07"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": "0",
+        "due_on": "2027-01-07"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": "x",
+        "due_on": "2027-01-07"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": null,
+        "due_on": "2027-01-07"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": null,
+        "amount": 100,
+        "due_on": "2027-01-07"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": null,
+        "amount": 100,
+        "due_on": "2027-01-07",
+        "counterparty": "  "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+        "amount": 100,
+        "due_on": "2027-01-07"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "zz",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07",
+        "status": "paid"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07",
+        "paid_amount": 5
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07",
+        "overdue": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": " ",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07",
+        "account_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07",
+        "category_id": "{{acc}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": -1,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07",
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 201,
+      "body": {
+        "name": "Mensalidade",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07",
+        "account_id": "{{acc}}",
+        "category_id": "{{cat}}",
+        "notes": "Uma nota",
+        "document_number": "77",
+        "competence": "2026-12-28"
+      },
+      "save": {
+        "e1": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 201,
+      "body": {
+        "name": "Avulso",
+        "direction": "in",
+        "person_id": "{{lia}}",
+        "amount": "80.55",
+        "due_on": "2026-12-25"
+      },
+      "save": {
+        "e2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 201,
+      "body": {
+        "name": "Luz",
+        "direction": "out",
+        "counterparty": "Energia",
+        "amount": 33.33,
+        "due_on": "2026-12-27"
+      },
+      "save": {
+        "e3": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 201,
+      "body": {
+        "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+        "direction": "in",
+        "company_id": "{{pad}}",
+        "amount": 0.3,
+        "due_on": "2026-12-28"
+      },
+      "save": {
+        "e4": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 201,
+      "body": {
+        "name": "Cancelar",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07"
+      },
+      "save": {
+        "e5": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 201,
+      "body": {
+        "name": "Outro",
+        "direction": "in",
+        "company_id": "{{pad}}",
+        "amount": 10,
+        "due_on": "2026-11-18"
+      },
+      "save": {
+        "e6": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/finance.entry/records/{{e1}}",
+      "expect": -1,
+      "body": {
+        "amount": 0
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/finance.entry/records/{{e1}}",
+      "expect": -1,
+      "body": {
+        "amount": 120,
+        "notes": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/finance.entry/records/{{e1}}",
+      "expect": -1,
+      "body": {
+        "status": "paid"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/entities/finance.entry/records/{{e1}}",
+      "expect": -1,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.payment/records",
+      "expect": -1,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/x/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/%20{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "ninguem",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/x/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": "10",
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 0,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": -5,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 120.01,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 1e+18,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix",
+        "paid_on": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix",
+        "account_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix",
+        "account_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 10,
+        "method": "pix",
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": []
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 0.001,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": 200,
+      "body": {
+        "amount": 20.456,
+        "method": "pix",
+        "paid_on": "2026-12-26",
+        "account_id": "{{acc}}",
+        "notes": "çççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççççç"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": 200,
+      "body": {
+        "amount": 10,
+        "method": "cash",
+        "account_id": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.payment/records?per_page=50&sort=amount",
+      "expect": 200,
+      "save": {
+        "p1": "data.0.id",
+        "p2": "data.1.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/payments",
+      "expect": -1,
+      "body": {
+        "amount": 500,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records/{{e1}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/finance/payments/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/finance/payments/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/finance/payments/{{p1}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/finance/payments/{{p1}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/finance/payments/{{p1}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/finance/payments/{{p2}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records/{{e1}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e2}}/payments",
+      "expect": 200,
+      "body": {
+        "amount": 80.55,
+        "method": "boleto"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e2}}/payments",
+      "expect": 409,
+      "body": {
+        "amount": 10,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e3}}/payments",
+      "expect": 200,
+      "body": {
+        "amount": 33,
+        "method": "card"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e4}}/payments",
+      "expect": 200,
+      "body": {
+        "amount": 0.1,
+        "method": "cash"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e4}}/payments",
+      "expect": 200,
+      "body": {
+        "amount": 0.1,
+        "method": "cash"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e4}}/payments",
+      "expect": 200,
+      "body": {
+        "amount": 0.1,
+        "method": "cash"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/x/cancel",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/cancel",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e5}}/cancel",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e5}}/cancel",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e5}}/cancel",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e2}}/cancel",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e3}}/cancel",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e5}}/payments",
+      "expect": 409,
+      "body": {
+        "amount": 10,
+        "method": "pix"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/providers",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/finance/providers",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/x/charge",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/charge",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/charge",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/charge",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e2}}/charge",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e3}}/charge",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e5}}/charge",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{e1}}/charge",
+      "expect": -1,
+      "body": []
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=2026-01&to=2026-12",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=2025-01&to=2027-12",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=x&to=y",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=2026-13",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=2026&to=2030-01-15",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?company_id={{pad}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?company_id=&from=2025-01",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?company_id=x",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?zz=1",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/finance/summary",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/finance/summary",
+      "expect": 403
+    },
+    {
+      "as": "ninguem",
+      "method": "GET",
+      "path": "/api/v1/finance/summary",
+      "expect": 401
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/organizations.organization",
+      "expect": -1,
+      "body": {
+        "key": "mensalidade",
+        "label": "Mensalidade",
+        "type": "currency"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/organizations.organization",
+      "expect": -1,
+      "body": {
+        "key": "dia",
+        "label": "Dia",
+        "type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/organizations.organization",
+      "expect": -1,
+      "body": {
+        "key": "texto",
+        "label": "Texto",
+        "type": "text"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": -1,
+      "body": {
+        "name": "Cliente 0",
+        "custom_fields": {
+          "mensalidade": "350.5",
+          "dia": 1,
+          "texto": "1.200,5"
+        }
+      },
+      "save": {
+        "c0": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": -1,
+      "body": {
+        "name": "Cliente 1",
+        "custom_fields": {
+          "mensalidade": null,
+          "dia": null,
+          "texto": "12,5"
+        }
+      },
+      "save": {
+        "c1": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": -1,
+      "body": {
+        "name": "Cliente 2",
+        "custom_fields": {
+          "mensalidade": 0,
+          "dia": 3,
+          "texto": "x"
+        }
+      },
+      "save": {
+        "c2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": -1,
+      "body": {
+        "name": "Cliente 3",
+        "custom_fields": {
+          "mensalidade": -5,
+          "dia": 3,
+          "texto": null
+        }
+      },
+      "save": {
+        "c3": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": -1,
+      "body": {
+        "name": "Cliente 4",
+        "custom_fields": {
+          "mensalidade": 99.99,
+          "dia": null,
+          "texto": null
+        }
+      },
+      "save": {
+        "c4": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": -1,
+      "body": {
+        "name": "Cliente 5",
+        "custom_fields": {
+          "mensalidade": 10,
+          "dia": 31,
+          "texto": null
+        }
+      },
+      "save": {
+        "c5": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": -1,
+      "body": {
+        "name": "Cliente 6",
+        "custom_fields": {
+          "mensalidade": 10,
+          "dia": 0,
+          "texto": null
+        }
+      },
+      "save": {
+        "c6": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations/{{c4}}/archive",
+      "expect": -1
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(),'default','finance.daily','{}',1,UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records?per_page=100&sort=name",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": 201,
+      "body": {
+        "name": "Plano",
+        "is_active": true,
+        "amount_field": "mensalidade",
+        "day_field": "dia",
+        "category_id": "{{cat}}",
+        "account_id": "{{acc}}",
+        "days_ahead": 28,
+        "default_day": 30
+      },
+      "save": {
+        "pl": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": 201,
+      "body": {
+        "name": "Texto",
+        "is_active": true,
+        "amount_field": "texto",
+        "days_ahead": 60,
+        "default_day": 31
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": 201,
+      "body": {
+        "name": "Usual",
+        "amount_field": "mensalidade",
+        "is_active": true,
+        "default_day": 10,
+        "days_ahead": 10
+      },
+      "save": {
+        "pu": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": -1,
+      "body": {
+        "name": "Inativo",
+        "amount_field": "mensalidade",
+        "is_active": false,
+        "default_day": 1,
+        "days_ahead": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": -1,
+      "body": {
+        "name": "Sem"
+      }
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(),'default','finance.daily','{}',1,UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records?per_page=100&sort=name",
+      "expect": 200
+    },
+    {
+      "sql": "INSERT INTO jobs (id, queue, kind, payload, max_attempts, run_at) VALUES (UUID(),'default','finance.daily','{}',1,UTC_TIMESTAMP(6))"
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records?per_page=100&sort=name",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=2026-01&to=2026-12",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=2025-01&to=2027-12",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=x&to=y",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=2026-13",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?from=2026&to=2030-01-15",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?company_id={{pad}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?company_id=&from=2025-01",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?company_id=x",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary?zz=1",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records?filter[overdue]=true&sort=name",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/automations/catalog",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/automation-triggers",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "finance_plans"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "a"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "a"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "a",
+                "amount_field": "mensalidade",
+                "zz": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "a",
+                "amount_field": "mensalidade",
+                "zz": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": {}
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": {}
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "a",
+                "amount_field": "mensalidade",
+                "default_day": "x"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "a",
+                "amount_field": "mensalidade",
+                "default_day": "x"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "a",
+                "amount_field": "mensalidade",
+                "default_day": 1.5
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "a",
+                "amount_field": "mensalidade",
+                "default_day": 1.5
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": " ",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "a",
+                "amount_field": " "
+              },
+              {
+                "name": "a",
+                "amount_field": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "b",
+                "amount_field": "mensalidade",
+                "default_day": 0,
+                "days_ahead": 61
+              },
+              {
+                "name": "c",
+                "amount_field": "mensalidade",
+                "default_day": 32,
+                "days_ahead": -1
+              },
+              {
+                "name": "p0",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p1",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p2",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p3",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p4",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p5",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p6",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p7",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p8",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p9",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p10",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p11",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p12",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p13",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p14",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p15",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p16",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p17",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p18",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p19",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p20",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p21",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p22",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p23",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p24",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p25",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p26",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p27",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p28",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p29",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p30",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p31",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p32",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p33",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p34",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p35",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p36",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p37",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p38",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p39",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p40",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p41",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p42",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p43",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p44",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p45",
+                "amount_field": "mensalidade"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "problemas",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": " ",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "a",
+                "amount_field": " "
+              },
+              {
+                "name": "a",
+                "amount_field": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              },
+              {
+                "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "b",
+                "amount_field": "mensalidade",
+                "default_day": 0,
+                "days_ahead": 61
+              },
+              {
+                "name": "c",
+                "amount_field": "mensalidade",
+                "default_day": 32,
+                "days_ahead": -1
+              },
+              {
+                "name": "p0",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p1",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p2",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p3",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p4",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p5",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p6",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p7",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p8",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p9",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p10",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p11",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p12",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p13",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p14",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p15",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p16",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p17",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p18",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p19",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p20",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p21",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p22",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p23",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p24",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p25",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p26",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p27",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p28",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p29",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p30",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p31",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p32",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p33",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p34",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p35",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p36",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p37",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p38",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p39",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p40",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p41",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p42",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p43",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p44",
+                "amount_field": "mensalidade"
+              },
+              {
+                "name": "p45",
+                "amount_field": "mensalidade"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": []
+          }
+        }
+      }
+    },
+    {
+      "name": "vazio",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": []
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "Plano",
+                "amount_field": "texto",
+                "day_field": "dia",
+                "default_day": 5,
+                "days_ahead": 3
+              },
+              {
+                "name": "Novo",
+                "amount_field": "mensalidade"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mudado",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "Plano",
+                "amount_field": "texto",
+                "day_field": "dia",
+                "default_day": 5,
+                "days_ahead": 3
+              },
+              {
+                "name": "Novo",
+                "amount_field": "mensalidade"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "aplica mudado",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "Plano",
+                "amount_field": "texto",
+                "day_field": "dia",
+                "default_day": 5,
+                "days_ahead": 3
+              },
+              {
+                "name": "Novo",
+                "amount_field": "mensalidade"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.plan/records",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/validate",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "Novo",
+                "amount_field": "mensalidade"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "de novo",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "finance_plans": [
+              {
+                "name": "Novo",
+                "amount_field": "mensalidade"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "finance_plans"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/organization/settings",
+      "expect": 200,
+      "body": {
+        "app_base_path": "/app",
+        "site_base_path": "/",
+        "mail": {
+          "host": "127.0.0.1",
+          "port": 4189,
+          "from": "ola@compare.test",
+          "security": "none"
+        }
+      }
+    },
+    {
+      "sql": "UPDATE people SET company_id = '{{pad}}' WHERE id = '{{lia}}'"
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/customer-portal/roles",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/customer-portal/access",
+      "expect": 201,
+      "body": {
+        "person_id": "{{lia}}",
+        "company_id": "{{pad}}",
+        "role": "billing"
+      }
+    },
+    {
+      "as": "cliente",
+      "method": "POST",
+      "path": "/conta/criar",
+      "expect": -1,
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Origin": "http://aphel.localhost"
+      },
+      "text": "name=Lia+Reis&email=lia%40cliente.com&password=senha-bem-boa"
+    },
+    {
+      "sql": "UPDATE site_customers SET email_verified_at = NOW(6), person_id = '{{lia}}'"
+    },
+    {
+      "as": "cliente",
+      "method": "POST",
+      "path": "/conta/entrar",
+      "expect": -1,
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Origin": "http://aphel.localhost"
+      },
+      "text": "email=lia%40cliente.com&password=senha-bem-boa"
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "cliente",
+      "method": "GET",
+      "path": "/_aphel/site/api/customer_portal/me",
+      "expect": -1
+    },
+    {
+      "as": "cliente",
+      "method": "GET",
+      "path": "/_aphel/site/api/customer_portal/sections/{{pad}}/finance",
+      "expect": -1
+    },
+    {
+      "as": "cliente",
+      "method": "GET",
+      "path": "/_aphel/site/api/customer_portal/sections/{{pad}}/finance/x",
+      "expect": -1
+    },
+    {
+      "as": "cliente",
+      "method": "GET",
+      "path": "/_aphel/site/api/customer_portal/sections/{{usi}}/finance",
+      "expect": -1
+    },
+    {
+      "as": "cliente",
+      "method": "POST",
+      "path": "/_aphel/site/api/customer_portal/sections/{{pad}}/finance",
+      "expect": -1,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Aphel-Site": "1"
+      },
+      "text": "{}"
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/finance.account/records/{{acc}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/finance.entry/records/{{e1}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/entities/finance.entry/records/{{e2}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/finance.category/records/{{cat}}",
+      "expect": -1
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records/{{e2}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/modules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/modules/finance/disable",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/summary",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/modules/finance/data-export",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/modules/finance/data-purge",
+      "expect": -1,
+      "body": {
+        "confirm": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/modules/finance/data-purge",
+      "expect": -1,
+      "body": {
+        "confirm": "finance"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/modules",
+      "expect": 200
+    }
+  ]
+}

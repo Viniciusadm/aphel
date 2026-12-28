@@ -1,0 +1,758 @@
+{
+  "name": "finance_plugins",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Lê",
+        "permissions": [
+          {
+            "permission": "finance.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "reads": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Nada",
+        "permissions": []
+      },
+      "save": {
+        "nada": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reads}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "dora@compare.test",
+        "role_id": "{{nada}}"
+      },
+      "save": {
+        "dora": "data.id",
+        "dora_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{dora_token}}",
+        "display_name": "Dora",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "ana": "user.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Usina Sul",
+        "email": "contas@usina.com"
+      },
+      "save": {
+        "usi": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Padaria"
+      },
+      "save": {
+        "pad": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Lia",
+        "last_name": "Reis"
+      },
+      "save": {
+        "lia": "data.id"
+      }
+    },
+    {
+      "name": "install crm_probe",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/wasm-runtime?acknowledge_conflicts=true&acknowledge_web_version=0.2.0",
+      "expect": -1,
+      "package": "crm_probe.aphelplugin"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 201,
+      "body": {
+        "name": "Mensal",
+        "direction": "in",
+        "company_id": "{{usi}}",
+        "amount": 100,
+        "due_on": "2027-01-07"
+      },
+      "save": {
+        "a": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 201,
+      "body": {
+        "name": "Avulso",
+        "direction": "in",
+        "person_id": "{{lia}}",
+        "amount": "80.50",
+        "due_on": "2026-12-25"
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/finance.entry/records",
+      "expect": 201,
+      "body": {
+        "name": "Luz",
+        "direction": "out",
+        "counterparty": "Energia",
+        "amount": 10,
+        "due_on": "2026-12-29"
+      },
+      "save": {
+        "c": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/finance/providers",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/finance/providers",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/finance/providers",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {
+          "reference": "r1",
+          "url": "https://pag.test/1",
+          "code": "000201"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{c}}/charge",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{a}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "nada"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{a}}/charge",
+      "expect": -1,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/p/crm_probe/received",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {
+          "reference": ""
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {
+          "reference": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {
+          "reference": 5
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {
+          "error": {
+            "message": "sem saldo"
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {
+          "error": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {
+          "error": {}
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": "quebrou"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": [
+          1
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {
+          "reference": "r2",
+          "url": "http://x",
+          "code": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/answer",
+      "expect": -1,
+      "body": {
+        "op": "create_charge",
+        "answer": {
+          "reference": "r3",
+          "url": "https://xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "code": 5
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/finance/entries/{{b}}/charge",
+      "expect": -1,
+      "body": {
+        "provider": "bank"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.entry/records/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/p/crm_probe/received",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {
+          "reference": "zz",
+          "amount": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {
+          "reference": "r3"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {
+          "reference": "r3",
+          "amount": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {
+          "reference": "r3",
+          "amount": "30,25",
+          "paid_on": "2026-12-27T10:00:00Z",
+          "method": "pix",
+          "event_id": "e1"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {
+          "reference": "r3",
+          "amount": 30.25,
+          "event_id": "e1"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {
+          "reference": "r3",
+          "amount": 100,
+          "event_id": "e2"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {
+          "reference": "r3",
+          "amount": 10,
+          "method": "zz",
+          "paid_on": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {
+          "reference": "r1",
+          "amount": 100,
+          "event_id": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      }
+    },
+    {
+      "name": "replay after paid",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.charge_paid",
+        "input": {
+          "reference": "r1",
+          "amount": 100,
+          "event_id": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.record_payment",
+        "input": {}
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.record_payment",
+        "input": {
+          "entry_id": "x",
+          "amount": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.record_payment",
+        "input": {
+          "entry_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+          "amount": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.record_payment",
+        "input": {
+          "entry_id": "{{b}}",
+          "amount": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.record_payment",
+        "input": {
+          "entry_id": "{{b}}",
+          "amount": 1,
+          "method": "zz"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.record_payment",
+        "input": {
+          "entry_id": "{{b}}",
+          "amount": 1,
+          "method": "card",
+          "paid_on": "2026-12-28",
+          "notes": "oi"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.record_payment",
+        "input": {
+          "entry_id": "{{b}}",
+          "amount": "1"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/p/crm_probe/call",
+      "expect": -1,
+      "body": {
+        "operation": "finance.record_payment",
+        "input": {
+          "entry_id": "{{b}}",
+          "amount": 1,
+          "paid_on": "x"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/finance.payment/records?per_page=50",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=60",
+      "expect": 200
+    }
+  ]
+}

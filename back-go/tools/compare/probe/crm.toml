@@ -1,0 +1,26 @@
+key = "crm_probe"
+name = "CRM probe"
+version = "0.1.0"
+description = "Calls the operations of the CRM modules and answers as a billing provider, for the comparator"
+api = 1
+requires_aphel = ">=0.1.0"
+requires = ["organizations.read", "people.read", "deals.read", "deals.update", "finance.read", "finance.manage", "quotes.read", "quotes.create", "quotes.update"]
+operations = ["finance.record_payment", "finance.charge_paid"]
+
+[[routes]]
+method = "POST"
+path = "/call"
+
+[[routes]]
+method = "POST"
+path = "/answer"
+
+[[routes]]
+method = "GET"
+path = "/received"
+
+[[contribute]]
+point = "finance.payment_provider"
+name = "bank"
+title = "Banco de teste"
+timeout_seconds = 30
