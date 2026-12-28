@@ -20,8 +20,8 @@ const (
 )
 
 type Ref struct {
-	Type string
-	ID   string
+	Type string `json:"record_type"`
+	ID   string `json:"record_id"`
 }
 
 type Field struct {

@@ -102,18 +102,23 @@ func FindOperation(ctx context.Context, key string) (*OperationEntry, error) {
 	return nil, nil
 }
 
+func RequireOperation(ctx context.Context, key string) (*OperationEntry, error) {
+	found, err := FindOperation(ctx, key)
+	if err == nil && found == nil {
+		err = fault.New(fault.Unavailable, CodeContractUnavailable, fmt.Sprintf("no enabled provider for operation `%s`", key))
+	}
+	return found, err
+}
+
 func (o Operation[I, O]) Available(ctx context.Context) (bool, error) {
 	found, err := FindOperation(ctx, o.Key)
 	return found != nil, err
 }
 
 func (o Operation[I, O]) Call(ctx context.Context, input I) (output O, err error) {
-	found, err := FindOperation(ctx, o.Key)
+	found, err := RequireOperation(ctx, o.Key)
 	if err != nil {
 		return output, err
-	}
-	if found == nil {
-		return output, fault.New(fault.Unavailable, CodeContractUnavailable, fmt.Sprintf("no enabled provider for operation `%s`", o.Key))
 	}
 	if found.typed == nil {
 		return output, found.exchange(ctx, input, &output)
@@ -125,12 +130,16 @@ func (o Operation[I, O]) Call(ctx context.Context, input I) (output O, err error
 	return run(ctx, input)
 }
 
-func (e *OperationEntry) exchange(ctx context.Context, input, output any) error {
+func (e *OperationEntry) Send(ctx context.Context, input any) (any, error) {
 	written, err := payload.Encode(input)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	answered, err := e.Invoke(ctx, written)
+	return e.Invoke(ctx, written)
+}
+
+func (e *OperationEntry) exchange(ctx context.Context, input, output any) error {
+	answered, err := e.Send(ctx, input)
 	if err != nil {
 		return err
 	}
