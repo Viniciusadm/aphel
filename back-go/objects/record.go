@@ -34,6 +34,7 @@ func kindOf(object *Object, schema *Schema) *records.Kind {
 	return &records.Kind{
 		Invalid: invalidRecord,
 		Missing: missing,
+		Stamped: true,
 		Moment:  clock.Offset,
 		Show:    show,
 		Body: func(entity *record.Entity, content json.RawMessage) (*records.Input, error) {
