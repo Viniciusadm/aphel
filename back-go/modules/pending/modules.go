@@ -3,7 +3,6 @@ package pending
 import (
 	"aphel/access"
 	"aphel/module"
-	"aphel/record"
 )
 
 var Modules = []module.Module{
@@ -90,21 +89,6 @@ var Modules = []module.Module{
 		Permissions: []access.Definition{
 			{Permission: "esign.send", RecordScoped: false},
 			{Permission: "esign.view", RecordScoped: false},
-		},
-	},
-	{
-		Key: "tickets", Name: "Tickets", Required: false,
-		Requires: []string{"workflow", "people", "organizations", "service_catalog", "dependencies"},
-		After:    []string{"messaging", "sla", "ai", "assignment"},
-		Permissions: []access.Definition{
-			{Permission: "tickets.read", RecordScoped: true},
-			{Permission: "tickets.create", RecordScoped: true},
-			{Permission: "tickets.update", RecordScoped: true},
-			{Permission: "tickets.delete", RecordScoped: true},
-			{Permission: "tickets.triage", RecordScoped: true},
-		},
-		Entities: []*record.Entity{
-			{Type: "tickets.ticket", Table: "tickets", OwnerColumn: "owner_id", TeamColumn: "team_id", Traits: record.Flags("assignment.workload_open_while_empty", "automations.subject", "exports.exportable", "imports.importable", "notifications.subject", "records.owner_assigned_later", "records.relatable", "records.team_access", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject", "workflow.staged"), Read: "tickets.read", Update: "tickets.update"},
 		},
 	},
 	{

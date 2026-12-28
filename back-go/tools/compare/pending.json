@@ -6,13 +6,7 @@
     "quotes.approvals",
     "renewals.notifications",
     "reports.deal_stage_history",
-    "sequences.exits",
-    "tickets.call_intake",
-    "tickets.distribution",
-    "tickets.intake",
-    "tickets.service_tasks",
-    "tickets.transfers",
-    "tickets.triage"
+    "sequences.exits"
   ],
   "tables": [
     "plugins_compiled"
