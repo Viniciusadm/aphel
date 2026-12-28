@@ -9,9 +9,6 @@ import (
 
 var Modules = []module.Module{
 	{
-		Key: "notifications", Name: "Notifications", Required: false,
-	},
-	{
 		Key: "saved_views", Name: "SavedViews", Required: false,
 	},
 	{

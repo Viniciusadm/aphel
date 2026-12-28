@@ -723,41 +723,6 @@
 			}
 		]
 	},
-	"notifications": {
-		"tables": [
-			"notifications",
-			"notification_preferences",
-			"push_subscriptions",
-			"notification_phones"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create notifications",
-				"file": "0730_create_notifications.sql"
-			},
-			{
-				"version": 2,
-				"description": "create notification preferences",
-				"file": "0731_create_notification_preferences.sql"
-			},
-			{
-				"version": 3,
-				"description": "create push subscriptions",
-				"file": "2711_create_push_subscriptions.sql"
-			},
-			{
-				"version": 4,
-				"description": "add notifications pushed at",
-				"file": "2712_add_notifications_pushed_at.sql"
-			},
-			{
-				"version": 5,
-				"description": "create notification phones",
-				"file": "2713_create_notification_phones.sql"
-			}
-		]
-	},
 	"objects": {},
 	"org_export": {
 		"description": "Full export of the organization (zip with records, relationships, files, configuration and manifest) and its restoration",

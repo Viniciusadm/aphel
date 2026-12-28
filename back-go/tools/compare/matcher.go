@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/hex"
 	"regexp"
 	"strconv"
 	"strings"
@@ -148,7 +149,7 @@ func tokenize(text string) []token {
 			}
 		}
 		value := text[match[0]:match[1]]
-		if kind == opaque && !looksRandom(value) {
+		if kind == opaque && !looksRandom(value) && !isCursor(value) {
 			continue
 		}
 		if match[0] > position {
@@ -161,6 +162,15 @@ func tokenize(text string) []token {
 		tokens = append(tokens, token{literal, text[position:]})
 	}
 	return tokens
+}
+
+func isCursor(text string) bool {
+	content, err := hex.DecodeString(text)
+	digits := 0
+	for digits < len(content) && content[digits] >= '0' && content[digits] <= '9' {
+		digits++
+	}
+	return err == nil && digits > 0 && digits < len(content) && content[digits] == '|'
 }
 
 func looksRandom(text string) bool {
