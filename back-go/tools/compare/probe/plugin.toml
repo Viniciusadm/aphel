@@ -1,0 +1,41 @@
+key = "compare_probe"
+name = "Compare probe"
+version = "0.1.0"
+description = "Calls operations and answers as a signature provider, for the comparator"
+api = 1
+requires_aphel = ">=0.1.0"
+requires = ["organizations.read", "organizations.update", "people.read", "document_library.read", "document_library.upload", "document_library.manage", "esign.send", "esign.view"]
+operations = ["document_library.deliver", "document_library.find", "esign.send", "esign.providers", "esign.get", "esign.cancel", "esign.notice"]
+
+[[routes]]
+method = "POST"
+path = "/call"
+
+[[routes]]
+method = "POST"
+path = "/answer"
+
+[[routes]]
+method = "GET"
+path = "/received"
+
+[[contribute]]
+point = "documents.signature_provider"
+name = "probe"
+title = "Probe"
+timeout_seconds = 30
+
+[contribute.data]
+label = { "pt-BR" = "Prova", en = "Probe" }
+max_file_bytes = 2000
+
+[[contribute]]
+point = "documents.signature_provider"
+name = "selfsign"
+title = "Auto"
+timeout_seconds = 30
+
+[contribute.data]
+label = { "pt-BR" = "Assina sozinho", en = "Signs itself" }
+ordered = true
+signers = "provider"

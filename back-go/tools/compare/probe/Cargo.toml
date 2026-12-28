@@ -1,0 +1,18 @@
+[package]
+name = "aphel-plugin-compare-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+aphel-plugin-sdk = { path = "../../../../sdk/rust/aphel-plugin-sdk" }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+
+[workspace]
