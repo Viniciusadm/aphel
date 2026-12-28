@@ -19,7 +19,7 @@ import {
   type TwoFactorPolicyState,
 } from './api'
 import { PageHeader } from '@/components/ui/page-header'
-import { Page } from '@/components/ui/page'
+import { PageSection } from '@/components/ui/page'
 import { OptionCard } from '@/components/ui/option-card'
 
 export function OrganizationPolicy() {
@@ -27,8 +27,8 @@ export function OrganizationPolicy() {
   const policy = useTwoFactorPolicy(true)
 
   return (
-    <Page>
-      <PageHeader title={t('policy.title')} description={t('policy.description')} />
+    <PageSection>
+      <PageHeader level="section" title={t('policy.title')} description={t('policy.description')} />
       {policy.isPending ? (
         <Skeleton className="h-40 w-full" />
       ) : policy.isError ? (
@@ -40,7 +40,7 @@ export function OrganizationPolicy() {
       ) : (
         <PolicyForm key={policy.data.policy} state={policy.data} />
       )}
-    </Page>
+    </PageSection>
   )
 }
 

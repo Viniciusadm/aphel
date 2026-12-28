@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore, type RefObject } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { useLocation } from 'react-router'
 
 interface TrailEntry {
@@ -130,10 +130,14 @@ export function useNavigationTrail() {
 
 export function usePageTitle(heading: RefObject<HTMLElement | null>, enabled: boolean) {
   const location = useLocation()
+  const recorded = useRef('')
   useEffect(() => {
     const element = heading.current?.querySelector('h1, h2') ?? heading.current
     const text = element?.textContent?.replace(/\s+/g, ' ').trim()
-    if (enabled && text) recordTitle(location.key, text)
+    const title = `${location.key} ${text}`
+    if (!enabled || !text || recorded.current === title) return
+    recorded.current = title
+    recordTitle(location.key, text)
   })
 }
 
