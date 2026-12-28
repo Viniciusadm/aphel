@@ -95,6 +95,15 @@ func (c calendar) span(operator Operator) (from, until time.Time) {
 	return today, today.AddDate(0, 0, 1)
 }
 
+func DaysOfPeriod(operator Operator, now time.Time, zone *time.Location) (from, until time.Time, known bool) {
+	switch operator {
+	case Today, Yesterday, Tomorrow, ThisWeek, LastWeek, NextWeek, ThisMonth, LastMonth, NextMonth, ThisYear:
+		from, until = calendar{now, zone}.span(operator)
+		return from, until, true
+	}
+	return from, until, false
+}
+
 func (c calendar) bound(kind field.Type, day *time.Time) any {
 	if day == nil {
 		return nil
