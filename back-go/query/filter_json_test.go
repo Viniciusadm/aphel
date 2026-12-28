@@ -1,6 +1,7 @@
 package query
 
 import (
+	"aphel/payload"
 	"encoding/json"
 	"testing"
 )
@@ -26,5 +27,15 @@ func TestStoredFiltersAndSorts(t *testing.T) {
 		if json.Unmarshal([]byte(wrong), &sorts) == nil {
 			t.Error(wrong)
 		}
+	}
+}
+
+func TestAnAggregateSortsAscendingUnlessAskedOtherwise(t *testing.T) {
+	var asked Aggregate
+	if err := payload.Decode([]byte(`{"record_type":"deals.deal","sort":[{"key":"count"},{"key":"owner_id","direction":"desc"}]}`), &asked); err != nil {
+		t.Fatal(err)
+	}
+	if asked.Sort[0].Direction != Ascending || asked.Sort[1].Direction != Descending {
+		t.Fatalf("unexpected directions: %+v", asked.Sort)
 	}
 }

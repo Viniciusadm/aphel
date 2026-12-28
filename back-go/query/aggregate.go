@@ -102,6 +102,8 @@ type AggregateSort struct {
 	Direction Direction `json:"direction,default"`
 }
 
+func (s *AggregateSort) Defaults() { s.Direction = Ascending }
+
 type Aggregate struct {
 	_        payload.Strict
 	Type     string           `json:"record_type"`
