@@ -8,9 +8,6 @@ import (
 
 var Modules = []module.Module{
 	{
-		Key: "saved_views", Name: "SavedViews", Required: false,
-	},
-	{
 		Key: "record_layouts", Name: "RecordLayouts", Required: false,
 	},
 	{

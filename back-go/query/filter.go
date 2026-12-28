@@ -188,18 +188,28 @@ func (s Sort) MarshalJSON() ([]byte, error) {
 	return json.Marshal(map[string]string{"field": s.Field, "direction": direction})
 }
 
-type sortForm struct {
+type SortRequest struct {
 	_         payload.Strict
 	Field     string    `json:"field"`
 	Direction Direction `json:"direction,default"`
 }
 
+func (r SortRequest) sort() Sort { return Sort{Field: r.Field, Descending: r.Direction == Descending} }
+
+func SortsOf(requests []SortRequest) []Sort {
+	sorts := make([]Sort, len(requests))
+	for index, request := range requests {
+		sorts[index] = request.sort()
+	}
+	return sorts
+}
+
 func (s *Sort) Accept(content any) error {
-	var form sortForm
+	var form SortRequest
 	if err := payload.Convert(content, &form); err != nil {
 		return err
 	}
-	s.Field, s.Descending = form.Field, form.Direction == Descending
+	*s = form.sort()
 	return nil
 }
 

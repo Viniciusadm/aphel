@@ -744,24 +744,6 @@
 			}
 		]
 	},
-	"saved_views": {
-		"tables": [
-			"saved_views",
-			"saved_view_user_defaults"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create saved views",
-				"file": "0404_create_saved_views.sql"
-			},
-			{
-				"version": 2,
-				"description": "create saved view user defaults",
-				"file": "0405_create_saved_view_user_defaults.sql"
-			}
-		]
-	},
 	"scoring": {
 		"description": "Lead scoring models (profile and behavior criteria, decay, bands) and the scores of a record with their explanation",
 		"tables": [

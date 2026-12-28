@@ -187,3 +187,15 @@ type Catalog interface {
 	TemplateExists(key, locale string) bool
 	Installation(ctx context.Context, id string) (*InstallationReference, error)
 }
+
+func Assigned(ctx context.Context, kind string, items []Named) ([]Keyed, error) {
+	keys, err := KeysOf(ctx)
+	if err != nil {
+		return nil, err
+	}
+	stored, err := keys.Keys(ctx, kind)
+	if err != nil {
+		return nil, err
+	}
+	return AssignKeys(items, stored), nil
+}
