@@ -2,7 +2,6 @@ package redaction
 
 import (
 	"context"
-	"strings"
 
 	"aphel/change"
 	"aphel/database"
@@ -24,10 +23,10 @@ func AddRefs(s *database.Statement, kindColumn, idColumn string, subjects []chan
 func (s *Subject) AddMatch(statement *database.Statement, expression string) {
 	switch {
 	case s.Email != "":
-		statement.Add("LOWER("+expression+") LIKE ?", database.Containing(s.Email))
+		statement.AddLike("LOWER("+expression+")", s.Email)
 		return
 	case s.Text != "":
-		statement.Add(expression+" LIKE ?", database.Containing(s.Text))
+		statement.AddLike(expression, s.Text)
 		return
 	}
 	numbers := s.PhoneDigits()
@@ -40,7 +39,7 @@ func (s *Subject) AddMatch(statement *database.Statement, expression string) {
 		if index > 0 {
 			statement.Add(" OR ")
 		}
-		statement.Add("REGEXP_REPLACE("+expression+", '[^0-9]', '') LIKE ?", database.Containing(number))
+		statement.AddLike("REGEXP_REPLACE("+expression+", '[^0-9]', '')", number)
 	}
 	statement.Add(")")
 }
@@ -63,14 +62,12 @@ func (r *Redaction) Rewrite(ctx context.Context, tx *database.Tx, table, column 
 	}
 	table, column = database.Quote(table), database.Quote(column)
 	text := "CAST(" + column + " AS CHAR)"
-	conditions := strings.TrimSuffix(strings.Repeat("LOWER("+text+") LIKE ? OR ", len(values)), " OR ")
 	for after := ""; ; {
-		s := database.NewStatement("SELECT id, "+text+" AS content FROM "+table+" WHERE id > ? AND (", after)
-		patterns := make([]any, len(values))
-		for index, value := range values {
-			patterns[index] = database.Containing(value)
+		s := database.NewStatement("SELECT id, "+text+" AS content FROM "+table+" WHERE id > ? AND (FALSE", after)
+		for _, value := range values {
+			s.Add(" OR ").AddLike("LOWER("+text+")", value)
 		}
-		s.Add(conditions, patterns...).Add(") ORDER BY id LIMIT ? FOR UPDATE", redactedAtOnce)
+		s.Add(") ORDER BY id LIMIT ? FOR UPDATE", redactedAtOnce)
 		rows, err := database.Select(ctx, tx, func(row database.Row) (found stored, err error) {
 			return found, row.Scan(&found.id, &found.content)
 		}, s)
