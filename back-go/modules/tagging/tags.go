@@ -148,7 +148,7 @@ func draft(ctx context.Context, request CreateTagRequest) (*Tag, error) {
 	if err != nil {
 		return nil, err
 	}
-	var problems violations
+	var problems fault.Problems
 	tag := &Tag{ID: clock.NewID(), CreatedBy: &scope.UserID}
 	color := defaultColor
 	if request.Color != nil {
@@ -156,17 +156,17 @@ func draft(ctx context.Context, request CreateTagRequest) (*Tag, error) {
 	}
 	var problem string
 	tag.Name, problem = tidyName(request.Name, longestName)
-	problems.check("name", problem)
+	problems.Check("name", problem)
 	tag.Color, problem = tidyColor(color)
-	problems.check("color", problem)
+	problems.Check("color", problem)
 	tag.RecordTypes = tidyRecordTypes(ctx, request.RecordTypes, &problems)
 	if request.Slug != nil && !blank(*request.Slug) {
 		slug, problem := tidySlug(*request.Slug)
-		problems.check("slug", problem)
+		problems.Check("slug", problem)
 		tag.Slug = &slug
 	}
 	tag.ParentID = tidyParent(request.ParentID, &problems)
-	return tag, problems.failure("invalid tag")
+	return tag, problems.Failure("invalid tag")
 }
 
 func freeSlug(ctx context.Context, tag *Tag) (*string, error) {
@@ -217,28 +217,28 @@ func updateTag(ctx context.Context, id string, expected *time.Time, request Upda
 
 func edited(ctx context.Context, current *Tag, request UpdateTagRequest) (*Tag, error) {
 	updated := *current
-	var problems violations
+	var problems fault.Problems
 	var problem string
 	if request.Name != nil {
 		updated.Name, problem = tidyName(*request.Name, longestName)
-		problems.check("name", problem)
+		problems.Check("name", problem)
 	}
 	if request.Color != nil {
 		updated.Color, problem = tidyColor(*request.Color)
-		problems.check("color", problem)
+		problems.Check("color", problem)
 	}
 	if request.RecordTypes != nil {
 		updated.RecordTypes = tidyRecordTypes(ctx, *request.RecordTypes, &problems)
 	}
 	if request.Slug != nil {
 		slug, problem := tidySlug(*request.Slug)
-		problems.check("slug", problem)
+		problems.Check("slug", problem)
 		updated.Slug = &slug
 	}
 	if request.ParentID.Set {
 		updated.ParentID = tidyParent(request.ParentID.Value, &problems)
 	}
-	return &updated, problems.failure("invalid tag")
+	return &updated, problems.Failure("invalid tag")
 }
 
 func checkMoves(ctx context.Context, current, updated *Tag) error {

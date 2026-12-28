@@ -40,14 +40,14 @@ func createVocabulary(ctx context.Context, request CreateVocabularyRequest) (*Vo
 	if err := access.Require(ctx, access.SettingsManage); err != nil {
 		return nil, err
 	}
-	var problems violations
+	var problems fault.Problems
 	key := strings.TrimSpace(request.Key)
 	if len(key) > longestVocabularyKey || !vocabularyKeyShape.MatchString(key) {
-		problems.check("key", "must start with a letter and use lowercase letters, digits and underscores")
+		problems.Check("key", "must start with a letter and use lowercase letters, digits and underscores")
 	}
 	name, problem := tidyName(request.Name, longestVocabulary)
-	problems.check("name", problem)
-	if err := problems.failure("invalid vocabulary"); err != nil {
+	problems.Check("name", problem)
+	if err := problems.Failure("invalid vocabulary"); err != nil {
 		return nil, err
 	}
 	known, err := listVocabularies(ctx)

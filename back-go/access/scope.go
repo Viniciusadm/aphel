@@ -5,6 +5,7 @@ import (
 	"context"
 	"maps"
 	"slices"
+	"strings"
 
 	"aphel/fault"
 )
@@ -150,4 +151,19 @@ func Require(ctx context.Context, permission Permission) error {
 		return err
 	}
 	return scope.Require(permission)
+}
+
+func RequireAny(ctx context.Context, permissions ...Permission) error {
+	scope, err := From(ctx)
+	if err != nil {
+		return err
+	}
+	names := make([]string, len(permissions))
+	for index, permission := range permissions {
+		if scope.Require(permission) == nil {
+			return nil
+		}
+		names[index] = string(permission)
+	}
+	return fault.New(fault.Forbidden, CodePermissionDenied, "missing one of the permissions "+strings.Join(names, ", "))
 }

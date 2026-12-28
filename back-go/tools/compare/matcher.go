@@ -32,9 +32,10 @@ var dynamicPattern = regexp.MustCompile(strings.Join([]string{
 	`([0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})?)`,
 	`(\b(?:1[6-9]|2[01])[0-9]{8}(?:[0-9]{3}){0,2}\b)`,
 	`([A-Za-z0-9_+/-]{32,}={0,2})`,
+	`(\b[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}\b)`,
 }, "|"))
 
-var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, opaque}
+var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, opaque, identifier}
 
 type pair struct{ left, right string }
 
@@ -213,7 +214,10 @@ func sameMoment(left, right string) bool {
 	return before.Sub(after).Abs() <= clockTolerance
 }
 
+var finerThanMicroseconds = regexp.MustCompile(`(\.[0-9]{6})[0-9]+`)
+
 func shape(text string) string {
+	text = finerThanMicroseconds.ReplaceAllString(text, "$1")
 	return strings.Map(func(character rune) rune {
 		if character >= '0' && character <= '9' {
 			return '0'

@@ -19,26 +19,46 @@ type Resource[T any] struct {
 	Type    string
 	Event   string
 	Payload func(*T) any
+	Save    func(ctx context.Context, tx *database.Tx, row *T) error
 }
 
 type Step func(ctx context.Context, tx *database.Tx) ([]change.Field, error)
 
 func (r *Resource[T]) Create(ctx context.Context, row *T, steps ...Step) error {
 	r.Table.Touch(row, clock.Now(), true)
-	return r.run(ctx, "created", row, r.Table.Changes(nil, row), steps, r.Table.Insert)
+	return r.run(ctx, "created", row, r.Table.Changes(nil, row), steps, r.saved(r.Table.Insert))
 }
 
 func (r *Resource[T]) Update(ctx context.Context, before, after *T, steps ...Step) error {
 	r.Table.Touch(after, clock.Now(), false)
-	return r.run(ctx, "updated", after, r.Table.Changes(before, after), steps, r.Table.Update)
+	return r.run(ctx, "updated", after, r.Table.Changes(before, after), steps, r.saved(r.Table.Update))
 }
 
 func (r *Resource[T]) Delete(ctx context.Context, row *T, steps ...Step) error {
-	return r.run(ctx, "deleted", row, r.Table.Changes(row, nil), steps, r.Table.Delete)
+	return r.run(ctx, "deleted", row, r.Table.Changes(row, nil), steps, r.remove)
+}
+
+type writer[T any] func(context.Context, *database.Tx, *T) error
+
+func (r *Resource[T]) saved(write func(context.Context, database.Querier, *T) error) writer[T] {
+	return func(ctx context.Context, tx *database.Tx, row *T) error {
+		if err := write(ctx, tx, row); err != nil || r.Save == nil {
+			return err
+		}
+		return r.Save(ctx, tx, row)
+	}
+}
+
+func (r *Resource[T]) remove(ctx context.Context, tx *database.Tx, row *T) error {
+	return r.Table.Delete(ctx, tx, row)
+}
+
+func (r *Resource[T]) Act(ctx context.Context, verb string, row *T, changes []change.Field, write func(context.Context, database.Querier, *T) error) error {
+	return r.run(ctx, verb, row, changes, nil, func(ctx context.Context, tx *database.Tx, row *T) error { return write(ctx, tx, row) })
 }
 
 func (r *Resource[T]) run(ctx context.Context, verb string, row *T, changes []change.Field, steps []Step,
-	write func(context.Context, database.Querier, *T) error) error {
+	write writer[T]) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err

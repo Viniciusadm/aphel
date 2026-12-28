@@ -78,6 +78,8 @@ func (s *scanner) decode(target reflect.Value) error {
 			target.Set(reflect.ValueOf(value))
 		}
 		return err
+	case kind == momentType:
+		return s.moment(target)
 	case kind.Implements(choiceType):
 		return s.choice(target)
 	}

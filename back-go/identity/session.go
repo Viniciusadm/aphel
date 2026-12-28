@@ -20,6 +20,8 @@ const (
 	sessionCookie = "aphel_session"
 	deviceCookie  = "aphel_device"
 
+	longestDeviceCookie = 400 * 24 * time.Hour
+
 	sessionLifetime   = 30 * 24 * time.Hour
 	challengeLifetime = 10 * time.Minute
 	touchInterval     = time.Minute

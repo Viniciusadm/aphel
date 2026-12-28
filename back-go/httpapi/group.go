@@ -21,6 +21,10 @@ func (g *Group) Through(guard Guard) *Group {
 	return &Group{router: g.router, member: g.member, wrap: func(next Handler) Handler { return outer(guard(next)) }}
 }
 
+func (g *Group) As(member Guard) *Group {
+	return &Group{router: g.router, member: member, wrap: g.wrap}
+}
+
 func (g *Group) Open(method, path string, handler Handler) {
 	g.router.Handle(method, apiPrefix+path, g.wrap(handler))
 }

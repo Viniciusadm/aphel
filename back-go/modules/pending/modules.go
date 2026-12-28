@@ -8,16 +8,6 @@ import (
 
 var Modules = []module.Module{
 	{
-		Key: "kernel", Name: "Kernel", Required: true,
-		Permissions: []access.Definition{
-			{Permission: "settings.manage", RecordScoped: false},
-			{Permission: "users.manage", RecordScoped: false},
-			{Permission: "audit.read", RecordScoped: false},
-			{Permission: "system.manage", RecordScoped: false},
-			{Permission: "records.share", RecordScoped: false},
-		},
-	},
-	{
 		Key: "objects", Name: "Objects", Required: false,
 	},
 	{

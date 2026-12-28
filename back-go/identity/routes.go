@@ -58,6 +58,8 @@ func (g *Gate) Mount(routes *httpapi.Group) {
 	routes.Open(http.MethodPost, "/auth/logout", g.logout)
 	routes.Open(http.MethodPost, "/auth/logout-all", g.logoutAll)
 	routes.Open(http.MethodGet, "/auth/me", g.me)
+	g.mountTokens(routes.As(g.Personal))
+	g.mountDevices(routes.As(g.Personal))
 }
 
 type LoginRequest struct {

@@ -9,6 +9,7 @@ import (
 
 	"aphel/fault"
 	"aphel/module"
+	"aphel/text"
 )
 
 const (
@@ -41,26 +42,7 @@ var (
 	slugShape          = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 	vocabularyKeyShape = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 	unsafeForSlug      = regexp.MustCompile(`[^a-z0-9]+`)
-	plainLetters       = strings.NewReplacer(
-		"á", "a", "à", "a", "â", "a", "ã", "a", "ä", "a", "é", "e", "è", "e", "ê", "e", "ë", "e",
-		"í", "i", "ì", "i", "î", "i", "ï", "i", "ó", "o", "ò", "o", "ô", "o", "õ", "o", "ö", "o",
-		"ú", "u", "ù", "u", "û", "u", "ü", "u", "ç", "c", "ñ", "n")
 )
-
-type violations []fault.Violation
-
-func (v *violations) check(field, problem string) {
-	if problem != "" {
-		*v = append(*v, fault.Violation{Field: field, Message: problem})
-	}
-}
-
-func (v violations) failure(message string) error {
-	if len(v) == 0 {
-		return nil
-	}
-	return fault.Fields(message, v...)
-}
 
 func tidyName(written string, longest int) (name, problem string) {
 	name = strings.Join(strings.Fields(written), " ")
@@ -90,7 +72,7 @@ func tidySlug(written string) (slug, problem string) {
 }
 
 func slugOf(name string) string {
-	slug := plainLetters.Replace(strings.ToLower(strings.TrimSpace(name)))
+	slug := text.Plain(strings.TrimSpace(name))
 	slug = strings.Trim(unsafeForSlug.ReplaceAllString(slug, "-"), "-")
 	if slug = strings.TrimRight(slug[:min(len(slug), longestSlug)], "-"); slug == "" {
 		return unnamedSlug
@@ -113,13 +95,13 @@ func checkTaggable(ctx context.Context, written string) (string, error) {
 	return "", fault.Newf(fault.Validation, CodeNotTaggable, "%s records cannot be tagged", kind)
 }
 
-func tidyRecordTypes(ctx context.Context, written []string, problems *violations) []string {
+func tidyRecordTypes(ctx context.Context, written []string, problems *fault.Problems) []string {
 	kinds := []string{}
 	seen := map[string]bool{}
 	for index, value := range written {
 		kind, err := checkTaggable(ctx, value)
 		if err != nil {
-			problems.check("record_types."+strconv.Itoa(index), "must be contact, company, deal or a custom object (custom.<key>)")
+			problems.Check("record_types."+strconv.Itoa(index), "must be contact, company, deal or a custom object (custom.<key>)")
 			continue
 		}
 		if !seen[kind] {

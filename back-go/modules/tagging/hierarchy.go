@@ -7,13 +7,13 @@ import (
 	"aphel/fault"
 )
 
-func tidyParent(written *string, problems *violations) *string {
+func tidyParent(written *string, problems *fault.Problems) *string {
 	if written == nil || blank(*written) {
 		return nil
 	}
 	id, ok := clock.ParseID(*written)
 	if !ok {
-		problems.check("parent_id", "must be the id of a term")
+		problems.Check("parent_id", "must be the id of a term")
 		return nil
 	}
 	return &id

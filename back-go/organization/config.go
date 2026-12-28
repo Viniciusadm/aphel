@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	configLifetime = 5 * time.Second
+	configLifetime = 30 * time.Second
 	defaultBaseURL = "http://localhost:5173"
 	megabyte       = 1 << 20
 )

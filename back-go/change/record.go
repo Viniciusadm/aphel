@@ -83,7 +83,7 @@ func Audit(ctx context.Context, tx *database.Tx, mutation Mutation) error {
 	if err != nil {
 		return err
 	}
-	written, err := documents(slices.Concat([]Field{}, mutation.Changes), known)
+	written, err := documents(append([]Field{}, mutation.Changes...), known)
 	if err != nil {
 		return err
 	}

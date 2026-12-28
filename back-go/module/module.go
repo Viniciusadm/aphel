@@ -74,6 +74,8 @@ func NewApp(declared ...Module) (*App, error) {
 
 func (a *App) Catalog() []access.Definition { return a.catalog }
 
+func (a *App) Owner(permission access.Permission) string { return a.permissions[permission] }
+
 type contextKey struct{}
 
 func With(ctx context.Context, app *App) context.Context {

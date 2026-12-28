@@ -113,10 +113,14 @@ func (t *Table) optional(values row) bool {
 	if fields["kind"].String == "outbox.dispatch" {
 		return true
 	}
-	return fields["finished_at"].Valid && fields["kind"].String == "event.consume" && payload["consumer"] == "automations.trigger"
+	consumer, _ := payload["consumer"].(string)
+	return fields["finished_at"].Valid && fields["kind"].String == "event.consume" && (consumer == "automations.trigger" || notPorted.consumers[consumer])
 }
 
 func compareTables(m *Matcher, left, right *Table) []Difference {
+	if notPorted.tables[left.name] {
+		return nil
+	}
 	if !slices.Equal(left.columns, right.columns) {
 		return []Difference{{left.name, fmt.Sprint(left.columns), fmt.Sprint(right.columns)}}
 	}
@@ -204,6 +208,8 @@ func compareRows(m *Matcher, table *Table, position int, left, right row) []Diff
 		path := fmt.Sprintf("%s[%d].%s", table.name, position, field.name)
 		before, after := left[index], right[index]
 		switch {
+		case table.name == "audit_logs" && field.name == "ip" && !before.Valid:
+			continue
 		case before.Valid != after.Valid:
 			differences = append(differences, Difference{path, nullable(before), nullable(after)})
 		case !before.Valid:

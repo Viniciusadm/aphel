@@ -84,6 +84,8 @@ func storedAsJSON(kind reflect.Type) bool {
 
 func (t *Table[T]) Columns() string { return t.list }
 
+func (t *Table[T]) Name() string { return t.name }
+
 func (t *Table[T]) Key(row *T) string { return reflect.ValueOf(row).Elem().Field(t.key).String() }
 
 func (t *Table[T]) keyColumn() string {

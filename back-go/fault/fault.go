@@ -102,21 +102,24 @@ func Forbids(err error) bool {
 	return errors.As(err, &known) && known.Kind == Forbidden
 }
 
+func (e *Error) Public() string {
+	if e.Kind == Internal || e.Kind == Persistence {
+		return "internal server error"
+	}
+	return e.Message
+}
+
 func (e *Error) MarshalJSON() ([]byte, error) {
 	details := e.Details
 	if len(e.Fields) > 0 {
 		details = map[string]any{"fields": e.Fields}
-	}
-	message := e.Message
-	if e.Kind == Internal || e.Kind == Persistence {
-		message = "internal server error"
 	}
 	return json.Marshal(map[string]any{
 		"error": struct {
 			Code    string `json:"code"`
 			Message string `json:"message"`
 			Details any    `json:"details"`
-		}{e.code(), message, details},
+		}{e.code(), e.Public(), details},
 	})
 }
 
