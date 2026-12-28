@@ -27,10 +27,10 @@ func (m TextMatch) add(s *database.Statement, expression string) {
 	}
 	s.Add("(FALSE")
 	for _, text := range m.Contains {
-		s.Add(" OR LOWER("+expression+") LIKE ?", database.Containing(strings.ToLower(text)))
+		s.Add(" OR ").AddLike("LOWER("+expression+")", strings.ToLower(text))
 	}
 	for _, text := range m.Digits {
-		s.Add(" OR REGEXP_REPLACE("+expression+", '[^0-9]', '') LIKE ?", database.Containing(text))
+		s.Add(" OR ").AddLike("REGEXP_REPLACE("+expression+", '[^0-9]', '')", text)
 	}
 	s.Add(")")
 }
@@ -140,6 +140,13 @@ func Purge(ctx context.Context, tx *database.Tx, entity *record.Entity, id strin
 		s.Add(" AND " + database.Column("r", entity.DeletedColumn) + " IS NOT NULL")
 	}
 	return touched(ctx, tx, entity, s)
+}
+
+func Restore(ctx context.Context, tx *database.Tx, entity *record.Entity, id string) (bool, error) {
+	column := database.Column("r", entity.DeletedColumn)
+	s := database.NewStatement("UPDATE "+database.Quote(entity.Table)+" r SET "+column+" = NULL WHERE r.id = ? AND "+column+" IS NOT NULL", id)
+	restored, err := touched(ctx, tx, entity, s)
+	return restored, conflict(0, err)
 }
 
 func LockVersion(ctx context.Context, tx *database.Tx, entity *record.Entity, id string) (*time.Time, error) {
