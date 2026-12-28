@@ -1,0 +1,121 @@
+CREATE TABLE document_types (
+  id CHAR(36) NOT NULL,
+  `key` VARCHAR(64) NOT NULL,
+  name VARCHAR(150) NOT NULL,
+  group_name VARCHAR(100) NOT NULL,
+  record_types JSON NOT NULL,
+  name_pattern VARCHAR(200) NOT NULL,
+  validity VARCHAR(16) NOT NULL DEFAULT 'none',
+  validity_days INT UNSIGNED NULL,
+  versioning VARCHAR(16) NOT NULL DEFAULT 'replace',
+  owner_by_root TINYINT(1) NOT NULL DEFAULT 0,
+  rules JSON NOT NULL,
+  extraction JSON NOT NULL,
+  position INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  is_expected TINYINT(1) NOT NULL DEFAULT 0,
+  warn_days INT UNSIGNED NOT NULL DEFAULT 30,
+  portal_roles JSON NOT NULL,
+  request_assignee_field VARCHAR(64) NULL,
+  request_service VARCHAR(150) NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (id),
+  UNIQUE KEY document_types_key_unique (`key`),
+  KEY document_types_position_index (position)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE library_documents (
+  id CHAR(36) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  document_type_id CHAR(36) NOT NULL,
+  record_type VARCHAR(64) NOT NULL,
+  record_id CHAR(36) NOT NULL,
+  period DATE NULL,
+  identifier VARCHAR(64) NULL,
+  issued_on DATE NULL,
+  expires_on DATE NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'valid',
+  file_id CHAR(36) NOT NULL,
+  checksum CHAR(64) NOT NULL,
+  size BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  source VARCHAR(16) NOT NULL,
+  source_detail VARCHAR(1000) NULL,
+  replaced_by CHAR(36) NULL,
+  notes TEXT NULL,
+  warned_at DATETIME(6) NULL,
+  created_by CHAR(36) NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (id),
+  KEY library_documents_owner_index (record_type, record_id, document_type_id, status),
+  KEY library_documents_type_index (document_type_id),
+  KEY library_documents_expires_index (status, expires_on),
+  KEY library_documents_checksum_index (checksum),
+  CONSTRAINT library_documents_type_fk FOREIGN KEY (document_type_id) REFERENCES document_types (id),
+  CONSTRAINT library_documents_creator_fk FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE document_inbox (
+  id CHAR(36) NOT NULL,
+  file_id CHAR(36) NOT NULL,
+  file_name VARCHAR(255) NOT NULL,
+  checksum CHAR(64) NOT NULL,
+  source VARCHAR(16) NOT NULL,
+  source_detail VARCHAR(1000) NULL,
+  reason VARCHAR(24) NOT NULL,
+  detail VARCHAR(1000) NULL,
+  document_type_id CHAR(36) NULL,
+  record_type VARCHAR(64) NULL,
+  record_id CHAR(36) NULL,
+  found_identifier VARCHAR(64) NULL,
+  detected JSON NULL,
+  existing_document_id CHAR(36) NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'open',
+  resolved_document_id CHAR(36) NULL,
+  resolved_by CHAR(36) NULL,
+  resolved_at DATETIME(6) NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (id),
+  KEY document_inbox_status_index (status, created_at),
+  KEY document_inbox_checksum_index (checksum),
+  CONSTRAINT document_inbox_type_fk FOREIGN KEY (document_type_id) REFERENCES document_types (id) ON DELETE SET NULL,
+  CONSTRAINT document_inbox_resolver_fk FOREIGN KEY (resolved_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE document_owner_rules (
+  id CHAR(36) NOT NULL,
+  pattern VARCHAR(500) NOT NULL,
+  record_type VARCHAR(64) NOT NULL,
+  field VARCHAR(64) NOT NULL,
+  position INT NOT NULL DEFAULT 0,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (id),
+  KEY document_owner_rules_position_index (position)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE library_gaps (
+  record_type VARCHAR(64) NOT NULL,
+  record_id CHAR(36) NOT NULL,
+  document_type_id CHAR(36) NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (record_type, record_id, document_type_id),
+  CONSTRAINT library_gaps_type_fk FOREIGN KEY (document_type_id) REFERENCES document_types (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE library_downloads (
+  id CHAR(36) NOT NULL,
+  document_id CHAR(36) NOT NULL,
+  record_type VARCHAR(64) NOT NULL,
+  record_id CHAR(36) NOT NULL,
+  file_name VARCHAR(255) NOT NULL,
+  user_id CHAR(36) NULL,
+  customer_name VARCHAR(255) NULL,
+  ip VARCHAR(64) NULL,
+  downloaded_at DATETIME(6) NOT NULL,
+  PRIMARY KEY (id),
+  KEY library_downloads_time_index (downloaded_at),
+  KEY library_downloads_owner_index (record_id, downloaded_at),
+  KEY library_downloads_user_index (user_id, downloaded_at),
+  CONSTRAINT library_downloads_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

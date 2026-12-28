@@ -64,6 +64,8 @@ type Definition struct {
 	Description  *string
 	Area         *string
 	Needs        []Permission
+	Roles        []string
+	Reach        Reach
 }
 
 type Reach int

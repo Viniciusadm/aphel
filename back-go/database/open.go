@@ -20,7 +20,8 @@ const (
 )
 
 type DB struct {
-	pool *sql.DB
+	pool     *sql.DB
+	settings *mysql.Config
 }
 
 func Open(ctx context.Context, address string, connections int) (*DB, error) {
@@ -40,7 +41,7 @@ func Open(ctx context.Context, address string, connections int) (*DB, error) {
 	if err := pool.PingContext(ctx); err != nil {
 		return nil, errors.Join(fmt.Errorf("could not connect to the database: %w", err), pool.Close())
 	}
-	return &DB{pool: pool}, nil
+	return &DB{pool: pool, settings: settings}, nil
 }
 
 func (d *DB) Close() error { return d.pool.Close() }

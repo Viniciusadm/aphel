@@ -24,7 +24,7 @@ var Module = module.Module{
 		{Permission: access.UsersManage},
 		{Permission: access.AuditRead},
 		{Permission: access.SystemManage},
-		{Permission: access.RecordsShare},
+		{Permission: access.RecordsShare, Roles: []string{access.AdminRole}},
 	},
 	Routes: func(r *httpapi.Group) {
 		administration.Mount(r)

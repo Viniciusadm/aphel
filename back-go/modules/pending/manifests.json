@@ -1,0 +1,2666 @@
+{
+	"ai": {
+		"version": "0.3.0",
+		"description": "AI for the whole platform: providers and models with prices, routing by task with fallback, limits, a cost log, transcription, embeddings, the record summary, next actions, writing and query assistants, fields filled by AI with a review queue, and AI agents that help on records or work on them alone",
+		"permission_labels": [
+			{
+				"permission": "ai.use",
+				"label": "Usar o assistente de IA"
+			},
+			{
+				"permission": "ai.view_usage",
+				"label": "Ver o uso e o registro de chamadas da IA"
+			},
+			{
+				"permission": "ai_fields.review",
+				"label": "Revisar os exemplos de correção da IA"
+			},
+			{
+				"permission": "ai_fields.manage",
+				"label": "Configurar os campos preenchidos pela IA"
+			},
+			{
+				"permission": "ai_agents.use",
+				"label": "Usar o copiloto de IA nos registros"
+			},
+			{
+				"permission": "ai_agents.manage",
+				"label": "Configurar os agentes de IA"
+			},
+			{
+				"permission": "ai_knowledge.teach",
+				"label": "Ver e ensinar o que a IA sabe"
+			}
+		],
+		"settings": [
+			{
+				"key": "daily_limit",
+				"label": "Limite diário de chamadas",
+				"help": "Chamadas aos provedores por dia, somando todas as tarefas",
+				"type": "number",
+				"required": true,
+				"default": 200,
+				"min": 1,
+				"max": 1000000
+			},
+			{
+				"key": "user_hourly_limit",
+				"label": "Limite por usuário por hora",
+				"help": "Chamadas feitas pelo sistema (automações, atendimento automático) não entram neste limite",
+				"type": "number",
+				"required": true,
+				"default": 60,
+				"min": 1,
+				"max": 10000
+			},
+			{
+				"key": "send_personal_data",
+				"label": "Enviar dados pessoais",
+				"help": "Desligado, campos marcados como dados pessoais (nome, e-mail, telefone…) e nomes de pessoas não são enviados. Campos sensíveis nunca são enviados",
+				"type": "boolean",
+				"default": true
+			},
+			{
+				"key": "keep_prompts_days",
+				"label": "Guardar pedidos e respostas (dias)",
+				"help": "0 não guarda o conteúdo enviado à IA. Acima de 0, o pedido e a resposta de cada chamada ficam disponíveis para revisão por esse número de dias",
+				"type": "number",
+				"default": 0,
+				"max": 90
+			}
+		],
+		"tables": [
+			"ai_field_rules",
+			"ai_field_runs",
+			"ai_field_decisions",
+			"ai_field_examples",
+			"ai_knowledge_rules",
+			"ai_knowledge_changes",
+			"ai_knowledge_uses",
+			"ai_agents",
+			"ai_agent_runs",
+			"ai_agent_run_steps",
+			"ai_agent_waits"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create ai call log and daily usage",
+				"file": "0001_ai.sql"
+			},
+			{
+				"version": 2,
+				"description": "providers, models and routing",
+				"file": "0002_providers_and_routes.sql"
+			},
+			{
+				"version": 3,
+				"description": "embeddings searched by meaning",
+				"file": "0003_embeddings.sql"
+			},
+			{
+				"version": 4,
+				"description": "create AI field rules, decisions and examples",
+				"file": "0004_create_ai_fields.sql"
+			},
+			{
+				"version": 5,
+				"description": "create AI agents and their runs",
+				"file": "0005_create_ai_agents.sql"
+			},
+			{
+				"version": 6,
+				"description": "add the autonomous mode to AI agents",
+				"file": "0006_add_autonomous_mode.sql"
+			},
+			{
+				"version": 7,
+				"description": "choose which agent actions need approval",
+				"file": "0007_approval_scope.sql"
+			},
+			{
+				"version": 8,
+				"description": "let autonomous agents wait for a document",
+				"file": "0008_agent_waits.sql"
+			},
+			{
+				"version": 9,
+				"description": "create the rules taught to the AI, their history and where knowledge was used",
+				"file": "0009_ai_knowledge.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "ai_fields.review",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "ai_fields.manage",
+				"roles": [
+					"admin"
+				]
+			},
+			{
+				"permission": "ai_agents.use",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "ai_agents.manage",
+				"roles": [
+					"admin"
+				]
+			},
+			{
+				"permission": "ai_knowledge.teach",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"approvals": {
+		"description": "Approval policies (record type, moment, condition, sequential steps), approval requests with decisions and the approval gate of record changes",
+		"tables": [
+			"approval_policies",
+			"approval_policy_steps",
+			"approval_request_approvers",
+			"approval_requests"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create approvals",
+				"file": "0001_create_approvals.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "approvals.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"assignment": {
+		"description": "Record assignment rules (round robin, weighted, least loaded, routing by field)",
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create lead distribution",
+				"file": "0001_create_assignment.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "assignment.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"assistant": {
+		"description": "An AI assistant for the organization's members on an internal Telegram bot: they link their Telegram account and look up or change Aphel data in plain language, with their own permissions and a confirmation before every change. It is separate from the customer channels of the inbox",
+		"permission_labels": [
+			{
+				"permission": "assistant.use",
+				"label": "Usar o assistente pelo Telegram"
+			},
+			{
+				"permission": "assistant.manage",
+				"label": "Configurar o assistente"
+			}
+		],
+		"settings": [
+			{
+				"key": "instructions",
+				"label": "Instruções para o assistente",
+				"help": "O que o assistente deve saber sobre a organização e o jeito de trabalhar: o que significam os campos, como a equipe chama as coisas. Vai junto de toda conversa",
+				"type": "long_text"
+			}
+		],
+		"tables": [
+			"assistant_telegram",
+			"assistant_links",
+			"assistant_link_codes",
+			"assistant_messages",
+			"assistant_pending"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create the assistant bot, links, codes, messages and pending changes",
+				"file": "0001_create_assistant.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "assistant.use",
+				"roles": [
+					"admin"
+				]
+			},
+			{
+				"permission": "assistant.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"automations": {
+		"description": "No-code automations: triggers, conditions and actions over records, versions, dry runs, time triggers, waits and run history",
+		"tables": [
+			"automation_run_steps",
+			"automation_runs",
+			"automation_time_cursors",
+			"automation_versions",
+			"automations"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create automations",
+				"file": "0001_create_automations.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "automations.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"business_calendar": {
+		"description": "Working hours and closed days of the organization and its teams, used to count business time",
+		"tables": [
+			"business_calendars",
+			"business_calendar_closures",
+			"business_calendar_teams"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create business calendars",
+				"file": "0001_create_business_calendars.sql"
+			}
+		]
+	},
+	"calendar": {
+		"description": "Calendar entries contributed by enabled record owners",
+		"grants": [
+			{
+				"permission": "calendar.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"catalog_items": {
+		"description": "Catalog of products and services",
+		"tables": [
+			"products"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create products",
+				"file": "0001_create_products.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "catalog_items.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				],
+				"reach": "organization"
+			},
+			{
+				"permission": "catalog_items.export",
+				"roles": [
+					"admin",
+					"manager"
+				],
+				"reach": "organization"
+			},
+			{
+				"permission": "catalog_items.create",
+				"roles": [
+					"admin"
+				]
+			},
+			{
+				"permission": "catalog_items.update",
+				"roles": [
+					"admin"
+				]
+			},
+			{
+				"permission": "catalog_items.delete",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"certificates": {
+		"description": "A vault of A1 digital certificates (PKCS#12) per record: only the password given opens a file and its holder, read with the profiles that plugins contribute, must be the record's document, the private key stays encrypted, the holder, responsible person, authority and validity are read from it, expiry is announced to automations, and authorized modules and plugins sign with a record's certificate, each use audited",
+		"tables": [
+			"certificates"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create certificates",
+				"file": "0001_create_certificates.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "certificates.view",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "certificates.manage",
+				"roles": [
+					"admin"
+				]
+			},
+			{
+				"permission": "certificates.use",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			}
+		]
+	},
+	"config_packages": {
+		"tables": [
+			"config_package_installs",
+			"config_package_versions",
+			"config_package_version_items"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create config package installs",
+				"file": "1000_create_config_package_installs.sql"
+			},
+			{
+				"version": 2,
+				"description": "create config package versions",
+				"file": "2170_create_config_package_versions.sql"
+			}
+		]
+	},
+	"connectors": {
+		"description": "Agents installed on the organization's own computers: watched folders whose files go to the modules and plugins that receive them, and queries on local data sources (such as an on-premises ERP database) that plugins ask for",
+		"tables": [
+			"connectors",
+			"connector_folders",
+			"connector_files",
+			"connector_requests"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create local connectors",
+				"file": "0001_create_connectors.sql"
+			},
+			{
+				"version": 2,
+				"description": "file what agents read into folders",
+				"file": "0002_folder_filing.sql"
+			}
+		]
+	},
+	"dashboard": {
+		"description": "Home dashboard: widget catalog and data, per-user layout, the organization default layout and named boards for TVs and rooms",
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create dashboard layouts",
+				"file": "0001_create_dashboard_layouts.sql"
+			},
+			{
+				"version": 2,
+				"description": "create dashboard default layouts",
+				"file": "0002_create_dashboard_default_layouts.sql"
+			},
+			{
+				"version": 3,
+				"description": "create dashboard boards",
+				"file": "0003_create_dashboard_boards.sql"
+			}
+		]
+	},
+	"document_library": {
+		"description": "Documents kept for each record by type (certificates, contracts, monthly tax slips): recognized from the text or the file name, matched to their owner, versioned, with validity and expiry, and a queue for what needs a person",
+		"tables": [
+			"document_types",
+			"library_documents",
+			"document_inbox",
+			"document_owner_rules",
+			"library_gaps",
+			"library_downloads"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create document library",
+				"file": "0001_create_document_library.sql"
+			},
+			{
+				"version": 2,
+				"description": "document type tracking field",
+				"file": "0002_document_type_tracking_field.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "document_library.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "document_library.upload",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "document_library.manage",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			}
+		]
+	},
+	"documents": {
+		"description": "Shared document rendering, layout and owner-authorized sources"
+	},
+	"email": {
+		"description": "Personal mailboxes, synchronization, conversations linked to records, sending, templates and tracking",
+		"tables": [
+			"mailboxes",
+			"mailbox_sync_failures"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create mailboxes and conversations",
+				"file": "0001_create_mailboxes.sql"
+			},
+			{
+				"version": 2,
+				"description": "create email settings",
+				"file": "0002_create_email_settings.sql"
+			},
+			{
+				"version": 3,
+				"description": "create email templates and tracking",
+				"file": "0003_create_email_templates.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "emails.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "emails.send",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"exports": {
+		"description": "CSV and XLSX exports of filtered records, the generated file helpers and the worker state shared by the data modules",
+		"tables": [
+			"export_jobs"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create export jobs",
+				"file": "0001_create_export_jobs.sql"
+			}
+		]
+	},
+	"bulk_actions": {
+		"description": "Bulk actions over selected records or every record of a filter, with progress and report",
+		"tables": [
+			"bulk_operation_items",
+			"bulk_operations"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create bulk operations",
+				"file": "0001_create_bulk_operations.sql"
+			}
+		]
+	},
+	"favorites": {
+		"description": "Personal favorites: pinned records and saved views shown in the sidebar",
+		"tables": [
+			"favorites"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create favorites",
+				"file": "0001_create_favorites.sql"
+			}
+		]
+	},
+	"finance": {
+		"description": "Receivables and payables of any company or person, with full or partial payments, recurring billing from company fields (the monthly fee and due day), overdue notices to automations, totals per month, bank slip and Pix charges through billing plugins, and the company's charges in the customer area",
+		"tables": [
+			"finance_accounts",
+			"finance_categories",
+			"finance_plans",
+			"finance_entries",
+			"finance_payments"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create finance",
+				"file": "0001_create_finance.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "finance.read",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "finance.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"followers": {
+		"description": "Following registered records and owner-provided events",
+		"tables": [
+			"record_followers",
+			"follower_settings"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create record followers",
+				"file": "0001_create_record_followers.sql"
+			},
+			{
+				"version": 2,
+				"description": "create follower settings and drop owner follows",
+				"file": "0002_create_follower_settings.sql"
+			}
+		]
+	},
+	"formulas": {
+		"tables": [
+			"formula_daily_runs"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create formula daily runs",
+				"file": "1870_create_formula_daily_runs.sql"
+			}
+		]
+	},
+	"imports": {
+		"description": "CSV and XLSX imports with mapping, dry run, execution and retry of failed rows over the record type handlers",
+		"tables": [
+			"import_jobs",
+			"import_rows"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create imports",
+				"file": "0001_create_imports.sql"
+			}
+		]
+	},
+	"integrations": {
+		"description": "Integration center: connection cards contributed by modules (webhooks, channels, AI, single sign-on) and a provider framework with configuration, connection test and activation",
+		"tables": [
+			"integrations"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create integrations",
+				"file": "0001_create_integrations.sql"
+			}
+		]
+	},
+	"line_items": {
+		"description": "Quantity, pricing, discounts and totals attached to records",
+		"settings": [
+			{
+				"key": "amount_mode",
+				"label": "Valor da oportunidade",
+				"help": "Digitado: o valor é preenchido na oportunidade e os itens servem de referência. Soma dos itens: quando há itens, o valor é a soma deles e o campo fica só para leitura; sem itens, continua manual. Valores já gravados não mudam até os itens serem alterados.",
+				"type": "select",
+				"default": "manual",
+				"options": [
+					{
+						"value": "manual",
+						"label": "Digitado manualmente"
+					},
+					{
+						"value": "items",
+						"label": "Soma dos itens"
+					}
+				]
+			}
+		],
+		"tables": [
+			"line_items"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create line items",
+				"file": "0001_create_line_items.sql"
+			},
+			{
+				"version": 2,
+				"description": "move amount mode to module settings",
+				"file": "0002_amount_mode_to_module_settings.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "line_items.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"media": {
+		"description": "Library of images and files with alternative text, caption, credit and focal point, reused by any record without uploading again",
+		"grants": [
+			{
+				"permission": "media.assets.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "media.assets.manage",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			}
+		]
+	},
+	"money": {
+		"description": "Enabled currencies of the organization, dated exchange rates and the conversion of amounts to the base currency",
+		"tables": [
+			"money_settings",
+			"money_exchange_rates",
+			"money_currencies"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create currencies",
+				"file": "0001_create_currencies.sql"
+			},
+			{
+				"version": 2,
+				"description": "create currency settings",
+				"file": "0002_create_money_settings.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "money.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"notifications": {
+		"tables": [
+			"notifications",
+			"notification_preferences",
+			"push_subscriptions",
+			"notification_phones"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create notifications",
+				"file": "0730_create_notifications.sql"
+			},
+			{
+				"version": 2,
+				"description": "create notification preferences",
+				"file": "0731_create_notification_preferences.sql"
+			},
+			{
+				"version": 3,
+				"description": "create push subscriptions",
+				"file": "2711_create_push_subscriptions.sql"
+			},
+			{
+				"version": 4,
+				"description": "add notifications pushed at",
+				"file": "2712_add_notifications_pushed_at.sql"
+			},
+			{
+				"version": 5,
+				"description": "create notification phones",
+				"file": "2713_create_notification_phones.sql"
+			}
+		]
+	},
+	"objects": {},
+	"org_export": {
+		"description": "Full export of the organization (zip with records, relationships, files, configuration and manifest) and its restoration",
+		"tables": [
+			"organization_exports"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create organization exports",
+				"file": "0001_create_organization_exports.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "organization.export",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"organizations": {
+		"description": "Companies, their hierarchy (company groups) and group totals",
+		"tables": [
+			"organizations"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create organizations",
+				"file": "0001_create_organizations.sql"
+			},
+			{
+				"version": 2,
+				"description": "company detached parent",
+				"file": "0002_company_detached_parent.sql"
+			},
+			{
+				"version": 3,
+				"description": "add tax id",
+				"file": "0003_add_tax_id.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "organizations.archive",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"people": {
+		"description": "Contacts and their links to organizations",
+		"tables": [
+			"people",
+			"people_organizations"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create people",
+				"file": "0001_create_people.sql"
+			},
+			{
+				"version": 2,
+				"description": "add tax id",
+				"file": "0002_add_tax_id.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "people.archive",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"leads": {
+		"description": "Lifecycle stages of people and organizations, automatic transitions, the lead inbox (qualify, disqualify, convert) and disqualification reasons",
+		"tables": [
+			"lead_disqualification_reasons",
+			"lead_disqualifications",
+			"lifecycle_settings",
+			"lifecycle_stage_history",
+			"leads_contact_extension",
+			"leads_company_extension"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create leads",
+				"file": "0001_create_leads.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "lifecycle.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"privacy": {
+		"description": "Privacy (LGPD): personal data subjects, data subject requests and retention policies",
+		"tables": [
+			"retention_policies",
+			"retention_runs"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create privacy",
+				"file": "0001_create_privacy.sql"
+			},
+			{
+				"version": 2,
+				"description": "privacy progress",
+				"file": "0002_privacy_progress.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "privacy.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"publication": {
+		"description": "Immutable revisions of publishable records, immediate and scheduled publication with approval policies, withdrawal and retention",
+		"tables": [
+			"publication_requests",
+			"publication_revision_files",
+			"publication_revisions",
+			"publication_subjects"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create publication",
+				"file": "0001_create_publication.sql"
+			}
+		]
+	},
+	"record_layouts": {
+		"tables": [
+			"form_layouts"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create form layouts",
+				"file": "0950_create_form_layouts.sql"
+			}
+		]
+	},
+	"reports": {
+		"description": "Saved entity reports, exports and e-mail schedules",
+		"tables": [
+			"report_deliveries",
+			"report_schedule_recipients",
+			"report_schedules",
+			"reports"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create reports",
+				"file": "0001_create_reports.sql"
+			},
+			{
+				"version": 2,
+				"description": "create report schedules",
+				"file": "0002_create_report_schedules.sql"
+			},
+			{
+				"version": 3,
+				"description": "create report schedule recipients",
+				"file": "0003_create_report_schedule_recipients.sql"
+			},
+			{
+				"version": 4,
+				"description": "create report deliveries",
+				"file": "0004_create_report_deliveries.sql"
+			}
+		]
+	},
+	"saved_views": {
+		"tables": [
+			"saved_views",
+			"saved_view_user_defaults"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create saved views",
+				"file": "0404_create_saved_views.sql"
+			},
+			{
+				"version": 2,
+				"description": "create saved view user defaults",
+				"file": "0405_create_saved_view_user_defaults.sql"
+			}
+		]
+	},
+	"scoring": {
+		"description": "Lead scoring models (profile and behavior criteria, decay, bands) and the scores of a record with their explanation",
+		"tables": [
+			"scoring_models",
+			"scoring_criteria",
+			"scoring_signals",
+			"record_scores"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create scoring",
+				"file": "0001_create_scoring.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "scoring.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"search": {
+		"tables": [
+			"search_index",
+			"search_index_terms"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create search index",
+				"file": "1510_create_search_index.sql"
+			},
+			{
+				"version": 2,
+				"description": "create search index terms",
+				"file": "1511_create_search_index_terms.sql"
+			}
+		]
+	},
+	"knowledge": {
+		"description": "Internal articles written by teams, reviewed and published, searched by words or by meaning, and handed to the AI as reference",
+		"grants": [
+			{
+				"permission": "knowledge.article.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "knowledge.article.create",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				],
+				"reach": "team"
+			},
+			{
+				"permission": "knowledge.article.update",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				],
+				"reach": "team"
+			},
+			{
+				"permission": "knowledge.article.delete",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "knowledge.publish",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			}
+		]
+	},
+	"segments": {
+		"description": "Named dynamic filters of records, usable as the in_saved_filter filter condition",
+		"tables": [
+			"segments"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create segments",
+				"file": "0001_create_segments.sql"
+			}
+		]
+	},
+	"pricing": {
+		"description": "Price lists by currency, segment or company with validity periods and quantity tiers, product bundles and the maximum discount per role",
+		"tables": [
+			"price_lists",
+			"price_list_companies",
+			"price_list_items",
+			"product_bundle_components",
+			"product_bundles",
+			"role_discount_limits"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create price lists",
+				"file": "0001_create_price_lists.sql"
+			}
+		]
+	},
+	"service_catalog": {
+		"description": "The services a company handles: description, responsible team, default priority, the information each one needs, instructions for the AI and how it may run (manual, assisted or autonomous)",
+		"tables": [
+			"service_catalog_services"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create service catalog",
+				"file": "0001_create_service_catalog.sql"
+			},
+			{
+				"version": 2,
+				"description": "add service tasks",
+				"file": "0002_service_tasks.sql"
+			},
+			{
+				"version": 3,
+				"description": "who a service is for",
+				"file": "0003_service_audience.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "service_catalog.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"sso": {
+		"description": "Single sign-on with any corporate OpenID Connect provider (Okta, Keycloak, Auth0, Entra ID…)",
+		"settings": [
+			{
+				"key": "discovery_url",
+				"label": "Emissor (issuer) ou URL de descoberta",
+				"help": "Ex.: https://empresa.okta.com ou https://sso.empresa.com/realms/main/.well-known/openid-configuration",
+				"type": "url",
+				"required": true
+			},
+			{
+				"key": "button_label",
+				"label": "Rótulo do botão",
+				"help": "Texto exibido no botão da tela de login",
+				"type": "text",
+				"default": "Login corporativo"
+			},
+			{
+				"key": "client_id",
+				"label": "Client ID",
+				"help": "Identificador do aplicativo cadastrado no provedor",
+				"type": "text",
+				"required": true
+			},
+			{
+				"key": "client_secret",
+				"label": "Client secret",
+				"help": "Segredo do aplicativo; fica cifrado e nunca é exibido de novo",
+				"type": "secret",
+				"required": true
+			},
+			{
+				"key": "domains",
+				"label": "Domínios de e-mail",
+				"help": "Domínios que entram pelo login único, separados por vírgula (ex.: empresa.com.br). Vazio = o botão não aparece no login",
+				"type": "long_text"
+			},
+			{
+				"key": "require_sso",
+				"label": "Exigir login único",
+				"help": "Recusa o login por senha de e-mails desses domínios",
+				"type": "boolean",
+				"default": false
+			}
+		],
+		"tables": [
+			"sso_oauth_states"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create oauth states",
+				"file": "0001_oauth_states.sql"
+			}
+		]
+	},
+	"google": {
+		"description": "Sign-in with Google, meeting sync with Google Calendar and Gmail mailboxes",
+		"settings": [
+			{
+				"key": "client_id",
+				"label": "Client ID",
+				"help": "Identificador do aplicativo cadastrado no provedor",
+				"type": "text",
+				"required": true
+			},
+			{
+				"key": "client_secret",
+				"label": "Client secret",
+				"help": "Segredo do aplicativo; fica cifrado e nunca é exibido de novo",
+				"type": "secret",
+				"required": true
+			},
+			{
+				"key": "domains",
+				"label": "Domínios de e-mail",
+				"help": "Domínios que entram pelo login único, separados por vírgula (ex.: empresa.com.br). Vazio = o botão não aparece no login",
+				"type": "long_text"
+			},
+			{
+				"key": "require_sso",
+				"label": "Exigir login único",
+				"help": "Recusa o login por senha de e-mails desses domínios",
+				"type": "boolean",
+				"default": false
+			},
+			{
+				"key": "meeting_type",
+				"label": "Tipo de atividade das reuniões",
+				"help": "Chave do tipo de atividade usado para reuniões sincronizadas (padrão: meeting)",
+				"type": "text",
+				"default": "meeting"
+			},
+			{
+				"key": "import_scope",
+				"label": "Eventos importados da agenda",
+				"type": "select",
+				"default": "with_contacts",
+				"options": [
+					{
+						"value": "with_contacts",
+						"label": "Só eventos com algum contato do CRM"
+					},
+					{
+						"value": "all",
+						"label": "Todos os eventos com horário"
+					}
+				]
+			}
+		]
+	},
+	"microsoft": {
+		"description": "Sign-in with a Microsoft account (Entra ID), meeting sync with Outlook and Outlook mailboxes",
+		"settings": [
+			{
+				"key": "tenant",
+				"label": "Tenant (locatário)",
+				"help": "ID do diretório (GUID) para aceitar só a sua empresa, ou organizations para qualquer conta corporativa",
+				"type": "text",
+				"default": "organizations"
+			},
+			{
+				"key": "client_id",
+				"label": "Client ID",
+				"help": "Identificador do aplicativo cadastrado no provedor",
+				"type": "text",
+				"required": true
+			},
+			{
+				"key": "client_secret",
+				"label": "Client secret",
+				"help": "Segredo do aplicativo; fica cifrado e nunca é exibido de novo",
+				"type": "secret",
+				"required": true
+			},
+			{
+				"key": "domains",
+				"label": "Domínios de e-mail",
+				"help": "Domínios que entram pelo login único, separados por vírgula (ex.: empresa.com.br). Vazio = o botão não aparece no login",
+				"type": "long_text"
+			},
+			{
+				"key": "require_sso",
+				"label": "Exigir login único",
+				"help": "Recusa o login por senha de e-mails desses domínios",
+				"type": "boolean",
+				"default": false
+			},
+			{
+				"key": "meeting_type",
+				"label": "Tipo de atividade das reuniões",
+				"help": "Chave do tipo de atividade usado para reuniões sincronizadas (padrão: meeting)",
+				"type": "text",
+				"default": "meeting"
+			},
+			{
+				"key": "import_scope",
+				"label": "Eventos importados da agenda",
+				"type": "select",
+				"default": "with_contacts",
+				"options": [
+					{
+						"value": "with_contacts",
+						"label": "Só eventos com algum contato do CRM"
+					},
+					{
+						"value": "all",
+						"label": "Todos os eventos com horário"
+					}
+				]
+			}
+		]
+	},
+	"site": {
+		"description": "Public pages that plugins declare (blog posts, catalogs, landing pages), rendered on the server from their published records",
+		"tables": [
+			"site_cache_invalidations",
+			"site_redirects",
+			"site_customers",
+			"site_customer_sessions",
+			"site_customer_tokens",
+			"site_path_redirects",
+			"site_previews",
+			"site_path_lock"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create site cache invalidations",
+				"file": "0001_create_site_cache_invalidations.sql"
+			},
+			{
+				"version": 2,
+				"description": "create site redirects",
+				"file": "0002_create_site_redirects.sql"
+			},
+			{
+				"version": 3,
+				"description": "create site customers",
+				"file": "0003_create_site_customers.sql"
+			},
+			{
+				"version": 4,
+				"description": "create site path redirects",
+				"file": "0004_create_site_path_redirects.sql"
+			},
+			{
+				"version": 5,
+				"description": "create site previews",
+				"file": "0005_create_site_previews.sql"
+			},
+			{
+				"version": 6,
+				"description": "add site customer person",
+				"file": "0006_add_site_customer_person.sql"
+			},
+			{
+				"version": 7,
+				"description": "add site preview record",
+				"file": "0007_add_site_preview_record.sql"
+			},
+			{
+				"version": 8,
+				"description": "create site path lock",
+				"file": "0008_create_site_path_lock.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "site.appearance.edit",
+				"roles": [
+					"admin"
+				]
+			},
+			{
+				"permission": "site.design.edit",
+				"roles": [
+					"admin"
+				]
+			},
+			{
+				"permission": "site.page.read",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "site.page.create",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "site.page.update",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "site.page.delete",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "site.page.publish",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "site.customers.read",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "site.customers.invite",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"customer_portal": {
+		"description": "The customer area on the site: people of a client company sign in with their own account, switch between the companies they reach and see the sections modules and plugins contribute (documents, requests, finance, payroll), each limited by the person's role in that company",
+		"tables": [
+			"customer_portal_access"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create customer area access",
+				"file": "0001_create_customer_portal.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "customer_portal.manage",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			}
+		]
+	},
+	"tasks": {
+		"description": "Tasks, logged tasks, activity types, calendar and activity inbox",
+		"tables": [
+			"tasks",
+			"task_links",
+			"task_recurrences",
+			"task_types",
+			"task_calendar_connections",
+			"task_calendar_links"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create activity types",
+				"file": "0001_create_task_types.sql"
+			},
+			{
+				"version": 2,
+				"description": "create tasks",
+				"file": "0002_create_activities.sql"
+			},
+			{
+				"version": 3,
+				"description": "create task calendar sync",
+				"file": "0003_calendar_sync.sql"
+			}
+		]
+	},
+	"booking": {
+		"description": "Booking links: availability, meeting types, team links and the public booking page",
+		"tables": [
+			"booking_availability",
+			"meeting_bookings",
+			"meeting_types"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create booking",
+				"file": "0001_create_booking.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "booking.manage",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"esign": {
+		"description": "Sends PDFs attached to any record for electronic signature, one or several signers, in order when the provider supports it, through the providers that plugins contribute to `documents.signature_provider`, and tracks their status. It has no legal validity of its own: validity comes from the provider",
+		"settings": [
+			{
+				"key": "attach_signed_document",
+				"label": "Anexar o PDF assinado ao registro",
+				"type": "boolean",
+				"default": true
+			}
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create esign requests, signers and webhook receipts",
+				"file": "0001_esign.sql"
+			}
+		]
+	},
+	"reminders": {
+		"description": "Reminders before a task is due, the morning notice of tasks due today and standalone reminders linked to a record",
+		"tables": [
+			"reminders"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create reminders",
+				"file": "0001_create_reminders.sql"
+			}
+		]
+	},
+	"sequences": {
+		"description": "Sales sequences (cadences): steps, enrollments, automatic exits, sending limits and per-step metrics",
+		"tables": [
+			"sequence_enrollments",
+			"sequence_step_runs",
+			"sequence_steps",
+			"sequences"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create sequences",
+				"file": "0001_create_sequences.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "sequences.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "sequences.enroll",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "sequences.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"telephony": {
+		"description": "Call logging as tasks, call outcomes, call sessions, telephony providers and the calls report",
+		"settings": [
+			{
+				"key": "transcribe_calls",
+				"label": "Transcrever gravações de ligações",
+				"help": "Usa a camada de IA (tarefa de transcrição) para transformar a gravação de cada ligação em texto",
+				"type": "boolean",
+				"default": true
+			},
+			{
+				"key": "keep_audio_after_transcription",
+				"label": "Guardar a gravação depois de transcrita",
+				"help": "Desligado, o arquivo de áudio da ligação é apagado assim que a transcrição dá certo; fica só o texto",
+				"type": "boolean",
+				"default": false
+			}
+		],
+		"tables": [
+			"activity_calls",
+			"call_outcomes",
+			"call_session_items",
+			"call_sessions"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create call outcomes",
+				"file": "0001_create_call_outcomes.sql"
+			},
+			{
+				"version": 2,
+				"description": "create activity calls",
+				"file": "0002_create_activity_calls.sql"
+			},
+			{
+				"version": 3,
+				"description": "create call sessions",
+				"file": "0003_create_call_sessions.sql"
+			},
+			{
+				"version": 4,
+				"description": "add call transcripts",
+				"file": "0004_add_call_transcripts.sql"
+			}
+		]
+	},
+	"timeline": {
+		"description": "Owner-contributed record timeline"
+	},
+	"trash": {
+		"description": "Deleted records: restore, permanent deletion and retention",
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create trash settings",
+				"file": "0001_create_trash_settings.sql"
+			}
+		]
+	},
+	"duplicates": {
+		"description": "Duplicate detection rules, the duplicate queue and record merging",
+		"tables": [
+			"duplicate_candidates",
+			"duplicate_rules",
+			"duplicate_scan_status",
+			"record_merges"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create duplicates",
+				"file": "0001_create_duplicates.sql"
+			},
+			{
+				"version": 2,
+				"description": "create duplicate scan status",
+				"file": "0002_create_duplicate_scan_status.sql"
+			}
+		]
+	},
+	"notes": {
+		"description": "Notes attached to records, with mentions and private notes",
+		"tables": [
+			"notes"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create notes",
+				"file": "0001_create_notes.sql"
+			},
+			{
+				"version": 2,
+				"description": "add note threads",
+				"file": "0002_add_note_threads.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "notes.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "notes.create",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "notes.update",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "notes.delete",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"validation_rules": {
+		"tables": [
+			"validation_rules",
+			"validation_rule_creations"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create validation rules",
+				"file": "2550_create_validation_rules.sql"
+			},
+			{
+				"version": 2,
+				"description": "validation rule creation limits",
+				"file": "2551_validation_rule_creation_limits.sql"
+			}
+		]
+	},
+	"wasm_runtime": {
+		"description": "Runtime plugins: install .aphelplugin packages (WebAssembly backend and web bundle) without rebuilding or restarting Aphel",
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create plugins",
+				"file": "0001_create_plugins.sql"
+			},
+			{
+				"version": 2,
+				"description": "create plugins compiled",
+				"file": "0002_create_plugins_compiled.sql"
+			},
+			{
+				"version": 3,
+				"description": "populate permission metadata",
+				"file": "0003_permission_metadata.sql"
+			},
+			{
+				"version": 4,
+				"description": "durable plugin effects",
+				"file": "0004_durable_effects.sql"
+			},
+			{
+				"version": 5,
+				"description": "external operation query results",
+				"file": "0005_external_queries.sql"
+			},
+			{
+				"version": 6,
+				"description": "plugin change feed",
+				"file": "0006_create_plugins_changes.sql"
+			},
+			{
+				"version": 7,
+				"description": "plugin module conflicts",
+				"file": "0007_create_plugins_module_conflicts.sql"
+			},
+			{
+				"version": 8,
+				"description": "plugin packs",
+				"file": "0008_create_plugins_packs.sql"
+			},
+			{
+				"version": 9,
+				"description": "plugin pack resources",
+				"file": "0009_create_plugins_pack_resources.sql"
+			},
+			{
+				"version": 10,
+				"description": "drop plugin change feed",
+				"file": "0010_drop_plugins_changes.sql"
+			}
+		]
+	},
+	"webhooks": {
+		"description": "Outgoing webhooks over the open catalog of public events (signed deliveries, retries, redelivery) and incoming webhooks that create or update records",
+		"tables": [
+			"webhook_endpoints",
+			"webhook_deliveries",
+			"incoming_webhooks",
+			"incoming_webhook_requests",
+			"incoming_webhook_replays"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create webhooks",
+				"file": "0001_create_webhooks.sql"
+			}
+		]
+	},
+	"workflow": {
+		"description": "Workflow stages (probability, rotting, required fields, guidance and checklist) and lost reasons",
+		"tables": [
+			"lost_reasons",
+			"workflow",
+			"workflow_stage_checklist_items",
+			"workflow_stage_guidance",
+			"workflow_stages",
+			"workflow_teams",
+			"workflow_checklist_progress"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create workflow",
+				"file": "0001_create_pipelines.sql"
+			},
+			{
+				"version": 2,
+				"description": "pipelines per record type",
+				"file": "0002_pipelines_per_record_type.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "workflow.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"deals": {
+		"description": "Deals, stage changes, the Kanban board and the team of each deal",
+		"tables": [
+			"deals",
+			"deal_contacts",
+			"deal_member_roles",
+			"deal_members",
+			"deal_stage_history"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create deals",
+				"file": "0001_create_deals.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "deals.archive",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"deals_revenue": {
+		"description": "Recurring revenue projections for deals"
+	},
+	"dependencies": {
+		"description": "\"Record A depends on record B\" between staged records of any type: blocks closing while a dependency is open, refuses cycles and announces when dependencies finish",
+		"tables": [
+			"record_dependencies"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create record dependencies",
+				"file": "0001_create_record_dependencies.sql"
+			}
+		]
+	},
+	"enrichment": {
+		"version": "0.1.0",
+		"description": "Looks up public data by identifier (company data by CNPJ, address by postal code) in the sources contributed by plugins to `enrichment.source`, and fills the chosen fields, recording the source of each value. Always triggered manually unless the automation is enabled",
+		"events": [
+			{
+				"type": "company.enriched",
+				"description": "Campos de uma empresa foram preenchidos com dados públicos do CNPJ"
+			}
+		],
+		"permission_labels": [
+			{
+				"permission": "enrichment.use",
+				"label": "Consultar CNPJ e aplicar dados públicos às empresas"
+			}
+		],
+		"settings": [
+			{
+				"key": "automatic",
+				"label": "Permitir enriquecimento automático",
+				"help": "Só com esta opção ligada a ação de automação \"Enriquecer empresa pelo CNPJ\" preenche campos sem clique",
+				"type": "boolean",
+				"default": false
+			},
+			{
+				"key": "field_legal_name",
+				"label": "Razão social",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_trade_name",
+				"label": "Nome fantasia",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_activity",
+				"label": "Atividade principal (CNAE)",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "industry",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text",
+					"long_text"
+				]
+			},
+			{
+				"key": "field_size",
+				"label": "Porte",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_registration_status",
+				"label": "Situação cadastral",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_opened_on",
+				"label": "Data de abertura",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"date",
+					"text"
+				]
+			},
+			{
+				"key": "field_address",
+				"label": "Endereço completo",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text",
+					"long_text"
+				]
+			},
+			{
+				"key": "field_address_street",
+				"label": "Logradouro",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "address_street",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_address_number",
+				"label": "Número",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "address_number",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_address_complement",
+				"label": "Complemento",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "address_complement",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_address_district",
+				"label": "Bairro",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "address_district",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_address_city",
+				"label": "Cidade",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "address_city",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_address_state",
+				"label": "Estado (UF)",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "address_state",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_address_postal_code",
+				"label": "CEP",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "address_postal_code",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"text"
+				]
+			},
+			{
+				"key": "field_phone",
+				"label": "Telefone",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "phone",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"phone",
+					"text"
+				]
+			},
+			{
+				"key": "field_email",
+				"label": "E-mail",
+				"help": "Campo da empresa que recebe este dado; vazio = não preencher",
+				"type": "field",
+				"default": "email",
+				"record_type": "organizations.organization",
+				"field_types": [
+					"email",
+					"text"
+				]
+			}
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create enrichment lookups and field sources",
+				"file": "0001_enrichment.sql"
+			}
+		]
+	},
+	"forecast": {
+		"description": "Revenue forecast per month from open deals, with the organization method, categories and horizon",
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create forecast settings",
+				"file": "0001_create_forecast_settings.sql"
+			}
+		]
+	},
+	"forms": {
+		"description": "Public forms that create people and deals",
+		"settings": [
+			{
+				"key": "default_theme",
+				"label": "Tema padrão",
+				"help": "Visual dos formulários que não escolhem um tema próprio",
+				"type": "select",
+				"default": "clean",
+				"options": [
+					{
+						"value": "clean",
+						"label": "Limpo"
+					},
+					{
+						"value": "soft",
+						"label": "Suave"
+					},
+					{
+						"value": "dark",
+						"label": "Escuro"
+					},
+					{
+						"value": "outline",
+						"label": "Contorno"
+					}
+				]
+			},
+			{
+				"key": "default_radius",
+				"label": "Arredondamento padrão",
+				"help": "Cantos dos campos e do botão",
+				"type": "select",
+				"default": "rounded",
+				"options": [
+					{
+						"value": "sharp",
+						"label": "Reto"
+					},
+					{
+						"value": "rounded",
+						"label": "Arredondado"
+					},
+					{
+						"value": "pill",
+						"label": "Pílula"
+					}
+				]
+			},
+			{
+				"key": "default_font",
+				"label": "Fonte padrão",
+				"help": "Família de letra usada nos formulários",
+				"type": "select",
+				"default": "system",
+				"options": [
+					{
+						"value": "system",
+						"label": "Do sistema"
+					},
+					{
+						"value": "serif",
+						"label": "Serifada"
+					},
+					{
+						"value": "rounded",
+						"label": "Arredondada"
+					}
+				]
+			},
+			{
+				"key": "default_width",
+				"label": "Largura padrão",
+				"help": "Largura máxima do formulário",
+				"type": "select",
+				"default": "medium",
+				"options": [
+					{
+						"value": "narrow",
+						"label": "Estreita"
+					},
+					{
+						"value": "medium",
+						"label": "Média"
+					},
+					{
+						"value": "wide",
+						"label": "Larga"
+					}
+				]
+			},
+			{
+				"key": "use_logo",
+				"label": "Mostrar o logo da organização",
+				"help": "O logo aparece no topo da página do formulário quando a organização tem um",
+				"type": "boolean",
+				"default": true
+			}
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create lead forms and submissions",
+				"file": "0001_forms.sql"
+			}
+		]
+	},
+	"goals": {
+		"description": "Sales goals per user, team or organization (won amount, won deals, completed tasks, new people) and their progress",
+		"tables": [
+			"goals"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create goals",
+				"file": "0001_create_goals.sql"
+			},
+			{
+				"version": 2,
+				"description": "goal owner set null",
+				"file": "0002_goal_owner_set_null.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "goals.manage",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"messaging": {
+		"description": "Shared inbox for WhatsApp Cloud API and email (IMAP/SMTP), with conversations on the contact timeline",
+		"settings": [
+			{
+				"key": "create_unknown_contacts",
+				"label": "Criar contato para remetente desconhecido",
+				"help": "Quando ligado, mensagens de telefones ou e-mails sem contato criam o contato automaticamente; desligado, a conversa fica sem vínculo até alguém vincular",
+				"type": "boolean",
+				"default": false
+			},
+			{
+				"key": "acting_user_email",
+				"label": "Usuário de execução",
+				"help": "E-mail do usuário em nome de quem os webhooks e a leitura de e-mails buscam e criam contatos e registram mensagens, quando o canal não define um. Vazio: quem criou o canal",
+				"type": "email"
+			},
+			{
+				"key": "transcribe_audio",
+				"label": "Transcrever áudios recebidos",
+				"help": "Usa a camada de IA (tarefa de transcrição) para transformar áudios dos clientes em texto",
+				"type": "boolean",
+				"default": true
+			},
+			{
+				"key": "keep_audio_after_transcription",
+				"label": "Guardar o áudio depois de transcrito",
+				"help": "Desligado, o arquivo de áudio é apagado assim que a transcrição dá certo; fica só o texto",
+				"type": "boolean",
+				"default": false
+			}
+		],
+		"tables": [
+			"messaging_ingest_locks",
+			"messaging_message_html",
+			"communication_opt_outs",
+			"messaging_channel_teams",
+			"messaging_transfers"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create messaging channels, conversations and messages",
+				"file": "0001_messaging.sql"
+			},
+			{
+				"version": 2,
+				"description": "create communication opt outs",
+				"file": "2830_create_communication_opt_outs.sql"
+			},
+			{
+				"version": 3,
+				"description": "conversation links, attachments and structured content",
+				"file": "0003_links_attachments_content.sql"
+			},
+			{
+				"version": 4,
+				"description": "automatic handler of a conversation",
+				"file": "0004_conversation_handler.sql"
+			},
+			{
+				"version": 5,
+				"description": "per channel lock for inbound messages",
+				"file": "0005_ingest_locks.sql"
+			},
+			{
+				"version": 6,
+				"description": "service that sent a message",
+				"file": "0006_message_service.sql"
+			},
+			{
+				"version": 7,
+				"description": "formatted version of received messages",
+				"file": "0007_message_html.sql"
+			},
+			{
+				"version": 8,
+				"description": "teams of each channel and transfers between channels",
+				"file": "0008_channel_teams.sql"
+			}
+		]
+	},
+	"quotes": {
+		"description": "Quotes of deals: versions, items, discounts and taxes, approval, sending, the signed public page and acceptance",
+		"tables": [
+			"quotes",
+			"quote_counters",
+			"quote_items",
+			"quote_settings"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create quotes",
+				"file": "0001_create_quotes.sql"
+			},
+			{
+				"version": 2,
+				"description": "add quote accepted_by",
+				"file": "0002_add_quote_accepted_by.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "quotes.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "quotes.create",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "quotes.update",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "quotes.delete",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "quotes.send",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			}
+		]
+	},
+	"proposals": {
+		"version": "0.1.0",
+		"description": "Document templates and PDF proposals generated from deals",
+		"events": [
+			{
+				"type": "proposal.generated",
+				"description": "Uma proposta em PDF foi gerada e anexada à oportunidade"
+			},
+			{
+				"type": "proposal_template.created",
+				"description": "Um modelo de proposta foi criado"
+			},
+			{
+				"type": "proposal_template.updated",
+				"description": "Um modelo de proposta foi alterado"
+			},
+			{
+				"type": "proposal_template.deleted",
+				"description": "Um modelo de proposta foi excluído"
+			}
+		],
+		"permission_labels": [
+			{
+				"permission": "proposals.manage",
+				"label": "Gerenciar modelos de proposta"
+			},
+			{
+				"permission": "proposals.generate",
+				"label": "Gerar e ver propostas"
+			}
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create proposal templates, counters and documents",
+				"file": "0001_templates_documents.sql"
+			}
+		]
+	},
+	"renewals": {
+		"description": "Automatic renewal of won deals whose contract is ending, configured per pipeline",
+		"tables": [
+			"deal_renewals",
+			"pipeline_renewal_settings"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create renewals",
+				"file": "0001_create_renewals.sql"
+			}
+		]
+	},
+	"sla": {
+		"description": "Deadlines for any record with stages: policies by kind of record and rule, first response and resolution targets in working time, stages that pause the clock, attention and critical levels, and events when a deadline is at risk or missed",
+		"tables": [
+			"sla_policies",
+			"sla_clocks"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create sla policies and clocks",
+				"file": "0001_create_sla.sql"
+			}
+		]
+	},
+	"tickets": {
+		"description": "Requests handled by teams: requester, channel, service, responsible team and assignee, priority and stage, sub-tickets between teams that block the parent until they are done",
+		"settings": [
+			{
+				"key": "create_from_messages",
+				"label": "Abrir chamado para mensagens recebidas",
+				"help": "Mensagens de WhatsApp e e-mail que não pertencem a um chamado aberto abrem um chamado novo, vinculado à conversa",
+				"type": "boolean",
+				"default": true
+			},
+			{
+				"key": "reopen_days",
+				"label": "Dias para reabrir pelo cliente",
+				"help": "Se o cliente escrever até esse número de dias depois da resolução, o mesmo chamado é reaberto; depois disso, abre-se um novo",
+				"type": "number",
+				"default": 7,
+				"max": 90
+			},
+			{
+				"key": "create_from_calls",
+				"label": "Abrir chamado para ligações recebidas",
+				"help": "Ligações recebidas pela telefonia integrada abrem um chamado para quem ligou; quando a gravação é transcrita, o texto entra no chamado e a IA preenche os campos",
+				"type": "boolean",
+				"default": true
+			},
+			{
+				"key": "triage_messages",
+				"label": "Separar as mensagens recebidas antes de abrir chamado",
+				"help": "Cada mensagem nova passa por um filtro e pela IA: o que é pedido vira chamado; avisos que a equipe precisa acompanhar viram chamado sem resposta; spam, ofertas e mensagens sem relação, e pedidos de quem não tem contato cadastrado, ficam na triagem",
+				"type": "boolean",
+				"default": true
+			},
+			{
+				"key": "automatic_senders",
+				"label": "Remetentes automáticos",
+				"help": "Um início de endereço por linha, como noreply ou nao.responda: a IA lê os e-mails desses endereços para saber se são avisos ou ofertas; na dúvida, abre um chamado sem resposta. Sem IA, são separados como ofertas",
+				"type": "long_text",
+				"default": "noreply\nno-reply\nno_reply\ndonotreply\ndo-not-reply\nnewsletter\nmarketing\nmailer\nnaoresponda\nnao-responda\nnao.responda\nnao_responda\nnaoresponder"
+			},
+			{
+				"key": "own_company_id",
+				"label": "Empresa do próprio escritório",
+				"help": "Cadastro da própria empresa entre as empresas: o nome dela na mensagem não diz de qual cliente é o pedido",
+				"type": "text"
+			},
+			{
+				"key": "office_addresses",
+				"label": "E-mails do próprio escritório",
+				"help": "Um por linha: o que a equipe envia desses endereços abre chamado na empresa citada, sem solicitante",
+				"type": "long_text"
+			},
+			{
+				"key": "assignment_rule_id",
+				"label": "Regra de distribuição",
+				"help": "Regra que escolhe o responsável dos chamados que chegam sem um, e de novo quando o chamado muda de equipe; sem regra, o chamado fica na fila da equipe",
+				"type": "text"
+			}
+		],
+		"tables": [
+			"ticket_transfers",
+			"tickets",
+			"ticket_sequence",
+			"ticket_service_tasks",
+			"ticket_inbound",
+			"ticket_inbound_senders"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create tickets",
+				"file": "0001_create_tickets.sql"
+			},
+			{
+				"version": 2,
+				"description": "link service tasks to tickets",
+				"file": "0002_ticket_service_tasks.sql"
+			},
+			{
+				"version": 3,
+				"description": "triage received messages",
+				"file": "0003_create_ticket_inbound.sql"
+			},
+			{
+				"version": 4,
+				"description": "mark tickets that expect no reply",
+				"file": "0004_add_ticket_no_reply.sql"
+			},
+			{
+				"version": 5,
+				"description": "requests and internal tickets",
+				"file": "0005_ticket_kind.sql"
+			},
+			{
+				"version": 6,
+				"description": "teams of tickets before a conversation transfer",
+				"file": "0006_ticket_transfers.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "tickets.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				],
+				"reach": "team"
+			},
+			{
+				"permission": "tickets.create",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				],
+				"reach": "team"
+			},
+			{
+				"permission": "tickets.update",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				],
+				"reach": "team"
+			},
+			{
+				"permission": "tickets.delete",
+				"roles": [
+					"admin",
+					"manager"
+				]
+			},
+			{
+				"permission": "tickets.triage",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				],
+				"reach": "organization"
+			}
+		]
+	},
+	"bots": {
+		"description": "Chat bots on the messaging channels: a menu chosen by the contact's profile, answers, a conversation with an AI agent and passing to a person with the ticket already open",
+		"permission_labels": [
+			{
+				"permission": "bots.read",
+				"label": "Ver o que o bot fez nas conversas"
+			},
+			{
+				"permission": "bots.manage",
+				"label": "Configurar os bots"
+			}
+		],
+		"tables": [
+			"bot_flows",
+			"bot_sessions",
+			"bot_session_steps"
+		],
+		"migrations": [
+			{
+				"version": 1,
+				"description": "create bot flows and sessions",
+				"file": "0001_create_bots.sql"
+			}
+		],
+		"grants": [
+			{
+				"permission": "bots.read",
+				"roles": [
+					"admin",
+					"manager",
+					"member"
+				]
+			},
+			{
+				"permission": "bots.manage",
+				"roles": [
+					"admin"
+				]
+			}
+		]
+	},
+	"whatsapp": {
+		"description": "WhatsApp channel for the inbox through Meta's official Cloud API: messages, files, buttons, lists, approved templates and delivery status"
+	}
+}

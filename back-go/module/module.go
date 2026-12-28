@@ -33,6 +33,14 @@ type Module struct {
 	Schedules   []jobs.Schedule
 	Consumers   []outbox.Consumer
 	Extensions  []any
+
+	Version          string
+	Events           []Event
+	PermissionLabels []PermissionLabel
+	Settings         []Setting
+	Tables           []string
+	Migrations       []Migration
+	Lifecycle        Lifecycle
 }
 
 type App struct {

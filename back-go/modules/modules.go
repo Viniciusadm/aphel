@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"embed"
 	"slices"
 
 	"aphel/core"
@@ -9,6 +10,21 @@ import (
 	"aphel/modules/tagging"
 )
 
+//go:embed */migrations/*.sql
+var scripts embed.FS
+
 func All() []module.Module {
-	return append(slices.Clone(pending.Modules), core.Module, tagging.Module)
+	declared := append(slices.Clone(pending.Modules), core.Module, tagging.Module)
+	for index := range declared {
+		declared[index].Migrations = slices.Clone(declared[index].Migrations)
+		for step := range declared[index].Migrations {
+			migration := &declared[index].Migrations[step]
+			content, err := scripts.ReadFile(declared[index].Key + "/migrations/" + migration.File)
+			if err != nil {
+				panic(err)
+			}
+			migration.SQL = string(content)
+		}
+	}
+	return declared
 }

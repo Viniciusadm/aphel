@@ -13,6 +13,11 @@ var Module = module.Module{
 	Name:        "Tags",
 	Description: "Tags of the organization and tagging of opted-in records",
 	Routes:      routes,
+	Tables:      []string{"tags", "taggings", "tag_vocabularies"},
+	Migrations: []module.Migration{
+		{Version: 1, Description: "create tags and taggings", File: "0001_create_tags.sql"},
+		{Version: 2, Description: "create tag vocabularies", File: "0002_create_tag_vocabularies.sql"},
+	},
 }
 
 type TagRecordRequest struct {
