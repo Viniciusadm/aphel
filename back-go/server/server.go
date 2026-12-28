@@ -23,18 +23,23 @@ type Server struct {
 	Proxies httpapi.Proxies
 }
 
-func (s *Server) Handler() http.Handler {
+func (s *Server) routes(gate *identity.Gate) *httpapi.Router {
 	router := httpapi.NewRouter(webapp.Handler)
-	gate := &identity.Gate{App: s.App, Proxies: s.Proxies}
 	routes := httpapi.NewGroup(router, gate.Member).ByPerson(gate.Personal)
 	gate.Mount(routes)
 	s.App.Mount(routes)
 	system.MountUpdates(routes, gate)
 	installer.Mount(routes, gate)
+	mountDocument(router)
 	router.Handle(http.MethodGet, "/_aphel/health", http.HandlerFunc(Health))
 	router.Handle(http.MethodGet, "/_aphel/health/ready", httpapi.Handler(system.Ready))
 	router.Handle(http.MethodGet, "/_aphel/metrics", httpapi.Handler(responses.Expose))
-	var handler http.Handler = idempotent{gate, s.visited(router)}
+	return router
+}
+
+func (s *Server) Handler() http.Handler {
+	gate := &identity.Gate{App: s.App, Proxies: s.Proxies}
+	var handler http.Handler = idempotent{gate, s.visited(s.routes(gate))}
 	handler = SameSite(gate.Remember(handler))
 	return crossOrigin(tokenLimited(handler))
 }
