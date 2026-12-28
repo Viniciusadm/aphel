@@ -201,30 +201,6 @@
 			}
 		]
 	},
-	"scoring": {
-		"description": "Lead scoring models (profile and behavior criteria, decay, bands) and the scores of a record with their explanation",
-		"tables": [
-			"scoring_models",
-			"scoring_criteria",
-			"scoring_signals",
-			"record_scores"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create scoring",
-				"file": "0001_create_scoring.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "scoring.manage",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"esign": {
 		"description": "Sends PDFs attached to any record for electronic signature, one or several signers, in order when the provider supports it, through the providers that plugins contribute to `documents.signature_provider`, and tracks their status. It has no legal validity of its own: validity comes from the provider",
 		"settings": [

@@ -1,0 +1,2176 @@
+{
+  "name": "scoring",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "people.read",
+            "scope": "own"
+          },
+          {
+            "permission": "organizations.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Acme"
+      },
+      "save": {
+        "o": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Beta"
+      },
+      "save": {
+        "o2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Ana",
+        "last_name": "Souza",
+        "job_title": "Diretora",
+        "company_id": "{{o}}"
+      },
+      "save": {
+        "a": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Bia",
+        "job_title": "Analista"
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Caio",
+        "job_title": "Diretora",
+        "company_id": "{{o2}}"
+      },
+      "save": {
+        "c": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "contract",
+        "label_singular": "Contrato",
+        "label_plural": "Contratos"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/custom-objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Negócio",
+        "amount": "500"
+      },
+      "save": {
+        "d": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models?record_type=people.person",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/scoring/models",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/zz.zz/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 404,
+      "body": {
+        "record_type": "zz.zz",
+        "name": "Modelo"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "tasks.task",
+        "name": "Modelo"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": " ",
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "warm_from": 5,
+        "hot_from": 5,
+        "key": "1x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "warm_from": 2000000,
+        "hot_from": -2000000
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "criteria": [
+          {
+            "label": "Perfil",
+            "kind": "profile",
+            "filter": {
+              "field": "job_title",
+              "operator": "eq",
+              "value": "x"
+            },
+            "points": 0
+          },
+          {
+            "label": "Perfil",
+            "kind": "profile",
+            "filter": {
+              "field": "score",
+              "operator": "gte",
+              "value": 1
+            },
+            "points": 10
+          },
+          {
+            "label": "Perfil",
+            "kind": "profile",
+            "filter": null,
+            "points": 10
+          },
+          {
+            "label": "Perfil",
+            "kind": "profile",
+            "filter": {
+              "zz": 1
+            },
+            "points": 10
+          },
+          {
+            "label": "Perfil",
+            "kind": "profile",
+            "filter": {
+              "field": "nada",
+              "operator": "eq",
+              "value": "x"
+            },
+            "points": 10
+          },
+          {
+            "label": "Perfil",
+            "kind": "profile",
+            "filter": {
+              "field": "job_title",
+              "operator": "gte",
+              "value": "x"
+            },
+            "points": 10,
+            "signal": "email_opened",
+            "max_points": 3
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "criteria": [
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10,
+            "filter": {
+              "field": "job_title",
+              "operator": "eq",
+              "value": "x"
+            },
+            "max_points": 0,
+            "decay_days": 0
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": null,
+            "points": 10
+          },
+          {
+            "label": " ",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 2000
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10,
+            "key": "1x"
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10,
+            "key": "k"
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10,
+            "key": "k"
+          },
+          {
+            "label": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "criteria": [
+          {
+            "label": "x",
+            "kind": "zz",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "criteria": [
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "zz",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "criteria": [
+          {
+            "label": "x"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "criteria": [
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 1.5
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "criteria": [
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          },
+          {
+            "label": "Sinal",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": -1,
+      "body": {
+        "record_type": "people.person",
+        "name": "Modelo",
+        "criteria": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 403,
+      "body": {
+        "record_type": "people.person",
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 201,
+      "body": {
+        "record_type": "people.person",
+        "name": "Lead quente",
+        "description": " Pontua ",
+        "warm_from": 20,
+        "hot_from": 60,
+        "criteria": [
+          {
+            "label": "Diretora",
+            "kind": "profile",
+            "filter": {
+              "field": "job_title",
+              "operator": "eq",
+              "value": "Diretora"
+            },
+            "points": 30
+          },
+          {
+            "label": "Diretora",
+            "kind": "profile",
+            "filter": {
+              "op": "and",
+              "conditions": [
+                {
+                  "field": "job_title",
+                  "operator": "eq",
+                  "value": "Diretora"
+                },
+                {
+                  "field": "last_name",
+                  "operator": "is_not_empty"
+                }
+              ]
+            },
+            "points": 15
+          },
+          {
+            "label": "Formulário",
+            "kind": "behavior",
+            "signal": "form_submitted",
+            "points": 40,
+            "max_points": 60,
+            "decay_days": 30
+          },
+          {
+            "label": "Ligação",
+            "kind": "behavior",
+            "signal": "call_connected",
+            "points": 25,
+            "key": "ligacao"
+          },
+          {
+            "label": "Abriu",
+            "kind": "behavior",
+            "signal": "email_opened",
+            "points": -5
+          }
+        ]
+      },
+      "save": {
+        "m": "data.id",
+        "v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 201,
+      "body": {
+        "record_type": "people.person",
+        "name": "Lead quente",
+        "criteria": [
+          {
+            "label": "Tem i",
+            "kind": "profile",
+            "filter": {
+              "field": "first_name",
+              "operator": "contains",
+              "value": "i"
+            },
+            "points": 80
+          }
+        ]
+      },
+      "save": {
+        "m2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "name": "X",
+        "key": "lead_quente"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 201,
+      "body": {
+        "record_type": "people.person",
+        "name": "Inativo",
+        "is_active": false,
+        "key": "parado",
+        "is_primary": false
+      },
+      "save": {
+        "m3": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 201,
+      "body": {
+        "record_type": "organizations.organization",
+        "name": "Empresa",
+        "warm_from": 10,
+        "hot_from": 50,
+        "criteria": [
+          {
+            "label": "Acme",
+            "kind": "profile",
+            "filter": {
+              "field": "name",
+              "operator": "eq",
+              "value": "Acme"
+            },
+            "points": 12
+          },
+          {
+            "label": "Ligação",
+            "kind": "behavior",
+            "signal": "call_connected",
+            "points": 40
+          }
+        ]
+      },
+      "save": {
+        "mo": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 201,
+      "body": {
+        "record_type": "deals.deal",
+        "name": "Negócios",
+        "criteria": [
+          {
+            "label": "Alto",
+            "kind": "profile",
+            "filter": {
+              "field": "amount",
+              "operator": "gte",
+              "value": 100
+            },
+            "points": 75
+          }
+        ]
+      },
+      "save": {
+        "md": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models",
+      "expect": 422,
+      "body": {
+        "record_type": "custom.contract",
+        "name": "Contratos",
+        "criteria": [
+          {
+            "label": "Nome",
+            "kind": "profile",
+            "filter": {
+              "field": "name",
+              "operator": "is_not_empty"
+            },
+            "points": 50
+          }
+        ]
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models?record_type=%20",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models?record_type=people.person",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/deals.deal/{{d}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/deals.deal/{{d}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people?sort=-score",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people?filter[score][gte]=30&sort=first_name",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/organizations?sort=-score",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?sort=-score",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/people.person",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/deals.deal/records/{{d}}",
+      "expect": -1
+    },
+    {
+      "name": "ligação atendida",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/telephony",
+      "expect": -1,
+      "body": {
+        "title": "Falei",
+        "record_type": "people.person",
+        "record_id": "{{a}}",
+        "outcome_key": "connected",
+        "direction": "outbound"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/telephony/outcomes",
+      "expect": 200
+    },
+    {
+      "name": "ligação answered",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/telephony",
+      "expect": -1,
+      "body": {
+        "record_type": "people.person",
+        "record_id": "{{a}}",
+        "outcome_key": "answered",
+        "duration_seconds": 30,
+        "phone_number": "+5511999990001"
+      }
+    },
+    {
+      "name": "sem resposta",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/telephony",
+      "expect": -1,
+      "body": {
+        "record_type": "people.person",
+        "record_id": "{{b}}",
+        "outcome_key": "no_answer"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/deals.deal/{{d}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/forms/forms",
+      "expect": 201,
+      "body": {
+        "name": "Contato",
+        "fields": [
+          {
+            "key": "nome",
+            "label": "Nome",
+            "kind": "text",
+            "required": true,
+            "target": "name"
+          },
+          {
+            "key": "email",
+            "label": "E-mail",
+            "kind": "email",
+            "required": true,
+            "target": "email"
+          }
+        ]
+      },
+      "save": {
+        "f": "data.public_id"
+      }
+    },
+    {
+      "as": "visitante",
+      "method": "POST",
+      "path": "/api/v1/public/forms/forms/{{f}}/submissions",
+      "expect": -1,
+      "body": {
+        "nome": "Dora Lima",
+        "email": "dora@x.com"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people?sort=-score,first_name",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Enzo"
+      },
+      "save": {
+        "e": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Gama"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Outro",
+        "amount": "5"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{e}}",
+      "expect": 200,
+      "body": {
+        "first_name": "Eva"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 200,
+      "body": {
+        "name": "Lead 2",
+        "description": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 422,
+      "body": {
+        "name": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 422,
+      "body": {
+        "warm_from": 90
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 409,
+      "body": {
+        "name": "x"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 403,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 200,
+      "body": {
+        "warm_from": 5,
+        "hot_from": 25
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/deals.deal/{{d}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 200,
+      "body": {
+        "criteria": [
+          {
+            "label": "Diretora",
+            "kind": "profile",
+            "filter": {
+              "field": "job_title",
+              "operator": "eq",
+              "value": "Diretora"
+            },
+            "points": 3
+          },
+          {
+            "label": "Ligação",
+            "kind": "behavior",
+            "signal": "call_connected",
+            "points": -9,
+            "key": "ligacao",
+            "decay_days": 10
+          }
+        ]
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/deals.deal/{{d}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m2}}",
+      "expect": 200,
+      "body": {
+        "is_primary": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m2}}",
+      "expect": 200,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m3}}",
+      "expect": 200,
+      "body": {
+        "is_active": true,
+        "criteria": []
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 422,
+      "body": {
+        "criteria": [
+          {
+            "label": "Perfil",
+            "kind": "profile",
+            "filter": {
+              "field": "zz",
+              "operator": "eq",
+              "value": "x"
+            },
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{b}}",
+      "expect": 200,
+      "body": {
+        "job_title": "Diretora"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{d}}",
+      "expect": 200,
+      "body": {
+        "amount": "50"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{a}}",
+      "expect": 200,
+      "body": {
+        "company_id": "{{o2}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/deals.deal/{{d}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models/{{m}}/recalculate",
+      "expect": 202
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models/{{md}}/recalculate",
+      "expect": 202
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models/{{mo}}/recalculate",
+      "expect": 202
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models/x/recalculate",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/scoring/models/{{m}}/recalculate",
+      "expect": 403
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/deals.deal/{{d}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": -1,
+      "body": {
+        "custom_fields": {
+          "name": "Alfa"
+        }
+      },
+      "save": {
+        "k": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/custom.contract/{{k}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?per_page=5",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/objects/contract/records/{{k}}",
+      "expect": -1
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/people/{{c}}",
+      "expect": 204
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/scoring/models/{{m}}/recalculate",
+      "expect": 202
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{c}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "scoring_models"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "name": "issues",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "scoring_models": [
+              {
+                "key": "1x",
+                "record_type": "tasks.task",
+                "name": " ",
+                "warm_from": 9,
+                "hot_from": 9,
+                "criteria": [
+                  {
+                    "key": "1",
+                    "label": "",
+                    "kind": "zz",
+                    "points": 0
+                  },
+                  {
+                    "key": "a",
+                    "label": "x",
+                    "kind": "behavior",
+                    "signal": "zz",
+                    "points": 1
+                  }
+                ]
+              },
+              {
+                "key": "a",
+                "record_type": "people.person",
+                "name": "A",
+                "primary": true
+              },
+              {
+                "key": "a",
+                "record_type": "people.person",
+                "name": "B",
+                "primary": true
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "scoring_models": {}
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unknown",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "scoring_models": [
+              {
+                "key": "a",
+                "zz": 1
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "pacote",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "scoring_models": [
+              {
+                "key": "lead_quente",
+                "record_type": "people.person",
+                "name": "Lead 3",
+                "primary": true,
+                "criteria": [
+                  {
+                    "key": "novo",
+                    "label": "Novo",
+                    "kind": "profile",
+                    "filter": {
+                      "field": "job_title",
+                      "operator": "eq",
+                      "value": "Diretora"
+                    },
+                    "points": 35
+                  }
+                ]
+              },
+              {
+                "key": "pacote",
+                "record_type": "organizations.organization",
+                "name": "Do pacote",
+                "description": "x",
+                "active": false
+              },
+              {
+                "key": "negocios",
+                "record_type": "deals.deal",
+                "name": "Negócios",
+                "criteria": [
+                  {
+                    "key": "alto",
+                    "label": "Alto",
+                    "kind": "profile",
+                    "filter": {
+                      "field": "amount",
+                      "operator": "gte",
+                      "value": 10
+                    },
+                    "points": 75
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "scoring_models": [
+              {
+                "key": "lead_quente",
+                "record_type": "people.person",
+                "name": "Lead 3",
+                "primary": true,
+                "criteria": [
+                  {
+                    "key": "novo",
+                    "label": "Novo",
+                    "kind": "profile",
+                    "filter": {
+                      "field": "job_title",
+                      "operator": "eq",
+                      "value": "Diretora"
+                    },
+                    "points": 35
+                  }
+                ]
+              },
+              {
+                "key": "pacote",
+                "record_type": "organizations.organization",
+                "name": "Do pacote",
+                "description": "x",
+                "active": false
+              },
+              {
+                "key": "negocios",
+                "record_type": "deals.deal",
+                "name": "Negócios",
+                "criteria": [
+                  {
+                    "key": "alto",
+                    "label": "Alto",
+                    "kind": "profile",
+                    "filter": {
+                      "field": "amount",
+                      "operator": "gte",
+                      "value": 10
+                    },
+                    "points": 75
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "name": "de novo",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "scoring_models": [
+              {
+                "key": "lead_quente",
+                "record_type": "people.person",
+                "name": "Lead 3",
+                "primary": true,
+                "criteria": [
+                  {
+                    "key": "novo",
+                    "label": "Novo",
+                    "kind": "profile",
+                    "filter": {
+                      "field": "job_title",
+                      "operator": "eq",
+                      "value": "Diretora"
+                    },
+                    "points": 35
+                  }
+                ]
+              },
+              {
+                "key": "pacote",
+                "record_type": "organizations.organization",
+                "name": "Do pacote",
+                "description": "x",
+                "active": false
+              },
+              {
+                "key": "negocios",
+                "record_type": "deals.deal",
+                "name": "Negócios",
+                "criteria": [
+                  {
+                    "key": "alto",
+                    "label": "Alto",
+                    "kind": "profile",
+                    "filter": {
+                      "field": "amount",
+                      "operator": "gte",
+                      "value": 10
+                    },
+                    "points": 75
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/models",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{c}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/organizations.organization/{{o2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/deals.deal/{{d}}",
+      "expect": 200
+    },
+    {
+      "name": "tipo trocado",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "scoring_models": [
+              {
+                "key": "lead_quente",
+                "record_type": "organizations.organization",
+                "name": "Outro tipo"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/scoring/models/{{m3}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/scoring/models/{{m3}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/scoring/models/{{m}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/scoring/records/people.person/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people?sort=first_name",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100&page=2",
+      "expect": 200
+    }
+  ]
+}

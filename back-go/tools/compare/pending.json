@@ -6,7 +6,6 @@
     "quotes.approvals",
     "renewals.notifications",
     "reports.deal_stage_history",
-    "scoring.events",
     "sequences.exits",
     "tickets.call_intake",
     "tickets.distribution",
