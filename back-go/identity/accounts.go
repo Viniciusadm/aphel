@@ -142,8 +142,7 @@ func verifyEmail(ctx context.Context, token string) error {
 		return err
 	}
 	now := clock.Now()
-	verified, err := database.Exec(ctx, db, "UPDATE user_tokens t JOIN users u ON u.id = t.user_id SET t.used_at = ?, u.email_verified_at = COALESCE(u.email_verified_at, ?) "+
-		"WHERE t.token_hash = ? AND t.purpose = ? AND t.used_at IS NULL AND t.expires_at > ?", now, now, auth.TokenDigest(token), verification.purpose, now)
+	verified, err := markVerified(ctx, db, token, now)
 	if err == nil && verified == 0 {
 		err = invalidLink()
 	}
@@ -173,11 +172,10 @@ func resetPassword(ctx context.Context, request ResetPasswordRequest, client Cli
 	}
 	hash := auth.HashPassword(request.Password)
 	err = consumeLink(ctx, passwordReset, request.Token, func(tx *database.Tx, now time.Time) error {
-		_, err := database.Exec(ctx, tx, "UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?", hash, now, found.user.ID)
-		if err != nil {
+		if err := replacePassword(ctx, tx, found.user.ID, hash, now); err != nil {
 			return err
 		}
-		_, err = Revocation{UserID: found.user.ID}.Apply(ctx, tx)
+		_, err := Revocation{UserID: found.user.ID}.Apply(ctx, tx)
 		return err
 	})
 	if err != nil {
@@ -226,9 +224,7 @@ func acceptInvitation(ctx context.Context, app *module.App, request AcceptInvita
 		if found.user.Verified == nil {
 			found.user.Verified = &now
 		}
-		_, err := database.Exec(ctx, tx, "UPDATE users SET display_name = ?, password_hash = ?, email_verified_at = ?, joined_at = COALESCE(joined_at, ?), status = ? WHERE id = ? AND status = ?",
-			found.user.DisplayName, *found.password, *found.user.Verified, now, statusActive, found.user.ID, statusInvited)
-		return err
+		return found.join(ctx, tx, now)
 	})
 	if err != nil {
 		return nil, err

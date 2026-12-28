@@ -25,6 +25,20 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      APHEL_TEST_DATABASE_URL: mysql://root:root@127.0.0.1:3306
     steps:
       - uses: actions/checkout@v4
 
@@ -52,3 +66,59 @@ jobs:
         run: |
           go vet ./...
           go test ./...
+
+      - name: Limits of size, imports, SQL and copies
+        working-directory: back-go/tools
+        run: go run ./limits
+
+  compare:
+    name: Same behaviour as the Rust server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      COMPARE_MYSQL_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: back-go/go.mod
+          cache-dependency-path: "back-go/**/go.sum"
+
+      - name: Rust server from a previous run
+        id: rust
+        uses: actions/cache@v4
+        with:
+          path: rust-server
+          key: rust-server-${{ hashFiles('back/**', 'rust-toolchain.toml') }}
+
+      - name: Build the Rust server
+        if: steps.rust.outputs.cache-hit != 'true'
+        working-directory: .
+        run: |
+          mkdir -p web/dist rust-server
+          touch web/dist/index.html
+          rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" --profile minimal
+          cargo build --manifest-path back/Cargo.toml --profile ci -p aphel
+          cp back/target/ci/aphel rust-server/aphel
+
+      - name: Build the Go server
+        run: go build -o "$RUNNER_TEMP/aphel" ./cmd/aphel
+
+      - name: Compare
+        working-directory: back-go/tools
+        run: |
+          go run ./compare -left "$GITHUB_WORKSPACE/rust-server/aphel" -right "$RUNNER_TEMP/aphel" -work "$RUNNER_TEMP/compare" \
+            $(ls compare/scenarios/*.json | grep -v /setup.json)

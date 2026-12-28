@@ -6,12 +6,10 @@ import (
 
 	"aphel/access"
 	"aphel/clock"
-	"aphel/database"
 	"aphel/fault"
 	"aphel/httpapi"
 	"aphel/limit"
 	"aphel/organization"
-	"aphel/tenant"
 )
 
 const tooManyAttempts = "too many attempts, try again later"
@@ -191,12 +189,7 @@ func (g *Gate) describe(r *http.Request, session *Session) (*me, error) {
 	if len(session.Scope.TeamIDs) == 0 {
 		return described, nil
 	}
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return nil, err
-	}
-	described.Teams, err = database.Select(ctx, db, func(row database.Row) (found team, err error) {
-		return found, row.Scan(&found.ID, &found.Name)
-	}, database.NewStatement("SELECT id, name FROM teams WHERE id IN ").AddList(session.Scope.TeamIDs).Add(" ORDER BY name"))
+	teams, err := teamsNamed(ctx, session.Scope.TeamIDs)
+	described.Teams = teams
 	return described, err
 }
