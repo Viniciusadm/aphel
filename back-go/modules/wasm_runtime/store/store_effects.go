@@ -201,7 +201,10 @@ func (q *Query) Start(ctx context.Context, db database.Querier, authorityHash st
 
 func (q *Query) Find(ctx context.Context, db database.Querier) (*StoredQuery, error) {
 	return one(database.First(ctx, db, func(row database.Row) (found StoredQuery, err error) {
-		return found, row.Scan(&found.Status, &found.Output, &found.Authority)
+		var output []byte
+		err = row.Scan(&found.Status, &output, &found.Authority)
+		found.Output = output
+		return found, err
 	}, "SELECT status, output, authority_hash FROM plugins_external_queries"+queryFilter, q.arguments()...))
 }
 

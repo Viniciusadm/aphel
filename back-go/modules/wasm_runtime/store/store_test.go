@@ -301,6 +301,10 @@ func queriesStartOnce(s *stage) {
 	if found, err := asked.Find(s.ctx, s.db); err != nil || found.Status != Completed || string(found.Output) != "[1]" || found.Authority != hash {
 		s.Errorf("completed %+v, %v", found, err)
 	}
+	s.must(asked.Fail(s.ctx, s.db))
+	if found, err := asked.Find(s.ctx, s.db); err != nil || found.Status != failed || found.Output != nil {
+		s.Errorf("failed %+v, %v", found, err)
+	}
 }
 
 func modulesAreReleased(s *stage) {

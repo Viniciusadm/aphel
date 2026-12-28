@@ -2,6 +2,7 @@ package setup
 
 import (
 	"context"
+	"errors"
 	"slices"
 
 	"aphel/access"
@@ -244,6 +245,9 @@ func (p *Prepared) Install(ctx context.Context, presets []string, pack *string) 
 	declared := p.Package.Manifest
 	enabled := p.Previous == nil || p.Previous.Enabled
 	if err := Apply(ctx, declared); err != nil {
+		if p.Previous == nil || !p.Previous.Enabled {
+			err = errors.Join(err, deactivate(ctx, declared))
+		}
 		return nil, err
 	}
 	if err := p.save(ctx, presets, pack, enabled); err != nil {

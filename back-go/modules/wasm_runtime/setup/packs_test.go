@@ -18,7 +18,7 @@ const (
 	shelves  = "[[plugins]]\nfile = \"library.zip\"\n"
 	settings = "[plugins.settings]\ndays = 5\n"
 	days     = "[[settings]]\nkey = \"days\"\nlabel = \"Days\"\ntype = \"number\"\n"
-	novels   = "[[provision]]\nkey = \"novels\"\nkind = \"record\"\ntarget = \"library.shelf\"\nmode = \"managed\"\ndata = { custom_fields = { name = \"Novels\", place = \"Hall\", size = 5 } }\n"
+	novels   = "[[provision]]\nkey = \"novels\"\nkind = \"record\"\ntarget = \"library.shelf\"\nmode = \"managed\"\ndata = { custom_fields = { name = \"Novels\", place = \"Hall\" } }\n"
 	chosen   = "[[provision]]\nkey = \"chosen\"\nkind = \"record\"\ntarget = \"library.shelf\"\ndepends_on = [\"novels\"]\n" +
 		"data = { custom_fields = { name = { provision = \"novels\", field = \"id\", prefix = \"after \" } } }\n"
 )

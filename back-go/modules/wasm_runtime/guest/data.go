@@ -172,8 +172,8 @@ func (c *call) listUsers(ctx context.Context, written string) (string, error) {
 	}
 	var wanted store.UserQuery
 	if tidied(&written) != nil {
-		if err := payload.Decode([]byte(written), &wanted); err != nil {
-			return "", invalid("invalid user query: %s", err)
+		if err := payload.DecodeText([]byte(written), &wanted, "user query"); err != nil {
+			return "", err
 		}
 	}
 	db, err := tenant.DB(ctx)

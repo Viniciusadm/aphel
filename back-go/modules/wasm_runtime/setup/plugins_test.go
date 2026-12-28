@@ -224,6 +224,17 @@ func entitiesFollowThePlugin(s *stage) {
 	if !known() {
 		s.Error("the entity did not come back with the plugin")
 	}
+	s.must(setup.Uninstall(s.ctx, "library", false))
+	s.install("library", "1.2.0", shelf)
+	if !known() {
+		s.Error("the entity did not come back with the plugin installed again")
+	}
+	_, err = setup.Toggle(s.ctx, "library", false, setup.Consent{})
+	s.must(err)
+	s.install("library", "1.3.0", shelf)
+	if known() {
+		s.Error("a new version of a disabled plugin brought the entity back")
+	}
 	s.remove("library")
 	if left := s.values("SELECT `key` FROM custom_objects WHERE module_key = 'library' UNION ALL SELECT `key` FROM field_definitions WHERE record_type = 'library.shelf'"); len(left) != 0 {
 		s.Errorf("purging left %v", left)

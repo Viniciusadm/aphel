@@ -188,8 +188,8 @@ func (c *call) iterateRecords(ctx context.Context, kind string, wanted ListQuery
 
 func (c *call) aggregateRecords(ctx context.Context, written string) (string, error) {
 	var wanted query.Aggregate
-	if err := payload.Decode([]byte(written), &wanted); err != nil {
-		return "", invalid("invalid aggregate query: %s", err)
+	if err := payload.DecodeText([]byte(written), &wanted, "aggregate query"); err != nil {
+		return "", err
 	}
 	result, err := query.RunAggregate(ctx, &wanted)
 	if err != nil {

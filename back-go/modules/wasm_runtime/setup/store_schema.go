@@ -29,7 +29,7 @@ func objectWith(ctx context.Context, q database.Querier, key string) (*ownedObje
 }
 
 func updateObject(ctx context.Context, q database.Querier, key string, entity *manifest.Entity) error {
-	_, err := database.Exec(ctx, q, "UPDATE custom_objects SET label_singular = ?, label_plural = ?, description = ?, owner_enabled = ?, is_internal = ?, "+
+	_, err := database.Exec(ctx, q, "UPDATE custom_objects SET label_singular = ?, label_plural = ?, description = ?, owner_enabled = ?, is_internal = ?, is_active = TRUE, "+
 		"updated_at = CURRENT_TIMESTAMP(6) WHERE `key` = ?", entity.Label, entity.LabelPlural, entity.Description, entity.OwnerEnabled, entity.Internal, key)
 	return err
 }

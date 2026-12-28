@@ -75,7 +75,7 @@ func reconcile(ctx context.Context, entity *record.Entity, request *provisioning
 			continue
 		}
 		found, known := current[name]
-		untouched = untouched && known && reflect.DeepEqual(found, value)
+		untouched = untouched && known && keeps(name, found, value)
 	}
 	if !untouched {
 		kept.Action = provisioning.UserChanged
@@ -93,6 +93,20 @@ func reconcile(ctx context.Context, entity *record.Entity, request *provisioning
 		return nil, err
 	}
 	return identified(provisioning.Updated, kept.ID, values)
+}
+
+func keeps(name string, found, applied any) bool {
+	filled, grouped := applied.(map[string]any)
+	stored, stillGrouped := found.(map[string]any)
+	if name != "custom_fields" || !grouped || !stillGrouped {
+		return reflect.DeepEqual(found, applied)
+	}
+	for key, value := range filled {
+		if current, known := stored[key]; !known || !reflect.DeepEqual(current, value) {
+			return false
+		}
+	}
+	return true
 }
 
 func seed(ctx context.Context, entity *record.Entity, request *provisioning.Request) (*provisioning.Outcome, error) {
