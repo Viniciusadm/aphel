@@ -1,3 +1,9 @@
+package httpapi
+
+import (
+	"net/http/httptest"
+	"testing"
+)
 
 type shade string
 
