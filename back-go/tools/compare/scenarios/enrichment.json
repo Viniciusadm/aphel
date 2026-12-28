@@ -552,7 +552,7 @@
       "as": "admin",
       "method": "POST",
       "path": "/api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000002/apply",
-      "expect": 200,
+      "expect": 422,
       "body": {
         "items": [
           "cnpj",
