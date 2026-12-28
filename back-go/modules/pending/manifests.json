@@ -284,34 +284,6 @@
 			}
 		]
 	},
-	"business_calendar": {
-		"description": "Working hours and closed days of the organization and its teams, used to count business time",
-		"tables": [
-			"business_calendars",
-			"business_calendar_closures",
-			"business_calendar_teams"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create business calendars",
-				"file": "0001_create_business_calendars.sql"
-			}
-		]
-	},
-	"calendar": {
-		"description": "Calendar entries contributed by enabled record owners",
-		"grants": [
-			{
-				"permission": "calendar.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"catalog_items": {
 		"description": "Catalog of products and services",
 		"tables": [

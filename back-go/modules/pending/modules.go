@@ -352,15 +352,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "calendar", Name: "Calendar", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "calendar.read", RecordScoped: false},
-		},
-	},
-	{
-		Key: "business_calendar", Name: "Business calendars", Required: false,
-	},
-	{
 		Key: "service_catalog", Name: "Service catalog", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "service_catalog.read", RecordScoped: true},

@@ -44,13 +44,13 @@ type Entry struct {
 }
 
 type Query struct {
-	From       string  `json:"from"`
-	To         string  `json:"to"`
-	OwnerID    *string `json:"owner_id"`
-	TeamID     *string `json:"team_id"`
-	CategoryID *string `json:"category_id"`
-	Status     *string `json:"status"`
-	Source     *string `json:"source"`
+	From       string  `json:"from" query:"from"`
+	To         string  `json:"to" query:"to"`
+	OwnerID    *string `json:"owner_id" query:"owner_id"`
+	TeamID     *string `json:"team_id" query:"team_id"`
+	CategoryID *string `json:"category_id" query:"category_id"`
+	Status     *string `json:"status" query:"status"`
+	Source     *string `json:"source" query:"source"`
 }
 
 type Batch struct {

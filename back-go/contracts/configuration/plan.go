@@ -67,6 +67,14 @@ func (i *Item) Resolvable() bool {
 	return i.Action == SkipConflict && i.Conflict != nil && i.Conflict.Resolvable
 }
 
+func ItemsOf[P any](plans []P, item func(plan *P) Item) []Item {
+	items := make([]Item, len(plans))
+	for index := range plans {
+		items[index] = item(&plans[index])
+	}
+	return items
+}
+
 type Property struct {
 	Name  string
 	Value any
