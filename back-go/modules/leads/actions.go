@@ -7,6 +7,7 @@ import (
 
 	"aphel/access"
 	"aphel/change"
+	"aphel/choices"
 	"aphel/clock"
 	contract "aphel/contracts/leads"
 	"aphel/contracts/people"
@@ -147,10 +148,10 @@ func qualify(ctx context.Context, id string) (*outcome, error) {
 	})
 }
 
-func (r *disqualifyRequest) check(ctx context.Context) (reason *Reason, note *string, err error) {
+func (r *disqualifyRequest) check(ctx context.Context) (reason *choices.Choice, note *string, err error) {
 	var problems fault.Problems
 	if id, valid := clock.ParseID(r.ReasonID); valid {
-		if reason, err = reasonByID(ctx, id); err != nil {
+		if reason, err = reasons.ByID(ctx, id); err != nil {
 			return nil, nil, err
 		}
 	}

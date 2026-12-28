@@ -5,6 +5,7 @@ import (
 	"maps"
 
 	"aphel/access"
+	"aphel/choices"
 	"aphel/contracts/crm"
 	contract "aphel/contracts/leads"
 	"aphel/contracts/organizations"
@@ -20,7 +21,7 @@ const dealsCreate = access.Permission("deals.create")
 
 type Disqualifying struct {
 	Lead   *contract.Lead
-	Reason *Reason
+	Reason *choices.Choice
 	Note   *string
 }
 

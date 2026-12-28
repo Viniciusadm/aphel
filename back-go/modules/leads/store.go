@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"aphel/change"
+	"aphel/choices"
 	"aphel/clock"
 	"aphel/contracts/people"
 	"aphel/database"
@@ -16,7 +17,11 @@ import (
 	"aphel/tenant"
 )
 
-var reasons = table.New[Reason]("lead_disqualification_reasons")
+var reasons = &choices.List{
+	Path: "/lead-disqualification-reasons", Param: "reason_id", Type: "leads.lead_disqualification_reason", Event: "lead_disqualification_reason",
+	Code: "disqualification_reason", Label: "disqualification reason", Most: 50, Longest: 140,
+	Read: people.Read, Manage: manage, Reference: "leads.disqualification_reason", Table: table.New[choices.Choice]("lead_disqualification_reasons"),
+}
 
 func readSettings(ctx context.Context) (*Settings, error) {
 	db, err := tenant.DB(ctx)
@@ -60,38 +65,9 @@ func writeSettings(ctx context.Context, tx *database.Tx, settings *Settings, aut
 	return err
 }
 
-func listedReasons(ctx context.Context, inactive bool) ([]Reason, error) {
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return nil, err
-	}
-	const inOrder = "ORDER BY position, created_at"
-	if inactive {
-		return reasons.Select(ctx, db, inOrder)
-	}
-	return reasons.Select(ctx, db, "WHERE is_active = TRUE "+inOrder)
-}
-
-func reasonByID(ctx context.Context, id string) (*Reason, error) {
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return reasons.Find(ctx, db, id)
-}
-
-func placeReasons(ctx context.Context, tx *database.Tx, ids []string, at time.Time) error {
-	positions := database.NewStatement("UPDATE lead_disqualification_reasons SET position = CASE id")
-	for position, id := range ids {
-		positions.Add(" WHEN ? THEN ?", id, position)
-	}
-	_, err := database.Run(ctx, tx, positions.Add(" ELSE position END, updated_at = ? WHERE id IN ", at).AddList(ids))
-	return err
-}
-
 type disqualification struct {
 	contact string
-	reason  *Reason
+	reason  *choices.Choice
 	note    *string
 	from    *string
 	at      time.Time

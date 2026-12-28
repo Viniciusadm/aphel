@@ -107,19 +107,6 @@ func TestReportPeriod(t *testing.T) {
 	}
 }
 
-func TestFreeKeys(t *testing.T) {
-	existing := []Reason{{Key: "no_budget", Position: 4}, {Key: "no_budget_2"}}
-	if key, err := freeKey(existing, nil, "No budget"); err != nil || key != "no_budget_3" {
-		t.Errorf("got %s %v", key, err)
-	}
-	if _, err := freeKey(existing, new("no_budget"), ""); !fault.Is(err, "disqualification_reason_key_taken") {
-		t.Errorf("got %v", err)
-	}
-	if position := nextPosition(existing); position != 5 {
-		t.Errorf("got %d", position)
-	}
-}
-
 func TestConversionValues(t *testing.T) {
 	lead := &contract.Lead{ID: "p", Values: map[string]any{"name": "Ana", "company_id": "c", "source": "site"}}
 	values := dealValues(lead, &contract.ConvertRequest{PipelineID: "f", Title: new(" "), Amount: new("10")})
