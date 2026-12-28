@@ -219,46 +219,6 @@
 			}
 		]
 	},
-	"sequences": {
-		"description": "Sales sequences (cadences): steps, enrollments, automatic exits, sending limits and per-step metrics",
-		"tables": [
-			"sequence_enrollments",
-			"sequence_step_runs",
-			"sequence_steps",
-			"sequences"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create sequences",
-				"file": "0001_create_sequences.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "sequences.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "sequences.enroll",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "sequences.manage",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"forecast": {
 		"description": "Revenue forecast per month from open deals, with the organization method, categories and horizon",
 		"migrations": [

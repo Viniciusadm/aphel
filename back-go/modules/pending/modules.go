@@ -32,15 +32,6 @@ var Modules = []module.Module{
 		Key: "reports", Name: "Reports", Required: false,
 	},
 	{
-		Key: "sequences", Name: "Sequences", Required: false,
-		After: []string{"email", "people", "tasks"},
-		Permissions: []access.Definition{
-			{Permission: "sequences.read", RecordScoped: true},
-			{Permission: "sequences.enroll", RecordScoped: true},
-			{Permission: "sequences.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "document_library", Name: "Document library", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "document_library.read", RecordScoped: true},

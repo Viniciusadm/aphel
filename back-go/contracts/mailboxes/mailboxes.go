@@ -68,6 +68,8 @@ type Attachment struct {
 
 type Kind string
 
+const CodeProviderUnavailable = "mail_provider_unavailable"
+
 const (
 	Message   Kind = "message"
 	Bounce    Kind = "bounce"
@@ -213,7 +215,7 @@ func (f *Failure) Unwrap() error {
 	case Authentication:
 		code = "mail_provider_authentication"
 	case Unreachable:
-		code = "mail_provider_unavailable"
+		code = CodeProviderUnavailable
 	case Rejected:
 		code = "mail_provider_rejected"
 	case Unsupported:
