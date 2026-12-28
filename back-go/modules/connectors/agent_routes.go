@@ -89,33 +89,33 @@ func byAgent(handle agentHandler) httpapi.Handler {
 	}
 }
 
+func told[T any](take func(c *connector, body T, r *http.Request) error) httpapi.Handler {
+	return func(w http.ResponseWriter, r *http.Request) error {
+		body, err := httpapi.Body[T](w, r)
+		if err != nil {
+			return err
+		}
+		return byAgent(func(c *connector, w http.ResponseWriter, r *http.Request) error {
+			return httpapi.Done(w, take(c, body, r))
+		})(w, r)
+	}
+}
+
 func agentRoutes(r *httpapi.Group) {
 	const root = "/connectors/agent"
 	r.Open(http.MethodGet, root+"/config", byAgent(func(c *connector, w http.ResponseWriter, r *http.Request) error {
 		return httpapi.Respond(w, http.StatusOK)(c.config(r.Context()))
 	}))
-	r.Open(http.MethodPost, root+"/heartbeat", byAgent(func(c *connector, w http.ResponseWriter, r *http.Request) error {
-		body, err := httpapi.Body[heartbeatBody](w, r)
-		if err != nil {
-			return err
-		}
-		return httpapi.Done(w, c.heartbeat(r.Context(), body.Version, body.Host, body.Sources))
+	r.Open(http.MethodPost, root+"/heartbeat", told(func(c *connector, body heartbeatBody, r *http.Request) error {
+		return c.heartbeat(r.Context(), body.Version, body.Host, body.Sources)
 	}))
 	r.Open(http.MethodPost, root+"/files", byAgent(sendFile))
-	r.Open(http.MethodPost, root+"/files/{id}/filing", byAgent(func(c *connector, w http.ResponseWriter, r *http.Request) error {
-		body, err := httpapi.Body[movedBody](w, r)
-		if err != nil {
-			return err
-		}
-		return httpapi.Done(w, c.reportFiling(r.Context(), r.PathValue("id"), body.Path, body.Error))
+	r.Open(http.MethodPost, root+"/files/{id}/filing", told(func(c *connector, body movedBody, r *http.Request) error {
+		return c.reportFiling(r.Context(), r.PathValue("id"), body.Path, body.Error)
 	}))
-	r.Open(http.MethodGet, root+"/requests", byAgent(nextRequest))
-	r.Open(http.MethodPost, root+"/requests/{id}/result", byAgent(func(c *connector, w http.ResponseWriter, r *http.Request) error {
-		body, err := httpapi.Body[resultBody](w, r)
-		if err != nil {
-			return err
-		}
-		return httpapi.Done(w, c.finish(r.Context(), r.PathValue("id"), body.Rows, body.Error))
+	r.Open(http.MethodGet, root+"/requests", nextRequest)
+	r.Open(http.MethodPost, root+"/requests/{id}/result", told(func(c *connector, body resultBody, r *http.Request) error {
+		return c.finish(r.Context(), r.PathValue("id"), body.Rows, body.Error)
 	}))
 }
 
@@ -153,11 +153,17 @@ func (s *source) forAgent() agentSource {
 	return agentSource{s.key, s.declaration.Kind, queries}
 }
 
-func nextRequest(c *connector, w http.ResponseWriter, r *http.Request) error {
+func nextRequest(w http.ResponseWriter, r *http.Request) error {
 	params, err := httpapi.Query[waitQuery](r)
 	if err != nil {
 		return err
 	}
+	return byAgent(func(c *connector, w http.ResponseWriter, r *http.Request) error {
+		return answerNext(c, params, w, r)
+	})(w, r)
+}
+
+func answerNext(c *connector, params waitQuery, w http.ResponseWriter, r *http.Request) error {
 	wait := uint32(0)
 	if params.Wait != nil {
 		wait = *params.Wait
