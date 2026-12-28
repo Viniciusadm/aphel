@@ -44,9 +44,10 @@ var dynamicPattern = regexp.MustCompile(strings.Join([]string{
 	`(\b[0-9]+ ms\b)`,
 	`(\bnav-[0-9a-f]{8}\b)`,
 	`([A-Z][a-z]{2}, [0-9]{2} [A-Z][a-z]{2} [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} (?:\+0000|GMT))`,
+	`(expected struct [A-Za-z]+|Connection error: Connection refused \(os error 111\)|dial tcp [0-9.:]+: connect: connection refused)`,
 }, "|"))
 
-var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, identifier, opaque, identifier, identifier, identifier, identifier, drawing, measured, identifier, moment}
+var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, identifier, opaque, identifier, identifier, identifier, identifier, drawing, measured, identifier, moment, measured}
 
 type pair struct{ left, right string }
 

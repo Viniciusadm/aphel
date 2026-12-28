@@ -66,7 +66,7 @@ type shownMoment struct {
 	Moment      approvals.Moment       `json:"moment"`
 	Label       string                 `json:"label"`
 	Target      approvals.MomentTarget `json:"target"`
-	RecordTypes []string               `json:"record_types"`
+	RecordTypes *[]string              `json:"record_types"`
 }
 
 func routes(r *httpapi.Group) {
@@ -75,7 +75,10 @@ func routes(r *httpapi.Group) {
 		known, err := moments(r.Context())
 		shown := make([]shownMoment, len(known))
 		for index, one := range known {
-			shown[index] = shownMoment(one)
+			shown[index] = shownMoment{Moment: one.Moment, Label: one.Label, Target: one.Target}
+			if one.RecordTypes != nil {
+				shown[index].RecordTypes = &known[index].RecordTypes
+			}
 		}
 		return httpapi.Respond(w, http.StatusOK)(shown, err)
 	})

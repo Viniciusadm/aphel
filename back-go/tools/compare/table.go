@@ -104,12 +104,15 @@ const withoutPluginNotices = " WHERE NOT (kind = 'event.consume' AND payload->>'
 	"SELECT 1 FROM `%s`.domain_events e WHERE e.id = jobs.payload->>'$.event_id' AND e.event_type LIKE 'plugin.%%' AND e.event_type NOT LIKE 'plugin.%%.%%'))"
 
 func (t *Table) optional(values row) bool {
-	if t.name != "jobs" {
-		return false
-	}
 	fields := map[string]sql.NullString{}
 	for index, field := range t.columns {
 		fields[field.name] = values[index]
+	}
+	if t.name == "leads_contact_extension" {
+		return !fields["lifecycle_stage"].Valid
+	}
+	if t.name != "jobs" {
+		return false
 	}
 	document, err := decode([]byte(fields["payload"].String))
 	if err != nil {
@@ -120,7 +123,7 @@ func (t *Table) optional(values row) bool {
 		return true
 	}
 	consumer, _ := payload["consumer"].(string)
-	return fields["finished_at"].Valid && fields["kind"].String == "event.consume" && (consumer == "automations.trigger" || notPorted.consumers[consumer])
+	return fields["finished_at"].Valid && fields["kind"].String == "event.consume" && (consumer == "automations.trigger" || consumer == "wasm_runtime.events" || notPorted.consumers[consumer])
 }
 
 func compareTables(m *Matcher, left, right *Table) []Difference {
