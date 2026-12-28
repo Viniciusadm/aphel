@@ -120,7 +120,7 @@ func (l *StatementLog) activity(ctx context.Context, schema, user string) (Activ
 		activity.rowsRead += reads
 		return nil
 	}, `SELECT object_name, count_write, count_fetch FROM performance_schema.table_io_waits_summary_by_table
-		WHERE object_schema = ? AND count_star > 0`, schema)
+		WHERE object_type = 'TABLE' AND object_schema = ? AND count_star > 0`, schema)
 	return activity, err
 }
 
