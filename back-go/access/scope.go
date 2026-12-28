@@ -40,6 +40,7 @@ type Scope struct {
 
 	grants     map[Permission]Reach
 	everything bool
+	origin     *Scope
 }
 
 func NewScope(userID, roleKey string, grants []Grant) *Scope {
@@ -99,9 +100,8 @@ func (s *Scope) Grants(catalog []Definition) []Grant {
 }
 
 func (s *Scope) ThroughToken(token Token, catalog []Definition) *Scope {
-	allowed := slices.DeleteFunc(s.Grants(catalog), func(grant Grant) bool { return !token.Allows(grant.Permission) })
-	narrowed := NewScope(s.UserID, s.RoleKey, allowed)
-	narrowed.TeamIDs, narrowed.Modules, narrowed.Token = s.TeamIDs, s.Modules, &token
+	narrowed := s.Narrowed(catalog, token.Allows)
+	narrowed.Token = &token
 	return narrowed
 }
 

@@ -115,11 +115,29 @@ func (o Operation[I, O]) Call(ctx context.Context, input I) (output O, err error
 	if found == nil {
 		return output, fault.New(fault.Unavailable, CodeContractUnavailable, fmt.Sprintf("no enabled provider for operation `%s`", o.Key))
 	}
+	if found.typed == nil {
+		return output, found.exchange(ctx, input, &output)
+	}
 	run, ok := found.typed.(func(context.Context, I) (O, error))
 	if !ok {
 		return output, fault.New(fault.Internal, "", fmt.Sprintf("operation `%s` is handled with other types", o.Key))
 	}
 	return run(ctx, input)
+}
+
+func (e *OperationEntry) exchange(ctx context.Context, input, output any) error {
+	written, err := payload.Encode(input)
+	if err != nil {
+		return err
+	}
+	answered, err := e.Invoke(ctx, written)
+	if err != nil {
+		return err
+	}
+	if err := payload.Convert(answered, output); err != nil {
+		return fault.New(fault.Internal, "", fmt.Sprintf("operation `%s` answered an unexpected output: %s", e.Key, err))
+	}
+	return nil
 }
 
 func (a *App) checkOperations() error {

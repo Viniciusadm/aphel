@@ -10,7 +10,7 @@ const (
 	userActor   = "user"
 	systemActor = "system"
 	tokenActor  = "api_token"
-	pluginActor = "plugin"
+	pluginActor = access.PluginService
 
 	PluginExecutor = pluginActor
 	ModuleExecutor = "module"

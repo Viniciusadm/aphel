@@ -1,6 +1,7 @@
 package module
 
 import (
+	"context"
 	"slices"
 	"strings"
 
@@ -30,4 +31,29 @@ func (a *App) PublicEvent(kind string) (change.PublicEvent, bool) {
 		return change.PublicEvent{}, false
 	}
 	return change.CustomEvents[found], true
+}
+
+func PublicEvents(ctx context.Context) ([]change.PublicEvent, error) {
+	app, err := From(ctx)
+	if err != nil {
+		return nil, err
+	}
+	added, err := Extensions[change.PublicEvent](ctx)
+	return append(app.PublicEvents(), added...), err
+}
+
+func FindPublicEvent(ctx context.Context, kind string) (change.PublicEvent, bool, error) {
+	app, err := From(ctx)
+	if err != nil {
+		return change.PublicEvent{}, false, err
+	}
+	if known, ok := app.PublicEvent(kind); ok {
+		return known, true, nil
+	}
+	added, err := Extensions[change.PublicEvent](ctx)
+	at := slices.IndexFunc(added, func(known change.PublicEvent) bool { return known.Type == kind })
+	if err != nil || at < 0 {
+		return change.PublicEvent{}, false, err
+	}
+	return added[at], true, nil
 }

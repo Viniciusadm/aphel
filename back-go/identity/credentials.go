@@ -96,15 +96,15 @@ func heldScopes(ctx context.Context) (held []string, known map[string]bool, err 
 	}
 	known = map[string]bool{}
 	for _, definition := range app.Catalog() {
-		known[tokenScope(definition.Permission)] = true
+		known[definition.Permission.TokenScope()] = true
 	}
 	for _, definition := range slices.Concat(app.Catalog(), scope.Extension) {
 		if scope.Has(definition.Permission) {
-			held = append(held, tokenScope(definition.Permission))
+			held = append(held, definition.Permission.TokenScope())
 		}
 	}
 	for _, grant := range scope.Grants(nil) {
-		if written := tokenScope(grant.Permission); app.Custom(resourceOf(written)) {
+		if written := grant.Permission.TokenScope(); app.Custom(resourceOf(written)) {
 			held = append(held, written)
 		}
 	}

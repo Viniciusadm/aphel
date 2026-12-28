@@ -89,3 +89,14 @@ type Grant struct {
 	Permission Permission
 	Reach      Reach
 }
+
+func (p Permission) TokenScope() string {
+	resource, action := string(p), ""
+	if cut := strings.LastIndexByte(resource, '.'); cut >= 0 {
+		resource, action = resource[:cut], resource[cut+1:]
+	}
+	if action == "read" {
+		return resource + ":read"
+	}
+	return resource + ":write"
+}

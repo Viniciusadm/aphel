@@ -35,6 +35,11 @@ func (d *DB) Transaction(ctx context.Context, work func(*Tx) error) error {
 	}
 	defer inner.Rollback()
 	tx := &Tx{inner: inner}
+	receipt := receiptIn(ctx)
+	if err := receipt.claim(ctx, tx); err != nil {
+		return err
+	}
+	defer receipt.release()
 	if err := work(tx); err != nil {
 		return err
 	}
@@ -46,8 +51,10 @@ func (d *DB) Transaction(ctx context.Context, work func(*Tx) error) error {
 	if err := inner.Commit(); err != nil {
 		return failure(err)
 	}
+	receipt.settle()
+	detached := Detached(ctx)
 	for _, step := range tx.afterCommit {
-		step(ctx)
+		step(detached)
 	}
 	return nil
 }

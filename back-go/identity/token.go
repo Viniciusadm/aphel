@@ -77,20 +77,9 @@ func authenticateToken(ctx context.Context, app *module.App, raw, kind string, i
 		return nil, err
 	}
 	narrowed := scope.ThroughToken(access.Token{ID: stored.id, Allows: func(permission access.Permission) bool {
-		return slices.Contains(stored.scopes.Value, tokenScope(permission))
+		return slices.Contains(stored.scopes.Value, permission.TokenScope())
 	}}, app.Catalog())
 	return &Caller{User: stored.user, Scope: narrowed, credential: credentialNames[kind] + stored.id}, nil
-}
-
-func tokenScope(permission access.Permission) string {
-	resource, action := string(permission), ""
-	if cut := strings.LastIndexByte(resource, '.'); cut >= 0 {
-		resource, action = resource[:cut], resource[cut+1:]
-	}
-	if action == "read" {
-		return resource + ":read"
-	}
-	return resource + ":write"
 }
 
 func wellFormed(raw string) bool {

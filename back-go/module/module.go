@@ -124,6 +124,11 @@ func extensionsIn[T any](app *App, state *State) []T {
 			}
 		}
 	}
+	for _, extension := range state.runtime {
+		if matched, ok := extension.(T); ok {
+			found = append(found, matched)
+		}
+	}
 	state.extensions.Store(kind, found)
 	return slices.Clone(found)
 }

@@ -19,7 +19,12 @@ type State struct {
 	Extension  []access.Definition
 	loaded     time.Time
 	registry   *record.Registry
+	runtime    []any
 	extensions sync.Map
+}
+
+type Runtime interface {
+	Extensions(ctx context.Context, db *database.DB) ([]any, error)
 }
 
 func (s *State) Enabled(key string) bool {
@@ -88,6 +93,14 @@ func (a *App) load(ctx context.Context) (*State, error) {
 			state.Extension = append(state.Extension, definitions...)
 		}
 	}
+	for _, source := range extensionsIn[Runtime](a, state) {
+		added, err := source.Extensions(ctx, db)
+		if err != nil {
+			return nil, err
+		}
+		state.runtime = append(state.runtime, added...)
+	}
+	state.extensions.Clear()
 	state.registry, err = a.view(ctx, state)
 	return state, err
 }
