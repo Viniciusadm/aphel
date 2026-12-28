@@ -129,6 +129,16 @@ func conflict(_ int64, err error) error {
 	return err
 }
 
+func sideColumns(draft *record.Draft, table string) ([]column, error) {
+	var before record.Values
+	if draft.Before != nil {
+		before = draft.Before.Values
+	}
+	return columnsOf(draft.Entity, draft.Values, func(known *record.Field) bool {
+		return known.Extension != nil && known.Extension.Table == table && !known.Unavailable && !reflect.DeepEqual(before[known.Key], draft.Values[known.Key])
+	})
+}
+
 func writeSides(ctx context.Context, tx *database.Tx, draft *record.Draft) error {
 	sides := map[string]*record.Extension{}
 	for index := range draft.Entity.Fields {
@@ -137,9 +147,7 @@ func writeSides(ctx context.Context, tx *database.Tx, draft *record.Draft) error
 		}
 	}
 	for _, table := range slices.Sorted(maps.Keys(sides)) {
-		columns, err := columnsOf(draft.Entity, draft.Values, func(known *record.Field) bool {
-			return known.Extension != nil && known.Extension.Table == table && !known.Unavailable
-		})
+		columns, err := sideColumns(draft, table)
 		if err != nil {
 			return err
 		}
