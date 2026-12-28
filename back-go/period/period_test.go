@@ -98,3 +98,15 @@ func TestEarliestFindsTheFirstOfRepeatedHoursAndNoSkippedOne(t *testing.T) {
 		t.Error(skipped)
 	}
 }
+
+func TestAddedMonthsStayInTheMonth(t *testing.T) {
+	for _, sample := range []struct {
+		from   string
+		months int
+		to     string
+	}{{"2026-01-31", 1, "2026-02-28"}, {"2026-11-30", 3, "2027-02-28"}, {"2028-02-29", 12, "2029-02-28"}, {"2026-03-31", -1, "2026-02-28"}, {"2026-05-10", 0, "2026-05-10"}} {
+		if found := AddMonths(day(t, sample.from), sample.months); !found.Equal(day(t, sample.to)) {
+			t.Errorf("%s plus %d months: %v", sample.from, sample.months, found)
+		}
+	}
+}

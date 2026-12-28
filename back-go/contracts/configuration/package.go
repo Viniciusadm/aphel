@@ -184,6 +184,16 @@ func KeyFromName(name string) string {
 	return key
 }
 
+func FreeKey(name string, longest int, taken func(key string) bool) string {
+	base := KeyFromName(name)
+	base = strings.TrimRight(base[:min(len(base), longest)], "_")
+	candidate := base
+	for suffix := 2; taken(candidate); suffix++ {
+		candidate = base + "_" + strconv.Itoa(suffix)
+	}
+	return candidate
+}
+
 type Named struct {
 	ID   string
 	Name string

@@ -188,6 +188,16 @@ func (a Access) Check(path string) error {
 	return refusals.failure()
 }
 
+func (s *Set) Require(keys ...string) error {
+	var refusals attempts
+	for _, key := range keys {
+		if s.Hides(key) {
+			refusals.refuse(Hidden, key)
+		}
+	}
+	return refusals.failure()
+}
+
 func refused(code, message string, problems fault.Problems) error {
 	SortProblems(problems)
 	failure := fault.Fields(message, problems...)

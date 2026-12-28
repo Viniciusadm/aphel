@@ -24,7 +24,6 @@ import (
 	"aphel/party"
 	"aphel/query"
 	"aphel/record"
-	"aphel/records"
 	"aphel/tenant"
 )
 
@@ -156,23 +155,10 @@ var associations = &contract.Associations{Target: companyKind, Linked: func(ctx 
 }}
 
 func companyEvents(ctx context.Context, s *database.Statement, subject change.Ref) error {
-	if subject.Type != companyKind || access.Require(ctx, people.Read) != nil {
+	if subject.Type != companyKind {
 		return nil
 	}
-	owner, enabled, err := module.EnabledEntity(ctx, kind)
-	if err != nil || !enabled {
-		return err
-	}
-	plan, err := query.Prepare(ctx, owner, &query.Query{Archived: query.WithArchived, Limit: 1})
-	if err != nil {
-		return err
-	}
-	plan.Filter = append(plan.Filter, query.Matching("{record}.company_id = ?", subject.ID))
-	if err := plan.Constrain(ctx); err != nil {
-		return err
-	}
-	s.Add(" OR (e.record_type = ? AND e.record_id IN (", kind).Append(plan.IDs()).Add("))")
-	return nil
+	return timeline.AddEventsOf(ctx, s, kind, companyField, subject.ID)
 }
 
 var summarySource = &dashboard.Source{
@@ -198,32 +184,12 @@ var summarySource = &dashboard.Source{
 	},
 }
 
+var peopleListed = &ai.Listing{Section: "people", Kind: kind, Keys: []string{nameField, jobField}, Limit: peopleInContext}
+
 var contextSource = &ai.ContextSource{
 	Key: "people.of_company", Applies: func(subject string) bool { return subject == crm.Company },
 	Sections: func(ctx context.Context, request *ai.ContextRequest) ([]ai.Section, error) {
-		items, _, err := records.Rows(ctx, kind, &query.Query{Filter: query.Where(companyField, "eq", request.ID), Archived: query.WithoutArchived, Limit: peopleInContext})
-		if err != nil {
-			return nil, err
-		}
-		section, listed := ai.Section{Key: "people", Sources: []ai.Source{}}, []any{}
-		for _, item := range items {
-			projected := map[string]any{}
-			for _, key := range []string{nameField, jobField} {
-				if value, visible := item[key]; visible {
-					projected[key] = value
-				}
-			}
-			if source, identified := ai.SourceOf(kind, item); identified {
-				section.Sources = append(section.Sources, source)
-			}
-			clean, err := request.Clean(ctx, kind, projected)
-			if err != nil {
-				return nil, err
-			}
-			listed = append(listed, clean)
-		}
-		section.Data = listed
-		return []ai.Section{section}, nil
+		return peopleListed.Sections(ctx, request, companyField)
 	},
 }
 

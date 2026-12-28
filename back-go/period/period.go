@@ -37,6 +37,14 @@ var (
 	ErrRangeTooLong  = errors.New("the period is too long")
 )
 
+func (Preset) Choices() []string {
+	names := make([]string, len(Presets))
+	for index, preset := range Presets {
+		names[index] = string(preset)
+	}
+	return names
+}
+
 func (p Preset) Known() bool { return slices.Contains(Presets, p) }
 
 type Selection struct {
@@ -156,4 +164,9 @@ func Earliest(clock time.Time, zone *time.Location) (found time.Time, exists boo
 		}
 	}
 	return found, exists
+}
+
+func AddMonths(day time.Time, months int) time.Time {
+	first := date(day.Year(), day.Month()+time.Month(months), 1)
+	return first.AddDate(0, 0, min(day.Day(), first.AddDate(0, 1, -1).Day())-1)
 }
