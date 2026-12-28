@@ -1050,24 +1050,6 @@
 			}
 		]
 	},
-	"search": {
-		"tables": [
-			"search_index",
-			"search_index_terms"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create search index",
-				"file": "1510_create_search_index.sql"
-			},
-			{
-				"version": 2,
-				"description": "create search index terms",
-				"file": "1511_create_search_index_terms.sql"
-			}
-		]
-	},
 	"knowledge": {
 		"description": "Internal articles written by teams, reviewed and published, searched by words or by meaning, and handed to the AI as reference",
 		"grants": [

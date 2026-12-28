@@ -15,9 +15,6 @@ var Modules = []module.Module{
 		Key: "config_packages", Name: "Configuration packages", Required: false,
 	},
 	{
-		Key: "search", Name: "Search", Required: false,
-	},
-	{
 		Key: "saved_views", Name: "SavedViews", Required: false,
 	},
 	{
@@ -96,7 +93,7 @@ var Modules = []module.Module{
 			{Permission: "deals.archive", RecordScoped: true},
 		},
 		Entities: []*record.Entity{
-			{Type: "deals.deal", Table: "deals", OwnerColumn: "owner_id", Partition: &record.Partition{Column: "record_type", Value: "deals.deal"}, Members: &record.Members{Table: "deal_members", RecordColumn: "deal_id", UserColumn: "user_id", RecordKey: "id"}, Traits: record.Flags("assignment.workload", "automations.subject", "exports.exportable", "imports.fields", "imports.importable", "line_items.attachable", "money.amount", "notifications.subject", "privacy.fields", "privacy.personal_data", "privacy.retention", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject", "workflow.staged"), Read: "deals.read", Update: "deals.update"},
+			{Type: "deals.deal", Table: "deals", OwnerColumn: "owner_id", Members: &record.Members{Table: "deal_members", RecordColumn: "deal_id", UserColumn: "user_id", RecordKey: "id"}, Traits: record.Flags("assignment.workload", "automations.subject", "exports.exportable", "imports.fields", "imports.importable", "line_items.attachable", "money.amount", "notifications.subject", "privacy.fields", "privacy.personal_data", "privacy.retention", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject", "workflow.staged"), Read: "deals.read", Update: "deals.update"},
 		},
 	},
 	{
