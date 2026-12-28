@@ -1,0 +1,3078 @@
+{
+  "name": "deals",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Vendedor",
+        "permissions": [
+          {
+            "permission": "deals.read",
+            "scope": "own"
+          },
+          {
+            "permission": "deals.create",
+            "scope": "own"
+          },
+          {
+            "permission": "deals.update",
+            "scope": "own"
+          },
+          {
+            "permission": "deals.delete",
+            "scope": "own"
+          },
+          {
+            "permission": "people.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "organizations.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "workflow.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "seller": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "deals.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "people.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "workflow.read",
+            "scope": "organization"
+          },
+          {
+            "permission": "tasks.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Nada",
+        "permissions": [
+          {
+            "permission": "users.manage",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "nothing": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{seller}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "carla@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "carla": "data.id",
+        "carla_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{carla_token}}",
+        "display_name": "Carla",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "davi@compare.test",
+        "role_id": "{{nothing}}"
+      },
+      "save": {
+        "davi": "data.id",
+        "davi_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "davi",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{davi_token}}",
+        "display_name": "Davi",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Vendas",
+        "member_ids": [
+          "{{bento}}"
+        ]
+      },
+      "save": {
+        "team": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Outra"
+      },
+      "save": {
+        "other": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 200,
+      "body": {
+        "currencies": [
+          "USD",
+          "EUR"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 201,
+      "body": {
+        "currency": "USD",
+        "rate": "5",
+        "effective_date": "2026-01-10"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/workflow?record_type=deals.deal",
+      "expect": 200,
+      "save": {
+        "f": "data.0.id",
+        "s0": "data.0.stages.0.id",
+        "s1": "data.0.stages.1.id",
+        "s2": "data.0.stages.2.id",
+        "s3": "data.0.stages.3.id",
+        "s4": "data.0.stages.4.id",
+        "s5": "data.0.stages.5.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/workflow",
+      "expect": 201,
+      "body": {
+        "record_type": "deals.deal",
+        "name": "Parcerias",
+        "team_ids": [
+          "{{other}}"
+        ]
+      },
+      "save": {
+        "g": "data.id",
+        "g0": "data.stages.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lost-reasons",
+      "expect": 201,
+      "body": {
+        "name": "Preço"
+      },
+      "save": {
+        "r": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/lost-reasons",
+      "expect": 201,
+      "body": {
+        "name": "Prazo"
+      },
+      "save": {
+        "r2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/lost-reasons/{{r2}}",
+      "expect": -1,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Ana",
+        "last_name": "Souza"
+      },
+      "save": {
+        "p": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Acme"
+      },
+      "save": {
+        "o": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/deals.deal",
+      "expect": 201,
+      "body": {
+        "key": "size",
+        "label": "Tamanho",
+        "field_type": "number"
+      },
+      "save": {
+        "size": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/deals.deal",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/deals.deal",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": " "
+      }
+    },
+    {
+      "name": "tudo errado",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "amount": "x",
+        "currency": "zz",
+        "pipeline_id": "x",
+        "stage_id": "x",
+        "probability": 101,
+        "expected_close_date": "amanha",
+        "contact_id": "x",
+        "company_id": "x",
+        "owner_id": "x",
+        "source": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+        "contract_start": "x",
+        "contract_end": "y"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "status": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "A",
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "amount": [
+          1
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "amount": "-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "A",
+        "amount": "1.234"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "currency": "GBP"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "custom_fields": {
+          "zz": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "pipeline_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "stage_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "pipeline_id": "{{f}}",
+        "stage_id": "{{g0}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "status": "lost"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "status": "lost",
+        "lost_reason_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "status": "lost",
+        "lost_reason_id": "{{r2}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "A",
+        "lost_reason_id": "{{r}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "A",
+        "lost_reason_note": "nota"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "contact_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "company_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "A",
+        "owner_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "A",
+        "contract_start": "2026-05-01",
+        "contract_end": "2026-04-01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "A",
+        "stage_id": "{{s4}}",
+        "status": "open"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": -1,
+      "body": {
+        "title": "A",
+        "stage_id": "{{s0}}",
+        "status": "won"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": " Alfa "
+      },
+      "save": {
+        "a": "data.id",
+        "va": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Beta",
+        "amount": "1000.50",
+        "currency": "usd",
+        "contact_id": "{{p}}",
+        "company_id": "{{o}}",
+        "owner_id": "{{bento}}",
+        "source": " site ",
+        "probability": 40,
+        "expected_close_date": "2027-02-10",
+        "contract_start": "2027-03-01",
+        "contract_end": "2028-02-28",
+        "custom_fields": {
+          "size": 3
+        }
+      },
+      "save": {
+        "b": "data.id",
+        "vb": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Gama",
+        "amount": 250,
+        "stage_id": "{{s2}}",
+        "source": "feira"
+      },
+      "save": {
+        "c": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Delta",
+        "status": "won",
+        "amount": "99.9"
+      },
+      "save": {
+        "d": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Eco",
+        "status": "lost",
+        "lost_reason_id": "{{r}}",
+        "lost_reason_note": " caro ",
+        "amount": "10"
+      },
+      "save": {
+        "e": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Fox",
+        "amount": "70",
+        "currency": "EUR"
+      },
+      "save": {
+        "x": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Golf",
+        "pipeline_id": "{{g}}"
+      },
+      "save": {
+        "h": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Hotel",
+        "stage_id": "{{s4}}",
+        "amount": "5"
+      },
+      "save": {
+        "i": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "India",
+        "stage_id": "{{s5}}",
+        "lost_reason_id": "{{r}}"
+      },
+      "save": {
+        "j": "data.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Do Bento",
+        "amount": "1"
+      },
+      "save": {
+        "bb": "data.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 422,
+      "body": {
+        "title": "X",
+        "pipeline_id": "{{g}}"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 403,
+      "body": {
+        "title": "X"
+      }
+    },
+    {
+      "as": "davi",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 403,
+      "body": {
+        "title": "X"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?sort=-amount&per_page=3&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?search=beta",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?filter[status][eq]=open&sort=title",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?filter[stage_id][eq]={{s2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?filter[company_id][eq]={{o}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?filter[amount][gte]=100&sort=amount",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?filter[is_rotting][eq]=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?include=stage,contact,company,owner,lost_reason",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?archived=include",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?filter[size][eq]=3",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?include=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?sort=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?page=0",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?archived=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?filter[zz][eq]=1",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deals?sort=title",
+      "expect": 200
+    },
+    {
+      "as": "carla",
+      "method": "GET",
+      "path": "/api/v1/deals?sort=title",
+      "expect": 200
+    },
+    {
+      "as": "davi",
+      "method": "GET",
+      "path": "/api/v1/deals",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}?include=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deals/{{h}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{e}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "title": "Alfa 2",
+        "amount": "300"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "title": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": -1,
+      "body": {
+        "title": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": -1,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 409,
+      "body": {
+        "title": "B"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 404,
+      "body": {
+        "title": "B"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": 200,
+      "body": {
+        "title": "Beta 2"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": -1,
+      "body": {
+        "title": "B"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "currency": "USD"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "amount": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "amount": "300.10",
+        "owner_id": "{{carla}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "expected_close_date": "2027-01-31",
+        "source": "indicação",
+        "probability": 15
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "expected_close_date": null,
+        "probability": null,
+        "owner_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "size": 9
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": -1,
+      "body": {
+        "custom_fields": {
+          "size": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s1}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s1}}",
+        "title": "Alfa 3",
+        "amount": "310"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": -1,
+      "body": {
+        "stage_id": "{{g0}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "pipeline_id": "{{g}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "pipeline_id": "{{f}}",
+        "stage_id": "{{s2}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "pipeline_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "status": "won"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "amount": "320"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "currency": "EUR"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "status": "open"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 422,
+      "body": {
+        "status": "lost"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "status": "lost",
+        "lost_reason_id": "{{r}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "lost_reason_note": "tarde"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": -1,
+      "body": {
+        "lost_reason_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "status": "won"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "status": "open",
+        "stage_id": "{{s0}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "contact_id": "{{p}}",
+        "company_id": "{{o}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "contact_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200,
+      "body": {
+        "contract_end": "2026-01-01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": -1,
+      "body": {
+        "contract_start": "2027-01-01"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 422,
+      "body": {
+        "stage_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 422,
+      "body": {
+        "stage_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s2}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s3}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s4}}",
+        "fields": {
+          "amount": "777",
+          "size": 4,
+          "title": "Gama 2"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 422,
+      "body": {
+        "stage_id": "{{s5}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s5}}",
+        "lost_reason_id": "{{r}}",
+        "lost_reason_note": "n"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 422,
+      "body": {
+        "stage_id": "{{s1}}",
+        "fields": {
+          "zz": 1
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s1}}",
+        "fields": {
+          "probability": "",
+          "source": null
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": -1,
+      "body": {
+        "stage_id": "{{s1}}",
+        "zz": 1
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": 404,
+      "body": {
+        "stage_id": "{{s0}}"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/move",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s1}}"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move",
+      "expect": -1,
+      "body": {
+        "stage_id": "{{s0}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move-pipeline",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move-pipeline",
+      "expect": 422,
+      "body": {
+        "pipeline_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move-pipeline",
+      "expect": 422,
+      "body": {
+        "pipeline_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move-pipeline",
+      "expect": 200,
+      "body": {
+        "pipeline_id": "{{g}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move-pipeline",
+      "expect": 200,
+      "body": {
+        "pipeline_id": "{{f}}",
+        "stage_id": "{{s2}}",
+        "fields": {
+          "amount": "5"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/move-pipeline",
+      "expect": 422,
+      "body": {
+        "pipeline_id": "{{f}}",
+        "stage_id": "{{g0}}"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/move-pipeline",
+      "expect": 422,
+      "body": {
+        "pipeline_id": "{{g}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/move-pipeline",
+      "expect": 404,
+      "body": {
+        "pipeline_id": "{{f}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/won",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/won",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/lost",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/lost",
+      "expect": 200,
+      "body": {
+        "lost_reason_id": "{{r}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/lost",
+      "expect": 200,
+      "body": {
+        "lost_reason_id": "{{r}}",
+        "lost_reason_note": "outra"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/lost",
+      "expect": 422,
+      "body": {
+        "lost_reason_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/reopen",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/reopen",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s3}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/reopen",
+      "expect": 422,
+      "body": {
+        "stage_id": "{{s4}}"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/won",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/x/won",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{c}}/reopen",
+      "expect": -1,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?per_column=1&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?pipeline_id={{g}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?pipeline_id=x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?pipeline_id=0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?stage_id={{s2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?stage_id=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?stage_id={{g0}}",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?per_column=0&page=0",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?per_column=101",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?search=beta",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?filter[amount][gte]=100&sort=-amount",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?archived=include",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?filter[zz][eq]=1",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/board?per_column=x",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deals/board",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deals/board?pipeline_id={{g}}",
+      "expect": 404
+    },
+    {
+      "as": "davi",
+      "method": "GET",
+      "path": "/api/v1/deals/board",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 201,
+      "body": {
+        "name": "Pré-venda"
+      },
+      "save": {
+        "m1": "data.id",
+        "mv": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 201,
+      "body": {
+        "name": "Pré-venda"
+      },
+      "save": {
+        "m2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 409,
+      "body": {
+        "name": "X",
+        "key": "pre_venda"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 201,
+      "body": {
+        "name": "Suporte",
+        "key": "apoio"
+      },
+      "save": {
+        "m3": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deal-member-roles",
+      "expect": -1,
+      "body": {
+        "name": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deal-member-roles?include_inactive=true",
+      "expect": 200,
+      "save": {
+        "m4": "data.3.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 422,
+      "body": {
+        "name": " ",
+        "key": "1x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 422,
+      "body": {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 403,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 200
+    },
+    {
+      "as": "davi",
+      "method": "GET",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deal-member-roles/{{m2}}",
+      "expect": 200,
+      "body": {
+        "name": "Técnico",
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deal-member-roles/{{m2}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deal-member-roles/{{m1}}",
+      "expect": 409,
+      "body": {
+        "name": "x"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deal-member-roles/x",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deal-member-roles",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deal-member-roles?include_inactive=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/deal-member-roles/order",
+      "expect": 422,
+      "body": {
+        "ids": [
+          "{{m1}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/deal-member-roles/order",
+      "expect": 422,
+      "body": {
+        "ids": [
+          "{{m1}}",
+          "{{m1}}",
+          "x"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/deal-member-roles/order",
+      "expect": -1,
+      "body": {
+        "ids": [
+          "{{m3}}",
+          "{{m1}}",
+          "{{m2}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/deal-member-roles/order",
+      "expect": -1,
+      "body": {
+        "ids": [
+          "{{m3}}",
+          "{{m1}}",
+          "{{m2}}",
+          "{{m4}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{a}}/members",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/x/members",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 200
+    },
+    {
+      "as": "davi",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 422,
+      "body": {
+        "user_id": "x",
+        "role_id": "x",
+        "credit_percent": "101"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 422,
+      "body": {
+        "user_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+        "role_id": "{{m2}}",
+        "credit_percent": "1.234"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 201,
+      "body": {
+        "user_id": "{{carla}}",
+        "role_id": "{{m1}}",
+        "credit_percent": "30"
+      },
+      "save": {
+        "t1": "data.id",
+        "tv": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 409,
+      "body": {
+        "user_id": "{{carla}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 422,
+      "body": {
+        "user_id": "{{davi}}",
+        "credit_percent": "70.01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 201,
+      "body": {
+        "user_id": "{{davi}}",
+        "credit_percent": 12.5
+      },
+      "save": {
+        "t2": "data.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 201,
+      "body": {
+        "user_id": "{{bento}}"
+      },
+      "save": {
+        "t3": "data.id"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": -1,
+      "body": {
+        "user_id": "{{bento}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}/members",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}/members/{{t1}}",
+      "expect": 200,
+      "body": {
+        "credit_percent": "40",
+        "role_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}/members/{{t1}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}/members/{{t1}}",
+      "expect": 422,
+      "body": {
+        "credit_percent": "88"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}/members/{{t1}}",
+      "expect": 422,
+      "body": {
+        "role_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}/members/{{t1}}",
+      "expect": 409,
+      "body": {
+        "credit_percent": "1"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}/members/x",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}/members/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{b}}/members/{{t2}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{b}}/members/{{t2}}",
+      "expect": 404
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "carla",
+      "method": "GET",
+      "path": "/api/v1/deals?sort=title",
+      "expect": 200
+    },
+    {
+      "as": "carla",
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deal-member-roles/{{m1}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deal-member-roles/{{m1}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?period=year&compare_to_previous=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?pipeline_id={{g}}&period=today",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?pipeline_id=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?pipeline_id=0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?period=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?period=custom",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?period=custom&from=2026-02-01&to=2026-01-01",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?period=custom&from=2020-01-01&to=2026-01-01",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?period=custom&from=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/performance",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/performance?dimension=team&compare_to_previous=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/performance?dimension=source",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/performance?dimension=pipeline&period=year",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/performance?dimension=owner&pipeline_id={{f}}&compare_to_previous=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/performance?dimension=zz",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/performance?pipeline_id=x",
+      "expect": 422
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion",
+      "expect": 200
+    },
+    {
+      "as": "carla",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/performance",
+      "expect": 200
+    },
+    {
+      "as": "davi",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/performance",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/deals/reports/conversion?pipeline_id={{g}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/deals.deal/records",
+      "expect": 201,
+      "body": {
+        "title": "Pela entidade",
+        "amount": "12.30",
+        "size": 2
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/deals.deal/records",
+      "expect": 422,
+      "body": {
+        "title": "",
+        "amount": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/deals.deal/records/{{q}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/deals.deal/records/{{q}}",
+      "expect": 200,
+      "body": {
+        "stage_id": "{{s1}}",
+        "amount": 13
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/deals.deal/records/{{q}}",
+      "expect": 200,
+      "body": {
+        "status": "won"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/deals.deal/records?sort=title&per_page=4",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/deals.deal/records/{{q}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/line-items/deals.deal/{{b}}/items",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/deals.deal/{{b}}/items",
+      "expect": 201,
+      "body": {
+        "name": "Item",
+        "quantity": "2",
+        "unit_price": "100"
+      },
+      "save": {
+        "l1": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/line-items/deals.deal/{{b}}/items/apply-total",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/line-items/deals.deal/{{b}}/items/{{l1}}",
+      "expect": 200,
+      "body": {
+        "unit_price": "150"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/export",
+      "expect": -1
+    },
+    {
+      "name": "modo",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {
+              "amount_mode": "items"
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "line_items": {
+              "amount_mode": "items"
+            }
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/line-items/deals.deal/{{b}}/items/{{l1}}",
+      "expect": 200,
+      "body": {
+        "unit_price": "160"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": 422,
+      "body": {
+        "amount": "1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": -1,
+      "body": {
+        "title": "Beta 3",
+        "currency": "EUR"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": -1,
+      "body": {
+        "currency": "BRL"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/line-items/deals.deal/{{b}}/items",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/line-items/deals.deal/{{b}}/items/{{l1}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 201,
+      "body": {
+        "currency": "USD",
+        "rate": "6",
+        "effective_date": "2026-02-10"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?sort=title",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "expect": 201,
+      "body": {
+        "title": "Ligar",
+        "record_type": "deals.deal",
+        "record_id": "{{a}}"
+      },
+      "save": {
+        "k": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/timeline?record_type=deals.deal&record_id={{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/timeline?record_type=organizations.organization&record_id={{o}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d}}/archive",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d}}/archive",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d}}/unarchive",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{i}}/archive",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d}}/archive",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/x/archive",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals?archived=only",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{e}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{e}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{bb}}",
+      "expect": 204
+    },
+    {
+      "as": "carla",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/fields/deals.deal/permissions",
+      "expect": -1,
+      "body": {
+        "permissions": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/people/{{p}}",
+      "expect": 204
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deals/{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "deal_member_roles"
+        ]
+      }
+    },
+    {
+      "name": "issues",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "deal_member_roles": [
+              {
+                "key": "1x",
+                "name": ""
+              },
+              {
+                "key": "a",
+                "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+              },
+              {
+                "key": "a",
+                "name": "A"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "deal_member_roles": {}
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unknown",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "deal_member_roles": [
+              {
+                "zz": 1
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "muitos",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "deal_member_roles": [
+              {
+                "key": "c0",
+                "name": "x"
+              },
+              {
+                "key": "c1",
+                "name": "x"
+              },
+              {
+                "key": "c2",
+                "name": "x"
+              },
+              {
+                "key": "c3",
+                "name": "x"
+              },
+              {
+                "key": "c4",
+                "name": "x"
+              },
+              {
+                "key": "c5",
+                "name": "x"
+              },
+              {
+                "key": "c6",
+                "name": "x"
+              },
+              {
+                "key": "c7",
+                "name": "x"
+              },
+              {
+                "key": "c8",
+                "name": "x"
+              },
+              {
+                "key": "c9",
+                "name": "x"
+              },
+              {
+                "key": "c10",
+                "name": "x"
+              },
+              {
+                "key": "c11",
+                "name": "x"
+              },
+              {
+                "key": "c12",
+                "name": "x"
+              },
+              {
+                "key": "c13",
+                "name": "x"
+              },
+              {
+                "key": "c14",
+                "name": "x"
+              },
+              {
+                "key": "c15",
+                "name": "x"
+              },
+              {
+                "key": "c16",
+                "name": "x"
+              },
+              {
+                "key": "c17",
+                "name": "x"
+              },
+              {
+                "key": "c18",
+                "name": "x"
+              },
+              {
+                "key": "c19",
+                "name": "x"
+              },
+              {
+                "key": "c20",
+                "name": "x"
+              },
+              {
+                "key": "c21",
+                "name": "x"
+              },
+              {
+                "key": "c22",
+                "name": "x"
+              },
+              {
+                "key": "c23",
+                "name": "x"
+              },
+              {
+                "key": "c24",
+                "name": "x"
+              },
+              {
+                "key": "c25",
+                "name": "x"
+              },
+              {
+                "key": "c26",
+                "name": "x"
+              },
+              {
+                "key": "c27",
+                "name": "x"
+              },
+              {
+                "key": "c28",
+                "name": "x"
+              },
+              {
+                "key": "c29",
+                "name": "x"
+              },
+              {
+                "key": "c30",
+                "name": "x"
+              },
+              {
+                "key": "c31",
+                "name": "x"
+              },
+              {
+                "key": "c32",
+                "name": "x"
+              },
+              {
+                "key": "c33",
+                "name": "x"
+              },
+              {
+                "key": "c34",
+                "name": "x"
+              },
+              {
+                "key": "c35",
+                "name": "x"
+              },
+              {
+                "key": "c36",
+                "name": "x"
+              },
+              {
+                "key": "c37",
+                "name": "x"
+              },
+              {
+                "key": "c38",
+                "name": "x"
+              },
+              {
+                "key": "c39",
+                "name": "x"
+              },
+              {
+                "key": "c40",
+                "name": "x"
+              },
+              {
+                "key": "c41",
+                "name": "x"
+              },
+              {
+                "key": "c42",
+                "name": "x"
+              },
+              {
+                "key": "c43",
+                "name": "x"
+              },
+              {
+                "key": "c44",
+                "name": "x"
+              },
+              {
+                "key": "c45",
+                "name": "x"
+              },
+              {
+                "key": "c46",
+                "name": "x"
+              },
+              {
+                "key": "c47",
+                "name": "x"
+              },
+              {
+                "key": "c48",
+                "name": "x"
+              },
+              {
+                "key": "c49",
+                "name": "x"
+              },
+              {
+                "key": "c50",
+                "name": "x"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "dois",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "deal_member_roles": [
+              {
+                "key": "apoio",
+                "name": "Apoio"
+              },
+              {
+                "key": "novo",
+                "name": "Novo"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "deal_member_roles": [
+              {
+                "key": "apoio",
+                "name": "Apoio"
+              },
+              {
+                "key": "novo",
+                "name": "Novo"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "de novo",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "deal_member_roles": [
+              {
+                "key": "apoio",
+                "name": "Apoio"
+              },
+              {
+                "key": "novo",
+                "name": "Novo"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/deal-member-roles?include_inactive=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100&page=2",
+      "expect": 200
+    }
+  ]
+}

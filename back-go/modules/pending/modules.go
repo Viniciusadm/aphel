@@ -15,21 +15,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "deals", Name: "Deals", Required: false,
-		Requires: []string{"money", "workflow"},
-		Permissions: []access.Definition{
-			{Permission: "deals.read", RecordScoped: true},
-			{Permission: "deals.create", RecordScoped: true},
-			{Permission: "deals.update", RecordScoped: true},
-			{Permission: "deals.delete", RecordScoped: true},
-			{Permission: "deals.export", RecordScoped: true},
-			{Permission: "deals.archive", RecordScoped: true},
-		},
-		Entities: []*record.Entity{
-			{Type: "deals.deal", Table: "deals", OwnerColumn: "owner_id", Members: &record.Members{Table: "deal_members", RecordColumn: "deal_id", UserColumn: "user_id", RecordKey: "id"}, Traits: record.Flags("assignment.workload", "automations.subject", "exports.exportable", "imports.fields", "imports.importable", "line_items.attachable", "money.amount", "notifications.subject", "privacy.fields", "privacy.personal_data", "privacy.retention", "records.relatable", "scoring.subject", "tagging.taggable", "ui.plural_labels", "ui.primary_type", "ui.singular_labels", "ui.web_path", "validation_rules.subject", "workflow.staged"), Read: "deals.read", Update: "deals.update"},
-		},
-	},
-	{
 		Key: "deals_revenue", Name: "Deal revenue", Required: false,
 		Requires: []string{"deals", "line_items"},
 	},

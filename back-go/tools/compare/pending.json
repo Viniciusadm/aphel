@@ -4,8 +4,6 @@
     "automations.time_catch_up",
     "automations.trigger",
     "bots.conversations",
-    "deals.last_activity",
-    "deals.team_notifications",
     "goals.owner_removed",
     "publication.approvals",
     "quotes.approvals",

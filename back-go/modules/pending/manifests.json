@@ -343,33 +343,6 @@
 			}
 		]
 	},
-	"deals": {
-		"description": "Deals, stage changes, the Kanban board and the team of each deal",
-		"tables": [
-			"deals",
-			"deal_contacts",
-			"deal_member_roles",
-			"deal_members",
-			"deal_stage_history"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create deals",
-				"file": "0001_create_deals.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "deals.archive",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"deals_revenue": {
 		"description": "Recurring revenue projections for deals"
 	},
