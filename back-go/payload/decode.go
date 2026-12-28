@@ -271,6 +271,7 @@ type field struct {
 	index    []int
 	name     string
 	required bool
+	omitted  bool
 }
 
 type shape struct {
@@ -314,7 +315,7 @@ func (b *shape) add(kind reflect.Type, within []int) {
 		free := declared.Type.Kind() == reflect.Pointer || strings.Contains(options, "default") ||
 			reflect.PointerTo(declared.Type).Implements(optionalType)
 		b.byName[name] = len(b.fields)
-		b.fields = append(b.fields, field{index: append(slices.Clone(within), index), name: name, required: !free})
+		b.fields = append(b.fields, field{index: append(slices.Clone(within), index), name: name, required: !free, omitted: strings.Contains(options, "omitempty")})
 		b.names = append(b.names, name)
 	}
 }
@@ -352,7 +353,9 @@ func (s *scanner) object(target reflect.Value, found any) error {
 		if field.required {
 			return &dataError{message: "missing field `" + field.name + "`" + s.place(s.at)}
 		}
-		empty(target.FieldByIndex(field.index))
+		if !field.omitted {
+			empty(target.FieldByIndex(field.index))
+		}
 	}
 	return nil
 }
@@ -412,7 +415,7 @@ func empty(target reflect.Value) {
 	case reflect.Struct:
 		setDefaults(target)
 		for _, inner := range shapeOf(target.Type()).fields {
-			if !inner.required {
+			if !inner.required && !inner.omitted {
 				empty(target.FieldByIndex(inner.index))
 			}
 		}
