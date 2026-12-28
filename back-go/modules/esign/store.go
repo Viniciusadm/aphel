@@ -166,8 +166,8 @@ func requestsIn(ctx context.Context, statuses []string, search string, offset, l
 	}
 	where := database.NewStatement("WHERE status IN ").AddList(statuses)
 	if search != "" {
-		like := database.Containing(search)
-		where.Add(" AND (file_name LIKE ? OR EXISTS (SELECT 1 FROM esign_signers s WHERE s.request_id = esign_requests.id AND (s.name LIKE ? OR s.email LIKE ?)))", like, like, like)
+		where.Add(" AND (").AddLike("file_name", search).Add(" OR EXISTS (SELECT 1 FROM esign_signers s WHERE s.request_id = esign_requests.id AND (")
+		where.AddLike("s.name", search).Add(" OR ").AddLike("s.email", search).Add(")))")
 	}
 	count, err := database.SelectFirst(ctx, db, database.Value[int], database.NewStatement("SELECT COUNT(*) FROM esign_requests ").Append(where))
 	if err != nil || count == nil || *count <= offset {

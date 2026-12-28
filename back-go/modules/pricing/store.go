@@ -48,8 +48,7 @@ func (f *listFilter) statement(selected string) *database.Statement {
 		s.Add(" AND l.is_active = ?", *f.active)
 	}
 	if f.search != "" {
-		pattern := database.Containing(f.search)
-		s.Add(" AND (l.name LIKE ? OR l.`key` LIKE ?)", pattern, pattern)
+		s.Add(" AND (").AddLike("l.name", f.search).Add(" OR ").AddLike("l.`key`", f.search).Add(")")
 	}
 	return s
 }

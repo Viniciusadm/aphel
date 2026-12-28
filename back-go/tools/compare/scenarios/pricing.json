@@ -482,6 +482,65 @@
     },
     {
       "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 201,
+      "body": {
+        "name": "Promo 50% de_a! fim",
+        "description": " texto ",
+        "is_default": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=50%25",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=50%25%20de_a!",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=de_a",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=deXa",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=a!",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=a!!",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=a%5C",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=%25%25",
+      "expect": 200
+    },
+    {
+      "as": "admin",
       "method": "GET",
       "path": "/api/v1/pricing?search=%25",
       "expect": -1
