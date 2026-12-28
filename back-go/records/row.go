@@ -3,6 +3,7 @@ package records
 import (
 	"context"
 	"maps"
+	"reflect"
 	"slices"
 	"time"
 
@@ -81,8 +82,13 @@ func own(known *record.Field) bool { return known.Extension == nil }
 
 func writeRow(ctx context.Context, tx *database.Tx, draft *record.Draft, extra map[string]any) error {
 	entity := draft.Entity
+	var before record.Values
+	if draft.Mode == record.Updating && draft.Before != nil {
+		before = draft.Before.Values
+	}
 	columns, err := columnsOf(entity, draft.Values, func(known *record.Field) bool {
-		return own(known) && !known.Unavailable && (!known.ReadOnly || known.Contributed())
+		stored, given := before[known.Key]
+		return !(given && reflect.DeepEqual(stored, draft.Values[known.Key])) && own(known) && !known.Unavailable && (!known.ReadOnly || known.Contributed())
 	})
 	if err != nil {
 		return err

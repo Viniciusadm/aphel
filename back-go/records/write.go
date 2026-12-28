@@ -381,7 +381,10 @@ func (w *writing) store(ctx context.Context, tx *database.Tx, custom *fields.Pre
 	if persisted == nil {
 		return nil, fault.New(fault.Internal, "", "saved entity record is missing")
 	}
-	return write, w.announce(ctx, tx, write, persisted, custom.Changes())
+	if err := w.announce(ctx, tx, write, persisted, custom.Changes()); err != nil || write.Then == nil {
+		return write, err
+	}
+	return write, write.Then(ctx, tx, write)
 }
 
 func (w *writing) announce(ctx context.Context, tx *database.Tx, write *record.Write, persisted *record.Snapshot, custom []change.Field) error {

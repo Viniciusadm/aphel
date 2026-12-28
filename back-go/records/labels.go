@@ -3,9 +3,12 @@ package records
 import (
 	"context"
 	"encoding/json"
+	"maps"
+	"slices"
 	"strings"
 
 	"aphel/access"
+	"aphel/change"
 	"aphel/database"
 	"aphel/fault"
 	"aphel/fields"
@@ -58,6 +61,26 @@ func Labels(ctx context.Context, kind string, ids []string) (map[string]Label, e
 		return nil, err
 	}
 	return labels, name(ctx, set, visible, labels)
+}
+
+func LabelsOf(ctx context.Context, subjects []change.Ref) (map[change.Ref]Label, error) {
+	ids := map[string][]string{}
+	for _, subject := range subjects {
+		if !slices.Contains(ids[subject.Type], subject.ID) {
+			ids[subject.Type] = append(ids[subject.Type], subject.ID)
+		}
+	}
+	named := make(map[change.Ref]Label, len(subjects))
+	for _, kind := range slices.Sorted(maps.Keys(ids)) {
+		labels, err := Labels(ctx, kind, ids[kind])
+		if err != nil {
+			return nil, err
+		}
+		for id, label := range labels {
+			named[change.Ref{Type: kind, ID: id}] = label
+		}
+	}
+	return named, nil
 }
 
 func visibleAmong(ctx context.Context, entity *record.Entity, ids []string) ([]string, error) {

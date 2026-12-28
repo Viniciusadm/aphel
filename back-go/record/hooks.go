@@ -43,6 +43,7 @@ type Write struct {
 	Values  Values
 	Extra   any
 	Events  []string
+	Then    WriteHook
 }
 
 func (w *Write) Changed(field string) *change.Field {
