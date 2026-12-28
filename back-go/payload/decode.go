@@ -83,11 +83,10 @@ func (s *scanner) accept(target Accepting) error {
 		if following, _ := s.peek(); following == '}' {
 			s.at++
 		}
-		refused := &dataError{message: err.Error() + s.place(s.at)}
 		if misplaced, known := errors.AsType[*Misplaced](err); known {
-			refused.path = []string{misplaced.Key}
+			return &dataError{message: misplaced.Problem + s.place(s.at-1), path: []string{misplaced.Key}}
 		}
-		return refused
+		return &dataError{message: err.Error() + s.place(s.at)}
 	}
 	return nil
 }
