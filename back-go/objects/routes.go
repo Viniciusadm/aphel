@@ -164,11 +164,11 @@ func relationRoutes(r *httpapi.Group) {
 		if err != nil {
 			return err
 		}
-		added, err := joining(r, request.ID, add)
+		added, err := joining(r, request.ID, true)
 		return httpapi.Respond(w, http.StatusOK)(map[string]bool{"linked": added}, err)
 	})
 	r.Delete("/records/{record_type}/{record_id}/relations/{relation}/{target_id}", func(w http.ResponseWriter, r *http.Request) error {
-		_, err := joining(r, r.PathValue("target_id"), remove)
+		_, err := joining(r, r.PathValue("target_id"), false)
 		return httpapi.Done(w, err)
 	})
 }

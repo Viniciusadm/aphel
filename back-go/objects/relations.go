@@ -204,15 +204,21 @@ func related(ctx context.Context, kind, written, key string, page httpapi.Page) 
 	return append([]Related{}, found...), *total, err
 }
 
-type joiner func(ctx context.Context, tx *database.Tx, end *side, target *record.Entity, from, to string) (bool, error)
+func joining(r *http.Request, writtenTarget string, linked bool) (done bool, err error) {
+	return join(r.Context(), r.PathValue("record_type"), r.PathValue("record_id"), r.PathValue("relation"), writtenTarget, linked)
+}
 
-func joining(r *http.Request, writtenTarget string, apply joiner) (done bool, err error) {
-	ctx := r.Context()
-	s, err := openRecord(ctx, r.PathValue("record_type"), r.PathValue("record_id"))
+func Link(ctx context.Context, from change.Ref, relation, target string) error {
+	_, err := join(ctx, from.Type, from.ID, relation, target, true)
+	return err
+}
+
+func join(ctx context.Context, kind, id, relation, writtenTarget string, linked bool) (done bool, err error) {
+	s, err := openRecord(ctx, kind, id)
 	if err != nil {
 		return false, err
 	}
-	end, target, err := s.side(r.PathValue("relation"))
+	end, target, err := s.side(relation)
 	if err != nil {
 		return false, err
 	}
@@ -232,11 +238,15 @@ func joining(r *http.Request, writtenTarget string, apply joiner) (done bool, er
 		return false, unknown
 	}
 	from, to := end.ends(s.id, targetID)
+	apply := remove
+	if linked {
+		apply = add
+	}
 	err = s.db.Transaction(ctx, func(tx *database.Tx) error {
 		if done, err = apply(ctx, tx, end, target, from, to); err != nil || !done {
 			return err
 		}
-		return s.announce(ctx, tx, end, r.Method == http.MethodPost, targetID)
+		return s.announce(ctx, tx, end, linked, targetID)
 	})
 	return done, err
 }
