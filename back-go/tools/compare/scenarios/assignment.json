@@ -1,0 +1,2203 @@
+{
+  "name": "assignment",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/targets",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/assignments",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Vendas",
+        "permissions": [
+          {
+            "permission": "people.read",
+            "scope": "own"
+          },
+          {
+            "permission": "people.create",
+            "scope": "own"
+          },
+          {
+            "permission": "people.update",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "own": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{own}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "carla@compare.test",
+        "role_id": "{{own}}"
+      },
+      "save": {
+        "carla": "data.id",
+        "carla_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{carla_token}}",
+        "display_name": "Carla",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "davi@compare.test",
+        "role_id": "{{own}}"
+      },
+      "save": {
+        "davi": "data.id",
+        "davi_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "davi",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{davi_token}}",
+        "display_name": "Davi",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Norte",
+        "members": [
+          {
+            "user_id": "{{bento}}"
+          },
+          {
+            "user_id": "{{carla}}"
+          }
+        ]
+      },
+      "save": {
+        "t": "data.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/assignment/targets",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/assignment/assignments",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 403,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "name": " ",
+        "record_type": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "name": "a",
+        "record_type": "people.person",
+        "strategy": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "name": "R"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "name": "R",
+        "members": [
+          {
+            "user_id": "x"
+          },
+          {
+            "user_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+          },
+          {
+            "user_id": "{{bento}}",
+            "weight": 0
+          },
+          {
+            "user_id": "{{bento}}"
+          },
+          {
+            "user_id": "{{carla}}",
+            "weight": 101,
+            "away": true,
+            "away_from": "ontem",
+            "away_until": "2026-13-01"
+          },
+          {
+            "user_id": "{{davi}}",
+            "away_from": "2026-02-02T00:00:00Z",
+            "away_until": "2026-02-01T00:00:00-03:00"
+          }
+        ],
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "key": "1 a"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "name": "R",
+        "members": [
+          {
+            "user_id": "{{bento}}",
+            "zz": 1
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "name": "R",
+        "routing": {
+          "field": " ",
+          "routes": []
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "name": "R",
+        "routing": {
+          "field": "zz",
+          "routes": [
+            {
+              "values": [
+                " "
+              ],
+              "queue": true
+            },
+            {
+              "values": [
+                "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+              ],
+              "team_id": "x"
+            },
+            {
+              "values": [
+                "a"
+              ],
+              "team_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+              "user_ids": [
+                "x",
+                "{{bento}}",
+                "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+              ]
+            }
+          ],
+          "fallback": "none"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "name": "R",
+        "routing": {
+          "field": "source",
+          "routes": [],
+          "fallback": "field_team"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "name": "R",
+        "routing": {
+          "field": "source",
+          "routes": [
+            {
+              "values": [
+                "a"
+              ],
+              "team_id": "{{t}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "blank team",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 201,
+      "body": {
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "name": "R",
+        "routing": {
+          "field": "source",
+          "routes": [
+            {
+              "values": [
+                "a"
+              ],
+              "team_id": " "
+            }
+          ],
+          "fallback": "none"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "record_type": "zz",
+        "strategy": "weighted"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 422,
+      "body": {
+        "name": "n",
+        "record_type": "notes.note",
+        "strategy": "weighted"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 201,
+      "body": {
+        "name": " Rodízio ",
+        "description": " Todos ",
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "members": [
+          {
+            "user_id": "{{bento}}"
+          },
+          {
+            "user_id": "{{carla}}",
+            "weight": 3
+          },
+          {
+            "user_id": "{{davi}}",
+            "away": true,
+            "away_from": "2026-01-01T03:00:00-03:00"
+          }
+        ]
+      },
+      "save": {
+        "r": "data.id",
+        "v": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 201,
+      "body": {
+        "name": "Rodízio",
+        "record_type": "people.person",
+        "strategy": "weighted",
+        "members": [
+          {
+            "user_id": "{{bento}}"
+          },
+          {
+            "user_id": "{{carla}}",
+            "weight": 3
+          },
+          {
+            "user_id": "{{davi}}",
+            "away": true,
+            "away_from": "2026-01-01T03:00:00-03:00"
+          }
+        ],
+        "is_active": false
+      },
+      "save": {
+        "we": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 409,
+      "body": {
+        "name": "Outra",
+        "key": "rodizio",
+        "record_type": "people.person",
+        "strategy": "weighted",
+        "members": [
+          {
+            "user_id": "{{bento}}"
+          },
+          {
+            "user_id": "{{carla}}",
+            "weight": 3
+          },
+          {
+            "user_id": "{{davi}}",
+            "away": true,
+            "away_from": "2026-01-01T03:00:00-03:00"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 201,
+      "body": {
+        "name": "Rotas",
+        "key": "routes",
+        "record_type": "people.person",
+        "strategy": "round_robin",
+        "routing": {
+          "field": "source",
+          "routes": [
+            {
+              "values": [
+                " Site ",
+                "chat"
+              ],
+              "user_ids": [
+                "{{davi}}",
+                "{{davi}}"
+              ]
+            },
+            {
+              "values": [
+                "feira"
+              ],
+              "team_id": "{{t}}"
+            },
+            {
+              "values": [
+                "fila"
+              ],
+              "team_id": "{{t}}",
+              "queue": true
+            }
+          ],
+          "fallback": "none"
+        }
+      },
+      "save": {
+        "ro": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules",
+      "expect": 201,
+      "body": {
+        "name": "Tarefas",
+        "record_type": "tasks.task",
+        "strategy": "least_loaded",
+        "members": [
+          {
+            "user_id": "{{bento}}"
+          },
+          {
+            "user_id": "{{carla}}",
+            "weight": 3
+          },
+          {
+            "user_id": "{{davi}}",
+            "away": true,
+            "away_from": "2026-01-01T03:00:00-03:00"
+          }
+        ]
+      },
+      "save": {
+        "ta": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules?record_type=people.person&active=true&per_page=1",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules?active=x",
+      "expect": 400
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules?per_page=0",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules/{{r}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{r}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{r}}",
+      "expect": 409,
+      "body": {
+        "name": "Z"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{r}}",
+      "expect": 409,
+      "body": {
+        "key": "routes"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{r}}",
+      "expect": 422,
+      "body": {
+        "members": [],
+        "name": ""
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{r}}",
+      "expect": 200,
+      "body": {
+        "name": "Rodízio geral",
+        "key": "geral",
+        "description": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{we}}",
+      "expect": 200,
+      "body": {
+        "is_active": true,
+        "members": [
+          {
+            "user_id": "{{bento}}",
+            "weight": 1
+          },
+          {
+            "user_id": "{{carla}}",
+            "weight": 3
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{ro}}",
+      "expect": 200,
+      "body": {
+        "routing": null,
+        "members": [
+          {
+            "user_id": "{{bento}}"
+          },
+          {
+            "user_id": "{{carla}}",
+            "weight": 3
+          },
+          {
+            "user_id": "{{davi}}",
+            "away": true,
+            "away_from": "2026-01-01T03:00:00-03:00"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{ro}}",
+      "expect": 200,
+      "body": {
+        "routing": {
+          "field": "source",
+          "routes": [
+            {
+              "values": [
+                " Site ",
+                "chat"
+              ],
+              "user_ids": [
+                "{{davi}}",
+                "{{davi}}"
+              ]
+            },
+            {
+              "values": [
+                "feira"
+              ],
+              "team_id": "{{t}}"
+            },
+            {
+              "values": [
+                "fila"
+              ],
+              "team_id": "{{t}}",
+              "queue": true
+            }
+          ],
+          "fallback": "none"
+        },
+        "members": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/x",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{r}}",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{r}}/simulate",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{r}}/simulate",
+      "expect": 422,
+      "body": {
+        "count": 0
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{r}}/simulate",
+      "expect": 422,
+      "body": {
+        "count": 51
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{r}}/simulate",
+      "expect": 422,
+      "body": {
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{we}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 8
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/x/simulate",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{r}}/simulate",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{ro}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 3,
+        "values": {
+          "source": "site"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{ro}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 3,
+        "values": {
+          "source": [
+            "CHAT"
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{ro}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 3,
+        "values": {
+          "source": {
+            "value": "feira"
+          }
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{ro}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 3,
+        "values": {
+          "source": "fila"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{ro}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 3,
+        "values": {
+          "source": "zz"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{ro}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 3,
+        "values": {
+          "source": null
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{ro}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 3,
+        "values": {
+          "source": 3
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{ro}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 3,
+        "values": {
+          "source": true
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "expect": 201,
+      "body": {
+        "title": "Ligar",
+        "owner_id": "{{bento}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "expect": 201,
+      "body": {
+        "title": "Ligar 2",
+        "owner_id": "{{bento}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "expect": 201,
+      "body": {
+        "title": "Ligar 3",
+        "owner_id": "{{carla}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{ta}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 5
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/automations/catalog",
+      "expect": -1
+    },
+    {
+      "name": "nada",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": -1,
+      "body": {
+        "name": "nada",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": ""
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "chave",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": -1,
+      "body": {
+        "name": "chave",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": "{{r}}",
+                "zz": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "campo",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": -1,
+      "body": {
+        "name": "campo",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": "{{r}}",
+                "field": "full_name"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "campo zz",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": -1,
+      "body": {
+        "name": "campo zz",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": "{{r}}",
+                "field": "zz"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "outra",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": -1,
+      "body": {
+        "name": "outra",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": "{{ta}}"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "sumida",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": -1,
+      "body": {
+        "name": "sumida",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "texto",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": -1,
+      "body": {
+        "name": "texto",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": "x"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "vale",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": 201,
+      "body": {
+        "name": "vale",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": "{{r}}"
+              }
+            }
+          ]
+        }
+      },
+      "save": {
+        "au": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations/{{au}}/publish",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations/{{au}}/activate",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Ana",
+        "source": "site"
+      },
+      "save": {
+        "p1": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations/{{au}}/dry-run",
+      "expect": 200,
+      "body": {
+        "record_id": "{{p1}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{p1}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Bia"
+      },
+      "save": {
+        "p2": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{p2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations/{{au}}/pause",
+      "expect": -1
+    },
+    {
+      "name": "peso",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": 201,
+      "body": {
+        "name": "peso",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": "{{we}}"
+              }
+            }
+          ]
+        }
+      },
+      "save": {
+        "au": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations/{{au}}/publish",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations/{{au}}/activate",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Caio 0"
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{q}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Caio 1"
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{q}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Caio 2"
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{q}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations/{{au}}/pause",
+      "expect": -1
+    },
+    {
+      "name": "rotas",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations",
+      "expect": 201,
+      "body": {
+        "name": "rotas",
+        "record_type": "people.person",
+        "trigger": {
+          "type": "record.created"
+        },
+        "definition": {
+          "start": "a",
+          "steps": [
+            {
+              "id": "a",
+              "type": "action",
+              "action": "assign_by_rule",
+              "config": {
+                "rule_id": "{{ro}}"
+              }
+            }
+          ]
+        }
+      },
+      "save": {
+        "au": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations/{{au}}/publish",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/automations/{{au}}/activate",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Rota site",
+        "source": "site"
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{q}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Rota feira",
+        "source": "feira"
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{q}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Rota fila",
+        "source": "fila"
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{q}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Rota zz",
+        "source": "zz"
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/people/{{q}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/assignment/rules/{{ro}}",
+      "expect": 200,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Inativa",
+        "source": "site"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/automations/{{au}}/runs",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/assignments",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/assignments?rule_id={{r}}&source=automation&record_type=people.person&user_id={{bento}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/assignments?rule_id=x&user_id=y",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/assignments?source=zz",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/assignments?per_page=2&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/assignment/rules/{{we}}/simulate",
+      "expect": 200,
+      "body": {
+        "count": 5
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "assignment_rules"
+        ]
+      }
+    },
+    {
+      "name": "issues",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "assignment_rules": [
+              {
+                "key": "1x",
+                "name": "",
+                "record_type": "zz",
+                "strategy": "zz",
+                "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              },
+              {
+                "key": "a",
+                "name": "A",
+                "record_type": "notes.note",
+                "strategy": "weighted",
+                "members": [
+                  {
+                    "email": "x"
+                  },
+                  {
+                    "email": "b@x.y",
+                    "weight": 0
+                  },
+                  {
+                    "email": " B@x.y"
+                  }
+                ],
+                "routing": {
+                  "field": " ",
+                  "fallback": "zz",
+                  "routes": [
+                    {
+                      "values": []
+                    },
+                    {
+                      "values": [
+                        " "
+                      ],
+                      "users": [
+                        "a@b.c"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "a",
+                "name": "A",
+                "record_type": "people.person",
+                "strategy": "weighted",
+                "routing": {
+                  "field": "source",
+                  "routes": []
+                }
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "assignment_rules": {}
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unknown",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "assignment_rules": [
+              {
+                "zz": 1
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "empty",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "assignment_rules": []
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "one",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "assignment_rules": [
+              {
+                "key": "geral",
+                "name": "Geral",
+                "record_type": "people.person",
+                "strategy": "least_loaded",
+                "members": [
+                  {
+                    "email": "BENTO@compare.test",
+                    "weight": 2
+                  },
+                  {
+                    "email": "davi@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "nova",
+                "name": "Nova",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "members": [
+                  {
+                    "email": "fora@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "times",
+                "name": "Times",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "routing": {
+                  "field": "source",
+                  "fallback": "none",
+                  "routes": [
+                    {
+                      "values": [
+                        "a"
+                      ],
+                      "team": " norte ",
+                      "queue": true
+                    },
+                    {
+                      "values": [
+                        "b"
+                      ],
+                      "team": "Sul"
+                    },
+                    {
+                      "values": [
+                        "c"
+                      ],
+                      "users": [
+                        "carla@compare.test"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "assignment_rules": [
+              {
+                "key": "geral",
+                "name": "Geral",
+                "record_type": "people.person",
+                "strategy": "least_loaded",
+                "members": [
+                  {
+                    "email": "BENTO@compare.test",
+                    "weight": 2
+                  },
+                  {
+                    "email": "davi@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "nova",
+                "name": "Nova",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "members": [
+                  {
+                    "email": "fora@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "times",
+                "name": "Times",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "routing": {
+                  "field": "source",
+                  "fallback": "none",
+                  "routes": [
+                    {
+                      "values": [
+                        "a"
+                      ],
+                      "team": " norte ",
+                      "queue": true
+                    },
+                    {
+                      "values": [
+                        "b"
+                      ],
+                      "team": "Sul"
+                    },
+                    {
+                      "values": [
+                        "c"
+                      ],
+                      "users": [
+                        "carla@compare.test"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "depois",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "assignment_rules": [
+              {
+                "key": "geral",
+                "name": "Geral",
+                "record_type": "people.person",
+                "strategy": "least_loaded",
+                "members": [
+                  {
+                    "email": "BENTO@compare.test",
+                    "weight": 2
+                  },
+                  {
+                    "email": "davi@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "nova",
+                "name": "Nova",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "members": [
+                  {
+                    "email": "fora@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "times",
+                "name": "Times",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "routing": {
+                  "field": "source",
+                  "fallback": "none",
+                  "routes": [
+                    {
+                      "values": [
+                        "a"
+                      ],
+                      "team": " norte ",
+                      "queue": true
+                    },
+                    {
+                      "values": [
+                        "b"
+                      ],
+                      "team": "Sul"
+                    },
+                    {
+                      "values": [
+                        "c"
+                      ],
+                      "users": [
+                        "carla@compare.test"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "assignment_rules": [
+              {
+                "key": "geral",
+                "name": "Geral",
+                "record_type": "people.person",
+                "strategy": "least_loaded",
+                "members": [
+                  {
+                    "email": "BENTO@compare.test",
+                    "weight": 2
+                  },
+                  {
+                    "email": "davi@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "nova",
+                "name": "Nova",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "members": [
+                  {
+                    "email": "fora@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "times",
+                "name": "Times",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "routing": {
+                  "field": "source",
+                  "fallback": "none",
+                  "routes": [
+                    {
+                      "values": [
+                        "a"
+                      ],
+                      "team": " norte ",
+                      "queue": true
+                    },
+                    {
+                      "values": [
+                        "b"
+                      ],
+                      "team": "Sul"
+                    },
+                    {
+                      "values": [
+                        "c"
+                      ],
+                      "users": [
+                        "carla@compare.test"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}",
+        "decisions": {
+          "assignment_rules:assignment.rule:nova": "apply",
+          "assignment_rules:assignment.rule:times": "apply"
+        }
+      }
+    },
+    {
+      "name": "again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "assignment_rules": [
+              {
+                "key": "geral",
+                "name": "Geral",
+                "record_type": "people.person",
+                "strategy": "least_loaded",
+                "members": [
+                  {
+                    "email": "BENTO@compare.test",
+                    "weight": 2
+                  },
+                  {
+                    "email": "davi@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "nova",
+                "name": "Nova",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "members": [
+                  {
+                    "email": "fora@compare.test"
+                  }
+                ]
+              },
+              {
+                "key": "times",
+                "name": "Times",
+                "record_type": "people.person",
+                "strategy": "round_robin",
+                "routing": {
+                  "field": "source",
+                  "fallback": "none",
+                  "routes": [
+                    {
+                      "values": [
+                        "a"
+                      ],
+                      "team": " norte ",
+                      "queue": true
+                    },
+                    {
+                      "values": [
+                        "b"
+                      ],
+                      "team": "Sul"
+                    },
+                    {
+                      "values": [
+                        "c"
+                      ],
+                      "users": [
+                        "carla@compare.test"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/assignment/rules",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "assignment_rules"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/assignment/rules/{{r}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/assignment/rules/{{r}}",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/assignment/rules/{{we}}",
+      "expect": 403
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

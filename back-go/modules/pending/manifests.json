@@ -23,24 +23,6 @@
 			}
 		]
 	},
-	"assignment": {
-		"description": "Record assignment rules (round robin, weighted, least loaded, routing by field)",
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create lead distribution",
-				"file": "0001_create_assignment.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "assignment.manage",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"assistant": {
 		"description": "An AI assistant for the organization's members on an internal Telegram bot: they link their Telegram account and look up or change Aphel data in plain language, with their own permissions and a confirmation before every change. It is separate from the customer channels of the inbox",
 		"permission_labels": [

@@ -59,12 +59,6 @@ var Modules = []module.Module{
 		Key: "reports", Name: "Reports", Required: false,
 	},
 	{
-		Key: "assignment", Name: "Assignment", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "assignment.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "telephony", Name: "Calls", Required: false,
 		Requires: []string{"tasks", "people", "saved_views"},
 	},
