@@ -1,0 +1,1813 @@
+{
+  "name": "pricing",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "catalog_items.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Dono",
+        "permissions": [
+          {
+            "permission": "catalog_items.read",
+            "scope": "own"
+          },
+          {
+            "permission": "catalog_items.update",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "own": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "carla@compare.test",
+        "role_id": "{{own}}"
+      },
+      "save": {
+        "carla": "data.id",
+        "carla_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{carla_token}}",
+        "display_name": "Carla",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 200,
+      "body": {
+        "currencies": [
+          "USD"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Plano",
+        "code": "PLA",
+        "price": "100"
+      },
+      "save": {
+        "p": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Suporte",
+        "code": "SUP",
+        "price": "50.5"
+      },
+      "save": {
+        "q": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Dólar",
+        "code": "DOL",
+        "price": "10",
+        "currency": "USD"
+      },
+      "save": {
+        "u": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Sem código",
+        "price": "7"
+      },
+      "save": {
+        "n": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Kit",
+        "code": "KIT",
+        "price": "140"
+      },
+      "save": {
+        "k": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Alfa"
+      },
+      "save": {
+        "o": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Beta"
+      },
+      "save": {
+        "o2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Gama"
+      },
+      "save": {
+        "o3": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 201,
+      "body": {
+        "record_type": "organizations.organization",
+        "name": "Betas",
+        "filter": {
+          "field": "name",
+          "operator": "eq",
+          "value": "Beta"
+        }
+      },
+      "save": {
+        "sg": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/segments",
+      "expect": 201,
+      "body": {
+        "record_type": "people.person",
+        "name": "Gente",
+        "filter": {
+          "field": "name",
+          "operator": "is_not_empty"
+        }
+      },
+      "save": {
+        "sp": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 422,
+      "body": {
+        "name": " ",
+        "currency": "zz",
+        "key": "1a",
+        "applies_to": "segment",
+        "valid_from": "x",
+        "valid_to": "2026-13-01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 422,
+      "body": {
+        "name": "A",
+        "applies_to": "todos"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 422,
+      "body": {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "currency": "EUR",
+        "applies_to": "organizations",
+        "company_ids": [
+          "x",
+          "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 422,
+      "body": {
+        "name": "A",
+        "applies_to": "segment",
+        "segment_id": "{{sp}}",
+        "is_default": true,
+        "valid_from": "2026-02-01",
+        "valid_to": "2026-01-01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 422,
+      "body": {
+        "name": "A",
+        "segment_id": "zz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 422,
+      "body": {
+        "name": "A",
+        "segment_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 403,
+      "body": {
+        "name": "X"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 403,
+      "body": {
+        "name": "X"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 201,
+      "body": {
+        "name": " Atacado Geral ",
+        "description": " texto ",
+        "is_default": true
+      },
+      "save": {
+        "a": "data.id",
+        "va": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 201,
+      "body": {
+        "name": "Atacado geral"
+      },
+      "save": {
+        "a2": "data.id",
+        "va2": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 409,
+      "body": {
+        "name": "A",
+        "key": "atacado_geral"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 201,
+      "body": {
+        "name": "Padrão novo",
+        "is_default": true,
+        "key": "novo"
+      },
+      "save": {
+        "b": "data.id",
+        "vb": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 201,
+      "body": {
+        "name": "Dólar",
+        "currency": "usd",
+        "is_default": true
+      },
+      "save": {
+        "d": "data.id",
+        "vd": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 201,
+      "body": {
+        "name": "Da Alfa",
+        "valid_from": "2026-01-01"
+      },
+      "save": {
+        "c": "data.id",
+        "vc": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 201,
+      "body": {
+        "name": "Segmento",
+        "applies_to": "segment",
+        "segment_id": "{{sg}}",
+        "company_ids": [
+          "{{o}}"
+        ]
+      },
+      "save": {
+        "g": "data.id",
+        "vg": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/pricing",
+      "expect": 201,
+      "body": {
+        "name": "Vencida",
+        "valid_to": "2020-01-01"
+      },
+      "save": {
+        "z": "data.id",
+        "vz": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?currency=usd",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?active=true&per_page=2&page=2",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=geral",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?search=%25",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?active=x",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing?currency=%20",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pricing",
+      "expect": 200
+    },
+    {
+      "as": "carla",
+      "method": "GET",
+      "path": "/api/v1/pricing",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pricing/{{c}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 200,
+      "body": {
+        "name": "Atacado Geral"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 200,
+      "body": {
+        "name": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 422,
+      "body": {
+        "name": ""
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 409,
+      "body": {
+        "name": "y"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 200,
+      "body": {
+        "name": "Atacado",
+        "description": null,
+        "is_default": true,
+        "is_active": false
+      },
+      "headers": {
+        "If-Match": "{{va}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 409,
+      "body": {
+        "key": "novo"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 200,
+      "body": {
+        "key": "atacado"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 200,
+      "body": {
+        "is_active": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{c}}",
+      "expect": 200,
+      "body": {
+        "company_ids": [
+          "{{o}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{c}}",
+      "expect": 200,
+      "body": {
+        "applies_to": "all"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{c}}",
+      "expect": 422,
+      "body": {
+        "applies_to": "organizations"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{c}}",
+      "expect": 200,
+      "body": {
+        "valid_to": "2027-12-31"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{c}}",
+      "expect": 500,
+      "body": {
+        "applies_to": "organizations",
+        "company_ids": [
+          "{{o}}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{c}}",
+      "expect": 200,
+      "body": {
+        "valid_from": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{g}}",
+      "expect": 422,
+      "body": {
+        "segment_id": null
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 403,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 422,
+      "body": {
+        "items": [
+          {
+            "product_id": "x",
+            "unit_price": "-1",
+            "min_quantity": 0
+          },
+          {
+            "product_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+            "unit_price": "abc"
+          },
+          {
+            "product_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+            "unit_price": 1
+          },
+          {
+            "product_id": "{{p}}",
+            "unit_price": 1
+          },
+          {
+            "product_id": "{{p}}",
+            "unit_price": 2,
+            "min_quantity": "1.0"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 422,
+      "body": {
+        "items": [
+          {
+            "product_id": "{{p}}"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 200,
+      "body": {
+        "items": [
+          {
+            "product_id": "{{q}}",
+            "unit_price": "45.5"
+          },
+          {
+            "product_id": "{{p}}",
+            "unit_price": 90,
+            "min_quantity": 10
+          },
+          {
+            "product_id": "{{p}}",
+            "unit_price": "95.00",
+            "min_quantity": null
+          },
+          {
+            "product_id": "{{n}}",
+            "unit_price": "6"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 200,
+      "body": {
+        "items": [
+          {
+            "product_id": "{{p}}",
+            "unit_price": 95
+          },
+          {
+            "product_id": "{{q}}",
+            "unit_price": "45.50"
+          },
+          {
+            "product_id": "{{p}}",
+            "unit_price": "90",
+            "min_quantity": "10"
+          },
+          {
+            "product_id": "{{n}}",
+            "unit_price": "6"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 409,
+      "body": {
+        "items": [
+          {
+            "product_id": "{{q}}",
+            "unit_price": "45"
+          }
+        ]
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 200,
+      "body": {
+        "items": [
+          {
+            "product_id": "{{p}}",
+            "unit_price": 95
+          },
+          {
+            "product_id": "{{p}}",
+            "unit_price": "88",
+            "min_quantity": "10"
+          },
+          {
+            "product_id": "{{q}}",
+            "unit_price": "45.50"
+          },
+          {
+            "product_id": "{{n}}",
+            "unit_price": "6"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{c}}/items",
+      "expect": 200,
+      "body": {
+        "items": [
+          {
+            "product_id": "{{p}}",
+            "unit_price": 70
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{g}}/items",
+      "expect": 200,
+      "body": {
+        "items": [
+          {
+            "product_id": "{{p}}",
+            "unit_price": 60
+          }
+        ]
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 403,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pricing/{{a}}/items",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/items",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/discount-limits",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pricing/discount-limits",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/discount-limits",
+      "expect": 200,
+      "body": {
+        "limits": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/discount-limits",
+      "expect": 422,
+      "body": {
+        "limits": [
+          {
+            "role_id": "x"
+          },
+          {
+            "role_id": "{{reader}}",
+            "max_discount_percent": "101"
+          },
+          {
+            "role_id": "{{own}}",
+            "max_discount_percent": 5
+          },
+          {
+            "role_id": "{{own}}"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/discount-limits",
+      "expect": 200,
+      "body": {
+        "limits": [
+          {
+            "role_id": "{{own}}",
+            "max_discount_percent": "12.50"
+          },
+          {
+            "role_id": "{{reader}}",
+            "max_discount_percent": 0
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/discount-limits",
+      "expect": 200,
+      "body": {
+        "limits": [
+          {
+            "role_id": "{{own}}",
+            "max_discount_percent": 12.5
+          },
+          {
+            "role_id": "{{reader}}",
+            "max_discount_percent": " "
+          }
+        ]
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/pricing/discount-limits",
+      "expect": 403,
+      "body": {
+        "limits": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/discount-limits",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/items/x/bundle",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f/bundle",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 422,
+      "body": {
+        "pricing": "sum",
+        "components": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 422,
+      "body": {
+        "pricing": "soma",
+        "components": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 422,
+      "body": {
+        "pricing": "sum",
+        "components": [
+          {
+            "product_id": "{{k}}",
+            "quantity": 1
+          },
+          {
+            "product_id": "x",
+            "quantity": "0"
+          },
+          {
+            "product_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+            "quantity": 1
+          },
+          {
+            "product_id": "{{u}}",
+            "quantity": 1
+          },
+          {
+            "product_id": "{{p}}",
+            "quantity": 1
+          },
+          {
+            "product_id": "{{p}}",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 200,
+      "body": {
+        "pricing": "sum",
+        "components": [
+          {
+            "product_id": "{{p}}",
+            "quantity": "1.5"
+          },
+          {
+            "product_id": "{{q}}",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 200,
+      "body": {
+        "pricing": "sum",
+        "components": [
+          {
+            "product_id": "{{p}}",
+            "quantity": "1.50"
+          },
+          {
+            "product_id": "{{q}}",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 409,
+      "body": {
+        "pricing": "fixed",
+        "components": [
+          {
+            "product_id": "{{p}}",
+            "quantity": 10
+          },
+          {
+            "product_id": "{{u}}",
+            "quantity": 2
+          }
+        ]
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/items/{{k}}/bundle?price_list_id={{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/items/{{k}}/bundle?price_list_id=x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/items/{{k}}/bundle?price_list_id=0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/items/{{k}}/bundle?price_list_id={{z}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 200,
+      "body": {
+        "pricing": "fixed",
+        "components": [
+          {
+            "product_id": "{{p}}",
+            "quantity": 10
+          },
+          {
+            "product_id": "{{u}}",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/items/{{k}}/bundle?price_list_id={{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{p}}/bundle",
+      "expect": 409,
+      "body": {
+        "pricing": "sum",
+        "components": [
+          {
+            "product_id": "{{q}}",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{n}}/bundle",
+      "expect": 422,
+      "body": {
+        "pricing": "sum",
+        "components": [
+          {
+            "product_id": "{{k}}",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 403,
+      "body": {
+        "pricing": "sum",
+        "components": []
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "price_lists",
+          "discount_limits"
+        ]
+      }
+    },
+    {
+      "name": "issues",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": [
+              {
+                "key": "1x",
+                "name": "",
+                "currency": "r",
+                "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "valid_from": "x",
+                "valid_to": "y",
+                "items": [
+                  {
+                    "product_code": " ",
+                    "unit_price": "x",
+                    "min_quantity": "0"
+                  }
+                ]
+              },
+              {
+                "key": "a",
+                "name": "A",
+                "currency": "BRL",
+                "is_default": true,
+                "valid_from": "2026-02-01",
+                "valid_to": "2026-01-01"
+              },
+              {
+                "key": "a",
+                "name": "A",
+                "currency": "brl",
+                "is_default": true,
+                "items": [
+                  {
+                    "product_code": "PLA",
+                    "unit_price": "1"
+                  },
+                  {
+                    "product_code": "PLA",
+                    "unit_price": "2",
+                    "min_quantity": "1.0"
+                  }
+                ]
+              }
+            ],
+            "discount_limits": [
+              {
+                "role": " "
+              },
+              {
+                "role": "member",
+                "max_discount_percent": "101"
+              },
+              {
+                "role": "member",
+                "max_discount_percent": null
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "missing",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": [
+              {
+                "key": "a"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": {
+              "a": 1
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "empty",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": [],
+            "discount_limits": []
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unknown",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": [
+              {
+                "key": "a",
+                "name": "A",
+                "currency": "BRL",
+                "zz": 1
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "one",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": [
+              {
+                "key": "atacado",
+                "name": "Atacado novo",
+                "currency": "BRL",
+                "items": [
+                  {
+                    "product_code": "PLA",
+                    "unit_price": "91"
+                  },
+                  {
+                    "product_code": "NADA",
+                    "unit_price": "1"
+                  }
+                ]
+              },
+              {
+                "key": "nova",
+                "name": "Nova",
+                "currency": "USD",
+                "is_default": true,
+                "items": [
+                  {
+                    "product_code": "DOL",
+                    "unit_price": "9",
+                    "min_quantity": "3"
+                  }
+                ]
+              },
+              {
+                "key": "euro",
+                "name": "Euro",
+                "currency": "EUR"
+              },
+              {
+                "key": "da_alfa",
+                "name": "Da Alfa",
+                "currency": "BRL",
+                "is_default": true,
+                "items": [
+                  {
+                    "product_code": "PLA",
+                    "unit_price": "70"
+                  }
+                ]
+              }
+            ],
+            "discount_limits": [
+              {
+                "role": "member",
+                "max_discount_percent": "10.50"
+              },
+              {
+                "role": "nada",
+                "max_discount_percent": "1"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": [
+              {
+                "key": "atacado",
+                "name": "Atacado novo",
+                "currency": "BRL",
+                "items": [
+                  {
+                    "product_code": "PLA",
+                    "unit_price": "91"
+                  },
+                  {
+                    "product_code": "NADA",
+                    "unit_price": "1"
+                  }
+                ]
+              },
+              {
+                "key": "nova",
+                "name": "Nova",
+                "currency": "USD",
+                "is_default": true,
+                "items": [
+                  {
+                    "product_code": "DOL",
+                    "unit_price": "9",
+                    "min_quantity": "3"
+                  }
+                ]
+              },
+              {
+                "key": "euro",
+                "name": "Euro",
+                "currency": "EUR"
+              },
+              {
+                "key": "da_alfa",
+                "name": "Da Alfa",
+                "currency": "BRL",
+                "is_default": true,
+                "items": [
+                  {
+                    "product_code": "PLA",
+                    "unit_price": "70"
+                  }
+                ]
+              }
+            ],
+            "discount_limits": [
+              {
+                "role": "member",
+                "max_discount_percent": "10.50"
+              },
+              {
+                "role": "nada",
+                "max_discount_percent": "1"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing",
+      "expect": 200
+    },
+    {
+      "name": "again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": [
+              {
+                "key": "atacado",
+                "name": "Atacado novo",
+                "currency": "BRL",
+                "items": [
+                  {
+                    "product_code": "PLA",
+                    "unit_price": "91"
+                  },
+                  {
+                    "product_code": "NADA",
+                    "unit_price": "1"
+                  }
+                ]
+              },
+              {
+                "key": "nova",
+                "name": "Nova",
+                "currency": "USD",
+                "is_default": true,
+                "items": [
+                  {
+                    "product_code": "DOL",
+                    "unit_price": "9",
+                    "min_quantity": "3"
+                  }
+                ]
+              },
+              {
+                "key": "euro",
+                "name": "Euro",
+                "currency": "EUR"
+              },
+              {
+                "key": "da_alfa",
+                "name": "Da Alfa",
+                "currency": "BRL",
+                "is_default": true,
+                "items": [
+                  {
+                    "product_code": "PLA",
+                    "unit_price": "70"
+                  }
+                ]
+              }
+            ],
+            "discount_limits": [
+              {
+                "role": "member",
+                "max_discount_percent": "10.50"
+              },
+              {
+                "role": "nada",
+                "max_discount_percent": "1"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/discount-limits",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "price_lists",
+          "discount_limits"
+        ]
+      }
+    },
+    {
+      "name": "with currency",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": [
+              {
+                "key": "moeda",
+                "name": "Moeda",
+                "currency": "EUR"
+              }
+            ],
+            "currencies": [
+              "EUR"
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "price_lists": [
+              {
+                "key": "moeda",
+                "name": "Moeda",
+                "currency": "EUR"
+              }
+            ],
+            "currencies": [
+              "EUR"
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pricing/items/{{k}}/bundle",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/segments/{{sg}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing/{{g}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/pricing/{{a}}",
+      "expect": 404
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/pricing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

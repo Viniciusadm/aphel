@@ -149,11 +149,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "pricing", Name: "Price lists", Required: false,
-		Requires: []string{"catalog_items"},
-		After:    []string{"organizations", "segments"},
-	},
-	{
 		Key: "quotes", Name: "Quotes", Required: false,
 		Extensions: []any{module.PublicPath("quote")},
 		Requires:   []string{"documents", "workflow", "deals"},

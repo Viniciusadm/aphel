@@ -388,24 +388,6 @@
 			}
 		]
 	},
-	"pricing": {
-		"description": "Price lists by currency, segment or company with validity periods and quantity tiers, product bundles and the maximum discount per role",
-		"tables": [
-			"price_lists",
-			"price_list_companies",
-			"price_list_items",
-			"product_bundle_components",
-			"product_bundles",
-			"role_discount_limits"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create price lists",
-				"file": "0001_create_price_lists.sql"
-			}
-		]
-	},
 	"google": {
 		"description": "Sign-in with Google, meeting sync with Google Calendar and Gmail mailboxes",
 		"settings": [
