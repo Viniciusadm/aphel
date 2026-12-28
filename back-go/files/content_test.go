@@ -95,3 +95,12 @@ func TestLinksExpireAndResistChanges(t *testing.T) {
 		t.Error("a changed link was accepted")
 	}
 }
+
+func TestAllowedRefusesUnknownContent(t *testing.T) {
+	if kind, err := Allowed([]byte("%PDF-1.4\n"), "a.pdf"); err != nil || kind != "application/pdf" {
+		t.Error(kind, err)
+	}
+	if _, err := Allowed([]byte("MZ\x00\x01\x02"), "a.exe"); err == nil {
+		t.Error("a program was accepted")
+	}
+}

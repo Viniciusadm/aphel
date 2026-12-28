@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"aphel/fault"
 )
 
 const (
@@ -127,6 +129,13 @@ func extension(name string) string {
 		return ""
 	}
 	return name[at+1:]
+}
+
+func Allowed(content []byte, name string) (string, error) {
+	if kind := detect(content, name); kind != refused {
+		return kind, nil
+	}
+	return "", fault.New(fault.Validation, CodeTypeNotAllowed, "this file type is not allowed")
 }
 
 func KindOf(content []byte, name string) string {

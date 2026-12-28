@@ -89,6 +89,12 @@ func assign(field reflect.Value, name, written string, present bool) error {
 	if !present {
 		return refused("missing field `" + name + "`")
 	}
+	if accepting, ok := field.Addr().Interface().(payload.Accepting); ok {
+		if err := accepting.Accept(written); err != nil {
+			return refused(name + ": " + err.Error())
+		}
+		return nil
+	}
 	switch field.Kind() {
 	case reflect.String:
 		if limited, ok := field.Interface().(payload.Choice); ok && !slices.Contains(limited.Choices(), written) {
