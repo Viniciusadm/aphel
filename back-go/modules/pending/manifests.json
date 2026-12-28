@@ -600,25 +600,6 @@
 			}
 		]
 	},
-	"followers": {
-		"description": "Following registered records and owner-provided events",
-		"tables": [
-			"record_followers",
-			"follower_settings"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create record followers",
-				"file": "0001_create_record_followers.sql"
-			},
-			{
-				"version": 2,
-				"description": "create follower settings and drop owner follows",
-				"file": "0002_create_follower_settings.sql"
-			}
-		]
-	},
 	"imports": {
 		"description": "CSV and XLSX imports with mapping, dry run, execution and retry of failed rows over the record type handlers",
 		"tables": [

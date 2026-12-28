@@ -144,9 +144,6 @@ var Modules = []module.Module{
 		Key: "favorites", Name: "Favorites", Required: false,
 	},
 	{
-		Key: "followers", Name: "Followers", Required: false,
-	},
-	{
 		Key: "dashboard", Name: "Dashboard", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "dashboard.manage_boards", RecordScoped: false},

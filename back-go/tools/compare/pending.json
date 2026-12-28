@@ -13,7 +13,6 @@
     "deals.team_notifications",
     "email.engagement",
     "email.reply_detection",
-    "followers.owners",
     "goals.owner_removed",
     "knowledge.index",
     "lifecycle.transitions",
