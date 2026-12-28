@@ -10,6 +10,7 @@ import (
 
 type Tenant struct {
 	ID     string
+	Slug   string
 	db     *database.DB
 	locals sync.Map
 }

@@ -118,7 +118,7 @@ func hitToken(r *http.Request, token string) (limit.Decision, error) {
 	if err != nil {
 		return limit.Decision{}, err
 	}
-	limiter := limit.Limiter{Scope: tokenLimitScope, Limit: config.Tokens.Limit, Window: config.Tokens.Every()}
+	limiter := limit.Limiter{Scope: tokenLimitScope, Limit: int(config.Tokens.Limit), Window: config.Tokens.Every()}
 	return limiter.Hit(r.Context(), auth.TokenDigest(token))
 }
 

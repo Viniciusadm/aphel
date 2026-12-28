@@ -65,13 +65,18 @@ func FromEnvironment() (Config, error) {
 			JobTimeout:        time.Duration(number("WORKER_JOB_TIMEOUT_SECS", 300, 0)) * time.Second,
 			SchedulerInterval: time.Duration(number("SCHEDULER_INTERVAL_SECS", 5, 0)) * time.Second,
 		},
-		Encryption: Encryption{Key: text("APP_ENCRYPTION_KEY"), Previous: list("APP_ENCRYPTION_PREVIOUS_KEYS")},
-		Outbound: Outbound{
-			AllowPrivateNetworks: enabled("WEBHOOKS_ALLOW_PRIVATE_NETWORKS", false),
-			Timeout:              10 * time.Second,
-		},
+		Encryption: EncryptionFromEnvironment(),
+		Outbound:   OutboundFromEnvironment(),
 	}
 	return loaded, loaded.validate()
+}
+
+func OutboundFromEnvironment() Outbound {
+	return Outbound{AllowPrivateNetworks: enabled("WEBHOOKS_ALLOW_PRIVATE_NETWORKS", false), Timeout: 10 * time.Second}
+}
+
+func EncryptionFromEnvironment() Encryption {
+	return Encryption{Key: text("APP_ENCRYPTION_KEY"), Previous: list("APP_ENCRYPTION_PREVIOUS_KEYS")}
 }
 
 func (c Config) MultiTenant() bool { return c.Control.DatabaseURL != "" }
@@ -123,4 +128,24 @@ func list(name string) []string {
 		}
 	}
 	return values
+}
+
+type Mail struct {
+	Host     string
+	Port     int
+	Security string
+	Username string
+	Password string
+	From     string
+}
+
+func MailFromEnvironment() Mail {
+	return Mail{
+		Host:     text("SMTP_HOST"),
+		Port:     number("SMTP_PORT", 0, 1),
+		Security: text("SMTP_SECURITY"),
+		Username: text("SMTP_USERNAME"),
+		Password: os.Getenv("SMTP_PASSWORD"),
+		From:     text("SMTP_FROM"),
+	}
 }

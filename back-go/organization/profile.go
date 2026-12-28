@@ -3,11 +3,19 @@ package organization
 import (
 	"context"
 
+	"github.com/google/uuid"
+
+	"aphel/change"
 	"aphel/database"
 	"aphel/tenant"
 )
 
-const defaultProduct = "Aphel"
+const (
+	DefaultColor   = "#4f46e5"
+	defaultProduct = "Aphel"
+
+	profileColumns = "name, logo_file_id, logo_dark_file_id, icon_file_id, login_image_file_id, branding, primary_color, locale, timezone, currency"
+)
 
 type Texts struct {
 	ProductName    *string `json:"product_name"`
@@ -15,8 +23,8 @@ type Texts struct {
 	LoginTagline   *string `json:"login_tagline"`
 	LoginSubline   *string `json:"login_subline"`
 	EmailSignature *string `json:"email_signature"`
-	HidePoweredBy  bool    `json:"hide_powered_by"`
-	HideDocs       bool    `json:"hide_docs"`
+	HidePoweredBy  bool    `json:"hide_powered_by,default"`
+	HideDocs       bool    `json:"hide_docs,default"`
 }
 
 type Brand struct {
@@ -54,25 +62,29 @@ func Find(ctx context.Context) (*Profile, error) {
 	if err != nil {
 		return nil, err
 	}
-	return database.First(ctx, db, scanProfile, "SELECT name, logo_file_id, logo_dark_file_id, icon_file_id, login_image_file_id, "+
-		"branding, primary_color, locale, timezone, currency FROM organization_settings WHERE id = 1")
+	return database.First(ctx, db, func(row database.Row) (found Profile, err error) {
+		return found, found.scan(row)
+	}, "SELECT "+profileColumns+" FROM organization_settings WHERE id = 1")
 }
 
-func scanProfile(row database.Row) (Profile, error) {
-	var found Profile
+func (p *Profile) scan(row database.Row, more ...any) error {
 	var texts database.Stored[Texts]
-	err := row.Scan(&found.Name, &found.Logo, &found.LogoDark, &found.Icon, &found.LoginImage,
-		&texts, &found.PrimaryColor, &found.Locale, &found.Timezone, &found.Currency)
-	found.Texts = texts.Value
-	found.Brand = found.brand()
-	return found, err
+	targets := []any{&p.Name, &p.Logo, &p.LogoDark, &p.Icon, &p.LoginImage, &texts, &p.PrimaryColor, &p.Locale, &p.Timezone, &p.Currency}
+	err := row.Scan(append(targets, more...)...)
+	p.Texts = texts.Value
+	p.Brand = p.brand()
+	return err
+}
+
+func (p *Profile) ProductName() string {
+	if p.Texts.ProductName == nil {
+		return defaultProduct
+	}
+	return *p.Texts.ProductName
 }
 
 func (p *Profile) brand() Brand {
-	product := defaultProduct
-	if p.Texts.ProductName != nil {
-		product = *p.Texts.ProductName
-	}
+	product := p.ProductName()
 	short := product
 	if p.Texts.ShortName != nil {
 		short = *p.Texts.ShortName
@@ -86,18 +98,20 @@ func (p *Profile) brand() Brand {
 		LoginSubline:     p.Texts.LoginSubline,
 		ShowPoweredBy:    !p.Texts.HidePoweredBy,
 		ShowDocs:         !p.Texts.HideDocs,
-		LogoURL:          image("logo", p.Logo),
-		LogoDarkURL:      image("logo-dark", p.LogoDark),
-		IconURL:          image("icon", p.Icon),
-		LoginImageURL:    image("login-image", p.LoginImage),
+		LogoURL:          ImagePath("logo", p.Logo),
+		LogoDarkURL:      ImagePath("logo-dark", p.LogoDark),
+		IconURL:          ImagePath("icon", p.Icon),
+		LoginImageURL:    ImagePath("login-image", p.LoginImage),
 		Custom:           product != defaultProduct,
 	}
 }
 
-func image(slug string, file *string) *string {
+func ImagePath(slug string, file *string) *string {
 	if file == nil {
 		return nil
 	}
 	path := "/api/v1/public/brand/" + slug + "?v=" + *file
 	return &path
 }
+
+func Ref() *change.Ref { return &change.Ref{Type: "organization", ID: uuid.Nil.String()} }

@@ -14,6 +14,8 @@ import (
 
 type Strict struct{}
 
+type Rest map[string]any
+
 type Optional[T any] struct {
 	Set   bool
 	Value *T
@@ -230,6 +232,7 @@ type shape struct {
 	byName map[string]int
 	names  []string
 	strict bool
+	rest   int
 }
 
 var shapes sync.Map
@@ -238,11 +241,15 @@ func shapeOf(kind reflect.Type) *shape {
 	if known, ok := shapes.Load(kind); ok {
 		return known.(*shape)
 	}
-	built := &shape{byName: map[string]int{}}
+	built := &shape{byName: map[string]int{}, rest: -1}
 	for index := range kind.NumField() {
 		declared := kind.Field(index)
 		if declared.Type == reflect.TypeFor[Strict]() {
 			built.strict = true
+			continue
+		}
+		if declared.Type == reflect.TypeFor[Rest]() {
+			built.rest = index
 			continue
 		}
 		name, options, _ := strings.Cut(declared.Tag.Get("json"), ",")
@@ -273,7 +280,10 @@ func (s *scanner) object(target reflect.Value, found any) error {
 	err := s.members(func(key string) error { return s.member(known, seen, key) }, func(key string) error {
 		position, ok := known.byName[key]
 		if !ok {
-			_, err := s.anything()
+			value, err := s.anything()
+			if known.rest >= 0 && err == nil {
+				remember(target.Field(known.rest), key, value)
+			}
 			return err
 		}
 		return under(key, s.decode(target.Field(known.fields[position].index)))
@@ -291,6 +301,13 @@ func (s *scanner) object(target reflect.Value, found any) error {
 		empty(target.Field(field.index))
 	}
 	return nil
+}
+
+func remember(rest reflect.Value, key string, value any) {
+	if rest.IsNil() {
+		rest.Set(reflect.ValueOf(Rest{}))
+	}
+	rest.Interface().(Rest)[key] = value
 }
 
 func (s *scanner) member(known *shape, seen []bool, key string) error {

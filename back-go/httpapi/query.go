@@ -190,3 +190,12 @@ func Paginate[T any](w http.ResponseWriter, page Page, rows []T) error {
 func AnswerPage[T any](w http.ResponseWriter, page Page, total int, rows []T) error {
 	return JSON(w, http.StatusOK, Paged[T]{append([]T{}, rows...), Meta{total, page.Number, page.Size}})
 }
+
+func PathNumber(r *http.Request, name string) (int, error) {
+	written := r.PathValue(name)
+	number, err := strconv.ParseUint(strings.TrimPrefix(written, "+"), 10, 32)
+	if err != nil {
+		return 0, &plainError{http.StatusBadRequest, "Invalid URL: Cannot parse `" + written + "` to a `u32`"}
+	}
+	return int(number), nil
+}

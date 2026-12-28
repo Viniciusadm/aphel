@@ -1,58 +1,139 @@
 package organization
 
 import (
+	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"maps"
 	"strings"
-	"sync"
 	"time"
 
-	"aphel/database"
-	"aphel/tenant"
+	"aphel/module"
+	"aphel/storage"
 )
 
 const (
-	configLifetime = 30 * time.Second
 	defaultBaseURL = "http://localhost:5173"
 	megabyte       = 1 << 20
 )
 
 type Config struct {
-	PublicBaseURL *string        `json:"public_base_url"`
-	MaxUploadMB   int64          `json:"max_upload_mb"`
-	Tokens        TokenLimits    `json:"api_tokens"`
-	Mounts        Mounts         `json:"mounts"`
-	Extensions    map[string]any `json:"-"`
+	PublicBaseURL *string          `json:"public_base_url"`
+	MaxUploadMB   uint64           `json:"max_upload_mb"`
+	Storage       storage.Settings `json:"storage"`
+	Mail          Mail             `json:"mail"`
+	Tokens        TokenLimits      `json:"api_tokens"`
+	Mounts        Mounts           `json:"mounts"`
+	Extensions    map[string]any   `json:"-"`
+	Profile       Profile          `json:"-"`
+}
+
+type Mail struct {
+	Host     *string `json:"host"`
+	Port     uint16  `json:"port"`
+	From     *string `json:"from"`
+	Username *string `json:"username"`
+	Security string  `json:"security"`
 }
 
 type TokenLimits struct {
-	Limit  int   `json:"limit"`
-	Window int64 `json:"window_secs"`
+	Limit  uint32 `json:"limit"`
+	Window uint64 `json:"window_secs"`
 }
 
-type Mounts struct {
-	App  AppMount  `json:"app"`
-	Site SiteMount `json:"site"`
+type ConfigExtension interface {
+	Default() (key string, value any)
+	Check(values map[string]any) []Violation
 }
 
-type AppMount struct {
-	BasePath string `json:"base_path"`
-}
+var ownMembers = []string{"public_base_url", "max_upload_mb", "storage", "mail", "api_tokens", "mounts"}
 
-type SiteMount struct {
-	BasePath      string   `json:"base_path"`
-	Host          *string  `json:"host"`
-	RedirectHosts []string `json:"redirect_hosts"`
-}
+func DefaultMail() Mail { return Mail{Port: 587, Security: "starttls"} }
 
 func defaults() Config {
 	return Config{
 		MaxUploadMB: 25,
+		Storage:     storage.Defaults(),
+		Mail:        DefaultMail(),
 		Tokens:      TokenLimits{Limit: 600, Window: 60},
-		Mounts:      Mounts{App: AppMount{BasePath: "/"}, Site: SiteMount{BasePath: "/s"}},
+		Mounts:      Mounts{App: AppMount{BasePath: "/"}, Site: SiteMount{BasePath: "/s", RedirectHosts: []string{}}},
+		Extensions:  map[string]any{},
 	}
+}
+
+func Defaults(ctx context.Context) (*Config, error) {
+	config := defaults()
+	return &config, config.complete(ctx)
+}
+
+func (c *Config) complete(ctx context.Context) error {
+	extensions, err := module.Extensions[ConfigExtension](ctx)
+	for _, extension := range extensions {
+		key, value := extension.Default()
+		if _, written := c.Extensions[key]; !written {
+			c.Extensions[key] = value
+		}
+	}
+	return err
+}
+
+func (c *Config) Completed(ctx context.Context) (*Config, error) {
+	completed := c.Clone()
+	return completed, completed.complete(ctx)
+}
+
+func (c *Config) Clone() *Config {
+	copied := *c
+	copied.Extensions = maps.Clone(c.Extensions)
+	return &copied
+}
+
+func parseConfig(ctx context.Context, stored []byte) (*Config, error) {
+	if len(stored) == 0 || bytes.Equal(bytes.TrimSpace(stored), []byte("null")) {
+		return Defaults(ctx)
+	}
+	config := defaults()
+	reader := json.NewDecoder(bytes.NewReader(stored))
+	reader.UseNumber()
+	if err := errors.Join(json.Unmarshal(stored, &config), reader.Decode(&config.Extensions)); err != nil {
+		slog.WarnContext(ctx, "invalid organization settings; using the defaults", "error", err)
+		return Defaults(ctx)
+	}
+	for _, name := range ownMembers {
+		delete(config.Extensions, name)
+	}
+	return &config, nil
+}
+
+func (c Config) MarshalJSON() ([]byte, error) {
+	type plain Config
+	own, err := json.Marshal(plain(c))
+	if err != nil || len(c.Extensions) == 0 {
+		return own, err
+	}
+	extensions, err := json.Marshal(c.Extensions)
+	if err != nil {
+		return nil, err
+	}
+	return JoinObjects(own, extensions), nil
+}
+
+func JoinObjects(first, second []byte) []byte {
+	if len(second) <= len("{}") {
+		return first
+	}
+	return append(append(bytes.TrimSuffix(first, []byte("}")), ','), second[1:]...)
+}
+
+func Extension[T any](c *Config, key string, target *T) error {
+	written, err := json.Marshal(c.Extensions[key])
+	if err != nil || bytes.Equal(written, []byte("null")) {
+		return err
+	}
+	return json.Unmarshal(written, target)
 }
 
 func (c *Config) BaseURL() string {
@@ -62,72 +143,35 @@ func (c *Config) BaseURL() string {
 	return *c.PublicBaseURL
 }
 
+func (c *Config) AppPrefix() string { return prefixOf(c.Mounts.App.BasePath) }
+
+func (c *Config) AppBaseURL() string { return strings.TrimRight(c.BaseURL(), "/") + c.AppPrefix() }
+
+func (c *Config) AppLink(path string) string { return c.AppBaseURL() + path }
+
+func (c *Config) SiteBaseURL() string {
+	site := c.Mounts.Site
+	if site.Host == nil {
+		return strings.TrimRight(c.BaseURL(), "/") + site.Prefix()
+	}
+	scheme := "http"
+	if c.SecureCookies() {
+		scheme = "https"
+	}
+	return scheme + "://" + *site.Host + site.Prefix()
+}
+
 func (c *Config) SecureCookies() bool { return strings.HasPrefix(c.BaseURL(), "https://") }
 
-func (c *Config) MaxUpload() int64 { return c.MaxUploadMB * megabyte }
+func (c *Config) MaxUpload() int64 { return int64(min(c.MaxUploadMB, largestUpload)) * megabyte }
 
-func (l TokenLimits) Every() time.Duration { return time.Duration(l.Window) * time.Second }
-
-type configCache struct {
-	mutex   sync.Mutex
-	current *Config
-	loaded  time.Time
+func (l TokenLimits) Every() time.Duration {
+	return time.Duration(min(l.Window, longestWindow)) * time.Second
 }
 
-var configs = tenant.NewLocal(func() *configCache { return &configCache{} })
-
-func Configuration(ctx context.Context) (*Config, error) {
-	cached, err := configs.In(ctx)
-	if err != nil {
-		return nil, err
+func (p *Profile) ThemeColor() string {
+	if p.PrimaryColor == nil {
+		return DefaultColor
 	}
-	cached.mutex.Lock()
-	defer cached.mutex.Unlock()
-	if cached.current != nil && time.Since(cached.loaded) < configLifetime {
-		return cached.current, nil
-	}
-	loaded, err := loadConfig(ctx)
-	if err != nil {
-		return nil, err
-	}
-	cached.current, cached.loaded = loaded, time.Now()
-	return loaded, nil
-}
-
-func ConfigurationChanged(ctx context.Context) {
-	if cached, err := configs.In(ctx); err == nil {
-		cached.mutex.Lock()
-		cached.current = nil
-		cached.mutex.Unlock()
-	}
-}
-
-func loadConfig(ctx context.Context) (*Config, error) {
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return nil, err
-	}
-	stored, err := database.First(ctx, db, database.Value[[]byte],
-		"SELECT JSON_EXTRACT(settings, '$.configuration') FROM organization_settings WHERE id = 1")
-	if err != nil {
-		return nil, err
-	}
-	config := defaults()
-	if stored == nil || len(*stored) == 0 {
-		return &config, nil
-	}
-	err = errors.Join(json.Unmarshal(*stored, &config), json.Unmarshal(*stored, &config.Extensions))
-	if err != nil {
-		slog.WarnContext(ctx, "invalid organization settings; using the defaults", "error", err)
-		config = defaults()
-	}
-	return &config, nil
-}
-
-func SecureCookies(ctx context.Context) (bool, error) {
-	config, err := Configuration(ctx)
-	if err != nil {
-		return false, err
-	}
-	return config.SecureCookies(), nil
+	return cmp.Or(*p.PrimaryColor, DefaultColor)
 }

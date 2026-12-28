@@ -4,13 +4,12 @@ import (
 	"context"
 	"io"
 	"net/http"
-	"strings"
 
-	"aphel/fault"
 	"aphel/httpapi"
 	"aphel/identity"
 	"aphel/module"
 	"aphel/tenant"
+	"aphel/webapp"
 )
 
 type Server struct {
@@ -20,7 +19,7 @@ type Server struct {
 }
 
 func (s *Server) Handler() http.Handler {
-	router := httpapi.NewRouter(http.HandlerFunc(notFound))
+	router := httpapi.NewRouter(webapp.Handler)
 	gate := &identity.Gate{App: s.App, Proxies: s.Proxies}
 	routes := httpapi.NewGroup(router, gate.Member)
 	gate.Mount(routes)
@@ -51,14 +50,6 @@ func Single(current *tenant.Tenant) func(*http.Request) (*tenant.Tenant, error) 
 func health(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	io.WriteString(w, "ok")
-}
-
-func notFound(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") {
-		httpapi.Fail(w, r, fault.New(fault.NotFound, "", "route was not found"))
-		return
-	}
-	w.WriteHeader(http.StatusNotFound)
 }
 
 func (s *Server) Run(ctx context.Context, address string) error {
