@@ -154,15 +154,24 @@ type GroupValue struct {
 	Label *string `json:"label"`
 }
 
+type Compared []*decimal.Decimal
+
+func (c Compared) MarshalJSON() ([]byte, error) {
+	if c == nil {
+		return []byte("null"), nil
+	}
+	return payload.Encode([]*decimal.Decimal(c))
+}
+
 type Row struct {
 	Groups   []GroupValue       `json:"groups"`
 	Values   []*decimal.Decimal `json:"values"`
-	Previous []*decimal.Decimal `json:"previous"`
+	Previous Compared           `json:"previous"`
 }
 
 type Totals struct {
 	Values   []*decimal.Decimal `json:"values"`
-	Previous []*decimal.Decimal `json:"previous"`
+	Previous Compared           `json:"previous"`
 }
 
 type Range struct {

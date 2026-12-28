@@ -38,3 +38,13 @@ func TestAnActivityTypeIsReferredToByOneName(t *testing.T) {
 		t.Errorf("the activity type is declared as %d references, expected one for steps and one for packages", found)
 	}
 }
+
+func TestEveryOperationSaysWhatItDoes(t *testing.T) {
+	for _, declared := range All() {
+		for _, extension := range declared.Extensions {
+			if operation, known := extension.(*module.OperationEntry); known && operation.Spec.Effect == "" {
+				t.Errorf("the operation %s of the module %s has no effect", operation.Key, declared.Key)
+			}
+		}
+	}
+}

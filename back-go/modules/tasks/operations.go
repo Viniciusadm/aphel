@@ -286,7 +286,7 @@ var operations = []any{
 		return tasks.Created{ID: id}, err
 	}),
 	module.Handle(tasks.ListTypes, module.Spec{
-		Description: "Active task types: {} -> { items: [{ id, key, name }] }", Labels: field.Localized("Task types", "Tipos de tarefa"), AI: true, Output: anyObject,
+		Description: "Active task types: {} -> { items: [{ id, key, name }] }", Labels: field.Localized("Task types", "Tipos de tarefa"), Effect: module.Reads, AI: true, Output: anyObject,
 		Input: map[string]any{"type": "object", "properties": map[string]any{}, "additionalProperties": false},
 	}, func(ctx context.Context, _ struct{}) (tasks.TypeNames, error) {
 		found, err := listTypes(ctx, false)

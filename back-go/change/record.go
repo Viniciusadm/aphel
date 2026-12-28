@@ -11,6 +11,7 @@ import (
 	"aphel/clock"
 	"aphel/database"
 	"aphel/jobs"
+	"aphel/payload"
 )
 
 const (
@@ -205,7 +206,7 @@ func members(value any) (map[string]any, error) {
 	if value == nil {
 		return nil, nil
 	}
-	written, err := json.Marshal(value)
+	written, err := payload.Encode(value)
 	if err != nil {
 		return nil, err
 	}
