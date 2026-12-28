@@ -1,3 +1,7 @@
+github.com/mitsuhiko/minijinja/minijinja-go/v3 v3.1.0 h1:x2mbgrjYIhgJgXK8P8NUCPrKyBpAY3cTYgltQsybFzo=
+github.com/mitsuhiko/minijinja/minijinja-go/v3 v3.1.0/go.mod h1:znIiBq72EacTo6SINlAXT89vGnsIsYTTrKpeO6t/Twg=
+github.com/tetratelabs/wazero v1.12.0 h1:DuWcpNu/FzgEXgGBDp8J1Spc+CWOvvtvVyjKlaZopYU=
+github.com/tetratelabs/wazero v1.12.0/go.mod h1:LvKtzl2RqO4gyF27BiXU+nKAjcV8f38U+kP/q2vgxh0=
 golang.org/x/crypto v0.62.0 h1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=
 golang.org/x/crypto v0.62.0/go.mod h1:qywgRrkk8CUzHAezvsBJWGQjrBXHTAgebh8POubonFg=
 golang.org/x/sys v0.51.0 h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=
