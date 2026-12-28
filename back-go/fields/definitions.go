@@ -96,8 +96,12 @@ func scanDefinition(row database.Row) (found field.Definition, err error) {
 }
 
 func loadDefinitions(ctx context.Context, q database.Querier, kind string) ([]field.Definition, error) {
+	return selectDefinitions(ctx, q, " WHERE record_type = ?", " WHERE f.record_type = ?", kind)
+}
+
+func selectDefinitions(ctx context.Context, q database.Querier, where, whereOptions string, arguments ...any) ([]field.Definition, error) {
 	found, err := database.All(ctx, q, scanDefinition,
-		"SELECT "+definitionColumns+" FROM field_definitions WHERE record_type = ? ORDER BY position, created_at, id", kind)
+		"SELECT "+definitionColumns+" FROM field_definitions"+where+" ORDER BY position, created_at, id", arguments...)
 	if err != nil || len(found) == 0 {
 		return found, err
 	}
@@ -113,8 +117,21 @@ func loadDefinitions(ctx context.Context, q database.Querier, kind string) ([]fi
 		}
 		return option, err
 	}, "SELECT o.id, o.field_id, o.value, o.label, o.color, o.position, o.is_active FROM field_options o "+
-		"JOIN field_definitions f ON f.id = o.field_id WHERE f.record_type = ? ORDER BY o.position, o.created_at, o.id", kind)
+		"JOIN field_definitions f ON f.id = o.field_id"+whereOptions+" ORDER BY o.position, o.created_at, o.id", arguments...)
 	return found, err
+}
+
+func CustomDefinitions(ctx context.Context) (map[string][]field.Definition, error) {
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	found, err := selectDefinitions(ctx, db, " WHERE NOT is_system", " WHERE NOT f.is_system")
+	byType := map[string][]field.Definition{}
+	for _, known := range found {
+		byType[known.RecordType] = append(byType[known.RecordType], known)
+	}
+	return byType, err
 }
 
 type Resolved struct {

@@ -82,7 +82,7 @@ func buildOption(request OptionRequest, taken []field.Option, position int, path
 		value = freeValue(request.Label, taken)
 	}
 	if !field.Identifier(value, longestKey) {
-		problems.Check(path+"value", badKey)
+		problems.Check(path+"value", BadKey)
 	}
 	color, problem := Color(request.Color)
 	problems.Check(path+"color", problem)
@@ -112,8 +112,8 @@ func buildOptions(kind field.Type, requests []OptionRequest, problems *fault.Pro
 		}
 		return nil
 	}
-	if len(requests) > mostOptions {
-		problems.Check("options", fmt.Sprintf("a field can have at most %d options", mostOptions))
+	if len(requests) > MostOptions {
+		problems.Check("options", fmt.Sprintf("a field can have at most %d options", MostOptions))
 		return nil
 	}
 	var options []field.Option
@@ -167,8 +167,8 @@ func addOption(ctx context.Context, kind, id string, request OptionRequest) (*Vi
 	if err != nil {
 		return nil, err
 	}
-	if len(known.Options) >= mostOptions {
-		return nil, fault.Field(invalidOption, "value", fmt.Sprintf("a field can have at most %d options", mostOptions))
+	if len(known.Options) >= MostOptions {
+		return nil, fault.Field(invalidOption, "value", fmt.Sprintf("a field can have at most %d options", MostOptions))
 	}
 	next := 0
 	for _, option := range known.Options {
@@ -187,7 +187,7 @@ func addOption(ctx context.Context, kind, id string, request OptionRequest) (*Vi
 		return nil, err
 	}
 	return m.applyOption(ctx, "option_created", known, &option, changes, func(ctx context.Context, tx *database.Tx) error {
-		if err := insertOptions(ctx, tx, known.ID, []field.Option{option}); err != nil {
+		if err := InsertOptions(ctx, tx, known.ID, []field.Option{option}); err != nil {
 			return err
 		}
 		return touch(ctx, tx, known.ID)
@@ -233,7 +233,7 @@ func changeOption(ctx context.Context, kind, id, optionID string, expected *time
 		return m.unchanged(known), nil
 	}
 	return m.applyOption(ctx, "option_updated", known, &updated, changes,
-		func(ctx context.Context, tx *database.Tx) error { return updateOption(ctx, tx, known.ID, &updated) })
+		func(ctx context.Context, tx *database.Tx) error { return UpdateOption(ctx, tx, known.ID, &updated) })
 }
 
 func arrangeOptions(ctx context.Context, kind, id string, request OrderRequest) (*View, error) {

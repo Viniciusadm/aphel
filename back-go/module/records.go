@@ -64,7 +64,16 @@ func (a *App) view(ctx context.Context, state *State) (*record.Registry, error) 
 	return registry, nil
 }
 
+type registryKey struct{}
+
+func WithRegistry(ctx context.Context, registry *record.Registry) context.Context {
+	return context.WithValue(ctx, registryKey{}, registry)
+}
+
 func Registry(ctx context.Context) (*record.Registry, error) {
+	if projected, ok := ctx.Value(registryKey{}).(*record.Registry); ok {
+		return projected, nil
+	}
 	app, err := From(ctx)
 	if err != nil {
 		return nil, err

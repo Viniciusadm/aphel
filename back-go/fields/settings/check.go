@@ -15,10 +15,10 @@ import (
 const (
 	longestLabel = 140
 	longestKey   = 64
-	mostCustom   = 200
-	mostOptions  = 500
+	MostCustom   = 200
+	MostOptions  = 500
 
-	badKey = "must be snake_case: lowercase letters, digits and single underscores, starting with a letter (max 64)"
+	BadKey = "must be snake_case: lowercase letters, digits and single underscores, starting with a letter (max 64)"
 
 	codeKeyTaken     = "field_key_taken"
 	codeOptionTaken  = "option_value_taken"

@@ -139,7 +139,7 @@ func listRoles(ctx context.Context, page httpapi.Page) ([]roleAnswer, int, error
 	if err != nil {
 		return nil, 0, err
 	}
-	found, total, err := list(ctx, roles.Table, page, "is_system DESC, FIELD(`key`, 'admin', 'manager', 'member'), name, id")
+	found, total, err := list(ctx, roles.Table, page, roleOrder)
 	answers := make([]roleAnswer, len(found))
 	for index := range found {
 		answers[index] = describeRole(&found[index], catalog)

@@ -31,6 +31,11 @@ func (r *Resource[T]) Create(ctx context.Context, row *T, steps ...Step) error {
 	return r.run(ctx, "created", row, r.Table.Changes(nil, row), steps, r.saved(r.Table.Insert))
 }
 
+func (r *Resource[T]) CreateIn(ctx context.Context, tx *database.Tx, row *T, at time.Time, steps ...Step) error {
+	r.Table.Touch(row, at, true)
+	return r.within(ctx, tx, "created", row, r.Table.Changes(nil, row), steps, r.saved(r.Table.Insert))
+}
+
 func (r *Resource[T]) Update(ctx context.Context, before, after *T, steps ...Step) error {
 	r.Table.Touch(after, clock.Now(), false)
 	return r.run(ctx, "updated", after, r.Table.Changes(before, after), steps, r.saved(r.Table.Update))
@@ -65,25 +70,27 @@ func (r *Resource[T]) run(ctx context.Context, verb string, row *T, changes []ch
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		recorded := changes
-		for _, step := range steps {
-			added, err := step(ctx, tx)
-			if err != nil {
-				return err
-			}
-			recorded = append(recorded, added...)
-		}
-		if err := write(ctx, tx, row); err != nil {
+	return db.Transaction(ctx, func(tx *database.Tx) error { return r.within(ctx, tx, verb, row, changes, steps, write) })
+}
+
+func (r *Resource[T]) within(ctx context.Context, tx *database.Tx, verb string, row *T, changes []change.Field, steps []Step, write writer[T]) error {
+	recorded := slices.Clone(changes)
+	for _, step := range steps {
+		added, err := step(ctx, tx)
+		if err != nil {
 			return err
 		}
-		slices.SortStableFunc(recorded, func(left, right change.Field) int { return strings.Compare(left.Field, right.Field) })
-		return change.Record(ctx, tx, change.Mutation{
-			Record:  &change.Ref{Type: r.Type, ID: r.Table.Key(row)},
-			Type:    r.Event + "." + verb,
-			Payload: r.Payload(row),
-			Changes: recorded,
-		})
+		recorded = append(recorded, added...)
+	}
+	if err := write(ctx, tx, row); err != nil {
+		return err
+	}
+	slices.SortStableFunc(recorded, func(left, right change.Field) int { return strings.Compare(left.Field, right.Field) })
+	return change.Record(ctx, tx, change.Mutation{
+		Record:  &change.Ref{Type: r.Type, ID: r.Table.Key(row)},
+		Type:    r.Event + "." + verb,
+		Payload: r.Payload(row),
+		Changes: recorded,
 	})
 }
 

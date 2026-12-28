@@ -1,0 +1,4098 @@
+{
+  "name": "config_packages",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "users.manage",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Comercial"
+      },
+      "save": {
+        "team": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Externa"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/sections",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/config-packages/sections",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/config-packages/templates",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/config-packages/templates/crm",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 403,
+      "body": {
+        "template": "crm"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 403,
+      "body": {
+        "template": "crm",
+        "fingerprint": "x"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/config-packages/installs",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/config-packages/installs/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/config-package-versions",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 403,
+      "body": {
+        "package": {}
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/apply",
+      "expect": 403,
+      "body": {
+        "package": {},
+        "fingerprint": ""
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/templates",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/templates/crm",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/templates/nope",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/templates/CRM",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/templates/retail",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "roles",
+          "teams",
+          "fields",
+          "custom_objects"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 422,
+      "body": {
+        "sections": [
+          "nope",
+          "roles",
+          "other"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 422,
+      "body": {
+        "locale": "fr",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "author": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "description": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "sections": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [],
+        "name": " Meu ",
+        "description": " ",
+        "author": " Ana ",
+        "locale": "en"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 422,
+      "body": {
+        "sections": "roles"
+      }
+    },
+    {
+      "name": "empty",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {}
+      }
+    },
+    {
+      "name": "list",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": []
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 422,
+      "body": {
+        "package": {},
+        "template": "crm"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 404,
+      "body": {
+        "template": "nope"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 422,
+      "body": {
+        "template": 3
+      }
+    },
+    {
+      "name": "format",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "x"
+        }
+      }
+    },
+    {
+      "name": "missing",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config"
+        }
+      }
+    },
+    {
+      "name": "extra member",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {},
+          "extra": 1
+        }
+      }
+    },
+    {
+      "name": "header",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 9,
+          "min_aphel_version": "x",
+          "name": "",
+          "locale": "fr",
+          "sections": {
+            "nope": []
+          }
+        }
+      }
+    },
+    {
+      "name": "too new",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "99.0.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {}
+        }
+      }
+    },
+    {
+      "name": "nothing",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {}
+        }
+      }
+    },
+    {
+      "name": "many problems",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "admin",
+                "name": "X"
+              },
+              {
+                "key": "Bad Key"
+              },
+              {
+                "key": "seller",
+                "name": " "
+              },
+              {
+                "key": "seller",
+                "name": "Vendas",
+                "grants": {
+                  "nope.read": "own",
+                  "users.manage": "all"
+                }
+              },
+              {
+                "key": "other",
+                "name": "vendás"
+              },
+              {
+                "key": "platform_x",
+                "name": "P"
+              }
+            ],
+            "teams": [
+              {
+                "key": "a",
+                "name": "A",
+                "parent": "b"
+              },
+              {
+                "key": "b",
+                "name": "a",
+                "parent": "a"
+              },
+              {
+                "key": "b",
+                "name": ""
+              },
+              {
+                "key": "c",
+                "name": "C",
+                "parent": "zzz"
+              },
+              {
+                "key": "d",
+                "name": "D",
+                "parent": "d"
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "nope",
+                "key": "x",
+                "label": "X",
+                "type": "text"
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "",
+                "type": "nope",
+                "config": {
+                  "zzz": 1,
+                  "min": "a"
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "Size",
+                "label": "S",
+                "type": "text",
+                "options": [
+                  {
+                    "value": "a",
+                    "label": "A"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "sel",
+                "label": "S",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "a",
+                    "label": "A",
+                    "color": "red"
+                  },
+                  {
+                    "value": "a",
+                    "label": ""
+                  },
+                  {
+                    "value": "A B",
+                    "label": "x"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "sel",
+                "label": "S",
+                "type": "number",
+                "searchable": true,
+                "required": true,
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "title",
+                "label": "T",
+                "type": "text"
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "f",
+                "label": "F",
+                "type": "formula"
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "g",
+                "label": "G",
+                "type": "text",
+                "config": {
+                  "expression": "1",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "r",
+                "label": "R",
+                "type": "record",
+                "config": {
+                  "target_record_type": "nope"
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "b",
+                "label": "B",
+                "type": "checkbox",
+                "unique": true
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": "Coisa",
+                  "label_plural": "Coisas"
+                },
+                {
+                  "key": "thing",
+                  "label_singular": "",
+                  "label_plural": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                  "color": "red",
+                  "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+                },
+                {
+                  "key": "Bad1",
+                  "label_singular": "a",
+                  "label_plural": "b"
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "Bad",
+                  "inverse_key": "1x",
+                  "from_type": "nope",
+                  "to_type": "custom.zzz",
+                  "cardinality": "x",
+                  "from_label": "",
+                  "to_label": "b",
+                  "on_delete": "y"
+                },
+                {
+                  "key": "same",
+                  "inverse_key": "same",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.thing",
+                  "cardinality": "one_to_one",
+                  "from_label": "a",
+                  "to_label": "b"
+                },
+                {
+                  "key": "same",
+                  "inverse_key": "c",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.thing",
+                  "cardinality": "one_to_one",
+                  "from_label": "a",
+                  "to_label": "b"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "apply invalid",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 422,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "admin",
+                "name": "X"
+              },
+              {
+                "key": "Bad Key"
+              },
+              {
+                "key": "seller",
+                "name": " "
+              },
+              {
+                "key": "seller",
+                "name": "Vendas",
+                "grants": {
+                  "nope.read": "own",
+                  "users.manage": "all"
+                }
+              },
+              {
+                "key": "other",
+                "name": "vendás"
+              },
+              {
+                "key": "platform_x",
+                "name": "P"
+              }
+            ],
+            "teams": [
+              {
+                "key": "a",
+                "name": "A",
+                "parent": "b"
+              },
+              {
+                "key": "b",
+                "name": "a",
+                "parent": "a"
+              },
+              {
+                "key": "b",
+                "name": ""
+              },
+              {
+                "key": "c",
+                "name": "C",
+                "parent": "zzz"
+              },
+              {
+                "key": "d",
+                "name": "D",
+                "parent": "d"
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "nope",
+                "key": "x",
+                "label": "X",
+                "type": "text"
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "",
+                "type": "nope",
+                "config": {
+                  "zzz": 1,
+                  "min": "a"
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "Size",
+                "label": "S",
+                "type": "text",
+                "options": [
+                  {
+                    "value": "a",
+                    "label": "A"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "sel",
+                "label": "S",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "a",
+                    "label": "A",
+                    "color": "red"
+                  },
+                  {
+                    "value": "a",
+                    "label": ""
+                  },
+                  {
+                    "value": "A B",
+                    "label": "x"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "sel",
+                "label": "S",
+                "type": "number",
+                "searchable": true,
+                "required": true,
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "title",
+                "label": "T",
+                "type": "text"
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "f",
+                "label": "F",
+                "type": "formula"
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "g",
+                "label": "G",
+                "type": "text",
+                "config": {
+                  "expression": "1",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "r",
+                "label": "R",
+                "type": "record",
+                "config": {
+                  "target_record_type": "nope"
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "b",
+                "label": "B",
+                "type": "checkbox",
+                "unique": true
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": "Coisa",
+                  "label_plural": "Coisas"
+                },
+                {
+                  "key": "thing",
+                  "label_singular": "",
+                  "label_plural": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                  "color": "red",
+                  "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+                },
+                {
+                  "key": "Bad1",
+                  "label_singular": "a",
+                  "label_plural": "b"
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "Bad",
+                  "inverse_key": "1x",
+                  "from_type": "nope",
+                  "to_type": "custom.zzz",
+                  "cardinality": "x",
+                  "from_label": "",
+                  "to_label": "b",
+                  "on_delete": "y"
+                },
+                {
+                  "key": "same",
+                  "inverse_key": "same",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.thing",
+                  "cardinality": "one_to_one",
+                  "from_label": "a",
+                  "to_label": "b"
+                },
+                {
+                  "key": "same",
+                  "inverse_key": "c",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.thing",
+                  "cardinality": "one_to_one",
+                  "from_label": "a",
+                  "to_label": "b"
+                }
+              ]
+            }
+          }
+        },
+        "fingerprint": "x"
+      }
+    },
+    {
+      "name": "shape roles",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": {
+              "a": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "shape roles",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "a",
+                "zzz": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shape teams",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "a"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shape fields",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "fields": [
+              {
+                "key": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shape custom_objects",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "a"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "formula problems",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": "C",
+                  "label_plural": "Cs"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "f",
+                "label": "F",
+                "type": "formula",
+                "config": {
+                  "expression": "nope + 1",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "g",
+                "label": "G",
+                "type": "formula",
+                "config": {
+                  "expression": "g + 1",
+                  "result_type": "number"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "good",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Vendedor",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial",
+                "parent": "sales"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "Coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Grande",
+                    "color": "#FF0000"
+                  },
+                  {
+                    "value": "small",
+                    "label": "Pequeno"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 2",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "text",
+                "unique": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 409,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Vendedor",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial",
+                "parent": "sales"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "Coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Grande",
+                    "color": "#FF0000"
+                  },
+                  {
+                    "value": "small",
+                    "label": "Pequeno"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 2",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "text",
+                "unique": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        },
+        "fingerprint": "old"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 422,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Vendedor",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial",
+                "parent": "sales"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "Coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Grande",
+                    "color": "#FF0000"
+                  },
+                  {
+                    "value": "small",
+                    "label": "Pequeno"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 2",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "text",
+                "unique": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        },
+        "fingerprint": "{{fp}}",
+        "decisions": {
+          "zzz": "apply",
+          "teams:team:sales": "skip"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 422,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Vendedor",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial",
+                "parent": "sales"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "Coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Grande",
+                    "color": "#FF0000"
+                  },
+                  {
+                    "value": "small",
+                    "label": "Pequeno"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 2",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "text",
+                "unique": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        },
+        "fingerprint": "{{fp}}",
+        "decisions": {
+          "a": "maybe"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Vendedor",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial",
+                "parent": "sales"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "Coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Grande",
+                    "color": "#FF0000"
+                  },
+                  {
+                    "value": "small",
+                    "label": "Pequeno"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 2",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "text",
+                "unique": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        },
+        "fingerprint": "{{fp}}"
+      },
+      "save": {
+        "install": "data.install.id"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/installs",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/installs?per_page=1&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/installs/{{install}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/installs/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/installs/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/custom-objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/relationships",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.part",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/roles",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/teams",
+      "expect": 200
+    },
+    {
+      "name": "again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Vendedor",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial",
+                "parent": "sales"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "Coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Grande",
+                    "color": "#FF0000"
+                  },
+                  {
+                    "value": "small",
+                    "label": "Pequeno"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 2",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "text",
+                "unique": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "apply again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Vendedor",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial",
+                "parent": "sales"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "Coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Grande",
+                    "color": "#FF0000"
+                  },
+                  {
+                    "value": "small",
+                    "label": "Pequeno"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 2",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "text",
+                "unique": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "export all",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "roles",
+          "teams",
+          "fields",
+          "custom_objects"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Um",
+          "size": 3,
+          "kind": "big"
+        }
+      },
+      "save": {
+        "one": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Dois",
+          "size": 3,
+          "kind": "small"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "name": "changed",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Colaborador",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              },
+              {
+                "key": "boss",
+                "name": "MANAGER"
+              },
+              {
+                "key": "x",
+                "name": "gerente"
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas SP"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial"
+              },
+              {
+                "key": "dup",
+                "name": "EXTERNA"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "As coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF",
+                  "title_field_key": "note"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false,
+                  "title_field_key": "code"
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa",
+                  "required": true,
+                  "on_delete": "unlink"
+                },
+                {
+                  "key": "size",
+                  "inverse_key": "y",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "a",
+                  "to_label": "b"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                },
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Enorme"
+                  },
+                  {
+                    "value": "tiny",
+                    "label": "Mínimo"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 3",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "url",
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "note",
+                "label": "Nota",
+                "type": "text",
+                "searchable": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "refused decision",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 422,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Colaborador",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              },
+              {
+                "key": "boss",
+                "name": "MANAGER"
+              },
+              {
+                "key": "x",
+                "name": "gerente"
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas SP"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial"
+              },
+              {
+                "key": "dup",
+                "name": "EXTERNA"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "As coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF",
+                  "title_field_key": "note"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false,
+                  "title_field_key": "code"
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa",
+                  "required": true,
+                  "on_delete": "unlink"
+                },
+                {
+                  "key": "size",
+                  "inverse_key": "y",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "a",
+                  "to_label": "b"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                },
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Enorme"
+                  },
+                  {
+                    "value": "tiny",
+                    "label": "Mínimo"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 3",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "url",
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "note",
+                "label": "Nota",
+                "type": "text",
+                "searchable": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        },
+        "fingerprint": "{{fp}}",
+        "decisions": {
+          "fields:field:custom.thing.size": "apply",
+          "fields:field:custom.part.code": "apply"
+        }
+      }
+    },
+    {
+      "name": "apply changed",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Colaborador",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              },
+              {
+                "key": "boss",
+                "name": "MANAGER"
+              },
+              {
+                "key": "x",
+                "name": "gerente"
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas SP"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial"
+              },
+              {
+                "key": "dup",
+                "name": "EXTERNA"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "As coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF",
+                  "title_field_key": "note"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false,
+                  "title_field_key": "code"
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa",
+                  "required": true,
+                  "on_delete": "unlink"
+                },
+                {
+                  "key": "size",
+                  "inverse_key": "y",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "one_to_many",
+                  "from_label": "a",
+                  "to_label": "b"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                },
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Enorme"
+                  },
+                  {
+                    "value": "tiny",
+                    "label": "Mínimo"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 3",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "url",
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "note",
+                "label": "Nota",
+                "type": "text",
+                "searchable": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        },
+        "fingerprint": "{{fp}}",
+        "decisions": {
+          "fields:field:custom.part.code": "apply"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/custom-objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/relationships",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.part",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/roles",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/teams",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 200
+    },
+    {
+      "name": "incompatible",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Colaborador",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              },
+              {
+                "key": "boss",
+                "name": "MANAGER"
+              },
+              {
+                "key": "x",
+                "name": "gerente"
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas SP"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial"
+              },
+              {
+                "key": "dup",
+                "name": "EXTERNA"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "As coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF",
+                  "title_field_key": "note"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false,
+                  "title_field_key": "code"
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "many_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa",
+                  "required": true,
+                  "on_delete": "unlink"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                },
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "multi_select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Enorme"
+                  },
+                  {
+                    "value": "tiny",
+                    "label": "Mínimo"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 3",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "number",
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "note",
+                "label": "Nota",
+                "type": "text",
+                "searchable": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "apply incompatible",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "roles": [
+              {
+                "key": "seller",
+                "name": "Colaborador",
+                "grants": {
+                  "users.manage": "organization",
+                  "settings.manage": "own"
+                }
+              },
+              {
+                "key": "member",
+                "grants": {
+                  "users.manage": "own"
+                }
+              },
+              {
+                "key": "boss",
+                "name": "MANAGER"
+              },
+              {
+                "key": "x",
+                "name": "gerente"
+              }
+            ],
+            "teams": [
+              {
+                "key": "inside",
+                "name": "Interno",
+                "parent": "sales"
+              },
+              {
+                "key": "sales",
+                "name": "Vendas SP"
+              },
+              {
+                "key": "comercial",
+                "name": "Comercial"
+              },
+              {
+                "key": "dup",
+                "name": "EXTERNA"
+              }
+            ],
+            "custom_objects": {
+              "objects": [
+                {
+                  "key": "thing",
+                  "label_singular": " Coisa ",
+                  "label_plural": "As coisas",
+                  "description": " Uma ",
+                  "icon": "box",
+                  "color": "#ABCDEF",
+                  "title_field_key": "note"
+                },
+                {
+                  "key": "part",
+                  "label_singular": "Parte",
+                  "label_plural": "Partes",
+                  "owner_enabled": false,
+                  "title_field_key": "code"
+                }
+              ],
+              "relationships": [
+                {
+                  "key": "parts",
+                  "inverse_key": "thing",
+                  "from_type": "custom.thing",
+                  "to_type": "custom.part",
+                  "cardinality": "many_to_many",
+                  "from_label": "Partes",
+                  "to_label": "Coisa",
+                  "required": true,
+                  "on_delete": "unlink"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "record_type": "custom.thing",
+                "key": "name",
+                "label": "Título",
+                "type": "text",
+                "required": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "size",
+                "label": "Tamanho",
+                "type": "number",
+                "config": {
+                  "decimals": 2
+                },
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "kind",
+                "label": "Tipo",
+                "type": "multi_select",
+                "options": [
+                  {
+                    "value": "big",
+                    "label": "Enorme"
+                  },
+                  {
+                    "value": "tiny",
+                    "label": "Mínimo"
+                  }
+                ]
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "twice",
+                "label": "Dobro",
+                "type": "formula",
+                "config": {
+                  "expression": "size * 3",
+                  "result_type": "number"
+                }
+              },
+              {
+                "record_type": "custom.part",
+                "key": "code",
+                "label": "Código",
+                "type": "number",
+                "unique": true
+              },
+              {
+                "record_type": "custom.thing",
+                "key": "note",
+                "label": "Nota",
+                "type": "text",
+                "searchable": true
+              }
+            ]
+          },
+          "description": "Tudo",
+          "author": "Ana"
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-package-versions",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "name": "cmp empty",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {}
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "name": "cmp unversioned",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "name": "cmp identity",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          },
+          "id": "Bad Id",
+          "version": "1"
+        }
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "name": "apply unversioned",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/apply",
+      "expect": 422,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        "fingerprint": "x"
+      }
+    },
+    {
+      "name": "v1",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.0.0"
+        }
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "name": "v1 outdated",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/apply",
+      "expect": 409,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.0.0"
+        },
+        "fingerprint": "old"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/apply",
+      "expect": 422,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.0.0"
+        },
+        "fingerprint": "{{vf}}",
+        "resolutions": {
+          "teams:team:north": "keep_local",
+          "zzz": "accept_package"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/apply",
+      "expect": 422,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.0.0"
+        },
+        "fingerprint": "{{vf}}",
+        "resolutions": {
+          "a": "b"
+        }
+      }
+    },
+    {
+      "name": "v1 apply",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.0.0"
+        },
+        "fingerprint": "{{vf}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-package-versions",
+      "expect": 200
+    },
+    {
+      "name": "v1 again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.0.0"
+        }
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/teams",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.part",
+      "expect": 200
+    },
+    {
+      "name": "v2 before local changes",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte 2"
+              },
+              {
+                "key": "south",
+                "name": "Sul 2",
+                "parent": "north"
+              },
+              {
+                "key": "east",
+                "name": "Leste"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "organization"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso (kg)",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "email"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.1.0"
+        }
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "name": "local",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte Local"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Visitante"
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso local",
+                "type": "number"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "local apply",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte Local"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Visitante"
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso local",
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "v2 conflicts",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte 2"
+              },
+              {
+                "key": "south",
+                "name": "Sul 2",
+                "parent": "north"
+              },
+              {
+                "key": "east",
+                "name": "Leste"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "organization"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso (kg)",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "email"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.1.0"
+        }
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/apply",
+      "expect": 422,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte 2"
+              },
+              {
+                "key": "south",
+                "name": "Sul 2",
+                "parent": "north"
+              },
+              {
+                "key": "east",
+                "name": "Leste"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "organization"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso (kg)",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "email"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.1.0"
+        },
+        "fingerprint": "{{vf}}",
+        "resolutions": {
+          "teams:team:east": "keep_local"
+        }
+      }
+    },
+    {
+      "name": "v2 apply",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte 2"
+              },
+              {
+                "key": "south",
+                "name": "Sul 2",
+                "parent": "north"
+              },
+              {
+                "key": "east",
+                "name": "Leste"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "organization"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso (kg)",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "email"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.1.0"
+        },
+        "fingerprint": "{{vf}}",
+        "resolutions": {
+          "fields:field:custom.part.weight": "accept_package",
+          "fields:field:custom.part.extra": "accept_package"
+        }
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/teams",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.part",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/roles",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-package-versions",
+      "expect": 200
+    },
+    {
+      "name": "v2 again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte 2"
+              },
+              {
+                "key": "south",
+                "name": "Sul 2",
+                "parent": "north"
+              },
+              {
+                "key": "east",
+                "name": "Leste"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "organization"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso (kg)",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "email"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.1.0"
+        }
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "name": "downgrade",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.0.0"
+        }
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "name": "downgrade apply",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": [
+              {
+                "key": "north",
+                "name": "Norte"
+              },
+              {
+                "key": "south",
+                "name": "Sul",
+                "parent": "north"
+              },
+              {
+                "key": "gone",
+                "name": "Some"
+              }
+            ],
+            "roles": [
+              {
+                "key": "guest",
+                "name": "Convidado",
+                "grants": {
+                  "users.manage": "own"
+                }
+              }
+            ],
+            "fields": [
+              {
+                "record_type": "custom.part",
+                "key": "weight",
+                "label": "Peso",
+                "type": "number"
+              },
+              {
+                "record_type": "custom.part",
+                "key": "extra",
+                "label": "Extra",
+                "type": "text"
+              }
+            ]
+          },
+          "id": "aphel.test",
+          "version": "1.0.0"
+        },
+        "fingerprint": "{{vf}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "name": "emptied",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-package-versions/compare",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "teams": []
+          },
+          "id": "aphel.test",
+          "version": "2.0.0"
+        }
+      },
+      "save": {
+        "vf": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/config-packages/installs",
+      "expect": 200
+    }
+  ]
+}

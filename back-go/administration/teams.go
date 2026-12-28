@@ -35,7 +35,7 @@ func listTeams(ctx context.Context, page httpapi.Page) ([]Team, int, error) {
 	if err := access.Require(ctx, access.SettingsManage); err != nil {
 		return nil, 0, err
 	}
-	found, total, err := list(ctx, teams.Table, page, "name, id")
+	found, total, err := list(ctx, teams.Table, page, teamOrder)
 	if err != nil {
 		return nil, 0, err
 	}

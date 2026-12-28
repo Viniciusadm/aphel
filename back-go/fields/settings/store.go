@@ -60,10 +60,10 @@ func Insert(ctx context.Context, tx *database.Tx, created *field.Definition) err
 	if err != nil {
 		return err
 	}
-	return insertOptions(ctx, tx, created.ID, created.Options)
+	return InsertOptions(ctx, tx, created.ID, created.Options)
 }
 
-func updateField(ctx context.Context, tx *database.Tx, updated *field.Definition) error {
+func UpdateField(ctx context.Context, tx *database.Tx, updated *field.Definition) error {
 	config, err := database.JSON(updated.Config.JSON())
 	if err != nil {
 		return err
@@ -75,7 +75,7 @@ func updateField(ctx context.Context, tx *database.Tx, updated *field.Definition
 	return err
 }
 
-func insertOptions(ctx context.Context, tx *database.Tx, id string, options []field.Option) error {
+func InsertOptions(ctx context.Context, tx *database.Tx, id string, options []field.Option) error {
 	if len(options) == 0 {
 		return nil
 	}
@@ -93,7 +93,7 @@ func insertOptions(ctx context.Context, tx *database.Tx, id string, options []fi
 	return err
 }
 
-func updateOption(ctx context.Context, tx *database.Tx, id string, option *field.Option) error {
+func UpdateOption(ctx context.Context, tx *database.Tx, id string, option *field.Option) error {
 	if _, err := database.Exec(ctx, tx, "UPDATE field_options SET label = ?, color = ?, is_active = ? WHERE field_id = ? AND id = ?",
 		option.Label, option.Color, option.Active, id, option.ID); err != nil {
 		return err

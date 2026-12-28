@@ -397,25 +397,6 @@
 			}
 		]
 	},
-	"config_packages": {
-		"tables": [
-			"config_package_installs",
-			"config_package_versions",
-			"config_package_version_items"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create config package installs",
-				"file": "1000_create_config_package_installs.sql"
-			},
-			{
-				"version": 2,
-				"description": "create config package versions",
-				"file": "2170_create_config_package_versions.sql"
-			}
-		]
-	},
 	"connectors": {
 		"description": "Agents installed on the organization's own computers: watched folders whose files go to the modules and plugins that receive them, and queries on local data sources (such as an on-premises ERP database) that plugins ask for",
 		"tables": [

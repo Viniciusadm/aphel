@@ -78,15 +78,19 @@ var definitions = &crud.Resource[objects.Object]{
 		return map[string]any{"key": object.Key, "record_type": object.RecordType()}
 	},
 	Save: func(ctx context.Context, tx *database.Tx, object *objects.Object) error {
-		entity, err := objects.Entity(object, &objects.Schema{})
-		if err != nil {
-			return err
-		}
-		if err := fields.Seed(ctx, tx, []*record.Entity{entity}, nil); err != nil {
+		if err := seed(ctx, tx, object); err != nil {
 			return err
 		}
 		return objects.Bump(ctx, tx)
 	},
+}
+
+func seed(ctx context.Context, tx *database.Tx, object *objects.Object) error {
+	entity, err := objects.Entity(object, &objects.Schema{})
+	if err != nil {
+		return err
+	}
+	return fields.Seed(ctx, tx, []*record.Entity{entity}, nil)
 }
 
 func administrator(ctx context.Context) (*database.DB, error) {
@@ -206,21 +210,24 @@ func Create(ctx context.Context, request CreateRequest, managed *Managed) (*Admi
 		return nil, err
 	}
 	object.CreatedBy = &scope.UserID
-	err = definitions.Create(ctx, object, func(ctx context.Context, tx *database.Tx) ([]change.Field, error) {
+	return &AdminView{View: objects.ViewOf(object)}, definitions.Create(ctx, object, prepareNew(object, reach, true))
+}
+
+func prepareNew(object *objects.Object, reach *access.Reach, titled bool) crud.Step {
+	return func(ctx context.Context, tx *database.Tx) ([]change.Field, error) {
 		if err := grantDefaults(ctx, tx, object.RecordType(), reach); err != nil {
 			return nil, err
 		}
 		staged := []change.Field{{Field: "staged", New: isStaged(object)}}
 		entity, err := objects.Entity(object, &objects.Schema{})
-		if err != nil || entity.Storage != record.Dynamic {
+		if err != nil || entity.Storage != record.Dynamic || !titled {
 			return staged, err
 		}
 		return staged, fieldsettings.Insert(ctx, tx, &field.Definition{
 			ID: clock.NewID(), RecordType: entity.Type, Key: objects.DefaultTitleKey, Label: titleLabel, Type: field.Text,
 			Required: true, Searchable: true, Active: true, Position: len(entity.Fields),
 		})
-	})
-	return &AdminView{View: objects.ViewOf(object)}, err
+	}
 }
 
 func grantDefaults(ctx context.Context, tx *database.Tx, kind string, reach *access.Reach) error {

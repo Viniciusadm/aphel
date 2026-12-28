@@ -12,9 +12,6 @@ var Modules = []module.Module{
 		Key: "notifications", Name: "Notifications", Required: false,
 	},
 	{
-		Key: "config_packages", Name: "Configuration packages", Required: false,
-	},
-	{
 		Key: "saved_views", Name: "SavedViews", Required: false,
 	},
 	{

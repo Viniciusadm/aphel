@@ -103,8 +103,8 @@ func (m *managed) create(ctx context.Context, request CreateRequest) (*View, err
 			custom++
 		}
 	}
-	if custom >= mostCustom {
-		return nil, fault.Newf(fault.Validation, "too_many_fields", "a record type can have at most %d custom fields", mostCustom)
+	if custom >= MostCustom {
+		return nil, fault.Newf(fault.Validation, "too_many_fields", "a record type can have at most %d custom fields", MostCustom)
 	}
 	changes, err := change.Between(nil, snapshotOf(created))
 	if err != nil {
@@ -119,7 +119,7 @@ func (m *managed) build(ctx context.Context, request *CreateRequest) (*field.Def
 	key := strings.TrimSpace(request.Key)
 	switch {
 	case !field.Identifier(key, longestKey):
-		problems.Check("key", badKey)
+		problems.Check("key", BadKey)
 	case m.set.Entity.Field(key) != nil:
 		problems.Check("key", "is reserved by a system field")
 	case m.set.Entity.Relation(key) != nil:
@@ -189,7 +189,7 @@ func update(ctx context.Context, kind, id string, expected *time.Time, request U
 		return m.unchanged(known), nil
 	}
 	return m.apply(ctx, operation{"updated", updated, nil, changes, func(ctx context.Context, tx *database.Tx) error {
-		if err := updateField(ctx, tx, updated); err != nil || updated.Unique == known.Unique {
+		if err := UpdateField(ctx, tx, updated); err != nil || updated.Unique == known.Unique {
 			return err
 		}
 		return fields.RebuildUnique(ctx, tx, m.set.Entity, updated)
@@ -301,7 +301,7 @@ func activate(ctx context.Context, kind, id string, active bool) (*View, error) 
 	updated.Active = active
 	verb := map[bool]string{true: "activated", false: "deactivated"}[active]
 	return m.apply(ctx, operation{verb, &updated, nil, []change.Field{{Field: "is_active", Old: !active, New: active}},
-		func(ctx context.Context, tx *database.Tx) error { return updateField(ctx, tx, &updated) }})
+		func(ctx context.Context, tx *database.Tx) error { return UpdateField(ctx, tx, &updated) }})
 }
 
 func arrange(ctx context.Context, kind string, request OrderRequest) ([]View, error) {

@@ -3,6 +3,7 @@ package record
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -60,6 +61,23 @@ func (e *Entity) own() *Entity {
 	copied.Storage = cmp.Or(e.Storage, Native)
 	copied.Relations = slices.Clip(e.Relations)
 	return &copied
+}
+
+func (r *Registry) Including(entities ...*Entity) *Registry {
+	extended := &Registry{types: slices.Clone(r.types), known: maps.Clone(r.known)}
+	for _, entity := range entities {
+		if err := extended.Register(entity); err == nil {
+			extended.known[entity.Type].reaches = r.reaches()
+		}
+	}
+	return extended
+}
+
+func (r *Registry) reaches() []TeamReach {
+	if len(r.types) == 0 {
+		return nil
+	}
+	return r.types[0].reaches
 }
 
 func (r *Registry) All() []*Entity { return r.types }
