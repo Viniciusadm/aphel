@@ -2,6 +2,9 @@ target/
 target-docker/
 node_modules/
 web/dist/
+/back-go/webapp/dist/*
+!/back-go/webapp/dist/.gitkeep
+/docker/go/
 .env
 /storage/
 /back/storage/
