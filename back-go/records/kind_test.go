@@ -30,6 +30,20 @@ func TestProblemsFollowTheOrderOfTheKind(t *testing.T) {
 	}
 }
 
+func TestProblemsInsideAFieldKeepTheirOrder(t *testing.T) {
+	var problems fault.Problems
+	for _, key := range []string{"title", "links.2", "links.10", "amount"} {
+		problems.Check(key, "is wrong")
+	}
+	(&Kind{}).sort(problems)
+	expected := []string{"amount", "links.2", "links.10", "title"}
+	for index, problem := range problems {
+		if problem.Field != expected[index] {
+			t.Errorf("%s instead of %s", problem.Field, expected[index])
+		}
+	}
+}
+
 func TestTheKindMayAnnounceItsOwnWrites(t *testing.T) {
 	announced := 0
 	kind := &Kind{Announce: func(context.Context, *database.Tx, *record.Write) error {

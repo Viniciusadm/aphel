@@ -2,6 +2,7 @@ package records
 
 import (
 	"context"
+	"time"
 
 	"aphel/change"
 	"aphel/clock"
@@ -118,13 +119,13 @@ func ArchiveIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id s
 	if _, err := allowed(ctx, entity, permission); err != nil {
 		return err
 	}
-	before, err := changeable(ctx, tx, kind, entity, permission, id)
+	before, err := changeableBeside(ctx, tx, kind, entity, permission, id, archivedBeside(entity))
 	if err != nil {
 		return err
 	}
-	previous, err := archivedAt(ctx, tx, entity, before.Record.ID)
-	if err != nil || (previous != nil) == archived {
-		return err
+	previous := *before.Beside.(**time.Time)
+	if (previous != nil) == archived {
+		return nil
 	}
 	subject := before.Record
 	if archived {

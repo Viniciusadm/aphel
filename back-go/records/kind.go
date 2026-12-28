@@ -131,9 +131,14 @@ func (k *Kind) denied(entity *record.Entity, permission access.Permission) error
 	return outside(entity)
 }
 
+func rootOf(path string) string {
+	root, _, _ := strings.Cut(path, ".")
+	return root
+}
+
 func (k *Kind) sort(problems fault.Problems) {
 	if len(k.Order) == 0 {
-		fields.SortProblems(problems)
+		slices.SortStableFunc(problems, func(left, right fault.Violation) int { return strings.Compare(rootOf(left.Field), rootOf(right.Field)) })
 		return
 	}
 	rank := func(key string) int {

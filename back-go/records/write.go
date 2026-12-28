@@ -145,6 +145,10 @@ func allowed(ctx context.Context, entity *record.Entity, permission access.Permi
 }
 
 func changeable(ctx context.Context, tx *database.Tx, kind *Kind, entity *record.Entity, permission access.Permission, written string) (*record.Snapshot, error) {
+	return changeableBeside(ctx, tx, kind, entity, permission, written, besideOf(entity))
+}
+
+func changeableBeside(ctx context.Context, tx *database.Tx, kind *Kind, entity *record.Entity, permission access.Permission, written string, beside *reading) (*record.Snapshot, error) {
 	id, ok := clock.ParseID(written)
 	if !ok {
 		return nil, kind.missing()
@@ -154,7 +158,7 @@ func changeable(ctx context.Context, tx *database.Tx, kind *Kind, entity *record
 	} else if !visible {
 		return nil, kind.missing()
 	}
-	before, err := capture(ctx, tx, entity, id, live(entity)+locking)
+	before, err := captureBeside(ctx, tx, entity, id, live(entity)+locking, beside)
 	if err != nil {
 		return nil, err
 	}

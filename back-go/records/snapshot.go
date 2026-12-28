@@ -153,7 +153,10 @@ func completeValues(ctx context.Context, q database.Querier, entity *record.Enti
 func every(*record.Field) bool { return true }
 
 func capture(ctx context.Context, q database.Querier, entity *record.Entity, id, lock string) (*record.Snapshot, error) {
-	beside := besideOf(entity)
+	return captureBeside(ctx, q, entity, id, lock, besideOf(entity))
+}
+
+func captureBeside(ctx context.Context, q database.Querier, entity *record.Entity, id, lock string, beside *reading) (*record.Snapshot, error) {
 	system, err := completeValues(ctx, q, entity, []string{id}, every, lock, beside)
 	if err != nil || system[id] == nil {
 		return nil, err

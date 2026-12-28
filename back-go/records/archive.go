@@ -16,13 +16,11 @@ func sortChanges(changes []change.Field) {
 	slices.SortFunc(changes, func(left, right change.Field) int { return cmp.Compare(left.Field, right.Field) })
 }
 
-func archivedAt(ctx context.Context, q database.Querier, entity *record.Entity, id string) (*time.Time, error) {
-	found, err := database.First(ctx, q, database.Value[*time.Time],
-		"SELECT "+database.Quote(entity.ArchivedColumn)+" FROM "+database.Quote(entity.Table)+" WHERE id = ?", id)
-	if err != nil || found == nil {
-		return nil, err
-	}
-	return *found, nil
+func archivedBeside(entity *record.Entity) *reading {
+	return &reading{&Beside{Columns: database.Column("r", entity.ArchivedColumn), New: func() (any, []any) {
+		moment := new(*time.Time)
+		return moment, []any{moment}
+	}}, map[string]any{}}
 }
 
 func setArchived(ctx context.Context, tx *database.Tx, entity *record.Entity, id string, archived bool) (*time.Time, error) {
