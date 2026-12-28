@@ -46,3 +46,9 @@ jobs:
 
       - name: Test
         run: go test ./...
+
+      - name: Tools
+        working-directory: back-go/tools
+        run: |
+          go vet ./...
+          go test ./...

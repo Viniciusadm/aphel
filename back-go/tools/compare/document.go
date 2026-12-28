@@ -1,0 +1,121 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strconv"
+)
+
+type Difference struct {
+	Path  string
+	Left  string
+	Right string
+}
+
+func (d Difference) String() string {
+	return fmt.Sprintf("%s: %s | %s", d.Path, clip(d.Left), clip(d.Right))
+}
+
+func clip(text string) string {
+	if characters := []rune(text); len(characters) > 200 {
+		return string(characters[:200]) + "…"
+	}
+	return text
+}
+
+func compareBodies(m *Matcher, left, right []byte) []Difference {
+	before, beforeErr := decode(left)
+	after, afterErr := decode(right)
+	if beforeErr != nil || afterErr != nil {
+		if m.Text(string(left), string(right)) {
+			return nil
+		}
+		return []Difference{{"body", string(left), string(right)}}
+	}
+	return compareValues(m, "body", before, after)
+}
+
+func decode(raw []byte) (any, error) {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	var value any
+	err := decoder.Decode(&value)
+	return value, err
+}
+
+func compareValues(m *Matcher, path string, left, right any) []Difference {
+	switch before := left.(type) {
+	case map[string]any:
+		if after, ok := right.(map[string]any); ok {
+			return compareObjects(m, path, before, after)
+		}
+	case []any:
+		if after, ok := right.([]any); ok {
+			return compareLists(m, path, before, after)
+		}
+	case string:
+		if after, ok := right.(string); ok && m.Text(before, after) {
+			return nil
+		}
+	case json.Number:
+		if after, ok := right.(json.Number); ok && (before == after || m.Text(string(before), string(after))) {
+			return nil
+		}
+	default:
+		if left == right {
+			return nil
+		}
+	}
+	return []Difference{{path, encode(left), encode(right)}}
+}
+
+func compareObjects(m *Matcher, path string, left, right map[string]any) []Difference {
+	var differences []Difference
+	seen := map[string]bool{}
+	for _, key := range sortedKeys(left) {
+		other := m.Translate(key)
+		value, ok := right[other]
+		if !ok {
+			differences = append(differences, Difference{path + "." + key, encode(left[key]), "(ausente)"})
+			continue
+		}
+		seen[other] = true
+		differences = append(differences, compareValues(m, path+"."+key, left[key], value)...)
+	}
+	for _, key := range sortedKeys(right) {
+		if !seen[key] {
+			differences = append(differences, Difference{path + "." + key, "(ausente)", encode(right[key])})
+		}
+	}
+	return differences
+}
+
+func compareLists(m *Matcher, path string, left, right []any) []Difference {
+	var differences []Difference
+	if len(left) != len(right) {
+		differences = append(differences, Difference{path + ".length", strconv.Itoa(len(left)), strconv.Itoa(len(right))})
+	}
+	for index := range min(len(left), len(right)) {
+		differences = append(differences, compareValues(m, path+"."+strconv.Itoa(index), left[index], right[index])...)
+	}
+	return differences
+}
+
+func sortedKeys(object map[string]any) []string {
+	keys := make([]string, 0, len(object))
+	for key := range object {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	return keys
+}
+
+func encode(value any) string {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return fmt.Sprint(value)
+	}
+	return string(raw)
+}

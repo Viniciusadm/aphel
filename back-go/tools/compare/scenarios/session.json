@@ -1,0 +1,31 @@
+{
+  "name": "session",
+  "steps": [
+    {"as": "admin", "method": "GET", "path": "/api/v1/auth/me", "expect": 200},
+    {"method": "GET", "path": "/api/v1/auth/me", "expect": 401},
+    {"as": "second", "method": "POST", "path": "/api/v1/auth/login", "expect": 401, "body": {"email": "ana@compare.test", "password": "errada-123"}},
+    {"name": "unknown e-mail", "as": "second", "method": "POST", "path": "/api/v1/auth/login", "expect": 401, "body": {"email": "x@compare.test", "password": "errada-123"}},
+    {"as": "second", "method": "POST", "path": "/api/v1/auth/login", "expect": 422, "body": {"email": "ana@compare.test"}},
+    {"as": "second", "method": "POST", "path": "/api/v1/auth/login", "expect": 200, "body": {"email": " ANA@compare.test ", "password": "compare-password-1"}},
+    {"as": "second", "method": "GET", "path": "/api/v1/auth/me", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/roles", "expect": 200},
+    {"as": "admin", "method": "POST", "path": "/api/v1/roles", "expect": 201, "body": {"name": "Leitor", "permissions": []}, "save": {"role": "data.id"}},
+    {"as": "admin", "method": "GET", "path": "/api/v1/roles/{{role}}", "expect": 200},
+    {"as": "admin", "method": "POST", "path": "/api/v1/api-tokens", "expect": 201, "body": {"name": "Só leitura", "scopes": ["people:read"]}, "save": {"token": "data.secret"}},
+    {"method": "GET", "path": "/api/v1/people", "expect": 200, "headers": {"Authorization": "Bearer {{token}}"}},
+    {"method": "POST", "path": "/api/v1/people", "expect": 403, "headers": {"Authorization": "Bearer {{token}}"}, "body": {"first_name": "x"}},
+    {"name": "tag without the permission", "method": "POST", "path": "/api/v1/tagging", "expect": 403, "headers": {"Authorization": "Bearer {{token}}"}, "body": {"name": "x"}},
+    {"method": "GET", "path": "/api/v1/people", "expect": 401, "headers": {"Authorization": "Bearer errado"}},
+    {"as": "admin", "method": "GET", "path": "/api/v1/people?sort=-created_at&per_page=5", "expect": 200},
+    {"as": "admin", "method": "GET", "path": "/api/v1/people/{{person}}", "expect": 200},
+    {"as": "admin", "method": "PATCH", "path": "/api/v1/people/{{person}}", "expect": 200, "body": {"last_name": "Prado"}},
+    {"as": "admin", "method": "POST", "path": "/api/v1/people/{{person}}/archive", "expect": 200},
+    {"as": "admin", "method": "POST", "path": "/api/v1/people/{{person}}/unarchive", "expect": 200},
+    {"as": "admin", "method": "DELETE", "path": "/api/v1/people/{{person}}", "expect": 204},
+    {"worker": true},
+    {"as": "second", "method": "POST", "path": "/api/v1/auth/logout", "expect": 204},
+    {"as": "second", "method": "GET", "path": "/api/v1/auth/me", "expect": 401},
+    {"as": "admin", "method": "GET", "path": "/api/v1/nope", "expect": 404},
+    {"as": "admin", "method": "PUT", "path": "/api/v1/tagging", "expect": 405, "body": {}}
+  ]
+}

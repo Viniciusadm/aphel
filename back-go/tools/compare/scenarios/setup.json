@@ -1,0 +1,13 @@
+{
+  "name": "setup",
+  "steps": [
+    {"as": "admin", "method": "POST", "path": "/api/v1/installer", "expect": 201, "body": {
+      "organization_name": "Compare", "timezone": "America/Sao_Paulo", "currency": "BRL", "locale": "pt-BR",
+      "admin_name": "Ana Souza", "admin_email": "ana@compare.test", "admin_password": "compare-password-1",
+      "public_base_url": "http://aphel.localhost", "business": {"business_type": "crm"}, "module_settings": {"google": {"client_id": "compare", "client_secret": "compare"}, "microsoft": {"client_id": "compare", "client_secret": "compare"}, "sso": {"discovery_url": "https://sso.compare.test/.well-known/openid-configuration", "client_id": "compare", "client_secret": "compare"}}, "modules": ["ai", "approvals", "assignment", "assistant", "automations", "business_calendar", "calendar", "catalog_items", "certificates", "config_packages", "connectors", "dashboard", "document_library", "documents", "email", "exports", "bulk_actions", "favorites", "finance", "followers", "formulas", "imports", "integrations", "line_items", "media", "money", "notifications", "objects", "org_export", "organizations", "people", "leads", "privacy", "publication", "record_layouts", "reports", "saved_views", "scoring", "search", "knowledge", "segments", "pricing", "service_catalog", "sso", "google", "microsoft", "tagging", "site", "customer_portal", "tasks", "booking", "esign", "reminders", "sequences", "telephony", "timeline", "trash", "duplicates", "notes", "validation_rules", "wasm_runtime", "webhooks", "workflow", "deals", "deals_revenue", "dependencies", "enrichment", "forecast", "forms", "goals", "messaging", "quotes", "proposals", "renewals", "sla", "tickets", "bots", "whatsapp"]
+    }},
+    {"as": "admin", "method": "GET", "path": "/api/v1/auth/me", "expect": 200},
+    {"as": "admin", "method": "POST", "path": "/api/v1/people", "expect": 201, "body": {"first_name": "Bia", "last_name": "Lima", "email": "bia@example.com"}, "save": {"person": "data.id"}},
+    {"as": "admin", "method": "GET", "path": "/api/v1/api-tokens/scopes", "expect": 200}
+  ]
+}

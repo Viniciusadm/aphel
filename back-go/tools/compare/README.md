@@ -1,0 +1,22 @@
+# Comparator
+
+Sends the same requests to two Aphel servers, each with its own copy of the same database, and reports every difference in status, body, headers, stored rows and number of queries.
+
+```
+go run ./compare -left <rust binary> -right <go binary> -work <folder> -mysql 127.0.0.1:3306 compare/scenarios/*.json
+```
+
+- The MySQL user needs to create databases and users, change global variables and read `performance_schema`. `COMPARE_MYSQL_PASSWORD` holds its password. Use a throwaway server: the general log is turned on during the run.
+- `scenarios/setup.json` prepares the database and runs only on the left. The result is kept in the work folder and rebuilt when the binary or the setup changes.
+- Every step needs `expect`, the status of the left side, so a scenario that stops exercising what it should is reported.
+- `{"worker": true}` starts the worker on both sides and waits for the queue to empty. Schedules are disabled.
+- Generated ids are tied in pairs: an id of the left must always correspond to the same id of the right. Times may differ by 10 seconds.
+- More queries on the right is a difference. Fewer is not.
+- The exit code is 0 without differences, 1 with differences and 2 when the comparison could not run.
+
+Four behaviours of the Rust server depend on timing and are not reported:
+
+- The worker may lose the completion of a job in a deadlock. On the left side only, a job locked for 8 seconds is marked as finished, with a notice.
+- While the cache of active automations loads, events are delivered to `automations.trigger`, which ignores them. A finished delivery of that consumer may exist on one side only.
+- Caches that expire are renewed by whichever request comes next. A query that disappears when the same GET is repeated is taken as the loading of a cache and left out of the count.
+- Requests to dispatch events are merged by second of the clock, so the number of `outbox.dispatch` jobs may differ. The events themselves are compared.
