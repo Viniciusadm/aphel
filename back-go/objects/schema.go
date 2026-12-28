@@ -139,7 +139,11 @@ func Register(ctx context.Context, registry *record.Registry) error {
 		if !object.Active {
 			continue
 		}
-		if err := registry.Register(Entity(object, schema)); err != nil {
+		entity, err := Entity(object, schema)
+		if err == nil {
+			err = registry.Register(entity)
+		}
+		if err != nil {
 			slog.WarnContext(ctx, "custom object skipped from the registry", "object", object.Key, "error", err)
 		}
 	}

@@ -78,7 +78,11 @@ var definitions = &crud.Resource[objects.Object]{
 		return map[string]any{"key": object.Key, "record_type": object.RecordType()}
 	},
 	Save: func(ctx context.Context, tx *database.Tx, object *objects.Object) error {
-		if err := fields.Seed(ctx, tx, []*record.Entity{objects.Entity(object, &objects.Schema{})}, nil); err != nil {
+		entity, err := objects.Entity(object, &objects.Schema{})
+		if err != nil {
+			return err
+		}
+		if err := fields.Seed(ctx, tx, []*record.Entity{entity}, nil); err != nil {
 			return err
 		}
 		return objects.Bump(ctx, tx)
@@ -207,9 +211,9 @@ func Create(ctx context.Context, request CreateRequest, managed *Managed) (*Admi
 			return nil, err
 		}
 		staged := []change.Field{{Field: "staged", New: isStaged(object)}}
-		entity := objects.Entity(object, &objects.Schema{})
-		if entity.Storage != record.Dynamic {
-			return staged, nil
+		entity, err := objects.Entity(object, &objects.Schema{})
+		if err != nil || entity.Storage != record.Dynamic {
+			return staged, err
 		}
 		return staged, fieldsettings.Insert(ctx, tx, &field.Definition{
 			ID: clock.NewID(), RecordType: entity.Type, Key: objects.DefaultTitleKey, Label: titleLabel, Type: field.Text,
@@ -300,7 +304,11 @@ func update(ctx context.Context, key string, expected *time.Time, request Update
 	after := *before
 	var problems fault.Problems
 	request.apply(&after, &problems)
-	set, err := fields.Current(ctx, db, objects.Entity(before, &objects.Schema{}))
+	entity, err := objects.Entity(before, &objects.Schema{})
+	if err != nil {
+		return nil, err
+	}
+	set, err := fields.Current(ctx, db, entity)
 	if err != nil {
 		return nil, err
 	}

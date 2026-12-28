@@ -6,7 +6,8 @@ import (
 )
 
 var Module = module.Module{
-	Key:    "objects",
-	Name:   "Objects",
-	Routes: settings.Mount,
+	Key:        "objects",
+	Name:       "Objects",
+	Routes:     settings.Mount,
+	Extensions: []any{writer{}},
 }

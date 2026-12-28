@@ -5,7 +5,6 @@ import (
 
 	"aphel/access"
 	"aphel/module"
-	"aphel/record"
 )
 
 type Object struct {
@@ -16,7 +15,7 @@ type Object struct {
 	Icon         *string
 	Color        *string
 	OwnerEnabled *bool
-	Definition   *record.Entity
+	Declared     map[string]any
 	Module       string
 	Reach        *access.Reach
 	Internal     bool

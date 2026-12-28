@@ -57,7 +57,7 @@ type SchemaView struct {
 
 func ViewOf(object *Object) View {
 	view := View{
-		Traits: Entity(object, &Schema{}).Traits, ID: object.ID, Key: object.Key, RecordType: object.RecordType(), Singular: object.Singular, Plural: object.Plural,
+		Traits: object.traits(), ID: object.ID, Key: object.Key, RecordType: object.RecordType(), Singular: object.Singular, Plural: object.Plural,
 		Description: object.Description, Icon: object.Icon, Color: object.Color, TitleKey: object.TitleKey, Owned: object.Owned, Active: object.Active,
 		Position: object.Position, Module: object.Module, Internal: object.Internal, CreatedAt: object.CreatedAt, UpdatedAt: object.UpdatedAt,
 	}
@@ -101,7 +101,9 @@ func opened(ctx context.Context, r *http.Request) (*Object, *record.Entity, erro
 	}
 	entity := registry.Find(object.RecordType())
 	if entity == nil {
-		entity = Entity(object, schema)
+		if entity, err = Entity(object, schema); err != nil {
+			return nil, nil, err
+		}
 	}
 	if entity.Storage != record.Dynamic {
 		return nil, nil, records.Unsupported(entity, "use the generic entity record routes for this storage backend")
