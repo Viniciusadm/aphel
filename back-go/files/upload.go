@@ -1,15 +1,10 @@
 package files
 
 import (
-	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"time"
 
-	"aphel/access"
 	"aphel/change"
-	"aphel/clock"
 	"aphel/database"
 	"aphel/fault"
 	"aphel/organization"
@@ -78,10 +73,6 @@ func Keep(ctx context.Context, upload Upload) (*File, error) {
 			return nil, err
 		}
 	}
-	scope, err := access.From(ctx)
-	if err != nil {
-		return nil, err
-	}
 	config, err := organization.Configuration(ctx)
 	if err != nil {
 		return nil, err
@@ -101,25 +92,13 @@ func Keep(ctx context.Context, upload Upload) (*File, error) {
 	if kind == refused {
 		return nil, fault.New(fault.Validation, CodeTypeNotAllowed, "this file type is not allowed")
 	}
-	sum := sha256.Sum256(upload.Content)
-	file := &File{ID: clock.NewID(), Name: name, Type: kind, Size: size, Checksum: hex.EncodeToString(sum[:]), CreatedAt: clock.Moment{Time: clock.Now()}}
-	file.StorageKey = storageKey(file.ID, file.CreatedAt.Time)
-	if !scope.IsSystem() {
-		file.UploadedBy = &User{ID: scope.UserID}
-	}
-	kept, err := organization.Storage(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return file, kept.Put(ctx, file.StorageKey, bytes.NewReader(upload.Content), size)
+	return Put(ctx, name, kind, upload.Content)
 }
 
 func storageKey(id string, moment time.Time) string { return moment.Format("2006/01/") + id }
 
 func Record(ctx context.Context, tx *database.Tx, file *File, attachTo *change.Ref) (attachment string, err error) {
-	_, err = database.Exec(ctx, tx, "INSERT INTO files (id, storage_key, original_name, mime_type, size, checksum, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-		file.ID, file.StorageKey, file.Name, file.Type, file.Size, file.Checksum, file.UploadedBy.key(), file.CreatedAt)
-	if err != nil {
+	if err = Register(ctx, tx, file); err != nil {
 		return "", err
 	}
 	err = change.Record(ctx, tx, change.Mutation{
