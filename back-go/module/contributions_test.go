@@ -7,6 +7,17 @@ import (
 	"aphel/fault"
 )
 
+func TestAnExtensionDeclaredByAddressIsNotLost(t *testing.T) {
+	type rule struct{ name string }
+	ctx := running(t, []string{"a"}, Module{Key: "a", Extensions: []any{&rule{"one"}}})
+	if found, err := Extensions[*rule](ctx); err != nil || len(found) != 1 {
+		t.Errorf("%v, %v", found, err)
+	}
+	if _, err := Extensions[rule](ctx); err == nil {
+		t.Error("an extension read by value and declared by address was ignored")
+	}
+}
+
 func TestProvidersAndContributions(t *testing.T) {
 	source := PluginContributions(func(_ context.Context, point string) ([]Contribution, error) {
 		return []Contribution{{Plugin: "pack", Point: point, Name: "one"}}, nil

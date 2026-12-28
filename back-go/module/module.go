@@ -107,13 +107,13 @@ func Extensions[T any](ctx context.Context) ([]T, error) {
 	if err != nil {
 		return nil, err
 	}
-	return extensionsIn[T](app, state), nil
+	return extensionsIn[T](app, state)
 }
 
-func extensionsIn[T any](app *App, state *State) []T {
+func extensionsIn[T any](app *App, state *State) ([]T, error) {
 	kind := reflect.TypeFor[T]()
 	if known, ok := state.extensions.Load(kind); ok {
-		return slices.Clone(known.([]T))
+		return slices.Clone(known.([]T)), nil
 	}
 	var found []T
 	for _, declared := range app.modules {
@@ -123,6 +123,8 @@ func extensionsIn[T any](app *App, state *State) []T {
 		for _, extension := range declared.Extensions {
 			if matched, ok := extension.(T); ok {
 				found = append(found, matched)
+			} else if written := reflect.TypeOf(extension); written == reflect.PointerTo(kind) || kind == reflect.PointerTo(written) {
+				return nil, fault.Newf(fault.Internal, "", "the module %s declares an extension as %s, which is read as %s", declared.Key, written, kind)
 			}
 		}
 	}
@@ -132,7 +134,7 @@ func extensionsIn[T any](app *App, state *State) []T {
 		}
 	}
 	state.extensions.Store(kind, found)
-	return slices.Clone(found)
+	return slices.Clone(found), nil
 }
 
 func (a *App) required() []string {

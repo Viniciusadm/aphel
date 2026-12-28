@@ -93,7 +93,11 @@ func (a *App) load(ctx context.Context) (*State, error) {
 			state.Extension = append(state.Extension, definitions...)
 		}
 	}
-	for _, source := range extensionsIn[Runtime](a, state) {
+	sources, err := extensionsIn[Runtime](a, state)
+	if err != nil {
+		return nil, err
+	}
+	for _, source := range sources {
 		added, err := source.Extensions(ctx, db)
 		if err != nil {
 			return nil, err
