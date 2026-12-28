@@ -71,6 +71,7 @@ func (s *Side) command(ctx context.Context, arguments ...string) (*exec.Cmd, err
 		"WORKER_POLL_INTERVAL_MS=50",
 		"WORKER_CONCURRENCY=1",
 		"NO_COLOR=1",
+		"WEBHOOKS_ALLOW_PRIVATE_NETWORKS=true",
 	)
 	command.Stdout, command.Stderr = log, log
 	command.Cancel = func() error { return command.Process.Signal(syscall.SIGTERM) }
