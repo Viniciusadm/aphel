@@ -6,7 +6,6 @@
 | --- | --- |
 | `contracts/<name>` | What modules offer to each other: keys, types, interfaces, hooks and operations. No SQL, no logic beyond the types. |
 | `modules/<name>` | One module: `module.go` declares it, one file per use case, `store.go` (or `store_*.go`) holds its SQL. |
-| `modules/pending` | Manifests of modules not ported yet. An entry leaves when its module arrives. |
 | `records`, `query`, `fields`, `crud`, `entities` | The record engine shared by every module. |
 | `module` | Declaration of modules, extensions, hooks, operations and contracts. |
 | `cmd/aphel`, `cli` | The commands of the binary and what they share: options, `--tenant`, settings and connections. |
