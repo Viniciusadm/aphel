@@ -145,13 +145,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "google", Name: "Google", Required: false,
-		Requires: []string{"sso"},
-		Permissions: []access.Definition{
-			{Permission: "google.calendar_sync", RecordScoped: true},
-		},
-	},
-	{
 		Key: "microsoft", Name: "Microsoft", Required: false,
 		Requires: []string{"sso"},
 		Permissions: []access.Definition{

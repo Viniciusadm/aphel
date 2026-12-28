@@ -86,6 +86,8 @@ func EncodeParameters(parameters []Parameter) string {
 	return strings.Join(pairs, "&")
 }
 
+func Segment(text string) string { return strings.ReplaceAll(url.QueryEscape(text), "+", "%20") }
+
 func formEscape(text string) string {
 	return strings.NewReplacer("~", "%7E", "%2A", "*").Replace(url.QueryEscape(text))
 }

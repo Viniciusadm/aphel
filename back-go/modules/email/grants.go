@@ -30,6 +30,7 @@ const (
 	usualLifetime = time.Hour
 	expiryMargin  = 2 * time.Minute
 	longestCode   = 64
+	codeTaken     = "already_connected"
 )
 
 type grants struct{}
@@ -40,7 +41,7 @@ func shownCode(err error) string {
 	case known.Kind == fault.Unavailable:
 		return oauth.CodeProviderUnavailable
 	case known.Kind == fault.Conflict:
-		return codeAlreadyConnected
+		return codeTaken
 	}
 	code := known.CodeName()
 	if code == "" || len(code) > longestCode || strings.ContainsFunc(code, func(letter rune) bool { return letter != '_' && (letter < 'a' || letter > 'z') }) {

@@ -41,7 +41,7 @@ func routes(r *httpapi.Group) {
 	r.Get("/sso/status", func(w http.ResponseWriter, r *http.Request) error {
 		return httpapi.Respond(w, http.StatusOK)(flows{}.Status(r.Context(), corporate))
 	})
-	flows{}.Mount(r, corporate)
+	sso.Mount(r, corporate, nil)
 }
 
 func label(settings module.Settings) string {

@@ -23,26 +23,24 @@ type callbackQuery struct {
 	Error *string `query:"error"`
 }
 
-func (flows) Mount(routes *httpapi.Group, provider *sso.Provider) {
-	path := "/public/" + provider.Key
-	routes.Open(http.MethodGet, path+"/login", func(w http.ResponseWriter, r *http.Request) error {
-		query, err := httpapi.Query[startQuery](r)
-		if err != nil {
-			return err
-		}
-		address, err := begin(r.Context(), provider, query)
-		if err != nil {
-			return refuse(w, r, provider, err)
-		}
-		return sso.Redirect(w, address)
-	})
-	routes.Open(http.MethodGet, path+"/callback", func(w http.ResponseWriter, r *http.Request) error {
-		query, err := httpapi.Query[callbackQuery](r)
-		if err != nil {
-			return err
-		}
-		return callback(w, r, provider, query)
-	})
+func (flows) Login(w http.ResponseWriter, r *http.Request, provider *sso.Provider) error {
+	query, err := httpapi.Query[startQuery](r)
+	if err != nil {
+		return err
+	}
+	address, err := begin(r.Context(), provider, query)
+	if err != nil {
+		return refuse(w, r, provider, err)
+	}
+	return sso.Redirect(w, address)
+}
+
+func (flows) Callback(w http.ResponseWriter, r *http.Request, provider *sso.Provider) error {
+	query, err := httpapi.Query[callbackQuery](r)
+	if err != nil {
+		return err
+	}
+	return callback(w, r, provider, query)
 }
 
 func refuse(w http.ResponseWriter, r *http.Request, provider *sso.Provider, err error) error {

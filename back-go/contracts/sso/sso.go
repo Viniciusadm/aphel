@@ -7,6 +7,8 @@ import (
 
 	"aphel/fault"
 	"aphel/httpapi"
+	"aphel/identity"
+	"aphel/limit"
 	"aphel/module"
 	"aphel/oauth"
 	"aphel/organization"
@@ -94,7 +96,8 @@ type Status struct {
 }
 
 type Flows interface {
-	Mount(routes *httpapi.Group, provider *Provider)
+	Login(w http.ResponseWriter, r *http.Request, provider *Provider) error
+	Callback(w http.ResponseWriter, r *http.Request, provider *Provider) error
 	Status(ctx context.Context, provider *Provider) (*Status, error)
 	Credentials(ctx context.Context, key string, settings module.Settings) (oauth.Credentials, error)
 	Remember(ctx context.Context, key, purpose string, userID, redirect *string) (*Fresh, error)
@@ -107,6 +110,25 @@ func NotVerified(message string) error { return Refused(CodeEmailNotVerified, me
 
 func FindFlows(ctx context.Context) (Flows, error) {
 	return module.Require[Flows](ctx, "identity_flows_unavailable", "identity flows are not enabled")
+}
+
+func Mount(routes *httpapi.Group, provider *Provider, attempts *limit.Limiter) {
+	open := func(path string, answer func(Flows, http.ResponseWriter, *http.Request) error) {
+		routes.Open(http.MethodGet, "/public/"+provider.Key+path, func(w http.ResponseWriter, r *http.Request) error {
+			if attempts != nil {
+				if err := attempts.Check(r.Context(), identity.ClientOf(r.Context()).Address(), "too many sign-in attempts"); err != nil {
+					return err
+				}
+			}
+			flows, err := FindFlows(r.Context())
+			if err != nil {
+				return err
+			}
+			return answer(flows, w, r)
+		})
+	}
+	open("/login", func(flows Flows, w http.ResponseWriter, r *http.Request) error { return flows.Login(w, r, provider) })
+	open("/callback", func(flows Flows, w http.ResponseWriter, r *http.Request) error { return flows.Callback(w, r, provider) })
 }
 
 func CallbackURL(ctx context.Context, key string) (string, error) {
