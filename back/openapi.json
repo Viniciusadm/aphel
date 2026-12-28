@@ -27208,7 +27208,7 @@
         "parameters": [
           {
             "name": "record_type",
-            "in": "path",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string"
@@ -27217,7 +27217,7 @@
           },
           {
             "name": "record_id",
-            "in": "path",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string"

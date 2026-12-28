@@ -164,6 +164,7 @@ pub(crate) struct EsignStatus {
 }
 
 #[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub(crate) struct EsignListQuery {
     #[param(example = "deals.deal")]
     pub(crate) record_type: String,

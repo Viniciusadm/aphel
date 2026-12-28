@@ -574,13 +574,13 @@ export interface operations {
     };
     esign_requests_list: {
         parameters: {
-            query?: never;
-            header?: never;
-            path: {
+            query: {
                 /** @example deals.deal */
                 record_type: string;
                 record_id: string;
             };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;

@@ -28,6 +28,8 @@ enum LoopRole {
     Poller,
     Helper,
 }
+const CONFLICT_ATTEMPTS: u32 = 5;
+const CONFLICT_BACKOFF: Duration = Duration::from_millis(20);
 const LOST_LOCK_ERROR: &str =
     "the worker holding this job stopped before finishing it (lock expired)";
 
@@ -410,13 +412,15 @@ impl JobWorker {
     }
 
     async fn complete(&self, job: &ReservedJob) -> Result<(), AppError> {
-        let updated = sqlx::query(
-            "UPDATE jobs SET finished_at = UTC_TIMESTAMP(6), locked_at = NULL, locked_by = NULL, \
-             unique_key = NULL WHERE id = ? AND locked_by = ?",
-        )
-        .bind(job.id.to_string())
-        .bind(&self.settings.worker_id)
-        .execute(&self.pool)
+        let updated = retry_on_conflict(|| {
+            sqlx::query(
+                "UPDATE jobs SET finished_at = UTC_TIMESTAMP(6), locked_at = NULL, \
+                 locked_by = NULL, unique_key = NULL WHERE id = ? AND locked_by = ?",
+            )
+            .bind(job.id.to_string())
+            .bind(&self.settings.worker_id)
+            .execute(&self.pool)
+        })
         .await?
         .rows_affected();
         if updated == 0 {
@@ -428,14 +432,17 @@ impl JobWorker {
     async fn fail(&self, job: &ReservedJob, failure: &AppError) -> Result<JobOutcome, AppError> {
         let error = truncate_error(&failure.to_string());
         if job.attempt >= job.max_attempts {
-            sqlx::query(
-                "UPDATE jobs SET failed_at = UTC_TIMESTAMP(6), locked_at = NULL, locked_by = NULL, \
-                 unique_key = NULL, last_error = ? WHERE id = ? AND locked_by = ?",
-            )
-            .bind(&error)
-            .bind(job.id.to_string())
-            .bind(&self.settings.worker_id)
-            .execute(&self.pool)
+            retry_on_conflict(|| {
+                sqlx::query(
+                    "UPDATE jobs SET failed_at = UTC_TIMESTAMP(6), locked_at = NULL, \
+                     locked_by = NULL, unique_key = NULL, last_error = ? \
+                     WHERE id = ? AND locked_by = ?",
+                )
+                .bind(&error)
+                .bind(job.id.to_string())
+                .bind(&self.settings.worker_id)
+                .execute(&self.pool)
+            })
             .await?;
             error!(
                 job_id = %job.id,
@@ -447,15 +454,18 @@ impl JobWorker {
         }
 
         let delay = self.settings.retry.delay_after(job.attempt);
-        sqlx::query(
-            "UPDATE jobs SET run_at = UTC_TIMESTAMP(6) + INTERVAL ? MICROSECOND, locked_at = NULL, \
-             locked_by = NULL, last_error = ? WHERE id = ? AND locked_by = ?",
-        )
-        .bind(duration_micros(delay))
-        .bind(&error)
-        .bind(job.id.to_string())
-        .bind(&self.settings.worker_id)
-        .execute(&self.pool)
+        retry_on_conflict(|| {
+            sqlx::query(
+                "UPDATE jobs SET run_at = UTC_TIMESTAMP(6) + INTERVAL ? MICROSECOND, \
+                 locked_at = NULL, locked_by = NULL, last_error = ? \
+                 WHERE id = ? AND locked_by = ?",
+            )
+            .bind(duration_micros(delay))
+            .bind(&error)
+            .bind(job.id.to_string())
+            .bind(&self.settings.worker_id)
+            .execute(&self.pool)
+        })
         .await?;
         warn!(
             job_id = %job.id,
@@ -466,6 +476,30 @@ impl JobWorker {
         );
         Ok(JobOutcome::Retrying { delay, error })
     }
+}
+
+async fn retry_on_conflict<T, F, Fut>(mut operation: F) -> Result<T, sqlx::Error>
+where
+    F: FnMut() -> Fut,
+    Fut: Future<Output = Result<T, sqlx::Error>>,
+{
+    let mut attempt = 1;
+    loop {
+        match operation().await {
+            Err(failure) if attempt < CONFLICT_ATTEMPTS && is_conflict(&failure) => {
+                tokio::time::sleep(CONFLICT_BACKOFF * attempt).await;
+                attempt += 1;
+            }
+            result => return result,
+        }
+    }
+}
+
+fn is_conflict(failure: &sqlx::Error) -> bool {
+    failure
+        .as_database_error()
+        .and_then(|error| error.code())
+        .is_some_and(|code| code == "40001")
 }
 
 pub(crate) fn truncate_error(message: &str) -> String {
