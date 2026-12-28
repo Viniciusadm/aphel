@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"aphel/change"
+	"aphel/contracts/configuration"
 	"aphel/contracts/provisioning"
 	"aphel/contracts/search"
 	"aphel/contracts/tagging"
@@ -42,6 +43,9 @@ var extensions = append([]any{
 	},
 	publicTerms{},
 	mergedTaggings{},
+	section{},
+	&configuration.References{Kind: tagging.TagReference, PackageKeys: packageKeys, Keys: referenceKeys},
+	&configuration.FragmentLayout{Section: sectionKey, Collections: []configuration.FragmentCollection{{Kind: sectionTagKind, Fields: []string{"key"}}}},
 }, operations...)
 
 func isTaggable(ctx context.Context, kind string) (bool, error) {

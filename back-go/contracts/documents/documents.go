@@ -88,7 +88,7 @@ type File struct {
 }
 
 type Renderer interface {
-	Render(document *Document) ([]byte, error)
+	Render(ctx context.Context, document *Document) ([]byte, error)
 }
 
 type Source struct {
@@ -101,7 +101,7 @@ func Render(ctx context.Context, document *Document) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return renderer.Render(document)
+	return renderer.Render(ctx, document)
 }
 
 func Resolve(ctx context.Context, record change.Ref) (*File, error) {

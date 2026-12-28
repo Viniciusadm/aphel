@@ -505,9 +505,6 @@
 			}
 		]
 	},
-	"documents": {
-		"description": "Shared document rendering, layout and owner-authorized sources"
-	},
 	"email": {
 		"description": "Personal mailboxes, synchronization, conversations linked to records, sending, templates and tracking",
 		"tables": [
@@ -711,26 +708,6 @@
 					"admin",
 					"manager",
 					"member"
-				]
-			}
-		]
-	},
-	"media": {
-		"description": "Library of images and files with alternative text, caption, credit and focal point, reused by any record without uploading again",
-		"grants": [
-			{
-				"permission": "media.assets.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "media.assets.manage",
-				"roles": [
-					"admin",
-					"manager"
 				]
 			}
 		]

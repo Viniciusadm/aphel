@@ -78,6 +78,17 @@ func termsOf(ctx context.Context, vocabularyID string) ([]Tag, error) {
 	return tags.Table.Select(ctx, db, "WHERE vocabulary_id = ? ORDER BY name, id", vocabularyID)
 }
 
+func tagsByAge(ctx context.Context, general bool) ([]Tag, error) {
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if general {
+		return tags.Table.Select(ctx, db, "WHERE vocabulary_id = (SELECT v.id FROM tag_vocabularies v WHERE v.`key` = ?) ORDER BY created_at, id", generalVocabulary)
+	}
+	return tags.Table.Select(ctx, db, "ORDER BY created_at, id")
+}
+
 type taken struct{ name, slug bool }
 
 func findTaken(ctx context.Context, tag *Tag, slug string) (taken, error) {

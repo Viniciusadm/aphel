@@ -454,9 +454,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "documents", Name: "Documents", Required: false,
-	},
-	{
 		Key: "site", Name: "Public site", Required: false,
 		Extensions: []any{unwrittenSite{}, siteSettings},
 		Requires:   []string{"publication"},
@@ -476,12 +473,5 @@ var Modules = []module.Module{
 	{
 		Key: "publication", Name: "Publication", Required: false,
 		After: []string{"approvals"},
-	},
-	{
-		Key: "media", Name: "Media library", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "media.assets.read", RecordScoped: false},
-			{Permission: "media.assets.manage", RecordScoped: false},
-		},
 	},
 }

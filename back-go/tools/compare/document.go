@@ -64,7 +64,7 @@ func compareValues(m *Matcher, path string, left, right any) []Difference {
 			return nil
 		}
 	case json.Number:
-		if after, ok := right.(json.Number); ok && (before == after || m.Text(string(before), string(after))) {
+		if after, ok := right.(json.Number); ok && (whole(before) == whole(after) || m.Text(string(before), string(after))) {
 			return nil
 		}
 	default:
@@ -74,6 +74,8 @@ func compareValues(m *Matcher, path string, left, right any) []Difference {
 	}
 	return []Difference{{path, encode(left), encode(right)}}
 }
+
+func whole(number json.Number) string { return strings.TrimSuffix(string(number), ".0") }
 
 func compareObjects(m *Matcher, path string, left, right map[string]any) []Difference {
 	var differences []Difference

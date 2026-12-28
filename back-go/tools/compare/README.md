@@ -13,6 +13,7 @@ go run ./compare -left <rust binary> -right <go binary> -work <folder> -mysql 12
 - `{"worker": true}` starts the worker on both sides and waits for the queue to empty. Schedules are disabled.
 - Generated ids are tied in pairs: an id of the left must always correspond to the same id of the right. Times may differ by 10 seconds.
 - `50` and `50.0` are the same number.
+- `50` and `50.0` are the same number.
 - More queries on the right is a difference. Fewer is not.
 - The exit code is 0 without differences, 1 with differences and 2 when the comparison could not run.
 
