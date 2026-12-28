@@ -20,6 +20,7 @@ const (
 	password
 	opaque
 	drawing
+	measured
 )
 
 type token struct {
@@ -40,9 +41,10 @@ var dynamicPattern = regexp.MustCompile(strings.Join([]string{
 	`(\?v=[0-9a-f]{12}\b)`,
 	`(\bui-[0-9a-f]{12}\b)`,
 	`(<\?xml[^\n]*</svg>)`,
+	`(\b[0-9]+ ms\b)`,
 }, "|"))
 
-var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, identifier, opaque, identifier, identifier, identifier, identifier, drawing}
+var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, identifier, opaque, identifier, identifier, identifier, identifier, drawing, measured}
 
 type pair struct{ left, right string }
 
@@ -98,6 +100,7 @@ func (m *Matcher) try(left, right string, pending []pair) ([]pair, bool) {
 			if pending, ok = m.tryIdentity(l, r, pending); !ok {
 				return pending, false
 			}
+		case measured:
 		case moment:
 			if !sameMoment(l.text, r.text) {
 				return pending, false

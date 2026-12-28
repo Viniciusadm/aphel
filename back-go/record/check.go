@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 
+	"aphel/fault"
 	"aphel/field"
 )
 
@@ -17,6 +18,13 @@ var (
 func ValidColumn(name string) bool { return len(name) <= longestColumn && sqlName.MatchString(name) }
 
 func ValidType(name string) bool { return len(name) <= longestColumn && typeShape.MatchString(name) }
+
+func CheckType(name string) error {
+	if ValidType(name) {
+		return nil
+	}
+	return fault.Newf(fault.Validation, "", "record type must be lowercase letters, digits, dots or underscores and start with a letter (max %d)", longestColumn)
+}
 
 func (e *Entity) check() error {
 	wrong := func(what, value string) error {

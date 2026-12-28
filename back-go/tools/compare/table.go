@@ -208,7 +208,7 @@ func compareRows(m *Matcher, table *Table, position int, left, right row) []Diff
 		path := fmt.Sprintf("%s[%d].%s", table.name, position, field.name)
 		before, after := left[index], right[index]
 		switch {
-		case table.name == "audit_logs" && field.name == "ip" && !before.Valid:
+		case table.name == "audit_logs" && field.name == "ip" && !before.Valid, field.name == measuredTime:
 			continue
 		case before.Valid != after.Valid:
 			differences = append(differences, Difference{path, nullable(before), nullable(after)})

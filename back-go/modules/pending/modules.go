@@ -188,18 +188,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "ai", Name: "AI", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "ai.use", RecordScoped: false},
-			{Permission: "ai.view_usage", RecordScoped: false},
-			{Permission: "ai_fields.review", RecordScoped: false},
-			{Permission: "ai_fields.manage", RecordScoped: false},
-			{Permission: "ai_agents.use", RecordScoped: false},
-			{Permission: "ai_agents.manage", RecordScoped: false},
-			{Permission: "ai_knowledge.teach", RecordScoped: false},
-		},
-	},
-	{
 		Key: "google", Name: "Google", Required: false,
 		Requires: []string{"sso"},
 		Permissions: []access.Definition{

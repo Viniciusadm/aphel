@@ -2,6 +2,7 @@ package ai
 
 import (
 	"context"
+	"strings"
 
 	"aphel/change"
 	"aphel/module"
@@ -91,4 +92,12 @@ type VectorSource struct {
 	Collection string
 	Task       string
 	Groups     func(ctx context.Context) ([]VectorGroup, error)
+}
+
+func SpokenLanguage(locale string) string {
+	code, _, _ := strings.Cut(strings.ReplaceAll(locale, "_", "-"), "-")
+	if code = strings.ToLower(strings.TrimSpace(code)); len(code) != 2 || strings.Trim(code, "abcdefghijklmnopqrstuvwxyz") != "" {
+		return ""
+	}
+	return code
 }

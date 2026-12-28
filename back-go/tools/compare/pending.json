@@ -1,8 +1,5 @@
 {
   "consumers": [
-    "ai_agents.approvals",
-    "ai_agents.follow_ups",
-    "ai_agents.resumes",
     "approvals.cleanup",
     "automations.cancel_waiting",
     "automations.time_catch_up",
@@ -14,7 +11,6 @@
     "email.engagement",
     "email.reply_detection",
     "goals.owner_removed",
-    "knowledge.index",
     "lifecycle.transitions",
     "publication.approvals",
     "quotes.approvals",

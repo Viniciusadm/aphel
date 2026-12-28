@@ -26,6 +26,8 @@ func clip(text string) string {
 	return text
 }
 
+const measuredTime = "duration_ms"
+
 func compareBodies(m *Matcher, left, right []byte) []Difference {
 	before, beforeErr := decode(left)
 	after, afterErr := decode(right)
@@ -50,7 +52,7 @@ func decode(raw []byte) (any, error) {
 }
 
 func compareValues(m *Matcher, path string, left, right any) []Difference {
-	if left == nil && strings.HasSuffix(path, ".ip") {
+	if left == nil && strings.HasSuffix(path, ".ip") || strings.HasSuffix(path, "."+measuredTime) {
 		return nil
 	}
 	switch before := left.(type) {

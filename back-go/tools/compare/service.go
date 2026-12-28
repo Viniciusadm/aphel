@@ -54,7 +54,7 @@ func newService(sides [2]*Side) (*Service, error) {
 	}
 	service := &Service{listener: listener, sides: map[string]int{}}
 	for index, side := range sides {
-		key := "service-key-of-" + side.name
+		key := fmt.Sprintf("service-key-of-side-%d", index)
 		service.sides[key] = index
 		side.variables[serviceVariable] = "http://" + listener.Addr().String()
 		side.variables[serviceKeyVariable] = key
