@@ -394,19 +394,6 @@
 			}
 		]
 	},
-	"exports": {
-		"description": "CSV and XLSX exports of filtered records, the generated file helpers and the worker state shared by the data modules",
-		"tables": [
-			"export_jobs"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create export jobs",
-				"file": "0001_create_export_jobs.sql"
-			}
-		]
-	},
 	"bulk_actions": {
 		"description": "Bulk actions over selected records or every record of a filter, with progress and report",
 		"tables": [

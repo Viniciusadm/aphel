@@ -96,9 +96,29 @@ func (a *Authority) Resolve(ctx context.Context) (*access.Scope, error) {
 	if allowed == nil {
 		return nil, inactive("the original API token is revoked or expired")
 	}
-	return scope.ThroughToken(access.Token{ID: *a.TokenID, Allows: func(permission access.Permission) bool {
+	return throughToken(app, scope, *a.TokenID, allowed), nil
+}
+
+func throughToken(app *module.App, scope *access.Scope, token string, allowed []string) *access.Scope {
+	return scope.ThroughToken(access.Token{ID: token, Allows: func(permission access.Permission) bool {
 		return slices.Contains(allowed, permission.TokenScope())
-	}}, app.Catalog()), nil
+	}}, app.Catalog())
+}
+
+func Requester(ctx context.Context, userID string, tokenID *string) (*access.Scope, error) {
+	app, err := module.From(ctx)
+	if err != nil {
+		return nil, err
+	}
+	scope, err := app.LoadScope(ctx, userID)
+	if err != nil || scope == nil || tokenID == nil {
+		return scope, err
+	}
+	allowed, err := tokenScopes(ctx, *tokenID, userID)
+	if err != nil || allowed == nil {
+		return nil, err
+	}
+	return throughToken(app, scope, *tokenID, allowed), nil
 }
 
 func (a *Authority) ceiling(current *access.Scope) *access.Scope {
