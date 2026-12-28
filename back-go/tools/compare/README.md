@@ -20,6 +20,8 @@ go run ./compare -left <rust binary> -right <go binary> -work <folder> -mysql 12
 - More queries on the right is a difference. Fewer is not.
 - The exit code is 0 without differences, 1 with differences and 2 when the comparison could not run.
 
+The Rust server also asks `webhooks.outgoing` to handle events such as `plugin.installed`, which are not public and are never delivered. The Go server does not, and those jobs are left out of the comparison.
+
 Four behaviours of the Rust server depend on timing and are not reported:
 
 - The worker may lose the completion of a job in a deadlock. On the left side only, a job locked for 8 seconds is marked as finished, with a notice.

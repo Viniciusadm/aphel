@@ -118,6 +118,10 @@ func listPermissions(ctx context.Context) ([]catalogEntry, error) {
 	return entries, nil
 }
 
+func ordering(permission access.Permission) string {
+	return strings.ReplaceAll(string(permission), "_", " ")
+}
+
 func describeRole(role *Role, catalog []access.Definition) roleAnswer {
 	answer := roleAnswer{role.ID, role.Key, role.Name, role.System, role.administers(), role.Members, append([]Grant{}, role.Grants...), role.UpdatedAt}
 	if answer.Everything {
@@ -127,7 +131,7 @@ func describeRole(role *Role, catalog []access.Definition) roleAnswer {
 		}
 		return answer
 	}
-	slices.SortFunc(answer.Grants, func(a, b Grant) int { return cmp.Compare(a.Permission, b.Permission) })
+	slices.SortFunc(answer.Grants, func(a, b Grant) int { return cmp.Compare(ordering(a.Permission), ordering(b.Permission)) })
 	return answer
 }
 

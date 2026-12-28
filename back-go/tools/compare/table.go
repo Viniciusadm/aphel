@@ -44,6 +44,9 @@ func loadTable(ctx context.Context, db *sql.DB, schema, name string) (*Table, er
 		}
 	}
 	statement := fmt.Sprintf("SELECT * FROM `%s`.`%s`", schema, name)
+	if name == "jobs" {
+		statement += fmt.Sprintf(withoutPluginNotices, schema)
+	}
 	if len(order) > 0 {
 		statement += " ORDER BY " + strings.Join(order, ", ")
 	}
@@ -96,6 +99,9 @@ func (t *Table) describe(values row) string {
 	}
 	return strings.Join(parts, " ")
 }
+
+const withoutPluginNotices = " WHERE NOT (kind = 'event.consume' AND payload->>'$.consumer' = 'webhooks.outgoing' AND EXISTS (" +
+	"SELECT 1 FROM `%s`.domain_events e WHERE e.id = jobs.payload->>'$.event_id' AND e.event_type LIKE 'plugin.%%' AND e.event_type NOT LIKE 'plugin.%%.%%'))"
 
 func (t *Table) optional(values row) bool {
 	if t.name != "jobs" {
