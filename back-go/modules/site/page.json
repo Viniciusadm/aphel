@@ -1,0 +1,15 @@
+{
+  "label": "Site page",
+  "label_plural": "Site pages",
+  "icon": "file-text",
+  "storage": "managed",
+  "owner_enabled": false,
+  "permission_scope": "organization",
+  "title_field": "title",
+  "fields": [
+    { "key": "title", "label": "Title", "type": "text", "required": true, "searchable": true, "max_length": 160, "translatable": true, "published_by": "publication" },
+    { "key": "slug", "label": "Address", "type": "text", "required": true, "unique": true, "max_length": 80, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    { "key": "blocks", "label": "Blocks", "type": "document", "max_length": 400000, "translatable": true, "published_by": "publication" },
+    { "key": "seo_description", "label": "Search description", "type": "long_text", "max_length": 300, "translatable": true, "published_by": "publication" }
+  ]
+}

@@ -229,21 +229,4 @@ var Modules = []module.Module{
 			{Permission: "assistant.manage", RecordScoped: false},
 		},
 	},
-	{
-		Key: "site", Name: "Public site", Required: false,
-		Extensions: []any{unwrittenSite{}, siteSettings},
-		Requires:   []string{"publication"},
-		After:      []string{"tagging"},
-		Permissions: []access.Definition{
-			{Permission: "site.appearance.edit", RecordScoped: false},
-			{Permission: "site.design.edit", RecordScoped: false},
-			{Permission: "site.page.read", RecordScoped: true},
-			{Permission: "site.page.create", RecordScoped: true},
-			{Permission: "site.page.update", RecordScoped: true},
-			{Permission: "site.page.delete", RecordScoped: true},
-			{Permission: "site.page.publish", RecordScoped: false},
-			{Permission: "site.customers.read", RecordScoped: true},
-			{Permission: "site.customers.invite", RecordScoped: false},
-		},
-	},
 }

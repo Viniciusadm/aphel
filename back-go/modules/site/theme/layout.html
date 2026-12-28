@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ site.locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% if page.title %}{{ page.title }} · {% endif %}{{ site.appearance.name or site.name }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ __site_frame_css }}">
+<link rel="stylesheet" href="{{ __site_blocks_css }}">
+{% include "aphel/appearance.html" %}
+{% include "aphel/head.html" %}
+{% block head %}{% endblock %}
+</head>
+<body>
+{% set header_key = __design.header if __design and __design.header else 'header' %}{% set footer_key = __design.footer if __design and __design.footer else 'footer' %}
+{% if header_key != 'none' and site.parts and site.parts[header_key] %}{% set header_part = site.parts[header_key] %}<header class="site"{% if site.header.align in ['left', 'center'] %} data-align="{{ site.header.align }}"{% endif %}><div class="wrap">{% with blocks = header_part.blocks, images = header_part.images, nested = true %}{% include "aphel/blocks_items.html" %}{% endwith %}</div></header>{% endif %}
+<main><div class="wrap">{% block content %}{% endblock %}</div></main>
+{% if footer_key != 'none' and site.parts and site.parts[footer_key] %}{% set footer_part = site.parts[footer_key] %}<footer class="site"{% if site.footer.layout in ['columns', 'center'] %} data-layout="{{ site.footer.layout }}"{% endif %}><div class="wrap">{% with blocks = footer_part.blocks, images = footer_part.images, nested = true %}{% include "aphel/blocks_items.html" %}{% endwith %}</div></footer>{% endif %}
+</body>
+</html>

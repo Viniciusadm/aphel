@@ -1,0 +1,119 @@
+[
+  {
+    "key": "default",
+    "styles": {}
+  },
+  {
+    "key": "editorial",
+    "styles": {
+      "palette": [
+        { "slug": "base", "light": "#faf7f2", "dark": "#16120f" },
+        { "slug": "surface", "light": "#ffffff", "dark": "#201b17" },
+        { "slug": "contrast", "light": "#1f1a17", "dark": "#f1ebe3" },
+        { "slug": "muted", "light": "#675c53", "dark": "#b8ad9f" },
+        { "slug": "border", "light": "#e6ddd1", "dark": "#3a322b" },
+        { "slug": "accent", "light": "#8a1c2b", "dark": "#8a1c2b" },
+        { "slug": "link", "light": "#8a1c2b", "dark": "#efa3ad" },
+        { "slug": "on-accent", "light": "#ffffff", "dark": "#ffffff" }
+      ],
+      "families": [
+        { "slug": "heading", "stack": "transitional" },
+        { "slug": "body", "stack": "transitional" }
+      ],
+      "shape": { "radius": "none", "shadow": "none" },
+      "elements": {
+        "body": { "font_size": "lg", "line_height": "relaxed" },
+        "h1": { "font_size": "5xl" },
+        "heading": { "letter_spacing": "tighter" }
+      }
+    }
+  },
+  {
+    "key": "magazine",
+    "styles": {
+      "palette": [
+        { "slug": "base", "light": "#ffffff", "dark": "#0e0e0e" },
+        { "slug": "surface", "light": "#ffffff", "dark": "#181818" },
+        { "slug": "contrast", "light": "#111111", "dark": "#f2f2f2" },
+        { "slug": "muted", "light": "#595959", "dark": "#a8a8a8" },
+        { "slug": "border", "light": "#e6e6e6", "dark": "#2e2e2e" },
+        { "slug": "accent", "light": "#c1121f", "dark": "#c1121f" },
+        { "slug": "link", "light": "#a50f1a", "dark": "#ff8f87" },
+        { "slug": "on-accent", "light": "#ffffff", "dark": "#ffffff" }
+      ],
+      "families": [
+        { "slug": "heading", "stack": "geometric" },
+        { "slug": "body", "stack": "sans" }
+      ],
+      "shape": { "radius": "soft", "shadow": "none" },
+      "elements": {
+        "heading": { "font_weight": "800", "letter_spacing": "tighter" }
+      }
+    }
+  },
+  {
+    "key": "minimal",
+    "styles": {
+      "palette": [
+        { "slug": "base", "light": "#ffffff", "dark": "#0b0b0c" },
+        { "slug": "surface", "light": "#ffffff", "dark": "#141416" },
+        { "slug": "contrast", "light": "#18181b", "dark": "#ededf0" },
+        { "slug": "muted", "light": "#5f5f68", "dark": "#a1a1aa" },
+        { "slug": "border", "light": "#ececef", "dark": "#27272a" },
+        { "slug": "accent", "light": "#18181b", "dark": "#ededf0" },
+        { "slug": "link", "light": "#18181b", "dark": "#ededf0" },
+        { "slug": "on-accent", "light": "#ffffff", "dark": "#18181b" }
+      ],
+      "shape": { "radius": "none", "shadow": "none" },
+      "elements": {
+        "body": { "line_height": "relaxed" },
+        "heading": { "font_weight": "600" },
+        "link": { "decoration": "underline" }
+      }
+    }
+  },
+  {
+    "key": "modern",
+    "styles": {
+      "palette": [
+        { "slug": "base", "light": "#f7f7fb", "dark": "#0f1020" },
+        { "slug": "surface", "light": "#ffffff", "dark": "#181a2e" },
+        { "slug": "contrast", "light": "#1b1b2b", "dark": "#ececf6" },
+        { "slug": "muted", "light": "#565670", "dark": "#a7a9c4" },
+        { "slug": "border", "light": "#e5e5f0", "dark": "#2c2f4a" },
+        { "slug": "accent", "light": "#4f46e5", "dark": "#4f46e5" },
+        { "slug": "link", "light": "#4338ca", "dark": "#a5b4fc" },
+        { "slug": "on-accent", "light": "#ffffff", "dark": "#ffffff" }
+      ],
+      "families": [
+        { "slug": "heading", "stack": "geometric" },
+        { "slug": "body", "stack": "sans" }
+      ],
+      "shape": { "radius": "round", "shadow": "soft" }
+    }
+  },
+  {
+    "key": "night",
+    "styles": {
+      "mode": "dark",
+      "palette": [
+        { "slug": "base", "light": "#fffaf0", "dark": "#14120f" },
+        { "slug": "surface", "light": "#ffffff", "dark": "#1f1b17" },
+        { "slug": "contrast", "light": "#1c1917", "dark": "#f3eee6" },
+        { "slug": "muted", "light": "#5f574d", "dark": "#b5ac9e" },
+        { "slug": "border", "light": "#eadfcc", "dark": "#38322b" },
+        { "slug": "accent", "light": "#b45309", "dark": "#b45309" },
+        { "slug": "link", "light": "#92400e", "dark": "#f5b84a" },
+        { "slug": "on-accent", "light": "#ffffff", "dark": "#ffffff" }
+      ],
+      "families": [
+        { "slug": "heading", "stack": "humanist" },
+        { "slug": "body", "stack": "humanist" }
+      ],
+      "shape": { "radius": "soft", "shadow": "strong" },
+      "elements": {
+        "body": { "font_size": "lg" }
+      }
+    }
+  }
+]

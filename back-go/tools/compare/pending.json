@@ -17,7 +17,6 @@
     "reports.deal_stage_history",
     "scoring.events",
     "sequences.exits",
-    "site.invalidate",
     "tickets.call_intake",
     "tickets.distribution",
     "tickets.intake",
@@ -26,7 +25,6 @@
     "tickets.triage"
   ],
   "tables": [
-    "plugins_compiled",
-    "site_cache_invalidations"
+    "plugins_compiled"
   ]
 }

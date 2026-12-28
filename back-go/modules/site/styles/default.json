@@ -1,0 +1,105 @@
+{
+  "mode": "system",
+  "palette": [
+    { "slug": "base", "name": "Fundo", "light": "#fbfbfd", "dark": "#111116" },
+    { "slug": "surface", "name": "Superfície", "light": "#ffffff", "dark": "#1b1b24" },
+    { "slug": "contrast", "name": "Texto", "light": "#1d1d24", "dark": "#ececf1" },
+    { "slug": "muted", "name": "Texto secundário", "light": "#5d5d6b", "dark": "#b4b4c3" },
+    { "slug": "border", "name": "Bordas", "light": "#e4e4ea", "dark": "#41414b" },
+    { "slug": "accent", "name": "Destaque", "light": "#3847a1", "dark": "#3847a1" },
+    { "slug": "link", "name": "Links", "light": "#3847a1", "dark": "#aeb7ff" },
+    { "slug": "on-accent", "name": "Texto sobre destaque", "light": "#ffffff", "dark": "#ffffff" }
+  ],
+  "gradients": [
+    {
+      "slug": "accent-fade",
+      "name": "Destaque suave",
+      "angle": 135,
+      "stops": [
+        "accent",
+        "surface"
+      ]
+    }
+  ],
+  "families": [
+    { "slug": "heading", "name": "Títulos", "stack": "sans" },
+    { "slug": "body", "name": "Texto", "stack": "sans" },
+    { "slug": "mono", "name": "Código", "stack": "mono" }
+  ],
+  "sizes": [
+    { "slug": "xs", "name": "Muito pequeno", "min": "0.75rem", "max": "0.75rem" },
+    { "slug": "sm", "name": "Pequeno", "min": "0.875rem", "max": "0.875rem" },
+    { "slug": "md", "name": "Normal", "min": "1rem", "max": "1rem" },
+    { "slug": "lg", "name": "Médio", "min": "1.125rem", "max": "1.25rem" },
+    { "slug": "xl", "name": "Grande", "min": "1.25rem", "max": "1.5rem" },
+    { "slug": "2xl", "name": "Maior", "min": "1.5rem", "max": "1.875rem" },
+    { "slug": "3xl", "name": "Título 3", "min": "1.75rem", "max": "2.25rem" },
+    { "slug": "4xl", "name": "Título 2", "min": "2rem", "max": "2.75rem" },
+    { "slug": "5xl", "name": "Título 1", "min": "2.25rem", "max": "3.25rem" }
+  ],
+  "spacing": {
+    "scale": [
+      "0",
+      "0.25rem",
+      "0.5rem",
+      "0.75rem",
+      "1rem",
+      "1.5rem",
+      "2.5rem",
+      "4rem",
+      "6rem"
+    ],
+    "content": "46rem",
+    "wide": "68rem"
+  },
+  "shape": { "radius": "soft", "shadow": "none" },
+  "elements": {
+    "body": { "font_family": "body", "font_size": "md", "line_height": "normal", "text": "contrast", "background": "base" },
+    "heading": { "font_family": "heading", "font_weight": "700", "line_height": "tight", "letter_spacing": "tight" },
+    "h1": { "font_size": "5xl" },
+    "h2": { "font_size": "4xl" },
+    "h3": { "font_size": "2xl" },
+    "h4": { "font_size": "xl" },
+    "link": {
+      "text": "link",
+      "hover": { "text": "contrast" }
+    },
+    "button": { "background": "accent", "text": "on-accent", "radius": "full", "font_weight": "600" },
+    "caption": { "text": "muted", "font_size": "sm" },
+    "quote": { "font_family": "heading", "font_size": "xl" },
+    "code": { "font_family": "mono" }
+  },
+  "blocks": {
+    "quote": {
+      "variations": [
+        {
+          "slug": "large",
+          "name": "Grande",
+          "style": { "font_size": "3xl", "text_align": "center" }
+        }
+      ]
+    },
+    "image": {
+      "variations": [
+        {
+          "slug": "frame",
+          "name": "Moldura",
+          "style": {
+            "padding": { "top": "2", "right": "2", "bottom": "2", "left": "2" },
+            "background": "surface",
+            "shadow": "md"
+          }
+        }
+      ]
+    },
+    "buttons": {
+      "variations": [
+        {
+          "slug": "square",
+          "name": "Cantos retos",
+          "style": { "radius": "none" }
+        }
+      ]
+    }
+  }
+}
