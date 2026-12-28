@@ -153,16 +153,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "messaging", Name: "Messaging channels", Required: false,
-		Requires: []string{"people"},
-		After:    []string{"deals", "tasks", "notifications"},
-		Permissions: []access.Definition{
-			{Permission: "messaging.view", RecordScoped: true},
-			{Permission: "messaging.reply", RecordScoped: true},
-			{Permission: "messaging.manage_channels", RecordScoped: false},
-		},
-	},
-	{
 		Key: "tickets", Name: "Tickets", Required: false,
 		Requires: []string{"workflow", "people", "organizations", "service_catalog", "dependencies"},
 		After:    []string{"messaging", "sla", "ai", "assignment"},

@@ -50,6 +50,19 @@ type Content struct {
 	Header     *TemplateHeader `json:"header"`
 }
 
+var contentFields = map[ContentKind][]string{
+	MediaContent: {"kind", "file_id"}, ButtonsContent: {"options"}, ListContent: {"button", "sections"}, TemplateContent: {"name", "language"},
+}
+
+func (c *Content) Missing(given func(string) bool) string {
+	for _, name := range contentFields[c.Type] {
+		if !given(name) {
+			return name
+		}
+	}
+	return ""
+}
+
 func (c Content) MarshalJSON() ([]byte, error) {
 	shown := map[string]any{"type": c.Type}
 	switch c.Type {
