@@ -3,10 +3,13 @@ package store
 import (
 	"context"
 	"encoding/json"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 
 	"aphel/clock"
@@ -92,6 +95,7 @@ func TestStoredState(t *testing.T) {
 		name  string
 		check func(*stage)
 	}{
+		{"counters never overflow nor lose a count", countersAreExact},
 		{"items belong to their plugin and collection", itemsAreSeparate},
 		{"a plugin keeps its settings and state over a new version", newVersionsKeepSettings},
 		{"an effect is recorded, sent and completed once", effectsHappenOnce},
@@ -103,6 +107,50 @@ func TestStoredState(t *testing.T) {
 		{"only active users are found", activeUsersAreFound},
 	} {
 		t.Run(one.name, func(t *testing.T) { one.check(&stage{t, s.db, t.Context()}) })
+	}
+}
+
+func countersAreExact(s *stage) {
+	increment := func(item string, delta int64) (int64, error) {
+		return Increment(s.ctx, s.db, "a", "counters", item, delta)
+	}
+	for _, step := range []struct{ delta, expected int64 }{{5, 5}, {-7, -2}, {0, -2}} {
+		if next, err := increment("one", step.delta); err != nil || next != step.expected {
+			s.Errorf("adding %d: %d, %v", step.delta, next, err)
+		}
+	}
+	for item, limit := range map[string]int64{"top": math.MaxInt64, "bottom": math.MinInt64} {
+		if next, err := increment(item, limit); err != nil || next != limit {
+			s.Errorf("the %s: %d, %v", item, next, err)
+		}
+	}
+	for item, delta := range map[string]int64{"top": 1, "bottom": -1} {
+		if _, err := increment(item, delta); fault.From(err).Kind != fault.Validation {
+			s.Errorf("beyond the %s: %v", item, err)
+		}
+	}
+	for item, value := range map[string]any{"text": "x", "fraction": 1.5, "nothing": nil} {
+		s.must(Set(s.ctx, s.db, "a", "counters", item, value))
+		if _, err := increment(item, 1); !fault.Is(err, codeNotCounter) {
+			s.Errorf("the %s was counted: %v", item, err)
+		}
+	}
+	var workers sync.WaitGroup
+	var counted atomic.Int64
+	for range 4 {
+		workers.Go(func() {
+			for range 5 {
+				if _, err := increment("shared", 1); err == nil {
+					counted.Add(1)
+				} else if !fault.Is(err, fault.CodeConcurrent) {
+					s.Error(err)
+				}
+			}
+		})
+	}
+	workers.Wait()
+	if next, err := increment("shared", 0); err != nil || next != counted.Load() {
+		s.Errorf("counted %d of %d, %v", next, counted.Load(), err)
 	}
 }
 
