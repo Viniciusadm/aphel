@@ -26,7 +26,6 @@
     "renewals.notifications",
     "reports.deal_stage_history",
     "scoring.events",
-    "search.index",
     "sequences.exits",
     "site.invalidate",
     "tasks.calendar_export",
@@ -41,8 +40,6 @@
     "workflow.default_pipelines"
   ],
   "tables": [
-    "search_index",
-    "search_index_terms",
     "site_cache_invalidations"
   ]
 }
