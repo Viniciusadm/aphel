@@ -66,6 +66,17 @@ jobs:
         working-directory: back-go/tools
         run: go run ./limits
 
+      - name: Generated documents are up to date
+        run: |
+          go run -C tools ./tokens -check
+          go build -o "$RUNNER_TEMP/aphel" ./cmd/aphel
+          "$RUNNER_TEMP/aphel" probe
+          "$RUNNER_TEMP/aphel" catalog --markdown hooks | diff ../docs/modules/hooks.md -
+          "$RUNNER_TEMP/aphel" catalog --markdown host | diff ../docs/plugins/host-catalog.md -
+          "$RUNNER_TEMP/aphel" catalog --sdk rust | diff ../sdk/rust/aphel-plugin-sdk/src/catalog.rs -
+          "$RUNNER_TEMP/aphel" catalog --sdk js | diff ../sdk/js/aphel-plugin-sdk/src/catalog.js -
+          "$RUNNER_TEMP/aphel" catalog --sdk js-types | diff ../sdk/js/aphel-plugin-sdk/src/catalog.d.ts -
+
   compare:
     name: Same behaviour as the Rust server
     runs-on: ubuntu-24.04
