@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"database/sql"
@@ -308,9 +309,6 @@ func (c *Comparison) request(ctx context.Context, step Step) ([]Difference, erro
 	if left.Status != right.Status {
 		return []Difference{{"status", strconv.Itoa(left.Status), strconv.Itoa(right.Status) + " " + string(right.Body)}}, nil
 	}
-	if step.Expect < 0 && left.Status >= http.StatusBadRequest {
-		step.Save = nil
-	}
 	if step.Expect < 0 {
 		fmt.Printf("  %d   %s\n", left.Status, clip(string(left.Body)))
 		if left.Status >= http.StatusBadRequest {
@@ -320,7 +318,8 @@ func (c *Comparison) request(ctx context.Context, step Step) ([]Difference, erro
 	differences := compareBodies(c.matcher, left.Body, right.Body)
 	for _, name := range comparedHeaders {
 		l, r := strings.Join(left.Headers.Values(name), "\n"), strings.Join(right.Headers.Values(name), "\n")
-		if !c.matcher.Text(l, r) {
+		generated := name == "Etag" && len(differences) == 0 && !bytes.Equal(left.Body, right.Body)
+		if !generated && !c.matcher.Text(l, r) {
 			differences = append(differences, Difference{name, l, r})
 		}
 	}

@@ -42,6 +42,12 @@ type deferred struct {
 }
 
 func (d *deferred) marker() string {
+	if d.Conditions == nil {
+		d.Conditions = object{}
+	}
+	if d.Blocks == nil {
+		d.Blocks = []any{}
+	}
 	written, err := payload.Encode(d)
 	if err != nil {
 		return ""

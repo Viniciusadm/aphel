@@ -96,7 +96,7 @@ var Module = module.Module{
 		messaging.Conversations(conversations{}), messaging.RecordReplies(conversations{}), messaging.ConversationLinks(links{}), contextSource, noticeSource, noticeTexts,
 		noticeKind(noticeMessage), noticeKind(noticeAssigned), noticeKind(noticeTransferred), notifications.Messenger(staffNotices{}), privacySource,
 		record.TeamReach(reachByMailbox), timelineConversations, files.Reference{Table: "messaging_attachments", Column: "file_id"}, mail.RecipientPolicy(recipientPolicy{}), purged,
-		sendMessage, sendToPhone, messageTriggers[0], messageTriggers[1], messageTriggers[2],
+		rereadCommand, sendMessage, sendToPhone, messageTriggers[0], messageTriggers[1], messageTriggers[2],
 	}, operations...),
 	Tables:    []string{"messaging_ingest_locks", "messaging_message_html", "communication_opt_outs", "messaging_channel_teams", "messaging_transfers"},
 	Lifecycle: module.Lifecycle{Export: exportCredentials, Purge: forgetCredentials},

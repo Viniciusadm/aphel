@@ -33,10 +33,10 @@ func compareBodies(m *Matcher, left, right []byte) []Difference {
 	before, beforeErr := decode(left)
 	after, afterErr := decode(right)
 	if beforeErr != nil || afterErr != nil {
-		if m.Text(string(left), string(right)) {
+		if m.Text(string(left), string(right)) || samePicture(left, right) {
 			return nil
 		}
-		return []Difference{{"body", string(left), string(right)}}
+		return []Difference{m.firstDifference("body", string(left), string(right))}
 	}
 	return compareValues(m, "body", before, after)
 }

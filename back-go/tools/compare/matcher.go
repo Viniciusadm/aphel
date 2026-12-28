@@ -42,9 +42,11 @@ var dynamicPattern = regexp.MustCompile(strings.Join([]string{
 	`(\bui-[0-9a-f]{12}\b)`,
 	`(<\?xml[^\n]*</svg>)`,
 	`(\b[0-9]+ ms\b)`,
+	`(\bnav-[0-9a-f]{8}\b)`,
+	`([A-Z][a-z]{2}, [0-9]{2} [A-Z][a-z]{2} [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} (?:\+0000|GMT))`,
 }, "|"))
 
-var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, identifier, opaque, identifier, identifier, identifier, identifier, drawing, measured}
+var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, identifier, opaque, identifier, identifier, identifier, identifier, drawing, measured, identifier, moment}
 
 type pair struct{ left, right string }
 
@@ -249,6 +251,9 @@ func shape(text string) string {
 }
 
 func parseMoment(text string) (time.Time, error) {
+	if parsed, err := time.Parse(time.RFC1123Z, strings.Replace(text, "GMT", "+0000", 1)); err == nil {
+		return parsed, nil
+	}
 	text = strings.Replace(text, " ", "T", 1)
 	if parsed, err := time.Parse(time.RFC3339Nano, text); err == nil {
 		return parsed, nil
