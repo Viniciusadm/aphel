@@ -1,6 +1,7 @@
 package identity
 
 import (
+	"context"
 	"net/http"
 	"time"
 
@@ -24,7 +25,7 @@ func (g *Gate) Personal(next httpapi.Handler) httpapi.Handler {
 			return err
 		}
 		ctx := change.With(access.With(r.Context(), caller.Scope), change.Circumstances{IP: g.Proxies.ClientIP(r)})
-		return next(w, r.WithContext(ctx))
+		return next(w, r.WithContext(context.WithValue(ctx, sessionKey{}, caller.session)))
 	}
 }
 
@@ -93,7 +94,7 @@ func (g *Gate) pair(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	client := g.Client(r)
-	if err := pairingLimit.Check(r.Context(), client.address(), "too many pairing attempts; wait a few minutes"); err != nil {
+	if err := pairingLimit.Check(r.Context(), client.Address(), "too many pairing attempts; wait a few minutes"); err != nil {
 		return err
 	}
 	device, secret, err := pairDevice(change.With(r.Context(), change.Circumstances{IP: client.IP}), request.Code)

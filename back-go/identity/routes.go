@@ -77,7 +77,7 @@ func (g *Gate) login(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	ctx, client := r.Context(), g.Client(r)
-	if err := loginLimit.Check(ctx, client.address()+"|"+tidyEmail(request.Email), tooManyAttempts); err != nil {
+	if err := loginLimit.Check(ctx, client.Address()+"|"+tidyEmail(request.Email), tooManyAttempts); err != nil {
 		return err
 	}
 	options, err := signInOptions(ctx, request.Email)
@@ -116,7 +116,7 @@ func (g *Gate) discover(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	if err := loginLimit.Check(r.Context(), "sso|"+g.Client(r).address(), tooManyAttempts); err != nil {
+	if err := loginLimit.Check(r.Context(), "sso|"+g.Client(r).Address(), tooManyAttempts); err != nil {
 		return err
 	}
 	options, err := signInOptions(r.Context(), request.Email)

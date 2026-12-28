@@ -113,7 +113,7 @@ func (g *Gate) forgotPassword(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	ctx := r.Context()
-	if err := resetLimit.Check(ctx, "forgot|"+g.Client(r).address(), tooManyAttempts); err != nil {
+	if err := resetLimit.Check(ctx, "forgot|"+g.Client(r).Address(), tooManyAttempts); err != nil {
 		return err
 	}
 	found, err := findAccount(ctx, "WHERE u.email = ?", tidyEmail(request.Email))

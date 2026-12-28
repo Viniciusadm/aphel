@@ -45,7 +45,7 @@ func (l Locale) Pick(portuguese, english string) string {
 
 func (l Locale) Tag() string { return l.Pick("pt-BR", "en") }
 
-func (l Locale) greeting(name string) string {
+func (l Locale) Greeting(name string) string {
 	hello := l.Pick("Olá", "Hi")
 	switch name = strings.TrimSpace(name); {
 	case name == "":
@@ -133,7 +133,7 @@ func Write(ctx context.Context, to string, locale Locale, letter Letter) (Messag
 		Letter:    letter,
 		Language:  locale.Tag(),
 		Header:    brand.Header(),
-		Greeting:  locale.greeting(letter.Name),
+		Greeting:  locale.Greeting(letter.Name),
 		Color:     brand.Color,
 		Hint:      locale.Pick("Se o botão não funcionar, copie e cole este endereço no navegador:", "If the button does not work, copy and paste this address into your browser:"),
 		Signature: brand.Signature(locale),

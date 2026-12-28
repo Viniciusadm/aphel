@@ -23,6 +23,7 @@ type Caller struct {
 	Scope *access.Scope
 
 	credential string
+	session    string
 }
 
 type Gate struct {
@@ -37,12 +38,29 @@ type outcome struct {
 
 type callerKey struct{}
 
-type remembered struct{ found *outcome }
+type sessionKey struct{}
 
-func Remember(next http.Handler) http.Handler {
+func SessionOf(ctx context.Context) string {
+	id, _ := ctx.Value(sessionKey{}).(string)
+	return id
+}
+
+type remembered struct {
+	found  *outcome
+	client Client
+}
+
+func (g *Gate) Remember(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), callerKey{}, &remembered{})))
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), callerKey{}, &remembered{client: g.Client(r)})))
 	})
+}
+
+func ClientOf(ctx context.Context) Client {
+	if known, ok := ctx.Value(callerKey{}).(*remembered); ok {
+		return known.client
+	}
+	return Client{}
 }
 
 func (g *Gate) Client(r *http.Request) Client {
@@ -103,7 +121,7 @@ func (g *Gate) fromSession(r *http.Request) (*Caller, error) {
 	if session.TwoFactor.Blocks() {
 		return nil, fault.New(fault.Forbidden, CodeSetupRequired, "this organization requires two-factor authentication; enable it in your security settings")
 	}
-	return &Caller{User: session.User, Scope: session.Scope, credential: "user:" + session.User.ID}, nil
+	return &Caller{User: session.User, Scope: session.Scope, credential: "user:" + session.User.ID, session: session.ID}, nil
 }
 
 func (g *Gate) Session(r *http.Request) (*Session, error) {

@@ -53,7 +53,7 @@ type Client struct {
 	Agent *string
 }
 
-func (c Client) address() string {
+func (c Client) Address() string {
 	if c.IP == nil {
 		return known("")
 	}

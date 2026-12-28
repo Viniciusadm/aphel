@@ -116,7 +116,12 @@ type Source struct {
 	Key     string
 	Order   int
 	Accepts func(event string) bool
+	When    func(ctx context.Context, event string) bool
 	Intents func(ctx context.Context, circumstances *Circumstances, event *change.Event) ([]Intent, error)
+}
+
+func (s *Source) Wants(ctx context.Context, event string) bool {
+	return s.Accepts != nil && s.Accepts(event) || s.When != nil && s.When(ctx, event)
 }
 
 type Texts struct {
