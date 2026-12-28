@@ -57,12 +57,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "money", Name: "Money", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "money.read", RecordScoped: false},
-		},
-	},
-	{
 		Key: "deals", Name: "Deals", Required: false,
 		Requires: []string{"money", "workflow"},
 		Permissions: []access.Definition{

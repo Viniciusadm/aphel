@@ -1,0 +1,882 @@
+{
+  "name": "money",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "money.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Nada",
+        "permissions": [
+          {
+            "permission": "users.manage",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "nothing": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "caio@compare.test",
+        "role_id": "{{nothing}}"
+      },
+      "save": {
+        "caio": "data.id",
+        "caio_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{caio_token}}",
+        "display_name": "Caio",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/money/currencies",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/money/currencies",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 403,
+      "body": {
+        "currencies": []
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies/provider",
+      "expect": 403,
+      "body": {
+        "provider": "manual"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 403,
+      "body": {
+        "currency": "USD",
+        "rate": "1"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates/sync",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 403,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/money/currencies/rates/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 422,
+      "body": {
+        "currencies": [
+          "U$",
+          "usd",
+          "",
+          "x1"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 422,
+      "body": {
+        "currencies": [],
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 422,
+      "body": {
+        "currencies": [
+          "AAX",
+          "ABX",
+          "ACX",
+          "ADX",
+          "AEX",
+          "AFX",
+          "AGX",
+          "BAX",
+          "BBX",
+          "BCX",
+          "BDX",
+          "BEX",
+          "BFX",
+          "BGX",
+          "CAX",
+          "CBX",
+          "CCX",
+          "CDX",
+          "CEX",
+          "CFX",
+          "CGX",
+          "DAX",
+          "DBX",
+          "DCX",
+          "DDX",
+          "DEX",
+          "DFX",
+          "DGX",
+          "EAX",
+          "EBX",
+          "ECX",
+          "EDX",
+          "EEX",
+          "EFX",
+          "EGX"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 200,
+      "body": {
+        "currencies": [
+          " usd ",
+          "USD",
+          "eur",
+          "BRL"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 200,
+      "body": {
+        "currencies": [
+          "EUR",
+          "USD"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies",
+      "expect": 200,
+      "body": {
+        "currencies": [
+          "USD",
+          "GBP"
+        ]
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 422,
+      "body": {
+        "currency": "zz",
+        "rate": "x",
+        "effective_date": "01/02/2026"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 422,
+      "body": {
+        "currency": "BRL",
+        "rate": "1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 422,
+      "body": {
+        "currency": "EUR",
+        "rate": "6"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 422,
+      "body": {
+        "currency": "USD",
+        "rate": 0.1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 422,
+      "body": {
+        "currency": "USD",
+        "rate": "0.12345678901"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 422,
+      "body": {
+        "currency": "USD",
+        "rate": "-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 201,
+      "body": {
+        "currency": " usd ",
+        "rate": " 5.4300 ",
+        "effective_date": "2026-01-10"
+      },
+      "save": {
+        "a": "data.id",
+        "va": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 409,
+      "body": {
+        "currency": "USD",
+        "rate": "5",
+        "effective_date": "2026-01-10"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 201,
+      "body": {
+        "currency": "USD",
+        "rate": "5.5"
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 201,
+      "body": {
+        "currency": "USD",
+        "rate": "6",
+        "effective_date": "2027-08-10"
+      },
+      "save": {
+        "c": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 201,
+      "body": {
+        "currency": "GBP",
+        "rate": "1e1",
+        "effective_date": "2026-01-01"
+      },
+      "save": {
+        "g": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates?currency=usd&per_page=1&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates?currency=%20",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates?currency=zz9",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates?currency=EUR",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/{{a}}",
+      "expect": 409,
+      "body": {
+        "rate": "5"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/{{a}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/{{a}}",
+      "expect": 200,
+      "body": {
+        "rate": "5.43"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/{{a}}",
+      "expect": 200,
+      "body": {
+        "rate": "5.44"
+      },
+      "headers": {
+        "If-Match": "{{va}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/{{a}}",
+      "expect": 422,
+      "body": {
+        "rate": "x",
+        "effective_date": "z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/{{a}}",
+      "expect": 409,
+      "body": {
+        "effective_date": "2027-08-10"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/{{a}}",
+      "expect": 200,
+      "body": {
+        "effective_date": "2027-09-10"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/{{a}}",
+      "expect": 200,
+      "body": {
+        "effective_date": "2026-01-11",
+        "rate": "5.45"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/money/currencies/rates/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/money/currencies/rates/{{c}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/money/currencies/rates/{{c}}",
+      "expect": 404
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates/sync",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies/provider",
+      "expect": 422,
+      "body": {
+        "provider": "zz",
+        "url": "ftp://x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies/provider",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies/provider",
+      "expect": 200,
+      "body": {
+        "provider": " Frankfurter ",
+        "url": " http://127.0.0.1:4999/ "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/money/currencies/provider",
+      "expect": 200,
+      "body": {
+        "provider": "frankfurter",
+        "url": "http://127.0.0.1:4999"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/money/currencies/rates/sync",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "currencies"
+        ]
+      }
+    },
+    {
+      "name": "problems",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "currencies": [
+              "zz1",
+              "usd",
+              "USD"
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "currencies": {
+              "a": 1
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "too many",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "currencies": [
+              "AAA",
+              "AAB",
+              "AAC",
+              "AAD",
+              "AAE",
+              "AAF",
+              "AAG",
+              "AAH",
+              "AAI",
+              "AAJ",
+              "AAK",
+              "AAL",
+              "AAM",
+              "AAN",
+              "AAO",
+              "AAP",
+              "AAQ",
+              "AAR",
+              "AAS",
+              "AAT",
+              "AAU",
+              "AAV",
+              "AAW",
+              "AAX",
+              "AAY",
+              "AAZ",
+              "ABA",
+              "ABB",
+              "ABC",
+              "ABD",
+              "ABE"
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "one",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "currencies": [
+              "usd",
+              "CHF"
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "currencies": [
+              "usd",
+              "CHF"
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies",
+      "expect": 200
+    },
+    {
+      "name": "again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "currencies": [
+              "usd",
+              "CHF"
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/organization",
+      "expect": 200,
+      "body": {
+        "name": "Comparação",
+        "locale": "pt-BR",
+        "timezone": "America/Sao_Paulo",
+        "currency": "USD"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/organization",
+      "expect": 200,
+      "body": {
+        "name": "Comparação",
+        "locale": "pt-BR",
+        "timezone": "America/Sao_Paulo",
+        "currency": "JPY"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/money/currencies/rates",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

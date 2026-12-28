@@ -72,12 +72,19 @@ type Circumstances struct {
 	Execution *Execution
 	Causation *Causation
 	Origin    *Origin
+	Author    *Actor
 }
 
 type contextKey struct{}
 
 func With(ctx context.Context, circumstances Circumstances) context.Context {
 	return context.WithValue(ctx, contextKey{}, circumstances)
+}
+
+func By(ctx context.Context, author Actor) context.Context {
+	known := From(ctx)
+	known.Author = &author
+	return With(ctx, known)
 }
 
 func From(ctx context.Context) Circumstances {

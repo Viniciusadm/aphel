@@ -564,36 +564,6 @@
 			}
 		]
 	},
-	"money": {
-		"description": "Enabled currencies of the organization, dated exchange rates and the conversion of amounts to the base currency",
-		"tables": [
-			"money_settings",
-			"money_exchange_rates",
-			"money_currencies"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create currencies",
-				"file": "0001_create_currencies.sql"
-			},
-			{
-				"version": 2,
-				"description": "create currency settings",
-				"file": "0002_create_money_settings.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "money.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			}
-		]
-	},
 	"objects": {},
 	"org_export": {
 		"description": "Full export of the organization (zip with records, relationships, files, configuration and manifest) and its restoration",

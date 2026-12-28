@@ -2,8 +2,10 @@ package money
 
 import (
 	"context"
+	"strings"
 	"time"
 
+	"aphel/clock"
 	"aphel/fault"
 	"aphel/field"
 	"aphel/module"
@@ -61,13 +63,53 @@ type Currencies struct {
 type Rates interface {
 	Enabled(ctx context.Context, currency string) (bool, error)
 	Currencies(ctx context.Context) (*Currencies, error)
-	RateOn(ctx context.Context, currency string, day time.Time) (*decimal.Decimal, error)
+	RateOn(ctx context.Context, currency string, day clock.Day) (*decimal.Decimal, error)
 }
 
 type Recalculation struct {
 	Recalculate func(ctx context.Context, currency *string) error
 	Rebased     func(ctx context.Context, factor decimal.Decimal) error
 }
+
+const (
+	mostPlaces        = 28
+	widestCoefficient = 96
+)
+
+func Code(written string) (string, bool) {
+	code := strings.ToUpper(strings.TrimSpace(written))
+	return code, len(code) == 3 && !strings.ContainsFunc(code, func(letter rune) bool { return letter < 'A' || letter > 'Z' })
+}
+
+func Today(timezone string, now time.Time) clock.Day {
+	zone, known := clock.Zone(timezone)
+	if !known {
+		zone = time.UTC
+	}
+	return clock.DayOf(now.In(zone))
+}
+
+func Divide(amount, by decimal.Decimal) (decimal.Decimal, bool) {
+	if by.IsZero() {
+		return decimal.Decimal{}, false
+	}
+	places := int32(mostPlaces)
+	quotient := amount.DivRound(by, places)
+	for quotient.Coefficient().BitLen() > widestCoefficient && places > 0 {
+		places--
+		quotient = amount.DivRound(by, places)
+	}
+	kept := max(Places(amount)-Places(by), 0)
+	normal, err := decimal.NewFromString(quotient.String())
+	if err == nil && Places(normal) < kept {
+		normal, err = decimal.NewFromString(normal.StringFixed(kept))
+	}
+	return normal, err == nil
+}
+
+func Places(number decimal.Decimal) int32 { return max(-number.Exponent(), 0) }
+
+func Text(number decimal.Decimal) string { return number.StringFixed(Places(number)) }
 
 func Convert(amount, rate decimal.Decimal) decimal.Decimal { return amount.Mul(rate).RoundBank(2) }
 

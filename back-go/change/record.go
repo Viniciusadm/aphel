@@ -99,6 +99,9 @@ func authorship(ctx context.Context) (Actor, Circumstances, error) {
 	if known.Execution != nil && known.Execution.ExecutorKind == pluginActor {
 		return Actor{pluginActor, &known.Execution.Executor}, known, nil
 	}
+	if known.Author != nil {
+		return *known.Author, known, nil
+	}
 	scope, err := access.From(ctx)
 	if err != nil {
 		return Actor{}, known, err

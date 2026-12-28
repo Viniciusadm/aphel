@@ -19,3 +19,14 @@ func TestBetween(t *testing.T) {
 		t.Errorf("got %v, %v", changes, err)
 	}
 }
+
+func TestChosenAuthor(t *testing.T) {
+	id := "a"
+	ctx := By(t.Context(), Actor{"plugin", &id})
+	if known := From(ctx).Author; known == nil || known.Kind != "plugin" || *known.ID != id {
+		t.Error(known)
+	}
+	if From(t.Context()).Author != nil {
+		t.Error("leaked an author")
+	}
+}
