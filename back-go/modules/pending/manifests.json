@@ -914,22 +914,6 @@
 			}
 		]
 	},
-	"publication": {
-		"description": "Immutable revisions of publishable records, immediate and scheduled publication with approval policies, withdrawal and retention",
-		"tables": [
-			"publication_requests",
-			"publication_revision_files",
-			"publication_revisions",
-			"publication_subjects"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create publication",
-				"file": "0001_create_publication.sql"
-			}
-		]
-	},
 	"record_layouts": {
 		"tables": [
 			"form_layouts"
@@ -1011,51 +995,6 @@
 				"permission": "scoring.manage",
 				"roles": [
 					"admin"
-				]
-			}
-		]
-	},
-	"knowledge": {
-		"description": "Internal articles written by teams, reviewed and published, searched by words or by meaning, and handed to the AI as reference",
-		"grants": [
-			{
-				"permission": "knowledge.article.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				]
-			},
-			{
-				"permission": "knowledge.article.create",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				],
-				"reach": "team"
-			},
-			{
-				"permission": "knowledge.article.update",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				],
-				"reach": "team"
-			},
-			{
-				"permission": "knowledge.article.delete",
-				"roles": [
-					"admin",
-					"manager"
-				]
-			},
-			{
-				"permission": "knowledge.publish",
-				"roles": [
-					"admin",
-					"manager"
 				]
 			}
 		]

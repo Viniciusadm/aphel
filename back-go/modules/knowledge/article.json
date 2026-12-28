@@ -1,0 +1,11 @@
+{
+  "storage": "managed",
+  "owner_enabled": false,
+  "title_field": "title",
+  "fields": [
+    { "key": "title", "label": "Title", "type": "text", "required": true, "searchable": true, "max_length": 200, "published_by": "publication" },
+    { "key": "summary", "label": "Summary", "type": "long_text", "searchable": true, "max_length": 600, "published_by": "publication" },
+    { "key": "body", "label": "Content", "type": "long_text", "searchable": true, "max_length": 65535, "published_by": "publication" },
+    { "key": "team_id", "label": "Responsible team", "type": "team" }
+  ]
+}

@@ -425,18 +425,6 @@ var Modules = []module.Module{
 		After:    []string{"business_calendar"},
 	},
 	{
-		Key: "knowledge", Name: "Knowledge base", Required: false,
-		Requires: []string{"publication"},
-		After:    []string{"ai", "search"},
-		Permissions: []access.Definition{
-			{Permission: "knowledge.article.read", RecordScoped: true},
-			{Permission: "knowledge.article.create", RecordScoped: true},
-			{Permission: "knowledge.article.update", RecordScoped: true},
-			{Permission: "knowledge.article.delete", RecordScoped: true},
-			{Permission: "knowledge.publish", RecordScoped: false},
-		},
-	},
-	{
 		Key: "bots", Name: "Bots", Required: false,
 		Requires: []string{"messaging"},
 		After:    []string{"ai", "tickets"},
@@ -469,9 +457,5 @@ var Modules = []module.Module{
 			{Permission: "site.customers.read", RecordScoped: true},
 			{Permission: "site.customers.invite", RecordScoped: false},
 		},
-	},
-	{
-		Key: "publication", Name: "Publication", Required: false,
-		After: []string{"approvals"},
 	},
 }

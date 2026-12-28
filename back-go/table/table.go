@@ -84,7 +84,7 @@ func storedAsJSON(kind reflect.Type) bool {
 	if kind.Kind() == reflect.Pointer {
 		kind = kind.Elem()
 	}
-	if kind == reflect.TypeFor[time.Time]() || kind == reflect.TypeFor[clock.Moment]() {
+	if kind == reflect.TypeFor[time.Time]() || kind == reflect.TypeFor[clock.Moment]() || kind == reflect.TypeFor[clock.Exact]() {
 		return false
 	}
 	return slices.Contains([]reflect.Kind{reflect.Slice, reflect.Map, reflect.Struct, reflect.Interface}, kind.Kind())

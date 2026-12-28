@@ -140,3 +140,5 @@ func ProviderRequired(ctx context.Context, recordType string, moment Moment) (bo
 	}
 	return false, nil
 }
+
+type MomentSource func(ctx context.Context) ([]MomentDefinition, error)

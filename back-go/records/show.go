@@ -111,3 +111,18 @@ func snapshots(ctx context.Context, entity *record.Entity, ids []string) ([]reco
 	}
 	return items, nil
 }
+
+func Rewrite(ctx context.Context, entity *record.Entity, id string, values record.Values) (record.Values, error) {
+	content, err := payload.Encode(values)
+	if err != nil {
+		return nil, err
+	}
+	input, err := ReadBody(entity, content)
+	if err != nil {
+		return nil, err
+	}
+	if err := Update(ctx, entity, id, input); err != nil {
+		return nil, err
+	}
+	return Load(ctx, entity, id)
+}
