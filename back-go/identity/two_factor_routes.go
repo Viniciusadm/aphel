@@ -161,7 +161,7 @@ func updatePolicy(ctx context.Context, policy string) (*policyAnswer, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := writePolicy(ctx, tx, policy); err != nil {
 			return err
 		}

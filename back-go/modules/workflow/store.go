@@ -36,9 +36,9 @@ func querier(ctx context.Context) (database.Querier, error) {
 	return tenant.DB(ctx)
 }
 
-func transaction(ctx context.Context, work func(*database.Tx) error) error {
+func transaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	if tx, joined := ctx.Value(joinedKey{}).(*database.Tx); joined {
-		return work(tx)
+		return work(ctx, tx)
 	}
 	db, err := tenant.DB(ctx)
 	if err != nil {

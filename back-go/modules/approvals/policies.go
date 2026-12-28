@@ -52,7 +52,7 @@ func (p *policy) record(ctx context.Context, tx *database.Tx, event string, befo
 	return change.Record(ctx, tx, change.Mutation{Record: p.ref(), Type: event, Payload: map[string]any{"changes": changes, "policy": p.summary()}, Changes: changes})
 }
 
-func transaction(ctx context.Context, work func(*database.Tx) error) error {
+func transaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -78,7 +78,7 @@ func createPolicy(ctx context.Context, sent *sentPolicy) (*policy, error) {
 		return nil, fault.New(fault.Conflict, codeKeyTaken, "another approval policy already uses this key")
 	}
 	added.Position = position
-	return added, transaction(ctx, func(tx *database.Tx) error {
+	return added, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := added.insert(ctx, tx); err != nil {
 			return err
 		}
@@ -110,7 +110,7 @@ func updatePolicy(ctx context.Context, id string, sent *sentPolicy, expected *ti
 	if len(changes) == 0 {
 		return current, nil
 	}
-	return wanted, transaction(ctx, func(tx *database.Tx) error {
+	return wanted, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := cancelOf(ctx, tx, current.ID, policyChangedReason); err != nil {
 			return err
 		}
@@ -133,7 +133,7 @@ func deletePolicy(ctx context.Context, id string, expected *time.Time) error {
 	if err != nil {
 		return err
 	}
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := cancelOf(ctx, tx, current.ID, policyDeletedReason); err != nil {
 			return err
 		}
@@ -177,7 +177,7 @@ func reorder(ctx context.Context, ids []string) ([]policy, error) {
 		}
 	}
 	changes := []change.Field{{Field: "order", Old: before, New: after}}
-	return ordered, transaction(ctx, func(tx *database.Tx) error {
+	return ordered, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := setPositions(ctx, tx, ordered, now.Time); err != nil {
 			return err
 		}

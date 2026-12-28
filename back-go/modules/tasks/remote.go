@@ -205,7 +205,7 @@ func connect(ctx context.Context, provider *remote_calendar.Provider, state *sso
 		previous = before.AccountEmail
 	}
 	err = changeConnection(ctx, provider.Connected, userID, email, []change.Field{{Field: accountField, Old: previous, New: email}, {Field: tokenField, New: hiddenToken}},
-		func(tx *database.Tx) error {
+		func(ctx context.Context, tx *database.Tx) error {
 			if err := secrets.Store(ctx, tx, refreshToken(provider, userID), *exchanged.Tokens.Refresh); err != nil {
 				return err
 			}
@@ -217,13 +217,13 @@ func connect(ctx context.Context, provider *remote_calendar.Provider, state *sso
 	return enqueueSync(ctx, provider.Key(), userID)
 }
 
-func changeConnection(ctx context.Context, event, userID string, email *string, changes []change.Field, apply func(*database.Tx) error) error {
+func changeConnection(ctx context.Context, event, userID string, email *string, changes []change.Field, apply func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		if err := apply(tx); err != nil {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		if err := apply(ctx, tx); err != nil {
 			return err
 		}
 		return change.Record(ctx, tx, change.Mutation{Type: event, Payload: map[string]any{"user_id": userID, accountField: email}, Changes: changes})
@@ -248,7 +248,7 @@ func (remoteCalendars) Disconnect(ctx context.Context, provider *remote_calendar
 		return err
 	}
 	changes := []change.Field{{Field: accountField, Old: known.AccountEmail}, {Field: tokenField, Old: hiddenToken}}
-	return changeConnection(ctx, provider.Disconnected, userID, known.AccountEmail, changes, func(tx *database.Tx) error {
+	return changeConnection(ctx, provider.Disconnected, userID, known.AccountEmail, changes, func(ctx context.Context, tx *database.Tx) error {
 		if err := secrets.Remove(ctx, tx, refreshToken(provider, userID)); err != nil {
 			return err
 		}

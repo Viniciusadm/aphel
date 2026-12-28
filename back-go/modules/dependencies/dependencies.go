@@ -140,7 +140,7 @@ func add(ctx context.Context, of, target change.Ref) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return writer{}.Add(ctx, tx, of, target) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return writer{}.Add(ctx, tx, of, target) })
 }
 
 func drop(ctx context.Context, written string) error {
@@ -163,7 +163,7 @@ func drop(ctx context.Context, written string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		removed, err := remove(ctx, tx, id)
 		if err != nil || !removed {
 			return err

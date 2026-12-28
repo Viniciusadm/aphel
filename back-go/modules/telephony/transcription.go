@@ -76,7 +76,7 @@ func transcribe(ctx context.Context, job jobs.Reserved) error {
 		return err
 	}
 	if found.FileID == nil {
-		return transact(ctx, func(tx *database.Tx) error { return markTranscript(ctx, tx, id, skipped) })
+		return transact(ctx, func(ctx context.Context, tx *database.Tx) error { return markTranscript(ctx, tx, id, skipped) })
 	}
 	options := transcription.Options()
 	options.Record, options.Correlation = &change.Ref{Type: tasks.Record, ID: id}, id
@@ -88,7 +88,7 @@ func transcribe(ctx context.Context, job jobs.Reserved) error {
 		return err
 	}
 	slog.WarnContext(ctx, "call transcription failed", "activity", id, "error", err)
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return saveTranscript(ctx, tx, id, &transcript{status: failed, keep: true})
 	})
 }
@@ -109,7 +109,7 @@ func (c *call) transcribed(ctx context.Context, heard string) error {
 		about["record_type"], about["record_id"] = linked.Type, linked.ID
 	}
 	now := clock.Now()
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveTranscript(ctx, tx, c.id, &transcript{&heard, done, &now, keep}); err != nil {
 			return err
 		}

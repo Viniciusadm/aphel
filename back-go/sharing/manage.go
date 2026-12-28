@@ -137,7 +137,7 @@ func managing(ctx context.Context, found *target, apply func(tx *database.Tx, ex
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		existing, err := sharesOf(ctx, tx, found.record, " FOR UPDATE OF s")
 		if err != nil {
 			return err

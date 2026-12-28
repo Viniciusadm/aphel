@@ -44,7 +44,7 @@ func (o *operation) keep(ctx context.Context, result *item, progress bool) error
 	if !progress {
 		return o.insert(ctx, db, result)
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := o.insert(ctx, tx, result); err != nil {
 			return err
 		}

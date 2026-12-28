@@ -181,7 +181,7 @@ func settleFailed(ctx context.Context, written, action, statement string, argume
 	if !valid {
 		return missing
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		job, err := database.First(ctx, tx, scanFailed, failedColumns+failedFilter+" AND j.id = ? FOR UPDATE OF j", id)
 		if err != nil {
 			return err

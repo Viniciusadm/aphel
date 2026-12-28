@@ -280,7 +280,7 @@ func restore(ctx context.Context, kind, id string) (*item, error) {
 	subject := entity.Ref(found.ID)
 	changes := []change.Field{{Field: "deleted_at", Old: clock.Micros(found.DeletedAt.Time)}}
 	write := &record.Write{Entity: entity, Record: subject, Mode: record.Updating, Changes: changes, Values: record.Values{}}
-	return found, db.Transaction(ctx, func(tx *database.Tx) error {
+	return found, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		restored, err := records.Restore(ctx, tx, entity, found.ID)
 		if err != nil {
 			return err
@@ -318,7 +318,7 @@ func (i *item) purge(ctx context.Context, entity *record.Entity) error {
 		return err
 	}
 	subject := entity.Ref(i.ID)
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := records.Purged(ctx, tx, entity, subject); err != nil {
 			return err
 		}
@@ -360,7 +360,7 @@ func replaceSettings(ctx context.Context, wanted settings) (*settings, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &wanted, db.Transaction(ctx, func(tx *database.Tx) error {
+	return &wanted, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := keepFor(ctx, tx, wanted.RetentionDays); err != nil {
 			return err
 		}

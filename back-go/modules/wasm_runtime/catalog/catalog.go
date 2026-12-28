@@ -18,21 +18,24 @@ import (
 const checkInterval = 2 * time.Second
 
 type cache struct {
-	mutex   sync.Mutex
+	sync.Mutex
 	checked time.Time
 	current *Snapshot
+}
+
+func (c *cache) usable() bool {
+	return c.current != nil && time.Since(c.checked) < checkInterval
 }
 
 var catalogs = tenant.NewLocal(func() *cache { return &cache{} })
 
 func Current(ctx context.Context) (*Snapshot, error) {
-	known, err := catalogs.In(ctx)
+	known, err := tenant.Hold(ctx, catalogs, (*cache).usable)
 	if err != nil {
 		return nil, err
 	}
-	known.mutex.Lock()
-	defer known.mutex.Unlock()
-	if known.current != nil && time.Since(known.checked) < checkInterval {
+	defer known.Unlock()
+	if known.usable() {
 		return known.current, nil
 	}
 	if err := known.refresh(ctx); err != nil {
@@ -90,9 +93,9 @@ func load(ctx context.Context, db *database.DB, version uint64) (*Snapshot, erro
 
 func Changed(ctx context.Context) {
 	if known, err := catalogs.In(ctx); err == nil {
-		known.mutex.Lock()
+		known.Lock()
 		known.checked = time.Time{}
-		known.mutex.Unlock()
+		known.Unlock()
 	}
 	module.Changed(ctx)
 }

@@ -67,7 +67,7 @@ func decide(ctx context.Context, written string, chosen decision, sent *deciding
 	if user == nil {
 		return nil, refused
 	}
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		known, err := locked(ctx, tx, id)
 		if err != nil {
 			return err
@@ -182,7 +182,7 @@ func cancelRequest(ctx context.Context, written string, sent *deciding) (*shownR
 	if err != nil {
 		return nil, err
 	}
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		known, err := locked(ctx, tx, id)
 		if err != nil {
 			return err
@@ -212,7 +212,7 @@ func revokeRequest(ctx context.Context, written string, sent *deciding) (*shownR
 	if err != nil {
 		return nil, err
 	}
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		known, err := locked(ctx, tx, id)
 		if err != nil {
 			return err

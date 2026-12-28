@@ -239,7 +239,7 @@ func (s *stored) eraseSources(ctx context.Context, sources []*contract.Source, r
 	}
 	var outcomes []*erasedSource
 	skipped := 0
-	err := transaction(ctx, func(tx *database.Tx) error {
+	err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, source := range sources {
 			claimed, err := s.claim(ctx, tx, markerOf(source))
 			if err != nil {

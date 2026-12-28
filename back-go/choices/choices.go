@@ -224,7 +224,7 @@ func (l *List) reorder(ctx context.Context, request orderRequest) ([]Choice, err
 	if err != nil {
 		return nil, err
 	}
-	if err := db.Transaction(ctx, func(tx *database.Tx) error {
+	if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := l.place(ctx, tx, ids, clock.Now()); err != nil {
 			return err
 		}

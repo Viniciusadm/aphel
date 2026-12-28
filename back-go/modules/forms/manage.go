@@ -145,7 +145,7 @@ func saved(ctx context.Context, event string, before *form, after *countedForm) 
 		return nil, err
 	}
 	formRows.Touch(&after.form, clock.Now(), before == nil)
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		write := formRows.Update
 		if before == nil {
 			write = formRows.Insert
@@ -172,7 +172,7 @@ func remove(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := removeForm(ctx, tx, &known.form); err != nil {
 			return err
 		}

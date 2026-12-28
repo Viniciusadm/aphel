@@ -186,7 +186,7 @@ func capture(ctx context.Context, input publication.CaptureInput) (*revision, er
 		return nil, err
 	}
 	var captured *revision
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := checkVersion(ctx, tx, of, *input.ExpectedVersion); err != nil {
 			return err
 		}

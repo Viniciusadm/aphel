@@ -62,14 +62,14 @@ func (s *stage) must(err error) {
 	}
 }
 
-func (s *stage) together(work func(tx *database.Tx) error) {
+func (s *stage) together(work func(ctx context.Context, tx *database.Tx) error) {
 	s.Helper()
 	s.must(s.db.Transaction(s.ctx, work))
 }
 
 func (s *stage) install(keys ...string) {
 	s.Helper()
-	s.together(func(tx *database.Tx) error {
+	s.together(func(ctx context.Context, tx *database.Tx) error {
 		for _, key := range keys {
 			if err := Save(s.ctx, tx, packageOf(s.T, key, ""), nil, nil); err != nil {
 				return err
@@ -180,7 +180,7 @@ func newVersionsKeepSettings(s *stage) {
 	first := packageOf(s.T, "kept", settings, bundle.File{Path: "web/old.js", Content: []byte{}}, bundle.File{Path: "backend.wasm", Content: []byte("wasm")})
 	second := packageOf(s.T, "kept", settings, bundle.File{Path: "web/new.js", Content: []byte("x")})
 	second.Checksum = "c2"
-	s.together(func(tx *database.Tx) error {
+	s.together(func(ctx context.Context, tx *database.Tx) error {
 		if err := Save(s.ctx, tx, first, nil, new("office")); err != nil {
 			return err
 		}
@@ -192,7 +192,7 @@ func newVersionsKeepSettings(s *stage) {
 	if code, err := Backend(s.ctx, s.db, "kept"); err != nil || string(code) != "wasm" {
 		s.Errorf("the backend is %q, %v", code, err)
 	}
-	s.together(func(tx *database.Tx) error { return Save(s.ctx, tx, second, nil, nil) })
+	s.together(func(ctx context.Context, tx *database.Tx) error { return Save(s.ctx, tx, second, nil, nil) })
 	found, err := Find(s.ctx, s.db, "kept")
 	if err != nil || found.Enabled || found.Checksum != "c2" || found.Pack != nil {
 		s.Fatalf("found %+v, %v", found, err)
@@ -213,7 +213,7 @@ func newVersionsKeepSettings(s *stage) {
 	}
 	before, err := Version(s.ctx, s.db)
 	s.must(err)
-	s.together(func(tx *database.Tx) error { return Bump(s.ctx, tx) })
+	s.together(func(ctx context.Context, tx *database.Tx) error { return Bump(s.ctx, tx) })
 	if after, err := Version(s.ctx, s.db); err != nil || after != before+1 {
 		s.Errorf("the version went from %d to %d, %v", before, after, err)
 	}
@@ -223,7 +223,7 @@ func effectsHappenOnce(s *stage) {
 	effect := &Effect{ID: clock.NewID(), Plugin: "a", ExecutionID: clock.NewID(), Key: "mail", Command: json.RawMessage(`{"to": "x"}`)}
 	repeated := *effect
 	repeated.ID = clock.NewID()
-	s.together(func(tx *database.Tx) error {
+	s.together(func(ctx context.Context, tx *database.Tx) error {
 		for index, one := range []*Effect{effect, &repeated} {
 			if count, err := LockedEffectCount(s.ctx, tx, "a", effect.ExecutionID); err != nil || int(count) != index {
 				s.Errorf("counted %d before the effect %d, %v", count, index, err)
@@ -329,7 +329,7 @@ func modulesAreReleased(s *stage) {
 }
 
 func failedResourcesKeepTheApplied(s *stage) {
-	s.together(func(tx *database.Tx) error {
+	s.together(func(ctx context.Context, tx *database.Tx) error {
 		return SavePack(s.ctx, tx, &Pack{Key: "office", Name: "Office", Version: "1.0.0"}, map[string]any{}, nil)
 	})
 	saved := SavedResource{Pack: "office", Key: "menu", Kind: "record", ResourceID: new("r1"), Mode: "seed", DataHash: "h1", Applied: map[string]any{"a": "b"}, Status: "applied"}
@@ -353,7 +353,7 @@ func failedResourcesKeepTheApplied(s *stage) {
 func systemRolesReceiveEntities(s *stage) {
 	s.run("INSERT INTO roles (id, `key`, name, is_system) VALUES ('manager', 'manager', 'Manager', TRUE), ('member', 'member', 'Member', TRUE), ('admin', 'admin', 'Admin', TRUE), ('own', 'clerk', 'Clerk', FALSE)")
 	for _, expected := range []int64{7, 0} {
-		s.together(func(tx *database.Tx) error {
+		s.together(func(ctx context.Context, tx *database.Tx) error {
 			added, err := GrantEntityToSystemRoles(s.ctx, tx, "blog.post", "team")
 			if added != expected {
 				s.Errorf("granted %d", added)

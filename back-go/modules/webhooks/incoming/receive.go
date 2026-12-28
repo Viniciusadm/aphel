@@ -241,7 +241,7 @@ func (r *reception) publish(ctx context.Context, content any) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, event := range events {
 			if err := change.Publish(ctx, tx, event); err != nil {
 				return err

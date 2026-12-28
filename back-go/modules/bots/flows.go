@@ -133,7 +133,7 @@ func create(ctx context.Context, request flowRequest) (*flow, error) {
 	if err != nil {
 		return nil, err
 	}
-	return built, transact(ctx, func(tx *database.Tx) error {
+	return built, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := flows.Insert(ctx, tx, built); err != nil {
 			return err
 		}
@@ -168,7 +168,7 @@ func update(ctx context.Context, id string, request flowRequest) (*flow, error) 
 	if built.Version = before.Version; request.Version != nil {
 		built.Version = *request.Version
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		saved, err := updateFlow(ctx, tx, built)
 		if err != nil {
 			return err
@@ -187,7 +187,7 @@ func remove(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		found, err := deleteFlow(ctx, tx, before.ID)
 		if err != nil {
 			return err

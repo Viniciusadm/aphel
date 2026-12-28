@@ -220,7 +220,7 @@ func (s *sequence) announce(ctx context.Context, tx *database.Tx, event string, 
 	return change.Audit(ctx, tx, change.Mutation{Record: &change.Ref{Type: sequenceKind, ID: s.ID}, Type: event, Changes: changes})
 }
 
-func transact(ctx context.Context, work func(*database.Tx) error) error {
+func transact(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -267,7 +267,7 @@ func create(ctx context.Context, request sequenceRequest) (*sequence, error) {
 	if err != nil {
 		return nil, err
 	}
-	return created, transact(ctx, func(tx *database.Tx) error {
+	return created, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := insertSequence(ctx, tx, created); err != nil {
 			return err
 		}
@@ -306,7 +306,7 @@ func update(ctx context.Context, written string, request *sequenceRequest, expec
 	}
 	if len(changes) > 0 {
 		updated.UpdatedAt, updated.UpdatedBy = clock.Moment{Time: clock.Now()}, &scope.UserID
-		if err := transact(ctx, func(tx *database.Tx) error {
+		if err := transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 			if err := updateSequence(ctx, tx, &updated); err != nil {
 				return err
 			}
@@ -332,7 +332,7 @@ func remove(ctx context.Context, written string) error {
 	if err != nil {
 		return err
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := sequenceTable.Delete(ctx, tx, current); err != nil {
 			return err
 		}

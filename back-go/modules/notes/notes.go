@@ -208,7 +208,7 @@ func create(ctx context.Context, wanted notes.New) (*notes.View, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = store(ctx, func(tx *database.Tx) error {
+	err = store(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := insert(ctx, tx, added, clock.Now()); err != nil {
 			return err
 		}
@@ -220,7 +220,7 @@ func create(ctx context.Context, wanted notes.New) (*notes.View, error) {
 	return stored(ctx, added.id)
 }
 
-func store(ctx context.Context, work func(tx *database.Tx) error) error {
+func store(ctx context.Context, work func(ctx context.Context, tx *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -339,7 +339,7 @@ func rewrite(ctx context.Context, current *note, next content) (*notes.View, err
 	}
 	changed := *current
 	changed.content = next
-	err = store(ctx, func(tx *database.Tx) error {
+	err = store(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := save(ctx, tx, &changed, updatedAt); err != nil {
 			return err
 		}
@@ -360,7 +360,7 @@ func remove(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return store(ctx, func(tx *database.Tx) error {
+	return store(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if deleted, err := markDeleted(ctx, tx, current.id); err != nil || !deleted {
 			return orMissing(err)
 		}
@@ -391,7 +391,7 @@ func restore(ctx context.Context, written string) (*notes.View, error) {
 	if err := requireManage(ctx, current, canDelete, "restore"); err != nil {
 		return nil, err
 	}
-	err = store(ctx, func(tx *database.Tx) error {
+	err = store(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if restored, err := markRestored(ctx, tx, current.id); err != nil || !restored {
 			return orMissing(err)
 		}

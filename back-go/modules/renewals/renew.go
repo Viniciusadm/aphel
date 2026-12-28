@@ -295,7 +295,7 @@ func (o *original) finish(ctx context.Context, renewal string) (created bool, er
 	if o.contractEnd != nil {
 		end = o.contractEnd.Format(time.DateOnly)
 	}
-	return created, db.Transaction(ctx, func(tx *database.Tx) error {
+	return created, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if created, err = markRenewed(ctx, tx, o.id, renewal, clock.Moment{Time: clock.Now()}); err != nil || !created {
 			return err
 		}

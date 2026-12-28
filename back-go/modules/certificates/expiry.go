@@ -63,7 +63,7 @@ func notifyExpiring(ctx context.Context, _ jobs.Reserved) error {
 		if left == 0 {
 			event = eventExpired
 		}
-		if err := db.Transaction(ctx, func(tx *database.Tx) error {
+		if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			if err := row.announce(ctx, tx, event, map[string]any{"days_left": left}); err != nil {
 				return err
 			}

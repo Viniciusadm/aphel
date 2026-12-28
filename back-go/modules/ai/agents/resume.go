@@ -38,7 +38,7 @@ func consumeDocument(ctx context.Context, event change.Event) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		waits, err := waitsFor(ctx, tx, &awaitedDocument{kind, id, document})
 		if err != nil {
 			return err
@@ -100,7 +100,7 @@ func (r *run) continueAfter(ctx context.Context, kind string, ran int) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if kind != contract.ResumeRequested {
 			waiting, err := takeReplyWait(ctx, tx, r.ID)
 			if err != nil || !waiting || kind == messaging.EventSent || ran >= mostRunsWithReplies {

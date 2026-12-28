@@ -32,17 +32,21 @@ type Schema struct {
 }
 
 type schemaCache struct {
-	mutex   sync.Mutex
+	sync.Mutex
 	current *Schema
+}
+
+func (c *schemaCache) usable() bool {
+	return c.current != nil && time.Since(c.current.checked) < versionLifetime
 }
 
 var schemas = tenant.NewLocal(func() *schemaCache { return &schemaCache{} })
 
 func Changed(ctx context.Context) {
 	if cache, err := schemas.In(ctx); err == nil {
-		cache.mutex.Lock()
+		cache.Lock()
 		cache.current = nil
-		cache.mutex.Unlock()
+		cache.Unlock()
 	}
 	module.Changed(ctx)
 }
@@ -54,13 +58,12 @@ func Bump(ctx context.Context, tx *database.Tx) error {
 }
 
 func SchemaOf(ctx context.Context) (*Schema, error) {
-	cache, err := schemas.In(ctx)
+	cache, err := tenant.Hold(ctx, schemas, (*schemaCache).usable)
 	if err != nil {
 		return nil, err
 	}
-	cache.mutex.Lock()
-	defer cache.mutex.Unlock()
-	if cache.current != nil && time.Since(cache.current.checked) < versionLifetime {
+	defer cache.Unlock()
+	if cache.usable() {
 		return cache.current, nil
 	}
 	db, err := tenant.DB(ctx)

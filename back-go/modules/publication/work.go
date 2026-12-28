@@ -107,7 +107,7 @@ func release(ctx context.Context, of change.Ref, revisionID string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		waiting, err := awaitingRequests(ctx, tx, of, revisionID)
 		if err != nil {
 			return err
@@ -140,7 +140,7 @@ func refuse(ctx context.Context, event change.Event, revisionID string) error {
 		return err
 	}
 	var waiting []request
-	if err := db.Transaction(ctx, func(tx *database.Tx) error {
+	if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		waiting, err = awaitingRequests(ctx, tx, *event.Record, revisionID)
 		return err
 	}); err != nil {

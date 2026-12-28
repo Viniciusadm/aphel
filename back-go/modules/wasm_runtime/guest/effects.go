@@ -150,7 +150,7 @@ func (r *removal) run(ctx context.Context, _ *catalog.Plugin, _ string) error {
 	return records.SetArchived(ctx, entity, id, r.Kind == "archive")
 }
 
-func inTransaction(ctx context.Context, work func(tx *database.Tx) error) error {
+func inTransaction(ctx context.Context, work func(ctx context.Context, tx *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -159,11 +159,15 @@ func inTransaction(ctx context.Context, work func(tx *database.Tx) error) error 
 }
 
 func (k *keep) run(ctx context.Context, plugin *catalog.Plugin, _ string) error {
-	return inTransaction(ctx, func(tx *database.Tx) error { return store.Set(ctx, tx, plugin.Key, k.Collection, k.ID, k.Value) })
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return store.Set(ctx, tx, plugin.Key, k.Collection, k.ID, k.Value)
+	})
 }
 
 func (f *forget) run(ctx context.Context, plugin *catalog.Plugin, _ string) error {
-	return inTransaction(ctx, func(tx *database.Tx) error { return store.Remove(ctx, tx, plugin.Key, f.Collection, f.ID) })
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return store.Remove(ctx, tx, plugin.Key, f.Collection, f.ID)
+	})
 }
 
 func (e *emission) run(ctx context.Context, plugin *catalog.Plugin, _ string) error {
@@ -266,7 +270,7 @@ func (e *exchange) run(ctx context.Context, plugin *catalog.Plugin, id string) e
 		response = e.send(ctx, plugin, id)
 	}
 	outcome := outcomeOf(response)
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := store.CompleteEffect(ctx, tx, id, outcome); err != nil || e.OnResponse == nil {
 			return err
 		}

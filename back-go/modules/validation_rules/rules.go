@@ -156,7 +156,7 @@ func save(ctx context.Context, rule *Rule, verb string, changes []change.Field, 
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := write(ctx, tx, rule); err != nil {
 			return err
 		}
@@ -248,7 +248,7 @@ func reorder(ctx context.Context, request OrderRequest) ([]Rule, error) {
 	}
 	payload := records.ChangesPayload(changes).(map[string]any)
 	payload["record_type"] = entity.Type
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := place(ctx, tx, ordered); err != nil {
 			return err
 		}

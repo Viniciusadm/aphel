@@ -18,7 +18,7 @@ const (
 
 var systemActor = change.Actor{Kind: "system"}
 
-func transact(ctx context.Context, work func(tx *database.Tx) error) error {
+func transact(ctx context.Context, work func(ctx context.Context, tx *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err

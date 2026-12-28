@@ -298,7 +298,7 @@ func (r *run) skip(ctx context.Context, subject *Automation, reason Reason) erro
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return change.Publish(ctx, tx, change.Mutation{
 			Record: &change.Ref{Type: recordType, ID: subject.ID}, Type: "automation.run_skipped",
 			Payload: map[string]any{

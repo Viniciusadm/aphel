@@ -109,10 +109,10 @@ func open(t *testing.T) (context.Context, *database.DB) {
 
 func TestTheCatalogFollowsTheInstalledPlugins(t *testing.T) {
 	ctx, db := open(t)
-	change := func(work func(*database.Tx) error) {
+	change := func(work func(context.Context, *database.Tx) error) {
 		t.Helper()
-		err := db.Transaction(ctx, func(tx *database.Tx) error {
-			if err := work(tx); err != nil {
+		err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+			if err := work(ctx, tx); err != nil {
 				return err
 			}
 			tx.AfterCommit(Changed)
@@ -134,7 +134,7 @@ func TestTheCatalogFollowsTheInstalledPlugins(t *testing.T) {
 		t.Errorf("an empty catalog is %+v", ready)
 	}
 	reader := "requires = [\"deal.read\"]\n[provides]\ncontracts = [\"reader@1\"]\n"
-	change(func(tx *database.Tx) error {
+	change(func(ctx context.Context, tx *database.Tx) error {
 		if err := store.Save(ctx, tx, &bundle.Package{Manifest: declared(t, "reader", reader), Checksum: "r"}, nil, nil); err != nil {
 			return err
 		}
@@ -162,7 +162,7 @@ func TestTheCatalogFollowsTheInstalledPlugins(t *testing.T) {
 	if err != nil || narrowed.Plugin() != "reader" || !narrowed.Has("deal.read") || narrowed.Has("deal.update") {
 		t.Errorf("the plugin acts as %+v, %v", narrowed, err)
 	}
-	change(func(tx *database.Tx) error { return store.SetEnabled(ctx, tx, "reader", false) })
+	change(func(ctx context.Context, tx *database.Tx) error { return store.SetEnabled(ctx, tx, "reader", false) })
 	if _, err := (Policy{}).Reauthorize(ctx, "reader", member); !fault.Is(err, CodeDisabled) {
 		t.Errorf("a disabled plugin: %v", err)
 	}

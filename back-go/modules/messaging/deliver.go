@@ -101,7 +101,7 @@ func loadDelivery(ctx context.Context, id string) (*delivery, error) {
 func (d *delivery) succeed(ctx context.Context, externalID string, written *messaging.Outgoing) error {
 	references := optional(mailtext.Truncate(strings.Join(written.References, " "), longestReferences))
 	d.status, d.externalID = sent, &externalID
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := markSent(ctx, tx, d.id, externalID, written.InReplyTo, references); err != nil {
 			return err
 		}
@@ -110,7 +110,7 @@ func (d *delivery) succeed(ctx context.Context, externalID string, written *mess
 }
 
 func (d *delivery) fail(ctx context.Context, problem *messaging.Failure) error {
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := markProblem(ctx, tx, d.id, failed, problem); err != nil || d.actor == nil {
 			return err
 		}

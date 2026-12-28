@@ -139,7 +139,7 @@ func (s *siteRuntime) securityPolicy(owner string) string {
 }
 
 type runtimeCache struct {
-	lock    sync.Mutex
+	sync.Mutex
 	current *siteRuntime
 }
 
@@ -172,12 +172,11 @@ func runtimeWith(ctx context.Context, theme string) (*siteRuntime, error) {
 		revisions[index] = bundles[index].Owner + "@" + bundles[index].Revision
 	}
 	revision := strings.Join(revisions, ",") + "|theme=" + theme
-	cache, err := runtimes.In(ctx)
+	cache, err := tenant.Hold(ctx, runtimes, func(known *runtimeCache) bool { return known.current != nil && known.current.revision == revision })
 	if err != nil {
 		return nil, err
 	}
-	cache.lock.Lock()
-	defer cache.lock.Unlock()
+	defer cache.Unlock()
 	if cache.current != nil && cache.current.revision == revision {
 		return cache.current, nil
 	}

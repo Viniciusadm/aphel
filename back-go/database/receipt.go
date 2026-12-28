@@ -36,12 +36,16 @@ func receiptIn(ctx context.Context) *receipt {
 	return known
 }
 
+func severalTransactions() error {
+	return fault.New(fault.Conflict, CodeSeveralTransactions, "durable mutations must use one committing transaction without nested transactions")
+}
+
 func (r *receipt) claim(ctx context.Context, tx *Tx) error {
 	if r == nil {
 		return nil
 	}
 	if r.committed.Load() || r.active.Swap(true) {
-		return fault.New(fault.Conflict, CodeSeveralTransactions, "durable mutations must use one committing transaction without nested transactions")
+		return severalTransactions()
 	}
 	inserted, err := Exec(ctx, tx, "INSERT IGNORE INTO mutation_receipts (id) VALUES (?)", r.id)
 	if err == nil && inserted == 0 {
@@ -75,5 +79,5 @@ func (d *DB) Finish(ctx context.Context) error {
 	if known == nil || known.active.Load() || known.committed.Load() {
 		return nil
 	}
-	return d.Transaction(ctx, func(*Tx) error { return nil })
+	return d.Transaction(ctx, func(context.Context, *Tx) error { return nil })
 }

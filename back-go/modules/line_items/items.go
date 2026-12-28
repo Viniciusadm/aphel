@@ -86,7 +86,7 @@ func (h *host) edit(ctx context.Context, mode lines.AmountMode, work func(*editi
 		return nil, err
 	}
 	e := &editing{host: h, mode: mode, now: clock.Now()}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		items, err := h.lock(ctx, tx)
 		if err != nil {
 			return err

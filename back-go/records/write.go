@@ -64,7 +64,7 @@ type writing struct {
 }
 
 func Create(ctx context.Context, entity *record.Entity, input *Input) (id string, err error) {
-	err = inTransaction(ctx, func(tx *database.Tx) error {
+	err = inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		write, err := CreateIn(ctx, tx, entity, input)
 		if err == nil {
 			id = write.Record.ID
@@ -75,13 +75,13 @@ func Create(ctx context.Context, entity *record.Entity, input *Input) (id string
 }
 
 func Update(ctx context.Context, entity *record.Entity, id string, input *Input) error {
-	return inTransaction(ctx, func(tx *database.Tx) error {
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		_, err := ChangeIn(ctx, tx, entity, id, input)
 		return hidden(ctx, tx, entity, id, err)
 	})
 }
 
-func inTransaction(ctx context.Context, work func(*database.Tx) error) error {
+func inTransaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err

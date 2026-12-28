@@ -61,7 +61,7 @@ func (d *document) notice(ctx context.Context, kind *reading.Kind, event string,
 	if kind != nil {
 		name = &kind.Name
 	}
-	return marked, db.Transaction(ctx, func(tx *database.Tx) (err error) {
+	return marked, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		if marked, err = mark(ctx, tx, d.ID); err != nil || !marked {
 			return err
 		}
@@ -183,7 +183,7 @@ func noticeGap(ctx context.Context, recordType string, kind *reading.Kind, place
 	if err != nil {
 		return false, err
 	}
-	return added, db.Transaction(ctx, func(tx *database.Tx) (err error) {
+	return added, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		if added, err = insertGap(ctx, tx, recordType, place); err != nil || !added {
 			return err
 		}

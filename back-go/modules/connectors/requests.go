@@ -87,7 +87,7 @@ func (c *connector) claim(ctx context.Context) (claimed *request, err error) {
 	if err != nil {
 		return nil, err
 	}
-	return claimed, db.Transaction(ctx, func(tx *database.Tx) (err error) {
+	return claimed, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		claimed, err = claimRequest(ctx, tx, c.ID, c.Sources, clock.Now())
 		return err
 	})

@@ -92,7 +92,7 @@ func createType(ctx context.Context, request *typeRequest) (*typeView, error) {
 	}
 	created.owner = owner.name
 	typeRows.Touch(created, clock.Now(), true)
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if !owner.agenda.configured {
 			if err := owner.store(ctx, tx, nil); err != nil {
 				return err
@@ -135,7 +135,7 @@ func updateType(ctx context.Context, id string, expected *time.Time, request *ty
 	changes := typeRows.Changes(current, &updated)
 	if len(changes) > 0 {
 		typeRows.Touch(&updated, clock.Now(), false)
-		if err := transaction(ctx, func(tx *database.Tx) error {
+		if err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			if err := typeRows.Update(ctx, tx, &updated); err != nil {
 				return written(err)
 			}
@@ -155,7 +155,7 @@ func deleteType(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := typeRows.Delete(ctx, tx, current); err != nil {
 			return err
 		}

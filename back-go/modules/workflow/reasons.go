@@ -81,7 +81,7 @@ func createReason(ctx context.Context, request CreateReasonRequest) (*contract.R
 	for _, other := range known {
 		reason.Position = max(reason.Position, other.Position+1)
 	}
-	return reason, transaction(ctx, func(tx *database.Tx) error {
+	return reason, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		reasons.Touch(reason, clock.Now(), true)
 		if err := reasons.Insert(ctx, tx, reason); err != nil {
 			return err
@@ -121,7 +121,7 @@ func updateReason(ctx context.Context, id string, expected *time.Time, request U
 	if len(changes) == 0 {
 		return current, nil
 	}
-	return &updated, transaction(ctx, func(tx *database.Tx) error {
+	return &updated, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		reasons.Touch(&updated, clock.Now(), false)
 		if err := reasons.Update(ctx, tx, &updated); err != nil {
 			return err

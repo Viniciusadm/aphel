@@ -46,7 +46,7 @@ func openVault(t *testing.T) (context.Context, *database.DB) {
 }
 
 func store(ctx context.Context, db *database.DB, key Key, value string) error {
-	return db.Transaction(ctx, func(tx *database.Tx) error { return Store(ctx, tx, key, value) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return Store(ctx, tx, key, value) })
 }
 
 func TestRotationSealsEverythingWithTheCurrentKey(t *testing.T) {
@@ -132,7 +132,7 @@ func TestSecretsBelongToTheirOwner(t *testing.T) {
 	if _, err := Reveal(ctx, other); !errors.Is(err, ErrCorrupted) {
 		t.Errorf("the secret of one owner opened for another: %v", err)
 	}
-	if err := db.Transaction(ctx, func(tx *database.Tx) error { return RemoveOwner(ctx, tx, "plugin", "one") }); err != nil {
+	if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return RemoveOwner(ctx, tx, "plugin", "one") }); err != nil {
 		t.Fatal(err)
 	}
 	if value, err := Reveal(ctx, mine); err != nil || value != nil {

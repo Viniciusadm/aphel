@@ -161,7 +161,7 @@ func startSession(ctx context.Context, request startSessionRequest) (*session, e
 		return nil, err
 	}
 	started.Total = uint32(len(contacts))
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := insertSession(ctx, tx, started, contacts); err != nil {
 			return err
 		}
@@ -295,7 +295,7 @@ func (s *session) at(ctx context.Context, wanted *uint32) (*sessionItem, error) 
 
 func (s *session) locked(ctx context.Context, work func(*database.Tx, *session) error) (*session, error) {
 	var current *session
-	err := transact(ctx, func(tx *database.Tx) (err error) {
+	err := transact(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		if current, err = lockSession(ctx, tx, s.ID); err != nil {
 			return err
 		}

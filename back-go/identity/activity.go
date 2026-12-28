@@ -181,7 +181,7 @@ func changePassword(ctx context.Context, session *Session, request ChangePasswor
 		return nil, err
 	}
 	hash, answer := auth.HashPassword(request.New), &passwordAnswer{}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.Exec(ctx, tx, "UPDATE users SET password_hash = ? WHERE id = ?", hash, session.User.ID); err != nil {
 			return err
 		}

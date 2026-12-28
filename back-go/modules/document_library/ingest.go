@@ -120,7 +120,7 @@ func pend(ctx context.Context, received *incoming, found *analysis, why doubt) (
 	if err != nil {
 		return nil, err
 	}
-	return &outcome{result: keptPending, pending: item}, db.Transaction(ctx, func(tx *database.Tx) error {
+	return &outcome{result: keptPending, pending: item}, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := received.register(ctx, tx); err != nil {
 			return err
 		}
@@ -202,7 +202,7 @@ func place(ctx context.Context, received *incoming, found *analysis, force bool)
 	}
 	kept := &outcome{result: keptStored, document: made}
 	var unsure *doubt
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		slot, err := currentDocuments(ctx, tx, found.owner.Type, found.owner.ID, kind.ID)
 		if err != nil {
 			return err

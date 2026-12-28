@@ -176,7 +176,7 @@ func store(ctx context.Context, of change.Ref, current *certificate, found *open
 	if err != nil {
 		return nil, err
 	}
-	return row, db.Transaction(ctx, func(tx *database.Tx) error {
+	return row, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		write := stored.Insert
 		if current != nil {
 			write = stored.Update
@@ -209,7 +209,7 @@ func remove(ctx context.Context, of change.Ref) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := stored.Delete(ctx, tx, row); err != nil {
 			return err
 		}

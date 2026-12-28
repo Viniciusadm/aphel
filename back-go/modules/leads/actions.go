@@ -140,7 +140,7 @@ func qualify(ctx context.Context, id string) (*outcome, error) {
 		return nil, err
 	}
 	to := new(qualifiedStage)
-	return &outcome{ContactID: a.lead.ID, Stage: to}, transaction(ctx, func(tx *database.Tx) error {
+	return &outcome{ContactID: a.lead.ID, Stage: to}, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := contract.Qualifying.Run(ctx, tx, a.lead); err != nil {
 			return err
 		}
@@ -192,7 +192,7 @@ func disqualify(ctx context.Context, id string, request *disqualifyRequest) (*ou
 		next.audited = append(next.audited, change.Field{Field: "disqualification_note", New: *note})
 	}
 	made := &disqualification{a.lead.ID, reason, note, stageOf(a.lead), clock.Now()}
-	return &outcome{ContactID: a.lead.ID, Stage: next.to}, transaction(ctx, func(tx *database.Tx) error {
+	return &outcome{ContactID: a.lead.ID, Stage: next.to}, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := disqualifying.Run(ctx, tx, &Disqualifying{a.lead, reason, note}); err != nil {
 			return err
 		}
@@ -221,7 +221,7 @@ func convert(ctx context.Context, id string, request *convertRequest) (*outcome,
 	}
 	next := &step{to: &settings.rule(dealCreated).Target, event: leadConverted}
 	result := &outcome{ContactID: a.lead.ID, Stage: next.to}
-	return result, transaction(ctx, func(tx *database.Tx) error {
+	return result, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		version, err := records.LockVersion(ctx, tx, a.entity, a.lead.ID)
 		if err != nil {
 			return err

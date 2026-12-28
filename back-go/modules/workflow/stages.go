@@ -215,7 +215,7 @@ func createStage(ctx context.Context, pipelineID string, request CreateStageRequ
 		place = afterOpen(known)
 	}
 	ordered := slices.Insert(stageIDs(known), place, stage.ID)
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := insertStage(ctx, tx, stage, clock.Now()); err != nil {
 			return err
 		}
@@ -370,7 +370,7 @@ func saveStage(ctx context.Context, current, updated *contract.PipelineStage) (*
 	if len(changes) == 0 {
 		return current, nil
 	}
-	return updated, transaction(ctx, func(tx *database.Tx) error {
+	return updated, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		stages.Touch(updated, clock.Now(), false)
 		if err := stages.Update(ctx, tx, updated); err != nil {
 			return err

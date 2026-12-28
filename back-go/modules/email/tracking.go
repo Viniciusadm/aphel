@@ -109,7 +109,7 @@ func updateTracking(ctx context.Context, wanted TrackingSettings) (*TrackingSett
 			changes = append(changes, change.Field{Field: option.name, Old: option.old, New: option.new})
 		}
 	}
-	return &wanted, transact(ctx, func(tx *database.Tx) error {
+	return &wanted, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveTracking(ctx, tx, &wanted); err != nil {
 			return err
 		}
@@ -142,7 +142,7 @@ func addObjection(ctx context.Context, request ObjectionRequest) (*Objection, er
 	}
 	added := &Objection{ID: clock.NewID(), Hash: contract.AddressHash(address), Label: redaction.MaskEmail(address), Reason: reason, CreatedBy: &scope.UserID}
 	objected.Touch(added, clock.Now(), true)
-	return added, transact(ctx, func(tx *database.Tx) error {
+	return added, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := objected.Insert(ctx, tx, added); err != nil {
 			if database.Duplicated(err) {
 				err = fault.New(fault.Conflict, codeObjectionExists, "this address already objected to e-mail tracking")
@@ -173,7 +173,7 @@ func removeObjection(ctx context.Context, written string) error {
 	if found == nil {
 		return missing
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := objected.Delete(ctx, tx, found); err != nil {
 			return err
 		}
@@ -268,7 +268,7 @@ func counts(ctx context.Context, message *Message, viewer string) (bool, error) 
 func engage(ctx context.Context, message *Message, reached engagement, event string, extra map[string]any) error {
 	now := clock.Now()
 	ctx = change.By(ctx, systemActor)
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		first, err := recordEngagement(ctx, tx, message.ID, reached, now)
 		if err != nil || !first {
 			return err

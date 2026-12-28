@@ -337,7 +337,7 @@ func reorderTypes(ctx context.Context, written []string) ([]activityType, error)
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveTypeOrder(ctx, tx, next); err != nil {
 			return err
 		}

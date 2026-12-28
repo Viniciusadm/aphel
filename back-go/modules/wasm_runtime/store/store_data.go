@@ -55,7 +55,7 @@ func Items(ctx context.Context, q database.Querier, plugin, collection string, l
 }
 
 func Increment(ctx context.Context, db *database.DB, plugin, collection, item string, delta int64) (next int64, err error) {
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := SetIfAbsent(ctx, tx, plugin, collection, item, 0); err != nil {
 			return err
 		}

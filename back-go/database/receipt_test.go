@@ -1,6 +1,7 @@
 package database_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -15,7 +16,7 @@ func TestDurableMutationsApplyOnce(t *testing.T) {
 	if _, err := database.Exec(ctx, db, "CREATE TABLE mutation_receipts (id CHAR(36) NOT NULL PRIMARY KEY)"); err != nil {
 		t.Fatal(err)
 	}
-	nothing := func(*database.Tx) error { return nil }
+	nothing := func(context.Context, *database.Tx) error { return nil }
 	once := database.Once(ctx, "one")
 	if err := db.Transaction(once, nothing); err != nil {
 		t.Fatal(err)
@@ -29,7 +30,7 @@ func TestDurableMutationsApplyOnce(t *testing.T) {
 		t.Error(err)
 	}
 	nested := database.Once(ctx, "two")
-	refused(t, db.Transaction(nested, func(*database.Tx) error { return db.Transaction(nested, nothing) }), database.CodeSeveralTransactions)
+	refused(t, db.Transaction(nested, func(context.Context, *database.Tx) error { return db.Transaction(nested, nothing) }), database.CodeSeveralTransactions)
 	if err := db.Finish(nested); err != nil {
 		t.Error(err)
 	}

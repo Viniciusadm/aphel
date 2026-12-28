@@ -148,7 +148,7 @@ func save(ctx context.Context, wanted update) (*Preferences, error) {
 		return nil, err
 	}
 	var next *Preferences
-	err = db.Transaction(ctx, func(tx *database.Tx) (err error) {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		next, err = database.First(ctx, tx, scan, preferencesQuery+" FOR UPDATE OF u, p", scope.UserID)
 		if err != nil {
 			return err

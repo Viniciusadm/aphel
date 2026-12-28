@@ -104,7 +104,7 @@ func recordSignal(ctx context.Context, input signalInput) (done recorded, err er
 	if length := utf8.RuneCountInString(source); length == 0 || length > longestPluginSource {
 		return done, fault.Field("invalid scoring signal", "source", fmt.Sprintf("must have between 1 and %d characters", longestPluginSource))
 	}
-	err = inTransaction(ctx, func(tx *database.Tx) error {
+	err = inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		done.Recorded, err = recordSignals(ctx, tx, []change.Ref{*target}, input.Signal, "plugin:"+source, nil, clock.Now())
 		if err != nil || !done.Recorded {
 			return err

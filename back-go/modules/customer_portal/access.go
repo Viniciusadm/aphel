@@ -48,7 +48,7 @@ func (g *grant) announce(ctx context.Context, tx *database.Tx, event string, cha
 	})
 }
 
-func inTransaction(ctx context.Context, work func(*database.Tx) error) error {
+func inTransaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -116,7 +116,7 @@ func insertGrant(ctx context.Context, person, company, role string) (*grant, err
 	}
 	now := clock.Now()
 	row := &grant{ID: clock.NewID(), PersonID: person, CompanyID: company, Role: role, CreatedBy: author, CreatedAt: now, UpdatedAt: now}
-	return row, inTransaction(ctx, func(tx *database.Tx) error {
+	return row, inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := grants.Insert(ctx, tx, row); err != nil {
 			return err
 		}
@@ -154,7 +154,7 @@ func changeRole(ctx context.Context, id, role string) (*grant, error) {
 	}
 	previous := row.Role
 	row.Role, row.UpdatedAt = role, clock.Now()
-	return row, inTransaction(ctx, func(tx *database.Tx) error {
+	return row, inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := grants.Update(ctx, tx, row); err != nil {
 			return err
 		}
@@ -173,7 +173,7 @@ func revoke(ctx context.Context, id string) error {
 	if _, err := findParty(ctx, organizations.Record, row.CompanyID); err != nil {
 		return err
 	}
-	return inTransaction(ctx, func(tx *database.Tx) error {
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := grants.Delete(ctx, tx, row); err != nil {
 			return err
 		}

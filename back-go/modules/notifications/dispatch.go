@@ -107,7 +107,7 @@ func deliver(ctx context.Context, intent notifications.Intent, enabled map[notif
 		Result: notifications.Delivered, ID: clock.NewID(),
 		InApp: enabled[notifications.InApp], Email: enabled[notifications.Email], Push: enabled[notifications.Push],
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := insert(ctx, tx, fresh{intent, outcome.ID, outcome.InApp, clock.Now()}); err != nil {
 			return err
 		}

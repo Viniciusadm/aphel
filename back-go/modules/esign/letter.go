@@ -92,7 +92,7 @@ func emailSigned(ctx context.Context, id string, letter writtenLetter) (*request
 		return nil, err
 	}
 	sent := &complete[0]
-	return sent, transact(ctx, func(tx *database.Tx) error {
+	return sent, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return sent.announce(ctx, tx, eventEmailed, map[string]any{"signed_file_id": *found.SignedFileID, "recipients": len(letter.Recipients)},
 			[]change.Field{{Field: "emailed_to", New: strings.Join(letter.Recipients, ", ")}})
 	})

@@ -211,7 +211,7 @@ func (r *run) finish(ctx context.Context, steps int, output any, failure error) 
 		r.Status, r.Error = runFailed, &message
 	}
 	outcome, _ := r.Output.(map[string]any)
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := closeRun(ctx, tx, r); err != nil {
 			return err
 		}

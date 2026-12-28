@@ -197,7 +197,9 @@ func (p *plan) write(ctx context.Context, ids []string, strict bool) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return fields.SaveDerived(ctx, tx, p.entity.Type, writes) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return fields.SaveDerived(ctx, tx, p.entity.Type, writes)
+	})
 }
 
 func (p *plan) recalculateAll(ctx context.Context, strict bool) error {

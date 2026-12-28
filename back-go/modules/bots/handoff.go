@@ -58,7 +58,7 @@ func (t *turn) recordTicket(ctx context.Context) error {
 			ticket = nil
 		}
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return addStep(ctx, tx, t.session.ID, handedOff, nil, nil, map[string]any{"ticket": ticket})
 	})
 }

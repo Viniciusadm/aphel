@@ -133,7 +133,7 @@ func changing(ctx context.Context, act func(tx *database.Tx, day clock.Day) erro
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return act(tx, day) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return act(tx, day) })
 }
 
 func (e *entry) accepts(amount decimal.Decimal) error {

@@ -128,7 +128,7 @@ func Named(ctx context.Context, kind, id, code, message string) (record.Values, 
 	return found, err
 }
 
-func Saving(ctx context.Context, save func(tx *database.Tx) error) error {
+func Saving(ctx context.Context, save func(ctx context.Context, tx *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err

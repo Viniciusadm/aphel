@@ -79,7 +79,7 @@ func (d *delivery) run(ctx context.Context, found *request) error {
 }
 
 func (r *request) fail(ctx context.Context) error {
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, err := lockRequest(ctx, tx, r.ID)
 		if err != nil || current == nil {
 			return err
@@ -104,7 +104,7 @@ func (r *request) fail(ctx context.Context) error {
 }
 
 func (r *request) reserve(ctx context.Context) (current *request, err error) {
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if current, err = r.lock(ctx, tx); err != nil {
 			return err
 		}
@@ -130,7 +130,7 @@ func (r *request) deliverCancel(ctx context.Context) error {
 	if err := by.cancel(ctx, r.EnvelopeID); err != nil {
 		return err
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, err := r.lock(ctx, tx)
 		if err != nil {
 			return err
@@ -207,7 +207,7 @@ func (r *request) deliver(ctx context.Context) error {
 }
 
 func (r *request) sent(ctx context.Context, sent *documents.Envelope) error {
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, err := r.lock(ctx, tx)
 		if err != nil {
 			return err
@@ -253,7 +253,7 @@ func (r *request) keepDocument(ctx context.Context, content []byte) error {
 	if err != nil {
 		return err
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := files.Record(ctx, tx, file, &record); err != nil {
 			return err
 		}

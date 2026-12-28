@@ -42,7 +42,7 @@ func evaluate(ctx context.Context, _ jobs.Reserved) error {
 		}
 		previous := known.Level
 		known.Level = level
-		if err := db.Transaction(ctx, func(tx *database.Tx) error { return known.save(ctx, tx, previous) }); err != nil {
+		if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return known.save(ctx, tx, previous) }); err != nil {
 			return err
 		}
 		changed++

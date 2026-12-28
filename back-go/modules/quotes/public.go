@@ -159,7 +159,7 @@ func view(ctx context.Context, token string) (*publicQuote, error) {
 	}
 	state := known.state(day)
 	if state == stateOpen && known.ViewedAt == nil {
-		if err := transaction(ctx, func(tx *database.Tx) error {
+		if err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			locked, err := lock(ctx, tx, known.ID)
 			if err != nil || locked.ViewedAt != nil {
 				return err
@@ -189,7 +189,7 @@ func answered(ctx context.Context, token string, state publicState, apply func(c
 	if err := known.state(day).closed(); err != nil {
 		return nil, err
 	}
-	if err := transaction(ctx, func(tx *database.Tx) error {
+	if err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if known, err = lock(ctx, tx, known.ID); err != nil {
 			return err
 		}

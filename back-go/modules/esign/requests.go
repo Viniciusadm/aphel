@@ -255,7 +255,7 @@ func (s *sending) request(by *provider, file *files.File, author string) *reques
 }
 
 func (r *request) queue(ctx context.Context) error {
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := r.insert(ctx, tx); err != nil {
 			return err
 		}
@@ -289,7 +289,7 @@ func (r *request) schedule(ctx context.Context, tx *database.Tx, cancel bool) er
 	return err
 }
 
-func transact(ctx context.Context, work func(tx *database.Tx) error) error {
+func transact(ctx context.Context, work func(ctx context.Context, tx *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -351,7 +351,7 @@ func cancel(ctx context.Context, id string) (current *request, err error) {
 	if err != nil {
 		return nil, err
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if current, err = found.lock(ctx, tx); err != nil {
 			return err
 		}

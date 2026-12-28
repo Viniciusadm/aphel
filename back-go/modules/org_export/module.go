@@ -190,7 +190,7 @@ func reindex(ctx context.Context) {
 	if err == nil && enabled {
 		var db *database.DB
 		if db, err = tenant.DB(ctx); err == nil {
-			err = db.Transaction(ctx, func(tx *database.Tx) error {
+			err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 				_, err := jobs.Enqueue(ctx, tx, maintenance.Job())
 				return err
 			})

@@ -2,6 +2,7 @@ package document_library
 
 import (
 	"cmp"
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -264,5 +265,5 @@ func (i *incoming) keep(r *http.Request, kind string, content []byte) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(r.Context(), func(tx *database.Tx) error { return files.Register(r.Context(), tx, file) })
+	return db.Transaction(r.Context(), func(ctx context.Context, tx *database.Tx) error { return files.Register(ctx, tx, file) })
 }

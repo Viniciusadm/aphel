@@ -214,14 +214,14 @@ func start(ctx context.Context, id string) (*imports.Job, error) {
 	err = found.enqueue(ctx, 0, change.Mutation{Type: eventStarted, Changes: []change.Field{
 		{Field: "record_type", New: found.RecordType}, {Field: "file_name", New: found.FileName}, {Field: "rows", New: found.RowCount},
 		{Field: "mapping", New: found.Mapping}, {Field: "options", New: found.Options},
-	}}, func(tx *database.Tx) error { return insertRows(ctx, tx, found.ID, source.Rows) })
+	}}, func(ctx context.Context, tx *database.Tx) error { return insertRows(ctx, tx, found.ID, source.Rows) })
 	if err != nil {
 		return nil, err
 	}
 	return known.view(found), nil
 }
 
-func (j *job) enqueue(ctx context.Context, processed int64, noted change.Mutation, before func(*database.Tx) error) error {
+func (j *job) enqueue(ctx context.Context, processed int64, noted change.Mutation, before func(context.Context, *database.Tx) error) error {
 	scope, err := access.From(ctx)
 	if err != nil {
 		return err
@@ -231,8 +231,8 @@ func (j *job) enqueue(ctx context.Context, processed int64, noted change.Mutatio
 		return err
 	}
 	noted.Record = j.ref()
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		if err := before(tx); err != nil {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		if err := before(ctx, tx); err != nil {
 			return err
 		}
 		if err := j.save(ctx, tx); err != nil {
@@ -260,7 +260,7 @@ func retry(ctx context.Context, id string) (*imports.Job, error) {
 	count := found.Totals.Failed
 	found.Totals.Failed, found.Totals.Pending = 0, found.Totals.Pending+count
 	found.Status, found.ErrorFileID, found.Failure, found.FinishedAt, found.UpdatedAt = queued, nil, nil, nil, clock.Moment{Time: clock.Now()}
-	err = found.enqueue(ctx, found.processed(), change.Mutation{Type: eventRetried, Changes: []change.Field{{Field: "rows", New: count}}}, func(tx *database.Tx) error {
+	err = found.enqueue(ctx, found.processed(), change.Mutation{Type: eventRetried, Changes: []change.Field{{Field: "rows", New: count}}}, func(ctx context.Context, tx *database.Tx) error {
 		return resetFailed(ctx, tx, found.ID)
 	})
 	if err != nil {

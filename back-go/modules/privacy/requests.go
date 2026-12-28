@@ -283,7 +283,7 @@ func create(ctx context.Context, sent *creation) (*shownRequest, error) {
 		ID: clock.NewID(), Kind: kind, Status: pending, SubjectKind: subject.Kind, SubjectLabel: subject.Label(), SubjectHash: subject.Hash(), Targets: *wanted,
 		DueAt: clock.Moment{Time: due}, RequestedBy: &scope.UserID, CreatedAt: clock.Moment{Time: now}, UpdatedAt: clock.Moment{Time: now},
 	}
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := requests.Insert(ctx, tx, added); err != nil {
 			return err
 		}
@@ -385,7 +385,9 @@ func cancel(ctx context.Context, id string) (*shownRequest, error) {
 	}
 	now := clock.Moment{Time: clock.Now()}
 	found.UpdatedAt, found.FinishedAt = now, &now
-	err = transaction(ctx, func(tx *database.Tx) error { return found.move(ctx, tx, cancelled, requestCancelled, map[string]any{}) })
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return found.move(ctx, tx, cancelled, requestCancelled, map[string]any{})
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -406,7 +408,7 @@ func execute(ctx context.Context, id string) (*shownRequest, error) {
 	}
 	now := clock.Moment{Time: clock.Now()}
 	found.ExecutedBy, found.StartedAt, found.UpdatedAt = &scope.UserID, &now, now
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := found.move(ctx, tx, processing, requestStarted, map[string]any{"requested_by": scope.UserID}); err != nil {
 			return err
 		}
@@ -439,7 +441,7 @@ func download(ctx context.Context, id string) (*files.File, io.ReadCloser, error
 	if err != nil {
 		return nil, nil, err
 	}
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return change.Audit(ctx, tx, change.Mutation{Record: found.ref(), Type: requestDownloaded, Changes: []change.Field{{Field: "file_id", New: file.ID}}})
 	})
 	if err != nil {

@@ -336,7 +336,7 @@ func (p *packInstall) run(ctx context.Context) (*Outcome, error) {
 		return nil, err
 	}
 	declared := p.Manifest
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		installer, err := Installer(ctx, tx)
 		if err != nil {
 			return err
@@ -416,7 +416,7 @@ func (p *packInstall) recordInstall(ctx context.Context, db *database.DB, result
 	if p.previous != nil {
 		previous = *p.previous
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return Record(ctx, tx, "plugin.pack_installed", p.Manifest.Key, []change.Field{
 			{Field: "version", Old: previous, New: p.Manifest.Version}, {Field: "plugins", New: installed},
 		})

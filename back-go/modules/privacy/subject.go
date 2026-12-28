@@ -195,7 +195,7 @@ func search(ctx context.Context, term string) (*findings, error) {
 		return nil, err
 	}
 	found.Attachments = append(found.Attachments, attached...)
-	return found, transaction(ctx, func(tx *database.Tx) error {
+	return found, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return change.Audit(ctx, tx, change.Mutation{Record: organization.Ref(), Type: subjectSearched, Changes: []change.Field{
 			{Field: "subject_kind", New: subject.Kind},
 			{Field: "found", New: map[string]int{"records": len(found.Records), "items": len(found.Items), "attachments": len(found.Attachments)}},

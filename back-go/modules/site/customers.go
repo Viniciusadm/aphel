@@ -133,7 +133,7 @@ func inTransaction(ctx context.Context, work func(context.Context, *database.Tx)
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return work(ctx, tx) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return work(ctx, tx) })
 }
 
 func authenticate(ctx context.Context, email, password string) (*site.Customer, error) {

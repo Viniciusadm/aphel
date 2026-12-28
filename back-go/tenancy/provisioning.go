@@ -89,7 +89,7 @@ func (c *Control) Register(ctx context.Context, actor Actor, wanted Registration
 	if len(one.Database) > longestDatabase {
 		return nil, fault.Newf(fault.Validation, "tenant_slug_invalid", "the database name %q is longer than %d characters", one.Database, longestDatabase)
 	}
-	err := c.DB.Transaction(ctx, func(tx *database.Tx) error {
+	err := c.DB.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		_, err := database.Exec(ctx, tx, "INSERT INTO tenants (id, slug, name, database_name, status) VALUES (?, ?, ?, ?, ?)",
 			one.ID, one.Slug, one.Name, one.Database, one.Status)
 		if err != nil {

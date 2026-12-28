@@ -174,7 +174,7 @@ func book(ctx context.Context, slug string, request *bookRequest) (*publicBookin
 		}
 	}
 	var chosen *host
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if chosen, err = t.pick(ctx, tx, available); err != nil {
 			return err
 		}
@@ -394,7 +394,7 @@ func (b *booking) cancel(ctx context.Context, reason *string) error {
 	now := clock.Moment{Time: clock.Now()}
 	b.Status, b.CancelReason, b.CanceledAt, b.UpdatedAt = canceled, reason, &now, now
 	b.Revision++
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := b.save(ctx, tx); err != nil {
 			return err
 		}

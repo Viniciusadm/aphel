@@ -218,7 +218,7 @@ func enroll(ctx context.Context, wanted *sequences.Enroll) (*enrollment, error) 
 		ID: clock.NewID(), SequenceID: followed.ID, SequenceName: followed.Name, sequenceKey: followed.Key, recordType: kind, ContactID: found.id, EnrolledBy: sender,
 		MailboxID: mailbox, Source: wanted.Source, Status: active, NextRunAt: &now, CreatedAt: now, UpdatedAt: now,
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		err := insertEnrollment(ctx, tx, made)
 		if database.Duplicated(err) {
 			return fault.New(fault.Conflict, codeAlreadyEnrolled, "the contact is already in this sequence")
@@ -360,7 +360,7 @@ func transition(ctx context.Context, written, event string, move func(*enrollmen
 		return nil, enrollmentMissing()
 	}
 	moved := make([]enrollment, 1)
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		before, err := lockEnrollment(ctx, tx, id, &visible)
 		if err != nil {
 			return err

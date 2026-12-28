@@ -36,7 +36,7 @@ func Toggle(ctx context.Context, key string, enabled bool, consent Consent) (*st
 	if !enabled {
 		event = "plugin.disabled"
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := store.SetEnabled(ctx, tx, key, enabled); err != nil {
 			return err
 		}
@@ -104,7 +104,7 @@ func Uninstall(ctx context.Context, key string, purge bool) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if !purge {
 			if err := setActive(ctx, tx, plugin.Manifest, false); err != nil {
 				return err

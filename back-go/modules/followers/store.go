@@ -90,7 +90,7 @@ func saveSettings(ctx context.Context, userID string, follows bool) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		_, err := database.Exec(ctx, tx, "INSERT INTO follower_settings (user_id, auto_follow_owned) VALUES (?, ?) ON DUPLICATE KEY UPDATE auto_follow_owned = VALUES(auto_follow_owned)", userID, follows)
 		if err != nil || follows {
 			return err

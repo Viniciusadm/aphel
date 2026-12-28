@@ -67,5 +67,5 @@ func beforeAction(ctx context.Context, action *starting) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return actionRunning.Run(ctx, tx, action) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return actionRunning.Run(ctx, tx, action) })
 }

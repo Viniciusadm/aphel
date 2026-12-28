@@ -195,7 +195,7 @@ func start(ctx context.Context, wanted exports.Request) (*exports.Job, error) {
 		return nil, err
 	}
 	shown := added.shown()
-	return &shown, db.Transaction(ctx, func(tx *database.Tx) error {
+	return &shown, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := rows.Insert(ctx, tx, added); err != nil {
 			return err
 		}

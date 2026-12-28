@@ -84,7 +84,7 @@ func consume(ctx context.Context, event change.Event) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, plugin := range consumers {
 			if err := keepEvent(ctx, tx, plugin.Key, &event); err != nil {
 				return err
@@ -113,14 +113,14 @@ func keepEvent(ctx context.Context, tx *database.Tx, plugin string, event *chang
 	return begin(ctx, tx, guest.EventJob, "event:"+event.ID, plugin, input, execution)
 }
 
-func attempt(ctx context.Context, lock func(*database.Tx) (*store.Execution, error), run func(*database.Tx, *store.Execution, *catalog.Plugin) error, keepFailure bool) error {
+func attempt(ctx context.Context, lock func(context.Context, *database.Tx) (*store.Execution, error), run func(*database.Tx, *store.Execution, *catalog.Plugin) error, keepFailure bool) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
 	}
 	var failure error
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
-		known, err := lock(tx)
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		known, err := lock(ctx, tx)
 		if err != nil || known.Status == store.Completed {
 			return err
 		}
@@ -150,8 +150,8 @@ func attempt(ctx context.Context, lock func(*database.Tx) (*store.Execution, err
 	return failure
 }
 
-func lockedBy(ctx context.Context, job jobs.Reserved) func(*database.Tx) (*store.Execution, error) {
-	return func(tx *database.Tx) (*store.Execution, error) {
+func lockedBy(ctx context.Context, job jobs.Reserved) func(context.Context, *database.Tx) (*store.Execution, error) {
+	return func(ctx context.Context, tx *database.Tx) (*store.Execution, error) {
 		var wanted executionRef
 		if err := job.Read(&wanted); err != nil {
 			return nil, err
@@ -326,7 +326,7 @@ func runSchedule(ctx context.Context, job jobs.Reserved) error {
 	if _, err := store.RecordExecution(ctx, db, &store.Execution{ID: execution.ID, Plugin: plugin.Key, Source: source, Input: input, Execution: execution}); err != nil {
 		return err
 	}
-	return attempt(ctx, func(tx *database.Tx) (*store.Execution, error) {
+	return attempt(ctx, func(ctx context.Context, tx *database.Tx) (*store.Execution, error) {
 		return store.LockExecutionOf(ctx, tx, plugin.Key, source)
 	}, func(_ *database.Tx, known *store.Execution, plugin *catalog.Plugin) error {
 		return guest.OnSchedule(known.Execution.Within(ctx), plugin, wanted.Name, wanted.Slot)

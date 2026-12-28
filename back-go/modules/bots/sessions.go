@@ -63,7 +63,7 @@ func (s *session) end(as outcome, at time.Time) {
 	s.Status, s.EndedAt = as, clock.OptionalExact(&at)
 }
 
-func transact(ctx context.Context, work func(*database.Tx) error) error {
+func transact(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -91,7 +91,7 @@ func inConversation(ctx context.Context, conversation string) ([]session, error)
 
 func endSession(ctx context.Context, conversation string, as outcome, release bool) error {
 	ended := false
-	err := transact(ctx, func(tx *database.Tx) error {
+	err := transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, err := activeSession(ctx, tx, conversation)
 		if err != nil || current == nil {
 			return err

@@ -97,7 +97,7 @@ func saveRecordMove(ctx context.Context, kind, field, old, to string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.Exec(ctx, tx, "DELETE FROM "+redirectsTable+" WHERE record_type = ? AND field = ? AND old_value = ?", kind, field, to); err != nil {
 			return err
 		}

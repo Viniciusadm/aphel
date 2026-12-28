@@ -71,7 +71,7 @@ func updateCapture(ctx context.Context, request CaptureChanges) (*CaptureSetting
 	if err != nil {
 		return nil, err
 	}
-	return &next, transact(ctx, func(tx *database.Tx) error {
+	return &next, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveCapture(ctx, tx, &next); err != nil {
 			return err
 		}

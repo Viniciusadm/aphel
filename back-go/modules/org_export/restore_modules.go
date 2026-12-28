@@ -186,7 +186,7 @@ func (r *restoring) restoreRoles(ctx context.Context) error {
 		return err
 	}
 	declared, _ := r.sections()[configuration.RolesSection].([]any)
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, one := range declared {
 			role, _ := one.(map[string]any)
 			grants, granted := role["grants"].(map[string]any)

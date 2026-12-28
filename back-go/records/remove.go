@@ -13,7 +13,9 @@ import (
 )
 
 func Delete(ctx context.Context, entity *record.Entity, id string) error {
-	return inTransaction(ctx, func(tx *database.Tx) error { return hidden(ctx, tx, entity, id, DeleteIn(ctx, tx, entity, id)) })
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return hidden(ctx, tx, entity, id, DeleteIn(ctx, tx, entity, id))
+	})
 }
 
 func hidden(ctx context.Context, tx *database.Tx, entity *record.Entity, id string, refused error) error {
@@ -104,7 +106,7 @@ func removal(entity *record.Entity, before record.Values) []change.Field {
 }
 
 func SetArchived(ctx context.Context, entity *record.Entity, id string, archived bool) error {
-	return inTransaction(ctx, func(tx *database.Tx) error { return ArchiveIn(ctx, tx, entity, id, archived) })
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error { return ArchiveIn(ctx, tx, entity, id, archived) })
 }
 
 func ArchiveIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id string, archived bool) error {

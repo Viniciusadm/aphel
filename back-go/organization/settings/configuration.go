@@ -199,7 +199,7 @@ func update(ctx context.Context, wanted configUpdate) (*organization.Config, err
 		return nil, err
 	}
 	var next *organization.Config
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		stored, err := organization.Stored(ctx, tx, " FOR UPDATE")
 		if err != nil {
 			return err

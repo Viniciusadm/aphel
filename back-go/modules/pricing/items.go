@@ -238,7 +238,7 @@ func replaceItems(ctx context.Context, id string, expected *time.Time, request *
 		return itemsShown(ctx, current)
 	}
 	removed, added := missingFrom(before, after), missingFrom(after, before)
-	err = inTransaction(ctx, func(tx *database.Tx) error {
+	err = inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := storeEntries(ctx, tx, list.ID, parsed); err != nil {
 			return err
 		}

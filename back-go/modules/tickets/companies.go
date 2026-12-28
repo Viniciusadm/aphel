@@ -107,7 +107,7 @@ func linkRequester(ctx context.Context, id string) (*companyChoices, error) {
 	if _, err := links.Link(acting, requester, chosen); err != nil {
 		return nil, err
 	}
-	if err := desk.Saving(ctx, func(tx *database.Tx) error {
+	if err := desk.Saving(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return change.Publish(ctx, tx, change.Mutation{Type: agents.ResumeRequested, Record: &subject})
 	}); err != nil {
 		return nil, err

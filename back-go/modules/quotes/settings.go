@@ -80,7 +80,7 @@ func updateSettings(ctx context.Context, expected *time.Time, request *settingsR
 		return current, nil
 	}
 	next.UpdatedAt = &clock.Moment{Time: clock.Now()}
-	return next, transaction(ctx, func(tx *database.Tx) error {
+	return next, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := next.save(ctx, tx); err != nil {
 			return err
 		}

@@ -76,7 +76,7 @@ func keepBot(ctx context.Context, bot *connectedBot, token, secret string) error
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveBot(ctx, tx, bot, scope.UserID); err != nil {
 			return err
 		}
@@ -122,7 +122,7 @@ func disconnect(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := deleteBot(ctx, tx); err != nil {
 			return err
 		}

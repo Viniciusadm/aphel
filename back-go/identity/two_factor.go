@@ -107,7 +107,7 @@ func beginSetup(ctx context.Context, session *Session) (*factorSetup, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.Exec(ctx, tx, "DELETE FROM user_two_factor WHERE user_id = ? AND enabled_at IS NULL", user.ID); err != nil {
 			return err
 		}
@@ -142,7 +142,7 @@ func confirmSetup(ctx context.Context, userID, code string, client Client) (*rec
 	if !matched {
 		return nil, invalidCode()
 	}
-	codes, err := renewCodes(ctx, userID, func(tx *database.Tx) error {
+	codes, err := renewCodes(ctx, userID, func(ctx context.Context, tx *database.Tx) error {
 		updated, err := database.Exec(ctx, tx, "UPDATE user_two_factor SET enabled_at = ?, last_used_step = ?, updated_at = ? WHERE user_id = ? AND enabled_at IS NULL", now, step, now, userID)
 		if err == nil && updated != 1 {
 			return alreadyEnabled()
@@ -155,7 +155,7 @@ func confirmSetup(ctx context.Context, userID, code string, client Client) (*rec
 	return codes, err
 }
 
-func renewCodes(ctx context.Context, userID string, before func(*database.Tx) error) (*recoveryAnswer, error) {
+func renewCodes(ctx context.Context, userID string, before func(context.Context, *database.Tx) error) (*recoveryAnswer, error) {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return nil, err
@@ -169,8 +169,8 @@ func renewCodes(ctx context.Context, userID string, before func(*database.Tx) er
 		}
 		statement.Add("(?, ?, ?, ?)", clock.NewID(), userID, auth.TokenDigest(compactCode(codes[index])), now)
 	}
-	return &recoveryAnswer{codes}, db.Transaction(ctx, func(tx *database.Tx) error {
-		if err := before(tx); err != nil {
+	return &recoveryAnswer{codes}, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		if err := before(ctx, tx); err != nil {
 			return err
 		}
 		if _, err := database.Exec(ctx, tx, "DELETE FROM two_factor_recovery_codes WHERE user_id = ?", userID); err != nil {
@@ -200,7 +200,7 @@ func disableTwoFactor(ctx context.Context, userID string, request DisableTwoFact
 	if err != nil {
 		return err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, table := range []string{"two_factor_recovery_codes", "user_two_factor"} {
 			if _, err := database.Exec(ctx, tx, "DELETE FROM "+table+" WHERE user_id = ?", userID); err != nil {
 				return err
@@ -234,7 +234,7 @@ func regenerateCodes(ctx context.Context, userID string, request RegenerateRecov
 	if err != nil {
 		return nil, err
 	}
-	codes, err := renewCodes(ctx, userID, func(*database.Tx) error { return nil })
+	codes, err := renewCodes(ctx, userID, func(context.Context, *database.Tx) error { return nil })
 	if err == nil {
 		RecordSecurity(ctx, SecurityEvent{UserID: &userID, Kind: recoveryRenewed, Client: client})
 	}

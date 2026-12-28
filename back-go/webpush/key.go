@@ -25,8 +25,12 @@ type Key struct {
 }
 
 type kept struct {
-	mutex sync.Mutex
-	key   *Key
+	sync.Mutex
+	key *Key
+}
+
+func (c *kept) usable() bool {
+	return c.key != nil
 }
 
 var keys = tenant.NewLocal(func() *kept { return &kept{} })
@@ -75,13 +79,12 @@ func generate() (string, error) {
 }
 
 func InstallationKey(ctx context.Context) (*Key, error) {
-	known, err := keys.In(ctx)
+	known, err := tenant.Hold(ctx, keys, (*kept).usable)
 	if err != nil {
 		return nil, err
 	}
-	known.mutex.Lock()
-	defer known.mutex.Unlock()
-	if known.key == nil {
+	defer known.Unlock()
+	if !known.usable() {
 		known.key, err = loadOrCreate(ctx)
 	}
 	return known.key, err

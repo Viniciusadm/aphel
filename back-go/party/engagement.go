@@ -14,7 +14,7 @@ func Engagement(kind, table string) *email.EngagementProjection {
 		if err != nil {
 			return err
 		}
-		return db.Transaction(ctx, func(tx *database.Tx) error {
+		return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			found, err := database.First(ctx, tx, database.Value[string], "SELECT id FROM "+database.Quote(table)+" WHERE id = ? FOR UPDATE", id)
 			if err != nil || found == nil {
 				return err

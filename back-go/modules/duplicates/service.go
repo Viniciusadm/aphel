@@ -212,7 +212,7 @@ func dismiss(ctx context.Context, written string) (*candidate, error) {
 	}
 	at := clock.Moment{Time: clock.Now()}
 	subject := known.Ref(found.Record.ID)
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		done, err := markDismissed(ctx, tx, found.ID, scope.UserID, at.Time)
 		if err != nil {
 			return err
@@ -295,7 +295,7 @@ func saveRules(ctx context.Context, sent rulesRequest) (*rulesView, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, update := range updates {
 			if err := saveRule(ctx, tx, known.Type, update); err != nil {
 				return err
@@ -430,7 +430,7 @@ func (k *kind) keep(ctx context.Context, found []match) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return k.upsert(ctx, tx, found, clock.Now()) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return k.upsert(ctx, tx, found, clock.Now()) })
 }
 
 func requestScan(ctx context.Context) error {
@@ -445,7 +445,7 @@ func requestScan(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := markQueued(ctx, tx, scope.UserID); err != nil {
 			return err
 		}

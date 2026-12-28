@@ -200,7 +200,7 @@ func (v *visit) allowed(ctx context.Context) error {
 	if err != nil || !used {
 		return err
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := stepRunning.Run(ctx, tx, v); err != nil {
 			return err
 		}
@@ -339,7 +339,7 @@ func (v *visit) current(ctx context.Context, tx *database.Tx) (*enrollment, erro
 }
 
 func (v *visit) complete(ctx context.Context) error {
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, err := v.current(ctx, tx)
 		if err != nil || current == nil {
 			return err
@@ -355,7 +355,7 @@ func (e *enrollment) finish(now time.Time) {
 }
 
 func (v *visit) advance(ctx context.Context, done *run, next time.Time) error {
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, err := v.current(ctx, tx)
 		if err != nil || current == nil {
 			return err
@@ -407,7 +407,7 @@ func (e *enrollment) executed(ctx context.Context, tx *database.Tx, done *run) e
 }
 
 func (v *visit) exit(ctx context.Context, reason exitReason, done *run) error {
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if done != nil {
 			if err := saveRun(ctx, tx, done, v.now); err != nil {
 				return err

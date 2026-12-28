@@ -224,7 +224,7 @@ func createAgent(ctx context.Context, input *agentInput) (*Agent, error) {
 		return nil, err
 	}
 	created := input.build(clock.NewID(), 1)
-	return created, db.Transaction(ctx, func(tx *database.Tx) error {
+	return created, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := keptAgents.Insert(ctx, tx, created); err != nil {
 			return err
 		}
@@ -261,7 +261,7 @@ func updateAgent(ctx context.Context, written string, input *agentInput) (*Agent
 		return nil, err
 	}
 	updated := input.build(before.ID, version)
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := replaceAgent(ctx, tx, updated, "someone changed this agent in the meantime; reload it and try again"); err != nil {
 			return err
 		}
@@ -280,7 +280,7 @@ func deleteAgent(ctx context.Context, written string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		removed, err := removeAgent(ctx, tx, before.ID)
 		if err != nil {
 			return err

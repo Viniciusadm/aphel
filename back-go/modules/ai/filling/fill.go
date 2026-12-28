@@ -457,7 +457,7 @@ func (f *filling) keep(ctx context.Context, decisions []*decision, model string)
 		return err
 	}
 	subject := f.ref()
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if len(keys) > 0 {
 			if err := supersede(ctx, tx, subject, keys); err != nil {
 				return err

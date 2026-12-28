@@ -179,7 +179,7 @@ func claimHeld(ctx context.Context, action string) (claimed *run, held *heldActi
 	if err != nil {
 		return nil, nil, err
 	}
-	return claimed, held, db.Transaction(ctx, func(tx *database.Tx) error {
+	return claimed, held, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		claimed, err = keptRuns.First(ctx, tx, "WHERE pending_action_id = ? AND status = ? FOR UPDATE", action, runWaiting)
 		if err != nil || claimed == nil {
 			return err

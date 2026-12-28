@@ -147,7 +147,7 @@ func update(ctx context.Context, written string, expected *time.Time, request *R
 	if err != nil {
 		return nil, err
 	}
-	return next, db.Transaction(ctx, func(tx *database.Tx) error {
+	return next, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := next.save(ctx, tx); err != nil {
 			return err
 		}

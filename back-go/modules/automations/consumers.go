@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"aphel/access"
@@ -24,30 +25,33 @@ const (
 )
 
 type activeTriggers struct {
-	lock     sync.Mutex
+	sync.Mutex
 	pairs    [][2]string
 	loadedAt time.Time
+	stale    atomic.Bool
+}
+
+func (a *activeTriggers) usable() bool {
+	return !a.stale.Load() && time.Since(a.loadedAt) < triggersFor
 }
 
 var remembered = tenant.NewLocal(func() *activeTriggers { return &activeTriggers{} })
 
-func (a *activeTriggers) current(ctx context.Context) ([][2]string, error) {
-	a.lock.Lock()
-	defer a.lock.Unlock()
-	if time.Since(a.loadedAt) < triggersFor {
-		return a.pairs, nil
+func currentTriggers(ctx context.Context) ([][2]string, error) {
+	known, err := tenant.Hold(ctx, remembered, (*activeTriggers).usable)
+	if err != nil {
+		return nil, err
 	}
+	defer known.Unlock()
+	if known.usable() {
+		return known.pairs, nil
+	}
+	known.stale.Store(false)
 	pairs, err := activePairs(ctx)
 	if err == nil {
-		a.pairs, a.loadedAt = pairs, time.Now()
+		known.pairs, known.loadedAt = pairs, time.Now()
 	}
 	return pairs, err
-}
-
-func (a *activeTriggers) forget() {
-	a.lock.Lock()
-	defer a.lock.Unlock()
-	a.loadedAt = time.Time{}
 }
 
 func wanted(ctx context.Context, eventType string) bool {
@@ -56,7 +60,7 @@ func wanted(ctx context.Context, eventType string) bool {
 		return true
 	}
 	if strings.HasPrefix(eventType, ownEvents) {
-		known.forget()
+		known.stale.Store(true)
 	}
 	if strings.HasPrefix(eventType, pluginEvent) {
 		return true
@@ -74,7 +78,7 @@ func wanted(ctx context.Context, eventType string) bool {
 	if len(listening) == 0 {
 		return false
 	}
-	pairs, err := known.current(ctx)
+	pairs, err := currentTriggers(ctx)
 	if err != nil {
 		slog.WarnContext(ctx, "failed to load active automation triggers", "error", err)
 		return true
@@ -160,7 +164,7 @@ func cancelOfDeleted(ctx context.Context, event change.Event) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		stopped, err := waiting{record: event.Record}.cancel(ctx, tx, recordDeleted, clock.Now())
 		if stopped > 0 {
 			slog.InfoContext(ctx, "waiting automation runs cancelled", "runs", stopped, "record", event.Record.ID)

@@ -250,7 +250,7 @@ func addMember(ctx context.Context, id string, request addMemberRequest) (*membe
 	}
 	now := clock.Moment{Time: clock.Now()}
 	added := &member{ID: clock.NewID(), DealID: deal, User: user, Active: true, Role: role, Credit: *share, AddedBy: &scope.UserID, CreatedAt: now, UpdatedAt: now}
-	return added, inTransaction(ctx, func(tx *database.Tx) error {
+	return added, inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		members, err := lockTeam(ctx, tx, deal)
 		if err != nil {
 			return err
@@ -302,7 +302,7 @@ func updateMember(ctx context.Context, id, written string, expected *time.Time, 
 		return nil, err
 	}
 	var next member
-	return &next, inTransaction(ctx, func(tx *database.Tx) error {
+	return &next, inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, members, err := lockedMember(ctx, tx, deal, memberID)
 		if err != nil {
 			return err
@@ -342,7 +342,7 @@ func removeMember(ctx context.Context, id, written string) error {
 	if !valid {
 		return memberMissing()
 	}
-	return inTransaction(ctx, func(tx *database.Tx) error {
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, _, err := lockedMember(ctx, tx, deal, memberID)
 		if err != nil {
 			return err

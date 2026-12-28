@@ -175,7 +175,7 @@ func createRate(ctx context.Context, request createRequest) (*Rate, error) {
 		return nil, rateTaken()
 	}
 	rates.Touch(rate, clock.Now(), true)
-	return rate, db.Transaction(ctx, func(tx *database.Tx) error {
+	return rate, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := rates.Insert(ctx, tx, rate); err != nil {
 			return err
 		}
@@ -229,7 +229,7 @@ func updateRate(ctx context.Context, id string, expected *time.Time, request upd
 	}
 	next.Source, next.Provider = manual, nil
 	rates.Touch(&next, clock.Now(), false)
-	return &next, db.Transaction(ctx, func(tx *database.Tx) error {
+	return &next, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := rates.Update(ctx, tx, &next); err != nil {
 			return err
 		}
@@ -248,7 +248,7 @@ func deleteRate(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := rates.Delete(ctx, tx, current); err != nil {
 			return err
 		}

@@ -32,7 +32,7 @@ func runSend(ctx context.Context, job jobs.Reserved) error {
 		return err
 	}
 	claimed := false
-	err = transact(ctx, func(tx *database.Tx) (err error) {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		claimed, err = moveStatus(ctx, tx, wanted.EmailID, scheduled, sending)
 		return err
 	})
@@ -89,7 +89,7 @@ func (m *Message) deliver(ctx context.Context, requestedBy *string, canRetry boo
 		refused = mailboxes.Fail(mailboxes.Unexpected, "%s", fault.From(err).Public())
 	}
 	if canRetry && refused.Retryable() {
-		return errors.Join(refused.Unwrap(), transact(ctx, func(tx *database.Tx) error {
+		return errors.Join(refused.Unwrap(), transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 			_, err := moveStatus(ctx, tx, m.ID, sending, scheduled)
 			return err
 		}))
@@ -188,7 +188,7 @@ func (m *Message) trackedHTML(ctx context.Context, html string) (string, error) 
 	if settings.OpensEnabled {
 		html = marked.withPixel(html)
 	}
-	return html, transact(ctx, func(tx *database.Tx) error { return replaceLinks(ctx, tx, m.ID, marked.urls) })
+	return html, transact(ctx, func(ctx context.Context, tx *database.Tx) error { return replaceLinks(ctx, tx, m.ID, marked.urls) })
 }
 
 func (m *Message) succeed(ctx context.Context, requestedBy *string, delivered *mailboxes.Sent) error {
@@ -197,7 +197,7 @@ func (m *Message) succeed(ctx context.Context, requestedBy *string, delivered *m
 		return err
 	}
 	now := clock.Now()
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := markSent(ctx, tx, m, delivered, now); err != nil {
 			return err
 		}
@@ -222,7 +222,7 @@ func (m *Message) fail(ctx context.Context, requestedBy *string, reason string) 
 	now := clock.Now()
 	payload := m.identity()
 	payload["requested_by"], payload["reason"] = requestedBy, reason
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := markFailed(ctx, tx, m.ID, reason, now); err != nil {
 			return err
 		}

@@ -24,7 +24,7 @@ func TestRefusedAttemptsLeaveNothingBehind(t *testing.T) {
 	}
 	refusal, ran := errors.New("no"), 0
 	kept := &notes{}
-	err := db.Transaction(ctx, func(tx *database.Tx) error {
+	err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		add := func(id int, answer error) (refused, failed error) {
 			return tx.Attempt(ctx, func() error {
 				tx.AfterCommit(func(context.Context) { ran++ })

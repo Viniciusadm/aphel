@@ -133,7 +133,7 @@ func store(ctx context.Context, kind string, documents []document, now time.Time
 	}
 	headers.Add(" AS new ON DUPLICATE KEY UPDATE owner_id = new.owner_id, title = new.title, title_field = new.title_field, " +
 		"subtitle = new.subtitle, subtitle_field = new.subtitle_field, indexed_at = new.indexed_at")
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.Run(ctx, tx, headers); err != nil {
 			return err
 		}

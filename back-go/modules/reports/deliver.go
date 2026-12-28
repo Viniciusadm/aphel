@@ -59,7 +59,7 @@ func dispatch(ctx context.Context, _ jobs.Reserved) error {
 		return err
 	}
 	for _, id := range due {
-		if err := db.Transaction(ctx, func(tx *database.Tx) error { return send(ctx, tx, id, zone, now) }); err != nil {
+		if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return send(ctx, tx, id, zone, now) }); err != nil {
 			return err
 		}
 	}
@@ -108,7 +108,7 @@ func deliver(ctx context.Context, job jobs.Reserved) error {
 		return wanted.finish(ctx, ready, ready.refusal)
 	}
 	claimed := false
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		handled, err := wanted.handled(ctx, tx, " FOR UPDATE")
 		if err != nil || handled {
 			return err
@@ -144,7 +144,7 @@ func (o *order) finish(ctx context.Context, ready *prepared, refusal string) err
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := o.save(ctx, tx, outcome); err != nil {
 			return err
 		}

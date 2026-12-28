@@ -175,7 +175,7 @@ func add(ctx context.Context, wanted favorites.New) (*favorites.Favorite, error)
 		return nil, err
 	}
 	favorite := stored{target: chosen, id: clock.NewID(), createdAt: clock.Now()}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		existing, err := lockAll(ctx, tx, scope.UserID)
 		if err != nil {
 			return err

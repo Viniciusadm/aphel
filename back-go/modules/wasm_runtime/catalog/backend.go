@@ -27,13 +27,16 @@ var (
 func compiled(ctx context.Context, checksum string, read func() ([]byte, error)) (*wasm.Plugin, error) {
 	stored, _ := backends.LoadOrStore(checksum, &backend{})
 	known := stored.(*backend)
+	var code []byte
+	if !known.settled() {
+		var err error
+		if code, err = read(); err != nil {
+			return nil, err
+		}
+	}
 	known.mutex.Lock()
 	defer known.mutex.Unlock()
 	if known.plugin == nil && known.failure == "" {
-		code, err := read()
-		if err != nil {
-			return nil, err
-		}
 		if err := known.compile(context.WithoutCancel(ctx), code); err != nil {
 			known.failure = err.Error()
 		}
@@ -42,6 +45,12 @@ func compiled(ctx context.Context, checksum string, read func() ([]byte, error))
 		return nil, fault.New(fault.Unavailable, CodeFailed, known.failure)
 	}
 	return known.plugin, nil
+}
+
+func (b *backend) settled() bool {
+	b.mutex.Lock()
+	defer b.mutex.Unlock()
+	return b.plugin != nil || b.failure != ""
 }
 
 func (b *backend) compile(ctx context.Context, code []byte) error {

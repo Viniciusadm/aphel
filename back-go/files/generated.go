@@ -15,7 +15,7 @@ func Settle(ctx context.Context, generated *File, save Step, mutation change.Mut
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if generated != nil {
 			if err := Register(ctx, tx, generated); err != nil {
 				return err

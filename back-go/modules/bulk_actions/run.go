@@ -64,7 +64,7 @@ func start(ctx context.Context, sent startRequest) (*operation, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := operations.Insert(ctx, tx, added); err != nil {
 			return err
 		}
@@ -141,8 +141,7 @@ func (o *operation) finish(ctx context.Context, event string, background bool) e
 	}
 	at := moment()
 	o.FinishedAt, o.UpdatedAt = &at, at
-	return db.Transaction(change.By(ctx, change.Actor{Kind: "system"}), func(tx *database.Tx) error {
-		ctx := change.By(ctx, change.Actor{Kind: "system"})
+	return db.Transaction(change.By(ctx, change.Actor{Kind: "system"}), func(ctx context.Context, tx *database.Tx) error {
 		if err := operations.Update(ctx, tx, o); err != nil {
 			return err
 		}

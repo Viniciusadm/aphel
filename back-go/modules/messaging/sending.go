@@ -86,7 +86,7 @@ func (f *conversation) queue(ctx context.Context, own *channel, written *outgoin
 	if err := expectsReply(ctx, f.id); err != nil {
 		return nil, err
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, err := lockedConversation(ctx, tx, f.id)
 		if err != nil {
 			return err

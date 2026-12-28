@@ -17,7 +17,7 @@ import (
 const configLifetime = 5 * time.Second
 
 type configCache struct {
-	mutex   sync.Mutex
+	sync.Mutex
 	current *Config
 	loaded  time.Time
 
@@ -31,20 +31,25 @@ type source struct {
 	secret   *string
 }
 
+func (c *configCache) usable() bool {
+	return c.current != nil && time.Since(c.loaded) < configLifetime
+}
+
+func (c *configCache) opens() bool { return c.usable() && c.checked == c.current }
+
 var configs = tenant.NewLocal(func() *configCache { return &configCache{} })
 
 func Configuration(ctx context.Context) (*Config, error) {
-	cached, err := configs.In(ctx)
+	cached, err := tenant.Hold(ctx, configs, (*configCache).usable)
 	if err != nil {
 		return nil, err
 	}
-	cached.mutex.Lock()
-	defer cached.mutex.Unlock()
+	defer cached.Unlock()
 	return cached.configuration(ctx)
 }
 
 func (c *configCache) configuration(ctx context.Context) (*Config, error) {
-	if c.current != nil && time.Since(c.loaded) < configLifetime {
+	if c.usable() {
 		return c.current, nil
 	}
 	loaded, err := loadConfig(ctx)
@@ -61,9 +66,9 @@ func (c *configCache) configuration(ctx context.Context) (*Config, error) {
 
 func ConfigurationChanged(ctx context.Context) {
 	if cached, err := configs.In(ctx); err == nil {
-		cached.mutex.Lock()
+		cached.Lock()
 		cached.loaded, cached.checked = time.Time{}, nil
-		cached.mutex.Unlock()
+		cached.Unlock()
 	}
 }
 
@@ -120,12 +125,11 @@ func Storage(ctx context.Context) (storage.Storage, error) {
 }
 
 func installedStorage(ctx context.Context) (storage.Storage, error) {
-	cached, err := configs.In(ctx)
+	cached, err := tenant.Hold(ctx, configs, (*configCache).opens)
 	if err != nil {
 		return nil, err
 	}
-	cached.mutex.Lock()
-	defer cached.mutex.Unlock()
+	defer cached.Unlock()
 	config, err := cached.configuration(ctx)
 	if err != nil {
 		return nil, err

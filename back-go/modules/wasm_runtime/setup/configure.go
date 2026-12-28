@@ -113,7 +113,7 @@ func Configure(ctx context.Context, plugin *store.Installed, values map[string]a
 	if err != nil {
 		return nil, err
 	}
-	err = writeSettings(ctx, plugin, settings, func(tx *database.Tx) ([]change.Field, error) {
+	err = writeSettings(ctx, plugin, settings, func(ctx context.Context, tx *database.Tx) ([]change.Field, error) {
 		var changes []change.Field
 		for _, secret := range changed {
 			key := guest.SecretKey(plugin.Key, secret.setting)
@@ -135,18 +135,18 @@ func Configure(ctx context.Context, plugin *store.Installed, values map[string]a
 	return Installed(ctx, plugin.Key)
 }
 
-func writeSettings(ctx context.Context, plugin *store.Installed, settings map[string]any, also func(*database.Tx) ([]change.Field, error)) error {
+func writeSettings(ctx context.Context, plugin *store.Installed, settings map[string]any, also func(context.Context, *database.Tx) ([]change.Field, error)) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := store.SetSettings(ctx, tx, plugin.Key, settings); err != nil {
 			return err
 		}
 		changes := []change.Field{{Field: "settings", Old: plugin.Settings, New: settings}}
 		if also != nil {
-			more, err := also(tx)
+			more, err := also(ctx, tx)
 			if err != nil {
 				return err
 			}

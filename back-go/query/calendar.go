@@ -16,21 +16,24 @@ import (
 const zoneLifetime = 5 * time.Second
 
 type zoneCache struct {
-	mutex  sync.Mutex
+	sync.Mutex
 	zone   *time.Location
 	loaded time.Time
+}
+
+func (c *zoneCache) usable() bool {
+	return c.zone != nil && time.Since(c.loaded) < zoneLifetime
 }
 
 var zones = tenant.NewLocal(func() *zoneCache { return &zoneCache{} })
 
 func Zone(ctx context.Context) (*time.Location, error) {
-	known, err := zones.In(ctx)
+	known, err := tenant.Hold(ctx, zones, (*zoneCache).usable)
 	if err != nil {
 		return nil, err
 	}
-	known.mutex.Lock()
-	defer known.mutex.Unlock()
-	if known.zone != nil && time.Since(known.loaded) < zoneLifetime {
+	defer known.Unlock()
+	if known.usable() {
 		return known.zone, nil
 	}
 	db, err := tenant.DB(ctx)

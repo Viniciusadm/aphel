@@ -277,7 +277,7 @@ func createPipeline(ctx context.Context, request CreatePipelineRequest) (*contra
 
 func storePipeline(ctx context.Context, pipeline *contract.Pipeline, drafts []contract.PipelineStage) error {
 	refs := make([]contract.Ref, len(drafts))
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		now := clock.Now()
 		if err := insertPipeline(ctx, tx, pipeline, now); err != nil {
 			return err
@@ -337,7 +337,7 @@ func savePipeline(ctx context.Context, current, updated *contract.Pipeline, verb
 	if len(changes) == 0 {
 		return view(ctx, current)
 	}
-	err := transaction(ctx, func(tx *database.Tx) error {
+	err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		pipelines.Touch(updated, clock.Now(), false)
 		if err := pipelines.Update(ctx, tx, updated); err != nil {
 			return err
@@ -392,7 +392,7 @@ func setDefaultPipeline(ctx context.Context, id string) (*contract.PipelineView,
 		ref := known[index].Ref()
 		previous, changed.Old = &ref, ref.ID
 	}
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := makeDefault(ctx, tx, pipeline); err != nil {
 			return err
 		}
@@ -453,7 +453,7 @@ func applyOrder(ctx context.Context, wanted ordering) error {
 	if err != nil || slices.Equal(ordered, wanted.current) {
 		return err
 	}
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := reorder(ctx, tx, wanted.table, ordered); err != nil {
 			return err
 		}

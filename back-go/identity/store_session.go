@@ -86,7 +86,7 @@ func revoke(ctx context.Context, revoked Revocation) (count int64, err error) {
 	if err != nil {
 		return 0, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) (err error) {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		count, err = revoked.Apply(ctx, tx)
 		return err
 	})

@@ -205,7 +205,7 @@ func (o *outreach) send(ctx context.Context) (*message, error) {
 }
 
 func (t *target) start(ctx context.Context, own *channel, written *outgoing) (queued *message, err error) {
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := lockChannel(ctx, tx, own.id); err != nil {
 			return err
 		}

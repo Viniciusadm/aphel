@@ -25,7 +25,7 @@ type stage struct {
 }
 
 func (s *stage) apply(work func(ctx context.Context, tx *database.Tx) error) error {
-	return s.db.Transaction(s.Context(), func(tx *database.Tx) error { return work(s.Context(), tx) })
+	return s.db.Transaction(s.Context(), func(ctx context.Context, tx *database.Tx) error { return work(s.Context(), tx) })
 }
 
 func (s *stage) replace(owner string, active bool, wanted ...permissions.Registration) error {

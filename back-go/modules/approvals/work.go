@@ -30,7 +30,7 @@ func cleanUp(ctx context.Context, event change.Event) error {
 	if event.Record == nil {
 		return nil
 	}
-	return transaction(bySystem(ctx), func(tx *database.Tx) error {
+	return transaction(bySystem(ctx), func(ctx context.Context, tx *database.Tx) error {
 		_, err := gate{}.CancelOpen(bySystem(ctx), tx, *event.Record, recordDeleted)
 		return err
 	})
@@ -50,7 +50,7 @@ func flagOverdue(ctx context.Context, _ jobs.Reserved) error {
 				waiting = append(waiting, known.UserID)
 			}
 		}
-		err := transaction(ctx, func(tx *database.Tx) error {
+		err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			marked, err := one.markOverdue(ctx, tx, now)
 			if err != nil || !marked {
 				return err

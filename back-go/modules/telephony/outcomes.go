@@ -230,7 +230,7 @@ func reorderOutcomes(ctx context.Context, written []string) ([]outcome, error) {
 	if slices.Equal(previous, next) {
 		return known, nil
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveOrder(ctx, tx, ids, clock.Now()); err != nil {
 			return err
 		}

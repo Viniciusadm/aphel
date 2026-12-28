@@ -147,7 +147,7 @@ func (i *importer) importOne(ctx context.Context, email *mailboxes.Fetched) erro
 		files.Discard(ctx, arrived.kept...)
 		return err
 	}
-	err = transact(ctx, func(tx *database.Tx) error { return arrived.store(ctx, tx, i.mailbox) })
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error { return arrived.store(ctx, tx, i.mailbox) })
 	if err != nil {
 		files.Discard(ctx, arrived.kept...)
 	}
@@ -258,7 +258,9 @@ func (i *importer) relate(ctx context.Context, arrived *arrival) error {
 			MailboxID: i.mailbox.ID, OwnerID: i.mailbox.ownerID, ThreadID: arrived.ThreadID, MessageID: arrived.header, Direction: arrived.Direction, Kind: arrived.Kind,
 			From: optional(arrived.from), Participants: addressesOf(arrived.Participants), ContactIDs: contacts, Records: arrived.links,
 		}
-		if err := transact(ctx, func(tx *database.Tx) error { return cmp.Or(InboundLinking.Run(ctx, tx, linking), errUndo) }); !errors.Is(err, errUndo) {
+		if err := transact(ctx, func(ctx context.Context, tx *database.Tx) error {
+			return cmp.Or(InboundLinking.Run(ctx, tx, linking), errUndo)
+		}); !errors.Is(err, errUndo) {
 			return err
 		}
 		arrived.links = linking.Records

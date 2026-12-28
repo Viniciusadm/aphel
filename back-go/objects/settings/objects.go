@@ -419,7 +419,7 @@ func arrange(ctx context.Context, request OrderRequest) ([]objects.View, error) 
 	if len(ordered) == 0 {
 		return []objects.View{}, nil
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.Exec(ctx, tx, fmt.Sprintf("UPDATE custom_objects SET position = FIELD(id, %s) - 1", database.Marks(len(ordered))), database.Arguments(ordered)...); err != nil {
 			return err
 		}

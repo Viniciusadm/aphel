@@ -33,7 +33,7 @@ func saveDefaultKeybindings(ctx context.Context, wanted Keybindings) (Keybinding
 	if err != nil {
 		return nil, err
 	}
-	return tidied, db.Transaction(ctx, func(tx *database.Tx) error {
+	return tidied, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		stored, err := database.First(ctx, tx, scanKeybindings, "SELECT JSON_EXTRACT(settings, '$.keybindings') FROM organization_settings WHERE id = 1 FOR UPDATE")
 		if err != nil {
 			return err
@@ -86,7 +86,7 @@ func saveDefaultInterface(ctx context.Context, wanted *string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		previous, err := lockInterface(ctx, tx)
 		if err != nil || reflect.DeepEqual(previous, wanted) {
 			return err

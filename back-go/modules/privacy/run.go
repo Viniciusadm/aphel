@@ -118,7 +118,7 @@ func (j *runJob) finish(ctx context.Context, found *stored, result *outcome) err
 	if result.file != nil {
 		found.FileID = &result.file.ID
 	}
-	err := transaction(ctx, func(tx *database.Tx) error {
+	err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if result.file != nil {
 			if err := files.Register(ctx, tx, result.file); err != nil {
 				return err
@@ -147,7 +147,7 @@ func (j *runJob) fail(ctx context.Context, reason string, result *report) error 
 	}
 	now, reason := clock.Moment{Time: clock.Now()}, text.Cut(reason, longestReason)
 	found.FailureReason, found.Result, found.FinishedAt, found.UpdatedAt = &reason, result, &now, now
-	return settled(transaction(ctx, func(tx *database.Tx) error {
+	return settled(transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return found.move(ctx, tx, failed, requestFailed, map[string]any{"requested_by": j.RequestedBy, "result": result}, change.Field{Field: "failure_reason", New: reason})
 	}))
 }

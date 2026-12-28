@@ -18,7 +18,6 @@ import (
 	"aphel/modules/automations/flow"
 	"aphel/payload"
 	"aphel/secrets"
-	"aphel/tenant"
 )
 
 const (
@@ -217,7 +216,7 @@ func create(ctx context.Context, request createRequest) (*Automation, error) {
 	if err != nil {
 		return nil, err
 	}
-	return added, added.save(ctx, "created", automationRows.Changes(nil, added), func(tx *database.Tx) error {
+	return added, added.save(ctx, "created", automationRows.Changes(nil, added), func(ctx context.Context, tx *database.Tx) error {
 		if err := automationRows.Insert(ctx, tx, added); err != nil {
 			return err
 		}
@@ -279,7 +278,7 @@ func update(ctx context.Context, id string, request updateRequest, expected *tim
 	if len(changes) == 0 && len(hidden) == 0 {
 		return current, nil
 	}
-	return updated, updated.save(ctx, "updated", changes, func(tx *database.Tx) error {
+	return updated, updated.save(ctx, "updated", changes, func(ctx context.Context, tx *database.Tx) error {
 		if err := automationRows.Update(ctx, tx, updated); err != nil {
 			return err
 		}
@@ -302,7 +301,7 @@ func remove(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return current.save(ctx, "deleted", automationRows.Changes(current, nil), func(tx *database.Tx) error {
+	return current.save(ctx, "deleted", automationRows.Changes(current, nil), func(ctx context.Context, tx *database.Tx) error {
 		if err := secrets.RemoveOwner(ctx, tx, "automation", current.ID); err != nil {
 			return err
 		}
@@ -310,20 +309,11 @@ func remove(ctx context.Context, id string) error {
 	})
 }
 
-func (a *Automation) save(ctx context.Context, verb string, changes []change.Field, write func(*database.Tx) error) error {
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return err
-	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		if err := write(tx); err != nil {
-			return err
-		}
-		return change.Record(ctx, tx, change.Mutation{
-			Record: &change.Ref{Type: recordType, ID: a.ID}, Type: "automation." + verb, Changes: changes,
-			Payload: map[string]any{
-				"key": a.Key, "name": a.Name, "record_type": a.RecordType, "trigger_type": a.Trigger.Type, "status": a.Status, "version": a.Version,
-			},
-		})
-	})
+func (a *Automation) save(ctx context.Context, verb string, changes []change.Field, write func(context.Context, *database.Tx) error) error {
+	return change.Commit(ctx, change.Mutation{
+		Record: &change.Ref{Type: recordType, ID: a.ID}, Type: "automation." + verb, Changes: changes,
+		Payload: map[string]any{
+			"key": a.Key, "name": a.Name, "record_type": a.RecordType, "trigger_type": a.Trigger.Type, "status": a.Status, "version": a.Version,
+		},
+	}, write)
 }

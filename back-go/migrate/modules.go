@@ -31,7 +31,7 @@ func Run(ctx context.Context, db *database.DB, app *module.App) error {
 			return err
 		}
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := SeedAll(ctx, tx, app); err != nil {
 			return err
 		}

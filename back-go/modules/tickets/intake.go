@@ -218,7 +218,7 @@ func answered(ctx context.Context, event *change.Event, message *incoming) error
 	if message.SentBy == nil || event.Record == nil || event.Record.Type != tickets.Ticket {
 		return nil
 	}
-	return desk.Saving(ctx, func(tx *database.Tx) error {
+	return desk.Saving(ctx, func(ctx context.Context, tx *database.Tx) error {
 		first, err := markFirstResponse(ctx, tx, event.Record.ID, event.OccurredAt)
 		if err != nil || !first {
 			return err

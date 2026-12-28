@@ -70,7 +70,7 @@ func deletePipeline(ctx context.Context, id string, request RemovePipelineReques
 	if err != nil {
 		return err
 	}
-	return transaction(ctx, func(tx *database.Tx) error { return plan.apply(ctx, tx) })
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return plan.apply(ctx, tx) })
 }
 
 func planRemoval(ctx context.Context, pipeline *contract.Pipeline, request *RemovePipelineRequest) (*removal, error) {
@@ -233,7 +233,7 @@ func deactivateStage(ctx context.Context, id string, request RemoveStageRequest)
 	if err != nil {
 		return nil, err
 	}
-	return &updated, transaction(ctx, func(tx *database.Tx) error {
+	return &updated, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		stages.Touch(&updated, clock.Now(), false)
 		if err := stages.Update(ctx, tx, &updated); err != nil {
 			return err
@@ -277,7 +277,7 @@ func deleteStage(ctx context.Context, id string, request RemoveStageRequest) err
 	if err != nil {
 		return err
 	}
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		moved, err := moveRecords(ctx, tx, current.PipelineStage, target, nil)
 		if err != nil {
 			return err

@@ -149,7 +149,7 @@ func createOptOut(ctx context.Context, request OptOutRequest) (*OptOut, error) {
 		return nil, err
 	}
 	added.CreatedBy = &scope.UserID
-	return added, transact(ctx, func(tx *database.Tx) error {
+	return added, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := insertOptOut(ctx, tx, added); err != nil {
 			if database.Duplicated(err) {
 				return fault.New(fault.Conflict, codeOptOutExists, "this address already has an opt-out")
@@ -175,7 +175,7 @@ func removeOptOut(ctx context.Context, written string) error {
 	if found == nil {
 		return fault.New(fault.NotFound, codeOptOutMissing, "the opt-out does not exist")
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := deleteOptOut(ctx, tx, id); err != nil {
 			return err
 		}

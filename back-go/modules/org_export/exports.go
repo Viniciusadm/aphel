@@ -46,7 +46,7 @@ func start(ctx context.Context, sent request) (*view, error) {
 	if err != nil {
 		return nil, err
 	}
-	return added.shown(nil), db.Transaction(ctx, func(tx *database.Tx) error {
+	return added.shown(nil), db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if busy, err := preparing(ctx, tx); err != nil {
 			return err
 		} else if busy {

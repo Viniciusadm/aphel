@@ -294,7 +294,7 @@ func connectAs(ctx context.Context, added *Mailbox, connected *mailboxes.Connect
 	if err != nil {
 		return err
 	}
-	return changeMailbox(ctx, eventConnected, added, append(changes, change.Redacted(credentialsField)), func(tx *database.Tx) error {
+	return changeMailbox(ctx, eventConnected, added, append(changes, change.Redacted(credentialsField)), func(ctx context.Context, tx *database.Tx) error {
 		if err := insertMailbox(ctx, tx, added, clock.Now()); err != nil {
 			return err
 		}
@@ -306,7 +306,7 @@ func connectAs(ctx context.Context, added *Mailbox, connected *mailboxes.Connect
 	})
 }
 
-func changeMailbox(ctx context.Context, event string, mailbox *Mailbox, changes []change.Field, apply func(tx *database.Tx) error) error {
+func changeMailbox(ctx context.Context, event string, mailbox *Mailbox, changes []change.Field, apply func(ctx context.Context, tx *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -315,8 +315,8 @@ func changeMailbox(ctx context.Context, event string, mailbox *Mailbox, changes 
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		if err := apply(tx); err != nil {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		if err := apply(ctx, tx); err != nil {
 			return err
 		}
 		return change.Record(ctx, tx, change.Mutation{
@@ -370,7 +370,7 @@ func updateMailbox(ctx context.Context, id string, request ChangeRequest) (*Mail
 	if len(changes) == 0 {
 		return current, describe(ctx, current)
 	}
-	err = changeMailbox(ctx, eventChanged, current, changes, func(tx *database.Tx) error {
+	err = changeMailbox(ctx, eventChanged, current, changes, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveMailbox(ctx, tx, &next, clock.Now(), credentials != nil); err != nil || credentials == nil {
 			return err
 		}
@@ -479,7 +479,7 @@ func disconnectMailbox(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return changeMailbox(ctx, eventDisconnected, mailbox, append(changes, change.Redacted(credentialsField)), func(tx *database.Tx) error {
+	return changeMailbox(ctx, eventDisconnected, mailbox, append(changes, change.Redacted(credentialsField)), func(ctx context.Context, tx *database.Tx) error {
 		removed, err := deleteMailbox(ctx, tx, mailbox.ID)
 		if err == nil && !removed {
 			err = noMailbox()

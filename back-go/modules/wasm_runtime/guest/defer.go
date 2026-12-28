@@ -81,7 +81,7 @@ func keepNow(ctx context.Context, pending *effect) (id string, err error) {
 	if err != nil {
 		return "", err
 	}
-	err = db.Transaction(database.Detached(ctx), func(tx *database.Tx) error {
+	err = db.Transaction(database.Detached(ctx), func(ctx context.Context, tx *database.Tx) error {
 		kept, err := keepEffects(ctx, tx, []*effect{pending})
 		if err == nil {
 			id = kept[0]

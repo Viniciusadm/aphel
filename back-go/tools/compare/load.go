@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -14,6 +15,7 @@ import (
 
 const (
 	warming       = time.Second
+	patience      = 15 * time.Second
 	slowestShare  = 95
 	leastSpeed    = 0.9
 	memoryLine    = "VmRSS:"
@@ -30,10 +32,12 @@ type speed struct {
 	slowest   time.Duration
 	memory    int
 	refused   int
+	stuck     int
 }
 
 func (m speed) String() string {
-	return fmt.Sprintf("%.0f/s, 95%% em até %.1f ms, %d MB", m.perSecond, float64(m.slowest.Microseconds())/1000, m.memory)
+	return fmt.Sprintf("%.0f/s, 95%% em até %.1f ms, %d MB, %d recusas, %d sem resposta em %s",
+		m.perSecond, float64(m.slowest.Microseconds())/1000, m.memory, m.refused, m.stuck, patience)
 }
 
 func (c *Comparison) load(ctx context.Context, step Step) error {
@@ -49,12 +53,11 @@ func (c *Comparison) load(ctx context.Context, step Step) error {
 		results[index] = result
 	}
 	var differences []Difference
-	if results[1].refused != results[0].refused || results[1].perSecond < leastSpeed*results[0].perSecond {
+	if results[1].refused+results[1].stuck > results[0].refused+results[0].stuck || results[1].perSecond < leastSpeed*results[0].perSecond {
 		differences = []Difference{{"vazão", results[0].String(), results[1].String()}}
 	}
 	c.report(step, differences)
-	fmt.Printf("        Rust: %s (%d recusas)\n        Go:   %s (%d recusas), %.2fx\n",
-		results[0], results[0].refused, results[1], results[1].refused, results[1].perSecond/results[0].perSecond)
+	fmt.Printf("        Rust: %s\n        Go:   %s, %.2fx\n", results[0], results[1], results[1].perSecond/results[0].perSecond)
 	return nil
 }
 
@@ -70,12 +73,17 @@ func (s *Side) press(ctx context.Context, step Step, during time.Duration) (spee
 	for range step.Load.Connections {
 		group.Go(func() {
 			for ctx.Err() == nil && time.Since(started) < during {
-				reply, err := s.sendWith(ctx, client.Transport, step)
+				limited, cancel := context.WithTimeout(ctx, patience)
+				reply, err := s.sendWith(limited, client.Transport, step)
+				cancel()
 				mu.Lock()
 				elapsed = append(elapsed, reply.Elapsed)
-				if err != nil {
+				switch {
+				case errors.Is(err, context.DeadlineExceeded):
+					result.stuck++
+				case err != nil:
 					failure = err
-				} else if reply.Status >= http.StatusBadRequest {
+				case reply.Status >= http.StatusBadRequest:
 					result.refused++
 				}
 				mu.Unlock()

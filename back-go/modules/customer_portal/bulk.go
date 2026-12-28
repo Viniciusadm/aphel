@@ -89,7 +89,7 @@ func grantMany(ctx context.Context, request *bulkRequest) (*bulkSummary, error) 
 		return nil, err
 	}
 	request.Companies = append([]string{}, request.Companies...)
-	return &bulkSummary{Queued: true}, inTransaction(ctx, func(tx *database.Tx) error {
+	return &bulkSummary{Queued: true}, inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		_, err := jobs.Enqueue(ctx, tx, jobs.Job{Kind: bulkJob, Payload: bulkPayload{scope.UserID, *request}})
 		return err
 	})
@@ -207,7 +207,7 @@ func grantInBackground(ctx context.Context, job jobs.Reserved) error {
 	if err != nil {
 		return err
 	}
-	return inTransaction(ctx, func(tx *database.Tx) error {
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return change.Publish(ctx, tx, change.Mutation{Type: eventBulk, Payload: map[string]any{
 			"requested_by": asked.RequestedBy, "role": asked.Request.Role, "summary": summary,
 		}})

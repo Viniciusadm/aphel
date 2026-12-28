@@ -62,6 +62,33 @@ func (l *Local[T]) In(ctx context.Context) (*T, error) {
 	return stored.(*T), nil
 }
 
+type guarded[T any] interface {
+	*T
+	sync.Locker
+	TryLock() bool
+}
+
+func Hold[T any, G guarded[T]](ctx context.Context, local *Local[T], usable func(*T) bool) (*T, error) {
+	shared, err := local.In(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tx := database.Inside(ctx)
+	if tx == nil {
+		G(shared).Lock()
+		return shared, nil
+	}
+	if G(shared).TryLock() {
+		if usable(shared) {
+			return shared, nil
+		}
+		G(shared).Unlock()
+	}
+	own := database.Attached(tx, local, local.create)
+	G(own).Lock()
+	return own, nil
+}
+
 func (t *Tenant) ManagesPlugins() bool { return !t.locked.Load() }
 
 func (t *Tenant) AllowPlugins(allowed bool) { t.locked.Store(!allowed) }

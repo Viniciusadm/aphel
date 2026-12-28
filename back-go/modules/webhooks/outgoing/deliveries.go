@@ -168,7 +168,7 @@ func sendTest(ctx context.Context, id string) (*Delivery, error) {
 	added := newDelivery(endpoint, event, testEvent, byTest, string(body))
 	added.RequestedBy = &scope.UserID
 	changes := []change.Field{{Field: "delivery_id", New: added.ID}}
-	err = endpoint.save(ctx, "tested", changes, func(tx *database.Tx) error {
+	err = endpoint.save(ctx, "tested", changes, func(ctx context.Context, tx *database.Tx) error {
 		_, err := added.insert(ctx, tx)
 		return err
 	})
@@ -200,7 +200,7 @@ func redeliver(ctx context.Context, endpointID, id string) (*Delivery, error) {
 	if err != nil {
 		return nil, err
 	}
-	return added, db.Transaction(ctx, func(tx *database.Tx) error {
+	return added, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := added.enqueue(ctx, tx); err != nil {
 			return err
 		}
@@ -280,7 +280,7 @@ func (d *Delivery) finish(ctx context.Context, endpoint *Endpoint, reply *outbou
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := d.record(ctx, tx); err != nil {
 			return err
 		}

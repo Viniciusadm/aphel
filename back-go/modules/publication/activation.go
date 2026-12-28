@@ -52,7 +52,7 @@ func settle(ctx context.Context, id string, status publication.RequestStatus, re
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		found, err := lockRequest(ctx, tx, id)
 		if err != nil || found == nil || !found.Status.Open() {
 			return err
@@ -84,7 +84,7 @@ func process(ctx context.Context, id string, asCaller bool) error {
 	if err != nil {
 		return err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error { return attempt(ctx, tx, id, requester) })
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return attempt(ctx, tx, id, requester) })
 	if err == nil || transient(err) {
 		return err
 	}

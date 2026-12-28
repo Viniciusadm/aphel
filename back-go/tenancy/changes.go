@@ -96,7 +96,7 @@ func makePrimary(ctx context.Context, tx *database.Tx, one *Tenant, host string)
 
 func (c *Control) RemoveHost(ctx context.Context, actor Actor, slug, written string) error {
 	return c.hostChange(ctx, actor, slug, written, "tenant.host_removed", func(one *Tenant, host string) error {
-		return c.DB.Transaction(ctx, func(tx *database.Tx) error {
+		return c.DB.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			hosts, at, err := lockHosts(ctx, tx, one, host)
 			if err != nil {
 				return err
@@ -114,7 +114,7 @@ func (c *Control) RemoveHost(ctx context.Context, actor Actor, slug, written str
 
 func (c *Control) SetPrimaryHost(ctx context.Context, actor Actor, slug, written string) error {
 	return c.hostChange(ctx, actor, slug, written, "tenant.primary_host_changed", func(one *Tenant, host string) error {
-		return c.DB.Transaction(ctx, func(tx *database.Tx) error {
+		return c.DB.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			if _, _, err := lockHosts(ctx, tx, one, host); err != nil {
 				return err
 			}

@@ -120,7 +120,7 @@ func saveKind(ctx context.Context, id string, written reading.Written) (*reading
 	if err != nil {
 		return nil, err
 	}
-	return kind, db.Transaction(ctx, func(tx *database.Tx) error {
+	return kind, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := save(ctx, tx, kind); err != nil {
 			return err
 		}
@@ -160,7 +160,7 @@ func deleteKind(ctx context.Context, path string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := kindTable.Delete(ctx, tx, kind); err != nil {
 			return err
 		}
@@ -200,5 +200,5 @@ func saveOwnerRules(ctx context.Context, body ownerRulesBody) ([]reading.OwnerRu
 	if err != nil {
 		return nil, err
 	}
-	return rules, db.Transaction(ctx, func(tx *database.Tx) error { return replaceOwnerRules(ctx, tx, rules) })
+	return rules, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return replaceOwnerRules(ctx, tx, rules) })
 }

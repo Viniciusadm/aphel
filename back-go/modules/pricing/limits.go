@@ -114,7 +114,7 @@ func setLimits(ctx context.Context, request *limitsRequest) ([]Limit, error) {
 	if len(updated) == 0 {
 		return current, nil
 	}
-	return current, inTransaction(ctx, func(tx *database.Tx) error {
+	return current, inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		now := clock.Now()
 		for index := range updated {
 			if err := saveLimit(ctx, tx, &updated[index], now); err != nil {

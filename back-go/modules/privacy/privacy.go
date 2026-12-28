@@ -60,7 +60,7 @@ func bySystem(ctx context.Context) context.Context {
 	return change.By(access.With(ctx, access.System()), systemActor)
 }
 
-func transaction(ctx context.Context, work func(*database.Tx) error) error {
+func transaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err

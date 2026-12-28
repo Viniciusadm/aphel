@@ -19,7 +19,6 @@ import (
 	"aphel/module"
 	"aphel/payload"
 	"aphel/secrets"
-	"aphel/tenant"
 )
 
 const (
@@ -197,7 +196,7 @@ func create(ctx context.Context, request createRequest) (*issued, error) {
 		written := issueSecret()
 		secret = &written
 	}
-	err = added.save(ctx, "created", webhookRows.Changes(nil, added), func(tx *database.Tx) error {
+	err = added.save(ctx, "created", webhookRows.Changes(nil, added), func(ctx context.Context, tx *database.Tx) error {
 		if err := webhookRows.Insert(ctx, tx, added); err != nil || secret == nil {
 			return err
 		}
@@ -254,11 +253,11 @@ func (w *Webhook) audited() map[string]any {
 	}
 }
 
-func (w *Webhook) rewrite(ctx context.Context, verb string, changes []change.Field, before func(*database.Tx) error) (*Webhook, error) {
+func (w *Webhook) rewrite(ctx context.Context, verb string, changes []change.Field, before func(context.Context, *database.Tx) error) (*Webhook, error) {
 	w.UpdatedAt = clock.Moment{Time: clock.Now()}
-	return w, w.save(ctx, verb, changes, func(tx *database.Tx) error {
+	return w, w.save(ctx, verb, changes, func(ctx context.Context, tx *database.Tx) error {
 		if before != nil {
-			if err := before(tx); err != nil {
+			if err := before(ctx, tx); err != nil {
 				return err
 			}
 		}
@@ -271,7 +270,7 @@ func remove(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return current.save(ctx, "deleted", webhookRows.Changes(current, nil), func(tx *database.Tx) error {
+	return current.save(ctx, "deleted", webhookRows.Changes(current, nil), func(ctx context.Context, tx *database.Tx) error {
 		if err := secrets.RemoveOwner(ctx, tx, secretOwner, current.ID); err != nil {
 			return err
 		}
@@ -288,7 +287,7 @@ func regenerate(ctx context.Context, id string) (*issued, error) {
 	token := current.issueToken()
 	current.UpdatedAt = clock.Moment{Time: clock.Now()}
 	changes := []change.Field{{Field: "token_prefix", Old: previous, New: current.TokenPrefix}}
-	return current.withToken(token, nil), current.save(ctx, "token_regenerated", changes, func(tx *database.Tx) error {
+	return current.withToken(token, nil), current.save(ctx, "token_regenerated", changes, func(ctx context.Context, tx *database.Tx) error {
 		return replaceToken(ctx, tx, current)
 	})
 }
@@ -300,7 +299,7 @@ func rotateSecret(ctx context.Context, id string) (*issued, error) {
 	}
 	secret := issueSecret()
 	current.Signed = true
-	saved, err := current.rewrite(ctx, "signing_secret_rotated", []change.Field{change.Redacted(secretName)}, func(tx *database.Tx) error {
+	saved, err := current.rewrite(ctx, "signing_secret_rotated", []change.Field{change.Redacted(secretName)}, func(ctx context.Context, tx *database.Tx) error {
 		return secrets.Store(ctx, tx, current.secretKey(), secret)
 	})
 	return &issued{Webhook: saved, Secret: &secret}, err
@@ -313,26 +312,17 @@ func removeSecret(ctx context.Context, id string) error {
 	}
 	current.Signed = false
 	changes := []change.Field{{Field: "signature_required", Old: true, New: false}}
-	_, err = current.rewrite(ctx, "signing_secret_removed", changes, func(tx *database.Tx) error {
+	_, err = current.rewrite(ctx, "signing_secret_removed", changes, func(ctx context.Context, tx *database.Tx) error {
 		return secrets.Remove(ctx, tx, current.secretKey())
 	})
 	return err
 }
 
-func (w *Webhook) save(ctx context.Context, verb string, changes []change.Field, write func(*database.Tx) error) error {
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return err
-	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		if err := write(tx); err != nil {
-			return err
-		}
-		return change.Record(ctx, tx, change.Mutation{
-			Record: &change.Ref{Type: recordType, ID: w.ID}, Type: "incoming_webhook." + verb, Changes: changes,
-			Payload: map[string]any{"name": w.Name, "is_active": w.Active, "signature_required": w.Signed},
-		})
-	})
+func (w *Webhook) save(ctx context.Context, verb string, changes []change.Field, write func(context.Context, *database.Tx) error) error {
+	return change.Commit(ctx, change.Mutation{
+		Record: &change.Ref{Type: recordType, ID: w.ID}, Type: "incoming_webhook." + verb, Changes: changes,
+		Payload: map[string]any{"name": w.Name, "is_active": w.Active, "signature_required": w.Signed},
+	}, write)
 }
 
 func tidy(written *string) *string {

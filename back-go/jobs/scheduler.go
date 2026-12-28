@@ -63,7 +63,7 @@ func tick(ctx context.Context, allowed func(context.Context, string) bool) error
 		return err
 	}
 	now := clock.Now()
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		due, err := database.All(ctx, tx, func(row database.Row) (found scheduled, err error) {
 			return found, row.Scan(&found.id, &found.kind, &found.cron, &found.payload, &found.queue, &found.attempts, &found.due)
 		}, "SELECT id, kind, cron, payload, queue, max_attempts, next_run_at FROM scheduled_jobs WHERE enabled = 1 AND next_run_at <= ? ORDER BY next_run_at FOR UPDATE SKIP LOCKED", now)

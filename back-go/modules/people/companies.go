@@ -245,7 +245,7 @@ func linkCompany(ctx context.Context, written string, request linkRequest) (*lin
 	if known != nil || person.Values[companyField] == company {
 		return nil, fault.New(fault.Conflict, "already_linked", "the contact is already linked to this company")
 	}
-	err = inTransaction(ctx, func(tx *database.Tx) error {
+	err = inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := insertLink(ctx, tx, person.Record.ID, company, request.Role); err != nil {
 			return err
 		}
@@ -282,7 +282,7 @@ func unlink(ctx context.Context, written, companyWritten string) error {
 	if known == nil {
 		return linkMissing()
 	}
-	return inTransaction(ctx, func(tx *database.Tx) error {
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if removed, err := deleteLink(ctx, tx, person.Record.ID, company); err != nil {
 			return err
 		} else if !removed {
@@ -292,7 +292,7 @@ func unlink(ctx context.Context, written, companyWritten string) error {
 	})
 }
 
-func inTransaction(ctx context.Context, work func(*database.Tx) error) error {
+func inTransaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err

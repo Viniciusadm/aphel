@@ -227,7 +227,7 @@ func (l *located) mark(ctx context.Context, item *checklistItem, stage *contract
 	if done {
 		event = itemChecked
 	}
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if done {
 			err = markDone(ctx, tx, l.subject, item.ID, scope.UserID)
 		} else {

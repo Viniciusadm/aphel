@@ -291,7 +291,7 @@ func (i *profileInput) save(ctx context.Context, before any, profile *Profile, e
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveProfile(ctx, tx, profile); err != nil {
 			return err
 		}
@@ -371,7 +371,7 @@ func deleteProfile(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := secrets.RemoveOwner(ctx, tx, secretOwner, profile.ID); err != nil {
 			return err
 		}

@@ -55,7 +55,9 @@ func keepCredentials(ctx context.Context, mailboxID string, credentials mailboxe
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return storeCredentials(ctx, tx, mailboxID, credentials) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return storeCredentials(ctx, tx, mailboxID, credentials)
+	})
 }
 
 func accountPage(query string, value string) string {

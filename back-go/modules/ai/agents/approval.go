@@ -57,7 +57,7 @@ func (w *worker) askApproval(ctx context.Context, held *heldCall, made *progress
 	comment := text.Truncate(strings.TrimRight(fmt.Sprintf("%s: %s\n\n%s", w.run.AgentName, toolLabel(held.entry, held.entry.Key, profile.Locale),
 		readableInput(held.input, profile.Locale)), " \n\t"), longestComment)
 	action, approved := clock.NewID(), false
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		outcome, err := gate.Submit(ctx, tx, approvals.Submission{
 			Checkpoint: approvals.Checkpoint{Record: w.run.subject(), Moment: actionMoment, TargetID: &action}, Comment: &comment,
 		})

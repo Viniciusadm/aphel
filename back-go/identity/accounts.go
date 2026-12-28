@@ -154,7 +154,7 @@ func consumeLink(ctx context.Context, kind linkKind, token string, write func(*d
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := kind.consume(ctx, tx, token); err != nil {
 			return err
 		}

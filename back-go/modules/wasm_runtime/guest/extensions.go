@@ -99,7 +99,7 @@ func dispatch(ctx context.Context, subscribers []*catalog.Plugin, wanted *HookCa
 	if err != nil {
 		return "", err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		filtered, _, err = RunSubscribers(ctx, tx, subscribers, wanted)
 		return err
 	})

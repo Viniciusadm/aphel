@@ -52,7 +52,7 @@ func Apply(ctx context.Context, plugin *manifest.Manifest) error {
 			return err
 		}
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for index := range plugin.Entities {
 			entity := &plugin.Entities[index]
 			if err := declareObject(ctx, tx, plugin.ObjectKey(entity.Key), plugin.Key, entity); err != nil {
@@ -120,7 +120,7 @@ func createObject(ctx context.Context, db *database.DB, plugin *manifest.Manifes
 	if err := writer.Create(ctx, created); err != nil || entity.Follows == nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, action := range manifest.EntityActions {
 			if err := permissions.GrantWhereHeld(ctx, tx, plugin.RecordType(entity.Key)+"."+action, *entity.Follows+"."+action); err != nil {
 				return err
@@ -150,7 +150,7 @@ func applyFields(ctx context.Context, db *database.DB, plugin *manifest.Manifest
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		tx.AfterCommit(fields.Changed)
 		for index := range declared {
 			built, err := declared[index].definition(registry, index)
@@ -235,7 +235,7 @@ func deactivate(ctx context.Context, plugin *manifest.Manifest) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return setActive(ctx, tx, plugin, false) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return setActive(ctx, tx, plugin, false) })
 }
 
 func Purge(ctx context.Context, plugin *manifest.Manifest) error {
@@ -243,7 +243,7 @@ func Purge(ctx context.Context, plugin *manifest.Manifest) error {
 	if err != nil {
 		return err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		tx.AfterCommit(fields.Changed)
 		var attached []string
 		for _, recordType := range plugin.RecordTypes() {

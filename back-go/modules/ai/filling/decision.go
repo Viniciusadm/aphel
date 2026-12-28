@@ -235,7 +235,7 @@ func accept(ctx context.Context, id string) (*decision, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := db.Transaction(ctx, func(tx *database.Tx) error {
+	if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return updated.close(ctx, tx, accepted, "ai_fields.suggestion_accepted", true)
 	}); err != nil {
 		return nil, err
@@ -252,7 +252,7 @@ func dismiss(ctx context.Context, id string) (*decision, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := db.Transaction(ctx, func(tx *database.Tx) error {
+	if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return waiting.close(ctx, tx, dismissed, "ai_fields.suggestion_dismissed", false)
 	}); err != nil {
 		return nil, err

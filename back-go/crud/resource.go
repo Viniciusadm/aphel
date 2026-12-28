@@ -70,7 +70,9 @@ func (r *Resource[T]) run(ctx context.Context, verb string, row *T, changes []ch
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return r.within(ctx, tx, verb, row, changes, steps, write) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return r.within(ctx, tx, verb, row, changes, steps, write)
+	})
 }
 
 func (r *Resource[T]) within(ctx context.Context, tx *database.Tx, verb string, row *T, changes []change.Field, steps []Step, write writer[T]) error {

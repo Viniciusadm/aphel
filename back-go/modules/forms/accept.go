@@ -249,7 +249,7 @@ func (a *accepting) enrich(conversion *leads.Conversion) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(a.ctx, func(tx *database.Tx) error { return leads.Converting.Run(a.ctx, tx, conversion) })
+	return db.Transaction(a.ctx, func(ctx context.Context, tx *database.Tx) error { return leads.Converting.Run(a.ctx, tx, conversion) })
 }
 
 func (f *form) refusal(err error) error {
@@ -340,7 +340,7 @@ func (a *accepting) finish() error {
 		return err
 	}
 	a.row.Status, a.row.CreatedAt = accepted, clock.Moment{Time: clock.Now()}
-	return db.Transaction(a.ctx, func(tx *database.Tx) error {
+	return db.Transaction(a.ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := submissionRows.Insert(a.ctx, tx, a.row); err != nil {
 			return err
 		}

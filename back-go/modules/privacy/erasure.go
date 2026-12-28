@@ -188,7 +188,7 @@ func (s *stored) eraseRecord(ctx context.Context, subject change.Ref) (*erased, 
 	}
 	wanted, done := redactionOf(entity, inspected, known), &erased{}
 	var orphans []*files.File
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		claimed, err := s.claim(ctx, tx, subject)
 		if err != nil || !claimed {
 			return errors.Join(err, unless(claimed))

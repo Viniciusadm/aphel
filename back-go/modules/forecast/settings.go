@@ -132,7 +132,7 @@ func updateSettings(ctx context.Context, expected *time.Time, request *settingsR
 	if err != nil {
 		return nil, err
 	}
-	return next, db.Transaction(ctx, func(tx *database.Tx) error { return save(ctx, tx, current, next, clock.Now()) })
+	return next, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return save(ctx, tx, current, next, clock.Now()) })
 }
 
 func (s *Settings) same(next *Settings) bool {

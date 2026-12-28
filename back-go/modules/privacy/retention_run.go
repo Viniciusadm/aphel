@@ -172,7 +172,7 @@ func (r *retentionRun) start(ctx context.Context) error {
 }
 
 func (r *retentionRun) checkpoint(ctx context.Context) error {
-	return transaction(ctx, func(tx *database.Tx) error { return r.save(ctx, tx) })
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return r.save(ctx, tx) })
 }
 
 func (r *retentionRun) save(ctx context.Context, tx *database.Tx) error {
@@ -251,7 +251,7 @@ func (r *retentionRun) archive(ctx context.Context, entity *record.Entity, id st
 		title = titleOf(entity, inspected)
 	}
 	now, subject := clock.Now(), entity.Ref(id)
-	return 0, transaction(ctx, func(tx *database.Tx) error {
+	return 0, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		archived, err := records.MarkArchived(ctx, tx, entity, id, now)
 		if err != nil {
 			return err
@@ -270,7 +270,7 @@ func (r *retentionRun) purge(ctx context.Context, entity *record.Entity, id stri
 		return 0, errUntouched
 	}
 	done, subject := &erased{}, entity.Ref(id)
-	err := transaction(ctx, func(tx *database.Tx) error {
+	err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := purge(ctx, tx, entity, subject, done); err != nil {
 			return err
 		}
@@ -287,7 +287,7 @@ func (r *retentionRun) purgeFiles(ctx context.Context, threshold time.Time) erro
 		if err != nil || len(orphans) == 0 {
 			return err
 		}
-		if err := transaction(ctx, func(tx *database.Tx) error { return deleteFiles(ctx, tx, orphans) }); err != nil {
+		if err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return deleteFiles(ctx, tx, orphans) }); err != nil {
 			return err
 		}
 		removed, err := removeFiles(ctx, orphans)
@@ -312,7 +312,7 @@ func (r *retentionRun) finish(ctx context.Context, found *policy, failure string
 		message := fmt.Sprintf("%d items could not be processed", r.Errors)
 		r.ErrorMessage = &message
 	}
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := r.save(ctx, tx); err != nil {
 			return err
 		}
@@ -352,7 +352,7 @@ func runScheduled(ctx context.Context, _ jobs.Reserved) error {
 			continue
 		}
 		run := one.newRun(bySchedule, nil, now)
-		err = transaction(ctx, func(tx *database.Tx) error {
+		err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			if err := runs.Insert(ctx, tx, run); err != nil {
 				return err
 			}
@@ -388,7 +388,7 @@ func sweepRuns(ctx context.Context, _ jobs.Reserved) error {
 			abandoned++
 			continue
 		}
-		err := transaction(ctx, func(tx *database.Tx) error {
+		err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			if err := run.touch(ctx, tx); err != nil {
 				return err
 			}
@@ -425,7 +425,7 @@ func expireExports(ctx context.Context) (int, error) {
 			if file != nil {
 				gone = append(gone, file)
 			}
-			err = transaction(ctx, func(tx *database.Tx) error {
+			err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 				if err := deleteFiles(ctx, tx, gone); err != nil {
 					return err
 				}

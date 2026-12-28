@@ -56,7 +56,7 @@ func queueFill(ctx context.Context, request aifields.FillRequest) (answer aifiel
 	if err != nil {
 		return answer, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		_, err := jobs.Enqueue(ctx, tx, wanted.job())
 		return err
 	})

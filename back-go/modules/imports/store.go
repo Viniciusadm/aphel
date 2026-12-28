@@ -100,7 +100,7 @@ func (j *job) insert(ctx context.Context, file *files.File) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := files.Register(ctx, tx, file); err != nil {
 			return err
 		}
@@ -126,7 +126,7 @@ func saveJob(ctx context.Context, known *job) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return known.save(ctx, tx) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return known.save(ctx, tx) })
 }
 
 func (j *job) finish(ctx context.Context, report *files.File, noted change.Mutation) error {
@@ -135,7 +135,7 @@ func (j *job) finish(ctx context.Context, report *files.File, noted change.Mutat
 		return err
 	}
 	ctx, noted.Record = change.By(ctx, change.Actor{Kind: "system"}), j.ref()
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if report != nil {
 			if err := files.Register(ctx, tx, report); err != nil {
 				return err
@@ -153,7 +153,7 @@ func (j *job) remove(ctx context.Context, fileIDs []string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := jobsTable.Delete(ctx, tx, j); err != nil {
 			return err
 		}

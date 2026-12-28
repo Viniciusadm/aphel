@@ -134,7 +134,7 @@ func Saved(ctx context.Context, tx *database.Tx, write *record.Write) error {
 func committed(ctx context.Context, write *record.Write) {
 	db, err := tenant.DB(ctx)
 	if err == nil {
-		err = db.Transaction(ctx, func(tx *database.Tx) error {
+		err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			return runWrite(ctx, tx, write, func(hooks *record.Hooks) record.WriteHook { return hooks.Committed })
 		})
 	}

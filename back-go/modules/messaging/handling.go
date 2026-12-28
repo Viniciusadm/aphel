@@ -23,7 +23,7 @@ func without(from, others []change.Ref) []change.Ref {
 
 func mutate(ctx context.Context, id, event string, alter func(found *conversation) []change.Field) (*conversation, error) {
 	var found *conversation
-	err := transact(ctx, func(tx *database.Tx) (err error) {
+	err := transact(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		if found, err = lockedConversation(ctx, tx, id); err != nil {
 			return err
 		}

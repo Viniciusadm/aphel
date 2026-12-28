@@ -428,7 +428,7 @@ func saveList(ctx context.Context, event string, before, after *List, write func
 		*after = *before
 		return nil
 	}
-	return inTransaction(ctx, func(tx *database.Tx) error {
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if after.Default {
 			if err := clearDefault(ctx, tx, after); err != nil {
 				return err
@@ -444,7 +444,7 @@ func saveList(ctx context.Context, event string, before, after *List, write func
 	})
 }
 
-func inTransaction(ctx context.Context, work func(*database.Tx) error) error {
+func inTransaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -471,7 +471,7 @@ func removeList(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return inTransaction(ctx, func(tx *database.Tx) error {
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := deleteList(ctx, tx, list.ID); err != nil {
 			return err
 		}

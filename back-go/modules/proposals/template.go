@@ -246,7 +246,7 @@ func write(ctx context.Context, work func(context.Context, *database.Tx) error) 
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return work(ctx, tx) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return work(ctx, tx) })
 }
 
 func managed(ctx context.Context, written string) (*template, error) {

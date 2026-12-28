@@ -133,11 +133,12 @@ func TestLongQueuesGoInBatchesAndAskForMore(t *testing.T) {
 func TestEventsHeldByAnotherDispatcherAreSkipped(t *testing.T) {
 	ctx, db := open(t)
 	held, free := happen(t, db, "deal.created", 0), happen(t, db, "deal.won", time.Second)
-	err := db.Transaction(ctx, func(tx *database.Tx) error {
+	outside := ctx
+	err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.All(ctx, tx, database.Value[string], "SELECT id FROM domain_events WHERE id = ? FOR UPDATE", held); err != nil {
 			return err
 		}
-		return offering(accepting("deals", "deal.")).Dispatch(ctx, jobs.Reserved{})
+		return offering(accepting("deals", "deal.")).Dispatch(outside, jobs.Reserved{})
 	})
 	if err != nil {
 		t.Fatal(err)

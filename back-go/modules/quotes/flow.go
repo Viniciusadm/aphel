@@ -196,7 +196,7 @@ func submit(ctx context.Context, id string, request *submitRequest) (string, err
 	if written := text.Cut(chosen(request.Comment), longestComment); written != "" {
 		comment = &written
 	}
-	return known.ID, transaction(ctx, func(tx *database.Tx) error {
+	return known.ID, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		locked, err := lock(ctx, tx, known.ID)
 		if err != nil {
 			return err
@@ -292,7 +292,7 @@ func send(ctx context.Context, id string, request *sendRequest) (string, error) 
 	if err != nil {
 		return "", err
 	}
-	return known.ID, transaction(ctx, func(tx *database.Tx) error {
+	return known.ID, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		locked, err := lock(ctx, tx, known.ID)
 		if err != nil {
 			return err
@@ -398,7 +398,7 @@ func accept(ctx context.Context, id string, request *acceptRequest) (string, err
 	if err != nil {
 		return "", err
 	}
-	return known.ID, transaction(ctx, func(tx *database.Tx) error {
+	return known.ID, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		locked, err := lock(ctx, tx, known.ID)
 		if err != nil {
 			return err

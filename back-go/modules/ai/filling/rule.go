@@ -343,7 +343,7 @@ func saveRule(ctx context.Context, input *ruleInput) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := keepRule(ctx, tx, stored); err != nil {
 			return err
 		}
@@ -372,7 +372,7 @@ func resetRule(ctx context.Context, kind, key string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		removed, err := removeRule(ctx, tx, kind, key)
 		if err != nil {
 			return err

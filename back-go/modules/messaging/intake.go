@@ -84,7 +84,7 @@ func (c *channel) applyDelivery(ctx context.Context, update *messaging.StatusUpd
 		return err
 	}
 	ctx = access.With(ctx, access.System())
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return found.publish(ctx, tx, eventStatusChanged, written.payload(c, found))
 	})
 }

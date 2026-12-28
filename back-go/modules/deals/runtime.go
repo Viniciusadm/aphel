@@ -132,7 +132,7 @@ func recalculate(ctx context.Context, currency *string) error {
 				return err
 			}
 		}
-		err := inTransaction(ctx, func(tx *database.Tx) error {
+		err := inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			if err := applyOpenRate(ctx, tx, code, rate); err != nil || !hasItems {
 				return err
 			}
@@ -164,7 +164,7 @@ func rebased(ctx context.Context, factor decimal.Decimal) error {
 		if err != nil {
 			return err
 		}
-		err = inTransaction(ctx, func(tx *database.Tx) error {
+		err = inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			for _, id := range ids {
 				if err := items.Rebase(ctx, tx, change.Ref{Type: kind, ID: id}, factor); err != nil {
 					return err

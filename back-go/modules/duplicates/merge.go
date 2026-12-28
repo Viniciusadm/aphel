@@ -143,7 +143,7 @@ func (m *merging) run(ctx context.Context, db *database.DB, sides map[string]str
 		m.name = native.DuplicateName()
 	}
 	m.at = clock.Now()
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := m.lock(ctx, tx); err != nil {
 			return err
 		}

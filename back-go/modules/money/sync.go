@@ -74,7 +74,7 @@ func synchronize(ctx context.Context, chosen *providerSettings) (*syncView, erro
 }
 
 func (v *syncView) keep(ctx context.Context, currency string, rate decimal.Decimal) error {
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		current, err := rateDated(ctx, tx, currency, v.Effective, " FOR UPDATE")
 		if err != nil {
 			return err
@@ -126,7 +126,7 @@ func syncDaily(ctx context.Context, _ jobs.Reserved) error {
 }
 
 func rebase(ctx context.Context) (rebased bool, err error) {
-	return rebased, transaction(ctx, func(tx *database.Tx) error {
+	return rebased, transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		stored, base, err := lockBase(ctx, tx)
 		if err != nil || base == nil || stored != nil && *stored == *base {
 			return err

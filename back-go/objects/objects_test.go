@@ -344,7 +344,7 @@ func dependentsBlockDeletion(l *library) {
 }
 
 func schemaChangesAreSeen(l *library) {
-	err := l.db.Transaction(l.base, func(tx *database.Tx) error {
+	err := l.db.Transaction(l.base, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.Exec(l.base, tx, "UPDATE custom_objects SET is_active = FALSE WHERE id = 'cover'"); err != nil {
 			return err
 		}

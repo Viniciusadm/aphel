@@ -229,7 +229,7 @@ func createPolicy(ctx context.Context, sent *sentPolicy) (*shownPolicy, error) {
 	if count >= mostPolicies {
 		return nil, fault.Newf(fault.Validation, codePolicyLimit, "an organization can have at most %d retention policies", mostPolicies)
 	}
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := policies.Insert(ctx, tx, added); err != nil {
 			return err
 		}
@@ -268,7 +268,7 @@ func updatePolicy(ctx context.Context, id string, sent *changedPolicy) (*shownPo
 }
 
 func (p *policy) save(ctx context.Context, mutation change.Mutation) (*shownPolicy, error) {
-	err := transaction(ctx, func(tx *database.Tx) error {
+	err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := policies.Update(ctx, tx, p); err != nil {
 			return err
 		}
@@ -285,7 +285,7 @@ func deletePolicy(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := policies.Delete(ctx, tx, found); err != nil {
 			return err
 		}
@@ -348,7 +348,7 @@ func requestRun(ctx context.Context, id string) (*shownRun, error) {
 		return nil, previewRequired()
 	}
 	added := found.newRun(byHand, &scope.UserID, now)
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := runs.Insert(ctx, tx, added); err != nil {
 			return err
 		}

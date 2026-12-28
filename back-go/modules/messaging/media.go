@@ -125,7 +125,7 @@ func fetchPending(ctx context.Context, messageID string, last bool) error {
 			continue
 		}
 		untouched.status, untouched.problem = failed, optional(mailtext.Truncate(failure.Error(), longestProblem))
-		if err := transact(ctx, func(tx *database.Tx) error { return saveAttachment(ctx, tx, &untouched) }); err != nil {
+		if err := transact(ctx, func(ctx context.Context, tx *database.Tx) error { return saveAttachment(ctx, tx, &untouched) }); err != nil {
 			return err
 		}
 	}
@@ -209,7 +209,7 @@ func (w *mediaWork) process(ctx context.Context, item *attachment) error {
 
 func (w *mediaWork) keep(ctx context.Context, item *attachment, kind, name string, content []byte) error {
 	if item.fileID != nil {
-		return transact(ctx, func(tx *database.Tx) error { return saveAttachment(ctx, tx, item) })
+		return transact(ctx, func(ctx context.Context, tx *database.Tx) error { return saveAttachment(ctx, tx, item) })
 	}
 	file, err := files.Put(ctx, name, kind, content)
 	if err != nil {
@@ -220,7 +220,7 @@ func (w *mediaWork) keep(ctx context.Context, item *attachment, kind, name strin
 		owner = *w.own.actingUser
 	}
 	file.UploadedBy, item.fileID = &files.User{ID: owner}, &file.ID
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := files.Register(ctx, tx, file); err != nil {
 			return err
 		}
@@ -247,7 +247,7 @@ func (w *mediaWork) transcript(ctx context.Context, item *attachment, audio ai.A
 		}
 	}
 	item.transcriptStatus = &state
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveAttachment(ctx, tx, item); err != nil {
 			return err
 		}

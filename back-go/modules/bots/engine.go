@@ -92,7 +92,7 @@ func receive(ctx context.Context, said *inbound) error {
 	}
 	var taken *turn
 	orphan := false
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if done, err := answered(ctx, tx, said.message); err != nil || done {
 			return err
 		}

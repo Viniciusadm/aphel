@@ -60,7 +60,7 @@ func dispatchBatch(ctx context.Context, consumers []Consumer) (dispatched int, e
 	if err != nil {
 		return 0, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		events, err := database.All(ctx, tx, func(row database.Row) (found [2]string, err error) {
 			return found, row.Scan(&found[0], &found[1])
 		}, "SELECT id, event_type FROM domain_events WHERE dispatched_at IS NULL ORDER BY occurred_at, id LIMIT ? FOR UPDATE SKIP LOCKED", batchSize)

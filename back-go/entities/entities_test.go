@@ -65,7 +65,9 @@ func open(t *testing.T) *library {
 	}
 	l := &library{t, db, ctx}
 	l.run(setup)
-	if err := db.Transaction(ctx, func(tx *database.Tx) error { return fields.Seed(ctx, tx, app.Records().All(), []string{"books"}) }); err != nil {
+	if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return fields.Seed(ctx, tx, app.Records().All(), []string{"books"})
+	}); err != nil {
 		t.Fatal(err)
 	}
 	return l

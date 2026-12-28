@@ -282,7 +282,7 @@ func (p *Prepared) save(ctx context.Context, presets []string, pack *string, ena
 	if p.Previous != nil {
 		previous = p.Previous.Version
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		installer, err := Installer(ctx, tx)
 		if err != nil {
 			return err
@@ -322,7 +322,7 @@ func ReapplyGrants(ctx context.Context, key string) (*store.Installed, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		report, err := Grant(ctx, tx, plugin.Manifest, nil)
 		if err != nil {
 			return err

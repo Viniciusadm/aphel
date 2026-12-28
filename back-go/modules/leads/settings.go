@@ -98,7 +98,7 @@ func saveSettings(ctx context.Context, expected *time.Time, request *settingsReq
 		return nil, err
 	}
 	next.UpdatedAt = &clock.Moment{Time: clock.Now()}
-	return next.view(options), transaction(ctx, func(tx *database.Tx) error {
+	return next.view(options), transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := writeSettings(ctx, tx, next, scope.UserID, next.UpdatedAt.Time); err != nil {
 			return err
 		}

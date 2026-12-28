@@ -129,5 +129,5 @@ func leaveAll(ctx context.Context, contacts, enrollments []string, reason exitRe
 	if live = append(live, enrollments...); len(live) == 0 {
 		return nil
 	}
-	return transact(ctx, func(tx *database.Tx) error { return exitIn(ctx, tx, live, reason, clock.Now()) })
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error { return exitIn(ctx, tx, live, reason, clock.Now()) })
 }

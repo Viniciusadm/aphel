@@ -60,7 +60,9 @@ func open(t *testing.T) *stage {
 	if err := db.Session(ctx, func(session *database.Session) error { return session.Script(ctx, setup) }); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.Transaction(ctx, func(tx *database.Tx) error { return fields.Seed(ctx, tx, app.Records().All(), []string{"orders"}) }); err != nil {
+	if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return fields.Seed(ctx, tx, app.Records().All(), []string{"orders"})
+	}); err != nil {
 		t.Fatal(err)
 	}
 	return &stage{t, db, ctx}
@@ -142,7 +144,7 @@ func recordsMoveTogether(s *stage) {
 	from, to := workflow.Ref{ID: "new", Name: "New"}, workflow.Ref{ID: "far", Name: "Far"}
 	movement := workflow.Movement{From: from, To: to, TargetPipeline: "q", Pipelines: &[2]workflow.Ref{{ID: "p", Name: "P"}, {ID: "q", Name: "Q"}}}
 	move := func(ctx context.Context, after error) (moved int, err error) {
-		err = s.db.Transaction(ctx, func(tx *database.Tx) error {
+		err = s.db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			if moved, err = orders.Move(ctx, tx, movement); err != nil {
 				return err
 			}

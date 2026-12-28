@@ -31,10 +31,16 @@ type Row interface {
 }
 
 func (d *DB) query(ctx context.Context, statement string, arguments ...any) (*sql.Rows, error) {
+	if tx := d.inside(ctx); tx != nil {
+		return tx.query(ctx, statement, arguments...)
+	}
 	return d.pool.QueryContext(ctx, statement, arguments...)
 }
 
 func (d *DB) exec(ctx context.Context, statement string, arguments ...any) (sql.Result, error) {
+	if tx := d.inside(ctx); tx != nil {
+		return tx.exec(ctx, statement, arguments...)
+	}
 	return d.pool.ExecContext(ctx, statement, arguments...)
 }
 

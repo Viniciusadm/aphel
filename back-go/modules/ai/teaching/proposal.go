@@ -310,7 +310,7 @@ func publishProcedure(ctx context.Context, input procedureInput) (*procedureAnsw
 		return nil, err
 	}
 	elevated, id := access.With(ctx, access.System().ActingAs(teacher, scope.UserID)), ""
-	err = db.Transaction(elevated, func(tx *database.Tx) error {
+	err = db.Transaction(elevated, func(ctx context.Context, tx *database.Tx) error {
 		id, err = shelf.Publish(elevated, tx, &aiknowledge.Draft{Title: input.Title, Summary: input.Summary, Body: input.Body}, publishReason)
 		return err
 	})

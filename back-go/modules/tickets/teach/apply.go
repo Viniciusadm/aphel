@@ -77,7 +77,7 @@ func apply(ctx context.Context, id string, drafted *proposal) (*result, error) {
 		}
 	}
 	saved := &result{}
-	if err := desk.Saving(ctx, func(tx *database.Tx) error { return taught.save(ctx, tx, saved) }); err != nil {
+	if err := desk.Saving(ctx, func(ctx context.Context, tx *database.Tx) error { return taught.save(ctx, tx, saved) }); err != nil {
 		return nil, err
 	}
 	return saved, desk.Change(ctx, tickets.Ticket, taught.ticket.ID, record.Values{"service_id": saved.Service})

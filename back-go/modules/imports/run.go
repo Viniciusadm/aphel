@@ -122,7 +122,7 @@ func (e *evaluator) run(ctx context.Context, request *runJob) error {
 			if err != nil {
 				return err
 			}
-			return db.Transaction(ctx, func(tx *database.Tx) error {
+			return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 				_, err := jobs.Enqueue(ctx, tx, request.queued(e.job.processed()))
 				return err
 			})

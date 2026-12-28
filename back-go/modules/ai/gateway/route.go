@@ -196,7 +196,7 @@ func replaceRouting(ctx context.Context, inputs []routeInput) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveRoutes(ctx, tx, proposed); err != nil {
 			return err
 		}

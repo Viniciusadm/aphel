@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"maps"
+	"strconv"
 )
 
 const savepoint = "attempt"
@@ -10,7 +11,9 @@ const savepoint = "attempt"
 type Revertible interface{ Mark() (revert func()) }
 
 func (t *Tx) Attempt(ctx context.Context, work func() error) (refused, failed error) {
-	if _, err := Exec(ctx, t, "SAVEPOINT "+savepoint); err != nil {
+	t.attempts++
+	name := savepoint + strconv.Itoa(t.attempts)
+	if _, err := Exec(ctx, t, "SAVEPOINT "+name); err != nil {
 		return nil, err
 	}
 	before, checks, steps := maps.Clone(t.attached), len(t.beforeCommit), len(t.afterCommit)
@@ -24,7 +27,7 @@ func (t *Tx) Attempt(ctx context.Context, work func() error) (refused, failed er
 	if refused == nil {
 		return nil, nil
 	}
-	if _, err := Exec(ctx, t, "ROLLBACK TO SAVEPOINT "+savepoint); err != nil {
+	if _, err := Exec(ctx, t, "ROLLBACK TO SAVEPOINT "+name); err != nil {
 		return refused, err
 	}
 	t.attached, t.beforeCommit, t.afterCommit = before, t.beforeCommit[:checks], t.afterCommit[:steps]

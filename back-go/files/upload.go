@@ -42,7 +42,7 @@ func Save(ctx context.Context, upload Upload) (*Uploaded, error) {
 		return nil, err
 	}
 	var attached string
-	err = db.Transaction(ctx, func(tx *database.Tx) (err error) {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		attached, err = Record(ctx, tx, file, upload.AttachTo)
 		return err
 	})

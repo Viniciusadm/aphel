@@ -99,7 +99,7 @@ func restored(ctx context.Context, event change.Event) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return reattachChildren(ctx, tx, event.Record.ID) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return reattachChildren(ctx, tx, event.Record.ID) })
 }
 
 func routes(r *httpapi.Group) {

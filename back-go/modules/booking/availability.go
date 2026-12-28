@@ -102,7 +102,7 @@ func (h *host) store(ctx context.Context, tx *database.Tx, before any) error {
 	})
 }
 
-func transaction(ctx context.Context, work func(*database.Tx) error) error {
+func transaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -124,7 +124,7 @@ func saveAvailability(ctx context.Context, user *string, expected *time.Time, re
 	if err := request.apply(&found.agenda); err != nil {
 		return nil, err
 	}
-	if err := transaction(ctx, func(tx *database.Tx) error { return found.store(ctx, tx, before) }); err != nil {
+	if err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return found.store(ctx, tx, before) }); err != nil {
 		return nil, err
 	}
 	return found.availability(), nil

@@ -39,7 +39,7 @@ func publish(ctx context.Context, id string, expected *time.Time) (*Automation, 
 		PublishedBy: updated.UpdatedBy, PublishedAt: updated.UpdatedAt,
 	}
 	changes := []change.Field{{Field: "version", Old: current.Version, New: updated.Version}, {Field: "status", Old: current.Status, New: updated.Status}}
-	return updated, updated.save(ctx, "published", changes, func(tx *database.Tx) error {
+	return updated, updated.save(ctx, "published", changes, func(ctx context.Context, tx *database.Tx) error {
 		if err := versionRows.Insert(ctx, tx, added); err != nil {
 			return err
 		}
@@ -84,7 +84,7 @@ func turn(ctx context.Context, id string, status Status, verb string) (*Automati
 		cancels = live == nil || live.Definition.Behaviour().OnPause
 	}
 	changes := []change.Field{{Field: "status", Old: current.Status, New: status}}
-	return updated, updated.save(ctx, verb, changes, func(tx *database.Tx) error {
+	return updated, updated.save(ctx, verb, changes, func(ctx context.Context, tx *database.Tx) error {
 		if err := automationRows.Update(ctx, tx, updated); err != nil || !cancels {
 			return err
 		}

@@ -81,7 +81,7 @@ func (c *channel) ingest(ctx context.Context, received *messaging.Inbound) error
 		return err
 	}
 	arriving.blocked = rules.Blocks(received.From)
-	if err = transact(ctx, func(tx *database.Tx) error { return arriving.store(ctx, tx) }); errors.Is(err, errStored) {
+	if err = transact(ctx, func(ctx context.Context, tx *database.Tx) error { return arriving.store(ctx, tx) }); errors.Is(err, errStored) {
 		return nil
 	}
 	return err
@@ -303,7 +303,7 @@ func completeMessage(ctx context.Context, id string, received *messaging.Inbound
 		return item.MediaRef == nil || slices.ContainsFunc(attached, func(known *attachment) bool { return same(known.mediaRef, item.MediaRef) })
 	})
 	if len(missing) > 0 {
-		if err := transact(ctx, func(tx *database.Tx) error { return keepAttachments(ctx, tx, id, missing, true) }); err != nil {
+		if err := transact(ctx, func(ctx context.Context, tx *database.Tx) error { return keepAttachments(ctx, tx, id, missing, true) }); err != nil {
 			return err
 		}
 	}
@@ -325,7 +325,7 @@ func refresh(ctx context.Context, id string, received *messaging.Inbound) (bool,
 	before := stored.preview()
 	refreshed := *stored
 	refreshed.body = received.Body
-	return true, transact(ctx, func(tx *database.Tx) error {
+	return true, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if received.HTML != nil {
 			if err := saveHTML(ctx, tx, id, received.HTML); err != nil {
 				return err

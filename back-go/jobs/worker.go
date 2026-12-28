@@ -156,7 +156,7 @@ func (w *Worker) reserve(ctx context.Context) (job *Reserved, err error) {
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		job, err = database.First(ctx, tx, func(row database.Row) (found Reserved, err error) {
 			err = row.Scan(&found.ID, &found.Queue, &found.Kind, &found.Payload, &found.Attempt, &found.MaxAttempts)
 			found.Attempt++

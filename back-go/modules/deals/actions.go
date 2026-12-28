@@ -213,7 +213,7 @@ func reopen(ctx context.Context, id string, request reopenRequest) (record.Value
 	return act(ctx, id, &move{values: values})
 }
 
-func inTransaction(ctx context.Context, work func(*database.Tx) error) error {
+func inTransaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err

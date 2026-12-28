@@ -131,7 +131,7 @@ func (c *connector) keep(ctx context.Context, sent incoming) (*files.File, error
 	file.UploadedBy = &files.User{ID: *c.CreatedBy}
 	db, err := tenant.DB(ctx)
 	if err == nil {
-		err = db.Transaction(ctx, func(tx *database.Tx) error { return files.Register(ctx, tx, file) })
+		err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return files.Register(ctx, tx, file) })
 	}
 	if err != nil {
 		files.Discard(ctx, file)

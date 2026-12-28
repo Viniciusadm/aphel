@@ -67,7 +67,7 @@ func (s *state) save(ctx context.Context, event string, payload any, changes []c
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, step := range steps {
 			if err := step(ctx, tx); err != nil {
 				return err

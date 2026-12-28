@@ -85,7 +85,7 @@ func (r *request) run(ctx context.Context) (done *outcome, err error) {
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		rule, err := lockedRule(ctx, tx, id)
 		if err != nil {
 			return err

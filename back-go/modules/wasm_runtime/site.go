@@ -17,7 +17,7 @@ import (
 )
 
 type builtSites struct {
-	mutex   sync.Mutex
+	sync.Mutex
 	version *uint64
 	bundles []site.Bundle
 }
@@ -33,12 +33,11 @@ func (siteContent) Bundles(ctx context.Context) ([]site.Bundle, error) {
 	if err != nil {
 		return nil, err
 	}
-	known, err := sites.In(ctx)
+	known, err := tenant.Hold(ctx, sites, func(built *builtSites) bool { return built.version != nil && *built.version == current.Version })
 	if err != nil {
 		return nil, err
 	}
-	known.mutex.Lock()
-	defer known.mutex.Unlock()
+	defer known.Unlock()
 	if known.version != nil && *known.version == current.Version {
 		return slices.Clone(known.bundles), nil
 	}

@@ -225,7 +225,7 @@ func (e *engine) execute(ctx context.Context, whole *configuration.Package, deci
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		applied := configuration.NewApplied(install.InstalledAt)
 		err := e.each(whole, func(section configuration.Section, content any) error {
 			return section.Apply(ctx, tx, &configuration.Run{Package: whole, Content: content, Decisions: decisions, Applied: applied})

@@ -111,7 +111,7 @@ func submit(ctx context.Context, added *request) (*request, error) {
 		return nil, err
 	}
 	var repeated *request
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if repeated, err = requestByKey(ctx, tx, *added.RequestedBy, added.Key); err != nil {
 			return err
 		}
@@ -235,7 +235,7 @@ func revise(ctx context.Context, written string, work func(tx *database.Tx, lock
 		return nil, err
 	}
 	var locked *request
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if locked, err = lockRequest(ctx, tx, id); err != nil {
 			return err
 		}

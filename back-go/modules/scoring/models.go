@@ -312,7 +312,7 @@ func save(ctx context.Context, verb string, before, after *Model, rescore bool, 
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := write(ctx, tx, after); err != nil {
 			return err
 		}

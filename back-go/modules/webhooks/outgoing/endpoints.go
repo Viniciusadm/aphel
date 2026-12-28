@@ -21,7 +21,6 @@ import (
 	"aphel/outbound"
 	"aphel/payload"
 	"aphel/secrets"
-	"aphel/tenant"
 )
 
 const (
@@ -266,7 +265,7 @@ func create(ctx context.Context, request createRequest) (*withSecret, error) {
 		return nil, fault.Newf(fault.Validation, codeLimit, "an organization can have at most %d webhook endpoints", mostEndpoints)
 	}
 	secret := newSecret()
-	return &withSecret{added, secret}, added.save(ctx, "created", endpointRows.Changes(nil, added), func(tx *database.Tx) error {
+	return &withSecret{added, secret}, added.save(ctx, "created", endpointRows.Changes(nil, added), func(ctx context.Context, tx *database.Tx) error {
 		if err := endpointRows.Insert(ctx, tx, added); err != nil {
 			return err
 		}
@@ -306,7 +305,7 @@ func update(ctx context.Context, id string, request updateRequest, expected *tim
 	changes := endpointRows.Changes(current, &next)
 	if len(changes) > 0 {
 		next.UpdatedAt = at
-		if err := next.save(ctx, "updated", changes, func(tx *database.Tx) error { return endpointRows.Update(ctx, tx, &next) }); err != nil {
+		if err := next.save(ctx, "updated", changes, func(ctx context.Context, tx *database.Tx) error { return endpointRows.Update(ctx, tx, &next) }); err != nil {
 			return nil, err
 		}
 	}
@@ -318,7 +317,7 @@ func remove(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return current.save(ctx, "deleted", endpointRows.Changes(current, nil), func(tx *database.Tx) error {
+	return current.save(ctx, "deleted", endpointRows.Changes(current, nil), func(ctx context.Context, tx *database.Tx) error {
 		if err := secrets.RemoveOwner(ctx, tx, secretOwner, current.ID); err != nil {
 			return err
 		}
@@ -333,7 +332,7 @@ func rotate(ctx context.Context, id string) (*withSecret, error) {
 	}
 	secret := newSecret()
 	current.UpdatedAt, current.Configured = now(), true
-	return &withSecret{current, secret}, current.save(ctx, "secret_rotated", []change.Field{change.Redacted(secretName)}, func(tx *database.Tx) error {
+	return &withSecret{current, secret}, current.save(ctx, "secret_rotated", []change.Field{change.Redacted(secretName)}, func(ctx context.Context, tx *database.Tx) error {
 		if err := secrets.Store(ctx, tx, current.secretKey(), secret); err != nil {
 			return err
 		}
@@ -341,18 +340,9 @@ func rotate(ctx context.Context, id string) (*withSecret, error) {
 	})
 }
 
-func (e *Endpoint) save(ctx context.Context, verb string, changes []change.Field, write func(*database.Tx) error) error {
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return err
-	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		if err := write(tx); err != nil {
-			return err
-		}
-		return change.Record(ctx, tx, change.Mutation{
-			Record: e.ref(), Type: "webhook_endpoint." + verb, Changes: changes,
-			Payload: map[string]any{"url": e.URL, "events": e.Events, "is_active": e.Active},
-		})
-	})
+func (e *Endpoint) save(ctx context.Context, verb string, changes []change.Field, write func(context.Context, *database.Tx) error) error {
+	return change.Commit(ctx, change.Mutation{
+		Record: e.ref(), Type: "webhook_endpoint." + verb, Changes: changes,
+		Payload: map[string]any{"url": e.URL, "events": e.Events, "is_active": e.Active},
+	}, write)
 }

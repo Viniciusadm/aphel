@@ -50,7 +50,7 @@ func use[T any](ctx context.Context, of change.Ref, algorithm string, purpose *s
 	if err != nil {
 		return made, nil, err
 	}
-	return made, row, db.Transaction(ctx, func(tx *database.Tx) error {
+	return made, row, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return row.announce(ctx, tx, eventUsed, map[string]any{"algorithm": algorithm, "purpose": purpose})
 	})
 }

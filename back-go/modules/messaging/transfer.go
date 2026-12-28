@@ -191,7 +191,7 @@ func transferConversation(ctx context.Context, id string, request TransferReques
 		return nil, err
 	}
 	var moved *conversation
-	err = transact(ctx, func(tx *database.Tx) (err error) {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		if moved, err = lockedConversation(ctx, tx, current.id); err != nil {
 			return err
 		}
@@ -249,7 +249,7 @@ func undoTransfer(ctx context.Context, written string) (*TransferResult, error) 
 	if back.teams, err = teamsByChannel(ctx, back.from.id, back.to.id); err != nil {
 		return nil, err
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		found, err := lockedConversation(ctx, tx, id)
 		if err != nil {
 			return err

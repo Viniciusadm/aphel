@@ -65,13 +65,13 @@ func (c *connector) snapshot(folders []folder) any {
 	return map[string]any{"name": c.Name, "folders": snapshots(folders)}
 }
 
-func (c *connector) change(ctx context.Context, event string, changed change.Field, write func(tx *database.Tx) error) error {
+func (c *connector) change(ctx context.Context, event string, changed change.Field, write func(ctx context.Context, tx *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		if err := write(tx); err != nil {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+		if err := write(ctx, tx); err != nil {
 			return err
 		}
 		return change.Record(ctx, tx, change.Mutation{
@@ -161,7 +161,7 @@ func create(ctx context.Context, written string) (*connector, string, error) {
 	}
 	token, prefix, digest := issueToken()
 	made := &connector{ID: clock.NewID(), Name: name, Prefix: prefix, Sources: []string{}, CreatedBy: records.Creator(ctx), CreatedAt: clock.ExactAt(clock.Now())}
-	return made, token, made.change(ctx, "connector.created", change.Field{Field: "connector", New: made.snapshot(nil)}, func(tx *database.Tx) error {
+	return made, token, made.change(ctx, "connector.created", change.Field{Field: "connector", New: made.snapshot(nil)}, func(ctx context.Context, tx *database.Tx) error {
 		return insertConnector(ctx, tx, made, digest)
 	})
 }
@@ -177,7 +177,7 @@ func rename(ctx context.Context, id, written string) (*entry, error) {
 	}
 	before := found.Name
 	found.Name = name
-	return found, found.change(ctx, "connector.updated", change.Field{Field: "name", Old: before, New: name}, func(tx *database.Tx) error {
+	return found, found.change(ctx, "connector.updated", change.Field{Field: "name", Old: before, New: name}, func(ctx context.Context, tx *database.Tx) error {
 		return renameConnector(ctx, tx, found.ID, name)
 	})
 }
@@ -190,7 +190,7 @@ func rotate(ctx context.Context, id string) (*connector, string, error) {
 	token, prefix, digest := issueToken()
 	before := found.Prefix
 	found.Prefix = prefix
-	return found, token, found.change(ctx, "connector.token_rotated", change.Field{Field: "token_prefix", Old: before, New: prefix}, func(tx *database.Tx) error {
+	return found, token, found.change(ctx, "connector.token_rotated", change.Field{Field: "token_prefix", Old: before, New: prefix}, func(ctx context.Context, tx *database.Tx) error {
 		return replaceToken(ctx, tx, found.ID, prefix, digest)
 	})
 }
@@ -200,7 +200,7 @@ func remove(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return found.change(ctx, "connector.deleted", change.Field{Field: "connector", Old: found.snapshot(found.folders)}, func(tx *database.Tx) error {
+	return found.change(ctx, "connector.deleted", change.Field{Field: "connector", Old: found.snapshot(found.folders)}, func(ctx context.Context, tx *database.Tx) error {
 		return connectorRows.Delete(ctx, tx, found.connector)
 	})
 }
@@ -221,7 +221,7 @@ func saveFolders(ctx context.Context, id string, inputs []folderBody) ([]folder,
 		return nil, err
 	}
 	changed := change.Field{Field: "folders", Old: snapshots(found.folders), New: snapshots(folders)}
-	return folders, found.change(ctx, "connector.updated", changed, func(tx *database.Tx) error {
+	return folders, found.change(ctx, "connector.updated", changed, func(ctx context.Context, tx *database.Tx) error {
 		return replaceFolders(ctx, tx, found.ID, folders)
 	})
 }

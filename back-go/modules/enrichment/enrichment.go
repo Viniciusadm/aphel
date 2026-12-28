@@ -325,7 +325,7 @@ func fill(ctx context.Context, set *fields.Set, lookup *stored, known record.Val
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := records.ChangeIn(ctx, tx, entity, lookup.CompanyID, input); err != nil {
 			return err
 		}

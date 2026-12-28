@@ -225,7 +225,7 @@ func createRule(ctx context.Context, _ string, input *ruleInput) (*ruleAnswer, e
 	now := clock.ExactAt(clock.Now())
 	taught := &rule{ID: clock.NewID(), Text: value.Text, ScopeKind: value.ScopeKind, ScopeID: value.ScopeID, CreatedBy: by, UpdatedBy: by, CreatedAt: now, UpdatedAt: now}
 	taught.SourceType, taught.SourceRecord = sourceOf(ctx, input)
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := keptRules.Insert(ctx, tx, taught); err != nil {
 			return err
 		}
@@ -287,7 +287,7 @@ func changeRule(ctx context.Context, places *places, made *ruleChange) error {
 		return err
 	}
 	made.ChangedBy = by
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if made.After == nil {
 			err = removeRule(ctx, tx, made.Rule, by, clock.Now())
 		} else {

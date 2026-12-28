@@ -20,7 +20,7 @@ func (m *Member) act(ctx context.Context, verb string, payload any, changes []ch
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := write(ctx, tx); err != nil {
 			return err
 		}

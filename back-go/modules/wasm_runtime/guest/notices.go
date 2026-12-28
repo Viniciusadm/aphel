@@ -178,7 +178,7 @@ func emit(ctx context.Context, plugin *catalog.Plugin, name string, kind, id *st
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		return change.Record(ctx, tx, change.Mutation{Record: subject, Type: plugin.Manifest.EventType(name), Payload: json.RawMessage(written)})
 	})
 }

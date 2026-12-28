@@ -297,7 +297,7 @@ func (e *Example) replace(ctx context.Context, before *Example, event string) (*
 	if err != nil {
 		return nil, err
 	}
-	if err := db.Transaction(ctx, func(tx *database.Tx) error {
+	if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		saved, err := saveExample(ctx, tx, e)
 		if err != nil {
 			return err

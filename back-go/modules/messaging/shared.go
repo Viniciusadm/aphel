@@ -143,7 +143,7 @@ func (conversations) Release(ctx context.Context, id, handler string, resolve bo
 	if _, err := access.From(ctx); err != nil {
 		return false, err
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		found, err := lockedConversation(ctx, tx, id)
 		if err != nil || found == nil || found.handler == nil || *found.handler != handler {
 			return err

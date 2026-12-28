@@ -349,7 +349,7 @@ func (d *draft) save(ctx context.Context, before *channel) error {
 			}
 		}
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveChannel(ctx, tx, d.channel, before == nil); err != nil {
 			return err
 		}
@@ -448,7 +448,7 @@ func removeChannel(ctx context.Context, id string) error {
 	if used {
 		return fault.New(fault.Conflict, codeChannelInUse, "the channel has conversations; deactivate it to keep the history")
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := deleteChannel(ctx, tx, found.id); err != nil {
 			return err
 		}

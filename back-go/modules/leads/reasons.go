@@ -10,7 +10,7 @@ import (
 
 const manage = access.Permission("lifecycle.manage")
 
-func transaction(ctx context.Context, work func(*database.Tx) error) error {
+func transaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err

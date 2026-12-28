@@ -173,7 +173,7 @@ func retag(ctx context.Context, found target, tag *Tag, event string, changed ch
 	if err != nil {
 		return false, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if done, err = write(ctx, tx, tag, found.Ref); err != nil || !done {
 			return err
 		}

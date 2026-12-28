@@ -195,7 +195,9 @@ func (p *proposal) save(ctx context.Context, about *subject) (*result, error) {
 		return nil, err
 	}
 	saved := &result{}
-	if err := desk.Saving(ctx, func(tx *database.Tx) error { return p.write(ctx, tx, scope.UserID, contact, saved) }); err != nil {
+	if err := desk.Saving(ctx, func(ctx context.Context, tx *database.Tx) error {
+		return p.write(ctx, tx, scope.UserID, contact, saved)
+	}); err != nil {
 		return nil, err
 	}
 	return saved, p.link(ctx, saved)

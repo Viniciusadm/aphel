@@ -288,7 +288,7 @@ func removeRelationship(ctx context.Context, key string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := dropRelationship(ctx, tx, known, true); err != nil {
 			return err
 		}

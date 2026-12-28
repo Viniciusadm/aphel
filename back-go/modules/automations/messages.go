@@ -92,7 +92,7 @@ func (m message) send(ctx context.Context, step *automation.Step, config map[str
 	if err != nil {
 		return nil, err
 	}
-	return sent, db.Transaction(ctx, func(tx *database.Tx) error {
+	return sent, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := change.Publish(ctx, tx, change.Mutation{Record: &step.Record, Type: automation.EventMessage, Payload: map[string]any{
 			"automation_id": step.AutomationID, "run_id": step.RunID, "channel": m.channel, "recipients": recipients,
 			"title": text.Cut(title, automation.LongestTitle), "body": body,

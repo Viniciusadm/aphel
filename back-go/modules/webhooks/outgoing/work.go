@@ -59,7 +59,7 @@ func FanOut(ctx context.Context, event change.Event) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, endpoint := range interested {
 			added, key := newDelivery(endpoint, event.ID, event.Type, byEvent, bodies[viewerOf(endpoint)]), "event:"+event.ID+":"+endpoint.ID
 			added.DedupeKey = &key

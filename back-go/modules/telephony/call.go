@@ -328,7 +328,7 @@ func (p *prepared) insert(ctx context.Context, tx *database.Tx) error {
 	return (&announcement{p.id, &p.details, p.outcome, p.record(), changes}).publish(ctx, tx, telephony.CallLogged)
 }
 
-func transact(ctx context.Context, work func(*database.Tx) error) error {
+func transact(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -349,7 +349,7 @@ func logCall(ctx context.Context, request *logRequest, infer bool) (record.Value
 	if err != nil {
 		return nil, err
 	}
-	if err := transact(ctx, func(tx *database.Tx) error { return made.insert(ctx, tx) }); err != nil {
+	if err := transact(ctx, func(ctx context.Context, tx *database.Tx) error { return made.insert(ctx, tx) }); err != nil {
 		return nil, err
 	}
 	return shownTask(ctx, made.id)
@@ -471,7 +471,7 @@ func revise(ctx context.Context, written string, request *updateRequest, expecte
 			return nil, err
 		}
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := updateCall(ctx, tx, current.id, updated, clock.Now()); err != nil {
 			return err
 		}

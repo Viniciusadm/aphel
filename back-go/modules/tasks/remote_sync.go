@@ -104,7 +104,7 @@ func accessToken(ctx context.Context, provider *remote_calendar.Provider, userID
 	if err != nil {
 		return "", err
 	}
-	return tokens.Access, db.Transaction(ctx, func(tx *database.Tx) error { return secrets.Store(ctx, tx, key, *tokens.Refresh) })
+	return tokens.Access, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return secrets.Store(ctx, tx, key, *tokens.Refresh) })
 }
 
 type calendarSync struct {

@@ -194,6 +194,9 @@ func (p *Plan) count(ctx context.Context, q database.Querier) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	if database.Inside(ctx) != nil {
+		return *total, nil
+	}
 	cache.mutex.Lock()
 	defer cache.mutex.Unlock()
 	if len(cache.known) >= mostCounts {

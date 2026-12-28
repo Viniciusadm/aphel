@@ -123,7 +123,7 @@ func Attach(ctx context.Context, fileID string, target change.Ref) (*Attachment,
 		return nil, err
 	}
 	var id string
-	err = db.Transaction(ctx, func(tx *database.Tx) (err error) {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) (err error) {
 		id, err = attach(ctx, tx, file, target)
 		return err
 	})
@@ -185,7 +185,7 @@ func Detach(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		removed, err := database.Exec(ctx, tx, "DELETE FROM attachments WHERE id = ?", found.ID)
 		if err != nil {
 			return err

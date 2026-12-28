@@ -319,7 +319,7 @@ func resume(ctx context.Context, _ jobs.Reserved) error {
 	resumed := 0
 	for range resumeRounds {
 		claimed := 0
-		if err := db.Transaction(ctx, func(tx *database.Tx) error {
+		if err := db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			due, err := claimDue(ctx, tx, clock.Now(), resumeBatch)
 			if err != nil {
 				return err

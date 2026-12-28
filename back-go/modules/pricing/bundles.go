@@ -302,7 +302,7 @@ func writeBundle(ctx context.Context, product string, expected *time.Time, reque
 		return current.shown(ctx, nil)
 	}
 	next.updatedAt = clock.Now()
-	err = inTransaction(ctx, func(tx *database.Tx) error {
+	err = inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := storeBundle(ctx, tx, next, scope.UserID); err != nil {
 			return err
 		}
@@ -337,7 +337,7 @@ func dropBundle(ctx context.Context, product string) error {
 	if err != nil {
 		return err
 	}
-	return inTransaction(ctx, func(tx *database.Tx) error {
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := deleteBundle(ctx, tx, kit.ID); err != nil {
 			return err
 		}

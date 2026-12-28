@@ -48,7 +48,7 @@ func observe(ctx context.Context, event change.Event) error {
 	}
 	touched := affected{}
 	if found := hitOf(&event); found != nil {
-		err = inTransaction(ctx, func(tx *database.Tx) error {
+		err = inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 			_, err := recordSignals(ctx, tx, found.records, found.signal, found.source, &event.ID, event.OccurredAt)
 			return err
 		})
@@ -57,7 +57,9 @@ func observe(ctx context.Context, event change.Event) error {
 		}
 	} else if kind, action, moves := lifecycleOf(event.Type); moves && event.Record != nil && event.Record.Type == kind {
 		if action == purgedAction || action == deletedAction {
-			err = inTransaction(ctx, func(tx *database.Tx) error { return forget(ctx, tx, *event.Record, action == purgedAction) })
+			err = inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
+				return forget(ctx, tx, *event.Record, action == purgedAction)
+			})
 		} else {
 			touched.add(kind, event.Record.ID)
 		}
@@ -71,7 +73,7 @@ func observe(ctx context.Context, event change.Event) error {
 	return recalculateTouched(ctx, slices.DeleteFunc(known, func(model Model) bool { return !model.Active }), touched)
 }
 
-func inTransaction(ctx context.Context, work func(*database.Tx) error) error {
+func inTransaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -295,7 +297,7 @@ func (m *Model) score(ctx context.Context, entity *record.Entity, ids []string, 
 			computed = append(computed, nil)
 		}
 	}
-	return inTransaction(ctx, func(tx *database.Tx) error { return m.persist(ctx, tx, ids, computed) })
+	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error { return m.persist(ctx, tx, ids, computed) })
 }
 
 func (m *Model) persist(ctx context.Context, tx *database.Tx, ids []string, computed []*result) error {

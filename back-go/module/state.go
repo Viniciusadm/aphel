@@ -33,8 +33,12 @@ func (s *State) Enabled(key string) bool {
 }
 
 type cache struct {
-	mutex   sync.Mutex
+	sync.Mutex
 	current *State
+}
+
+func (c *cache) usable() bool {
+	return c.current != nil && time.Since(c.current.loaded) < stateLifetime
 }
 
 var states = tenant.NewLocal(func() *cache { return &cache{} })
@@ -42,13 +46,12 @@ var states = tenant.NewLocal(func() *cache { return &cache{} })
 type PermissionSource func(context.Context, *database.DB) ([]access.Definition, error)
 
 func (a *App) State(ctx context.Context) (*State, error) {
-	known, err := states.In(ctx)
+	known, err := tenant.Hold(ctx, states, (*cache).usable)
 	if err != nil {
 		return nil, err
 	}
-	known.mutex.Lock()
-	defer known.mutex.Unlock()
-	if known.current != nil && time.Since(known.current.loaded) < stateLifetime {
+	defer known.Unlock()
+	if known.usable() {
 		return known.current, nil
 	}
 	loaded, err := a.load(ctx)
@@ -61,9 +64,9 @@ func (a *App) State(ctx context.Context) (*State, error) {
 
 func Changed(ctx context.Context) {
 	if known, err := states.In(ctx); err == nil {
-		known.mutex.Lock()
+		known.Lock()
 		known.current = nil
-		known.mutex.Unlock()
+		known.Unlock()
 	}
 }
 

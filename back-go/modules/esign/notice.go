@@ -99,7 +99,7 @@ func notice(ctx context.Context, input noticeInput) (noticeResult, error) {
 	digest := sha256.Sum256([]byte(found.Provider + ":" + input.EventID))
 	receipt := hex.EncodeToString(digest[:])
 	if input.Kind == nil {
-		return noticeResult{resultIgnored}, transact(ctx, func(tx *database.Tx) error {
+		return noticeResult{resultIgnored}, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 			_, err := receive(ctx, tx, receipt, nil, input.Event)
 			return err
 		})
@@ -154,7 +154,7 @@ func (r *request) apply(ctx context.Context, input *noticeInput, receipt string)
 		}
 		attaches = settings.Flag(attachSetting)
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		fresh, err := receive(ctx, tx, receipt, &r.ID, input.Event)
 		if result = resultDuplicate; err != nil || !fresh {
 			return err

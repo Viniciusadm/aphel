@@ -232,7 +232,7 @@ func createTemplate(ctx context.Context, request NewTemplate) (*Template, error)
 		return nil, err
 	}
 	templates.Touch(added, clock.Now(), true)
-	return added, transact(ctx, func(tx *database.Tx) error {
+	return added, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := templates.Insert(ctx, tx, added); err != nil {
 			return err
 		}
@@ -313,7 +313,7 @@ func updateTemplate(ctx context.Context, id string, request TemplateChanges) (*T
 	}
 	updated.UpdatedBy = &scope.UserID
 	templates.Touch(&updated, clock.Now(), false)
-	return &updated, transact(ctx, func(tx *database.Tx) error {
+	return &updated, transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := templates.Update(ctx, tx, &updated); err != nil {
 			return err
 		}
@@ -329,7 +329,7 @@ func deleteTemplate(ctx context.Context, id string) error {
 	if _, err := requireWriter(ctx, current.Scope); err != nil {
 		return err
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := templates.Delete(ctx, tx, current); err != nil {
 			return err
 		}

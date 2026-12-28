@@ -22,7 +22,7 @@ func (r *restoring) write(ctx context.Context, entities []*record.Entity, sets [
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for index := range configSources {
 			if err := r.fallbacks(ctx, tx, &configSources[index]); err != nil {
 				return err

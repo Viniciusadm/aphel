@@ -109,7 +109,7 @@ func (d *document) delivered(ctx context.Context, customer, ip *string, more map
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := deliveryTable.Insert(ctx, tx, &delivery{
 			ID: clock.NewID(), DocumentID: d.ID, RecordType: d.RecordType, RecordID: d.RecordID, FileName: d.Name, UserID: by, Customer: customer,
 			IP: cut(ip, longestIP), At: offsetTime{clock.Moment{Time: clock.Now()}},

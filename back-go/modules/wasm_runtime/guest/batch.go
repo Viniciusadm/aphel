@@ -57,7 +57,7 @@ func apply(ctx context.Context, mutations []Mutation) ([]string, error) {
 		return nil, err
 	}
 	ids := make([]string, 0, len(mutations))
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for index := range mutations {
 			id, err := mutations[index].apply(ctx, tx, ids)
 			if err != nil {

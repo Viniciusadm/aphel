@@ -64,6 +64,9 @@ func remembered[T any](ctx context.Context, kind string, place func(*catalog) ma
 	if err != nil {
 		return none, err
 	}
+	if database.Inside(ctx) != nil {
+		return loaded, nil
+	}
 	known.mutex.Lock()
 	defer known.mutex.Unlock()
 	if known.generation == generation {

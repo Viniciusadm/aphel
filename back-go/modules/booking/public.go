@@ -245,7 +245,7 @@ func move(ctx context.Context, token, written string) (*publicBooking, error) {
 	known.StartsAt, known.EndsAt = clock.Moment{Time: at}, clock.Moment{Time: at.Add(minutes(t.Duration))}
 	known.UpdatedAt = clock.Moment{Time: clock.Now()}
 	known.Revision++
-	if err := transaction(ctx, func(tx *database.Tx) error {
+	if err := transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := t.reserve(ctx, tx, available[0], at, known.ID); err != nil {
 			return err
 		}

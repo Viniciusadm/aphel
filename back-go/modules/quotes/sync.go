@@ -167,7 +167,7 @@ func changeDeal(ctx context.Context, id string, values record.Values) error {
 }
 
 func (q *quote) finish(ctx context.Context, synced bool, failure *syncFailure) error {
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		locked, err := lock(ctx, tx, q.ID)
 		if fault.Is(err, "quote_not_found") {
 			return nil
@@ -213,7 +213,7 @@ func expireAll(ctx context.Context, _ jobs.Reserved) error {
 }
 
 func expire(ctx context.Context, id string, day clock.Day) error {
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		locked, err := lock(ctx, tx, id)
 		if fault.Is(err, "quote_not_found") {
 			return nil
@@ -267,7 +267,7 @@ func applyApproval(ctx context.Context, event change.Event) error {
 	if err != nil || next == "" {
 		return err
 	}
-	return transaction(ctx, func(tx *database.Tx) error {
+	return transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		locked, err := lock(ctx, tx, known.ID)
 		if err != nil || locked.Status != pending {
 			return err

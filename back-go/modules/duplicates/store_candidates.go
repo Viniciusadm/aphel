@@ -133,7 +133,7 @@ func settle(ctx context.Context, stale []string, changed []waiting) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if len(stale) > 0 {
 			if _, err := database.Run(ctx, tx, database.NewStatement("DELETE FROM duplicate_candidates WHERE status = 'pending' AND id IN ").AddList(stale)); err != nil {
 				return err

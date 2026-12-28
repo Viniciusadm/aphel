@@ -242,7 +242,7 @@ func saveVectors(ctx context.Context, collection, group, model string, kept, wri
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := forgetOthers(ctx, tx, collection, group, kept); err != nil {
 			return err
 		}

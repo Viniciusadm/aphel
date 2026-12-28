@@ -237,7 +237,7 @@ func chooseVisibility(ctx context.Context, id string, written *string) (*Detail,
 	if valueOf(chosen) == valueOf(thread.chosen) {
 		return getThread(ctx, id)
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveVisibility(ctx, tx, thread.ID, chosen); err != nil {
 			return err
 		}
@@ -325,7 +325,7 @@ func addLink(ctx context.Context, threadID, kind, id string) (*Detail, error) {
 		}
 		moved.Old = known.Origin
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := linkThread(ctx, tx, thread.ID, subject, manual, clock.Now()); err != nil {
 			return err
 		}
@@ -347,7 +347,7 @@ func removeLink(ctx context.Context, threadID, kind, id string) error {
 	if known == nil {
 		return missing
 	}
-	return transact(ctx, func(tx *database.Tx) error {
+	return transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		removed, err := unlinkThread(ctx, tx, thread.ID, subject)
 		if err == nil && !removed {
 			err = missing

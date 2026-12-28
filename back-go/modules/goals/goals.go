@@ -357,7 +357,7 @@ func purgeOrphans(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		orphans, err := lockOrphans(ctx, tx)
 		if err != nil {
 			return err

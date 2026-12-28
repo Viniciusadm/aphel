@@ -242,7 +242,7 @@ func join(ctx context.Context, kind, id, relation, writtenTarget string, linked 
 	if linked {
 		apply = add
 	}
-	err = s.db.Transaction(ctx, func(tx *database.Tx) error {
+	err = s.db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if done, err = apply(ctx, tx, end, target, from, to); err != nil || !done {
 			return err
 		}

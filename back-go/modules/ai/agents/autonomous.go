@@ -177,7 +177,7 @@ func (p *followUpPayload) retry(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error { return p.enqueue(ctx, tx, busyDelay) })
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return p.enqueue(ctx, tx, busyDelay) })
 }
 
 func eventDetail(event string) string {
@@ -205,7 +205,7 @@ func SweepWaits(ctx context.Context, _ jobs.Reserved) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		stale, err := staleWaits(ctx, tx)
 		if err != nil {
 			return err

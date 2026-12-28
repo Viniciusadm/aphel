@@ -94,7 +94,7 @@ func saveLink(ctx context.Context, user, chat string, chatName *string, now time
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.Exec(ctx, tx, "DELETE FROM assistant_links WHERE chat_id = ? OR user_id = ?", chat, user); err != nil {
 			return err
 		}
@@ -143,7 +143,7 @@ func saveCode(ctx context.Context, hash, user string, expires time.Time) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.Exec(ctx, tx, "DELETE FROM assistant_link_codes WHERE user_id = ? OR expires_at < ?", user, clock.Now()); err != nil {
 			return err
 		}
@@ -157,7 +157,7 @@ func takeCode(ctx context.Context, hash string, now time.Time) (owner *string, e
 	if err != nil {
 		return nil, err
 	}
-	return owner, db.Transaction(ctx, func(tx *database.Tx) error {
+	return owner, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		owner, err = database.First(ctx, tx, database.Value[string], "SELECT user_id FROM assistant_link_codes WHERE code_hash = ? AND expires_at > ? FOR UPDATE", hash, now)
 		if err == nil {
 			_, err = database.Exec(ctx, tx, "DELETE FROM assistant_link_codes WHERE code_hash = ?", hash)
@@ -173,7 +173,7 @@ func openProposal(ctx context.Context, link string, made *proposal, expires time
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if _, err := database.Exec(ctx, tx, cancelOpen, link); err != nil {
 			return err
 		}
@@ -193,7 +193,7 @@ func settle(ctx context.Context, id, link, status string, now time.Time) (made *
 	if err != nil {
 		return nil, err
 	}
-	return made, db.Transaction(ctx, func(tx *database.Tx) error {
+	return made, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		made, err = database.First(ctx, tx, func(row database.Row) (found proposal, err error) {
 			var input []byte
 			err = row.Scan(&found.id, &found.tool, &input)

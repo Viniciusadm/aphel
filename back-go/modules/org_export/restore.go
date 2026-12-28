@@ -133,7 +133,7 @@ func found(ctx context.Context, content *manifest, owner *member, modules []*mod
 		return err
 	}
 	ctx = access.With(unaddressed(ctx), access.NewScope(owner.ID, access.AdminRole, nil))
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		founder := installer.Owner{ID: owner.ID, Email: email, Name: strings.TrimSpace(owner.Name), Password: *owner.Password}
 		if err := installer.Found(ctx, tx, name, chosen, founder); err != nil {
 			return err
@@ -262,7 +262,7 @@ func (r *restoring) mapMembers(ctx context.Context) error {
 		return err
 	}
 	now := clock.Now()
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, one := range added {
 			if err := one.insert(ctx, tx, now); err != nil {
 				return err

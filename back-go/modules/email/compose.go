@@ -81,7 +81,7 @@ func sendAs(ctx context.Context, senderID string, command *contract.Send) (*Mess
 		return nil, err
 	}
 	var id string
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		id, err = wanted.enqueue(ctx, tx)
 		return err
 	})

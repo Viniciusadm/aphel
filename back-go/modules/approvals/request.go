@@ -325,7 +325,7 @@ func submitRequest(ctx context.Context, sent *submission) (*submitted, error) {
 		wanted.TargetID = &id
 	}
 	var outcome *approvals.Outcome
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		outcome, err = submit(ctx, tx, wanted, httpapi.Trimmed(sent.PolicyKey))
 		return err
 	})

@@ -167,7 +167,7 @@ func updateGuidance(ctx context.Context, stageID string, expected *time.Time, re
 	if len(changes) == 0 && current.text != nil {
 		return current.view(), nil
 	}
-	return proposed.view(), transaction(ctx, func(tx *database.Tx) error {
+	return proposed.view(), transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := current.store(ctx, tx, proposed); err != nil {
 			return err
 		}

@@ -46,7 +46,7 @@ func consume(ctx context.Context, provider, state string) (*sso.State, error) {
 		return nil, err
 	}
 	var kept *keptState
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		kept, err = database.First(ctx, tx, func(row database.Row) (one keptState, err error) {
 			return one, row.Scan(&one.id, &one.state.Purpose, &one.state.Nonce, &one.state.Verifier, &one.state.UserID, &one.state.Redirect, &one.expires)
 		}, "SELECT id, purpose, nonce, code_verifier, user_id, redirect_path, expires_at FROM sso_oauth_states WHERE provider_key = ? AND state_hash = ? FOR UPDATE", provider, oauth.Hash(state))

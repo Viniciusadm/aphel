@@ -146,7 +146,7 @@ func setCurrencies(ctx context.Context, request currenciesRequest) (*settingsVie
 	if len(added)+len(removed) == 0 {
 		return settings(ctx)
 	}
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		for _, code := range added {
 			if err := enable(ctx, tx, code, &scope.UserID, clock.Now()); err != nil {
 				return err
@@ -171,7 +171,7 @@ func setCurrencies(ctx context.Context, request currenciesRequest) (*settingsVie
 	return settings(ctx)
 }
 
-func transaction(ctx context.Context, work func(*database.Tx) error) error {
+func transaction(ctx context.Context, work func(context.Context, *database.Tx) error) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
@@ -207,7 +207,7 @@ func updateProvider(ctx context.Context, request providerRequest) (*settingsView
 	if len(changes) == 0 {
 		return settings(ctx)
 	}
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := saveProvider(ctx, tx, chosen, scope); err != nil {
 			return err
 		}

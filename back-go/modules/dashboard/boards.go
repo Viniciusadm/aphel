@@ -292,7 +292,7 @@ func saveBoard(ctx context.Context, id string, request boardRequest) (*Board, er
 	if err != nil {
 		return nil, err
 	}
-	return board, db.Transaction(ctx, func(tx *database.Tx) error {
+	return board, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		refused, err := writeBoard(ctx, tx, board, id == "")
 		if err != nil || refused != "" {
 			return cmp.Or(err, refused.failure())
@@ -328,7 +328,7 @@ func removeBoard(ctx context.Context, written string) error {
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
+	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		if err := deleteBoard(ctx, tx, id); err != nil {
 			return err
 		}

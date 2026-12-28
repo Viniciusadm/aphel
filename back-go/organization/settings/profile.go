@@ -88,7 +88,7 @@ func updateProfile(ctx context.Context, wanted profileUpdate) (*organization.Pro
 	if err != nil {
 		return nil, err
 	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error { return saveProfile(ctx, tx, current, next, changes) })
+	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error { return saveProfile(ctx, tx, current, next, changes) })
 	if err != nil {
 		return nil, err
 	}

@@ -152,7 +152,7 @@ func redeemToken(ctx context.Context, digest string, purpose tokenPurpose) (stri
 		return "", err
 	}
 	var customer string
-	return customer, db.Transaction(ctx, func(tx *database.Tx) error {
+	return customer, db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		found, err := database.First(ctx, tx, database.Value[string], "SELECT customer_id"+liveToken+" FOR UPDATE", digest, purpose)
 		if err != nil || found == nil {
 			return err

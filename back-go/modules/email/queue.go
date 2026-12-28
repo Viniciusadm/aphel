@@ -188,7 +188,7 @@ func cancel(ctx context.Context, written string) (*Message, error) {
 			return nil, noEmail()
 		}
 	}
-	err = transact(ctx, func(tx *database.Tx) error {
+	err = transact(ctx, func(ctx context.Context, tx *database.Tx) error {
 		moved, err := moveStatus(ctx, tx, message.ID, scheduled, cancelled)
 		if err == nil && !moved {
 			err = fault.New(fault.Conflict, codeNotCancellable, "only scheduled e-mails that were not sent yet can be cancelled")

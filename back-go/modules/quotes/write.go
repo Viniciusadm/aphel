@@ -447,7 +447,7 @@ func newVersion(ctx context.Context, written string) (string, error) {
 		return "", fault.New(fault.Conflict, codeAccepted, "the quote was already accepted")
 	}
 	var created string
-	err = transaction(ctx, func(tx *database.Tx) error {
+	err = transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		registry, err := module.Registry(ctx)
 		if err != nil {
 			return err
