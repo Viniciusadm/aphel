@@ -83,6 +83,23 @@ func pointed(count *int) int {
 	return *count
 }
 
+func AttachedTo(ctx context.Context, kind string, ids []string) (map[string][]File, error) {
+	byRecord := map[string][]File{}
+	if len(ids) == 0 {
+		return byRecord, nil
+	}
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	found, err := database.All(ctx, db, scanAttachment,
+		attachmentQuery+"a.record_type = ? AND a.record_id IN ("+database.Marks(len(ids))+") ORDER BY a.created_at DESC, a.id DESC", append([]any{kind}, database.Arguments(ids)...)...)
+	for _, attachment := range found {
+		byRecord[attachment.RecordID] = append(byRecord[attachment.RecordID], attachment.File)
+	}
+	return byRecord, err
+}
+
 func AttachedRecords(ctx context.Context, fileID string) ([]change.Ref, error) {
 	db, err := tenant.DB(ctx)
 	if err != nil {

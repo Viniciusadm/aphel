@@ -382,3 +382,12 @@ func ResetAppPath(ctx context.Context) (string, error) {
 	}
 	return saved.AppBaseURL(), nil
 }
+
+func SaveExtension(ctx context.Context, key string, value any) error {
+	var plain any
+	if err := payload.Convert(value, &plain); err != nil {
+		return err
+	}
+	_, err := update(ctx, configUpdate{Extensions: payload.Rest{key: plain}})
+	return err
+}

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"aphel/change"
 	"aphel/httpapi"
 	"aphel/identity"
 	"aphel/installer"
@@ -33,9 +34,15 @@ func (s *Server) Handler() http.Handler {
 	router.Handle(http.MethodGet, "/_aphel/health", http.HandlerFunc(Health))
 	router.Handle(http.MethodGet, "/_aphel/health/ready", httpapi.Handler(system.Ready))
 	router.Handle(http.MethodGet, "/_aphel/metrics", httpapi.Handler(responses.Expose))
-	var handler http.Handler = idempotent{gate, router}
+	var handler http.Handler = idempotent{gate, s.visited(router)}
 	handler = SameSite(gate.Remember(handler))
 	return crossOrigin(tokenLimited(handler))
+}
+
+func (s *Server) visited(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r.WithContext(change.With(r.Context(), change.Circumstances{IP: s.Proxies.ClientIP(r)})))
+	})
 }
 
 func Alone(app *module.App, current *tenant.Tenant, next http.Handler) http.Handler {
