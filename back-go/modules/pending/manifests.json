@@ -284,56 +284,6 @@
 			}
 		]
 	},
-	"catalog_items": {
-		"description": "Catalog of products and services",
-		"tables": [
-			"products"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create products",
-				"file": "0001_create_products.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "catalog_items.read",
-				"roles": [
-					"admin",
-					"manager",
-					"member"
-				],
-				"reach": "organization"
-			},
-			{
-				"permission": "catalog_items.export",
-				"roles": [
-					"admin",
-					"manager"
-				],
-				"reach": "organization"
-			},
-			{
-				"permission": "catalog_items.create",
-				"roles": [
-					"admin"
-				]
-			},
-			{
-				"permission": "catalog_items.update",
-				"roles": [
-					"admin"
-				]
-			},
-			{
-				"permission": "catalog_items.delete",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"dashboard": {
 		"description": "Home dashboard: widget catalog and data, per-user layout, the organization default layout and named boards for TVs and rooms",
 		"migrations": [

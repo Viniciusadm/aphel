@@ -1,0 +1,655 @@
+{
+  "name": "catalog_items",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Equipe",
+        "permissions": [
+          {
+            "permission": "catalog_items.read",
+            "scope": "own"
+          },
+          {
+            "permission": "catalog_items.create",
+            "scope": "own"
+          },
+          {
+            "permission": "catalog_items.update",
+            "scope": "own"
+          },
+          {
+            "permission": "catalog_items.delete",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "own": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{own}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "catalog_items.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "carla@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "carla": "data.id",
+        "carla_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{carla_token}}",
+        "display_name": "Carla",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/catalog_items.item",
+      "expect": 201,
+      "body": {
+        "key": "brand",
+        "label": "Marca",
+        "field_type": "text"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/catalog_items.item",
+      "expect": 201,
+      "body": {
+        "key": "weight",
+        "label": "Peso",
+        "field_type": "number"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/catalog_items.item",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/catalog_items.item",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 422,
+      "body": {
+        "name": " "
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 422,
+      "body": {
+        "name": "A",
+        "recurrence": "weekly"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 422,
+      "body": {
+        "name": "A",
+        "is_active": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 422,
+      "body": {
+        "name": "A",
+        "code": 3
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 422,
+      "body": {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "code": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "price": "-1",
+        "currency": "REAL",
+        "unit": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "term_months": 0,
+        "recurrence": "monthly",
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "custom_fields": {
+          "zz": 1,
+          "weight": "x"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 422,
+      "body": {
+        "name": "A",
+        "price": "abc",
+        "term_months": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": " Consultoria ",
+        "code": " CONS-01 ",
+        "description": "Texto",
+        "price": "1500.005",
+        "currency": "usd",
+        "unit": "hora",
+        "recurrence": "monthly",
+        "term_months": 12,
+        "custom_fields": {
+          "brand": "X",
+          "weight": 2.5
+        }
+      },
+      "save": {
+        "a": "data.id",
+        "va": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Peça",
+        "price": 10,
+        "term_months": "6"
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 422,
+      "body": {
+        "name": "Outra",
+        "code": "CONS-01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Nula",
+        "code": null,
+        "price": null,
+        "currency": null,
+        "recurrence": null,
+        "is_active": null,
+        "unit": ""
+      },
+      "save": {
+        "c": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Anual",
+        "recurrence": "yearly",
+        "price": 99.9,
+        "is_active": false,
+        "zz": 1
+      },
+      "save": {
+        "d": "data.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 403,
+      "body": {
+        "name": "B"
+      }
+    },
+    {
+      "as": "carla",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 403,
+      "body": {
+        "name": "B"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/catalog-items",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/catalog-items/x",
+      "expect": 403
+    },
+    {
+      "as": "carla",
+      "method": "GET",
+      "path": "/api/v1/catalog-items",
+      "expect": 200
+    },
+    {
+      "as": "carla",
+      "method": "GET",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "carla",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 403,
+      "body": {
+        "name": "x"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items?sort=-price&per_page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items?q=cons",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items?search=pe%C3%A7a",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items?filter[is_active][eq]=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items?filter[recurrence][in]=monthly,yearly",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items?filter[price][gte]=100",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items?filter[brand][eq]=X",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items?sort=zz",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items?filter[zz][eq]=1",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 200,
+      "body": {
+        "name": "Consultoria"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 422,
+      "body": {
+        "name": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 409,
+      "body": {
+        "name": "y"
+      },
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 200,
+      "body": {
+        "name": "Consultoria mensal",
+        "price": "1600",
+        "currency": null
+      },
+      "headers": {
+        "If-Match": "{{va}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 200,
+      "body": {
+        "recurrence": "none"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 200,
+      "body": {
+        "term_months": 3
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 422,
+      "body": {
+        "recurrence": "quarterly",
+        "term_months": 601
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 200,
+      "body": {
+        "price": null,
+        "is_active": false,
+        "custom_fields": {
+          "brand": null
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{b}}",
+      "expect": 422,
+      "body": {
+        "code": "CONS-01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{b}}",
+      "expect": 200,
+      "body": {
+        "code": "PEC"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 200,
+      "body": {
+        "code": "CONS-01"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/catalog_items.item/records?per_page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/entities/catalog_items.item/records/{{a}}",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/entities/catalog_items.item/records/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/catalog_items.item/records",
+      "expect": 201,
+      "body": {
+        "name": "Genérico",
+        "price": "5"
+      },
+      "save": {
+        "e": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/catalog_items.item/records/{{e}}",
+      "expect": 200,
+      "body": {
+        "price": 7.25
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/entities/catalog_items.item/records/{{e}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/catalog_items.item/records",
+      "expect": 422,
+      "body": {
+        "name": "",
+        "price": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items/{{a}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/catalog-items",
+      "expect": 201,
+      "body": {
+        "name": "Reusa",
+        "code": "CONS-01"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/catalog-items",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

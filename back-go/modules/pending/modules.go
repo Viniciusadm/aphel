@@ -203,16 +203,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "catalog_items", Name: "Products", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "catalog_items.read", RecordScoped: true},
-			{Permission: "catalog_items.export", RecordScoped: true},
-			{Permission: "catalog_items.create", RecordScoped: true},
-			{Permission: "catalog_items.update", RecordScoped: true},
-			{Permission: "catalog_items.delete", RecordScoped: true},
-		},
-	},
-	{
 		Key: "pricing", Name: "Price lists", Required: false,
 		Requires: []string{"catalog_items"},
 		After:    []string{"organizations", "segments"},

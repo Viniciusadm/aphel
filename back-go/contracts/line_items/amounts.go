@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"aphel/payload"
+
 	"github.com/shopspring/decimal"
 )
 
@@ -84,6 +86,14 @@ func Round(value decimal.Decimal) decimal.Decimal { return value.Round(moneyDeci
 func NormalizeMoney(value decimal.Decimal) (decimal.Decimal, bool) {
 	amount := Round(value)
 	return amount, !amount.IsNegative() && amount.LessThan(moneyLimit)
+}
+
+func InputText(value any) string {
+	if text, ok := value.(string); ok || value == nil {
+		return strings.TrimSpace(text)
+	}
+	encoded, _ := payload.Encode(value)
+	return string(encoded)
 }
 
 func ParseMoney(written string) (decimal.Decimal, bool) {

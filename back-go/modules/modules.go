@@ -8,6 +8,7 @@ import (
 	"aphel/module"
 	"aphel/modules/business_calendar"
 	"aphel/modules/calendar"
+	"aphel/modules/catalog_items"
 	"aphel/modules/certificates"
 	"aphel/modules/config_packages"
 	"aphel/modules/connectors"
@@ -43,7 +44,7 @@ import (
 var scripts embed.FS
 
 func All() []module.Module {
-	declared := append(slices.Clone(pending.Modules), business_calendar.Module, calendar.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, customer_portal.Module, dependencies.Module, documents.Module, favorites.Module, followers.Module, formulas.Module, integrations.Module, knowledge.Module, media.Module, money.Module, notes.Module, notifications.Module, objects.Module, publication.Module, reminders.Module, saved_views.Module, search.Module, segments.Module, sso.Module, tagging.Module, tasks.Module, timeline.Module, validation_rules.Module, wasm_runtime.Module, workflow.Module)
+	declared := append(slices.Clone(pending.Modules), business_calendar.Module, calendar.Module, catalog_items.Module, certificates.Module, config_packages.Module, connectors.Module, core.Module, customer_portal.Module, dependencies.Module, documents.Module, favorites.Module, followers.Module, formulas.Module, integrations.Module, knowledge.Module, media.Module, money.Module, notes.Module, notifications.Module, objects.Module, publication.Module, reminders.Module, saved_views.Module, search.Module, segments.Module, sso.Module, tagging.Module, tasks.Module, timeline.Module, validation_rules.Module, wasm_runtime.Module, workflow.Module)
 	for index := range declared {
 		declared[index].Migrations = slices.Clone(declared[index].Migrations)
 		for step := range declared[index].Migrations {
