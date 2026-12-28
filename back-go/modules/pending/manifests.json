@@ -278,68 +278,6 @@
 			}
 		]
 	},
-	"microsoft": {
-		"description": "Sign-in with a Microsoft account (Entra ID), meeting sync with Outlook and Outlook mailboxes",
-		"settings": [
-			{
-				"key": "tenant",
-				"label": "Tenant (locatário)",
-				"help": "ID do diretório (GUID) para aceitar só a sua empresa, ou organizations para qualquer conta corporativa",
-				"type": "text",
-				"default": "organizations"
-			},
-			{
-				"key": "client_id",
-				"label": "Client ID",
-				"help": "Identificador do aplicativo cadastrado no provedor",
-				"type": "text",
-				"required": true
-			},
-			{
-				"key": "client_secret",
-				"label": "Client secret",
-				"help": "Segredo do aplicativo; fica cifrado e nunca é exibido de novo",
-				"type": "secret",
-				"required": true
-			},
-			{
-				"key": "domains",
-				"label": "Domínios de e-mail",
-				"help": "Domínios que entram pelo login único, separados por vírgula (ex.: empresa.com.br). Vazio = o botão não aparece no login",
-				"type": "long_text"
-			},
-			{
-				"key": "require_sso",
-				"label": "Exigir login único",
-				"help": "Recusa o login por senha de e-mails desses domínios",
-				"type": "boolean",
-				"default": false
-			},
-			{
-				"key": "meeting_type",
-				"label": "Tipo de atividade das reuniões",
-				"help": "Chave do tipo de atividade usado para reuniões sincronizadas (padrão: meeting)",
-				"type": "text",
-				"default": "meeting"
-			},
-			{
-				"key": "import_scope",
-				"label": "Eventos importados da agenda",
-				"type": "select",
-				"default": "with_contacts",
-				"options": [
-					{
-						"value": "with_contacts",
-						"label": "Só eventos com algum contato do CRM"
-					},
-					{
-						"value": "all",
-						"label": "Todos os eventos com horário"
-					}
-				]
-			}
-		]
-	},
 	"booking": {
 		"description": "Booking links: availability, meeting types, team links and the public booking page",
 		"tables": [

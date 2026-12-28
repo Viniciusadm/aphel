@@ -145,13 +145,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "microsoft", Name: "Microsoft", Required: false,
-		Requires: []string{"sso"},
-		Permissions: []access.Definition{
-			{Permission: "microsoft.calendar_sync", RecordScoped: true},
-		},
-	},
-	{
 		Key: "esign", Name: "Electronic signature", Required: false,
 		After: []string{"tasks"},
 		Permissions: []access.Definition{
