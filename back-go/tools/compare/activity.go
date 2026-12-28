@@ -21,12 +21,53 @@ var tuples = regexp.MustCompile(`\(\?\)(?:\s*,\s*\(\?\))+`)
 
 const dispatchRequest = "(request to dispatch events)"
 
-func startLogging(ctx context.Context, db *sql.DB) error {
-	return executeAll(ctx, db, "SET GLOBAL log_output = 'TABLE'", "SET GLOBAL general_log = ON")
+const logLock = "statement-log:"
+
+type StatementLog struct {
+	db     *sql.DB
+	holder *sql.Conn
+	since  string
 }
 
-func stopLogging(ctx context.Context, db *sql.DB) error {
-	return executeAll(ctx, db, "SET GLOBAL general_log = OFF", "TRUNCATE mysql.general_log")
+func startLogging(ctx context.Context, db *sql.DB, name string) (*StatementLog, error) {
+	holder, err := db.Conn(ctx)
+	if err != nil {
+		return nil, err
+	}
+	log := &StatementLog{db: db, holder: holder}
+	if _, err := holder.ExecContext(ctx, "DO GET_LOCK(?, 0)", logLock+name); err != nil {
+		return nil, err
+	}
+	return log, executeAll(ctx, db, "SET GLOBAL log_output = 'TABLE'", "SET GLOBAL general_log = ON")
+}
+
+func (l *StatementLog) shared(ctx context.Context) (shared bool, err error) {
+	err = l.db.QueryRowContext(ctx, "SELECT COUNT(*) > 1 FROM performance_schema.metadata_locks WHERE object_type = 'USER LEVEL LOCK' AND object_name LIKE ?", logLock+"%").Scan(&shared)
+	return shared, err
+}
+
+func (l *StatementLog) restart(ctx context.Context) error {
+	shared, err := l.shared(ctx)
+	if err == nil && !shared {
+		err = executeAll(ctx, l.db, "TRUNCATE mysql.general_log")
+	}
+	if err != nil {
+		return err
+	}
+	return l.db.QueryRowContext(ctx, "SELECT CAST(NOW(6) AS CHAR)").Scan(&l.since)
+}
+
+func (l *StatementLog) stop(ctx context.Context) error {
+	defer l.holder.Close()
+	shared, err := l.shared(ctx)
+	if err == nil && !shared {
+		err = executeAll(ctx, l.db, "SET GLOBAL general_log = OFF", "TRUNCATE mysql.general_log")
+	}
+	if err != nil {
+		return err
+	}
+	_, err = l.holder.ExecContext(ctx, "DO RELEASE_ALL_LOCKS()")
+	return err
 }
 
 func executeAll(ctx context.Context, db *sql.DB, statements ...string) error {
@@ -38,9 +79,9 @@ func executeAll(ctx context.Context, db *sql.DB, statements ...string) error {
 	return nil
 }
 
-func readStatements(ctx context.Context, db *sql.DB, user string) (map[string]int64, error) {
+func (l *StatementLog) read(ctx context.Context, user string) (map[string]int64, error) {
 	statements := map[string]int64{}
-	err := query(ctx, db, func(rows *sql.Rows) error {
+	err := query(ctx, l.db, func(rows *sql.Rows) error {
 		var statement string
 		if err := rows.Scan(&statement); err != nil {
 			return err
@@ -48,7 +89,7 @@ func readStatements(ctx context.Context, db *sql.DB, user string) (map[string]in
 		statements[normalize(statement)]++
 		return nil
 	}, `SELECT COALESCE(CONVERT(argument USING utf8mb4), '(binary)') FROM mysql.general_log
-		WHERE command_type IN ('Execute', 'Query') AND argument NOT LIKE 'SET %' AND user_host LIKE CONCAT(?, '[%')`, user)
+		WHERE command_type IN ('Execute', 'Query') AND argument NOT LIKE 'SET %' AND user_host LIKE CONCAT(?, '[%') AND event_time >= ?`, user, l.since)
 	return statements, err
 }
 
@@ -60,13 +101,13 @@ func normalize(statement string) string {
 	return tuples.ReplaceAllString(lists.ReplaceAllString(statement, "?"), "(?)")
 }
 
-func readActivity(ctx context.Context, db *sql.DB, schema, user string) (Activity, error) {
+func (l *StatementLog) activity(ctx context.Context, schema, user string) (Activity, error) {
 	activity := Activity{writes: map[string]int64{}}
 	var err error
-	if activity.statements, err = readStatements(ctx, db, user); err != nil {
+	if activity.statements, err = l.read(ctx, user); err != nil {
 		return activity, err
 	}
-	err = query(ctx, db, func(rows *sql.Rows) error {
+	err = query(ctx, l.db, func(rows *sql.Rows) error {
 		var table string
 		var writes, reads int64
 		if err := rows.Scan(&table, &writes, &reads); err != nil {

@@ -137,7 +137,7 @@ func readForm(r *http.Request, limit int64) (form, error) {
 			break
 		}
 		if err != nil {
-			return read, invalidPart(err)
+			return read, InvalidPart(err)
 		}
 		switch name := part.FormName(); {
 		case name == "file" && !read.sent:
@@ -194,7 +194,7 @@ func PartText(part *multipart.Part, limit int64) (*string, error) {
 	return &text, nil
 }
 
-func invalidPart(err error) error {
+func InvalidPart(err error) error {
 	problem := "failed to read headers"
 	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
 		problem = "incomplete multipart stream"

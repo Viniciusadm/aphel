@@ -334,27 +334,6 @@
 			}
 		]
 	},
-	"connectors": {
-		"description": "Agents installed on the organization's own computers: watched folders whose files go to the modules and plugins that receive them, and queries on local data sources (such as an on-premises ERP database) that plugins ask for",
-		"tables": [
-			"connectors",
-			"connector_folders",
-			"connector_files",
-			"connector_requests"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create local connectors",
-				"file": "0001_create_connectors.sql"
-			},
-			{
-				"version": 2,
-				"description": "file what agents read into folders",
-				"file": "0002_folder_filing.sql"
-			}
-		]
-	},
 	"dashboard": {
 		"description": "Home dashboard: widget catalog and data, per-user layout, the organization default layout and named boards for TVs and rooms",
 		"migrations": [

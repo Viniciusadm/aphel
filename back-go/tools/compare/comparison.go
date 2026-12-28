@@ -26,6 +26,7 @@ var calibrationPaths = []string{"/api/v1/auth/me", "/api/v1/people", "/api/v1/de
 
 type Comparison struct {
 	db       *sql.DB
+	log      *StatementLog
 	sides    [2]*Side
 	matcher  *Matcher
 	idle     map[string]bool
@@ -73,7 +74,7 @@ func newComparison(ctx context.Context, db *sql.DB, options Options) (*Compariso
 		return side.start(ctx)
 	})
 	if err == nil {
-		err = startLogging(ctx, db)
+		c.log, err = startLogging(ctx, db, c.sides[0].schema)
 	}
 	if err == nil {
 		err = c.observeIdle(ctx)
@@ -153,8 +154,10 @@ func (c *Comparison) both(work func(int, *Side) error) error {
 
 func (c *Comparison) stop() {
 	c.cancel()
-	if err := stopLogging(context.Background(), c.db); err != nil {
-		fmt.Println("não consegui desligar o registro de consultas:", err)
+	if c.log != nil {
+		if err := c.log.stop(context.Background()); err != nil {
+			fmt.Println("não consegui desligar o registro de consultas:", err)
+		}
 	}
 	for _, side := range c.sides {
 		side.stop()
@@ -174,7 +177,7 @@ func (s *Side) stop() {
 }
 
 func (c *Comparison) observeIdle(ctx context.Context) error {
-	if _, err := c.db.ExecContext(ctx, "TRUNCATE mysql.general_log"); err != nil {
+	if err := c.log.restart(ctx); err != nil {
 		return err
 	}
 	select {
@@ -183,7 +186,7 @@ func (c *Comparison) observeIdle(ctx context.Context) error {
 	case <-time.After(idleObservation):
 	}
 	for _, side := range c.sides {
-		statements, err := readStatements(ctx, c.db, side.server.User)
+		statements, err := c.log.read(ctx, side.server.User)
 		if err != nil {
 			return err
 		}
@@ -195,7 +198,7 @@ func (c *Comparison) observeIdle(ctx context.Context) error {
 }
 
 func (c *Comparison) observe(ctx context.Context, work func() error) (activity [2]Activity, err error) {
-	if _, err = c.db.ExecContext(ctx, "TRUNCATE mysql.general_log"); err != nil {
+	if err = c.log.restart(ctx); err != nil {
 		return activity, err
 	}
 	before, err := c.activity(ctx)
@@ -216,7 +219,7 @@ func (c *Comparison) observe(ctx context.Context, work func() error) (activity [
 func (c *Comparison) activity(ctx context.Context) (activity [2]Activity, err error) {
 	err = c.both(func(index int, side *Side) error {
 		var err error
-		activity[index], err = readActivity(ctx, c.db, side.schema, side.server.User)
+		activity[index], err = c.log.activity(ctx, side.schema, side.server.User)
 		return err
 	})
 	return activity, err
@@ -272,6 +275,9 @@ func (c *Comparison) request(ctx context.Context, step Step) ([]Difference, erro
 		c.elapsed[index] += reply.Elapsed
 		return err
 	})
+	if errors.Is(err, errUnknownVariable) && step.Expect < 0 {
+		return nil, nil
+	}
 	if errors.Is(err, errUnknownVariable) {
 		return []Difference{{"cenário", err.Error(), ""}}, nil
 	}
@@ -279,11 +285,14 @@ func (c *Comparison) request(ctx context.Context, step Step) ([]Difference, erro
 		return nil, err
 	}
 	left, right := replies[0], replies[1]
-	if left.Status != step.Expect {
+	if step.Expect > 0 && left.Status != step.Expect {
 		return []Difference{{"o cenário esperava", strconv.Itoa(step.Expect), strconv.Itoa(left.Status) + " " + string(left.Body)}}, nil
 	}
 	if left.Status != right.Status {
 		return []Difference{{"status", strconv.Itoa(left.Status), strconv.Itoa(right.Status) + " " + string(right.Body)}}, nil
+	}
+	if step.Expect < 0 && left.Status >= http.StatusBadRequest {
+		step.Save = nil
 	}
 	differences := compareBodies(c.matcher, left.Body, right.Body)
 	for _, name := range comparedHeaders {

@@ -20,6 +20,10 @@ const (
 	typeText = "text/plain"
 	typeCSV  = "text/csv"
 	typeXML  = "application/xml"
+
+	typeHTML    = "text/html"
+	typeMarkup  = "text/markup"
+	typeUnknown = "application/octet-stream"
 )
 
 func detect(content []byte, name string) string {
@@ -123,4 +127,23 @@ func extension(name string) string {
 		return ""
 	}
 	return name[at+1:]
+}
+
+func KindOf(content []byte, name string) string {
+	switch kind := detect(content, name); {
+	case strings.EqualFold(extension(name), "xml"):
+		return typeXML
+	case kind != refused:
+		return kind
+	case page(string(content)):
+		return typeHTML
+	case utf8.Valid(content) && markup(string(content)):
+		return typeMarkup
+	}
+	return typeUnknown
+}
+
+func page(text string) bool {
+	head := strings.ToLower(strings.TrimSpace(text[:min(len(text), sniffed)]))
+	return strings.HasPrefix(head, "<!doctype html") || strings.HasPrefix(head, "<html")
 }

@@ -194,9 +194,6 @@ var Modules = []module.Module{
 		Key: "integrations", Name: "Integrations", Required: false,
 	},
 	{
-		Key: "connectors", Name: "Local connectors", Required: false,
-	},
-	{
 		Key: "document_library", Name: "Document library", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "document_library.read", RecordScoped: true},
