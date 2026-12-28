@@ -13,6 +13,12 @@ type Moment struct{ time.Time }
 
 func (m Moment) MarshalJSON() ([]byte, error) { return []byte(`"` + Text(m.Time) + `"`), nil }
 
+type Instant struct{ time.Time }
+
+func (i Instant) MarshalJSON() ([]byte, error) {
+	return []byte(i.UTC().Format(`"2006-01-02T15:04:05.000000Z"`)), nil
+}
+
 func (m Moment) Value() (driver.Value, error) { return m.Time, nil }
 
 func (m *Moment) Scan(source any) error {

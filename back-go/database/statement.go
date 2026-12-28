@@ -2,7 +2,9 @@ package database
 
 import (
 	"context"
+	"fmt"
 	"strings"
+	"time"
 )
 
 type Statement struct {
@@ -18,6 +20,12 @@ func (s *Statement) Add(text string, arguments ...any) *Statement {
 	s.text.WriteString(text)
 	s.arguments = append(s.arguments, arguments...)
 	return s
+}
+
+func (s *Statement) String() string { return fmt.Sprintf("%s%#v", s.text.String(), s.arguments) }
+
+func (s *Statement) Append(other *Statement) *Statement {
+	return s.Add(other.text.String(), other.arguments...)
 }
 
 func (s *Statement) AddList(values []string) *Statement {
@@ -38,4 +46,22 @@ func SelectFirst[T any](ctx context.Context, q Querier, scan func(Row) (T, error
 
 func Run(ctx context.Context, q Querier, s *Statement) (int64, error) {
 	return Exec(ctx, q, s.text.String(), s.arguments...)
+}
+
+func (s *Statement) AddPeriod(column string, from, to *time.Time) *Statement {
+	if from != nil {
+		s.Add(" AND "+column+" >= ?", *from)
+	}
+	if to != nil {
+		s.Add(" AND "+column+" <= ?", *to)
+	}
+	return s
+}
+
+var likeEscapes = strings.NewReplacer("!", "!!", "%", "!%", "_", "!_")
+
+func Containing(text string) string { return "%" + likeEscapes.Replace(text) + "%" }
+
+func (s *Statement) AddLike(column, text string) *Statement {
+	return s.Add(column+" LIKE ? ESCAPE '!'", Containing(text))
 }

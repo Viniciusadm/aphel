@@ -12,6 +12,8 @@ func Mount(r *httpapi.Group) {
 	})
 	roleRoutes(r)
 	teamRoutes(r)
+	memberRoutes(r)
+	directoryRoutes(r)
 }
 
 func roleRoutes(r *httpapi.Group) {

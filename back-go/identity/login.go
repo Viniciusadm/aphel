@@ -10,7 +10,6 @@ import (
 	"aphel/auth"
 	"aphel/clock"
 	"aphel/database"
-	"aphel/fault"
 	"aphel/module"
 	"aphel/tenant"
 )
@@ -54,10 +53,9 @@ type account struct {
 	access    access.Stored
 }
 
-const accountStatement = "SELECT " + userColumns + ", u.password_hash, " + twoFactorColumns + ", " + access.Columns +
-	" FROM " + access.Tables + " WHERE u.email = ?"
+const accountStatement = "SELECT " + userColumns + ", u.password_hash, " + twoFactorColumns + ", " + access.Columns + " FROM " + access.Tables + " "
 
-func findAccount(ctx context.Context, email string) (*account, error) {
+func findAccount(ctx context.Context, rest string, arguments ...any) (*account, error) {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return nil, err
@@ -65,7 +63,7 @@ func findAccount(ctx context.Context, email string) (*account, error) {
 	return database.First(ctx, db, func(row database.Row) (found account, err error) {
 		targets := append(found.user.targets(), &found.password, &found.twoFactor.Enabled, &found.policy)
 		return found, row.Scan(append(targets, found.access.Targets()...)...)
-	}, accountStatement, email)
+	}, accountStatement+rest, arguments...)
 }
 
 type SignedIn struct {
@@ -75,21 +73,21 @@ type SignedIn struct {
 }
 
 func login(ctx context.Context, app *module.App, email, password string, client Client) (*SignedIn, error) {
-	try := attempt{lowerASCII(strings.TrimSpace(email)), client}
+	try := attempt{tidyEmail(email), client}
 	if err := try.ensureAllowed(ctx); err != nil {
 		return nil, err
 	}
-	found, err := findAccount(ctx, try.email)
+	found, err := findAccount(ctx, "WHERE u.email = ?", try.email)
 	if err != nil {
 		return nil, err
 	}
 	if reason := refusal(found, password); reason != "" {
-		event := SecurityEvent{Kind: loginFailed, Subject: try.email, Client: client, Metadata: map[string]any{"reason": reason}}
+		var userID *string
 		if found != nil {
-			event.UserID = &found.user.ID
+			userID = &found.user.ID
 		}
-		RecordSecurity(ctx, event)
-		return nil, fault.New(fault.Unauthorized, "", "invalid credentials")
+		try.failed(ctx, userID, reason)
+		return nil, invalidCredentials()
 	}
 	return signIn(ctx, app, found, client)
 }
@@ -99,7 +97,7 @@ func refusal(found *account, password string) string {
 	case found == nil:
 		auth.HashPassword(password)
 		return "unknown_account"
-	case found.password == nil:
+	case !found.hasPassword():
 		auth.HashPassword(password)
 		return "wrong_password"
 	case !auth.VerifyPassword(password, *found.password):
@@ -111,11 +109,16 @@ func refusal(found *account, password string) string {
 }
 
 func signIn(ctx context.Context, app *module.App, found *account, client Client) (*SignedIn, error) {
-	now := clock.Now()
-	if found.twoFactor.Enabled {
-		_, token, err := startSession(ctx, found.user.ID, stagePending, client, now, challengeLifetime)
-		return &SignedIn{Token: token, Expires: now.Add(challengeLifetime)}, err
+	if !found.twoFactor.Enabled {
+		return enter(ctx, app, found, client)
 	}
+	now := clock.Now()
+	_, token, err := startSession(ctx, found.user.ID, stagePending, client, now, challengeLifetime)
+	return &SignedIn{Token: token, Expires: now.Add(challengeLifetime)}, err
+}
+
+func enter(ctx context.Context, app *module.App, found *account, client Client) (*SignedIn, error) {
+	now := clock.Now()
 	id, token, err := startSession(ctx, found.user.ID, stageFull, client, now, sessionLifetime)
 	if err != nil {
 		return nil, err

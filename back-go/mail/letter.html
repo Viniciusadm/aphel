@@ -1,0 +1,9 @@
+<!doctype html><html lang="{{.Language}}"><body style="margin:0;padding:24px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
+<div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px">{{.Header}}
+<p style="margin:0 0 16px">{{escape .Greeting}}</p>
+{{range .Paragraphs}}<p style="margin:0 0 16px">{{escape .}}</p>{{end}}
+<p style="margin:24px 0"><a href="{{escape .Link}}" style="background:{{escape .Color}};color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">{{escape .Action}}</a></p>
+<p style="margin:0 0 16px;font-size:13px;color:#52525b">{{escape .Hint}}<br>{{escape .Link}}</p>
+<p style="margin:0 0 16px;font-size:13px;color:#52525b">{{escape .Footer}}</p>
+<p style="margin:0;font-size:13px;color:#52525b">{{escape .Signature}}</p>
+</div></body></html>

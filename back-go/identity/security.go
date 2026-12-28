@@ -14,12 +14,23 @@ import (
 )
 
 const (
-	loginSucceeded  = "login_succeeded"
-	loginFailed     = "login_failed"
-	loginLocked     = "login_locked"
-	passwordChanged = "password_changed"
+	loginSucceeded    = "login_succeeded"
+	loginFailed       = "login_failed"
+	loginLocked       = "login_locked"
+	passwordChanged   = "password_changed"
+	emailChanged      = "email_changed"
+	sessionRevoked    = "session_revoked"
+	twoFactorEnabled  = "two_factor_enabled"
+	twoFactorDisabled = "two_factor_disabled"
+	challengeFailed   = "two_factor_challenge_failed"
+	recoveryCodeUsed  = "recovery_code_used"
+	recoveryRenewed   = "recovery_codes_regenerated"
 
-	noticeJob      = "security.email"
+	PermissionChanged = "permission_changed"
+	EmailChanged      = emailChanged
+
+	newDeviceNotice = "new_device"
+
 	noticeAttempts = 5
 
 	lockoutFailures = 5
@@ -32,11 +43,9 @@ const (
 	longestAgent   = 255
 )
 
-var noticeOf = map[string]string{
-	passwordChanged:       passwordChanged,
-	"two_factor_enabled":  "two_factor_enabled",
-	"two_factor_disabled": "two_factor_disabled",
-	"email_changed":       "email_changed",
+var securityKinds = []string{
+	loginSucceeded, loginFailed, loginLocked, twoFactorEnabled, twoFactorDisabled, challengeFailed, recoveryCodeUsed,
+	recoveryRenewed, passwordChanged, sessionRevoked, tokenCreated, tokenRevoked, PermissionChanged, emailChanged,
 }
 
 type Client struct {
@@ -57,14 +66,7 @@ type SecurityEvent struct {
 	Subject  string
 	Client   Client
 	Metadata map[string]any
-}
-
-type notice struct {
-	Kind       string    `json:"kind"`
-	UserID     string    `json:"user_id"`
-	IP         *string   `json:"ip"`
-	Agent      *string   `json:"user_agent"`
-	OccurredAt time.Time `json:"occurred_at"`
+	NewEmail *EmailChange
 }
 
 func RecordSecurity(ctx context.Context, event SecurityEvent) {
@@ -78,7 +80,7 @@ func recordSecurity(ctx context.Context, event SecurityEvent) error {
 	if err != nil {
 		return err
 	}
-	kind := noticeOf[event.Kind]
+	kind := event.notice()
 	if event.Metadata == nil {
 		event.Metadata = map[string]any{}
 	}
@@ -99,8 +101,8 @@ func recordSecurity(ctx context.Context, event SecurityEvent) error {
 		return err
 	}
 	_, err = jobs.EnqueueNow(ctx, jobs.Job{
-		Kind:        noticeJob,
-		Payload:     notice{kind, *event.UserID, event.Client.IP, event.Client.Agent, now},
+		Kind:        NoticeJob,
+		Payload:     notice{kind, *event.UserID, event.Client.IP, event.Client.Agent, clock.Instant{Time: now}, event.NewEmail},
 		MaxAttempts: noticeAttempts,
 	})
 	return err
@@ -117,7 +119,7 @@ func newDevice(ctx context.Context, db *database.DB, event *SecurityEvent) (stri
 	if err != nil || !history[0] || history[1] {
 		return "", err
 	}
-	return "new_device", nil
+	return newDeviceNotice, nil
 }
 
 func subjectOf(subject string) *string {

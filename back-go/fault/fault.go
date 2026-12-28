@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 	"time"
 )
 
@@ -46,9 +47,9 @@ type Error struct {
 
 func (e *Error) Error() string {
 	if e.Cause != nil {
-		return fmt.Sprintf("%s: %s: %v", e.code(), e.Message, e.Cause)
+		return fmt.Sprintf("%s: %s: %v", e.label(), e.Message, e.Cause)
 	}
-	return e.code() + ": " + e.Message
+	return e.label() + ": " + e.Message
 }
 
 func (e *Error) Unwrap() error { return e.Cause }
@@ -141,6 +142,16 @@ var kinds = map[Kind]struct {
 }
 
 func (e *Error) Status() int { return kinds[e.Kind].status }
+
+func (e *Error) label() string {
+	switch {
+	case e.Code != "":
+		return e.Code
+	case e.Kind == Persistence:
+		return "persistence error"
+	}
+	return strings.ReplaceAll(e.code(), "_", " ")
+}
 
 func (e *Error) code() string {
 	if e.Code != "" {

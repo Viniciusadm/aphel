@@ -89,7 +89,7 @@ func scanSession(row database.Row) (found storedSession, err error) {
 	return found, row.Scan(append(targets, found.access.Targets()...)...)
 }
 
-func authenticate(ctx context.Context, app *module.App, token string) (*Session, error) {
+func findSession(ctx context.Context, token, stage string) (*storedSession, error) {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return nil, err
@@ -98,11 +98,22 @@ func authenticate(ctx context.Context, app *module.App, token string) (*Session,
 	if err != nil {
 		return nil, err
 	}
-	now := clock.Now()
-	if stored == nil || stored.revoked != nil || !stored.expires.After(now) || stored.stage != stageFull || !stored.user.Active() {
+	if stored == nil || stored.revoked != nil || !stored.expires.After(clock.Now()) || stored.stage != stage || !stored.user.Active() {
 		return nil, invalidSession()
 	}
-	if now.Sub(stored.lastSeen) >= touchInterval {
+	return stored, nil
+}
+
+func authenticate(ctx context.Context, app *module.App, token string) (*Session, error) {
+	stored, err := findSession(ctx, token, stageFull)
+	if err != nil {
+		return nil, err
+	}
+	if now := clock.Now(); now.Sub(stored.lastSeen) >= touchInterval {
+		db, err := tenant.DB(ctx)
+		if err != nil {
+			return nil, err
+		}
 		if _, err := database.Exec(ctx, db, "UPDATE sessions SET last_seen_at = ? WHERE id = ?", now, stored.id); err != nil {
 			return nil, err
 		}
@@ -116,7 +127,7 @@ func authenticate(ctx context.Context, app *module.App, token string) (*Session,
 }
 
 func requiresTwoFactor(policy *string, scope *access.Scope) bool {
-	return policy != nil && (*policy == "everyone" || *policy == "admins" && scope.RoleKey == access.AdminRole)
+	return policy != nil && policyCovers(*policy, scope)
 }
 
 func startSession(ctx context.Context, userID, stage string, client Client, now time.Time, lifetime time.Duration) (id, token string, err error) {
@@ -142,31 +153,44 @@ type RevocationListener interface {
 	SessionsRevoked(ctx context.Context, tx *database.Tx, revoked Revocation) error
 }
 
-func revoke(ctx context.Context, revoked Revocation) error {
-	column, value := "id", revoked.SessionID
-	if value == "" {
-		column, value = "user_id", revoked.UserID
-	}
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return err
-	}
+func (r Revocation) Apply(ctx context.Context, tx *database.Tx) (int64, error) {
 	listeners, err := module.Extensions[RevocationListener](ctx)
 	if err != nil {
-		return err
+		return 0, err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		_, err := database.Exec(ctx, tx, "UPDATE sessions SET revoked_at = ? WHERE "+column+" = ? AND id <> ? AND revoked_at IS NULL", clock.Now(), value, revoked.Keep)
-		if err != nil {
-			return err
+	now := clock.Now()
+	statement := database.NewStatement("UPDATE sessions SET revoked_at = ? WHERE revoked_at IS NULL", now)
+	if r.SessionID != "" {
+		statement.Add(" AND id = ?", r.SessionID)
+	}
+	if r.UserID != "" {
+		statement.Add(" AND user_id = ?", r.UserID)
+	}
+	if r.Keep != "" {
+		statement.Add(" AND id <> ? AND expires_at > ?", r.Keep, now)
+	}
+	count, err := database.Run(ctx, tx, statement)
+	if err != nil {
+		return 0, err
+	}
+	for _, listener := range listeners {
+		if err := listener.SessionsRevoked(ctx, tx, r); err != nil {
+			return 0, err
 		}
-		for _, listener := range listeners {
-			if err := listener.SessionsRevoked(ctx, tx, revoked); err != nil {
-				return err
-			}
-		}
-		return nil
+	}
+	return count, nil
+}
+
+func revoke(ctx context.Context, revoked Revocation) (count int64, err error) {
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return 0, err
+	}
+	err = db.Transaction(ctx, func(tx *database.Tx) (err error) {
+		count, err = revoked.Apply(ctx, tx)
+		return err
 	})
+	return count, err
 }
 
 func endSession(ctx context.Context, token string) error {
@@ -182,7 +206,8 @@ func endSession(ctx context.Context, token string) error {
 	if id == nil {
 		return invalidSession()
 	}
-	return revoke(ctx, Revocation{SessionID: *id})
+	_, err = revoke(ctx, Revocation{SessionID: *id})
+	return err
 }
 
 func readCookie(r *http.Request, name string) string {

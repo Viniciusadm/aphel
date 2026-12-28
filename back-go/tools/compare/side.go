@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
@@ -117,7 +118,7 @@ func (s *Side) send(ctx context.Context, step Step) (Reply, error) {
 	if err != nil {
 		return Reply{}, err
 	}
-	body, err := expand(string(step.Body), s.variables)
+	body, err := expand(cmp.Or(step.Text, string(step.Body)), s.variables)
 	if err != nil {
 		return Reply{}, err
 	}
@@ -135,7 +136,9 @@ func (s *Side) send(ctx context.Context, step Step) (Reply, error) {
 		if value, err = expand(value, s.variables); err != nil {
 			return Reply{}, err
 		}
-		request.Header.Set(name, value)
+		if request.Header.Set(name, value); name == "Host" {
+			request.Host = value
+		}
 	}
 	for name, value := range s.cookies[step.As] {
 		request.AddCookie(&http.Cookie{Name: name, Value: value})

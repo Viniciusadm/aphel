@@ -5,10 +5,14 @@ import (
 
 	"aphel/access"
 	"aphel/administration"
+	"aphel/audit"
+	"aphel/change"
 	"aphel/feed"
 	"aphel/httpapi"
+	"aphel/identity"
 	"aphel/jobs"
 	"aphel/module"
+	"aphel/organization/settings"
 	"aphel/outbox"
 )
 
@@ -26,13 +30,21 @@ var Module = module.Module{
 		{Permission: access.SystemManage},
 		{Permission: access.RecordsShare, Roles: []string{access.AdminRole}},
 	},
+	Public: []change.PublicEvent{{
+		Type:        settings.EventProfile,
+		Resource:    change.PublicResource{Key: "organization", Payload: true},
+		Description: settings.ProfileDescription,
+		Previous:    &change.Previous{Fields: map[string]string{"currency": "previous_currency"}},
+	}},
 	Routes: func(r *httpapi.Group) {
 		administration.Mount(r)
+		audit.Mount(r)
 		feed.Mount(r)
 	},
 	Jobs: map[string]jobs.Handler{
 		purgeAnswers:       purgeStoredAnswers,
 		feed.Schedule.Kind: feed.Prune,
+		identity.NoticeJob: identity.SendNotice,
 	},
 	Schedules: []jobs.Schedule{{Kind: purgeAnswers, Cron: "0 40 * * * *", MaxAttempts: 1}, feed.Schedule},
 	Consumers: []outbox.Consumer{feed.Consumer},

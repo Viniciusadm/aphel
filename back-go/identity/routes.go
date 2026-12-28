@@ -2,7 +2,6 @@ package identity
 
 import (
 	"net/http"
-	"strings"
 	"time"
 
 	"aphel/access"
@@ -58,6 +57,9 @@ func (g *Gate) Mount(routes *httpapi.Group) {
 	routes.Open(http.MethodPost, "/auth/logout", g.logout)
 	routes.Open(http.MethodPost, "/auth/logout-all", g.logoutAll)
 	routes.Open(http.MethodGet, "/auth/me", g.me)
+	g.mountAccounts(routes)
+	g.mountTwoFactor(routes)
+	g.mountSecurity(routes)
 	g.mountTokens(routes.As(g.Personal))
 	g.mountDevices(routes.As(g.Personal))
 }
@@ -77,7 +79,7 @@ func (g *Gate) login(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	ctx, client := r.Context(), g.Client(r)
-	if err := loginLimit.Check(ctx, client.address()+"|"+lowerASCII(strings.TrimSpace(request.Email)), tooManyAttempts); err != nil {
+	if err := loginLimit.Check(ctx, client.address()+"|"+tidyEmail(request.Email), tooManyAttempts); err != nil {
 		return err
 	}
 	options, err := signInOptions(ctx, request.Email)
@@ -142,7 +144,7 @@ func (g *Gate) logoutAll(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	if err := revoke(r.Context(), Revocation{UserID: session.User.ID}); err != nil {
+	if _, err := revoke(r.Context(), Revocation{UserID: session.User.ID}); err != nil {
 		return err
 	}
 	return clearedSession(w, r)

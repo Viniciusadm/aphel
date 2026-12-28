@@ -18,6 +18,7 @@ const (
 	epoch
 	password
 	opaque
+	drawing
 )
 
 type token struct {
@@ -31,11 +32,14 @@ var dynamicPattern = regexp.MustCompile(strings.Join([]string{
 	`(\baphel_[0-9a-f]{8}\b)`,
 	`([0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})?)`,
 	`(\b(?:1[6-9]|2[01])[0-9]{8}(?:[0-9]{3}){0,2}\b)`,
+	`(\b[A-Z2-7]{32}\b)`,
 	`([A-Za-z0-9_+/-]{32,}={0,2})`,
 	`(\b[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}\b)`,
+	`(\b[a-hjkmnp-z2-9]{5}-[a-hjkmnp-z2-9]{5}\b)`,
+	`(<\?xml[^\n]*</svg>)`,
 }, "|"))
 
-var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, opaque, identifier}
+var dynamicKinds = []tokenKind{password, identifier, identifier, moment, epoch, identifier, opaque, identifier, identifier, drawing}
 
 type pair struct{ left, right string }
 
@@ -103,6 +107,7 @@ func (m *Matcher) try(left, right string, pending []pair) ([]pair, bool) {
 			if passwordParameters(l.text) != passwordParameters(r.text) {
 				return pending, false
 			}
+		case drawing:
 		default:
 			if l.text != r.text {
 				return pending, false

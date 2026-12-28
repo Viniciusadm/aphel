@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -23,6 +24,7 @@ type Step struct {
 	Path    string            `json:"path"`
 	Headers map[string]string `json:"headers"`
 	Body    json.RawMessage   `json:"body"`
+	Text    string            `json:"text"`
 	Expect  int               `json:"expect"`
 	Save    map[string]string `json:"save"`
 	Worker  bool              `json:"worker"`
@@ -67,6 +69,13 @@ func expand(text string, variables map[string]string) (string, error) {
 		}
 		name, after, closed := strings.Cut(rest, "}}")
 		value, known := variables[name]
+		if encoded, computed := strings.CutPrefix(name, "base64:"); computed {
+			decoded, err := base64.StdEncoding.DecodeString(encoded)
+			value, known = string(decoded), err == nil
+		}
+		if secret, computed := strings.CutPrefix(name, "totp:"); computed {
+			value, known = authenticatorCode(secret, variables)
+		}
 		if !closed || !known {
 			return "", fmt.Errorf("%w %q", errUnknownVariable, name)
 		}
@@ -76,6 +85,7 @@ func expand(text string, variables map[string]string) (string, error) {
 }
 
 func lookup(document any, path string) (string, error) {
+	path, parameter, inLink := strings.Cut(path, "?")
 	current := document
 	for part := range strings.SplitSeq(path, ".") {
 		switch value := current.(type) {
@@ -93,6 +103,9 @@ func lookup(document any, path string) (string, error) {
 	}
 	switch value := current.(type) {
 	case string:
+		if inLink {
+			return linkParameter(value, parameter)
+		}
 		return value, nil
 	case json.Number:
 		return value.String(), nil

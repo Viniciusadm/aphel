@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"aphel/access"
+	"aphel/change"
 	"aphel/fault"
 	"aphel/httpapi"
 	"aphel/jobs"
@@ -33,6 +34,7 @@ type Module struct {
 	Schedules   []jobs.Schedule
 	Consumers   []outbox.Consumer
 	Extensions  []any
+	Public      []change.PublicEvent
 
 	Version          string
 	Events           []Event

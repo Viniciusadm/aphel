@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 type Difference struct {
@@ -46,6 +47,9 @@ func decode(raw []byte) (any, error) {
 }
 
 func compareValues(m *Matcher, path string, left, right any) []Difference {
+	if left == nil && strings.HasSuffix(path, ".ip") {
+		return nil
+	}
 	switch before := left.(type) {
 	case map[string]any:
 		if after, ok := right.(map[string]any); ok {

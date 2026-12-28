@@ -109,7 +109,7 @@ func TestJobsThatDependOnTimingAreOptional(t *testing.T) {
 	}{
 		"finished automation": {"event.consume", "automations.trigger", true, ""},
 		"pending automation":  {"event.consume", "automations.trigger", false, "jobs"},
-		"another consumer":    {"event.consume", "site.invalidate", true, "jobs"},
+		"another consumer":    {"event.consume", "known.consumer", true, "jobs"},
 		"pending dispatch":    {"outbox.dispatch", "", false, ""},
 	} {
 		values := row{{String: leftID, Valid: true}, {String: scenario.kind, Valid: true},
