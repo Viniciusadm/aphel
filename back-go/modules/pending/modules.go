@@ -15,10 +15,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "deals_revenue", Name: "Deal revenue", Required: false,
-		Requires: []string{"deals", "line_items"},
-	},
-	{
 		Key: "renewals", Name: "Renewals", Required: false,
 		Requires: []string{"workflow"},
 		After:    []string{"deals", "workflow", "line_items"},

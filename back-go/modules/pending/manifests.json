@@ -343,9 +343,6 @@
 			}
 		]
 	},
-	"deals_revenue": {
-		"description": "Recurring revenue projections for deals"
-	},
 	"forecast": {
 		"description": "Revenue forecast per month from open deals, with the organization method, categories and horizon",
 		"migrations": [
