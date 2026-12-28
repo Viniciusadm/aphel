@@ -1,0 +1,78 @@
+package records
+
+import (
+	"context"
+	"time"
+
+	"aphel/change"
+	"aphel/clock"
+	"aphel/database"
+	"aphel/fault"
+	"aphel/field"
+	"aphel/record"
+)
+
+const (
+	CodeUnsupported = "record_operation_not_supported"
+	CodeNotFound    = "record_not_found"
+
+	createdVerb    = "created"
+	updatedVerb    = "updated"
+	deletedVerb    = "deleted"
+	archivedVerb   = "archived"
+	unarchivedVerb = "unarchived"
+)
+
+type Kind struct {
+	Invalid string
+	Missing func() error
+	Prepare func(ctx context.Context, tx *database.Tx, draft *record.Draft, problems *fault.Problems) (stored record.WriteHook, err error)
+	Columns func(ctx context.Context, draft *record.Draft, custom []change.Field) map[string]any
+	Payload func(verb string, write *record.Write) any
+	Moment  func(time.Time) string
+}
+
+func kindOf(entity *record.Entity) (*Kind, error) {
+	if known, ok := entity.Handler.(*Kind); ok {
+		return known, nil
+	}
+	if entity.Generic {
+		return &generic, nil
+	}
+	return nil, Unsupported(entity, "generic mutations require an entity migration")
+}
+
+var generic = Kind{Invalid: "invalid record values", Moment: field.MomentText}
+
+func Unsupported(entity *record.Entity, operation string) error {
+	return fault.Newf(fault.Validation, CodeUnsupported, "%s records do not support %s", entity.Type, operation)
+}
+
+func (k *Kind) missing() error {
+	if k.Missing != nil {
+		return k.Missing()
+	}
+	return fault.New(fault.NotFound, CodeNotFound, "record was not found")
+}
+
+func (k *Kind) payload(verb string, write *record.Write) any {
+	if k.Payload != nil {
+		if content := k.Payload(verb, write); content != nil {
+			return content
+		}
+	}
+	if verb == createdVerb || verb == updatedVerb {
+		return ChangesPayload(write.Changes)
+	}
+	return struct{}{}
+}
+
+func (k *Kind) moment(at *time.Time) any {
+	switch {
+	case at == nil:
+		return nil
+	case k.Moment != nil:
+		return k.Moment(*at)
+	}
+	return clock.Text(*at)
+}

@@ -29,6 +29,7 @@ type Module struct {
 	After       []string
 	Permissions []access.Definition
 	Entities    []*record.Entity
+	Extends     []record.Addition
 	Routes      func(*httpapi.Group)
 	Jobs        map[string]jobs.Handler
 	Schedules   []jobs.Schedule
@@ -49,12 +50,7 @@ type App struct {
 	modules     []Module
 	catalog     []access.Definition
 	permissions map[access.Permission]string
-	entities    map[string]owned
-}
-
-type owned struct {
-	entity *record.Entity
-	module string
+	records     *record.Registry
 }
 
 func NewApp(declared ...Module) (*App, error) {
@@ -62,7 +58,7 @@ func NewApp(declared ...Module) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	app := &App{modules: modules, permissions: map[access.Permission]string{}, entities: map[string]owned{}}
+	app := &App{modules: modules, permissions: map[access.Permission]string{}}
 	for _, declared := range modules {
 		for _, definition := range declared.Permissions {
 			if !definition.Permission.Valid() || app.permissions[definition.Permission] != "" {
@@ -72,14 +68,8 @@ func NewApp(declared ...Module) (*App, error) {
 			definition.Level = cmp.Or(definition.Level, definition.Permission.Level())
 			app.catalog = append(app.catalog, definition)
 		}
-		for _, entity := range declared.Entities {
-			if app.entities[entity.Type].entity != nil {
-				return nil, fmt.Errorf("module %s: record type %q is repeated", declared.Key, entity.Type)
-			}
-			app.entities[entity.Type] = owned{entity, declared.Key}
-		}
 	}
-	return app, nil
+	return app, app.assemble()
 }
 
 func (a *App) Catalog() []access.Definition { return a.catalog }
@@ -98,27 +88,6 @@ func From(ctx context.Context) (*App, error) {
 		return nil, fault.New(fault.Internal, "", "no application in this context")
 	}
 	return app, nil
-}
-
-func (a *App) Entity(kind string) (*record.Entity, bool) {
-	found, ok := a.entities[kind]
-	return found.entity, ok
-}
-
-func EnabledEntity(ctx context.Context, kind string) (*record.Entity, bool, error) {
-	app, err := From(ctx)
-	if err != nil {
-		return nil, false, err
-	}
-	found, ok := app.entities[kind]
-	if !ok {
-		return nil, false, nil
-	}
-	state, err := app.State(ctx)
-	if err != nil {
-		return nil, false, err
-	}
-	return found.entity, state.Enabled(found.module), nil
 }
 
 func Extensions[T any](ctx context.Context) ([]T, error) {

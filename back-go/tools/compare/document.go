@@ -98,6 +98,9 @@ func compareObjects(m *Matcher, path string, left, right map[string]any) []Diffe
 
 func compareLists(m *Matcher, path string, left, right []any) []Difference {
 	var differences []Difference
+	if strings.HasSuffix(path, ".changes") {
+		left, right = byField(left), byField(right)
+	}
 	if len(left) != len(right) {
 		differences = append(differences, Difference{path + ".length", strconv.Itoa(len(left)), strconv.Itoa(len(right))})
 	}
@@ -105,6 +108,18 @@ func compareLists(m *Matcher, path string, left, right []any) []Difference {
 		differences = append(differences, compareValues(m, path+"."+strconv.Itoa(index), left[index], right[index])...)
 	}
 	return differences
+}
+
+func byField(changes []any) []any {
+	ordered := slices.Clone(changes)
+	slices.SortStableFunc(ordered, func(left, right any) int { return strings.Compare(fieldOf(left), fieldOf(right)) })
+	return ordered
+}
+
+func fieldOf(change any) string {
+	object, _ := change.(map[string]any)
+	name, _ := object["field"].(string)
+	return name
 }
 
 func sortedKeys(object map[string]any) []string {

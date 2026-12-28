@@ -2,6 +2,8 @@ package crud
 
 import (
 	"context"
+	"slices"
+	"strings"
 	"time"
 
 	"aphel/change"
@@ -75,6 +77,7 @@ func (r *Resource[T]) run(ctx context.Context, verb string, row *T, changes []ch
 		if err := write(ctx, tx, row); err != nil {
 			return err
 		}
+		slices.SortStableFunc(recorded, func(left, right change.Field) int { return strings.Compare(left.Field, right.Field) })
 		return change.Record(ctx, tx, change.Mutation{
 			Record:  &change.Ref{Type: r.Type, ID: r.Table.Key(row)},
 			Type:    r.Event + "." + verb,

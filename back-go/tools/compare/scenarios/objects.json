@@ -1,0 +1,1816 @@
+{
+  "name": "objects",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/custom-objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "contract",
+        "label_singular": " Contrato ",
+        "label_plural": "Contratos",
+        "description": "  ",
+        "icon": "file-text",
+        "color": "#1F6FEB"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "site_visit",
+        "label_singular": "Visita",
+        "label_plural": "Visitas",
+        "owner_enabled": false
+      }
+    },
+    {
+      "name": "every field invalid",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 422,
+      "body": {
+        "key": "Bad1",
+        "label_singular": "",
+        "label_plural": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "icon": "Bad Icon",
+        "color": "red",
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    {
+      "name": "labels fine, rest invalid",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 422,
+      "body": {
+        "key": "Bad1",
+        "label_singular": "A",
+        "label_plural": "B",
+        "icon": "Bad Icon",
+        "color": "red",
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    {
+      "name": "key taken",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 409,
+      "body": {
+        "key": "contract",
+        "label_singular": "A",
+        "label_plural": "B"
+      }
+    },
+    {
+      "name": "missing labels",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 422,
+      "body": {
+        "key": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/custom-objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/custom-objects/contract",
+      "expect": 200,
+      "save": {
+        "object_version": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/custom-objects/nope",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/schema",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/nope/schema",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.contract?include_inactive=true&per_page=50",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "amount",
+        "label": "Valor",
+        "field_type": "currency"
+      },
+      "save": {
+        "amount": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "code",
+        "label": "Código",
+        "field_type": "text",
+        "is_unique": true,
+        "is_searchable": true
+      },
+      "save": {
+        "code": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "stage",
+        "label": "Fase",
+        "field_type": "select",
+        "options": [
+          {
+            "label": "Novo",
+            "color": "#00ff00"
+          },
+          {
+            "label": "Em análise"
+          },
+          {
+            "label": "Fechado"
+          }
+        ]
+      },
+      "save": {
+        "phase": "data.id",
+        "new_option": "data.options.0.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "areas",
+        "label": "Áreas",
+        "field_type": "multi_select",
+        "options": [
+          {
+            "label": "Fiscal"
+          },
+          {
+            "label": "Contábil"
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "signed",
+        "label": "Assinado",
+        "field_type": "checkbox"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "starts",
+        "label": "Início",
+        "field_type": "date"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "due_at",
+        "label": "Prazo",
+        "field_type": "datetime"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "quantity",
+        "label": "Quantidade",
+        "field_type": "number"
+      },
+      "save": {
+        "quantity": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "email",
+        "label": "E-mail",
+        "field_type": "email"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "link",
+        "label": "Site",
+        "field_type": "url"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 201,
+      "body": {
+        "key": "phone",
+        "label": "Telefone",
+        "field_type": "phone"
+      }
+    },
+    {
+      "name": "key of a system field",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 422,
+      "body": {
+        "key": "title",
+        "label": "X",
+        "field_type": "text"
+      }
+    },
+    {
+      "name": "invalid field",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 422,
+      "body": {
+        "key": "BAD",
+        "label": "",
+        "field_type": "nope"
+      }
+    },
+    {
+      "name": "field key taken",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 409,
+      "body": {
+        "key": "code",
+        "label": "X",
+        "field_type": "text"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.contract/schema",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/fields/custom.contract/{{quantity}}",
+      "expect": 200,
+      "body": {
+        "label": "Qtd",
+        "is_required": false,
+        "config": {
+          "min": 1,
+          "max": 100
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/fields/custom.contract/{{quantity}}",
+      "expect": 422,
+      "body": {
+        "label": ""
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract/{{phase}}/options",
+      "expect": 201,
+      "body": {
+        "label": "Cancelado",
+        "color": "#112233"
+      },
+      "save": {
+        "cancelled": "data.options.3.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/fields/custom.contract/{{phase}}/options/{{cancelled}}",
+      "expect": 200,
+      "body": {
+        "label": "Anulado"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract/{{amount}}/deactivate",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/fields/custom.contract",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.contract/{{amount}}/activate",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Contrato Alfa",
+          "amount": 1500.5,
+          "code": "A-1",
+          "stage": "novo",
+          "areas": [
+            "fiscal"
+          ],
+          "signed": true,
+          "starts": "2026-03-01",
+          "due_at": "2026-03-02T10:00:00Z",
+          "quantity": 3,
+          "email": "A@Example.com",
+          "link": "https://example.com",
+          "phone": "+55 11 98765-4321"
+        }
+      },
+      "save": {
+        "alpha": "data.id",
+        "alpha_version": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 201,
+      "body": {
+        "owner_id": null,
+        "custom_fields": {
+          "name": "  Beta  ",
+          "amount": 20,
+          "code": "B-1",
+          "stage": "fechado"
+        }
+      },
+      "save": {
+        "beta": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Gama",
+          "code": "C-1",
+          "areas": [
+            "fiscal",
+            "contabil"
+          ]
+        }
+      },
+      "save": {
+        "gamma": "data.id"
+      }
+    },
+    {
+      "name": "required title",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "name": "unknown custom field",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "x",
+          "nope": 1
+        }
+      }
+    },
+    {
+      "name": "every value invalid",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 422,
+      "body": {
+        "owner_id": "nope",
+        "custom_fields": {
+          "name": "x",
+          "amount": "abc",
+          "stage": "zzz",
+          "starts": "2026-13-01",
+          "quantity": 1000,
+          "email": "x",
+          "link": "x",
+          "areas": [
+            "q"
+          ],
+          "signed": "maybe"
+        }
+      }
+    },
+    {
+      "name": "owner does not exist",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 422,
+      "body": {
+        "owner_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+        "custom_fields": {
+          "name": "x"
+        }
+      }
+    },
+    {
+      "name": "unique value taken",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "x",
+          "code": "A-1"
+        }
+      }
+    },
+    {
+      "name": "unknown relation",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "x"
+        },
+        "relations": {
+          "nope": "a"
+        }
+      }
+    },
+    {
+      "name": "wrong shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": 5
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/nope/records",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records/nope",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?per_page=2&page=1",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?per_page=2&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?page=9",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?search=alfa",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?q=beta",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?search=A-1",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?sort=title",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?sort=-title",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?sort=amount",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?sort=-amount",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?sort=-updated_at,title",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?sort=stage",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?sort=starts",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Btitle%5D=Gama",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Bamount%5D%5Bgt%5D=100",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Bstage%5D=novo",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Bstage%5D%5Bin%5D=novo,fechado",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Bareas%5D%5Bin%5D=fiscal",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Bamount%5D%5Bis_empty%5D=",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Bsigned%5D=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Bowner_id%5D%5Bis_empty%5D=",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Bstarts%5D%5Bbetween%5D=2026-01-01,2026-12-31",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter%5Btitle%5D%5Bcontains%5D=a",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?archived=only",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?archived=include",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22op%22%3A%20%22and%22,%20%22conditions%22%3A%20%5B{%22field%22%3A%20%22title%22,%20%22operator%22%3A%20%22contains%22,%20%22value%22%3A%20%22a%22},%20{%22op%22%3A%20%22or%22,%20%22conditions%22%3A%20%5B{%22field%22%3A%20%22amount%22,%20%22operator%22%3A%20%22gte%22,%20%22value%22%3A%2020},%20{%22field%22%3A%20%22code%22,%20%22operator%22%3A%20%22eq%22,%20%22value%22%3A%20%22C-1%22}%5D}%5D}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22field%22%3A%20%22title%22,%20%22operator%22%3A%20%22eq%22,%20%22value%22%3A%20%22Beta%22}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22field%22%3A%20%22nope%22,%20%22operator%22%3A%20%22eq%22,%20%22value%22%3A%20%22Beta%22}",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22field%22%3A%20%22title%22,%20%22operator%22%3A%20%22gt%22,%20%22value%22%3A%205}",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22op%22%3A%20%22xor%22,%20%22conditions%22%3A%20%5B%5D}",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22field%22%3A%20%22areas%22,%20%22operator%22%3A%20%22in%22,%20%22value%22%3A%20%5B%22fiscal%22,%20%22contabil%22%5D}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22field%22%3A%20%22stage%22,%20%22operator%22%3A%20%22neq%22,%20%22value%22%3A%20%22novo%22}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22field%22%3A%20%22created_at%22,%20%22operator%22%3A%20%22today%22}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22field%22%3A%20%22created_at%22,%20%22operator%22%3A%20%22within_last_days%22,%20%22value%22%3A%207}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?sort=nope",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?archived=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?per_page=0",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "name": "Contrato Alfa 2",
+          "amount": null,
+          "stage": "em_analise"
+        }
+      },
+      "save": {
+        "alpha_v2": "data.updated_at"
+      }
+    },
+    {
+      "name": "nothing changes",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "name": "Contrato Alfa 2"
+        }
+      }
+    },
+    {
+      "name": "stale version",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 409,
+      "headers": {
+        "If-Match": "{{alpha_version}}"
+      },
+      "body": {
+        "custom_fields": {
+          "name": "z"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 200,
+      "headers": {
+        "If-Match": "{{alpha_v2}}"
+      },
+      "body": {
+        "custom_fields": {
+          "quantity": 9
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": null
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 422,
+      "body": {
+        "relations": {
+          "x": "y"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "code": "B-1"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 200,
+      "body": {
+        "owner_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/objects/contract/records/nope",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records/{{beta}}/archive",
+      "expect": 200
+    },
+    {
+      "name": "archive twice",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records/{{beta}}/archive",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?archived=only",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records/{{beta}}/unarchive",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Visita 1"
+        }
+      },
+      "save": {
+        "visit": "data.id"
+      }
+    },
+    {
+      "name": "object without owner",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 201,
+      "body": {
+        "owner_id": "x",
+        "custom_fields": {
+          "name": "Visita 2"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 201,
+      "body": {
+        "key": "visits",
+        "inverse_key": "contract",
+        "from_type": "custom.contract",
+        "to_type": "custom.site_visit",
+        "cardinality": "one_to_many",
+        "from_label": "Visitas",
+        "to_label": "Contrato"
+      }
+    },
+    {
+      "name": "relationship key taken",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 409,
+      "body": {
+        "key": "visits",
+        "inverse_key": "other_side",
+        "from_type": "custom.site_visit",
+        "to_type": "custom.contract",
+        "cardinality": "one_to_many",
+        "from_label": "Visitas",
+        "to_label": "Contrato"
+      }
+    },
+    {
+      "name": "keys already used",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 422,
+      "body": {
+        "key": "visits",
+        "inverse_key": "contract",
+        "from_type": "custom.contract",
+        "to_type": "custom.site_visit",
+        "cardinality": "one_to_many",
+        "from_label": "Visitas",
+        "to_label": "Contrato"
+      }
+    },
+    {
+      "name": "invalid relationship",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 422,
+      "body": {
+        "key": "B d",
+        "inverse_key": "",
+        "from_type": "nope",
+        "to_type": "x",
+        "cardinality": "z",
+        "from_label": "",
+        "to_label": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "on_delete": "q"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 201,
+      "body": {
+        "key": "peers",
+        "inverse_key": "peer_of",
+        "from_type": "custom.contract",
+        "to_type": "custom.contract",
+        "cardinality": "many_to_many",
+        "from_label": "Pares",
+        "to_label": "Par de",
+        "on_delete": "unlink"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 201,
+      "body": {
+        "key": "annex",
+        "inverse_key": "annex_of",
+        "from_type": "custom.contract",
+        "to_type": "custom.contract",
+        "cardinality": "one_to_one",
+        "from_label": "Anexo",
+        "to_label": "Anexo de",
+        "on_delete": "unlink"
+      }
+    },
+    {
+      "name": "same key on one type",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 422,
+      "body": {
+        "key": "same",
+        "inverse_key": "same",
+        "from_type": "custom.contract",
+        "to_type": "custom.contract",
+        "cardinality": "one_to_many",
+        "from_label": "Visitas",
+        "to_label": "Contrato"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 201,
+      "body": {
+        "key": "buyers",
+        "inverse_key": "purchases",
+        "from_type": "custom.contract",
+        "to_type": "people.person",
+        "cardinality": "many_to_many",
+        "from_label": "Compradores",
+        "to_label": "Compras",
+        "on_delete": "unlink"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/relationships",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/relationships?record_type=custom.site_visit",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/schema",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/visits",
+      "expect": 200,
+      "body": {
+        "record_id": "{{visit}}"
+      }
+    },
+    {
+      "name": "second link on a single side",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/visits",
+      "expect": 409,
+      "body": {
+        "record_id": "{{visit}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/peers",
+      "expect": 200,
+      "body": {
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "name": "link twice",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/peers",
+      "expect": 200,
+      "body": {
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/peers",
+      "expect": 200,
+      "body": {
+        "record_id": "{{gamma}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/annex",
+      "expect": 200,
+      "body": {
+        "record_id": "{{gamma}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/annex",
+      "expect": 409,
+      "body": {
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/buyers",
+      "expect": 200,
+      "body": {
+        "record_id": "{{person}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/nope",
+      "expect": 404,
+      "body": {
+        "record_id": "{{beta}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/peers",
+      "expect": 404,
+      "body": {
+        "record_id": "nope"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/records/custom.contract/nope/relations/peers",
+      "expect": 403,
+      "body": {
+        "record_id": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/nope/x/relations",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/peers",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/peers?per_page=1&page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/buyers",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/people.person/{{person}}/relations",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/records/people.person/{{person}}/relations/purchases",
+      "expect": 200
+    },
+    {
+      "name": "link on create",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Visita 3"
+        },
+        "relations": {
+          "contract": "{{beta}}"
+        }
+      },
+      "save": {
+        "visit3": "data.id"
+      }
+    },
+    {
+      "name": "two links on a single side",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "Visita 4"
+        },
+        "relations": {
+          "contract": [
+            "{{beta}}",
+            "{{alpha}}"
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "Visita 4"
+        },
+        "relations": {
+          "contract": 5
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "Visita 4"
+        },
+        "relations": {
+          "contract": "nope"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "V"
+        },
+        "relations": {
+          "contract": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Delta"
+        },
+        "relations": {
+          "peers": [
+            "{{alpha}}",
+            "{{beta}}"
+          ],
+          "buyers": "{{person}}"
+        }
+      },
+      "save": {
+        "delta": "data.id"
+      }
+    },
+    {
+      "name": "annex already taken",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "Épsilon"
+        },
+        "relations": {
+          "annex": "{{gamma}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/relationships/visits",
+      "expect": 200,
+      "body": {
+        "required": true,
+        "to_label": "Contrato pai"
+      },
+      "save": {
+        "visits_version": "data.updated_at"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/relationships/visits",
+      "expect": 200,
+      "body": {
+        "required": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/relationships/visits",
+      "expect": 422,
+      "body": {
+        "from_label": "",
+        "on_delete": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/relationships/nope",
+      "expect": 404,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/relationships/visits",
+      "expect": 409,
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      },
+      "body": {
+        "required": false
+      }
+    },
+    {
+      "name": "required relation missing",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "V"
+        }
+      }
+    },
+    {
+      "name": "last required link",
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/visits/{{visit}}",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/peers/{{beta}}",
+      "expect": 204
+    },
+    {
+      "name": "unlink twice",
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/peers/{{beta}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/records/custom.contract/{{alpha}}/relations/peers/nope",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22field%22%3A%20%22visits.title%22,%20%22operator%22%3A%20%22contains%22,%20%22value%22%3A%20%22Visita%22}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?filter={%22related%22%3A{%22relationship%22%3A%22peers%22,%22filter%22%3A{%22field%22%3A%22title%22,%22operator%22%3A%22eq%22,%22value%22%3A%22Gama%22}}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/site_visit/records?filter={%22field%22%3A%20%22contract.title%22,%20%22operator%22%3A%20%22contains%22,%20%22value%22%3A%20%22Alfa%22}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/site_visit/records?sort=contract.title",
+      "expect": 422
+    },
+    {
+      "name": "linked visits block the deletion",
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/objects/contract/records/{{alpha}}",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/objects/contract/records/{{delta}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/objects/contract/records/{{delta}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records/{{delta}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Novo",
+          "code": "D-9"
+        }
+      },
+      "save": {
+        "fresh": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/objects/contract/records/{{fresh}}",
+      "expect": 204
+    },
+    {
+      "name": "unique value released by the deletion",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/objects/contract/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "Novo de novo",
+          "code": "D-9"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/contract",
+      "expect": 200,
+      "body": {
+        "title_field_key": "code",
+        "label_plural": "Os contratos",
+        "description": "Texto"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/records?sort=title",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/contract",
+      "expect": 422,
+      "body": {
+        "title_field_key": "amount"
+      }
+    },
+    {
+      "name": "object unchanged",
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/contract",
+      "expect": 200,
+      "body": {
+        "label_plural": "Os contratos"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/contract",
+      "expect": 409,
+      "headers": {
+        "If-Match": "2020-01-01T00:00:00Z"
+      },
+      "body": {
+        "label_plural": "z"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/contract",
+      "expect": 422,
+      "body": {
+        "label_singular": "",
+        "icon": "A B",
+        "color": "x"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/contract",
+      "expect": 200,
+      "body": {
+        "icon": null,
+        "color": null,
+        "description": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/site_visit",
+      "expect": 200,
+      "body": {
+        "staged": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/site_visit/schema",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/site_visit",
+      "expect": 200,
+      "body": {
+        "staged": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/site_visit",
+      "expect": 200,
+      "body": {
+        "owner_enabled": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/custom-objects/order",
+      "expect": 200,
+      "body": {
+        "keys": [
+          "site_visit",
+          "contract"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/custom-objects/order",
+      "expect": 422,
+      "body": {
+        "keys": [
+          "site_visit"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/custom-objects/order",
+      "expect": 422,
+      "body": {
+        "keys": [
+          "site_visit",
+          "site_visit"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/custom-objects/contract",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/custom-objects/nope",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/relationships/annex",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/relationships/annex",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "temporary",
+        "label_singular": "T",
+        "label_plural": "Ts"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/relationships",
+      "expect": 201,
+      "body": {
+        "key": "temps",
+        "inverse_key": "visit_of",
+        "from_type": "custom.temporary",
+        "to_type": "custom.site_visit",
+        "cardinality": "one_to_many",
+        "from_label": "Visitas",
+        "to_label": "Contrato"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/custom-objects/temporary",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/relationships",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/custom-objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/custom-objects/site_visit",
+      "expect": 200,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/site_visit/records",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/objects/contract/schema",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/field-permissions/custom.contract",
+      "expect": 200
+    }
+  ]
+}

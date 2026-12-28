@@ -128,7 +128,11 @@ func (s *Scope) Visible(permission Permission) (Visibility, error) {
 	if reach == Organization {
 		return Visibility{Reach: reach}, nil
 	}
-	return Visibility{Reach: reach, UserID: s.UserID, TeamIDs: s.TeamIDs, Shares: permission.shares()}, nil
+	visible := Visibility{Reach: reach, UserID: s.UserID, Shares: permission.shares()}
+	if reach == Team {
+		visible.TeamIDs = s.TeamIDs
+	}
+	return visible, nil
 }
 
 type contextKey struct{}

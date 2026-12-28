@@ -40,3 +40,13 @@ func TestTokenNarrowsAnAdministrator(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 }
+func TestOwnReachLeavesTheTeamsOut(t *testing.T) {
+	scope := NewScope("u", "member", []Grant{{"people.read", Own}, {"deals.read", Team}})
+	scope.TeamIDs = []string{"t"}
+	if visible, err := scope.Visible("people.read"); err != nil || visible.TeamIDs != nil {
+		t.Errorf("own reach got the teams %v, %v", visible.TeamIDs, err)
+	}
+	if visible, err := scope.Visible("deals.read"); err != nil || len(visible.TeamIDs) != 1 {
+		t.Errorf("team reach lost the teams: %v, %v", visible.TeamIDs, err)
+	}
+}

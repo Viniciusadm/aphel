@@ -16,6 +16,7 @@ import (
 
 type column struct {
 	name    string
+	audit   string
 	read    string
 	index   int
 	json    bool
@@ -50,7 +51,14 @@ func New[T any](name string) *Table[T] {
 		added := column{name: parts[0], read: field.Tag.Get("read"), index: index, json: storedAsJSON(field.Type)}
 		options := parts[1:]
 		added.key = slices.Contains(options, "key")
-		added.audited = slices.Contains(options, "audit")
+		added.audit = added.name
+		for _, option := range options {
+			name, renamed := strings.CutPrefix(option, "audit=")
+			if renamed {
+				added.audit = name
+			}
+			added.audited = added.audited || renamed || option == "audit"
+		}
 		added.fixed = added.key || added.name == createdAt || slices.Contains(options, "fixed")
 		if added.key {
 			built.key = index
@@ -214,9 +222,10 @@ func (t *Table[T]) Changes(before, after *T) []change.Field {
 		}
 		old, updated := known.of(before == nil, reflect.ValueOf(before)), known.of(after == nil, reflect.ValueOf(after))
 		if !reflect.DeepEqual(old, updated) {
-			changes = append(changes, change.Field{Field: known.name, Old: old, New: updated})
+			changes = append(changes, change.Field{Field: known.audit, Old: old, New: updated})
 		}
 	}
+	slices.SortFunc(changes, func(left, right change.Field) int { return strings.Compare(left.Field, right.Field) })
 	return changes
 }
 

@@ -1,0 +1,109 @@
+package records
+
+import (
+	"context"
+
+	"aphel/change"
+	"aphel/database"
+	"aphel/record"
+)
+
+func Delete(ctx context.Context, entity *record.Entity, id string) error {
+	return inTransaction(ctx, func(tx *database.Tx) error { return DeleteIn(ctx, tx, entity, id) })
+}
+
+func DeleteIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id string) error {
+	kind, err := kindOf(entity)
+	if err != nil {
+		return err
+	}
+	if entity.Delete == "" {
+		return Unsupported(entity, "generic deletion")
+	}
+	if _, err := allowed(ctx, entity, entity.Delete); err != nil {
+		return err
+	}
+	before, err := changeable(ctx, tx, kind, entity, entity.Delete, id)
+	if err != nil {
+		return err
+	}
+	subject := before.Record
+	if err := Deleting(ctx, tx, entity, subject, before); err != nil {
+		return err
+	}
+	if err := deleteRow(ctx, tx, entity, subject.ID); err != nil {
+		return err
+	}
+	if err := Deleted(ctx, tx, entity, subject); err != nil {
+		return err
+	}
+	if entity.DeletedColumn == "" {
+		if err := Purged(ctx, tx, entity, subject); err != nil {
+			return err
+		}
+	}
+	return Announce(ctx, tx, kind, deletedVerb, &record.Write{
+		Entity: entity, Record: subject, Mode: record.Updating, Changes: removal(entity, before.Values), Values: before.Values,
+	})
+}
+
+func removal(entity *record.Entity, before record.Values) []change.Field {
+	changes := Between(entity, before, nil)
+	if !entity.Generic {
+		return changes
+	}
+	for _, name := range unaudited {
+		if before[name] != nil {
+			changes = append(changes, change.Field{Field: name, Old: before[name]})
+		}
+	}
+	sortChanges(changes)
+	return changes
+}
+
+func SetArchived(ctx context.Context, entity *record.Entity, id string, archived bool) error {
+	return inTransaction(ctx, func(tx *database.Tx) error { return ArchiveIn(ctx, tx, entity, id, archived) })
+}
+
+func ArchiveIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id string, archived bool) error {
+	kind, err := kindOf(entity)
+	if err != nil {
+		return err
+	}
+	permission := entity.Action("archive")
+	if entity.ArchivedColumn == "" || permission == "" {
+		return Unsupported(entity, "archive")
+	}
+	if _, err := allowed(ctx, entity, permission); err != nil {
+		return err
+	}
+	before, err := changeable(ctx, tx, kind, entity, permission, id)
+	if err != nil {
+		return err
+	}
+	previous, err := archivedAt(ctx, tx, entity, before.Record.ID)
+	if err != nil || (previous != nil) == archived {
+		return err
+	}
+	subject := before.Record
+	if archived {
+		if err := Archiving(ctx, tx, entity, subject); err != nil {
+			return err
+		}
+	}
+	moment, err := setArchived(ctx, tx, entity, subject.ID, archived)
+	if err != nil {
+		return err
+	}
+	verb := archivedVerb
+	if !archived {
+		verb = unarchivedVerb
+		if entity.Generic {
+			if err := Restored(ctx, tx, entity, subject); err != nil {
+				return err
+			}
+		}
+	}
+	changed := change.Field{Field: "archived_at", Old: kind.moment(previous), New: kind.moment(moment)}
+	return Announce(ctx, tx, kind, verb, &record.Write{Entity: entity, Record: subject, Mode: record.Updating, Changes: []change.Field{changed}, Values: before.Values})
+}

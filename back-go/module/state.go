@@ -8,6 +8,7 @@ import (
 
 	"aphel/access"
 	"aphel/database"
+	"aphel/record"
 	"aphel/tenant"
 )
 
@@ -17,6 +18,7 @@ type State struct {
 	Modules   []string
 	Extension []access.Definition
 	loaded    time.Time
+	registry  *record.Registry
 }
 
 func (s *State) Enabled(key string) bool {
@@ -85,7 +87,8 @@ func (a *App) load(ctx context.Context) (*State, error) {
 			state.Extension = append(state.Extension, definitions...)
 		}
 	}
-	return state, nil
+	state.registry, err = a.view(ctx, state)
+	return state, err
 }
 
 func (a *App) LoadScope(ctx context.Context, userID string) (*access.Scope, error) {

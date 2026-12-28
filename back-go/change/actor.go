@@ -11,6 +11,9 @@ const (
 	systemActor = "system"
 	tokenActor  = "api_token"
 	pluginActor = "plugin"
+
+	PluginExecutor = pluginActor
+	ModuleExecutor = "module"
 )
 
 type Actor struct {

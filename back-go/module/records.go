@@ -1,0 +1,93 @@
+package module
+
+import (
+	"context"
+	"fmt"
+
+	"aphel/record"
+)
+
+type RecordSource func(context.Context, *record.Registry) error
+
+func (a *App) assemble() error {
+	registry, err := record.NewRegistry()
+	if err != nil {
+		return err
+	}
+	for _, declared := range a.modules {
+		for _, entity := range declared.Entities {
+			owned := *entity
+			owned.Module = declared.Key
+			if err := registry.Register(&owned); err != nil {
+				return fmt.Errorf("module %s: %w", declared.Key, err)
+			}
+		}
+	}
+	for _, declared := range a.modules {
+		for _, addition := range declared.Extends {
+			addition.Module = declared.Key
+			if err := registry.Extend(addition); err != nil {
+				return err
+			}
+		}
+	}
+	a.records = registry
+	return registry.CheckRelations()
+}
+
+func (a *App) Records() *record.Registry { return a.records }
+
+func (a *App) view(ctx context.Context, state *State) (*record.Registry, error) {
+	var reaches []record.TeamReach
+	var sources []RecordSource
+	for _, declared := range a.modules {
+		if !state.Enabled(declared.Key) {
+			continue
+		}
+		for _, extension := range declared.Extensions {
+			switch extension := extension.(type) {
+			case record.TeamReach:
+				reaches = append(reaches, extension)
+			case RecordSource:
+				sources = append(sources, extension)
+			}
+		}
+	}
+	registry := a.records.Seen(state.Enabled, reaches)
+	for _, source := range sources {
+		if err := source(ctx, registry); err != nil {
+			return nil, err
+		}
+	}
+	return registry, nil
+}
+
+func Registry(ctx context.Context) (*record.Registry, error) {
+	app, err := From(ctx)
+	if err != nil {
+		return nil, err
+	}
+	state, err := app.State(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return state.registry, nil
+}
+
+func (a *App) Entity(kind string) (*record.Entity, bool) {
+	found := a.records.Find(kind)
+	return found, found != nil
+}
+
+func EnabledEntity(ctx context.Context, kind string) (*record.Entity, bool, error) {
+	app, err := From(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	state, err := app.State(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	entity := state.registry.Find(kind)
+	return entity, entity != nil && (entity.Module == "" || state.Enabled(entity.Module)), nil
+}
