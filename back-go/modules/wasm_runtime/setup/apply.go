@@ -213,32 +213,29 @@ func retire(ctx context.Context, tx *database.Tx, plugin *manifest.Manifest, dec
 	return deactivateObjects(ctx, tx, plugin.Key, kept)
 }
 
-func SetActive(ctx context.Context, plugin *manifest.Manifest, active bool) error {
+func setActive(ctx context.Context, tx *database.Tx, plugin *manifest.Manifest, active bool) error {
+	tx.AfterCommit(fields.Changed)
+	if err := setSchemaActive(ctx, tx, plugin.Key, active); err != nil {
+		return err
+	}
 	if active {
-		if err := CheckDependencies(ctx, plugin, nil, nil); err != nil {
+		declared, err := declaredFields(plugin)
+		if err != nil {
+			return err
+		}
+		if err := retire(ctx, tx, plugin, declared); err != nil {
 			return err
 		}
 	}
-	declared, err := declaredFields(plugin)
-	if err != nil {
-		return err
-	}
+	return objects.Bump(ctx, tx)
+}
+
+func deactivate(ctx context.Context, plugin *manifest.Manifest) error {
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
 	}
-	return db.Transaction(ctx, func(tx *database.Tx) error {
-		tx.AfterCommit(fields.Changed)
-		if err := setSchemaActive(ctx, tx, plugin.Key, active); err != nil {
-			return err
-		}
-		if active {
-			if err := retire(ctx, tx, plugin, declared); err != nil {
-				return err
-			}
-		}
-		return objects.Bump(ctx, tx)
-	})
+	return db.Transaction(ctx, func(tx *database.Tx) error { return setActive(ctx, tx, plugin, false) })
 }
 
 func Purge(ctx context.Context, plugin *manifest.Manifest) error {

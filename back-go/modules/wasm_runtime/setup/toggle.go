@@ -32,28 +32,27 @@ func Toggle(ctx context.Context, key string, enabled bool, consent Consent) (*st
 	if err != nil {
 		return nil, err
 	}
+	event := "plugin.enabled"
+	if !enabled {
+		event = "plugin.disabled"
+	}
 	err = db.Transaction(ctx, func(tx *database.Tx) error {
 		if err := store.SetEnabled(ctx, tx, key, enabled); err != nil {
 			return err
 		}
-		return permissions.SetActive(ctx, tx, permissionsOwner(key), enabled)
-	})
-	if err != nil {
-		return nil, err
-	}
-	if err := SetActive(ctx, plugin.Manifest, enabled); err != nil {
-		return nil, err
-	}
-	event := "plugin.enabled"
-	if !enabled {
-		event = "plugin.disabled"
-		ReleaseAll(ctx, key)
-	}
-	err = db.Transaction(ctx, func(tx *database.Tx) error {
+		if err := permissions.SetActive(ctx, tx, permissionsOwner(key), enabled); err != nil {
+			return err
+		}
+		if err := setActive(ctx, tx, plugin.Manifest, enabled); err != nil {
+			return err
+		}
 		return Record(ctx, tx, event, key, []change.Field{{Field: "enabled", Old: !enabled, New: enabled}})
 	})
 	if err != nil {
 		return nil, err
+	}
+	if !enabled {
+		ReleaseAll(ctx, key)
 	}
 	return Installed(ctx, key)
 }
@@ -97,18 +96,20 @@ func Uninstall(ctx context.Context, key string, purge bool) error {
 	}
 	ReleaseAll(ctx, key)
 	if purge {
-		err = Purge(ctx, plugin.Manifest)
-	} else {
-		err = SetActive(ctx, plugin.Manifest, false)
-	}
-	if err != nil {
-		return err
+		if err := Purge(ctx, plugin.Manifest); err != nil {
+			return err
+		}
 	}
 	db, err := tenant.DB(ctx)
 	if err != nil {
 		return err
 	}
 	return db.Transaction(ctx, func(tx *database.Tx) error {
+		if !purge {
+			if err := setActive(ctx, tx, plugin.Manifest, false); err != nil {
+				return err
+			}
+		}
 		if err := store.Delete(ctx, tx, key); err != nil {
 			return err
 		}

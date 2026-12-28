@@ -259,7 +259,7 @@ func (p *Prepared) Install(ctx context.Context, presets []string, pack *string) 
 	}
 	found, err := Installed(ctx, declared.Key)
 	if err == nil && !found.Enabled {
-		err = SetActive(ctx, found.Manifest, false)
+		err = deactivate(ctx, found.Manifest)
 	}
 	if err != nil {
 		Release(ctx, declared.Key, held)
