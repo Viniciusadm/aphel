@@ -64,9 +64,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "imports", Name: "Imports", Required: false,
-	},
-	{
 		Key: "org_export", Name: "Full export", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "organization.export", RecordScoped: false},

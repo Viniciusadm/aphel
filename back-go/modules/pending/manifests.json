@@ -148,20 +148,6 @@
 			}
 		]
 	},
-	"imports": {
-		"description": "CSV and XLSX imports with mapping, dry run, execution and retry of failed rows over the record type handlers",
-		"tables": [
-			"import_jobs",
-			"import_rows"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create imports",
-				"file": "0001_create_imports.sql"
-			}
-		]
-	},
 	"objects": {},
 	"org_export": {
 		"description": "Full export of the organization (zip with records, relationships, files, configuration and manifest) and its restoration",
