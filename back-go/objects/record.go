@@ -38,7 +38,7 @@ func kindOf(object *Object, schema *Schema) *records.Kind {
 		Show:    show,
 		Body: func(entity *record.Entity, content json.RawMessage) (*records.Input, error) {
 			var request CustomRecordRequest
-			err := payload.DecodeValues(content, &request)
+			err := payload.DecodeValues(content, &request, "field values")
 			return request.input(entity), err
 		},
 		Prepare: func(ctx context.Context, tx *database.Tx, draft *record.Draft, problems *fault.Problems) (record.WriteHook, error) {

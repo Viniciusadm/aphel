@@ -15,10 +15,11 @@ import (
 const stateLifetime = 2 * time.Second
 
 type State struct {
-	Modules   []string
-	Extension []access.Definition
-	loaded    time.Time
-	registry  *record.Registry
+	Modules    []string
+	Extension  []access.Definition
+	loaded     time.Time
+	registry   *record.Registry
+	extensions sync.Map
 }
 
 func (s *State) Enabled(key string) bool {

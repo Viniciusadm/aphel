@@ -56,10 +56,10 @@ func Decode(input []byte, target any) error {
 
 var position = regexp.MustCompile(` at line \d+ column \d+$`)
 
-func DecodeValues(input []byte, target any) error {
+func DecodeValues(input []byte, target any, subject string) error {
 	reader := &scanner{input: input}
 	if err := reader.decode(reflect.ValueOf(target).Elem()); err != nil {
-		return fault.New(fault.Validation, "", "invalid field values: "+position.ReplaceAllString(err.Error(), ""))
+		return fault.New(fault.Validation, "", "invalid "+subject+": "+position.ReplaceAllString(err.Error(), ""))
 	}
 	return nil
 }

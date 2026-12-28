@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -36,6 +37,8 @@ type Module struct {
 	Consumers   []outbox.Consumer
 	Extensions  []any
 	Public      []change.PublicEvent
+	Contracts   []Contract
+	Hooks       []HookInfo
 
 	Version          string
 	Events           []Event
@@ -69,6 +72,9 @@ func NewApp(declared ...Module) (*App, error) {
 			app.catalog = append(app.catalog, definition)
 		}
 	}
+	if err := cmp.Or(app.checkOperations(), app.checkContracts()); err != nil {
+		return nil, err
+	}
 	return app, app.assemble()
 }
 
@@ -99,6 +105,14 @@ func Extensions[T any](ctx context.Context) ([]T, error) {
 	if err != nil {
 		return nil, err
 	}
+	return extensionsIn[T](app, state), nil
+}
+
+func extensionsIn[T any](app *App, state *State) []T {
+	kind := reflect.TypeFor[T]()
+	if known, ok := state.extensions.Load(kind); ok {
+		return slices.Clone(known.([]T))
+	}
 	var found []T
 	for _, declared := range app.modules {
 		if !state.Enabled(declared.Key) {
@@ -110,7 +124,8 @@ func Extensions[T any](ctx context.Context) ([]T, error) {
 			}
 		}
 	}
-	return found, nil
+	state.extensions.Store(kind, found)
+	return slices.Clone(found)
 }
 
 func (a *App) required() []string {
