@@ -1,0 +1,1531 @@
+{
+  "name": "record_layouts",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/custom-objects",
+      "expect": 201,
+      "body": {
+        "key": "thing",
+        "label_singular": "Coisa",
+        "label_plural": "Coisas"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "size",
+        "label": "Tamanho",
+        "field_type": "number"
+      },
+      "save": {
+        "size": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "note",
+        "label": "Nota",
+        "field_type": "text"
+      },
+      "save": {
+        "note": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "code",
+        "label": "Código",
+        "field_type": "text",
+        "is_required": true
+      },
+      "save": {
+        "code": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "old",
+        "label": "Velho",
+        "field_type": "text"
+      },
+      "save": {
+        "old": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "due",
+        "label": "Prazo",
+        "field_type": "date"
+      },
+      "save": {
+        "due": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/fields/custom.thing",
+      "expect": 201,
+      "body": {
+        "key": "ok",
+        "label": "Certo",
+        "field_type": "checkbox"
+      },
+      "save": {
+        "ok": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/fields/custom.thing/{{old}}",
+      "expect": 200,
+      "body": {
+        "is_active": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "custom.thing.read",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/create",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/view",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/zz",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/nope/edit",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 403,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "main",
+              "label": "Dados",
+              "sections": [
+                {
+                  "id": "main",
+                  "columns": [
+                    {
+                      "fields": [
+                        {
+                          "key": "size"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/zz",
+      "expect": 404,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "main",
+              "label": "Dados",
+              "sections": [
+                {
+                  "id": "main",
+                  "columns": [
+                    {
+                      "fields": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 422,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "a",
+              "zz": 1,
+              "sections": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 422,
+      "body": {
+        "layout": 3
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 422,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "main",
+              "label": "Dados",
+              "sections": [
+                {
+                  "id": "main",
+                  "columns": [
+                    {
+                      "fields": [
+                        {
+                          "key": "size",
+                          "visible_when": 3
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 422,
+      "body": {
+        "layout": {
+          "tabs": []
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 422,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "a b",
+              "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "sections": []
+            },
+            {
+              "id": "m",
+              "sections": [
+                {
+                  "id": "m",
+                  "columns": []
+                },
+                {
+                  "id": "m",
+                  "columns": [
+                    {},
+                    {},
+                    {},
+                    {}
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "m",
+              "sections": [
+                {
+                  "id": "",
+                  "label": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+                  "columns": [
+                    {
+                      "fields": [
+                        {
+                          "key": "zz"
+                        },
+                        {
+                          "key": "old"
+                        },
+                        {
+                          "key": "size"
+                        },
+                        {
+                          "key": "size"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 422,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "main",
+              "label": "Dados",
+              "sections": [
+                {
+                  "id": "main",
+                  "columns": [
+                    {
+                      "fields": [
+                        {
+                          "key": "size",
+                          "visible_when": {
+                            "field": "zz",
+                            "operator": "eq",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "key": "code",
+                          "visible_when": {
+                            "field": "size",
+                            "operator": "gt",
+                            "value": 10
+                          }
+                        },
+                        {
+                          "key": "note",
+                          "required_when": {
+                            "field": "due",
+                            "operator": "is_empty"
+                          }
+                        },
+                        {
+                          "key": "ok",
+                          "required_when": {
+                            "op": "and",
+                            "conditions": [
+                              {
+                                "field": "size",
+                                "operator": "gt",
+                                "value": "x"
+                              },
+                              {
+                                "related": {
+                                  "relationship": "company",
+                                  "filter": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/view",
+      "expect": 422,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "main",
+              "label": "Dados",
+              "sections": [
+                {
+                  "id": "main",
+                  "columns": [
+                    {
+                      "fields": [
+                        {
+                          "key": "size"
+                        },
+                        {
+                          "key": "note",
+                          "required_when": {
+                            "field": "size",
+                            "operator": "gt",
+                            "value": 10
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/view",
+      "expect": 200,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "main",
+              "label": "Dados",
+              "sections": [
+                {
+                  "id": "main",
+                  "columns": [
+                    {
+                      "fields": [
+                        {
+                          "key": "size"
+                        },
+                        {
+                          "key": "code",
+                          "visible_when": {
+                            "field": "size",
+                            "operator": "gt",
+                            "value": 10
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/create",
+      "expect": 200,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "main",
+              "label": "Dados",
+              "sections": [
+                {
+                  "id": "main",
+                  "columns": [
+                    {
+                      "fields": [
+                        {
+                          "key": "size"
+                        },
+                        {
+                          "key": "note",
+                          "required_when": {
+                            "field": "size",
+                            "operator": "gt",
+                            "value": 10
+                          }
+                        },
+                        {
+                          "key": "ok"
+                        },
+                        {
+                          "key": "due",
+                          "visible_when": {
+                            "field": "ok",
+                            "operator": "eq",
+                            "value": true
+                          },
+                          "required_when": {
+                            "field": "size",
+                            "operator": "gt",
+                            "value": 10
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/create",
+      "expect": 200,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "main",
+              "label": "Dados",
+              "sections": [
+                {
+                  "id": "main",
+                  "columns": [
+                    {
+                      "fields": [
+                        {
+                          "key": "size"
+                        },
+                        {
+                          "key": "note",
+                          "required_when": {
+                            "field": "size",
+                            "operator": "gt",
+                            "value": 10
+                          }
+                        },
+                        {
+                          "key": "ok"
+                        },
+                        {
+                          "key": "due",
+                          "visible_when": {
+                            "field": "ok",
+                            "operator": "eq",
+                            "value": true
+                          },
+                          "required_when": {
+                            "field": "size",
+                            "operator": "gt",
+                            "value": 10
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/create",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "a",
+          "code": "c",
+          "size": 20
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "name": "a",
+          "code": "c",
+          "size": 20,
+          "ok": true
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "a",
+          "code": "c",
+          "size": 20,
+          "ok": true,
+          "note": "x",
+          "due": "2026-01-02"
+        }
+      },
+      "save": {
+        "r": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "a",
+          "code": "c",
+          "size": 5
+        }
+      },
+      "save": {
+        "r2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/custom.thing/records",
+      "expect": 201,
+      "body": {
+        "custom_fields": {
+          "name": "a",
+          "code": "c"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{r2}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "size": 30
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 200,
+      "body": {
+        "layout": {
+          "tabs": [
+            {
+              "id": "main",
+              "label": "Dados",
+              "sections": [
+                {
+                  "id": "main",
+                  "columns": [
+                    {
+                      "fields": [
+                        {
+                          "key": "size"
+                        },
+                        {
+                          "key": "due",
+                          "required_when": {
+                            "op": "or",
+                            "conditions": [
+                              {
+                                "field": "size",
+                                "operator": "between",
+                                "value": [
+                                  1,
+                                  3
+                                ]
+                              },
+                              {
+                                "field": "size",
+                                "operator": "gte",
+                                "value": 50
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{r2}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "size": 30
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{r2}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "size": 60
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{r2}}",
+      "expect": 200,
+      "body": {
+        "custom_fields": {
+          "size": 60,
+          "due": "2026-02-03"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/entities/custom.thing/records/{{r2}}",
+      "expect": 422,
+      "body": {
+        "custom_fields": {
+          "due": null
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "layouts"
+        ]
+      }
+    },
+    {
+      "name": "problems",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "layouts": [
+              {
+                "record_type": "custom.thing",
+                "context": "edit",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "zz"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "edit",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "view",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size",
+                                  "required_when": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "nope",
+                "context": "edit",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "layouts": [
+              {
+                "record_type": "custom.thing",
+                "context": "q",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "one",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "layouts": [
+              {
+                "record_type": "custom.thing",
+                "context": "create",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "edit",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                },
+                                {
+                                  "key": "note",
+                                  "visible_when": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "view",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                },
+                                {
+                                  "key": "code",
+                                  "visible_when": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "apply",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "layouts": [
+              {
+                "record_type": "custom.thing",
+                "context": "create",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "edit",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                },
+                                {
+                                  "key": "note",
+                                  "visible_when": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "view",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                },
+                                {
+                                  "key": "code",
+                                  "visible_when": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "again",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "layouts": [
+              {
+                "record_type": "custom.thing",
+                "context": "create",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "edit",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                },
+                                {
+                                  "key": "note",
+                                  "visible_when": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "view",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                },
+                                {
+                                  "key": "code",
+                                  "visible_when": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unchanged",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "layouts": [
+              {
+                "record_type": "custom.thing",
+                "context": "create",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "edit",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                },
+                                {
+                                  "key": "note",
+                                  "visible_when": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "record_type": "custom.thing",
+                "context": "view",
+                "layout": {
+                  "tabs": [
+                    {
+                      "id": "main",
+                      "label": "Dados",
+                      "sections": [
+                        {
+                          "id": "main",
+                          "columns": [
+                            {
+                              "fields": [
+                                {
+                                  "key": "size"
+                                },
+                                {
+                                  "key": "code",
+                                  "visible_when": {
+                                    "field": "size",
+                                    "operator": "gt",
+                                    "value": 10
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/create",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/edit",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/view",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/layouts/custom.thing/create",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/layouts/custom.thing/create",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/layouts/custom.thing/create",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/custom-objects/thing",
+      "expect": 409
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    }
+  ]
+}

@@ -32,7 +32,7 @@ func missing() error {
 
 func kindOf(object *Object, schema *Schema) *records.Kind {
 	return &records.Kind{
-		Invalid: invalidRecord,
+		Invalid: invalidRecord, Together: true,
 		Missing: missing,
 		Stamped: true,
 		Moment:  clock.Offset,

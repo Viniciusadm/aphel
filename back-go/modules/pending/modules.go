@@ -8,9 +8,6 @@ import (
 
 var Modules = []module.Module{
 	{
-		Key: "record_layouts", Name: "RecordLayouts", Required: false,
-	},
-	{
 		Key: "people", Name: "People", Required: false,
 		Requires: []string{"organizations"},
 		Permissions: []access.Definition{

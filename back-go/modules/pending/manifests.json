@@ -651,18 +651,6 @@
 			}
 		]
 	},
-	"record_layouts": {
-		"tables": [
-			"form_layouts"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create form layouts",
-				"file": "0950_create_form_layouts.sql"
-			}
-		]
-	},
 	"reports": {
 		"description": "Saved entity reports, exports and e-mail schedules",
 		"tables": [
