@@ -1,24 +1,4 @@
 {
-	"dashboard": {
-		"description": "Home dashboard: widget catalog and data, per-user layout, the organization default layout and named boards for TVs and rooms",
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create dashboard layouts",
-				"file": "0001_create_dashboard_layouts.sql"
-			},
-			{
-				"version": 2,
-				"description": "create dashboard default layouts",
-				"file": "0002_create_dashboard_default_layouts.sql"
-			},
-			{
-				"version": 3,
-				"description": "create dashboard boards",
-				"file": "0003_create_dashboard_boards.sql"
-			}
-		]
-	},
 	"finance": {
 		"description": "Receivables and payables of any company or person, with full or partial payments, recurring billing from company fields (the monthly fee and due day), overdue notices to automations, totals per month, bank slip and Pix charges through billing plugins, and the company's charges in the customer area",
 		"tables": [

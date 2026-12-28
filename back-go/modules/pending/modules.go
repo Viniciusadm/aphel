@@ -23,12 +23,6 @@ var Modules = []module.Module{
 		Requires: []string{"deals"},
 	},
 	{
-		Key: "dashboard", Name: "Dashboard", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "dashboard.manage_boards", RecordScoped: false},
-		},
-	},
-	{
 		Key: "reports", Name: "Reports", Required: false,
 	},
 	{

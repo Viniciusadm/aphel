@@ -1,0 +1,3329 @@
+{
+  "name": "dashboard",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Leitor",
+        "permissions": [
+          {
+            "permission": "people.read",
+            "scope": "own"
+          },
+          {
+            "permission": "deals.read",
+            "scope": "team"
+          },
+          {
+            "permission": "notes.read",
+            "scope": "organization"
+          }
+        ]
+      },
+      "save": {
+        "reader": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Nada",
+        "permissions": []
+      },
+      "save": {
+        "nada": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "expect": 201,
+      "body": {
+        "name": "Próprio",
+        "permissions": [
+          {
+            "permission": "people.read",
+            "scope": "own"
+          }
+        ]
+      },
+      "save": {
+        "own": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "bento@compare.test",
+        "role_id": "{{reader}}"
+      },
+      "save": {
+        "bento": "data.id",
+        "bento_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{bento_token}}",
+        "display_name": "Bento",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "caio@compare.test",
+        "role_id": "{{nada}}"
+      },
+      "save": {
+        "caio": "data.id",
+        "caio_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "caio",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{caio_token}}",
+        "display_name": "Caio",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/members/invitations",
+      "expect": 201,
+      "body": {
+        "email": "dora@compare.test",
+        "role_id": "{{own}}"
+      },
+      "save": {
+        "dora": "data.id",
+        "dora_token": "data.invitation_link?token"
+      }
+    },
+    {
+      "as": "dora",
+      "method": "POST",
+      "path": "/api/v1/auth/accept-invitation",
+      "expect": 200,
+      "body": {
+        "token": "{{dora_token}}",
+        "display_name": "Dora",
+        "password": "compare-password-1"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "ana": "user.id"
+      }
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "expect": 200,
+      "save": {
+        "bid": "user.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Vendas",
+        "members": [
+          {
+            "user_id": "{{bid}}"
+          },
+          {
+            "user_id": "{{ana}}"
+          }
+        ]
+      },
+      "save": {
+        "t": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "expect": 201,
+      "body": {
+        "name": "Apoio"
+      },
+      "save": {
+        "t2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/teams",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/subjects",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/subjects",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/subjects",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/subjects",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity",
+      "expect": 200
+    },
+    {
+      "as": "ninguem",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets",
+      "expect": 401
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?page=2&per_page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets?page=0",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "expect": 201,
+      "body": {
+        "name": "Acme"
+      },
+      "save": {
+        "o": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Ana",
+        "last_name": "Souza",
+        "company_id": "{{o}}"
+      },
+      "save": {
+        "a": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "expect": 201,
+      "body": {
+        "first_name": "Bia",
+        "owner_id": "{{bid}}"
+      },
+      "save": {
+        "b": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Negócio",
+        "amount": "500",
+        "contact_id": "{{a}}"
+      },
+      "save": {
+        "d": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "expect": 201,
+      "body": {
+        "title": "Dois",
+        "amount": "50",
+        "owner_id": "{{bid}}"
+      },
+      "save": {
+        "d2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/notes",
+      "expect": 201,
+      "body": {
+        "record_type": "people.person",
+        "record_id": "{{b}}",
+        "body": "Uma nota"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/notes",
+      "expect": -1,
+      "body": {
+        "record_type": "people.person",
+        "record_id": "{{a}}",
+        "body": "Particular",
+        "visibility": "private"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals/{{d}}/won",
+      "expect": 200,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{b}}",
+      "expect": 200,
+      "body": {
+        "first_name": "Beatriz"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "expect": 201,
+      "body": {
+        "title": "Ligar",
+        "record_type": "people.person",
+        "record_id": "{{b}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/pending_center/data",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/report_totals/data",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/deals_by_stage/data",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/birthdays/data",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recurring_revenue/data",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/nada/data",
+      "expect": 404
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/pending_center/data",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/report_totals/data",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/deals_by_stage/data",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/birthdays/data",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recurring_revenue/data",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/nada/data",
+      "expect": 404
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/pending_center/data",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/report_totals/data",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/deals_by_stage/data",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/birthdays/data",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recurring_revenue/data",
+      "expect": -1
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/nada/data",
+      "expect": 404
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/pending_center/data",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/report_totals/data",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/deals_by_stage/data",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/birthdays/data",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recurring_revenue/data",
+      "expect": -1
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/nada/data",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%7B%22limit%22%3A%205%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%7B%22limit%22%3A%204%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%7B%22limit%22%3A%20%22x%22%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%7B%22limit%22%3A%205.0%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%7B%22zz%22%3A%201%2C%20%22limit%22%3A%2051%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%5B1%5D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%22x%22",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=null",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%7B%22limit%22%3A%20null%7D",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%7B",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?settings=%20",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/pending_center/data?settings=%7B%22stale_days%22%3A%200%2C%20%22only_mine%22%3A%201%2C%20%22limit%22%3A%2021%7D",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/pending_center/data?settings=%7B%22only_mine%22%3A%20false%2C%20%22limit%22%3A%202%7D",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=today",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=zz",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=custom",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=custom&from=2026-01-01&to=2026-02-01",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=custom&from=2026-02-01&to=2026-01-01",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=custom&from=2020-01-01&to=2026-01-01",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?from=x&to=y",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=last_month&compare_to_previous=true",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?compare_to_previous=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=year&compare_to_previous=true&user_id={{bid}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?team_id={{t}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?team_id={{t2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?team_id={{t}}&user_id={{bid}}",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?user_id=0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?user_id=%20",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=zz&user_id=0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?period=custom&user_id=0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 422
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?user_id={{ana}}",
+      "expect": 403
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?user_id={{ana}}",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/sales_indicators/data?team_id={{t2}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?user_id={{bid}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data?team_id={{t2}}&compare_to_previous=true",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/birthdays/data?user_id={{ana}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?per_page=2",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?per_page=2&cursor=9999999999:{{b}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?per_page=0&days=0&cursor=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?per_page=51&days=366&cursor=1:",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?per_page=x",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?per_page=-1",
+      "expect": 422
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?days=7&record_type=deals.deal",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?record_type=zz.zz",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?actor_id={{bid}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?cursor=5:abc",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity?cursor=5:a%20b",
+      "expect": 422
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/records/people.person/{{b}}/follow",
+      "expect": -1
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/deals/{{d2}}",
+      "expect": 204
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/activity",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/recent_activity/data",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200,
+      "body": {
+        "widgets": [
+          {
+            "id": "a",
+            "key": "recent_activity",
+            "size": "medium",
+            "settings": {
+              "limit": 5
+            }
+          },
+          {
+            "id": "b",
+            "key": "sales_indicators",
+            "size": "large",
+            "settings": {}
+          },
+          {
+            "id": "c",
+            "key": "birthdays",
+            "size": "small"
+          }
+        ],
+        "period": {
+          "preset": "month"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200,
+      "body": {
+        "widgets": [],
+        "period": {
+          "preset": "custom",
+          "from": "2026-01-01",
+          "to": "2026-01-31"
+        },
+        "subject": {
+          "type": "team",
+          "id": "{{t}}"
+        },
+        "compare_to_previous": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200,
+      "body": {
+        "widgets": [],
+        "period": {
+          "preset": "today",
+          "from": "2026-01-01"
+        },
+        "subject": {
+          "type": "user",
+          "id": "{{bid}}"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 422,
+      "body": {
+        "widgets": [],
+        "period": {
+          "preset": "month"
+        },
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 422,
+      "body": {
+        "widgets": [],
+        "period": {
+          "preset": "zz"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 422,
+      "body": {
+        "widgets": [
+          {
+            "id": "a",
+            "key": "birthdays",
+            "size": "huge",
+            "settings": {}
+          }
+        ],
+        "period": {
+          "preset": "month"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 422,
+      "body": {
+        "widgets": [],
+        "period": {
+          "preset": "month"
+        },
+        "subject": {
+          "type": "x",
+          "id": "1"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 422,
+      "body": {
+        "widgets": [
+          {
+            "id": "a"
+          }
+        ],
+        "period": {
+          "preset": "month"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 422,
+      "body": {
+        "widgets": [
+          {
+            "id": "",
+            "key": "nada",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "a",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {
+              "limit": 1
+            }
+          },
+          {
+            "id": "a",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "a b",
+            "key": "recent_activity",
+            "size": "medium",
+            "settings": {
+              "x": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+            }
+          },
+          {
+            "id": "é",
+            "key": "birthdays",
+            "size": "small",
+            "settings": [
+              1
+            ]
+          },
+          {
+            "id": "w0",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w1",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w2",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w3",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w4",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w5",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w6",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w7",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w8",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w9",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w10",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w11",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w12",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w13",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w14",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w15",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w16",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w17",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w18",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w19",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "w20",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          }
+        ],
+        "period": {
+          "preset": "custom",
+          "from": "2026-02-01",
+          "to": "2026-01-01"
+        },
+        "subject": {
+          "type": "team",
+          "id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 422,
+      "body": {
+        "widgets": [],
+        "period": {
+          "preset": "custom"
+        }
+      }
+    },
+    {
+      "as": "dora",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": -1,
+      "body": {
+        "widgets": [
+          {
+            "id": "a",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          },
+          {
+            "id": "b",
+            "key": "sales_indicators",
+            "size": "medium",
+            "settings": {}
+          }
+        ],
+        "period": {
+          "preset": "month"
+        },
+        "subject": {
+          "type": "user",
+          "id": "{{ana}}"
+        }
+      }
+    },
+    {
+      "as": "dora",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200,
+      "body": {
+        "widgets": [
+          {
+            "id": "a",
+            "key": "birthdays",
+            "size": "medium",
+            "settings": {}
+          }
+        ],
+        "period": {
+          "preset": "month"
+        }
+      }
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "DELETE",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "DELETE",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/api-tokens",
+      "expect": 201,
+      "body": {
+        "name": "TV",
+        "scopes": [
+          "people:read",
+          "deals:read"
+        ]
+      },
+      "save": {
+        "dev": "data.id",
+        "sec": "data.secret"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 403,
+      "body": {
+        "name": "Sala",
+        "period": {
+          "preset": "month"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "recent_activity",
+                "size": "medium",
+                "settings": {
+                  "limit": 5
+                }
+              },
+              {
+                "id": "b",
+                "key": "sales_indicators",
+                "size": "large",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 30,
+        "refresh_seconds": 60
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 201,
+      "body": {
+        "name": " Sala 1 ",
+        "period": {
+          "preset": "month"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "recent_activity",
+                "size": "medium",
+                "settings": {
+                  "limit": 5
+                }
+              },
+              {
+                "id": "b",
+                "key": "sales_indicators",
+                "size": "large",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 30,
+        "refresh_seconds": 60,
+        "team_id": "{{t}}",
+        "devices": [
+          "{{dev}}",
+          "{{dev}}"
+        ]
+      },
+      "save": {
+        "bo": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 201,
+      "body": {
+        "name": "Outra",
+        "period": {
+          "preset": "custom",
+          "from": "2026-01-01",
+          "to": "2026-01-31"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "recent_activity",
+                "size": "medium",
+                "settings": {
+                  "limit": 5
+                }
+              },
+              {
+                "id": "b",
+                "key": "sales_indicators",
+                "size": "large",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 30,
+        "refresh_seconds": 60,
+        "team_id": " "
+      },
+      "save": {
+        "bo2": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 422,
+      "body": {
+        "name": "Z",
+        "period": {
+          "preset": "month"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "recent_activity",
+                "size": "medium",
+                "settings": {
+                  "limit": 5
+                }
+              },
+              {
+                "id": "b",
+                "key": "sales_indicators",
+                "size": "large",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 30,
+        "refresh_seconds": 60,
+        "devices": [
+          "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 422,
+      "body": {
+        "name": " ",
+        "period": {
+          "preset": "month"
+        },
+        "pages": [],
+        "rotation_seconds": 4,
+        "refresh_seconds": 9,
+        "team_id": "0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+        "devices": [
+          "x"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 422,
+      "body": {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "period": {
+          "preset": "custom"
+        },
+        "pages": [
+          {
+            "id": " ",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "nada",
+                "size": "medium",
+                "settings": {}
+              }
+            ]
+          },
+          {
+            "id": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {
+                  "limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "k",
+            "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+            "widgets": []
+          },
+          {
+            "id": "k",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "x0",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x1",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x2",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x3",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x4",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x5",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x6",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x7",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x8",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x9",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x10",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x11",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              },
+              {
+                "id": "x12",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 3601,
+        "refresh_seconds": 3601
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 422,
+      "body": {
+        "name": "M",
+        "period": {
+          "preset": "month"
+        },
+        "pages": [
+          {
+            "id": "p0",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p2",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p3",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p4",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p5",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p6",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p7",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p8",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p9",
+            "title": " Página ",
+            "widgets": []
+          },
+          {
+            "id": "p10",
+            "title": " Página ",
+            "widgets": []
+          }
+        ],
+        "rotation_seconds": 30,
+        "refresh_seconds": 60
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 422,
+      "body": {
+        "name": "Sala",
+        "period": {
+          "preset": "month"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "recent_activity",
+                "size": "medium",
+                "settings": {
+                  "limit": 5
+                }
+              },
+              {
+                "id": "b",
+                "key": "sales_indicators",
+                "size": "large",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 70000,
+        "refresh_seconds": 60
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 422,
+      "body": {
+        "name": "Sala",
+        "period": {
+          "preset": "month"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "recent_activity",
+                "size": "medium",
+                "settings": {
+                  "limit": 5
+                }
+              },
+              {
+                "id": "b",
+                "key": "sales_indicators",
+                "size": "large",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": -1,
+        "refresh_seconds": 60
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 422,
+      "body": {
+        "name": "Sala",
+        "period": {
+          "preset": "month"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "recent_activity",
+                "size": "medium",
+                "settings": {
+                  "limit": 5
+                }
+              },
+              {
+                "id": "b",
+                "key": "sales_indicators",
+                "size": "large",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 30,
+        "refresh_seconds": 60,
+        "zz": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 422,
+      "body": {}
+    },
+    {
+      "as": "bento",
+      "method": "POST",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 403,
+      "body": {
+        "name": "x",
+        "period": {
+          "preset": "month"
+        },
+        "pages": [],
+        "rotation_seconds": 1,
+        "refresh_seconds": 1
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 200
+    },
+    {
+      "as": "caio",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 200
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404
+    },
+    {
+      "as": "tv",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 200,
+      "headers": {
+        "Authorization": "Bearer {{sec}}"
+      }
+    },
+    {
+      "as": "tv",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 200,
+      "headers": {
+        "Authorization": "Bearer {{sec}}"
+      }
+    },
+    {
+      "as": "tv",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo2}}",
+      "expect": 404,
+      "headers": {
+        "Authorization": "Bearer {{sec}}"
+      }
+    },
+    {
+      "as": "tv",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo}}/widgets/a/data",
+      "expect": 403,
+      "headers": {
+        "Authorization": "Bearer {{sec}}"
+      }
+    },
+    {
+      "as": "tv",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets",
+      "expect": 200,
+      "headers": {
+        "Authorization": "Bearer {{sec}}"
+      }
+    },
+    {
+      "as": "tv",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200,
+      "headers": {
+        "Authorization": "Bearer {{sec}}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo}}/widgets/a/data",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo}}/widgets/b/data",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo}}/widgets/z/data",
+      "expect": 403
+    },
+    {
+      "as": "dora",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo}}/widgets/b/data",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/{{bo2}}/widgets/b/data",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards/x/widgets/b/data",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 200,
+      "body": {
+        "name": "Sala 2",
+        "period": {
+          "preset": "today"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 5,
+        "refresh_seconds": 10
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 403,
+      "body": {
+        "name": "Sala 2",
+        "period": {
+          "preset": "today"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 5,
+        "refresh_seconds": 10
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 422,
+      "body": {
+        "name": "Outra",
+        "period": {
+          "preset": "today"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 5,
+        "refresh_seconds": 10
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/boards/0192f0c4-7d0e-7a8a-9f3e-3c2b1a0d9e8f",
+      "expect": 404,
+      "body": {
+        "name": "Sala 2",
+        "period": {
+          "preset": "today"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 5,
+        "refresh_seconds": 10
+      }
+    },
+    {
+      "as": "bento",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/boards/x",
+      "expect": 404,
+      "body": {
+        "name": "Sala 2",
+        "period": {
+          "preset": "today"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 5,
+        "refresh_seconds": 10
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 200,
+      "body": {
+        "name": "Sala 2",
+        "period": {
+          "preset": "today"
+        },
+        "pages": [
+          {
+            "id": "p1",
+            "title": " Página ",
+            "widgets": [
+              {
+                "id": "a",
+                "key": "birthdays",
+                "size": "medium",
+                "settings": {}
+              }
+            ]
+          }
+        ],
+        "rotation_seconds": 5,
+        "refresh_seconds": 10,
+        "devices": [
+          "{{dev}}"
+        ],
+        "team_id": "{{t2}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "dashboard",
+          "dashboard_boards",
+          "teams",
+          "workflow"
+        ]
+      }
+    },
+    {
+      "name": "issues",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {
+              "widgets": [
+                {
+                  "key": "nada",
+                  "size": "huge"
+                },
+                {
+                  "key": "deals_by_stage",
+                  "size": "medium",
+                  "settings": {
+                    "pipeline_id": "x",
+                    "pipeline": "nope"
+                  }
+                },
+                {
+                  "key": "deals_by_stage",
+                  "size": "medium",
+                  "settings": {
+                    "pipeline": 1
+                  }
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium",
+                  "settings": {
+                    "a": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  }
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                },
+                {
+                  "key": "birthdays",
+                  "size": "medium"
+                }
+              ],
+              "period": "custom"
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {}
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "unknown",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {
+              "widgets": [],
+              "zz": 1
+            }
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "board issues",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard_boards": [
+              {
+                "key": "1x",
+                "name": " ",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "a",
+                "name": "N",
+                "pages": [],
+                "team": "zz",
+                "period": "custom",
+                "rotation_seconds": 1,
+                "refresh_seconds": 1
+              },
+              {
+                "key": "a",
+                "name": "n",
+                "pages": [
+                  {
+                    "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+                    "widgets": [
+                      {
+                        "key": "nada",
+                        "size": "x",
+                        "settings": {
+                          "a": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                        }
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      },
+                      {
+                        "key": "birthdays",
+                        "size": "medium"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "board shape",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard_boards": [
+              {
+                "key": "a"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "workflow"
+        ]
+      },
+      "save": {
+        "pk": "data.sections.workflow.0.key"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "name": "pacote",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {
+              "widgets": [
+                {
+                  "key": "recent_activity",
+                  "size": "large",
+                  "settings": {
+                    "limit": 10
+                  }
+                },
+                {
+                  "key": "deals_by_stage",
+                  "size": "medium",
+                  "settings": {
+                    "pipeline": "{{pk}}"
+                  }
+                }
+              ]
+            },
+            "dashboard_boards": [
+              {
+                "key": "tv",
+                "name": "Do pacote",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "rotation_seconds": 10
+              },
+              {
+                "key": "sala_2",
+                "name": "Sala 2",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "team": "apoio"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "aplica pacote",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {
+              "widgets": [
+                {
+                  "key": "recent_activity",
+                  "size": "large",
+                  "settings": {
+                    "limit": 10
+                  }
+                },
+                {
+                  "key": "deals_by_stage",
+                  "size": "medium",
+                  "settings": {
+                    "pipeline": "{{pk}}"
+                  }
+                }
+              ]
+            },
+            "dashboard_boards": [
+              {
+                "key": "tv",
+                "name": "Do pacote",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "rotation_seconds": 10
+              },
+              {
+                "key": "sala_2",
+                "name": "Sala 2",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "team": "apoio"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "name": "de novo",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {
+              "widgets": [
+                {
+                  "key": "recent_activity",
+                  "size": "large",
+                  "settings": {
+                    "limit": 10
+                  }
+                },
+                {
+                  "key": "deals_by_stage",
+                  "size": "medium",
+                  "settings": {
+                    "pipeline": "{{pk}}"
+                  }
+                }
+              ]
+            },
+            "dashboard_boards": [
+              {
+                "key": "tv",
+                "name": "Do pacote",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "rotation_seconds": 10
+              },
+              {
+                "key": "sala_2",
+                "name": "Sala 2",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "team": "apoio"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/widgets/deals_by_stage/data",
+      "expect": 200
+    },
+    {
+      "name": "mudado",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {
+              "widgets": [
+                {
+                  "key": "recent_activity",
+                  "size": "large",
+                  "settings": {
+                    "limit": 10
+                  }
+                }
+              ],
+              "period": "quarter"
+            },
+            "dashboard_boards": [
+              {
+                "key": "tv",
+                "name": "Trocado",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "rotation_seconds": 10
+              },
+              {
+                "key": "sala_2",
+                "name": "Sala 2",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "team": "apoio"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "nome repetido",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": -1,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {
+              "widgets": [
+                {
+                  "key": "recent_activity",
+                  "size": "large",
+                  "settings": {
+                    "limit": 10
+                  }
+                }
+              ],
+              "period": "quarter"
+            },
+            "dashboard_boards": [
+              {
+                "key": "tv",
+                "name": "Trocado",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "rotation_seconds": 10
+              },
+              {
+                "key": "sala_2",
+                "name": "Sala 2",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "team": "apoio"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "name": "trocado",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/plan",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {
+              "widgets": [
+                {
+                  "key": "recent_activity",
+                  "size": "large",
+                  "settings": {
+                    "limit": 10
+                  }
+                }
+              ],
+              "period": "quarter"
+            },
+            "dashboard_boards": [
+              {
+                "key": "tv",
+                "name": "Trocado",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "rotation_seconds": 10
+              },
+              {
+                "key": "sala_2",
+                "name": "Sala 2",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "team": "apoio"
+              }
+            ]
+          }
+        }
+      },
+      "save": {
+        "fp": "data.fingerprint"
+      }
+    },
+    {
+      "name": "aplica trocado",
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/apply",
+      "expect": 200,
+      "body": {
+        "package": {
+          "format": "aphel-config",
+          "format_version": 1,
+          "min_aphel_version": "0.1.0",
+          "name": "Pacote",
+          "locale": "pt-BR",
+          "sections": {
+            "dashboard": {
+              "widgets": [
+                {
+                  "key": "recent_activity",
+                  "size": "large",
+                  "settings": {
+                    "limit": 10
+                  }
+                }
+              ],
+              "period": "quarter"
+            },
+            "dashboard_boards": [
+              {
+                "key": "tv",
+                "name": "Trocado",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "rotation_seconds": 10
+              },
+              {
+                "key": "sala_2",
+                "name": "Sala 2",
+                "pages": [
+                  {
+                    "title": "Um",
+                    "widgets": [
+                      {
+                        "key": "birthdays",
+                        "size": "small",
+                        "settings": {
+                          "limit": 5
+                        }
+                      },
+                      {
+                        "key": "deals_by_stage",
+                        "size": "medium",
+                        "settings": {
+                          "pipeline": null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "team": "apoio"
+              }
+            ]
+          }
+        },
+        "fingerprint": "{{fp}}"
+      }
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/layout",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/config-packages/export",
+      "expect": 200,
+      "body": {
+        "sections": [
+          "dashboard",
+          "dashboard_boards",
+          "teams",
+          "workflow"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/teams/{{t2}}",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 200
+    },
+    {
+      "as": "bento",
+      "method": "DELETE",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 403
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 204
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/dashboard/boards/{{bo}}",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/api/v1/dashboard/boards/x",
+      "expect": 404
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/dashboard/boards",
+      "expect": 200
+    },
+    {
+      "worker": true
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/audit-logs?per_page=100",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/roles/permissions",
+      "expect": -1
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/permissions",
+      "expect": -1
+    }
+  ]
+}
