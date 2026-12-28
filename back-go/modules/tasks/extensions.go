@@ -304,7 +304,7 @@ func checkCreateTask(ctx context.Context, validation *automation.Validation, con
 		validation.Problem(priorityField, "must be low, normal or high")
 	}
 	if id := automation.Text(config, typeField); id != "" {
-		if err := validation.Reference(ctx, typeField, typeKind, id); err != nil {
+		if err := validation.Reference(ctx, typeField, tasks.ActivityType, id); err != nil {
 			return err
 		}
 	}

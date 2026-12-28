@@ -248,7 +248,7 @@ func createOnce(ctx context.Context, step *automation.Step, input *records.Input
 	return "", err
 }
 
-var typeReference = &module.Reference{Kind: typeKind, Exists: func(ctx context.Context, id string) (bool, error) {
+var typeReference = &module.Reference{Kind: tasks.ActivityType, Exists: func(ctx context.Context, id string) (bool, error) {
 	_, err := getType(ctx, id)
 	return module.Exists(err)
 }}

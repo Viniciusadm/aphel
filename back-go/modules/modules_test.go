@@ -3,6 +3,8 @@ package modules
 import (
 	"testing"
 
+	"aphel/contracts/configuration"
+	"aphel/contracts/tasks"
 	"aphel/module"
 )
 
@@ -13,5 +15,26 @@ func TestReferencesAreDeclaredAsTheyAreRead(t *testing.T) {
 				t.Errorf("the module %s declares the reference %s by value", declared.Key, reference.Kind)
 			}
 		}
+	}
+}
+
+func TestAnActivityTypeIsReferredToByOneName(t *testing.T) {
+	found := 0
+	for _, declared := range All() {
+		for _, extension := range declared.Extensions {
+			switch known := extension.(type) {
+			case *module.Reference:
+				if known.Kind == tasks.ActivityType {
+					found++
+				}
+			case *configuration.References:
+				if known.Kind == tasks.ActivityType {
+					found++
+				}
+			}
+		}
+	}
+	if found != 2 {
+		t.Errorf("the activity type is declared as %d references, expected one for steps and one for packages", found)
 	}
 }

@@ -52,7 +52,7 @@ var Module = module.Module{
 	Extensions: append(append([]any{
 		tasks.Writer(writer{}), tasks.TypeReader(writer{}), tasks.Meetings(meetings{}), tasks.Transactions(transactions{}), tasks.Reminders(reminders{}),
 		tasks.ReportSubjects(reports{}), remote_calendar.Calendars(remoteCalendars{}), merges.References(merged{}), configuration.Section(section{}),
-		&configuration.References{Kind: typeKind, PackageKeys: packageKeys, Keys: typeKeys}, typeReference, purged, loader, followedSource, assignedSource,
+		&configuration.References{Kind: tasks.ActivityType, PackageKeys: packageKeys, Keys: typeKeys}, typeReference, purged, loader, followedSource, assignedSource,
 		noticeTexts, noticeKind(noticeAssigned), noticeKind(tasks.NoticeTaskDue), notifications.DigestSource(openTasksDue), contextSource, calendarSource,
 		timelineSource, privacySource, pendingSource, summarySource, rankingWidget, taskCompleted, createTask, completingHook,
 	}, completingForPlugins...), operations...),

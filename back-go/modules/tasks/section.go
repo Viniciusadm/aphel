@@ -9,6 +9,7 @@ import (
 
 	"aphel/clock"
 	"aphel/contracts/configuration"
+	"aphel/contracts/tasks"
 	"aphel/database"
 	"aphel/fault"
 	"aphel/payload"
@@ -163,7 +164,7 @@ func (section) Apply(ctx context.Context, tx *database.Tx, run *configuration.Ru
 		if err != nil {
 			return err
 		}
-		run.Applied.Resolve(typeKind, plan.kind.Key, plan.kind.ID)
+		run.Applied.Resolve(tasks.ActivityType, plan.kind.Key, plan.kind.ID)
 	}
 	return nil
 }
