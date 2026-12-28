@@ -34,6 +34,7 @@ type Action struct {
 
 	Supports    func(entity *record.Entity) bool
 	Permissions func(entity *record.Entity, config map[string]any) []access.Permission
+	Creates     func(config map[string]any) string
 	RetrySafe   func(config map[string]any) bool
 	Check       func(ctx context.Context, validation *Validation, config map[string]any) error
 	Describe    func(ctx context.Context, step *Step, config map[string]any) (any, error)
@@ -182,7 +183,14 @@ func UserSchema() any {
 	}}
 }
 
-const User = "iam.user"
+func activeUser(ctx context.Context, id string) (bool, error) {
+	app, err := module.From(ctx)
+	if err != nil {
+		return false, err
+	}
+	scope, err := app.LoadScope(ctx, id)
+	return scope != nil, err
+}
 
 func (v *Validation) User(ctx context.Context, written any, key string) error {
 	if written == nil {
@@ -200,7 +208,11 @@ func (v *Validation) User(ctx context.Context, written any, key string) error {
 		case !ok:
 			v.Problem(key+".user_id", "is required")
 		case !strings.Contains(id, "{{"):
-			return v.Reference(ctx, key+".user_id", User, id)
+			known, err := activeUser(ctx, id)
+			if err == nil && !known {
+				v.Problem(key+".user_id", "was not found")
+			}
+			return err
 		}
 	case "field":
 		name, ok := spec["field"].(string)

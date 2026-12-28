@@ -48,31 +48,6 @@
 			}
 		]
 	},
-	"automations": {
-		"description": "No-code automations: triggers, conditions and actions over records, versions, dry runs, time triggers, waits and run history",
-		"tables": [
-			"automation_run_steps",
-			"automation_runs",
-			"automation_time_cursors",
-			"automation_versions",
-			"automations"
-		],
-		"migrations": [
-			{
-				"version": 1,
-				"description": "create automations",
-				"file": "0001_create_automations.sql"
-			}
-		],
-		"grants": [
-			{
-				"permission": "automations.manage",
-				"roles": [
-					"admin"
-				]
-			}
-		]
-	},
 	"dashboard": {
 		"description": "Home dashboard: widget catalog and data, per-user layout, the organization default layout and named boards for TVs and rooms",
 		"migrations": [

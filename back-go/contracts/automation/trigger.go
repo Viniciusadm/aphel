@@ -32,7 +32,10 @@ type Moment struct {
 func (m Moment) MarshalJSON() ([]byte, error) {
 	type written Moment
 	m.Changed, m.Previous = append([]string{}, m.Changed...), m.previous()
-	return json.Marshal(written(m))
+	return json.Marshal(struct {
+		written
+		OccurredAt *clock.Exact `json:"occurred_at,omitempty"`
+	}{written(m), clock.OptionalExact(m.OccurredAt)})
 }
 
 func (m *Moment) Shown() map[string]any {

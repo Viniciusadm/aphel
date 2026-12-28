@@ -1,8 +1,5 @@
 {
   "consumers": [
-    "automations.cancel_waiting",
-    "automations.time_catch_up",
-    "automations.trigger",
     "bots.conversations",
     "goals.owner_removed",
     "publication.approvals",

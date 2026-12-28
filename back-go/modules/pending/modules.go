@@ -49,12 +49,6 @@ var Modules = []module.Module{
 		},
 	},
 	{
-		Key: "automations", Name: "Automations", Required: false,
-		Permissions: []access.Definition{
-			{Permission: "automations.manage", RecordScoped: false},
-		},
-	},
-	{
 		Key: "document_library", Name: "Document library", Required: false,
 		Permissions: []access.Definition{
 			{Permission: "document_library.read", RecordScoped: true},
