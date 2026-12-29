@@ -109,7 +109,7 @@ jobs:
 
       - name: Rust server from a previous run
         id: rust
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: rust-server
           key: rust-server-${{ hashFiles('back/**', 'rust-toolchain.toml') }}
@@ -124,16 +124,26 @@ jobs:
           cargo build --manifest-path back/Cargo.toml --profile ci -p aphel
           cp back/target/ci/aphel rust-server/aphel
 
+      - name: Keep the Rust server for the next runs
+        if: steps.rust.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: rust-server
+          key: ${{ steps.rust.outputs.cache-primary-key }}
+
       - name: Build the Go server
         run: go build -o "$RUNNER_TEMP/aphel" ./cmd/aphel
 
       - name: Compare
+        timeout-minutes: 60
         working-directory: back-go/tools
         run: |
           bash compare/all.sh "$GITHUB_WORKSPACE/rust-server/aphel" "$RUNNER_TEMP/aphel" "$RUNNER_TEMP/scenarios" 3
 
       - name: Speed beside the Rust server
         if: always()
+        timeout-minutes: 15
+        shell: bash
         working-directory: back-go/tools
         run: |
           go run ./compare -left "$GITHUB_WORKSPACE/rust-server/aphel" -right "$RUNNER_TEMP/aphel" -work "$RUNNER_TEMP/compare" \

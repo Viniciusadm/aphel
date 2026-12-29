@@ -23,6 +23,7 @@ func TestGeneratedValuesMayDiffer(t *testing.T) {
 		{"1798422013", "1798422014"},
 		{"lrmTOVZqjI_cJUz-Zm7sIOdNnCMaGfCO", "jVVAm656udaAamogA-ZX1ClhcGxdwlyz"},
 		{"aphel_d1ed7762", "aphel_505df24c"},
+		{"5e59243545290181b4bdbca6b1688eb0e185d7dfc079c9bb6c8072876903d149", "6318e98143999cf723750bc2349323822798afdcba0506df221ca65483782869"},
 		{"$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA", "$argon2id$v=19$m=19456,t=2,p=1$b3V0cm8$b3V0cm8"},
 	} {
 		if !m.Text(texts[0], texts[1]) {

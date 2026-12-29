@@ -1,5 +1,8 @@
 {
   "ai": {
+    "GET /api/v1/ai/calls?per_page=100": [
+      "body.data.*.id"
+    ],
     "GET /api/v1/audit-logs?per_page=100": [
       "body.data.*.action",
       "body.data.*.changes.*.new",

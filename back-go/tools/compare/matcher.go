@@ -181,6 +181,8 @@ func isCursor(text string) bool {
 	return err == nil && digits > 0 && digits < len(content) && content[digits] == '|'
 }
 
+var hexadecimal = regexp.MustCompile(`^(?:[0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{64})$`)
+
 func looksRandom(text string) bool {
 	var classes [5]int
 	changes, previous := 0, 0
@@ -191,6 +193,9 @@ func looksRandom(text string) bool {
 			changes++
 		}
 		previous = class
+	}
+	if classes[digit] >= 3 && classes[lower] >= 3 && hexadecimal.MatchString(text) {
+		return true
 	}
 	if classes[digit] >= 3 {
 		return changes*4 >= len(text)
