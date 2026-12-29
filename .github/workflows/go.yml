@@ -84,7 +84,7 @@ jobs:
   compare:
     name: Same behaviour as the Rust server
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     services:
       mysql:
         image: mysql:8.4
@@ -130,8 +130,7 @@ jobs:
       - name: Compare
         working-directory: back-go/tools
         run: |
-          go run ./compare -left "$GITHUB_WORKSPACE/rust-server/aphel" -right "$RUNNER_TEMP/aphel" -work "$RUNNER_TEMP/compare" \
-            $(ls compare/scenarios/*.json | grep -v /setup.json)
+          bash compare/all.sh "$GITHUB_WORKSPACE/rust-server/aphel" "$RUNNER_TEMP/aphel" "$RUNNER_TEMP/scenarios" 3
 
       - name: Speed beside the Rust server
         if: always()

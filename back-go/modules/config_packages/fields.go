@@ -42,6 +42,9 @@ func (c fieldCatalog) load(ctx context.Context, kind string) ([]field.Definition
 	if known, loaded := c[kind]; loaded {
 		return known, nil
 	}
+	if fields.Founded(ctx, kind) {
+		return nil, nil
+	}
 	found, err := fields.Definitions(ctx, kind)
 	c[kind] = found
 	return found, err

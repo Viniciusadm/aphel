@@ -258,6 +258,7 @@ func newObject(created *objects.Object, titled bool, at time.Time) portable.Step
 	item := configuration.NewItem(portable.ObjectsSection, objectItem, created.Key, created.Plural)
 	return portable.Step{Item: item.Created(configuration.Diff(nil, objectSnapshot(created))), Write: func(ctx context.Context, tx *database.Tx, run *configuration.Run) error {
 		run.Applied.Resolve(objectReference, created.Key, created.ID)
+		fields.Founding(tx, created.RecordType())
 		return settings.CreateIn(ctx, tx, created, titled, at)
 	}}
 }

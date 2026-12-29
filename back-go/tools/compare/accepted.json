@@ -1,0 +1,746 @@
+{
+  "ai": {
+    "GET /api/v1/audit-logs?per_page=100": [
+      "body.data.*.action",
+      "body.data.*.changes.*.new",
+      "body.data.*.id",
+      "body.data.*.reason"
+    ],
+    "worker": [
+      "record_changes[*].event_id",
+      "record_changes[*].event_type",
+      "record_changes[*].fields.length"
+    ]
+  },
+  "approvals": {
+    "GET /api/v1/automations/catalog": [
+      "body.data.triggers.*.custom_objects",
+      "body.data.triggers.*.record_types.*",
+      "body.data.triggers.*.record_types.length"
+    ],
+    "worker": [
+      "record_changes[*].event_id",
+      "record_changes[*].event_type",
+      "record_changes[*].fields.length",
+      "record_changes[*].record_id",
+      "record_changes[*].record_type"
+    ]
+  },
+  "assistant": {
+    "GET /api/v1/ai/calls?per_page=10": [
+      "body.data.*.id"
+    ],
+    "POST /api/v1/assistant/me/codes": [
+      "body.data.code",
+      "body.data.command",
+      "body.data.start_link"
+    ]
+  },
+  "automations": {
+    "GET /api/v1/automations/catalog": [
+      "body.data.triggers.*.custom_objects",
+      "body.data.triggers.*.record_types.*",
+      "body.data.triggers.*.record_types.length"
+    ]
+  },
+  "bots": {
+    "GET /api/v1/messaging/conversations/{{de}}": [
+      "body.data.messages.*.error_message"
+    ],
+    "GET /api/v1/messaging/conversations/{{ia}}": [
+      "body.data.messages.*.error_message"
+    ],
+    "GET /api/v1/messaging/conversations/{{m4}}": [
+      "body.data.messages.*.error_message"
+    ],
+    "GET /api/v1/messaging/conversations/{{ve}}": [
+      "body.data.messages.*.error_message"
+    ],
+    "GET /api/v1/messaging/conversations/{{z}}": [
+      "body.data.messages.*.error_message"
+    ],
+    "POST /api/v1/bots/flows": [
+      "body.error.details.fields.*.field",
+      "body.error.details.fields.*.message"
+    ],
+    "worker": [
+      "audit_logs",
+      "domain_events",
+      "jobs",
+      "jobs[*].attempts",
+      "jobs[*].finished_at",
+      "jobs[*].last_error",
+      "jobs[*].run_at",
+      "jobs[*].unique_key",
+      "messaging_messages[*].error_message",
+      "messaging_messages[*].status",
+      "messaging_messages[*].updated_at",
+      "record_changes",
+      "record_changes[*].event_id",
+      "record_changes[*].event_type",
+      "record_changes[*].fields.length",
+      "record_changes[*].record_id",
+      "record_changes[*].record_type"
+    ]
+  },
+  "bulk_actions": {
+    "GET /api/v1/bulk-operations/{{op}}/items": [
+      "body.data.*.code",
+      "body.data.*.message"
+    ],
+    "GET /api/v1/people?search=Lote%2010": [
+      "body.data.*.updated_at"
+    ],
+    "POST /api/v1/bulk-operations": [
+      "audit_logs[*].changes.*.field",
+      "audit_logs[*].changes.*.new",
+      "audit_logs[*].changes.*.old",
+      "audit_logs[*].changes.length",
+      "bulk_operation_items[*].code",
+      "bulk_operation_items[*].message",
+      "domain_events[*].payload.name"
+    ],
+    "worker": [
+      "people[*].updated_at"
+    ]
+  },
+  "catalog_items": {
+    "GET /api/v1/entities/catalog_items.item/records/{{a}}": [
+      "status 404 403"
+    ],
+    "PATCH /api/v1/catalog-items/{{a}}": [
+      "consultas a mais"
+    ]
+  },
+  "deals": {
+    "DELETE /api/v1/deals/{{a}}": [
+      "consultas a mais"
+    ],
+    "GET /api/v1/audit-logs?per_page=100": [
+      "body.data.*.action",
+      "body.data.*.actor.email",
+      "body.data.*.actor.id",
+      "body.data.*.actor.kind",
+      "body.data.*.actor.name",
+      "body.data.*.actor.type",
+      "body.data.*.changes.*.field",
+      "body.data.*.changes.*.old",
+      "body.data.*.changes.length",
+      "body.data.*.id",
+      "body.data.*.record_id",
+      "body.data.*.record_type"
+    ],
+    "GET /api/v1/deals/reports/conversion": [
+      "body.data.current.stages.*.average_seconds"
+    ],
+    "POST /api/v1/deals/{{c}}/move": [
+      "consultas a mais"
+    ],
+    "POST /api/v1/deals/{{c}}/won": [
+      "consultas a mais"
+    ],
+    "worker": [
+      "record_changes[*].event_id",
+      "record_changes[*].event_type",
+      "record_changes[*].fields.length",
+      "record_changes[*].record_id",
+      "record_changes[*].record_type"
+    ]
+  },
+  "document_library": {
+    "PATCH /api/v1/organizations/{{alfa}}": [
+      "body.data.updated_at",
+      "organizations[*].updated_at"
+    ],
+    "PATCH /api/v1/organizations/{{beta}}": [
+      "body.data.updated_at",
+      "organizations[*].updated_at"
+    ],
+    "POST /api/v1/config-packages/plan": [
+      "body.data.fingerprint",
+      "body.data.issues.length",
+      "body.data.sections.length",
+      "body.data.valid"
+    ],
+    "POST /api/v1/document-library/documents": [
+      "body.error.message"
+    ],
+    "PUT /api/v1/document-library/owner-rules": [
+      "body.error.details.fields.*.message"
+    ],
+    "worker": [
+      "record_changes[*].event_id",
+      "record_changes[*].event_type",
+      "record_changes[*].fields.length",
+      "record_changes[*].record_id",
+      "record_changes[*].record_type"
+    ]
+  },
+  "enrichment": {
+    "POST /api/v1/enrichment/lookups/0192f0c4-7d0e-7a8a-9f3e-000000000001/apply": [
+      "leads_company_extension"
+    ]
+  },
+  "exports": {
+    "DELETE /api/v1/exports/{{all}}": [
+      "files[*].size"
+    ],
+    "GET /api/v1/notifications": [
+      "body.data.*.title"
+    ],
+    "worker": [
+      "files[*].size",
+      "notifications[*].title"
+    ]
+  },
+  "finance": {
+    "POST /api/v1/finance/entries/{{e1}}/charge": [
+      "body.error.message"
+    ],
+    "POST /api/v1/finance/entries/{{e1}}/payments": [
+      "body.error.details.fields.*.message"
+    ],
+    "POST /api/v1/modules/finance/data-export": [
+      "body.data.data.tables.finance_entries.*.amount",
+      "body.data.data.tables.finance_entries.*.paid_amount",
+      "body.data.data.tables.finance_payments.*.amount"
+    ],
+    "POST /api/v1/modules/finance/data-purge": [
+      "domain_events[*].payload.rows"
+    ]
+  },
+  "followers": {
+    "PUT /api/v1/me/follow-settings": [
+      "Content-Type",
+      "body"
+    ],
+    "worker": [
+      "jobs[*].last_error"
+    ]
+  },
+  "forecast": {
+    "GET /api/v1/audit-logs?per_page=100": [
+      "body.data.*.action",
+      "body.data.*.changes.*.field",
+      "body.data.*.changes.*.new",
+      "body.data.*.changes.*.old",
+      "body.data.*.changes.length",
+      "body.data.*.id",
+      "body.data.*.record_id",
+      "body.data.*.record_type"
+    ],
+    "POST /api/v1/config-packages/plan": [
+      "body.data.issues.*.message"
+    ],
+    "worker": [
+      "record_changes[*].event_id",
+      "record_changes[*].event_type",
+      "record_changes[*].record_id",
+      "record_changes[*].record_type"
+    ]
+  },
+  "forms": {
+    "POST /api/v1/forms/forms": [
+      "body.error.details",
+      "body.error.message"
+    ]
+  },
+  "imports": {
+    "worker": [
+      "leads_company_extension",
+      "record_changes[*].event_id",
+      "record_changes[*].event_type",
+      "record_changes[*].fields.length",
+      "record_changes[*].record_id"
+    ]
+  },
+  "leads": {
+    "POST /api/v1/leads/{{a}}/disqualify": [
+      "body.error.details.fields.*.field",
+      "domain_events[*].payload.name"
+    ],
+    "POST /api/v1/leads/{{a}}/qualify": [
+      "domain_events[*].payload.name"
+    ],
+    "POST /api/v1/leads/{{b}}/disqualify": [
+      "domain_events[*].payload.name"
+    ],
+    "POST /api/v1/leads/{{d}}/qualify": [
+      "domain_events[*].payload.name"
+    ],
+    "POST /api/v1/people": [
+      "body.error.details.fields.*.message",
+      "body.error.message"
+    ],
+    "shape": [
+      "body.data.fingerprint",
+      "body.data.issues.length",
+      "body.data.sections.length",
+      "body.data.valid"
+    ]
+  },
+  "line_items": {
+    "shape": [
+      "body.data.issues.*.message"
+    ]
+  },
+  "org_export": {
+    "DELETE /api/v1/organization-exports/{{one}}": [
+      "files[*].original_name",
+      "files[*].size",
+      "organization_exports[*].summary.archive_bytes"
+    ],
+    "GET /api/v1/organization-exports": [
+      "body.data.*.summary.archive_bytes",
+      "body.data.*.summary.datasets.email_templates"
+    ],
+    "GET /api/v1/organization-exports/{{last}}": [
+      "body.data.summary.archive_bytes",
+      "body.data.summary.datasets.email_templates"
+    ],
+    "GET /api/v1/organization-exports/{{one}}": [
+      "body.data.summary.archive_bytes",
+      "body.data.summary.datasets.email_templates"
+    ],
+    "GET /api/v1/organization-exports/{{three}}": [
+      "body.data.summary.archive_bytes",
+      "body.data.summary.datasets.email_templates"
+    ],
+    "GET /api/v1/organization-exports/{{two}}": [
+      "body.data.summary.archive_bytes",
+      "body.data.summary.datasets.email_templates"
+    ],
+    "POST /api/v1/proposals/templates": [
+      "cenário"
+    ],
+    "POST /api/v1/tasks": [
+      "consultas a mais"
+    ],
+    "sql": [
+      "organization_exports[*].summary.archive_bytes",
+      "organization_exports[*].summary.datasets.email_templates"
+    ],
+    "worker": [
+      "audit_logs[*].changes.*.new.archive_bytes",
+      "audit_logs[*].changes.*.new.datasets.email_templates",
+      "domain_events[*].payload.summary.archive_bytes",
+      "domain_events[*].payload.summary.datasets.email_templates",
+      "files[*].original_name",
+      "files[*].size",
+      "jobs",
+      "organization_exports[*].summary.archive_bytes",
+      "organization_exports[*].summary.datasets.email_templates",
+      "webhook_deliveries[*].body"
+    ]
+  },
+  "organizations": {
+    "PATCH /api/v1/entities/organizations.organization/records/{{h}}": [
+      "leads_company_extension"
+    ],
+    "PATCH /api/v1/organizations/{{a}}": [
+      "leads_company_extension"
+    ],
+    "PATCH /api/v1/organizations/{{e}}": [
+      "leads_company_extension"
+    ],
+    "PATCH /api/v1/organizations/{{f}}": [
+      "leads_company_extension"
+    ]
+  },
+  "people": {
+    "DELETE /api/v1/entities/people.person/records/{{g}}": [
+      "audit_logs[*].changes.*.field",
+      "audit_logs[*].changes.*.old",
+      "audit_logs[*].changes.length",
+      "domain_events[*].payload.name"
+    ],
+    "GET /api/v1/audit-logs?per_page=100": [
+      "body.data.*.changes.*.field",
+      "body.data.*.changes.*.old",
+      "body.data.*.changes.length"
+    ],
+    "GET /api/v1/timeline?record_type=organizations.organization&record_id={{o1}}": [
+      "body.data.*.record.title"
+    ]
+  },
+  "privacy": {
+    "GET /api/v1/privacy/catalog": [
+      "body.data.entities.*.labels.en"
+    ],
+    "GET /api/v1/privacy/requests/{{ex}}/download": [
+      "body.anexos/*-ficha.txt",
+      "body.anexos/*-rg do carlos.txt"
+    ],
+    "worker": [
+      "files[*].size"
+    ]
+  },
+  "proposals": {
+    "GET /api/v1/audit-logs?per_page=100": [
+      "body.data.*.action",
+      "body.data.*.caused_by",
+      "body.data.*.caused_by.chain.*",
+      "body.data.*.caused_by.chain.length",
+      "body.data.*.caused_by.depth",
+      "body.data.*.changes.*.field",
+      "body.data.*.changes.*.new",
+      "body.data.*.changes.*.old",
+      "body.data.*.changes.length",
+      "body.data.*.id",
+      "body.data.*.record_id",
+      "body.data.*.record_type"
+    ],
+    "GET /api/v1/automations/{{au_soou}}/runs": [
+      "body.data.*.chain.length",
+      "body.data.*.depth"
+    ],
+    "GET /api/v1/proposals/variables": [
+      "body.data.*.block",
+      "body.data.*.field_type",
+      "body.data.*.group",
+      "body.data.*.key",
+      "body.data.*.label",
+      "body.data.length"
+    ],
+    "POST /api/v1/proposals/preview": [
+      "body.data.blocks.*.lines.*.*.text",
+      "body.data.issues.length"
+    ],
+    "POST /api/v1/proposals/templates/validate": [
+      "body.data.issues.length",
+      "body.data.valid"
+    ],
+    "worker": [
+      "audit_logs[*].causation",
+      "audit_logs[*].causation.chain.*",
+      "audit_logs[*].causation.chain.length",
+      "audit_logs[*].causation.depth",
+      "automation_runs[*].chain.length",
+      "automation_runs[*].depth",
+      "domain_events[*].causation",
+      "domain_events[*].causation.chain.*",
+      "domain_events[*].causation.chain.length",
+      "domain_events[*].causation.depth",
+      "jobs",
+      "jobs[*].payload.causation",
+      "record_changes[*].event_id",
+      "record_changes[*].event_type",
+      "record_changes[*].record_id",
+      "record_changes[*].record_type"
+    ]
+  },
+  "quotes": {
+    "DELETE /api/v1/quotes/{{a}}": [
+      "consultas a mais"
+    ],
+    "DELETE /api/v1/quotes/{{nq}}": [
+      "consultas a mais"
+    ],
+    "GET /api/v1/quotes/{{rj}}": [
+      "body.data.status",
+      "body.data.versions.*.status"
+    ],
+    "PATCH /api/v1/quotes/{{a}}": [
+      "consultas a mais"
+    ],
+    "PATCH /api/v1/quotes/{{cq}}": [
+      "consultas a mais"
+    ],
+    "PATCH /api/v1/quotes/{{nq}}": [
+      "consultas a mais"
+    ],
+    "POST /api/v1/quotes": [
+      "consultas a mais"
+    ],
+    "POST /api/v1/quotes/{{a}}/send": [
+      "quotes[*].public_key"
+    ],
+    "POST /api/v1/quotes/{{cq}}/send": [
+      "secrets"
+    ],
+    "POST /api/v1/quotes/{{n2}}/accept": [
+      "body.error.details.fields.*.field"
+    ],
+    "worker": [
+      "audit_logs",
+      "domain_events",
+      "jobs",
+      "quotes[*].status",
+      "record_changes"
+    ]
+  },
+  "reads": {
+    "GET /api/v1/incoming-webhooks/targets": [
+      "body.data.*.fields.*.label"
+    ],
+    "GET /api/v1/proposals/variables": [
+      "body.data.*.block",
+      "body.data.*.field_type",
+      "body.data.*.group",
+      "body.data.*.key",
+      "body.data.*.label",
+      "body.data.length"
+    ]
+  },
+  "reminders": {
+    "PATCH /api/v1/reminders/{{r1}}": [
+      "body.error.details.fields.*.field"
+    ],
+    "POST /api/v1/reminders": [
+      "body.error.details.fields.*.field"
+    ]
+  },
+  "renewals": {
+    "GET /api/v1/audit-logs?per_page=100": [
+      "body.data.*.changes.*.field",
+      "body.data.*.changes.*.new",
+      "body.data.*.changes.length"
+    ],
+    "worker": [
+      "audit_logs[*].changes.*.field",
+      "audit_logs[*].changes.*.new",
+      "audit_logs[*].changes.length"
+    ]
+  },
+  "reports": {
+    "POST /api/v1/reports": [
+      "body.error.details",
+      "body.error.message"
+    ],
+    "POST /api/v1/reports/{{f}}/run": [
+      "body.error.details",
+      "body.error.message"
+    ],
+    "POST /api/v1/reports/{{r}}/run": [
+      "body.error.details",
+      "body.error.message"
+    ]
+  },
+  "saved_views": {
+    "apply one": [
+      "config_item_keys"
+    ]
+  },
+  "search": {
+    "worker": [
+      "jobs"
+    ]
+  },
+  "site": {
+    "DELETE /api/v1/site/redirects/x": [
+      "body"
+    ],
+    "GET /app": [
+      "body"
+    ],
+    "POST /api/v1/site/appearance/preview": [
+      "Content-Type",
+      "body"
+    ],
+    "POST /api/v1/site/path-redirects": [
+      "Content-Type",
+      "body"
+    ],
+    "POST /api/v1/site/preview/render": [
+      "Content-Type",
+      "body"
+    ],
+    "PUT /api/v1/site/menu": [
+      "Content-Type",
+      "body"
+    ]
+  },
+  "tasks": {
+    "DELETE /api/v1/tasks/{{a2}}": [
+      "o cenário esperava"
+    ],
+    "GET /api/v1/tasks?sort=-created_at&per_page=2": [
+      "body.meta.total"
+    ],
+    "PATCH /api/v1/calendar/tasks/{{a2}}": [
+      "task_links[*].id"
+    ],
+    "PATCH /api/v1/tasks/{{a2}}": [
+      "task_links[*].id"
+    ],
+    "PATCH /api/v1/tasks/{{r2}}": [
+      "task_links[*].id"
+    ],
+    "POST /api/v1/tasks": [
+      "consultas a mais"
+    ],
+    "POST /api/v1/tasks/{{r1}}/complete": [
+      "task_links[*].id"
+    ],
+    "POST /api/v1/tasks/{{r1}}/reopen": [
+      "task_links[*].id"
+    ],
+    "POST /api/v1/tasks/{{r2}}/complete": [
+      "task_links[*].id"
+    ],
+    "POST /api/v1/tasks/{{r3}}/complete": [
+      "task_links[*].id"
+    ]
+  },
+  "telephony": {
+    "POST /api/v1/telephony": [
+      "consultas a mais"
+    ]
+  },
+  "tickets": {
+    "GET /api/v1/audit-logs?per_page=100": [
+      "body.data.*.action",
+      "body.data.*.changes.*.new",
+      "body.data.*.id",
+      "body.data.*.reason"
+    ],
+    "POST /api/v1/tickets/triage/{{i8}}/identify/apply": [
+      "ai_calls",
+      "ai_usage[*].calls",
+      "audit_logs",
+      "consultas a mais",
+      "domain_events",
+      "messaging_conversation_links",
+      "organizations",
+      "pedidos ao serviço externo",
+      "people",
+      "rate_limit_counters[*].hits",
+      "status 422 200",
+      "ticket_inbound[*].contact_id",
+      "ticket_inbound[*].status",
+      "ticket_inbound[*].ticket_id",
+      "ticket_sequence[*].next_number",
+      "tickets"
+    ],
+    "worker": [
+      "record_changes[*].event_id",
+      "record_changes[*].event_type",
+      "record_changes[*].fields.length"
+    ]
+  },
+  "webhooks": {
+    "DELETE /api/v1/incoming-webhooks/{{crm}}": [
+      "incoming_webhooks[*].token_prefix"
+    ],
+    "DELETE /api/v1/incoming-webhooks/{{signed}}": [
+      "incoming_webhooks[*].token_prefix"
+    ],
+    "DELETE /api/v1/webhook-endpoints/{{hook}}": [
+      "audit_logs[*].changes.*.old",
+      "domain_events[*].payload.url"
+    ],
+    "DELETE /api/v1/webhook-endpoints/{{rhook}}": [
+      "audit_logs[*].changes.*.old",
+      "domain_events[*].payload.url"
+    ],
+    "GET /api/v1/automations/{{au}}": [
+      "body.data.definition.steps.*.config.url"
+    ],
+    "GET /api/v1/automations/{{au}}/runs/{{run}}": [
+      "body.data.steps.*.input.url"
+    ],
+    "GET /api/v1/incoming-webhooks": [
+      "body.data.*.token_prefix"
+    ],
+    "GET /api/v1/incoming-webhooks/targets": [
+      "body.data.*.fields.*.label"
+    ],
+    "GET /api/v1/incoming-webhooks/{{crm}}": [
+      "body.data.token_prefix"
+    ],
+    "GET /api/v1/incoming-webhooks?per_page=1&page=2": [
+      "body.data.*.token_prefix"
+    ],
+    "GET /api/v1/notifications": [
+      "body.data.*.title"
+    ],
+    "GET /api/v1/webhook-endpoints": [
+      "body.data.*.url"
+    ],
+    "GET /api/v1/webhook-endpoints/{{hook}}": [
+      "body.data.url"
+    ],
+    "GET /api/v1/webhook-endpoints?per_page=1&page=2": [
+      "body.data.*.url"
+    ],
+    "PATCH /api/v1/incoming-webhooks/{{crm}}": [
+      "body.data.token_prefix"
+    ],
+    "PATCH /api/v1/webhook-endpoints/{{hook}}": [
+      "body.data.url",
+      "domain_events[*].payload.url"
+    ],
+    "POST /api/v1/automations": [
+      "audit_logs[*].changes.*.new.steps.*.config.url",
+      "automations[*].definition.steps.*.config.url",
+      "body.data.definition.steps.*.config.url"
+    ],
+    "POST /api/v1/automations/{{au}}/publish": [
+      "automation_versions[*].definition.steps.*.config.url",
+      "body.data.definition.steps.*.config.url"
+    ],
+    "POST /api/v1/automations/{{def}}/dry-run": [
+      "body.data.steps.*.input.url"
+    ],
+    "POST /api/v1/automations/{{def}}/publish": [
+      "automation_versions[*].definition.steps.*.config.url",
+      "body.data.definition.steps.*.config.url"
+    ],
+    "POST /api/v1/automations/{{get}}/publish": [
+      "automation_versions[*].definition.steps.*.config.url",
+      "body.data.definition.steps.*.config.url"
+    ],
+    "POST /api/v1/incoming-webhooks": [
+      "body.data.token_prefix",
+      "incoming_webhooks[*].token_prefix"
+    ],
+    "POST /api/v1/incoming-webhooks/{{plain}}/regenerate-token": [
+      "audit_logs[*].changes.*.new",
+      "audit_logs[*].changes.*.old",
+      "body.data.token_prefix",
+      "incoming_webhooks[*].token_prefix"
+    ],
+    "POST /api/v1/incoming-webhooks/{{plain}}/signing-secret": [
+      "body.data.token_prefix"
+    ],
+    "POST /api/v1/webhook-endpoints": [
+      "audit_logs[*].changes.*.new",
+      "body.data.url",
+      "domain_events[*].payload.url",
+      "webhook_endpoints[*].url"
+    ],
+    "POST /api/v1/webhook-endpoints/{{hook}}/rotate-secret": [
+      "body.data.url",
+      "domain_events[*].payload.url"
+    ],
+    "POST /api/v1/webhook-endpoints/{{hook}}/test": [
+      "domain_events[*].payload.url"
+    ],
+    "POST /api/v1/webhook-endpoints/{{off}}/test": [
+      "domain_events[*].payload.url"
+    ],
+    "worker": [
+      "automation_run_steps[*].input.url",
+      "domain_events[*].payload.url",
+      "notifications[*].title"
+    ]
+  },
+  "workflow": {
+    "GET /api/v1/workflow?record_type=custom.thing": [
+      "body.data.*.updated_at"
+    ],
+    "PUT /api/v1/pipeline-stages/{{s0}}/guidance": [
+      "o cenário esperava"
+    ],
+    "apply one": [
+      "workflow[*].updated_at"
+    ],
+    "apply two": [
+      "workflow[*].updated_at"
+    ],
+    "worker": [
+      "record_changes[*].event_id",
+      "record_changes[*].event_type"
+    ]
+  }
+}

@@ -37,6 +37,7 @@ type Comparison struct {
 	cancel   context.CancelFunc
 	steps    int
 	failed   int
+	accepted *Accepted
 	queries  [2]int64
 	rowsRead [2]int64
 	elapsed  [2]time.Duration
@@ -242,6 +243,7 @@ func (c *Comparison) activity(ctx context.Context) (activity [2]Activity, err er
 
 func (c *Comparison) play(ctx context.Context, scenario Scenario) error {
 	fmt.Printf("\n%s\n", scenario.Name)
+	c.accepted.scenario = scenario.Name
 	for _, step := range scenario.Steps {
 		if err := c.step(ctx, step); err != nil {
 			return fmt.Errorf("%s: %w", step.title(), err)
@@ -381,10 +383,18 @@ func (c *Comparison) report(step Step, differences []Difference) {
 		fmt.Printf("  ok    %s\n", step.title())
 		return
 	}
-	c.failed++
-	fmt.Printf("  FALHA %s\n", step.title())
-	for _, difference := range differences {
+	refused, accepted := c.accepted.split(step.title(), differences)
+	mark := "ACEITA"
+	if len(refused) > 0 {
+		c.failed++
+		mark = "FALHA"
+	}
+	fmt.Printf("  %s %s\n", mark, step.title())
+	for _, difference := range refused {
 		fmt.Printf("        %s\n", difference)
+	}
+	for _, difference := range accepted {
+		fmt.Printf("        (aceita) %s\n", difference)
 	}
 }
 

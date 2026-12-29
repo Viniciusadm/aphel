@@ -25,12 +25,13 @@ type catalog struct {
 	definitions map[string]cached[[]field.Definition]
 	rules       map[string]cached[map[string][]rule]
 	changing    bool
+	founded     map[string]bool
 }
 
 var catalogs = tenant.NewLocal(newCatalog)
 
 func newCatalog() *catalog {
-	return &catalog{definitions: map[string]cached[[]field.Definition]{}, rules: map[string]cached[map[string][]rule]{}}
+	return &catalog{definitions: map[string]cached[[]field.Definition]{}, rules: map[string]cached[map[string][]rule]{}, founded: map[string]bool{}}
 }
 
 func Changed(ctx context.Context) {
@@ -48,6 +49,15 @@ func Changed(ctx context.Context) {
 func Changing(tx *database.Tx) {
 	database.Attached(tx, catalogs, newCatalog).changing = true
 	tx.AfterCommit(Changed)
+}
+
+func Founding(tx *database.Tx, kind string) {
+	database.Attached(tx, catalogs, newCatalog).founded[kind] = true
+}
+
+func Founded(ctx context.Context, kind string) bool {
+	tx := database.Inside(ctx)
+	return tx != nil && database.Attached(tx, catalogs, newCatalog).founded[kind]
 }
 
 func remembered[T any](ctx context.Context, kind string, place func(*catalog) map[string]cached[T], load func(context.Context, database.Querier, string) (T, error)) (none T, err error) {

@@ -20,7 +20,9 @@ go run ./compare -left <rust binary> -right <go binary> -work <folder> -mysql 12
 - Generated ids are tied in pairs: an id of the left must always correspond to the same id of the right. Times may differ by 10 seconds.
 - `50` and `50.0` are the same number.
 - More queries on the right is a difference. Fewer is not.
-- The exit code is 0 without differences, 1 with differences and 2 when the comparison could not run.
+- `accepted.json` lists the differences already read and accepted, by scenario, step and place. They are printed as `ACEITA` and do not fail the run. `-accept` adds every difference found to the file: read them before committing it.
+- The exit code is 0 without new differences, 1 with new differences and 2 when the comparison could not run.
+- `compare/all.sh <rust binary> <go binary> <folder> [lanes] [flags]` runs each scenario alone, on a fresh copy of the database, in parallel lanes. It leaves out the scenarios that need a plugin package, an e-mail server or a fake of Google, Microsoft or WhatsApp.
 
 A step with `load` measures speed instead of comparing: each server in turn answers the same request for `seconds` with `connections` at a time. It is a difference when Go serves less than 90% of what Rust serves. `compare/load` has the scenario used by the CI. A `sql` step with `load` prepares rows without comparing them.
 

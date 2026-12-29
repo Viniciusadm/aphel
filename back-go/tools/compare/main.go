@@ -22,6 +22,8 @@ type Options struct {
 	port      int
 	schemas   string
 	scenarios []string
+	accepted  string
+	accept    bool
 }
 
 func main() {
@@ -35,6 +37,8 @@ func main() {
 	flag.StringVar(&options.server.User, "user", "root", "MySQL user allowed to create databases and read performance_schema")
 	flag.IntVar(&options.port, "port", 3981, "first of two free HTTP ports")
 	flag.StringVar(&options.schemas, "schemas", "aphel_compare", "start of the names of the databases and users, to run several comparisons at once")
+	flag.StringVar(&options.accepted, "accepted", "compare/accepted.json", "differences already read and accepted")
+	flag.BoolVar(&options.accept, "accept", false, "add every difference found to the accepted ones")
 	flag.Parse()
 	options.server.Secret = os.Getenv("COMPARE_MYSQL_PASSWORD")
 	options.scenarios = flag.Args()
@@ -74,6 +78,9 @@ func run(ctx context.Context, options Options) (int, error) {
 		return 0, err
 	}
 	defer comparison.stop()
+	if comparison.accepted, err = loadAccepted(options.accepted, options.accept); err != nil {
+		return 0, err
+	}
 	for _, path := range options.scenarios {
 		scenario, err := loadScenario(path)
 		if err != nil {
@@ -83,5 +90,5 @@ func run(ctx context.Context, options Options) (int, error) {
 			return 0, fmt.Errorf("%s: %w", scenario.Name, err)
 		}
 	}
-	return comparison.summary(), nil
+	return comparison.summary(), comparison.accepted.save()
 }
