@@ -1,0 +1,146 @@
+{
+  "name": "simultaneous writes",
+  "steps": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "body": {
+        "first_name": "Ana"
+      },
+      "expect": 201,
+      "save": {
+        "ana": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "body": {
+        "title": "Projeto"
+      },
+      "expect": 201,
+      "save": {
+        "deal": "data.id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/quotes",
+      "body": {
+        "deal_id": "{{deal}}"
+      },
+      "expect": 201
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/people",
+      "body": {
+        "first_name": "Nova"
+      },
+      "load": {
+        "seconds": 4,
+        "connections": 32
+      },
+      "expect": 201
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/people/{{ana}}",
+      "body": {
+        "job_title": "Diretora"
+      },
+      "load": {
+        "seconds": 4,
+        "connections": 32
+      },
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "body": {
+        "name": "Empresa"
+      },
+      "load": {
+        "seconds": 4,
+        "connections": 32
+      },
+      "expect": 201
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "body": {
+        "title": "Negócio"
+      },
+      "load": {
+        "seconds": 4,
+        "connections": 32
+      },
+      "expect": 201
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "body": {
+        "title": "Ligar"
+      },
+      "load": {
+        "seconds": 4,
+        "connections": 32
+      },
+      "expect": 201
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/entities/tickets.ticket/records",
+      "body": {
+        "subject": "Ajuda",
+        "channel": "email",
+        "requester_id": "{{ana}}"
+      },
+      "load": {
+        "seconds": 4,
+        "connections": 32
+      },
+      "expect": 201
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/quotes",
+      "body": {
+        "deal_id": "{{deal}}"
+      },
+      "load": {
+        "seconds": 4,
+        "connections": 32
+      },
+      "expect": 201
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/notes",
+      "body": {
+        "record_type": "people.person",
+        "record_id": "{{ana}}",
+        "body": "Nota"
+      },
+      "load": {
+        "seconds": 4,
+        "connections": 32
+      },
+      "expect": 201
+    }
+  ]
+}

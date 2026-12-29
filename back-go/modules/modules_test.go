@@ -48,3 +48,13 @@ func TestEveryOperationSaysWhatItDoes(t *testing.T) {
 		}
 	}
 }
+
+func TestEveryPublicEventSaysWhatItCarries(t *testing.T) {
+	for _, declared := range All() {
+		for _, event := range declared.Public {
+			if event.Resource.Payload == (event.Resource.Schema != "") {
+				t.Errorf("the public event %s of the module %s needs either a schema or its own payload", event.Type, declared.Key)
+			}
+		}
+	}
+}

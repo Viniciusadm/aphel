@@ -138,4 +138,4 @@ jobs:
         working-directory: back-go/tools
         run: |
           go run ./compare -left "$GITHUB_WORKSPACE/rust-server/aphel" -right "$RUNNER_TEMP/aphel" -work "$RUNNER_TEMP/compare" \
-            compare/load/reads_and_writes.json | tee -a "$GITHUB_STEP_SUMMARY"
+            compare/load/*.json | tee -a "$GITHUB_STEP_SUMMARY"

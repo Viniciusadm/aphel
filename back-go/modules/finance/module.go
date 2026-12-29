@@ -116,7 +116,7 @@ func routes(r *httpapi.Group) {
 }
 
 func publicEvents() []change.PublicEvent {
-	resource := change.PublicResource{Key: entryType}
+	resource := change.PublicResource{Key: entryType, Payload: true}
 	return []change.PublicEvent{
 		{Type: eventReceived, Resource: resource, Description: "A full or partial payment was registered on a finance entry"},
 		{Type: eventPaid, Resource: resource, Description: "A finance entry was fully paid"},

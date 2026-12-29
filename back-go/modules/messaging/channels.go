@@ -71,20 +71,20 @@ type ChannelRequest struct {
 
 type ChannelView struct {
 	reference
-	Active     bool            `json:"is_active"`
-	Status     string          `json:"status"`
-	LastError  *string         `json:"last_error"`
-	CheckedAt  *clock.Moment   `json:"last_checked_at"`
-	PolledAt   *clock.Moment   `json:"last_polled_at"`
-	ActingUser *string         `json:"acting_user_id"`
-	CreatedBy  string          `json:"created_by"`
-	Config     map[string]any  `json:"config"`
-	Secrets    map[string]bool `json:"secrets"`
-	WebhookURL *string         `json:"webhook_url"`
-	Notices    Notices         `json:"notices"`
-	TeamIDs    []string        `json:"team_ids"`
-	CreatedAt  clock.Moment    `json:"created_at"`
-	UpdatedAt  clock.Moment    `json:"updated_at"`
+	Active     bool             `json:"is_active"`
+	Status     string           `json:"status"`
+	LastError  *string          `json:"last_error"`
+	CheckedAt  *clock.Moment    `json:"last_checked_at"`
+	PolledAt   *clock.Moment    `json:"last_polled_at"`
+	ActingUser *string          `json:"acting_user_id"`
+	CreatedBy  string           `json:"created_by"`
+	Config     *map[string]any  `json:"config"`
+	Secrets    *map[string]bool `json:"secrets"`
+	WebhookURL *string          `json:"webhook_url"`
+	Notices    Notices          `json:"notices"`
+	TeamIDs    []string         `json:"team_ids"`
+	CreatedAt  clock.Moment     `json:"created_at"`
+	UpdatedAt  clock.Moment     `json:"updated_at"`
 }
 
 func (c *channel) view(teams []string) ChannelView {
@@ -111,7 +111,7 @@ func views(ctx context.Context, found []*channel, teams map[string][]string, man
 		return nil, err
 	}
 	for index, one := range found {
-		shown[index].LastError, shown[index].Config, shown[index].Secrets = one.lastError, one.config, configured[one.id]
+		shown[index].LastError, shown[index].Config, shown[index].Secrets = one.lastError, &one.config, new(configured[one.id])
 		if one.enabled != nil && one.enabled.WebhookURL != nil {
 			shown[index].WebhookURL = optional(one.enabled.WebhookURL(strings.TrimRight(config.BaseURL(), "/"), one.id))
 		}
