@@ -299,7 +299,13 @@ func (s *Side) drain(ctx context.Context, db *sql.DB) error {
 	}
 	stop()
 	<-exited
-	return nil
+	return s.postponeRetries(ctx, db)
+}
+
+func (s *Side) postponeRetries(ctx context.Context, db *sql.DB) error {
+	_, err := db.ExecContext(ctx, "UPDATE `"+s.schema+"`.jobs SET run_at = run_at + INTERVAL 1 DAY WHERE finished_at IS NULL AND failed_at IS NULL "+
+		"AND attempts > 0 AND last_error IS NOT NULL AND run_at < UTC_TIMESTAMP(6) + INTERVAL 12 HOUR")
+	return err
 }
 
 func (s *Side) finishStuckJobs(ctx context.Context, db *sql.DB) error {

@@ -37,6 +37,21 @@
     {
       "as": "admin",
       "method": "POST",
+      "path": "/api/v1/notes",
+      "body": {
+        "record_type": "people.person",
+        "record_id": "{{ana}}",
+        "body": "Nota"
+      },
+      "load": {
+        "seconds": 4,
+        "connections": 32
+      },
+      "expect": 201
+    },
+    {
+      "as": "admin",
+      "method": "POST",
       "path": "/api/v1/people",
       "body": {
         "first_name": "Nova"
@@ -120,21 +135,6 @@
       "path": "/api/v1/quotes",
       "body": {
         "deal_id": "{{deal}}"
-      },
-      "load": {
-        "seconds": 4,
-        "connections": 32
-      },
-      "expect": 201
-    },
-    {
-      "as": "admin",
-      "method": "POST",
-      "path": "/api/v1/notes",
-      "body": {
-        "record_type": "people.person",
-        "record_id": "{{ana}}",
-        "body": "Nota"
       },
       "load": {
         "seconds": 4,

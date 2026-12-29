@@ -1,4 +1,9 @@
 {
+  "*": {
+    "*": [
+      "sessions[*].last_seen_at"
+    ]
+  },
   "ai": {
     "GET /api/v1/ai/calls?per_page=100": [
       "body.data.*.id"
@@ -44,6 +49,17 @@
       "body.data.triggers.*.custom_objects",
       "body.data.triggers.*.record_types.*",
       "body.data.triggers.*.record_types.length"
+    ],
+    "GET /api/v1/automations/{{loop}}/runs?per_page=100": [
+      "body.data.*.id"
+    ],
+    "worker": [
+      "automation_runs[*].trigger_context.event_id",
+      "automation_runs[*].trigger_context.payload.changes.*.new",
+      "automation_runs[*].trigger_context.payload.changes.*.old",
+      "automation_runs[*].trigger_context.previous.amount",
+      "automation_runs[*].trigger_event_id",
+      "automation_runs[*].trigger_key"
     ]
   },
   "bots": {
@@ -134,7 +150,12 @@
       "body.data.*.record_type"
     ],
     "GET /api/v1/deals/reports/conversion": [
-      "body.data.current.stages.*.average_seconds"
+      "body.data.current.stages.*.average_seconds",
+      "body.data.current.stages.*.open_average_seconds"
+    ],
+    "GET /api/v1/deals/reports/conversion?period=year&compare_to_previous=true": [
+      "body.data.current.stages.*.average_seconds",
+      "body.data.current.stages.*.open_average_seconds"
     ],
     "POST /api/v1/deals/{{c}}/move": [
       "consultas a mais"
@@ -497,8 +518,7 @@
     "GET /api/v1/audit-logs?per_page=100": [
       "body.data.*.changes.*.field",
       "body.data.*.changes.*.new",
-      "body.data.*.changes.length",
-      "sessions[*].last_seen_at"
+      "body.data.*.changes.length"
     ],
     "worker": [
       "audit_logs[*].changes.*.field",
@@ -568,6 +588,7 @@
       "task_links[*].id"
     ],
     "PATCH /api/v1/tasks/{{a2}}": [
+      "task_links",
       "task_links[*].id"
     ],
     "PATCH /api/v1/tasks/{{r2}}": [

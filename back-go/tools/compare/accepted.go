@@ -52,8 +52,9 @@ func (d Difference) kind() string {
 
 func (a *Accepted) split(title string, differences []Difference) (refused, accepted []Difference) {
 	known := a.known[a.scenario][title]
+	everywhere := a.known["*"]["*"]
 	for _, difference := range differences {
-		if slices.Contains(known, difference.kind()) {
+		if slices.Contains(known, difference.kind()) || slices.Contains(everywhere, difference.kind()) {
 			accepted = append(accepted, difference)
 		} else {
 			refused = append(refused, difference)
