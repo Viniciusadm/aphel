@@ -1352,7 +1352,7 @@
       "body": {
         "key": "mensalidade",
         "label": "Mensalidade",
-        "type": "currency"
+        "field_type": "currency"
       }
     },
     {
@@ -1363,7 +1363,7 @@
       "body": {
         "key": "dia",
         "label": "Dia",
-        "type": "number"
+        "field_type": "number"
       }
     },
     {
@@ -1374,7 +1374,7 @@
       "body": {
         "key": "texto",
         "label": "Texto",
-        "type": "text"
+        "field_type": "text"
       }
     },
     {

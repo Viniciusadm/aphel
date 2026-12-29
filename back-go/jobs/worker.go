@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"aphel/access"
 	"aphel/clock"
 	"aphel/database"
 	"aphel/fault"
@@ -195,7 +196,7 @@ func (w *Worker) invoke(ctx context.Context, job Reserved) error {
 	if !ok {
 		return fault.Newf(fault.Internal, "", "no job handler is registered for kind %s", job.Kind)
 	}
-	ctx, cancel := context.WithTimeout(ctx, w.Timeout)
+	ctx, cancel := context.WithTimeout(access.With(ctx, access.System()), w.Timeout)
 	defer cancel()
 	done := make(chan error, 1)
 	go func() {
