@@ -33,15 +33,30 @@ func (d *Document) extend(ctx context.Context, state *module.State) error {
 		}
 	}
 	slices.SortFunc(d.Operations, func(left, right Operation) int { return strings.Compare(left.Key, right.Key) })
+	return d.keepKinds(ctx, state)
+}
+
+func (d *Document) keepKinds(ctx context.Context, state *module.State) error {
+	described := d.NotificationKinds
 	d.NotificationKinds = nil
 	if !state.Enabled("notifications") {
 		return nil
 	}
 	kinds, err := notifications.Kinds(ctx)
-	for _, known := range kinds {
-		d.NotificationKinds = append(d.NotificationKinds, NotificationKind{known.Kind, known.EmailByDefault, known.PushByDefault})
+	if err != nil {
+		return err
 	}
-	return err
+	for _, listed := range described {
+		if slices.ContainsFunc(kinds, func(known notifications.Definition) bool { return known.Kind == listed.Kind }) {
+			d.NotificationKinds = append(d.NotificationKinds, listed)
+		}
+	}
+	for _, known := range kinds {
+		if !slices.ContainsFunc(described, func(listed NotificationKind) bool { return listed.Kind == known.Kind }) {
+			d.NotificationKinds = append(d.NotificationKinds, NotificationKind{known.Kind, known.EmailByDefault, known.PushByDefault})
+		}
+	}
+	return nil
 }
 
 func running(known *module.OperationEntry) Operation {

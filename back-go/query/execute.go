@@ -2,44 +2,16 @@ package query
 
 import (
 	"context"
-	"crypto/sha256"
-
 	"slices"
-	"sync"
-	"time"
 
 	"aphel/access"
+	"aphel/counts"
 	"aphel/database"
 	"aphel/fault"
 	"aphel/module"
 	"aphel/record"
 	"aphel/tenant"
 )
-
-const (
-	countLifetime = 3 * time.Second
-	mostCounts    = 512
-)
-
-type counted struct {
-	total  int
-	stored time.Time
-}
-
-type countCache struct {
-	mutex sync.Mutex
-	known map[[sha256.Size]byte]counted
-}
-
-var counts = tenant.NewLocal(func() *countCache { return &countCache{known: map[[sha256.Size]byte]counted{}} })
-
-func CountsChanged(ctx context.Context) {
-	if cache, err := counts.In(ctx); err == nil {
-		cache.mutex.Lock()
-		clear(cache.known)
-		cache.mutex.Unlock()
-	}
-}
 
 func List(ctx context.Context, entity *record.Entity, query *Query) (ids []string, total int, err error) {
 	plan, err := Prepare(ctx, entity, query)
@@ -179,29 +151,15 @@ func (p *Plan) count(ctx context.Context, q database.Querier) (int, error) {
 	p.from(s)
 	p.join(s)
 	p.where(s, true)
-	key := sha256.Sum256([]byte(s.String()))
-	cache, err := counts.In(ctx)
-	if err != nil {
-		return 0, err
-	}
-	cache.mutex.Lock()
-	found, ok := cache.known[key]
-	cache.mutex.Unlock()
-	if ok && time.Since(found.stored) < countLifetime {
-		return found.total, nil
-	}
-	total, err := database.SelectFirst(ctx, q, database.Value[int], s)
-	if err != nil {
-		return 0, err
-	}
-	if database.Inside(ctx) != nil {
+	run := func() (int, error) {
+		total, err := database.SelectFirst(ctx, q, database.Value[int], s)
+		if err != nil {
+			return 0, err
+		}
 		return *total, nil
 	}
-	cache.mutex.Lock()
-	defer cache.mutex.Unlock()
-	if len(cache.known) >= mostCounts {
-		clear(cache.known)
+	if database.Inside(ctx) != nil {
+		return run()
 	}
-	cache.known[key] = counted{*total, time.Now()}
-	return *total, nil
+	return counts.Of(ctx, s.String(), run)
 }

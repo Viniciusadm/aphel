@@ -624,6 +624,7 @@
       "path": "/api/v1/entities/custom.thing/records?filter[segment][in_saved_filter]={{a}}",
       "expect": 422
     },
+    {"name": "counts before a deletion", "as": "admin", "method": "GET", "path": "/api/v1/segments?counts=true", "expect": 200},
     {
       "as": "admin",
       "method": "DELETE",

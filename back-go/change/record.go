@@ -9,6 +9,7 @@ import (
 
 	"aphel/access"
 	"aphel/clock"
+	"aphel/counts"
 	"aphel/database"
 	"aphel/jobs"
 	"aphel/payload"
@@ -157,6 +158,7 @@ func (p *pending) write(ctx context.Context, tx *database.Tx) error {
 		if err := insert(ctx, tx, "domain_events", "payload, execution, causation, origin_type, origin_id", "event_type", p.events); err != nil {
 			return err
 		}
+		tx.AfterCommit(counts.Changed)
 		tx.AfterCommit(jobs.RequestDispatch)
 	}
 	if len(p.audits) > 0 {

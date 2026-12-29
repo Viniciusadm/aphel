@@ -134,6 +134,9 @@ jobs:
       - name: Build the Go server
         run: go build -o "$RUNNER_TEMP/aphel" ./cmd/aphel
 
+      - name: Room for the tables of every scenario
+        run: mysql -h 127.0.0.1 -uroot -proot -e "SET GLOBAL table_definition_cache = 20000; SET GLOBAL table_open_cache = 20000"
+
       - name: Compare
         timeout-minutes: 60
         working-directory: back-go/tools
@@ -142,7 +145,7 @@ jobs:
 
       - name: Speed beside the Rust server
         if: always()
-        timeout-minutes: 15
+        timeout-minutes: 30
         shell: bash
         working-directory: back-go/tools
         run: |

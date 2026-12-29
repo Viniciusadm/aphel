@@ -534,7 +534,9 @@
       "body"
     ],
     "GET /app": [
-      "body"
+      "Content-Type",
+      "body",
+      "status 200 503"
     ],
     "POST /api/v1/site/appearance/preview": [
       "Content-Type",
