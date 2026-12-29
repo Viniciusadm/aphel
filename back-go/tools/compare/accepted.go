@@ -11,7 +11,7 @@ import (
 )
 
 var (
-	position = regexp.MustCompile(`\[\d+\]|\.\d+(\.|$)`)
+	position = regexp.MustCompile(`\[\d+\]`)
 	uuid     = regexp.MustCompile(`[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}`)
 )
 
@@ -35,12 +35,13 @@ func loadAccepted(path string, learning bool) (*Accepted, error) {
 }
 
 func (d Difference) kind() string {
-	path := position.ReplaceAllStringFunc(uuid.ReplaceAllString(d.Path, "*"), func(found string) string {
-		if strings.HasPrefix(found, "[") {
-			return "[*]"
+	parts := strings.Split(position.ReplaceAllString(uuid.ReplaceAllString(d.Path, "*"), "[*]"), ".")
+	for index, part := range parts {
+		if part != "" && strings.Trim(part, "0123456789") == "" {
+			parts[index] = "*"
 		}
-		return ".*" + strings.TrimLeft(found[1:], "0123456789")
-	})
+	}
+	path := strings.Join(parts, ".")
 	if d.Path == "status" {
 		left, _, _ := strings.Cut(d.Left, " ")
 		right, _, _ := strings.Cut(d.Right, " ")

@@ -21,6 +21,7 @@ func TestGeneratedValuesMayDiffer(t *testing.T) {
 		{"2026-12-28T01:40:13Z", "2026-12-28T01:40:14Z"},
 		{"2026-12-28 01:40:13.817881", "2026-12-28 01:40:13.917881"},
 		{"1798422013", "1798422014"},
+		{"deals-20261229-183559.csv", "deals-20261229-183558.csv"},
 		{"lrmTOVZqjI_cJUz-Zm7sIOdNnCMaGfCO", "jVVAm656udaAamogA-ZX1ClhcGxdwlyz"},
 		{"aphel_d1ed7762", "aphel_505df24c"},
 		{"5e59243545290181b4bdbca6b1688eb0e185d7dfc079c9bb6c8072876903d149", "6318e98143999cf723750bc2349323822798afdcba0506df221ca65483782869"},
