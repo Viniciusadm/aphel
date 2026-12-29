@@ -77,7 +77,7 @@ func Create(ctx context.Context, entity *record.Entity, input *Input) (id string
 func Update(ctx context.Context, entity *record.Entity, id string, input *Input) error {
 	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
 		_, err := ChangeIn(ctx, tx, entity, id, input)
-		return hidden(ctx, tx, entity, id, err)
+		return err
 	})
 }
 
@@ -114,7 +114,7 @@ func CreateIn(ctx context.Context, tx *database.Tx, entity *record.Entity, input
 func ChangeIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id string, input *Input) (*record.Write, error) {
 	kind, err := allowed(ctx, entity, entity.Update)
 	if err != nil {
-		return nil, err
+		return nil, unpermitted(ctx, tx, entity, id, err)
 	}
 	before, err := changeable(ctx, tx, kind, entity, entity.Update, id)
 	if err != nil {

@@ -313,7 +313,7 @@ func (c *Comparison) request(ctx context.Context, step Step) ([]Difference, erro
 		return []Difference{{"o cenário esperava", strconv.Itoa(step.Expect), strconv.Itoa(left.Status) + " " + string(left.Body)}}, nil
 	}
 	if left.Status != right.Status {
-		return []Difference{{"status", strconv.Itoa(left.Status), strconv.Itoa(right.Status) + " " + string(right.Body)}}, nil
+		return []Difference{{"status", strconv.Itoa(left.Status) + " " + string(left.Body), strconv.Itoa(right.Status) + " " + string(right.Body)}}, nil
 	}
 	if step.Expect < 0 {
 		fmt.Printf("  %d   %s\n", left.Status, clip(string(left.Body)))

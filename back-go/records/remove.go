@@ -14,12 +14,12 @@ import (
 
 func Delete(ctx context.Context, entity *record.Entity, id string) error {
 	return inTransaction(ctx, func(ctx context.Context, tx *database.Tx) error {
-		return hidden(ctx, tx, entity, id, DeleteIn(ctx, tx, entity, id))
+		return DeleteIn(ctx, tx, entity, id)
 	})
 }
 
-func hidden(ctx context.Context, tx *database.Tx, entity *record.Entity, id string, refused error) error {
-	if !fault.Forbids(refused) {
+func unpermitted(ctx context.Context, tx *database.Tx, entity *record.Entity, id string, refused error) error {
+	if _, native := entity.Handler.(*Kind); native || !fault.Forbids(refused) {
 		return refused
 	}
 	kind, err := kindOf(entity)
@@ -45,7 +45,7 @@ func DeleteIn(ctx context.Context, tx *database.Tx, entity *record.Entity, id st
 		return Unsupported(entity, "generic deletion")
 	}
 	if _, err := allowed(ctx, entity, entity.Delete); err != nil {
-		return err
+		return unpermitted(ctx, tx, entity, id, err)
 	}
 	before, err := changeable(ctx, tx, kind, entity, entity.Delete, id)
 	if err != nil {
