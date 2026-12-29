@@ -1,7 +1,6 @@
 package sheet
 
 import (
-	"errors"
 	"strconv"
 	"strings"
 )
@@ -33,7 +32,7 @@ func (b *book) document() ([]Row, error) {
 		return nil, err
 	}
 	if len(written.Tables) == 0 {
-		return nil, errors.New("the workbook has no sheets")
+		return nil, errNoSheets
 	}
 	var found []placed
 	number := 1

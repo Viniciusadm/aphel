@@ -1,7 +1,6 @@
 package pdftext
 
 import (
-	"io"
 	"math"
 	"strings"
 
@@ -81,7 +80,7 @@ func (p *page) form(resources pdf.Value, chosen string, depth int) {
 	if own := form.Key("Resources"); own.Kind() == pdf.Dict {
 		resources = own
 	}
-	if content, err := io.ReadAll(form.Reader()); err == nil {
+	if content := contentOf(form); content != nil {
 		p.read(content, resources, depth+1)
 	}
 }

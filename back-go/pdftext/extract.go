@@ -11,13 +11,14 @@ import (
 )
 
 const (
-	largestFile = 40 << 20
-	mostLetters = 200_000
-	mostPages   = 10_000
-	deepestTree = 64
-	farRight    = 100_000
-	header      = "%PDF-1.7\n"
-	ending      = "%%EOF"
+	largestFile   = 40 << 20
+	largestStream = 256 << 20
+	mostLetters   = 200_000
+	mostPages     = 10_000
+	deepestTree   = 64
+	farRight      = 100_000
+	header        = "%PDF-1.7\n"
+	ending        = "%%EOF"
 )
 
 func Extract(file string, content []byte) (written string, found bool) {
@@ -79,13 +80,17 @@ func walk(node, resources, box pdf.Value, depth int, visit func(resources, box, 
 
 func joined(contents pdf.Value) []byte {
 	if contents.Kind() == pdf.Stream {
-		content, _ := io.ReadAll(contents.Reader())
-		return content
+		return contentOf(contents)
 	}
 	var all []byte
 	for index := range contents.Len() {
-		content, _ := io.ReadAll(contents.Index(index).Reader())
-		all = append(append(all, content...), '\n')
+		all = append(append(all, contentOf(contents.Index(index))...), '\n')
 	}
 	return all
+}
+
+func contentOf(stream pdf.Value) (content []byte) {
+	defer func() { _ = recover() }()
+	content, _ = io.ReadAll(io.LimitReader(stream.Reader(), largestStream))
+	return content
 }

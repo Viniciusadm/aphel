@@ -3,6 +3,7 @@ module aphel
 go 1.27
 
 require (
+	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/google/uuid v1.6.0
 	github.com/ledongthuc/pdf v0.0.0-20261209143936-5d80f2d4399e
@@ -42,4 +43,7 @@ require (
 	gopkg.in/ini.v1 v1.67.3 // indirect
 )
 
-replace github.com/mitsuhiko/minijinja/minijinja-go/v3 => ./third_party/minijinja
+replace (
+	github.com/ledongthuc/pdf => ./third_party/pdf
+	github.com/mitsuhiko/minijinja/minijinja-go/v3 => ./third_party/minijinja
+)

@@ -8,6 +8,8 @@ import (
 	_ "image/png"
 	"slices"
 	"strings"
+
+	_ "golang.org/x/image/webp"
 )
 
 const (

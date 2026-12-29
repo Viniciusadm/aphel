@@ -5,6 +5,9 @@
     ]
   },
   "ai": {
+    "GET /api/v1/ai/calls?page=2&per_page=5": [
+      "body.data.*.id"
+    ],
     "GET /api/v1/ai/calls?per_page=100": [
       "body.data.*.id"
     ],
@@ -124,9 +127,6 @@
     ]
   },
   "catalog_items": {
-    "GET /api/v1/entities/catalog_items.item/records/{{a}}": [
-      "status 404 403"
-    ],
     "PATCH /api/v1/catalog-items/{{a}}": [
       "consultas a mais"
     ]

@@ -22,6 +22,7 @@ import (
 	"aphel/organization"
 	"aphel/query"
 
+	"github.com/HugoSmits86/nativewebp"
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
 )
@@ -33,9 +34,10 @@ const (
 	largestSource = 20 << 20
 	mostPixels    = 8_000
 	jpegQuality   = 82
+	webpType      = "image/webp"
 )
 
-var publicImages = []string{"image/jpeg", "image/png", "image/webp", "image/gif"}
+var publicImages = []string{"image/jpeg", "image/png", webpType, "image/gif"}
 
 func attachedImages(ctx context.Context, kind string, ids ...string) (map[string][]files.File, error) {
 	attached, err := files.AttachedTo(ctx, kind, ids)
@@ -240,7 +242,7 @@ func readSource(content io.ReadCloser) ([]byte, error) {
 
 func resized(ctx context.Context, file *files.File, width int) (string, []byte, error) {
 	kind := "image/png"
-	if file.Type == "image/jpeg" {
+	if file.Type == "image/jpeg" || file.Type == webpType {
 		kind = file.Type
 	}
 	kept, err := organization.Storage(ctx)
@@ -291,9 +293,12 @@ func resize(source []byte, width int, kind string) ([]byte, error) {
 		picture = scaled
 	}
 	var output bytes.Buffer
-	if kind == "image/jpeg" {
+	switch kind {
+	case "image/jpeg":
 		err = jpeg.Encode(&output, picture, &jpeg.Options{Quality: jpegQuality})
-	} else {
+	case webpType:
+		err = nativewebp.Encode(&output, picture, nil)
+	default:
 		err = png.Encode(&output, picture)
 	}
 	return output.Bytes(), err

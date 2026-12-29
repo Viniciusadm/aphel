@@ -1,7 +1,6 @@
 package pdftext
 
 import (
-	"io"
 	"regexp"
 	"strconv"
 	"unicode/utf16"
@@ -89,21 +88,43 @@ func encodingOf(dictionary pdf.Value) *encoding {
 	case pdf.Name:
 		return named(written.Name())
 	case pdf.Dict:
-		table := *named(written.Key("BaseEncoding").Name())
+		table := named(written.Key("BaseEncoding").Name())
+		if own := embedded(dictionary); own != nil && written.Key("BaseEncoding").Kind() != pdf.Name {
+			table = own
+		}
 		differences(written.Key("Differences"), func(code int, glyph string) {
-			if known, found := glyphs()[glyph]; found && code >= 0 && code < len(table) {
+			if known, found := glyphOf(glyph); found && code >= 0 && code < len(table) {
 				table[code] = known
 			}
 		})
-		return &table
+		return table
 	}
-	switch dictionary.Key("Subtype").Name() {
-	case "Type1":
-		return embedded(dictionary.Key("FontDescriptor").Key("FontFile"))
-	case "TrueType":
+	if dictionary.Key("Subtype").Name() == "TrueType" {
 		return named("WinAnsiEncoding")
 	}
-	return nil
+	return embedded(dictionary)
+}
+
+func embedded(dictionary pdf.Value) *encoding {
+	descriptor := dictionary.Key("FontDescriptor")
+	if program := descriptor.Key("FontFile"); program.Kind() == pdf.Stream {
+		return assignedIn(program)
+	}
+	program := descriptor.Key("FontFile3")
+	if program.Key("Subtype").Name() != "Type1C" {
+		return nil
+	}
+	codes := compactCodes(contentOf(program))
+	if codes == nil {
+		return nil
+	}
+	table := encodings()[plainEncoding]
+	for code, glyph := range codes {
+		if known, found := glyphOf(glyph); found {
+			table[code] = known
+		}
+	}
+	return &table
 }
 
 func named(written string) *encoding {
@@ -132,7 +153,7 @@ func (f *font) fillFrom(dictionary pdf.Value) {
 		return
 	}
 	differences(dictionary.Key("Encoding").Key("Differences"), func(code int, glyph string) {
-		if known, found := glyphs()[glyph]; found && f.unicode[code] == "" {
+		if known, found := glyphOf(glyph); found && f.unicode[code] == "" {
 			f.unicode[code] = decoded(known)
 		}
 	})
@@ -140,15 +161,13 @@ func (f *font) fillFrom(dictionary pdf.Value) {
 
 var assigned = regexp.MustCompile(`dup\s+(\d{1,3})\s*/(\S+)\s+put`)
 
-func embedded(program pdf.Value) *encoding {
-	if program.Kind() != pdf.Stream {
-		return nil
-	}
+func assignedIn(program pdf.Value) *encoding {
 	table := encodings()[plainEncoding]
-	content, _ := io.ReadAll(io.LimitReader(program.Reader(), program.Key("Length1").Int64()))
+	content := contentOf(program)
+	content = content[:min(len(content), int(max(0, program.Key("Length1").Int64())))]
 	for _, found := range assigned.FindAllSubmatch(content, -1) {
 		code, _ := strconv.Atoi(string(found[1]))
-		if known, exists := glyphs()[string(found[2])]; exists && code < len(table) {
+		if known, exists := glyphOf(string(found[2])); exists && code < len(table) {
 			table[code] = known
 		}
 	}
@@ -188,8 +207,8 @@ func unicodeMap(stream pdf.Value) map[int]string {
 	if stream.Kind() != pdf.Stream {
 		return nil
 	}
-	content, err := io.ReadAll(stream.Reader())
-	if err != nil {
+	content := contentOf(stream)
+	if content == nil {
 		return nil
 	}
 	known := map[int]string{}

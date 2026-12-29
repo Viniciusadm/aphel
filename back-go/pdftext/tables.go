@@ -25,6 +25,8 @@ var (
 	encodingsFile string
 	//go:embed tables/widths.txt
 	widthsFile string
+	//go:embed tables/names.txt
+	namesFile string
 
 	glyphs = sync.OnceValue(func() map[string]uint16 {
 		known := map[string]uint16{}
@@ -62,6 +64,17 @@ var (
 		return known
 	})
 )
+
+func glyphOf(name string) (code uint16, known bool) {
+	if code, known = glyphs()[name]; known {
+		return code, true
+	}
+	if written, found := strings.CutPrefix(name, "uni"); found && len(written) == 4 {
+		value, err := strconv.ParseUint(written, 16, 16)
+		return uint16(value), err == nil
+	}
+	return 0, false
+}
 
 func hexadecimal(written string) uint16 {
 	code, _ := strconv.ParseUint(written, 16, 16)

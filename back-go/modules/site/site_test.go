@@ -172,6 +172,12 @@ func TestResizedImages(t *testing.T) {
 	if err != nil || config.Width != 20 || config.Height != 10 {
 		t.Errorf("%+v %v", config, err)
 	}
+	if small, err = resize(source.Bytes(), 20, webpType); err != nil {
+		t.Fatal(err)
+	}
+	if picture, kind, err := image.Decode(bytes.NewReader(small)); err != nil || kind != "webp" || picture.Bounds().Dx() != 20 {
+		t.Errorf("%s %v", kind, err)
+	}
 }
 
 func TestBlocks(t *testing.T) {

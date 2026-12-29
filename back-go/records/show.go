@@ -41,6 +41,15 @@ func ReadBody(entity *record.Entity, content json.RawMessage) (*Input, error) {
 }
 
 func Load(ctx context.Context, entity *record.Entity, id string) (record.Values, error) {
+	if known, ok := entity.Handler.(*Kind); ok && known.Guard != nil {
+		scope, err := access.From(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if scope.Require(entity.Read) == nil && known.Guard(scope, entity.Read) != nil {
+			return nil, nil
+		}
+	}
 	return loaded(ctx, entity, id, Listed)
 }
 

@@ -2,7 +2,6 @@ package imports
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -156,9 +155,6 @@ func parse(content []byte) (*imports.Source, error) {
 	source := &imports.Source{Encoding: imports.UTF8, Delimiter: ','}
 	if typeOf(content) != csvType {
 		rows, err := sheet.Read(content)
-		if typeOf(content) == xlsType {
-			err = errors.New("old .xls workbooks cannot be read; save the file as .xlsx or .csv")
-		}
 		if err != nil {
 			return nil, fault.New(fault.Validation, codeInvalidSpreadsheet, "the file is not a valid spreadsheet: "+err.Error())
 		}

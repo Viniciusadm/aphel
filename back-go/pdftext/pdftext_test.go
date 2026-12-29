@@ -7,9 +7,13 @@ import (
 )
 
 func written(content, font string, extra ...string) []byte {
+	return document(stream("", content), font, extra...)
+}
+
+func document(content, font string, extra ...string) []byte {
 	objects := append([]string{
 		"<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R]/Count 1/MediaBox[0 0 595 842]>>",
-		"<</Type/Page/Parent 2 0 R/Resources<</Font<</F1 5 0 R>>/XObject<</X 6 0 R>>>>/Contents 4 0 R>>", stream("", content), font,
+		"<</Type/Page/Parent 2 0 R/Resources<</Font<</F1 5 0 R>>/XObject<</X 6 0 R>>>>/Contents 4 0 R>>", content, font,
 	}, extra...)
 	var file bytes.Buffer
 	file.WriteString("%PDF-1.4 \n")

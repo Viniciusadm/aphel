@@ -22,6 +22,11 @@ const (
 	cellMoment  = "2006-01-02 15:04:05"
 )
 
+var (
+	usualEpoch  = time.Date(1899, 12, 30, 0, 0, 0, 0, time.UTC)
+	errNoSheets = errors.New("the workbook has no sheets")
+)
+
 type Row struct {
 	Number int
 	Cells  []string
@@ -40,11 +45,14 @@ type book struct {
 }
 
 func Read(content []byte) ([]Row, error) {
+	if bytes.HasPrefix(content, compoundMark) {
+		return readOld(content)
+	}
 	packed, err := zip.NewReader(bytes.NewReader(content), int64(len(content)))
 	if err != nil {
 		return nil, errors.New("Cannot detect file format")
 	}
-	b := &book{parts: map[string]*zip.File{}, epoch: time.Date(1899, 12, 30, 0, 0, 0, 0, time.UTC)}
+	b := &book{parts: map[string]*zip.File{}, epoch: usualEpoch}
 	for _, part := range packed.File {
 		b.parts[strings.TrimPrefix(part.Name, "/")] = part
 	}
@@ -115,7 +123,7 @@ func (b *book) workbook() ([]Row, error) {
 		return nil, err
 	}
 	if len(known.Sheets) == 0 {
-		return nil, errors.New("the workbook has no sheets")
+		return nil, errNoSheets
 	}
 	if known.Settings.From1904 == "1" || known.Settings.From1904 == "true" {
 		b.epoch = time.Date(1904, 1, 1, 0, 0, 0, 0, time.UTC)
