@@ -134,6 +134,11 @@ func catalogHidesDisabledModules(s *stage) {
 	if !slices.Contains(found, "book.read") || slices.Contains(found, "letter.read") {
 		s.Errorf("the catalog has %v", found)
 	}
+	for _, entry := range entries {
+		if entry.Level == "" {
+			s.Errorf("%s has no level", entry.Permission)
+		}
+	}
 }
 
 func parentTo(id string) UpdateTeamRequest {

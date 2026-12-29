@@ -167,9 +167,6 @@ func Build(app *module.App, enabled func(key string) bool) *Document {
 	for index := range built.Hooks {
 		built.Hooks[index].Enabled = enabled(built.Hooks[index].Module)
 	}
-	if !enabled("notifications") {
-		built.NotificationKinds = nil
-	}
 	return &built
 }
 
@@ -212,6 +209,10 @@ func Mount(r *httpapi.Group) {
 		if err != nil {
 			return err
 		}
-		return httpapi.Answer(w, http.StatusOK, Build(app, state.Enabled))
+		document := Build(app, state.Enabled)
+		if err := document.extend(r.Context(), state); err != nil {
+			return err
+		}
+		return httpapi.Answer(w, http.StatusOK, document)
 	})
 }

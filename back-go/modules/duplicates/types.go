@@ -48,7 +48,7 @@ func types(ctx context.Context) ([]described, error) {
 		if err != nil {
 			return nil, err
 		}
-		item := described{RecordType: one.Type, Custom: dynamic(one.Entity), Rules: settings, MergeFields: []string{}, Permissions: permissions{one.Read, one.Update, one.Delete}}
+		item := described{RecordType: one.Type, Custom: one.Custom != nil, Rules: settings, MergeFields: []string{}, Permissions: permissions{one.Read, one.Update, one.Delete}}
 		if label := one.PluralLabels().Text(); label != "" {
 			item.Label = &label
 		}

@@ -104,7 +104,7 @@ var bandTrigger = &automation.Trigger{
 			"direction": map[string]any{"type": "string", "enum": directions},
 		},
 	},
-	Supports: subject,
+	Supports: func(entity *record.Entity) bool { return entity.Has(subjectTrait) },
 	Listens:  func(event string) bool { return event == bandEvent || event == companyEvent },
 	Candidates: func(ctx context.Context, event *change.Event) ([]automation.Candidate, error) {
 		supported, err := scored(ctx)

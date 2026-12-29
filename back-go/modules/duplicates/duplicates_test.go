@@ -66,3 +66,21 @@ func TestIdentifiersOfAProbeUseTheFieldOrTheColumn(t *testing.T) {
 		}
 	}
 }
+
+func TestCustomObjectsHaveDetectionInAnyStorage(t *testing.T) {
+	entity := func(storage record.Storage, custom *record.CustomLabels) *record.Entity {
+		return &record.Entity{
+			Type: "payroll.rubric", Title: "name", Storage: storage, Custom: custom, DeletedColumn: "deleted_at",
+			Create: "payroll.rubric.create", Update: "payroll.rubric.update", Delete: "payroll.rubric.delete",
+			Fields: []record.Field{{Key: "name", Type: field.Text}},
+		}
+	}
+	for _, storage := range []record.Storage{record.Dynamic, record.Managed} {
+		if found := kindOf(entity(storage, &record.CustomLabels{})); found == nil || found.family != generic {
+			t.Error(storage, found)
+		}
+		if found := kindOf(entity(storage, nil)); found != nil {
+			t.Error("without identifiers", storage, found)
+		}
+	}
+}

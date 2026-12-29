@@ -404,9 +404,17 @@ func entities(ctx context.Context) ([]Entity, error) {
 	if err != nil {
 		return nil, err
 	}
+	app, err := module.From(ctx)
+	if err != nil {
+		return nil, err
+	}
+	state, err := app.State(ctx)
+	if err != nil {
+		return nil, err
+	}
 	found := []Entity{}
 	for _, entity := range registry.All() {
-		if _, named := entity.Traits[record.PluralLabels]; (named || entity.Custom != nil) && scope.Has(entity.Read) {
+		if _, named := entity.Traits[record.PluralLabels]; named && (entity.Module == "" || state.Enabled(entity.Module)) && scope.Has(entity.Read) {
 			found = append(found, Entity{entity.Type, entity.PluralLabels()})
 		}
 	}

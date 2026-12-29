@@ -56,13 +56,11 @@ func kindOf(entity *record.Entity) *kind {
 	case crm.Company:
 		return &kind{entity, company}
 	}
-	if len(entity.Aliases) == 0 && !dynamic(entity) {
+	if len(entity.Aliases) == 0 && entity.Custom == nil {
 		return nil
 	}
 	return &kind{entity, generic}
 }
-
-func dynamic(entity *record.Entity) bool { return entity.Storage == record.Dynamic }
 
 func kinds(ctx context.Context) ([]*kind, error) {
 	registry, err := module.Registry(ctx)

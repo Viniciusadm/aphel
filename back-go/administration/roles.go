@@ -106,7 +106,7 @@ func listPermissions(ctx context.Context) ([]catalogEntry, error) {
 	}
 	entries := []catalogEntry{}
 	for _, known := range catalog {
-		entry := catalogEntry{known.Permission, known.RecordScoped, known.Level, nil, known.Label, known.Description, known.Area, append([]access.Permission{}, known.Needs...)}
+		entry := catalogEntry{known.Permission, known.RecordScoped, cmp.Or(known.Level, known.Permission.Level()), nil, known.Label, known.Description, known.Area, append([]access.Permission{}, known.Needs...)}
 		if owner := app.Owner(known.Permission); owner != "" {
 			if !state.Enabled(owner) {
 				continue

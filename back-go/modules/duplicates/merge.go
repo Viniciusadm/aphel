@@ -114,7 +114,7 @@ func merge(ctx context.Context, sent *mergeRequest, expected *time.Time) (*merge
 			return nil, err
 		}
 	}
-	if m.owner == nil && !dynamic(known.Entity) {
+	if m.owner == nil && known.Custom == nil {
 		return nil, fault.New(fault.Validation, "", "this record owner does not support merging")
 	}
 	if err := m.run(ctx, db, sent.Fields); err != nil {

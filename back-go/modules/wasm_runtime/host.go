@@ -34,13 +34,13 @@ type operationView struct {
 }
 
 type pointView struct {
-	Key         string          `json:"key"`
-	Plugin      string          `json:"plugin"`
-	Description string          `json:"description"`
-	Backend     bool            `json:"backend"`
-	Data        manifest.Schema `json:"data_schema"`
-	Input       manifest.Schema `json:"input_schema"`
-	Output      manifest.Schema `json:"output_schema"`
+	Key         string `json:"key"`
+	Plugin      string `json:"plugin"`
+	Description string `json:"description"`
+	Backend     bool   `json:"backend"`
+	Data        any    `json:"data_schema"`
+	Input       any    `json:"input_schema"`
+	Output      any    `json:"output_schema"`
 }
 
 type slotView struct {
@@ -90,10 +90,17 @@ func hostCatalog(ctx context.Context) (*hostView, error) {
 			case module.PluginHook:
 				view.Hooks = append(view.Hooks, hookView{known.Key, declared.Key, known.RecordType, string(known.Kind), known.Description, enabled})
 			case *module.OperationEntry:
-				view.Operations = append(view.Operations, operationView{
-					known.Key, declared.Key, known.Spec.Description, known.Spec.Effect != module.Reads, known.Spec.Durable, known.Spec.Effect == module.External, enabled,
-				})
+				view.Operations = append(view.Operations, describeOperation(known, declared.Key, enabled))
 			}
+		}
+	}
+	running, err := module.Extensions[*module.OperationEntry](ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, known := range running {
+		if !slices.ContainsFunc(view.Operations, func(listed operationView) bool { return listed.Key == known.Key }) {
+			view.Operations = append(view.Operations, describeOperation(known, Key, true))
 		}
 	}
 	slices.SortFunc(view.Operations, func(left, right operationView) int { return cmp.Compare(left.Key, right.Key) })
@@ -103,12 +110,25 @@ func hostCatalog(ctx context.Context) (*hostView, error) {
 	return view, nil
 }
 
+func describeOperation(known *module.OperationEntry, owner string, enabled bool) operationView {
+	return operationView{
+		known.Key, owner, known.Spec.Description, known.Spec.Effect != module.Reads, known.Spec.Durable, known.Spec.Effect == module.External, enabled,
+	}
+}
+
+func declaredSchema(schema manifest.Schema) any {
+	if schema == nil {
+		return nil
+	}
+	return schema
+}
+
 func (v *hostView) add(plugin *manifest.Manifest) {
 	for _, hook := range plugin.Hooks.Declare {
 		v.Hooks = append(v.Hooks, hookView{hook.Key, plugin.Key, hook.RecordType, hook.Kind, hook.Description, true})
 	}
 	for _, point := range plugin.Points {
-		v.Points = append(v.Points, pointView{point.Key, plugin.Key, point.Description, point.Backend, point.Data, point.Input, point.Output})
+		v.Points = append(v.Points, pointView{point.Key, plugin.Key, point.Description, point.Backend, declaredSchema(point.Data), declaredSchema(point.Input), declaredSchema(point.Output)})
 	}
 	for _, slot := range plugin.Slots {
 		v.Slots = append(v.Slots, slotView{slot.Key, plugin.Key, slot.Description})
