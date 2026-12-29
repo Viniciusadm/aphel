@@ -89,3 +89,11 @@ func TestOlderAndRepeatedDocumentsWaitForAPerson(t *testing.T) {
 		}
 	}
 }
+
+func TestAnEmptyExtractionIsNoChange(t *testing.T) {
+	written := reading.Written{Key: "invoice", Name: "Invoice", Group: "Tax", Extraction: &reading.Extraction{}, Rules: []reading.Rule{}}
+	step, err := kindStep([]reading.Kind{*written.Kind("1")}, &written)
+	if err != nil || len(step.Item.Changes) != 0 {
+		t.Errorf("an unchanged document type was changed: %v %v", step.Item.Changes, err)
+	}
+}

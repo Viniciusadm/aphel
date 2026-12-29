@@ -80,10 +80,14 @@ func (k *Kind) Written() Written {
 		Versioning: k.Versioning, ByRoot: k.ByRoot, Rules: k.Rules, Position: k.Position, Active: k.Active, Expected: k.Expected, WarnDays: k.WarnDays,
 		PortalRoles: k.PortalRoles, Assignee: k.Assignee, Service: k.Service, Tracking: k.Tracking,
 	}
-	if found := k.Extraction; len(found.Issued)+len(found.Expires)+len(found.Period)+len(found.Year)+len(found.Identifier) > 0 {
+	if found := k.Extraction; !found.Empty() {
 		written.Extraction = &found
 	}
 	return written
+}
+
+func (e *Extraction) Empty() bool {
+	return e == nil || len(e.Issued)+len(e.Expires)+len(e.Period)+len(e.Year)+len(e.Identifier) == 0
 }
 
 func (w *Written) Check(known func(kind string) bool) fault.Problems {

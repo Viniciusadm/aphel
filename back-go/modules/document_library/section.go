@@ -123,6 +123,9 @@ func steps(ctx context.Context, _ *configuration.Package, content packaged, _ ti
 }
 
 func kindStep(kinds []reading.Kind, written *reading.Written) (step portable.Step, err error) {
+	if written.Extraction.Empty() {
+		written.Extraction = nil
+	}
 	proposed, err := snapshot(written)
 	if err != nil {
 		return step, err
