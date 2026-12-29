@@ -149,5 +149,6 @@ jobs:
         shell: bash
         working-directory: back-go/tools
         run: |
-          go run ./compare -left "$GITHUB_WORKSPACE/rust-server/aphel" -right "$RUNNER_TEMP/aphel" -work "$RUNNER_TEMP/compare" \
-            compare/load/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+          for file in compare/load/*.json; do
+            go run ./compare -left "$GITHUB_WORKSPACE/rust-server/aphel" -right "$RUNNER_TEMP/aphel" -work "$RUNNER_TEMP/compare" "$file" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

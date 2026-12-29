@@ -497,7 +497,8 @@
     "GET /api/v1/audit-logs?per_page=100": [
       "body.data.*.changes.*.field",
       "body.data.*.changes.*.new",
-      "body.data.*.changes.length"
+      "body.data.*.changes.length",
+      "sessions[*].last_seen_at"
     ],
     "worker": [
       "audit_logs[*].changes.*.field",
@@ -563,6 +564,7 @@
       "body.meta.total"
     ],
     "PATCH /api/v1/calendar/tasks/{{a2}}": [
+      "task_links",
       "task_links[*].id"
     ],
     "PATCH /api/v1/tasks/{{a2}}": [
@@ -588,6 +590,10 @@
     ]
   },
   "telephony": {
+    "GET /api/v1/telephony/report": [
+      "body.data.users.*.outcomes.*.calls",
+      "body.data.users.*.outcomes.*.outcome_key"
+    ],
     "GET /api/v1/telephony/report?from=2026-01-01&to=2026-12-31": [
       "body.data.users.*.outcomes.*.calls",
       "body.data.users.*.outcomes.*.outcome_key"
