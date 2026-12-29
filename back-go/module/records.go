@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"aphel/access"
 	"aphel/record"
 )
 
@@ -20,6 +21,7 @@ func (a *App) assemble() error {
 		for _, entity := range declared.Entities {
 			owned := *entity
 			owned.Module = declared.Key
+			owned.Grants = func(permission access.Permission) bool { return a.Owner(permission) != "" }
 			if err := registry.Register(&owned); err != nil {
 				return fmt.Errorf("module %s: %w", declared.Key, err)
 			}

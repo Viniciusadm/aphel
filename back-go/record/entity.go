@@ -53,6 +53,7 @@ type Entity struct {
 	Table   string
 	Storage Storage
 	Module  string
+	Grants  func(access.Permission) bool
 
 	OwnerColumn    string
 	TeamColumn     string
@@ -199,7 +200,11 @@ func (e *Entity) Action(action string) access.Permission {
 	if !readable {
 		return ""
 	}
-	return access.Permission(resource + "." + action)
+	permission := access.Permission(resource + "." + action)
+	if e.Custom == nil && e.Grants != nil && !e.Grants(permission) {
+		return ""
+	}
+	return permission
 }
 
 func (e *Entity) IsLocked(key string) bool {

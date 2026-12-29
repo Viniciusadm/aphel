@@ -128,9 +128,13 @@ func appearanceCatalog(ctx context.Context) (object, error) {
 	}
 	variations, named, offered := runtime.offeredVariations()
 	chosen := shownLook(&runtime.appearance)
+	var themeStyles any
+	if runtime.themeStyles != nil {
+		themeStyles = runtime.themeStyles
+	}
 	return object{
 		"available": publishing, "properties": runtime.offeredProperties(), "presets": offered, "variations": variations,
-		"theme_variations": named, "theme_styles": runtime.themeStyles, "base_styles": styles.Default(), "font_stacks": stacks,
+		"theme_variations": named, "theme_styles": themeStyles, "base_styles": styles.Default(), "font_stacks": stacks,
 		"targets":        []any{object{"entity": site.AppearanceEntity, "target": siteTarget, "label": nil, "path": "/"}},
 		"theme_catalogs": catalogs, "theme_properties": chosen["properties"], "theme_defaults": chosen["defaults"], "themes": runtime.themes,
 		"frame": object{

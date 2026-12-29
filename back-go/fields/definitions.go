@@ -24,6 +24,7 @@ type catalog struct {
 	generation  int
 	definitions map[string]cached[[]field.Definition]
 	rules       map[string]cached[map[string][]rule]
+	changing    bool
 }
 
 var catalogs = tenant.NewLocal(newCatalog)
@@ -44,10 +45,26 @@ func Changed(ctx context.Context) {
 	clear(known.rules)
 }
 
+func Changing(tx *database.Tx) {
+	database.Attached(tx, catalogs, newCatalog).changing = true
+	tx.AfterCommit(Changed)
+}
+
 func remembered[T any](ctx context.Context, kind string, place func(*catalog) map[string]cached[T], load func(context.Context, database.Querier, string) (T, error)) (none T, err error) {
 	known, err := catalogs.In(ctx)
 	if err != nil {
 		return none, err
+	}
+	db, err := tenant.DB(ctx)
+	if err != nil {
+		return none, err
+	}
+	var own *catalog
+	if tx := database.Inside(ctx); tx != nil {
+		own = database.Attached(tx, catalogs, newCatalog)
+		if own.changing {
+			return load(ctx, db, kind)
+		}
 	}
 	known.mutex.Lock()
 	found, ok := place(known)[kind]
@@ -56,16 +73,15 @@ func remembered[T any](ctx context.Context, kind string, place func(*catalog) ma
 	if ok && time.Since(found.loaded) < catalogLifetime {
 		return found.value, nil
 	}
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return none, err
+	if own != nil {
+		if found, ok := place(own)[kind]; ok {
+			return found.value, nil
+		}
+		known, generation = own, own.generation
 	}
 	loaded, err := load(ctx, db, kind)
 	if err != nil {
 		return none, err
-	}
-	if database.Inside(ctx) != nil {
-		return loaded, nil
 	}
 	known.mutex.Lock()
 	defer known.mutex.Unlock()

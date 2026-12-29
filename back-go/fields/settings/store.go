@@ -37,7 +37,7 @@ func (m *managed) apply(ctx context.Context, o operation) (*View, error) {
 
 func (m *managed) commit(ctx context.Context, write func(context.Context, *database.Tx) error, mutation change.Mutation) error {
 	return m.db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
-		tx.AfterCommit(fields.Changed)
+		fields.Changing(tx)
 		if err := write(ctx, tx); err != nil {
 			return err
 		}

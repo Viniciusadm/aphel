@@ -58,7 +58,7 @@ func managedSeeds(entity *record.Entity) []seed {
 }
 
 func Seed(ctx context.Context, tx *database.Tx, entities []*record.Entity, modules []string) error {
-	tx.AfterCommit(Changed)
+	Changing(tx)
 	var system, managed []seed
 	for _, entity := range entities {
 		system, managed = append(system, systemSeeds(entity)...), append(managed, managedSeeds(entity)...)

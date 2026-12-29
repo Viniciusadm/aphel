@@ -151,7 +151,7 @@ func applyFields(ctx context.Context, db *database.DB, plugin *manifest.Manifest
 		return err
 	}
 	return db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
-		tx.AfterCommit(fields.Changed)
+		fields.Changing(tx)
 		for index := range declared {
 			built, err := declared[index].definition(registry, index)
 			if err != nil {
@@ -214,7 +214,7 @@ func retire(ctx context.Context, tx *database.Tx, plugin *manifest.Manifest, dec
 }
 
 func setActive(ctx context.Context, tx *database.Tx, plugin *manifest.Manifest, active bool) error {
-	tx.AfterCommit(fields.Changed)
+	fields.Changing(tx)
 	if err := setSchemaActive(ctx, tx, plugin.Key, active); err != nil {
 		return err
 	}
@@ -244,7 +244,7 @@ func Purge(ctx context.Context, plugin *manifest.Manifest) error {
 		return err
 	}
 	err = db.Transaction(ctx, func(ctx context.Context, tx *database.Tx) error {
-		tx.AfterCommit(fields.Changed)
+		fields.Changing(tx)
 		var attached []string
 		for _, recordType := range plugin.RecordTypes() {
 			found, err := purgeKind(ctx, tx, recordType)

@@ -34,7 +34,7 @@ func clearType(ctx context.Context, tx *database.Tx, kind string) error {
 			return err
 		}
 	}
-	tx.AfterCommit(fields.Changed)
+	fields.Changing(tx)
 	_, err = database.Exec(ctx, tx, "DELETE FROM role_permissions WHERE permission LIKE ?", kind+".%")
 	return err
 }

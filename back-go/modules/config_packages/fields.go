@@ -249,7 +249,7 @@ func newField(item configuration.Item, proposed *field.Definition) portable.Step
 }
 
 func finishFields(ctx context.Context, tx *database.Tx, written []portable.Step) error {
-	tx.AfterCommit(fields.Changed)
+	fields.Changing(tx)
 	affected := map[string]bool{}
 	for _, step := range written {
 		if known := step.Subject.(*field.Definition); known.IsFormula() {

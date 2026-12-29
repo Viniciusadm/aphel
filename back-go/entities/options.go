@@ -130,7 +130,7 @@ func mayName(ctx context.Context, app *module.App, source *record.Entity, known 
 	if choosing {
 		allowed = false
 		for _, name := range []string{"update", "create"} {
-			permission := action(app, source, name)
+			permission := action(source, name)
 			allowed = allowed || permission != nil && scope.Has(*permission)
 		}
 		allowed = allowed && known.Access == fields.Editable

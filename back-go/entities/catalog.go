@@ -70,8 +70,8 @@ func list(ctx context.Context) ([]View, error) {
 
 func viewOf(app *module.App, entity *record.Entity, scope *access.Scope) View {
 	permissions := Permissions{
-		Read: entity.Read, Create: action(app, entity, "create"), Update: action(app, entity, "update"),
-		Archive: action(app, entity, "archive"), Delete: action(app, entity, "delete"), Export: action(app, entity, "export"),
+		Read: entity.Read, Create: action(entity, "create"), Update: action(entity, "update"),
+		Archive: action(entity, "archive"), Delete: action(entity, "delete"), Export: action(entity, "export"),
 	}
 	holds := func(permission *access.Permission) bool { return permission != nil && scope.Has(*permission) }
 	view := View{
@@ -88,9 +88,9 @@ func viewOf(app *module.App, entity *record.Entity, scope *access.Scope) View {
 	return view
 }
 
-func action(app *module.App, entity *record.Entity, name string) *access.Permission {
+func action(entity *record.Entity, name string) *access.Permission {
 	permission := entity.Action(name)
-	if permission == "" || entity.Custom == nil && app.Owner(permission) == "" {
+	if permission == "" {
 		return nil
 	}
 	return &permission
