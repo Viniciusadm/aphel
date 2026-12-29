@@ -308,6 +308,14 @@ func (r *restoring) prepare(known *dataset, table *shape, line row) row {
 	if mapped == nil {
 		return nil
 	}
+	if known.table == templatesTable {
+		owner, found := r.user(line["owner_id"])
+		if !found {
+			r.report.Skipped[table.name]++
+			return nil
+		}
+		mapped["owner_key"] = owner
+	}
 	if known.table == sharesTable && line["grantee_type"] == "user" {
 		user, found := r.user(line["grantee_id"])
 		if !found {

@@ -205,7 +205,7 @@ func (w *writing) datasets(ctx context.Context) error {
 		if w.tables[known.table] == nil {
 			continue
 		}
-		wanted := selection{table: known.table}
+		wanted := selection{table: known.table, partition: known.only}
 		if known.table == eventsTable {
 			wanted.recordTypes = kinds
 		}

@@ -125,3 +125,19 @@ func TestANumberOfAnArchiveIsAcceptedByItsField(t *testing.T) {
 		t.Errorf("got %v, %v", parsed, err)
 	}
 }
+
+func TestAPersonalTemplateFollowsItsOwner(t *testing.T) {
+	r := &restoring{mapper: mapper{
+		users: map[string]string{"old": "new"}, owner: "admin",
+		report: &report{Warnings: map[string]uint64{}, Skipped: map[string]uint64{}},
+	}}
+	table := &shape{name: templatesTable, columns: []column{{name: "id"}, {name: "owner_id", nullable: true}, {name: "owner_key"}, {name: "scope"}}}
+	known := &dataset{table: templatesTable}
+	kept := r.prepare(known, table, row{"id": "1", "owner_id": "old", "owner_key": "old", "scope": "personal"})
+	if kept["owner_id"] != "new" || kept["owner_key"] != "new" {
+		t.Errorf("the template did not follow its owner: %v", kept)
+	}
+	if r.prepare(known, table, row{"id": "2", "owner_id": "gone", "owner_key": "gone", "scope": "personal"}) != nil || r.report.Skipped[templatesTable] != 1 {
+		t.Error("a template of someone who was not restored was kept")
+	}
+}

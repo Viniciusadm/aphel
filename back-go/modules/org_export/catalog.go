@@ -15,10 +15,11 @@ const (
 	recordsEntry = "records"
 	datasetEntry = "dataset"
 
-	eventsTable   = "domain_events"
-	sharesTable   = "record_shares"
-	webhooksTable = "webhook_endpoints"
-	filesTable    = "files"
+	eventsTable    = "domain_events"
+	sharesTable    = "record_shares"
+	webhooksTable  = "webhook_endpoints"
+	filesTable     = "files"
+	templatesTable = "email_templates"
 
 	webhookWarning = "webhook_endpoints: signing secrets are not part of the backup; restored endpoints stay disabled until a new secret is generated"
 )
@@ -29,6 +30,7 @@ type dataset struct {
 	early   bool
 	updates bool
 	warning string
+	only    *record.Partition
 }
 
 var datasets = slices.Concat(
@@ -38,6 +40,7 @@ var datasets = slices.Concat(
 	listed("relations", false, "people_organizations", "deal_contacts", "record_relations", "taggings", "task_links", "attachments", sharesTable,
 		"record_followers", "favorites", "deal_members", "deal_renewals"),
 	listed("data", false, "line_items", "quote_items"),
+	[]dataset{{table: templatesTable, folder: "data", only: &record.Partition{Column: "scope", Value: "personal"}}},
 	[]dataset{{table: "quote_counters", folder: "data", updates: true}},
 	listed("data", false, "activity_calls", "meeting_bookings", "reminders"),
 	listed("history", false, "lead_disqualifications", "notes", eventsTable, "deal_stage_history", "lifecycle_stage_history"),
