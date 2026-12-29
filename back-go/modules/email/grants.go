@@ -38,7 +38,7 @@ type grants struct{}
 func shownCode(err error) string {
 	known := fault.From(err)
 	switch {
-	case known.Kind == fault.Unavailable:
+	case known.Kind == fault.Unavailable, known.Kind == fault.Configuration && known.Code == "":
 		return oauth.CodeProviderUnavailable
 	case known.Kind == fault.Conflict:
 		return codeTaken
