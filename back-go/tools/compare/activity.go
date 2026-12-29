@@ -38,7 +38,23 @@ func startLogging(ctx context.Context, db *sql.DB, name string) (*StatementLog, 
 	if _, err := holder.ExecContext(ctx, "DO GET_LOCK(?, 0)", logLock+name); err != nil {
 		return nil, err
 	}
+	if err := log.index(ctx); err != nil {
+		return nil, err
+	}
 	return log, executeAll(ctx, db, "SET GLOBAL log_output = 'TABLE'", "SET GLOBAL general_log = ON")
+}
+
+func (l *StatementLog) index(ctx context.Context) error {
+	var plain bool
+	err := l.db.QueryRowContext(ctx, "SELECT engine = 'CSV' FROM information_schema.tables WHERE table_schema = 'mysql' AND table_name = 'general_log'").Scan(&plain)
+	if err != nil || !plain {
+		return err
+	}
+	if shared, err := l.shared(ctx); err != nil || shared {
+		return err
+	}
+	return executeAll(ctx, l.db, "SET GLOBAL general_log = OFF", "TRUNCATE mysql.general_log",
+		"ALTER TABLE mysql.general_log ENGINE = MyISAM, ADD INDEX moment (event_time)")
 }
 
 func (l *StatementLog) shared(ctx context.Context) (shared bool, err error) {
