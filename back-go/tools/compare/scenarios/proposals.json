@@ -2061,7 +2061,7 @@
       "body": {
         "name": "Compare Inc",
         "locale": "en",
-        "timezone": "America/New_York",
+        "timezone": "Pacific/Pago_Pago",
         "currency": "BRL"
       }
     },
@@ -2109,6 +2109,34 @@
       "as": "admin",
       "method": "GET",
       "path": "/api/v1/files/{{f2}}",
+      "expect": 200
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/api/v1/organization",
+      "expect": 200,
+      "body": {
+        "name": "Compare Inc",
+        "locale": "en",
+        "timezone": "Pacific/Kiritimati",
+        "currency": "BRL"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/api/v1/proposals/deals/{{dv}}/documents",
+      "expect": 201,
+      "body": {},
+      "save": {
+        "f3": "data.file_id"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "GET",
+      "path": "/api/v1/files/{{f3}}",
       "expect": 200
     },
     {

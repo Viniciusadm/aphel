@@ -25,6 +25,7 @@ func TestGeneratedValuesMayDiffer(t *testing.T) {
 		{"deals-20261229-183559.csv", "deals-20261229-183558.csv"},
 		{"lrmTOVZqjI_cJUz-Zm7sIOdNnCMaGfCO", "jVVAm656udaAamogA-ZX1ClhcGxdwlyz"},
 		{"aphel_d1ed7762", "aphel_505df24c"},
+		{"f_a7836315518e4e9e9f9ad8aedb097391", "f_50454054fae2485889e1654897034315"},
 		{"5e59243545290181b4bdbca6b1688eb0e185d7dfc079c9bb6c8072876903d149", "6318e98143999cf723750bc2349323822798afdcba0506df221ca65483782869"},
 		{"$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA", "$argon2id$v=19$m=19456,t=2,p=1$b3V0cm8$b3V0cm8"},
 	} {

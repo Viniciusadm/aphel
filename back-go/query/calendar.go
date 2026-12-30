@@ -2,56 +2,24 @@ package query
 
 import (
 	"context"
-	"sync"
 	"time"
 	_ "time/tzdata"
 
 	"aphel/clock"
-	"aphel/database"
 	"aphel/field"
+	"aphel/organization"
 	"aphel/period"
-	"aphel/tenant"
 )
 
-const zoneLifetime = 5 * time.Second
-
-type zoneCache struct {
-	sync.Mutex
-	zone   *time.Location
-	loaded time.Time
-}
-
-func (c *zoneCache) usable() bool {
-	return c.zone != nil && time.Since(c.loaded) < zoneLifetime
-}
-
-var zones = tenant.NewLocal(func() *zoneCache { return &zoneCache{} })
-
 func Zone(ctx context.Context) (*time.Location, error) {
-	known, err := tenant.Hold(ctx, zones, (*zoneCache).usable)
+	config, err := organization.Configuration(ctx)
 	if err != nil {
 		return nil, err
 	}
-	defer known.Unlock()
-	if known.usable() {
-		return known.zone, nil
+	if zone, known := clock.Zone(config.Profile.Timezone); known {
+		return zone, nil
 	}
-	db, err := tenant.DB(ctx)
-	if err != nil {
-		return nil, err
-	}
-	written, err := database.First(ctx, db, database.Value[*string], "SELECT timezone FROM organization_settings WHERE id = 1")
-	if err != nil {
-		return nil, err
-	}
-	zone := time.UTC
-	if written != nil && *written != nil {
-		if found, err := time.LoadLocation(**written); err == nil {
-			zone = found
-		}
-	}
-	known.zone, known.loaded = zone, time.Now()
-	return zone, nil
+	return time.UTC, nil
 }
 
 type calendar struct {
