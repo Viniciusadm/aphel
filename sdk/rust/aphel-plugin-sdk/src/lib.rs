@@ -10,23 +10,9 @@ mod catalog;
 pub use catalog::{domain_hooks, operations};
 
 #[doc(hidden)]
-#[cfg(not(target_env = "p2"))]
 pub mod bindings;
 #[doc(hidden)]
-#[cfg(not(target_env = "p2"))]
 pub mod codec;
-
-#[doc(hidden)]
-#[cfg(target_env = "p2")]
-#[allow(clippy::too_many_arguments)]
-pub mod bindings {
-    wit_bindgen::generate!({
-        path: "wit",
-        world: "plugin",
-        pub_export_macro: true,
-        default_bindings_module: "aphel_plugin_sdk::bindings",
-    });
-}
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -959,7 +945,8 @@ macro_rules! export_plugin {
         impl $crate::bindings::Guest for AphelPluginExport {
             fn on_hook(
                 call: $crate::bindings::HookCall,
-            ) -> ::std::result::Result<$crate::bindings::HookOutcome, $crate::bindings::PluginError> {
+            ) -> ::std::result::Result<$crate::bindings::HookOutcome, $crate::bindings::PluginError>
+            {
                 $crate::adapter::on_hook(&$plugin, call)
             }
 
@@ -971,7 +958,8 @@ macro_rules! export_plugin {
 
             fn on_route(
                 request: $crate::bindings::Request,
-            ) -> ::std::result::Result<$crate::bindings::Response, $crate::bindings::PluginError> {
+            ) -> ::std::result::Result<$crate::bindings::Response, $crate::bindings::PluginError>
+            {
                 $crate::adapter::on_route(&$plugin, request)
             }
 
@@ -1011,18 +999,10 @@ macro_rules! export_plugin {
             }
         }
 
-        #[cfg(target_env = "p2")]
-        $crate::bindings::export!(AphelPluginExport with_types_in $crate::bindings);
-
-        #[cfg(not(target_env = "p2"))]
         #[unsafe(no_mangle)]
         extern "C" fn aphel_call(name: u64, input: u64) -> u64 {
             unsafe {
-                $crate::codec::enter(
-                    $crate::bindings::dispatch::<AphelPluginExport>,
-                    name,
-                    input,
-                )
+                $crate::codec::enter($crate::bindings::dispatch::<AphelPluginExport>, name, input)
             }
         }
     };

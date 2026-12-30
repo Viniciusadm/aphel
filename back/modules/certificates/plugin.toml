@@ -1,5 +1,0 @@
-key = "certificates"
-name = "Digital certificates"
-version = "0.1.0"
-layer = "capability"
-runtime = "native"

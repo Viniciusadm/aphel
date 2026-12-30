@@ -4,13 +4,13 @@
 
 **Aphel** is an open source platform for composing business systems from plugins. A small core (identity, records, events, jobs and the plugin runtime) knows no business domain; everything else is a module or a plugin, and a **blueprint** chooses which of them, configuration and navigation make up a system. Aphel ships blueprints for CRM (with variants for freelancers, agencies, real estate agencies, consultancies, SaaS companies, B2B sales teams and other businesses), service desk, accounting firms and retail; a blank system is also possible.
 
-Fields, workflow, automations and plugins adapt each installation without changing the code. It runs as **a single binary** (Rust) with the web interface (React) embedded, on top of MySQL. Each company (the organization) has **its own database**. An installation serves one company by default, or [many companies](web/docs/src/content/docs/admin/multi-tenancy.md) from one process, routed by host name.
+Fields, workflow, automations and plugins adapt each installation without changing the code. It runs as **a single binary** (Go) with the web interface (React) embedded, on top of MySQL. Each company (the organization) has **its own database**. An installation serves one company by default, or [many companies](web/docs/src/content/docs/admin/multi-tenancy.md) from one process, routed by host name.
 
 > Current version: **0.1**. See what exists in [Features](#features-of-the-crm-blueprint-in-v01).
 
 ## Blueprints
 
-The installer offers a blueprint or a blank system. A blueprint (`blueprints/<key>/blueprint.toml`) lists required and recommended plugins, navigation, roles and configuration packages, and can extend another one. See [the blueprints guide](web/docs/src/content/docs/admin/blueprints.md).
+The installer offers a blueprint or a blank system. A blueprint (`back/installer/blueprints/<key>/blueprint.toml`) lists required and recommended plugins, navigation, roles and configuration packages, and can extend another one. See [the blueprints guide](web/docs/src/content/docs/admin/blueprints.md).
 
 ## Features of the `crm` blueprint in v0.1
 
@@ -89,13 +89,13 @@ Full list, with the effect of each one: [configuration reference](web/docs/src/c
 | [Backup and restore](docs/backup.md) | Scripts, scheduling and tested restore |
 | [Upgrading](web/docs/src/content/docs/admin/upgrading.md) | Migrations, upgrading and rolling back |
 | [Development](CONTRIBUTING.md) | Local environment, tests, lint and build |
-| [Architecture](web/docs/src/content/docs/start/architecture.md) | Crates, layers, request path, records engine, events and jobs |
+| [Architecture](web/docs/src/content/docs/start/architecture.md) | Folders, layers, request path, records engine, events and jobs |
 | [Privacy and LGPD](web/docs/src/content/docs/admin/security.md#privacy-requests) | Personal data, data subject requests, retention and limits |
-| [Backend](back/README.md) | Backend layers, API and conventions |
+| [Backend](back/README.md) | Backend layout, rules and checks |
 
 ## Development
 
-Requirements: rustup (the Rust version is pinned in `rust-toolchain.toml`), Node.js 24, Docker and GNU Make.
+Requirements: Go 1.27, Node.js 24, Docker and GNU Make. Rust is needed only for the plugin tools (`sdk/`) and the local connector (`connector/`).
 
 ```bash
 cp .env.example .env   # fill in APP_ENCRYPTION_KEY with: openssl rand -base64 32
@@ -106,7 +106,7 @@ make dev-web
 
 `make up` starts MySQL and Mailpit (emails at http://127.0.0.1:8025), `make dev-back` runs the backend at http://127.0.0.1:3001 and `make dev-web` runs Vite at http://localhost:5173. `make lint` runs the CI checks. Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Stack: Rust (axum, sqlx, modular monolith with a kernel and modules), React 19 + TypeScript + Vite, Tailwind CSS, MySQL 8.
+Stack: Go (standard library HTTP and SQL, modular monolith with a kernel and modules), React 19 + TypeScript + Vite, Tailwind CSS, MySQL 8.
 
 ## How to contribute
 

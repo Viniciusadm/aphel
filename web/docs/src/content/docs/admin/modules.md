@@ -7,7 +7,7 @@ sidebar:
 
 Everything beyond the core is a **module**. Modules are compiled into the binary, and each installation decides which ones are turned on. Contacts, deals, tasks, email, quotes, automations, webhooks and single sign-on are all modules. The [module catalog](/_aphel/docs/reference/module-catalog/) describes each one.
 
-The module list in a build comes from `back/aphel.modules.toml`. `aphel modules list` prints the modules compiled into your binary. To add or remove modules from a build you recompile; to use them you enable them.
+The module list in a build comes from `back/modules/modules.go`. `aphel modules list` prints the modules compiled into your binary. To add or remove modules from a build you recompile; to use them you enable them.
 
 ## States
 

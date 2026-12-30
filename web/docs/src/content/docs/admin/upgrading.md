@@ -103,7 +103,7 @@ Restore a backup with the same Aphel version that produced it, or a newer one. P
 
 In a single-company installation, an administrator with `system.manage` finds **System updates** on the **System** screen. In a multi-company installation, the **Updates** page is in the operator console. Company administrators cannot update the shared installation, even by calling the company API directly. Requests require browser sessions; API tokens cannot start system updates.
 
-The screen shows the installed version, the latest stable release, release notes, progress and history. **Check for updates** reads the latest non-draft, non-prerelease GitHub release. The external service also checks every six hours. Builds of `master` (`edge`) are not stable releases and do not appear as available updates. Publish a version tag matching `back/Cargo.toml` to make a stable release available after its release workflow succeeds.
+The screen shows the installed version, the latest stable release, release notes, progress and history. **Check for updates** reads the latest non-draft, non-prerelease GitHub release. The external service also checks every six hours. Builds of `master` (`edge`) are not stable releases and do not appear as available updates. Publish a version tag matching `back/version/version.go` to make a stable release available after its release workflow succeeds.
 
 **Prepare update** downloads the official image, verifies its source and version, and pins its digest without interrupting the application. **Update now** requires a separate confirmation. In multi-company mode, the confirmation explains that every company will be unavailable during the update.
 

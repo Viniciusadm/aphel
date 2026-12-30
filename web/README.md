@@ -2,7 +2,7 @@
 
 Aphel's frontend: React 19 + TypeScript + Vite 8, Tailwind CSS v4, in-house components on top of Radix (shadcn style), React Router 7, TanStack Query 5, react-hook-form + zod and i18next (pt-BR default).
 
-The build (`web/dist`) is embedded in the backend binary via `rust-embed`. In development, Vite proxies `/api`, `/_aphel` and `/p/` to `http://127.0.0.1:3001`.
+The build (`web/dist`) is embedded in the backend binary. In development, Vite proxies `/api`, `/_aphel` and `/p/` to `http://127.0.0.1:3001`.
 
 ## Scripts
 
@@ -22,7 +22,7 @@ The build (`web/dist`) is embedded in the backend binary via `rust-embed`. In de
 `npm run api:types` runs `scripts/generate-api-types.mjs`, which tries, in this order:
 
 1. `http://127.0.0.1:3001/api/openapi.json` (can be overridden with `APHEL_OPENAPI_URL`);
-2. the `../back/openapi.json` file, if it exists.
+2. the `../back/openapi/platform.json` file, if it exists.
 
 It also accepts an explicit path: `npm run api:types -- path/to/openapi.json`.
 

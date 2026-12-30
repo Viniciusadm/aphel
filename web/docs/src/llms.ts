@@ -7,7 +7,7 @@ const site = (import.meta.env.SITE ?? '').replace(/\/$/, '')
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 const summary =
-  'Aphel is an open source platform for composing business systems from plugins. The core knows no business domain: a blueprint picks the plugins, configuration and navigation. It ships as a single Rust binary with the React app embedded, one installation per company, backed by MySQL. Runtime plugins (.aphelplugin) add entities, hooks, routes, screens and interfaces without rebuilding Aphel.'
+  'Aphel is an open source platform for composing business systems from plugins. The core knows no business domain: a blueprint picks the plugins, configuration and navigation. It ships as a single Go binary with the React app embedded, one installation per company, backed by MySQL. Runtime plugins (.aphelplugin) add entities, hooks, routes, screens and interfaces without rebuilding Aphel.'
 
 export function markdownPath(slug: string) {
   return `${base}/${slug}.md`

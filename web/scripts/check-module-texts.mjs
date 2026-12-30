@@ -1,14 +1,15 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const webDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const manifest = readFileSync(resolve(webDir, '../back/aphel.modules.toml'), 'utf8')
 const locales = ['pt-BR', 'en']
 
-const keys = [...manifest.matchAll(/^(\w+)\s*=\s*\{[^}]*path\s*=\s*"modules\/[^"]+"[^}]*\}/gm)]
-  .filter((match) => !/required\s*=\s*true/.test(match[0]))
-  .map((match) => match[1])
+const alwaysOn = ['wasm_runtime']
+
+const keys = readdirSync(resolve(webDir, '../back/modules'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && !alwaysOn.includes(entry.name))
+  .map((entry) => entry.name)
 
 function read(path) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {}

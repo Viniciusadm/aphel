@@ -14,7 +14,7 @@ Aphel is one binary, `aphel`, plus a MySQL database. The binary serves the web a
 | Database | MySQL 8.0 or newer. MariaDB is rejected by `aphel doctor` and `aphel upgrade`. |
 | Processes | One `aphel serve` and one `aphel worker`, or a single `aphel serve --with-worker`. |
 | Disk | Space for uploaded files (local disk, unless you use S3) and at least the free space set by `UPGRADE_MIN_FREE_DISK_MB` (default 500 MB) for upgrades. |
-| Source build only | Rust 1.99.0 (pinned in `rust-toolchain.toml`), Node.js 24 and npm. |
+| Source build only | Go 1.27, Node.js 24 and npm, GNU Make. |
 | Secrets | A random 32-byte key in `APP_ENCRYPTION_KEY`. Without it, no secret (SMTP password, S3 key, integration credentials, two-factor secrets) can be saved. |
 
 The web app is embedded in the binary when it is compiled, so there is no separate front-end to deploy.
@@ -69,19 +69,17 @@ Open `http://localhost:3001/setup` (or your own address) to run the [first-run i
 
 2. Copy `.env.example` to `.env` in the repository root and set `DATABASE_URL` and `APP_ENCRYPTION_KEY`. The binary looks for `.env` in the current directory and in its parent directories.
 
-3. Build everything with the build script. It syncs the module registries, installs and builds the web app, then compiles the release binary.
+3. Build everything. It installs and builds the web app, then compiles the release binary with the app inside.
 
    ```bash
-   ./build.sh
+   make build
    ```
 
-   `make build` runs the same script after `make modules`.
-
-4. The binary is `back/target/release/aphel`. Run the server and the worker from the directory that contains `.env`.
+4. The binary is `bin/aphel`. Run the server and the worker from the directory that contains `.env`.
 
    ```bash
-   back/target/release/aphel serve
-   back/target/release/aphel worker
+   bin/aphel serve
+   bin/aphel worker
    ```
 
    For a small installation you can run one process instead: `aphel serve --with-worker`.
@@ -116,14 +114,13 @@ Aphel also runs on a Windows server (Windows 10 or Windows Server 2019 and later
 
 1. Install MySQL 8 for Windows and prepare the database as in [Prepare MySQL](#prepare-mysql).
 
-2. Build `aphel.exe` on a Linux machine with the MinGW-w64 cross compiler installed (`sudo apt install mingw-w64`):
+2. Build `aphel.exe`:
 
    ```bash
-   rustup target add x86_64-pc-windows-gnu
    make build-windows
    ```
 
-   The binary is `back/target/x86_64-pc-windows-gnu/release/aphel.exe`; the web app is inside it.
+   The binary is `bin/aphel.exe`; the web app is inside it.
 
 3. On the server, put `aphel.exe` and `.env` in a folder such as `C:\Aphel`, and set the file storage folder (Settings, File storage) to an absolute path such as `D:\AphelStorage`.
 

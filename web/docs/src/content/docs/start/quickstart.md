@@ -55,7 +55,7 @@ Requirements: Docker with the `docker compose` plugin.
 
 ## Option 2: From source
 
-Requirements: rustup (the Rust version is pinned by the repository), Node.js 24, Docker and GNU Make.
+Requirements: Go 1.27, Node.js 24, Docker and GNU Make.
 
 1. Create the environment file and set the encryption key.
 
@@ -74,7 +74,7 @@ Requirements: rustup (the Rust version is pinned by the repository), Node.js 24,
 
    Mailpit shows outgoing email at http://127.0.0.1:8025.
 
-3. Run the backend. This generates the module registries, builds the web application if `web/dist` is missing, and starts the server on http://127.0.0.1:3001.
+3. Run the backend. This starts the server on http://127.0.0.1:3001.
 
    ```bash
    make dev-back
@@ -91,7 +91,7 @@ Requirements: rustup (the Rust version is pinned by the repository), Node.js 24,
 `make dev-back` runs only the HTTP server. Jobs such as emails, imports and exports are processed by the worker. To run it in the same process, start the backend with:
 
 ```bash
-cd back && cargo run -- serve --with-worker
+go run -C back ./cmd/aphel serve --with-worker
 ```
 
 To build a single release binary with the web application embedded:
@@ -100,10 +100,10 @@ To build a single release binary with the web application embedded:
 make build
 ```
 
-The binary is written to `back/target/release/aphel`. Run it from the repository root so it finds `.env`:
+The binary is written to `bin/aphel`. Run it from the repository root so it finds `.env`:
 
 ```bash
-back/target/release/aphel serve --with-worker
+bin/aphel serve --with-worker
 ```
 
 ## The setup wizard

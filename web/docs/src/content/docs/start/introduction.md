@@ -22,7 +22,7 @@ The current version is 0.1.
 
 ## What you get
 
-- **One binary.** The backend is written in Rust. The React web application is embedded in the same executable, so one process serves both the interface and the API.
+- **One binary.** The backend is written in Go. The React web application is embedded in the same executable, so one process serves both the interface and the API.
 - **One database per company.** Each company has its own MySQL database. An installation serves one company by default, and the same binary can [serve many](/_aphel/docs/admin/multi-tenancy/) from one process, routed by host name, with an operator console. There is no organization switching.
 - **MySQL 8.** All data lives in MySQL. Files go to local disk by default, or to S3-compatible storage if you configure it.
 - **Blueprints.** At first start, a setup wizard asks about the business and chooses a blueprint, or lets you start blank. See [Blueprints](/_aphel/docs/admin/blueprints/).

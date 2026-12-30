@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -6,7 +6,6 @@ const LOCALE = 'pt-BR'
 const DEFAULT_NAMESPACE = 'common'
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const root = join(webRoot, 'src')
-const aliasesFile = join(webRoot, 'modules.aliases.json')
 const output = join(root, 'i18n', 'i18next.d.ts')
 
 function legacyNamespaces() {
@@ -25,14 +24,6 @@ function moduleNamespaces() {
     .filter((entry) => existsSync(entry.path))
 }
 
-function externalModuleNamespaces() {
-  if (!existsSync(aliasesFile)) return []
-  const aliases = JSON.parse(readFileSync(aliasesFile, 'utf8'))
-  return Object.entries(aliases)
-    .map(([namespace, directory]) => ({ namespace, path: join(webRoot, directory, 'i18n', `${LOCALE}.json`) }))
-    .filter((entry) => existsSync(entry.path))
-}
-
 function identifier(namespace) {
   const camel = namespace.replace(/[-_]+([a-z0-9])/g, (_, letter) => letter.toUpperCase())
   return `${camel}Namespace`
@@ -42,7 +33,7 @@ function quote(namespace) {
   return /^[a-zA-Z_$][\w$]*$/.test(namespace) ? namespace : `'${namespace}'`
 }
 
-const namespaces = [...legacyNamespaces(), ...moduleNamespaces(), ...externalModuleNamespaces()].sort((left, right) =>
+const namespaces = [...legacyNamespaces(), ...moduleNamespaces()].sort((left, right) =>
   left.namespace.localeCompare(right.namespace),
 )
 const duplicates = namespaces.filter((entry, index) => namespaces.findIndex((other) => other.namespace === entry.namespace) !== index)

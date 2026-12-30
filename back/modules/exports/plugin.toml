@@ -1,5 +1,0 @@
-key = "exports"
-name = "Exports"
-version = "0.1.0"
-layer = "capability"
-runtime = "native"

@@ -14,27 +14,21 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build (${{ matrix.arch }})
-    strategy:
-      fail-fast: true
-      matrix:
-        arch: ${{ github.event.repository.private && fromJSON('["amd64"]') || fromJSON('["amd64", "arm64"]') }}
-    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
-    container: rust:1.99.0-bookworm
-    env:
-      TRIPLE: ${{ matrix.arch == 'arm64' && 'aarch64-unknown-linux-gnu' || 'x86_64-unknown-linux-gnu' }}
-      CARGO_PROFILE: ci
-      SQLX_OFFLINE: "true"
+  image:
+    name: Build and publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tag matches the workspace version
+      - name: Tag matches the version
         if: github.ref_type == 'tag'
         run: |
-          version="$(sed -n 's/^version = "\(.*\)"/\1/p' back/Cargo.toml | head -1)"
+          version="$(sed -n 's/^const Current = "\(.*\)"/\1/p' back/version/version.go)"
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error file=back/Cargo.toml::tag $GITHUB_REF_NAME does not match workspace version $version"
+            echo "::error file=back/version/version.go::tag $GITHUB_REF_NAME does not match version $version"
             exit 1
           fi
 
@@ -44,113 +38,36 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-go@v5
         with:
-          workspaces: back
-          key: ${{ matrix.arch }}-${{ env.CARGO_PROFILE }}
-
-      - name: Generate module registries
-        run: make modules
+          go-version-file: back/go.mod
+          cache-dependency-path: "back/**/go.sum"
 
       - name: Build web
-        run: |
-          npm --prefix web ci
-          npm --prefix web run build
+        run: make web
 
-      - name: Build binary
-        run: cargo build --manifest-path back/Cargo.toml --profile "$CARGO_PROFILE" -p aphel --bin aphel
-
-      - name: Package binary
+      - name: Build binaries
         run: |
           mkdir -p dist
-          archive="aphel-$TRIPLE.tar.gz"
-          tar -czf "dist/$archive" -C "back/target/$CARGO_PROFILE" aphel
-          (cd dist && sha256sum "$archive" > "$archive.sha256")
+          for target in amd64:x86_64 arm64:aarch64; do
+            arch=${target%%:*}
+            archive="aphel-${target##*:}-unknown-linux-gnu.tar.gz"
+            CGO_ENABLED=0 GOARCH=$arch go build -C back -trimpath -ldflags="-s -w" -o "../docker/bin/$arch/aphel" ./cmd/aphel
+            tar -czf "dist/$archive" -C "docker/bin/$arch" aphel
+            (cd dist && sha256sum "$archive" > "$archive.sha256")
+          done
+          docker/bin/amd64/aphel probe
 
       - uses: actions/upload-artifact@v4
         with:
-          name: binary-${{ matrix.arch }}
+          name: binaries
           path: dist/*
           if-no-files-found: error
 
-  push:
-    name: Push image (${{ matrix.arch }})
-    needs: build
-    strategy:
-      fail-fast: true
-      matrix:
-        arch: ${{ github.event.repository.private && fromJSON('["amd64"]') || fromJSON('["amd64", "arm64"]') }}
-    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
-    permissions:
-      contents: read
-      packages: write
-    env:
-      TRIPLE: ${{ matrix.arch == 'arm64' && 'aarch64-unknown-linux-gnu' || 'x86_64-unknown-linux-gnu' }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: docker
-          sparse-checkout-cone-mode: true
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: binary-${{ matrix.arch }}
-          path: dist
-
-      - name: Unpack binary
-        run: tar -xzf "dist/aphel-$TRIPLE.tar.gz" -C docker
-
       - name: Image name
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
-      - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push image by digest
-        id: image
-        uses: docker/build-push-action@v6
-        with:
-          context: docker
-          file: docker/Dockerfile.release
-          platforms: linux/${{ matrix.arch }}
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=runtime-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=runtime-${{ matrix.arch }}
-
-      - name: Record digest
-        env:
-          DIGEST: ${{ steps.image.outputs.digest }}
-        run: |
-          mkdir -p digests
-          touch "digests/${DIGEST#sha256:}"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: digest-${{ matrix.arch }}
-          path: digests/*
-          if-no-files-found: error
-
-  image:
-    name: Publish image
-    needs: push
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: digest-*
-          merge-multiple: true
-          path: digests
-
-      - name: Image name
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-qemu-action@v3
 
       - uses: docker/setup-buildx-action@v3
 
@@ -169,27 +86,27 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=edge,branch=master
 
-      - name: Create multi-arch manifest
-        working-directory: digests
-        run: |
-          tags=$(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON")
-          docker buildx imagetools create $tags $(printf "$IMAGE@sha256:%s " *)
-
-      - name: Inspect image
-        run: docker buildx imagetools inspect "$IMAGE:${{ steps.meta.outputs.version }}"
+      - uses: docker/build-push-action@v6
+        with:
+          context: docker/bin
+          file: docker/Dockerfile.release
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha,scope=runtime
+          cache-to: type=gha,mode=max,scope=runtime
 
   release:
     name: GitHub release
     if: github.ref_type == 'tag'
-    needs: [build, image]
+    needs: image
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: binary-*
-          merge-multiple: true
+          name: binaries
           path: dist
 
       - name: Create release

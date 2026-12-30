@@ -28,7 +28,7 @@ Boolean variables accept `0`, `false`, `no` and `off` as false unless the table 
 | `TENANT_EXPORT_DIR` | `storage/tenant-exports` | Folder on the server where the console writes the export of a tenant deleted with a copy. |
 | `TENANT_DATABASE_MAX_CONNECTIONS` | `10` | Maximum connections of each tenant's database pool in a multi-tenant installation. |
 | `RUN_MIGRATIONS` | `true` | Apply pending migrations when `serve` or `worker` starts. Set to a false value to run them only through `aphel migrate` or `aphel upgrade`. |
-| `RUST_LOG` | `info` | Log filter in `tracing` syntax. Logs go to standard error. |
+| `RUST_LOG` | `info` | Log level: `debug`, `info`, `warn`, `error` or `off`. Logs go to standard error. |
 | `HTTP_TRUSTED_PROXIES` | empty | Comma-separated list of IP addresses or CIDR networks (for example `10.0.0.0/8, 192.168.1.5`) of reverse proxies. When the direct peer is in the list, the client address is taken from `X-Forwarded-For`. Invalid entries are ignored with a warning. |
 
 ### Secrets

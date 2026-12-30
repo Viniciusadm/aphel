@@ -1,5 +1,0 @@
-key = "assistant"
-name = "Assistente"
-version = "0.1.0"
-layer = "capability"
-runtime = "native"

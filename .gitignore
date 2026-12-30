@@ -2,12 +2,14 @@ target/
 target-docker/
 node_modules/
 web/dist/
-/back-go/webapp/dist/*
-!/back-go/webapp/dist/.gitkeep
-/docker/go/
+/back/webapp/dist/*
+!/back/webapp/dist/.gitkeep
+/docker/bin/
 .env
 /storage/
 /back/storage/
+/back/aphel
 .claude/worktrees/
 
 web/docs/.astro/
+/bin/

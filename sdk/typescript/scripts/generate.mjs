@@ -5,7 +5,7 @@ import openapiTS, { astToString } from 'openapi-typescript'
 
 const packageDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outputFile = resolve(packageDir, 'src/schema.ts')
-const defaultFile = resolve(packageDir, '../../back/openapi.json')
+const defaultFile = resolve(packageDir, '../../back/openapi/platform.json')
 const source = process.argv[2] ?? process.env.APHEL_OPENAPI_URL ?? defaultFile
 
 async function loadSpec(location) {

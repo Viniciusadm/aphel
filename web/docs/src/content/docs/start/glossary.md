@@ -48,7 +48,7 @@ sidebar:
 : A component that handles domain events from the outbox. It has a stable name and declares which event types it accepts. Delivery is at-least-once. See [Events](/_aphel/docs/plugins/events/).
 
 **Contract**
-: A description of what a capability offers, in a small crate with no behavior. Modules and plugins depend on contracts, never on each other. See [Architecture](/_aphel/docs/start/architecture/).
+: A description of what a capability offers, in a small package with no behavior. Modules and plugins depend on contracts, never on each other. See [Architecture](/_aphel/docs/start/architecture/).
 
 **CSRF header**
 : The `X-Requested-With: aphel` header required on requests that change data when they are not authenticated with a bearer token. See [Authentication](/_aphel/docs/reference/authentication/).

@@ -56,13 +56,13 @@ See [Blueprints](/_aphel/docs/admin/blueprints/) and [Configuration packages](/_
 
 | | Built-in modules | Runtime plugins | UI plugins |
 | --- | --- | --- | --- |
-| Shipped as | Rust crates compiled into the binary | A `.aphelplugin` package | A runtime plugin that declares `[ui]` |
-| Backend | Native Rust | WebAssembly, sandboxed | Optional |
+| Shipped as | Go packages compiled into the binary | A `.aphelplugin` package | A runtime plugin that declares `[ui]` |
+| Backend | Native Go | WebAssembly, sandboxed | Optional |
 | Installed by | Choosing what to compile | An administrator, from the interface or API, without rebuild or restart | Same as runtime plugins |
 | Turned on and off | Settings, **Modules** | Settings, **Plugins** | Chosen by each user |
 | Can add | Everything: routes, hooks, jobs, permissions, screens | Entities, fields, hooks, events, routes, schedules, settings, automation actions, widgets and web screens, within the permissions the administrator grants | A different interface (frame and record presentation) |
 
-**Modules.** The build selection lives in a file (`aphel.modules.toml`); only the core and official modules are compiled. Disabling a module stops its screens, menus, widgets and routines for the whole organization, but keeps its data. A module can depend on others, and the platform blocks disabling a module that other enabled modules use.
+**Modules.** The build selection lives in a file (`back/modules/modules.go`); only the core and official modules are compiled. Disabling a module stops its screens, menus, widgets and routines for the whole organization, but keeps its data. A module can depend on others, and the platform blocks disabling a module that other enabled modules use.
 
 **Runtime plugins.** A plugin package contains a `plugin.toml` manifest, a `backend.wasm` and an optional `web/` folder. Installing one shows a consent dialog that lists what it asks for. Every call a plugin makes runs with the permissions of the actor that triggered it, intersected with the capabilities the plugin declared. See [Plugins overview](/_aphel/docs/plugins/overview/) and [Security model](/_aphel/docs/plugins/security-model/).
 

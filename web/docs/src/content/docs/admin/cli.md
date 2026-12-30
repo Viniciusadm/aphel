@@ -260,7 +260,7 @@ aphel messaging reread --last 300
 
 Prints the OpenAPI document of the API as JSON to standard output. No database needed.
 
-`--console` prints the API of the multi-tenant console instead (`back/console-openapi.json`, from which `make api-types` generates `web/src/console/api-types.d.ts`).
+`--console` prints the API of the multi-tenant console instead (`back/openapi/console.json`, from which `make api-types` generates `web/src/console/api-types.d.ts`).
 
 ```bash
 aphel openapi > openapi.json

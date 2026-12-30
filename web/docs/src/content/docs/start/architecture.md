@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: How Aphel is built, for people who operate or extend it, from crates and layers to the request path, the record pipeline, events, jobs and security.
+description: How Aphel is built, for people who operate or extend it, from folders and layers to the request path, the record pipeline, events, jobs and security.
 sidebar:
   order: 4
 ---
@@ -9,7 +9,7 @@ This page describes how Aphel is built. It assumes you have read [Concepts](/_ap
 
 ## Overview
 
-Aphel is a **modular monolith**. One Rust binary contains the HTTP server, the worker, the command line and the embedded web application. There are no microservices. The same binary starts in different roles:
+Aphel is a **modular monolith**. One Go binary contains the HTTP server, the worker, the command line and the embedded web application. There are no microservices. The same binary starts in different roles:
 
 | Command | Role |
 | --- | --- |
@@ -41,55 +41,49 @@ In multi-company mode (`CONTROL_DATABASE_URL` instead of `DATABASE_URL`), the sa
 
 ## Source layout
 
-| Crate or folder | What it is |
+| Folder | What it is |
 | --- | --- |
-| `back/kernel` (`aphel-kernel`) | The platform: HTTP and security, identity and access, the entity, query and pipeline engine, events and audit, jobs, files, search plumbing, the installer, generic settings and the module system. It also contains the core migrations. |
-| `back/contract` (`aphel-contract`) | Contract primitives with no behavior and no dependencies: operation, event, hook and extension-point keys, reference kinds and the catalog. |
-| `back/contracts/<name>` | Contract packages. A contract describes what a capability offers (for example `crm`, `deals`, `tasks`) so that modules and plugins depend on contracts and never on each other. |
-| `back/modules/<key>` (`aphel-mod-<key>`) | Aphel's modules. Each has its code and its migrations. |
-| `back/plugins/<key>` | Examples of compiled modules kept outside the default build. |
-| `back/sdk` (`aphel-sdk`) | The curated API for native modules. New module code imports from it instead of the kernel. |
-| `back/app` (`aphel`) | The binary: command line, the generated module registry and the embedded web application. |
-| `back/blueprint` (`aphel-blueprint`) | Reads and resolves blueprint files. |
-| `back/xtask` | Maintenance tasks: generating the module registries and design token files, and the architecture checks. |
-| `blueprints/<key>` | Blueprint definitions and their configuration packages. |
+| `back/cmd/aphel`, `back/cli` | The binary: its commands and what they share. |
+| `back/modules/<key>` | Aphel's modules. Each has its code and its migrations; `back/modules/modules.go` lists them. |
+| `back/contracts/<name>` | What modules offer to each other (for example `crm`, `deals`, `tasks`): keys, types, interfaces, hooks and operations. Modules and plugins depend on contracts and never on each other. |
+| `back/module` | The module system: declarations, extensions, hooks, operations and which modules are enabled. |
+| `back/records`, `back/query`, `back/fields`, `back/crud`, `back/entities` | The record engine shared by every module. |
+| `back/identity`, `back/access` | Accounts, sessions, tokens, roles and permissions. |
+| `back/outbox`, `back/jobs` | Events, the job queue, the worker and the scheduler. |
+| `back/migrate`, `back/installer`, `back/modadmin`, `back/system` | Migrations, the first installation (with the blueprints), module administration, health and upgrades. |
+| `back/tenancy`, `back/console` | Many companies on one server and the operators' console. |
+| `back/openapi` | The documents of the API. |
+| `back/tools` | Checks of the code and the comparator of two versions of the server. |
 | `web/` | The React and TypeScript application. |
-| `sdk/` | SDKs and tools for runtime plugins: the Rust and JavaScript plugin SDKs, the `aphel-plugin` command line and the `@aphel/ui` package. |
+| `sdk/` | SDKs and tools for runtime plugins: the plugin SDKs, the `aphel-plugin` command line and the `@aphel/ui` package. |
 
-Which modules go into a build is decided by `back/aphel.modules.toml`. The `modules sync` task generates the module dependencies of the binary, the module list in `back/app/src/modules.rs` and the web module list, and the generated files are committed. A build with only the kernel is possible.
+A module is compiled into the binary by being listed in `back/modules/modules.go`, and its screens by being listed in `web/src/modules/index.ts`.
 
 ## Layering
 
-Backend code follows a hexagonal (ports and adapters) layout:
+A request goes through at most three steps:
 
 ```text
-  api  ---------->  application  -------->  domain
-  (axum routes,     (use cases and          (entities, value
-   extractors)       ports = traits)         objects, rules)
-                          ^
-                          |
-                  infrastructure
-                  (MySQL, SMTP, object storage,
-                   Argon2, adapters of the ports)
+  route  ---------->  use case  ---------->  store
+  (reads the          (permissions,          (the SQL of
+   request, writes     rules, transaction,    the module)
+   the envelope)       events, audit)
 ```
 
-- The **domain** is pure: no I/O.
-- **Use cases** in the application layer reach the outside only through traits (ports). They receive an access scope and check permissions explicitly.
-- **Infrastructure** implements the ports with sqlx and MySQL, lettre, the `object_store` crate and so on.
-- The **API layer** extracts the request, calls a use case and renders the response envelope.
+- The **route** reads the request, calls a use case and renders the response envelope.
+- The **use case** checks permissions explicitly and holds the rules.
+- The **store** (`store.go` or `store_*.go`) holds the SQL of the module that owns the table.
 
-Modules follow the same direction of dependencies. Every route has an OpenAPI annotation, and the document is served at `/api/openapi.json`.
+The company, the actor and the application travel in the `context.Context`; there is no global state. Every route is described in `back/openapi`, a test keeps the document and the routes equal, and the document is served at `/api/openapi.json`.
 
 ### Data layer
 
-SQL lives only in the data layer of the module that owns the table: `store.rs` or `store/` in modules, and `infrastructure/` (`mysql_*.rs`, `repositories/`) in the kernel and in modules with ports. The kernel's own migration runner (`database/`) and tenant provisioning are the other places allowed to talk to MySQL directly.
+- SQL lives only in stores. Handlers, use cases, hooks and workflows call store functions.
+- Everything inside a transaction uses the context the transaction gives, which carries its connection.
+- Related rows are loaded in one query for the whole page, never one per row.
+- An interface in front of a store is added only when there are two implementations or a test needs a fake.
 
-- HTTP handlers, services, hooks and workflows never hold SQL. They call store functions and pass the open transaction when they are inside one, so moving a query never takes it out of its transaction.
-- Code outside the data layer names the database with neutral types from `aphel_sdk::platform::database`: `Db` (the pool), `Tx` (a transaction, with its after-commit effects) and `SqlBuilder` (the builder that SQL-fragment extension points, such as timeline sources or trash exclusions, receive). sqlx MySQL types appear only in the data layer.
-- Contract adapters whose body is only queries (privacy sources, merge references, reference cleanup, timeline sources and similar) live whole in `store/`.
-- A trait in front of a store is added only when there are two implementations or a test needs a fake; otherwise a store is a plain set of functions or a struct.
-
-The architecture check (`cargo run -p xtask -- arch check`, part of `make lint`) counts SQL calls outside the data layer, SQL in HTTP handlers and sqlx MySQL type names outside the data layer, and keeps all three at zero.
+`make lint` checks these rules, the size of files and functions, and that modules do not import each other.
 
 ## The request path
 
@@ -103,10 +97,10 @@ The architecture check (`cargo run -p xtask -- arch check`, part of `make lint`)
     v  idempotency                 (POST with an Idempotency-Key header)
     v  payload size limit
     v  route handler
-         |  AuthContext extractor: session or API token -> user, role, teams, permissions
+         |  guard: session or API token -> user, role, teams, permissions
          v
        use case
-         |  scope.require(permission) or scope.record_filter(permission)
+         |  permission check or own, team or organization filter
          v
        begin transaction
          |  record pipeline (hooks) + write
@@ -119,8 +113,8 @@ The architecture check (`cargo run -p xtask -- arch check`, part of `make lint`)
 
 Key points:
 
-- **Authentication.** The `AuthContext` extractor resolves the session cookie (`aphel_session`) or the bearer token into an access scope. It rejects invited or deactivated users and sessions that are still waiting for the second factor. Routes about the account itself accept sessions only, not tokens.
-- **Authorization.** Handlers do not check permissions. The use case calls `scope.require(...)` for an administrative permission, or `scope.record_filter(...)` to obtain the own, team or organization filter that is added to the query. There is no `Require<P>` extractor.
+- **Authentication.** The guard of the route resolves the session cookie (`aphel_session`) or the bearer token into an access scope. It rejects invited or deactivated users and sessions that are still waiting for the second factor. Routes about the account itself accept sessions only, not tokens.
+- **Authorization.** Handlers do not check permissions. The use case checks an administrative permission, or obtains the own, team or organization filter that is added to the query.
 - **Transaction.** Every business mutation opens a transaction, writes, publishes a domain event into the outbox and records an audit entry in that same transaction. Either all of it happens or none of it.
 - **Errors.** Everything goes through one error type and comes out in the same envelope, with a stable `code`. Internal errors are logged and answered with a generic message.
 - **Versioning.** Updates can send `If-Match`. The version is checked again inside the transaction after locking the row, and a mismatch answers 409 `version_conflict`.
@@ -135,7 +129,7 @@ All record writes go through one pipeline, whichever way they arrive: the generi
 | --- | --- | --- | --- |
 | 1. Authorization | none | | The use case checks the permission and the record scope. |
 | 2. Saving | `RecordSaving` | filter | Change the values and custom fields before they are written. |
-| 3. Write | none | | The kernel writes the fixed columns and the custom field values. |
+| 3. Write | none | | The record engine writes the fixed columns and the custom field values. |
 | 4. Validate | `RecordValidating` | veto | Return an error to reject the write. The transaction rolls back. |
 | 5. Saved | `RecordSaved` | action | React inside the same transaction, after the write. |
 | 6. Event and audit | none | | The domain event goes to the outbox and the audit entry is recorded. |
@@ -150,7 +144,7 @@ Other record hooks:
 | `RecordDeleting` | veto | Before a record is deleted. Used by relationships with `restrict`. |
 | `RecordDeleted` | action | After a record is deleted, in the same transaction. |
 | `RecordRestored` | action | After a record is restored from the trash, after validation and before `RecordSaved`. |
-| `RecordPurged` | action | After a record is permanently deleted, before the kernel removes its custom values, links, attachments and shares. |
+| `RecordPurged` | action | After a record is permanently deleted, before the record engine removes its custom values, links, attachments and shares. |
 | `RecordQueryFilter` | filter | Adds `AND` conditions and sorting to every query of a record type. It can only narrow results. |
 | `RecordSerializing` | filter | Changes records on their way out of the API, after field permissions. |
 | `RecordSchemaFilter` | filter | Changes the field schema returned to forms, lists and filters. |
@@ -168,7 +162,7 @@ The complete list of hooks, including domain hooks of modules, is in the [Hooks 
 ## Events, the outbox and delivery guarantees
 
 ```text
-  use case ---> events().publish(tx, event)  ---> domain_events table (dispatched_at = NULL)
+  use case ---> publish the event with the write  ---> domain_events table (dispatched_at = NULL)
                                                         |
                     every 5 seconds, worker             v
                   outbox.dispatch job  ---> one event.consume job per interested consumer
@@ -216,11 +210,11 @@ See [Operations](/_aphel/docs/admin/operations/).
 
 ## File storage
 
-Files go through one storage abstraction on top of the `object_store` crate. The default is local disk at `./storage` (a volume in the Docker image). Administrators can switch to S3-compatible storage in **Settings**, under **File storage**, and test it before saving. The secret access key goes to the secret vault. Files are stored with keys of the form `<year>/<month>/<id>` and are never served directly: downloads always go through an authenticated endpoint that checks access to the record the file is attached to. Attachments reference records through a record reference. The upload limit is an organization setting and defaults to 25 MB.
+Files go through one storage abstraction. The default is local disk at `./storage` (a volume in the Docker image). Administrators can switch to S3-compatible storage in **Settings**, under **File storage**, and test it before saving. The secret access key goes to the secret vault. Files are stored with keys of the form `<year>/<month>/<id>` and are never served directly: downloads always go through an authenticated endpoint that checks access to the record the file is attached to. Attachments reference records through a record reference. The upload limit is an organization setting and defaults to 25 MB.
 
 ## Email
 
-Outgoing email uses SMTP through `lettre`. The SMTP settings are organization configuration, edited under **Settings**, **System email**, with the password in the secret vault. `SMTP_*` environment variables act as a fallback. The mailer is resolved on every send, so changes apply without a restart. Without SMTP, sending fails with `mail_not_configured` without bringing anything down, and screens that would send an invitation or password reset show the link instead. Notification emails are sent by a job. Links in emails always use the saved public address, never the `Host` header of a request.
+Outgoing email uses SMTP. The SMTP settings are organization configuration, edited under **Settings**, **System email**, with the password in the secret vault. `SMTP_*` environment variables act as a fallback. The mailer is resolved on every send, so changes apply without a restart. Without SMTP, sending fails with `mail_not_configured` without bringing anything down, and screens that would send an invitation or password reset show the link instead. Notification emails are sent by a job. Links in emails always use the saved public address, never the `Host` header of a request.
 
 The email module can also connect personal mailboxes over IMAP and SMTP. See [Email and sequences](/_aphel/docs/using/email-and-sequences/).
 
@@ -242,26 +236,26 @@ You therefore never need to restart anything after changing fields, modules, plu
 
 ## How modules and plugins register contributions
 
-Every module implements one trait: a manifest plus a `register` function that receives an application builder. The builder is the only contribution point. Through it a module registers:
+Every module is one declaration (`module.Module` in its `module.go`): its key, dependencies, tables and migrations, and what it contributes. A module contributes:
 
 - routes (authenticated, public and root-level);
-- hooks (`on` for actions and vetoes, `filter` for filters);
-- services, and decorators that wrap a service;
+- hooks (actions, vetoes and filters);
+- providers of the interfaces declared in contracts;
 - record types and extensions of record types, permissions and their default grants;
 - public events, notification kinds, OpenAPI tags and dashboard widgets;
 - automation triggers and actions;
 - jobs, event consumers, schedules and workers;
 - typed contributions that other modules define, such as timeline renderers or configuration sections.
 
-When the application starts, the builder sorts modules by their dependencies and freezes the result. Each contribution remembers its module key and is ignored while that module is disabled. This includes routes, hooks, system fields, services and jobs, so disabling a module takes effect without a restart. Modules declare migrations in their manifest. They are applied in load order and tracked per module.
+When the application starts, modules are sorted by their dependencies and the result is frozen. Each contribution remembers its module key and is ignored while that module is disabled. This includes routes, hooks, system fields, services and jobs, so disabling a module takes effect without a restart. Modules declare migrations in their manifest. They are applied in load order and tracked per module.
 
-Modules extend each other without importing each other: through a hook, a service, or a typed contribution defined in a contract. Cycles between crates are forbidden.
+Modules extend each other without importing each other: through a hook, an operation, or a typed extension defined in a contract.
 
 Runtime plugins reach the same extension points through a narrower door. Their manifest declares entities, fields, hooks, events, routes, schedules, settings, automation actions, widgets and more, and the host registers them on the plugin's behalf. Modules can expose operations and forward domain hooks to plugins. See [Plugins overview](/_aphel/docs/plugins/overview/) and [Host API](/_aphel/docs/plugins/host-api/).
 
 ### The runtime plugin host
 
-- Plugins run as WebAssembly components in `wasmtime`, in an empty sandbox with no file or network access of their own.
+- Plugins run as WebAssembly modules in `wazero`, in an empty sandbox with no file or network access of their own.
 - Each call has a time limit: 2 seconds for hooks, 5 for widgets, 10 for routes, 30 for events and actions, and 60 for schedules. Each instance is limited to 64 MB of memory.
 - Compiled code is cached by the SHA-256 of the backend file, in memory and in the database, so other processes and restarts do not recompile.
 - Every call runs with the caller's permissions intersected with the capabilities the plugin declared.
@@ -276,7 +270,7 @@ The web application is a React 19 single-page application, built with Vite and e
 
 - Each web module registers its routes, navigation entries, settings pages, record tabs, widgets, commands, field input types and renderers with a central registry. There are no central lists: the router, sidebar, command palette, keyboard shortcuts and settings read from the registry.
 - Extension is by slots (named places in a screen where other modules add content), filters (functions that rewrite a list such as table columns or navigation items) and overrides (replace a component).
-- The list of web modules is generated from the same module file as the backend, so a module is either in both builds or in neither.
+- The web modules of a build are listed in `web/src/modules/index.ts`.
 - At runtime, everything is filtered by the set of enabled modules from `/api/v1/modules`, so disabled modules disappear from navigation and their routes are blocked.
 - Screens use generic record building blocks (list, form, detail, timeline), so a new record type gets complete screens from its registry description.
 - API calls go through one client with types generated from the OpenAPI document.

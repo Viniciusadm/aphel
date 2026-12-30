@@ -11,7 +11,7 @@ A blueprint is chosen once, at install time. It does not stay in control afterwa
 
 ## Built-in blueprints
 
-Blueprints live in the `blueprints/` folder of the repository and are embedded in the binary. A blueprint is offered in the installer only if every module it names is compiled into the build.
+Blueprints live in the `back/installer/blueprints/` folder of the repository and are embedded in the binary. A blueprint is offered in the installer only if every module it names is compiled into the build.
 
 A blueprint can extend another one, and then includes everything in its parent first. The CRM variants extend `crm`, `accounting_firm` extends `service_desk`, and `service_desk` and `retail` stand on their own.
 
@@ -44,7 +44,7 @@ The installer always installs the blueprint's **required** modules, together wit
 
 ## Read a blueprint.toml
 
-A blueprint is a TOML file in `blueprints/<key>/blueprint.toml`. This is the full shape, using the `crm` blueprint as the base:
+A blueprint is a TOML file in `back/installer/blueprints/<key>/blueprint.toml`. This is the full shape, using the `crm` blueprint as the base:
 
 ```toml
 key = "crm"
@@ -119,8 +119,8 @@ A blueprint picks native modules and configuration only; it installs no runtime 
 
 ## Configuration packages of a blueprint
 
-The names under `[configuration] packages` are the keys of the templates embedded in the binary. For each one, `blueprints/<package>/config/<language>.json` holds the package in `en` and `pt-BR`. The installer applies them after the modules are enabled, and creates the blueprint's roles first. If applying fails, the installation still completes, and the error is shown by `GET /api/v1/blueprint`. An administrator with `settings.manage` can apply them again with `POST /api/v1/blueprint/configuration`. Applying twice changes nothing, because packages reconcile by stable key. See [Configuration packages](/_aphel/docs/admin/config-packages/).
+The names under `[configuration] packages` are the keys of the templates embedded in the binary. For each one, `back/modules/config_packages/templates/<package>/<language>.json` holds the package in `en` and `pt-BR`. The installer applies them after the modules are enabled, and creates the blueprint's roles first. If applying fails, the installation still completes, and the error is shown by `GET /api/v1/blueprint`. An administrator with `settings.manage` can apply them again with `POST /api/v1/blueprint/configuration`. Applying twice changes nothing, because packages reconcile by stable key. See [Configuration packages](/_aphel/docs/admin/config-packages/).
 
 :::note
-The `blueprints/` directory is compiled into the binary. To add or change a blueprint you edit the files and rebuild. See [Installation](/_aphel/docs/admin/installation/).
+Both folders are compiled into the binary. To add or change a blueprint you edit the files and rebuild. See [Installation](/_aphel/docs/admin/installation/).
 :::

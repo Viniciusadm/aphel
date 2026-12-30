@@ -128,7 +128,7 @@ The same information is available at `GET /api/v1/system/overview`, `/system/job
 Aphel writes logs to standard error, controlled by `RUST_LOG` (default `info`). Examples:
 
 ```bash
-RUST_LOG=info,sqlx=warn aphel serve
+RUST_LOG=warn aphel serve
 RUST_LOG=debug aphel worker
 ```
 

@@ -1,5 +1,0 @@
-key = "wasm_runtime"
-name = "WebAssembly runtime"
-version = "0.1.0"
-layer = "capability"
-runtime = "native"

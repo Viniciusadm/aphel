@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -9,15 +9,6 @@ const backendUrl = 'http://127.0.0.1:3001'
 const reservedBase = '/_aphel/'
 
 const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url))
-
-const externalModules: Record<string, string> = JSON.parse(
-  readFileSync(fromHere('./modules.aliases.json'), 'utf8'),
-)
-
-const moduleAliases = Object.entries(externalModules).map(([key, directory]) => ({
-  find: new RegExp(`^@modules/${key}(?=/|$)`),
-  replacement: fromHere(directory),
-}))
 
 const sharedEntries: Record<string, { specifier: string; source: string }> = {
   react: { specifier: 'react', source: 'runtime/react.js' },
@@ -78,7 +69,6 @@ export default defineConfig(({ command }) => ({
   plugins: [pluginImportMap(), react(), tailwindcss(), serviceWorkerPlugin()],
   resolve: {
     alias: [
-      ...moduleAliases,
       { find: /^@modules(?=\/)/, replacement: fromHere('./src/modules') },
       { find: /^@(?=\/)/, replacement: fromHere('./src') },
     ],
@@ -126,7 +116,7 @@ export default defineConfig(({ command }) => ({
   },
   server: {
     fs: {
-      allow: ['.', ...Object.values(externalModules).map(fromHere)],
+      allow: ['.'],
     },
     proxy: {
       '/api': backendUrl,

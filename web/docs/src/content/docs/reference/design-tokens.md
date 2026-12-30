@@ -7,7 +7,7 @@ sidebar:
 
 The Aphel interface is styled with a fixed vocabulary of **design tokens**: CSS custom properties for colors, radii, typography, shadows, motion and control sizes. Every base component reads its look from these tokens and never from fixed values, so changing a token restyles the whole interface. The vocabulary is fixed: a UI plugin can set values for these tokens but cannot define new ones.
 
-The tokens are defined in `back/modules/wasm_runtime/tokens.json` (55 tokens) and mirrored in the stylesheet that the interface loads. The defaults below are the values of the built-in look.
+The tokens are defined in `back/modules/wasm_runtime/manifest/tokens.json` (55 tokens) and mirrored in the stylesheet that the interface loads. The defaults below are the values of the built-in look.
 
 ## Where tokens come from
 

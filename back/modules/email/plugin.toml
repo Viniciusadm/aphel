@@ -1,5 +1,0 @@
-key = "email"
-name = "Email"
-version = "0.1.0"
-layer = "capability"
-runtime = "native"

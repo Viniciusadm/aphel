@@ -9,17 +9,17 @@ Installing a plugin means running third-party code inside your Aphel. The securi
 
 ## The backend sandbox
 
-Backends are WebAssembly components executed by Wasmtime.
+Backends are WebAssembly modules executed by wazero.
 
 | Property | Value |
 | --- | --- |
 | Instance lifetime | A fresh instance for every call. Nothing survives between calls, so one call can never read another call's memory. |
 | WASI | Present with an empty configuration: no preopened directories, no environment variables, no arguments, no sockets (TCP and UDP disabled), no DNS lookups. |
 | Memory | 64 MB per instance. Allocating more traps the instance. |
-| Time | Epoch-based limits: hook 2 s, route 10 s, event 30 s, schedule 60 s, automation action 30 s, operation and contribution 30 s, widget 5 s, privacy request 60 s. The limit is enforced by interrupting the running code. |
+| Time | Limits per call: hook 2 s, route 10 s, event 30 s, schedule 60 s, automation action 30 s, operation and contribution 30 s, widget 5 s, privacy request 60 s. The limit is enforced by interrupting the running code. |
 | Host access | Only the functions of the `host` interface, described in [Host API](/_aphel/docs/plugins/host-api/). A plugin cannot run SQL, read files, spawn processes or open connections. |
 | Failure | A trap, a timeout or an out-of-memory condition fails the call with `503 plugin_failed`. The detail goes to the server log, not to the caller. Host errors of kind internal are reported as `internal error`. |
-| Code integrity | The component is checked when installed (`plugin_backend_invalid`) and compiled code is cached by the SHA-256 of `backend.wasm`. |
+| Code integrity | The module is checked when installed (`plugin_backend_invalid`) and compiled code is cached by the SHA-256 of `backend.wasm`. |
 
 The sandbox restricts what code can do, not what it can see through the host API. Everything a plugin reads or writes goes through the host API under the permissions described below.
 

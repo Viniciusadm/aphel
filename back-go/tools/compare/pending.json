@@ -1,8 +1,0 @@
-{
-  "consumers": [
-    "publication.approvals"
-  ],
-  "tables": [
-    "plugins_compiled"
-  ]
-}

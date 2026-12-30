@@ -1,0 +1,13 @@
+{
+  "module_cross_imports": 0,
+  "module_feature_imports": 0,
+  "shell_domain_words": 3,
+  "conflict_usages": 0,
+  "raw_controls": 2,
+  "hand_spinners": 0,
+  "raw_labels": 1,
+  "direct_ui_packages": 4,
+  "confirm_dialog_bypass": 0,
+  "radix_components": 9,
+  "island_raw_controls": 0
+}

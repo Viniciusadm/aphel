@@ -1,0 +1,68 @@
+name: Compare
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Commit or tag to compare with, from the first version without the Rust server on
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  CGO_ENABLED: "0"
+
+jobs:
+  compare:
+    name: Same behaviour as another version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      COMPARE_MYSQL_PASSWORD: root
+      BASE: ${{ inputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: back/go.mod
+          cache-dependency-path: "back/**/go.sum"
+
+      - name: Build both servers
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
+          go build -C "$RUNNER_TEMP/base/back" -o "$RUNNER_TEMP/aphel-base" ./cmd/aphel
+          go build -C back -o "$RUNNER_TEMP/aphel" ./cmd/aphel
+
+      - name: Room for the tables of every scenario
+        run: mysql -h 127.0.0.1 -uroot -proot -e "SET GLOBAL table_definition_cache = 20000; SET GLOBAL table_open_cache = 20000"
+
+      - name: Compare
+        timeout-minutes: 60
+        working-directory: back/tools
+        run: bash compare/all.sh "$RUNNER_TEMP/aphel-base" "$RUNNER_TEMP/aphel" "$RUNNER_TEMP/scenarios" 3
+
+      - name: Speed beside the other version
+        if: always()
+        timeout-minutes: 30
+        shell: bash
+        working-directory: back/tools
+        run: |
+          for file in compare/load/*.json; do
+            go run ./compare -left "$RUNNER_TEMP/aphel-base" -right "$RUNNER_TEMP/aphel" -work "$RUNNER_TEMP/compare" "$file" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

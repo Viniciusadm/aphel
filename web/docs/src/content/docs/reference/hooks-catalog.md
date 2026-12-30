@@ -23,7 +23,7 @@ Descriptions that say "inside the transaction" mean the hook runs within the dat
 
 A runtime plugin subscribes to hooks of this catalog in its manifest, and its backend answers each call. Which values arrive, what it may return and the limits (a short timeout, and no record writes inside hooks, which answer `409 plugin_write_in_hook`) are described in [Hooks](/_aphel/docs/plugins/hooks/) and in [Manifest](/_aphel/docs/plugins/manifest/). Operations that a plugin can call are a separate catalog, described in [Host API](/_aphel/docs/plugins/host-api/).
 
-A plugin sees only the hooks listed in the first part of this page. The typed hooks in the second part are Rust types used by native modules compiled into the binary; they are listed so that module authors know where to attach.
+A plugin sees only the hooks listed in the first part of this page. The typed hooks in the second part are used by native modules compiled into the binary; they are listed so that module authors know where to attach.
 
 ## Hooks for runtime plugins
 
@@ -94,7 +94,7 @@ These are the hook keys a plugin manifest can subscribe to. `record.*` hooks app
 
 ## Hooks for native modules
 
-These hooks are Rust types registered with `app.on` (veto and action) or `app.filter` (filter) in a module's `register` function. The key of a typed hook is its Rust path. The "Listeners" column shows the modules that listen today, with the kind and priority of each registration.
+These hooks are declared with `module.Hook` and joined by listing a listener among the extensions of a module. The key is a stable identifier. The "Listeners" column shows the modules that listen today, with the kind and priority of each registration.
 
 ### Platform (`kernel`)
 
