@@ -34,3 +34,5 @@ Four behaviours of the Rust server depend on timing and are not reported:
 - While the cache of active automations loads, events are delivered to `automations.trigger`, which ignores them. A finished delivery of that consumer may exist on one side only.
 - Caches that expire are renewed by whichever request comes next. A query that disappears when the same GET is repeated is taken as the loading of a cache and left out of the count.
 - Requests to dispatch events are merged by second of the clock, so the number of `outbox.dispatch` jobs may differ. The events themselves are compared.
+
+The finance module of the Rust server takes the current day in UTC, so a payment entered after 21:00 in Brazil is dated the next day. The Go server uses the time zone of the organization. The scenarios that pay entries set that time zone to UTC, where both agree.

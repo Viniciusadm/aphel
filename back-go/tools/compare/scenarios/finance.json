@@ -1,6 +1,7 @@
 {
   "name": "finance",
   "steps": [
+    {"sql": "UPDATE organization_settings SET timezone = 'UTC'"},
     {
       "as": "admin",
       "method": "POST",

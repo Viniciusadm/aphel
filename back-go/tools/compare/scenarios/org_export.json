@@ -1,6 +1,7 @@
 {
   "name": "org_export",
   "steps": [
+    {"sql": "UPDATE organization_settings SET timezone = 'UTC'"},
     {"as": "admin", "method": "GET", "path": "/api/v1/members", "expect": 200, "save": {"ana": "data.0.id"}},
     {"as": "admin", "method": "POST", "path": "/api/v1/custom-objects", "expect": 201, "body": {"key": "contract", "label_singular": "Contrato", "label_plural": "Contratos"}},
     {"as": "admin", "method": "POST", "path": "/api/v1/custom-objects", "expect": 201, "body": {"key": "visit", "label_singular": "Visita", "label_plural": "Visitas"}},
