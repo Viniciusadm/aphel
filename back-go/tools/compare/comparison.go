@@ -265,6 +265,7 @@ func (c *Comparison) step(ctx context.Context, step Step) error {
 	var differences []Difference
 	activity, err := c.observe(ctx, func() (err error) {
 		if step.SQL != "" {
+			time.Sleep(step.untilFreshMinute(time.Now()))
 			return c.both(func(_ int, side *Side) error { return side.arrange(ctx, c.db, step.SQL) })
 		}
 		if step.Worker {

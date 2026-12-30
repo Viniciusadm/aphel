@@ -11,6 +11,8 @@ import (
 	"time"
 )
 
+const minuteNeeded = 25 * time.Second
+
 var errUnknownVariable = errors.New("unknown variable")
 
 type Scenario struct {
@@ -52,6 +54,14 @@ func loadScenario(path string) (Scenario, error) {
 		}
 	}
 	return scenario, nil
+}
+
+func (s Step) untilFreshMinute(now time.Time) time.Duration {
+	left := now.Truncate(time.Minute).Add(time.Minute).Sub(now)
+	if !strings.Contains(s.SQL, "DELETE FROM rate_limit_counters") || left > minuteNeeded {
+		return 0
+	}
+	return left
 }
 
 func (s Step) sent() bool { return !s.Worker && s.SQL == "" && s.Answers == nil }

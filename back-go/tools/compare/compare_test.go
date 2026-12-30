@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"strings"
 	"testing"
+	"time"
 )
 
 const (
@@ -165,5 +166,20 @@ func TestNumbersWrittenInSinglePrecisionAreTheSame(t *testing.T) {
 func TestLastPartOfALink(t *testing.T) {
 	if token, err := linkParameter("https://app.test/quote/abc-1", ""); err != nil || token != "abc-1" {
 		t.Errorf("%q %v", token, err)
+	}
+}
+
+func TestLimitsStartWithTimeLeftInTheMinute(t *testing.T) {
+	early := time.Date(2026, 1, 1, 10, 0, 20, 0, time.UTC)
+	late := time.Date(2026, 1, 1, 10, 0, 50, 0, time.UTC)
+	cleared, other := Step{SQL: "DELETE FROM rate_limit_counters"}, Step{SQL: "DELETE FROM jobs"}
+	for _, wait := range []struct {
+		step Step
+		now  time.Time
+		want time.Duration
+	}{{cleared, early, 0}, {cleared, late, 10 * time.Second}, {other, late, 0}} {
+		if got := wait.step.untilFreshMinute(wait.now); got != wait.want {
+			t.Errorf("%q at %s waits %s, want %s", wait.step.SQL, wait.now, got, wait.want)
+		}
 	}
 }
