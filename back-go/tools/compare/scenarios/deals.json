@@ -2146,6 +2146,12 @@
       "expect": 404
     },
     {
+      "sql": "UPDATE deals SET created_at = closed_at - INTERVAL 60 * CHAR_LENGTH(title) SECOND WHERE closed_at IS NOT NULL"
+    },
+    {
+      "sql": "UPDATE deal_stage_history h JOIN (SELECT id, ROW_NUMBER() OVER (PARTITION BY deal_id ORDER BY entered_at, id) AS place, MIN(entered_at) OVER (PARTITION BY deal_id) AS started FROM deal_stage_history) o ON o.id = h.id SET h.entered_at = o.started - INTERVAL 1000 SECOND + INTERVAL o.place * o.place * 7 SECOND"
+    },
+    {
       "as": "admin",
       "method": "GET",
       "path": "/api/v1/deals/reports/conversion",

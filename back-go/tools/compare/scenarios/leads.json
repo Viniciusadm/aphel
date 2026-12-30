@@ -687,6 +687,9 @@
       "expect": 403
     },
     {
+      "sql": "UPDATE lifecycle_stage_history SET left_at = entered_at + INTERVAL CHAR_LENGTH(to_stage) DAY WHERE left_at IS NOT NULL"
+    },
+    {
       "as": "admin",
       "method": "GET",
       "path": "/api/v1/lifecycle/report",

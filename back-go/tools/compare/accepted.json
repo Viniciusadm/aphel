@@ -150,11 +150,9 @@
       "body.data.*.record_type"
     ],
     "GET /api/v1/deals/reports/conversion": [
-      "body.data.current.stages.*.average_seconds",
       "body.data.current.stages.*.open_average_seconds"
     ],
     "GET /api/v1/deals/reports/conversion?period=year&compare_to_previous=true": [
-      "body.data.current.stages.*.average_seconds",
       "body.data.current.stages.*.open_average_seconds"
     ],
     "POST /api/v1/deals/{{c}}/move": [
