@@ -16,10 +16,10 @@ cd sdk/cli
 cargo build --release
 ```
 
-The binary is `sdk/cli/target/release/aphel-plugin`. It needs `cargo` and the `wasm32-wasip2` target for Rust backends, and `npm` for JavaScript backends and web bundles.
+The binary is `sdk/cli/target/release/aphel-plugin`. It needs `cargo` and the `wasm32-wasip1` target for backends, and `npm` for web bundles.
 
 ```text
-aphel-plugin new <key> [--js] [--sdk <path to aphel-plugin-sdk>]
+aphel-plugin new <key> [--sdk <path to aphel-plugin-sdk>]
 aphel-plugin build [dir]
 aphel-plugin pack [dir] [-o file.aphelplugin]
 aphel-plugin bundle [dir with pack.toml] [-o file.aphelpack]
@@ -32,8 +32,7 @@ aphel-plugin bundle [dir with pack.toml] [-o file.aphelpack]
 | Argument | Meaning |
 | --- | --- |
 | `<key>` | The plugin key. Used in `plugin.toml` and for the directory name `aphel-<key>` (underscores become dashes), created in the current directory. The command fails if the directory exists. The key is not validated here. The installer validates it. |
-| `--js` | Create a JavaScript backend (`package.json`, `src/plugin.js`, `.gitignore`) instead of a Rust one (`Cargo.toml`, `src/lib.rs`). |
-| `--sdk <path>` | Path to the SDK the project depends on. Defaults to `../aphel/sdk/rust/aphel-plugin-sdk` (Rust) or `../aphel/sdk/js/aphel-plugin-sdk` (JavaScript). |
+| `--sdk <path>` | Path to the SDK the project depends on. Defaults to `../aphel/sdk/rust/aphel-plugin-sdk`. |
 
 The generated `plugin.toml` declares the key, `name` equal to the key, `version = "0.1.0"`, `api = 1`, `requires_aphel = ">=0.1.0"`, `[menu] flat = true` and one `GET /ping` route. `new` creates only a backend. Add a `web/` directory yourself for the browser side.
 
@@ -42,7 +41,7 @@ The generated `plugin.toml` declares the key, `name` equal to the key, `version 
 1. Reads `plugin.toml` of `dir` (it must exist and be valid TOML).
 2. Backend, in this order:
    - if `package.json` defines a `build:backend` script, it runs `npm install` (when `node_modules` is missing) and `npm run build:backend`;
-   - otherwise, if `Cargo.toml` exists, it runs `cargo build --release --target wasm32-wasip2` and copies `target/wasm32-wasip2/release/<crate name>.wasm` to `backend.wasm`;
+   - otherwise, if `Cargo.toml` exists, it runs `cargo build --release --target wasm32-wasip1` and copies `target/wasm32-wasip1/release/<crate name>.wasm` to `backend.wasm`;
    - otherwise there is no backend step.
 3. Web: if `web/package.json` defines a `build` script, it runs `npm install` in `web/` (when `node_modules` is missing) and `npm run build`.
 
@@ -53,7 +52,7 @@ A project with only `[ui]` colors, or with prebuilt files, needs no build.
 Runs `build`, then writes the package:
 
 - `plugin.toml`
-- `backend.wasm` when it exists in `dir`
+- `backend.wasm` when it exists in `dir`; a WebAssembly component (the `wasm32-wasip2` format of earlier versions) is refused
 - every file under `web/dist/`, stored as `web/<path relative to dist>`
 - every file under `site/` (site templates, islands and theme assets), stored as is
 

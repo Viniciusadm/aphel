@@ -5,6 +5,10 @@ sidebar:
   order: 13
 ---
 
+:::caution
+The current server runs plugin modules built for `wasm32-wasip1` and does not run JavaScript backends. `aphel-plugin new --js` and packing a JavaScript backend are refused. Write the backend with the [Rust SDK](/_aphel/docs/plugins/rust-sdk/).
+:::
+
 `@aphel/plugin-sdk` lets you write the backend of a plugin in JavaScript or TypeScript. You export handlers with `definePlugin`, call the [host API](/_aphel/docs/plugins/host-api/) through a `ctx` object, and build the result into `backend.wasm` with `aphel-plugin-js`.
 
 The package lives in the Aphel repository at `sdk/js/aphel-plugin-sdk` and is used through a `file:` dependency. It is not published to npm.

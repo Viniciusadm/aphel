@@ -315,12 +315,12 @@ Creates, builds and packages runtime plugins. It does not load the configuration
 
 | Command | What it does |
 | --- | --- |
-| `aphel plugin new <key> [--js] [--sdk <path>]` | Creates the directory `aphel-<key>` with a manifest and a starter backend (Rust by default, JavaScript with `--js`). `--sdk` points to the plugin SDK of your checkout |
+| `aphel plugin new <key> [--sdk <path>]` | Creates the directory `aphel-<key>` with a manifest and a starter Rust backend. `--sdk` points to the plugin SDK of your checkout |
 | `aphel plugin build [dir]` | Builds the backend and the web bundle of the plugin in `dir` (the current directory by default) |
 | `aphel plugin pack [dir] [-o file.aphelplugin]` | Builds, then writes `<key>-<version>.aphelplugin` (or the file given with `-o`) |
 
 ```bash
-aphel plugin new library --js
+aphel plugin new library
 aphel plugin pack aphel-library -o library.aphelplugin
 ```
 

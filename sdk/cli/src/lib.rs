@@ -5,11 +5,12 @@ use std::process::{Command, ExitCode};
 
 use zip::write::SimpleFileOptions;
 
-const WASM_TARGET: &str = "wasm32-wasip2";
+const WASM_TARGET: &str = "wasm32-wasip1";
+const COMPONENT_HEADER: &[u8] = b"\0asm\x0d\0\x01\0";
 const JS_BUILD_SCRIPT: &str = "build:backend";
 fn usage(program: &str) -> String {
     format!(
-        "usage:\n  {program} new <key> [--js] [--sdk <path to aphel-plugin-sdk>]\n  {program} build [dir]\n  {program} pack [dir] [-o file.aphelplugin]\n  {program} bundle [dir with pack.toml] [-o file.aphelpack]"
+        "usage:\n  {program} new <key> [--sdk <path to aphel-plugin-sdk>]\n  {program} build [dir]\n  {program} pack [dir] [-o file.aphelplugin]\n  {program} bundle [dir with pack.toml] [-o file.aphelpack]"
     )
 }
 
@@ -165,8 +166,12 @@ fn pack(dir: &Path, output: Option<PathBuf>) -> Result<(), Failure> {
     archive.start_file("plugin.toml", options)?;
     archive.write_all(&fs::read(dir.join("plugin.toml"))?)?;
     if dir.join("backend.wasm").exists() {
+        let backend = fs::read(dir.join("backend.wasm"))?;
+        if backend.starts_with(COMPONENT_HEADER) {
+            return Err("backend.wasm is a WebAssembly component, which the server no longer runs; build the backend in Rust with aphel-plugin-sdk (JavaScript backends are not supported)".into());
+        }
         archive.start_file("backend.wasm", options)?;
-        archive.write_all(&fs::read(dir.join("backend.wasm"))?)?;
+        archive.write_all(&backend)?;
     }
     let dist = dir.join("web").join("dist");
     if dist.exists() {
@@ -309,18 +314,14 @@ fn configuration_files(
 
 fn new(program: &str, args: &[String]) -> Result<(), Failure> {
     let key = args.first().ok_or_else(|| usage(program))?;
-    let js = args.iter().any(|arg| arg == "--js");
+    if args.iter().any(|arg| arg == "--js") {
+        return Err("JavaScript backends are not supported by the server; create the plugin without --js to write it in Rust".into());
+    }
     let sdk = args
         .windows(2)
         .find(|pair| pair[0] == "--sdk")
-        .map(|pair| pair[1].clone())
-        .unwrap_or_else(|| {
-            if js {
-                "../aphel/sdk/js/aphel-plugin-sdk"
-            } else {
-                "../aphel/sdk/rust/aphel-plugin-sdk"
-            }
-            .to_owned()
+        .map_or("../aphel/sdk/rust/aphel-plugin-sdk", |pair| {
+            pair[1].as_str()
         });
     let dir = PathBuf::from(format!("aphel-{}", key.replace('_', "-")));
     if dir.exists() {
@@ -333,35 +334,17 @@ fn new(program: &str, args: &[String]) -> Result<(), Failure> {
             "key = \"{key}\"\nname = \"{key}\"\nversion = \"0.1.0\"\napi = 1\nrequires_aphel = \">=0.1.0\"\n\n[menu]\nflat = true\n\n[[routes]]\nmethod = \"GET\"\npath = \"/ping\"\n"
         ),
     )?;
-    if js {
-        fs::write(
-            dir.join("package.json"),
-            format!(
-                "{{\n  \"name\": \"aphel-plugin-{}\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {{\n    \"{JS_BUILD_SCRIPT}\": \"aphel-plugin-js src/plugin.js -o backend.wasm\"\n  }},\n  \"devDependencies\": {{\n    \"@aphel/plugin-sdk\": \"file:{sdk}\"\n  }}\n}}\n",
-                key.replace('_', "-")
-            ),
-        )?;
-        fs::write(
-            dir.join(".gitignore"),
-            "node_modules/\nbackend.wasm\n*.aphelplugin\n",
-        )?;
-        fs::write(
-            dir.join("src").join("plugin.js"),
-            "import { definePlugin, ok } from '@aphel/plugin-sdk'\n\nexport const { onHook, onEvent, onRoute, onSchedule, onAction, onWidget, onOperation, onContribution } = definePlugin({\n  onRoute(ctx, request) {\n    if (request.is('GET', '/ping')) return ok({ pong: request.path })\n  },\n})\n",
-        )?;
-    } else {
-        fs::write(
-            dir.join("Cargo.toml"),
-            format!(
-                "[package]\nname = \"aphel-plugin-{}\"\nversion = \"0.1.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ncrate-type = [\"cdylib\"]\n\n[dependencies]\naphel-plugin-sdk = {{ path = \"{sdk}\" }}\n\n[profile.release]\nopt-level = \"s\"\nlto = true\n\n[workspace]\n",
-                key.replace('_', "-")
-            ),
-        )?;
-        fs::write(
-            dir.join("src").join("lib.rs"),
-            "use aphel_plugin_sdk::{Ctx, Plugin, Request, Response, Result, export_plugin, json};\n\nstruct App;\n\nimpl Plugin for App {\n    fn on_route(&self, _ctx: &Ctx, request: &Request) -> Result<Response> {\n        Ok(Response::ok(json!({ \"pong\": request.path })))\n    }\n}\n\nexport_plugin!(App);\n",
-        )?;
-    }
+    fs::write(
+        dir.join("Cargo.toml"),
+        format!(
+            "[package]\nname = \"aphel-plugin-{}\"\nversion = \"0.1.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ncrate-type = [\"cdylib\"]\n\n[dependencies]\naphel-plugin-sdk = {{ path = \"{sdk}\" }}\n\n[profile.release]\nopt-level = \"s\"\nlto = true\n\n[workspace]\n",
+            key.replace('_', "-")
+        ),
+    )?;
+    fs::write(
+        dir.join("src").join("lib.rs"),
+        "use aphel_plugin_sdk::{Ctx, Plugin, Request, Response, Result, export_plugin, json};\n\nstruct App;\n\nimpl Plugin for App {\n    fn on_route(&self, _ctx: &Ctx, request: &Request) -> Result<Response> {\n        Ok(Response::ok(json!({ \"pong\": request.path })))\n    }\n}\n\nexport_plugin!(App);\n",
+    )?;
     println!("created {}", dir.display());
     Ok(())
 }

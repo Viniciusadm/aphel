@@ -10,6 +10,14 @@ mod catalog;
 pub use catalog::{domain_hooks, operations};
 
 #[doc(hidden)]
+#[cfg(not(target_env = "p2"))]
+pub mod bindings;
+#[doc(hidden)]
+#[cfg(not(target_env = "p2"))]
+pub mod codec;
+
+#[doc(hidden)]
+#[cfg(target_env = "p2")]
 #[allow(clippy::too_many_arguments)]
 pub mod bindings {
     wit_bindgen::generate!({
@@ -1003,6 +1011,19 @@ macro_rules! export_plugin {
             }
         }
 
+        #[cfg(target_env = "p2")]
         $crate::bindings::export!(AphelPluginExport with_types_in $crate::bindings);
+
+        #[cfg(not(target_env = "p2"))]
+        #[unsafe(no_mangle)]
+        extern "C" fn aphel_call(name: u64, input: u64) -> u64 {
+            unsafe {
+                $crate::codec::enter(
+                    $crate::bindings::dispatch::<AphelPluginExport>,
+                    name,
+                    input,
+                )
+            }
+        }
     };
 }

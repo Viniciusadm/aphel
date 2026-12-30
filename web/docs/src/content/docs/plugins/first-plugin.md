@@ -5,6 +5,10 @@ sidebar:
   order: 2
 ---
 
+:::caution
+The current server runs plugin modules built for `wasm32-wasip1` and does not run JavaScript backends, which this tutorial uses. `aphel-plugin new --js` and packing a JavaScript backend are refused. The manifest, the packaging and the installation below still apply; write the backend with the [Rust SDK](/_aphel/docs/plugins/rust-sdk/).
+:::
+
 This tutorial builds a plugin called `library`. It adds a **Book** entity with four fields, normalizes and validates the ISBN with a JavaScript hook, and exposes a small route that counts books. You will pack it with the `aphel-plugin` command line tool, install it from the interface and from the API, and watch it work.
 
 ## Prerequisites

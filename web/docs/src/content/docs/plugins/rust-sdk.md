@@ -5,7 +5,7 @@ sidebar:
   order: 14
 ---
 
-`aphel-plugin-sdk` is a Rust crate for writing plugin backends. You implement the `Plugin` trait, export it with `export_plugin!` and build a WebAssembly component for the target `wasm32-wasip2`. Rust backends are small and fast to start, which makes them a good fit for hooks, which have a two second budget.
+`aphel-plugin-sdk` is a Rust crate for writing plugin backends. You implement the `Plugin` trait, export it with `export_plugin!` and build a WebAssembly module for the target `wasm32-wasip1`. Rust backends are small and fast to start, which makes them a good fit for hooks, which have a two second budget.
 
 The crate lives in the Aphel repository at `sdk/rust/aphel-plugin-sdk`. It is not published to crates.io.
 
@@ -14,7 +14,7 @@ The crate lives in the Aphel repository at `sdk/rust/aphel-plugin-sdk`. It is no
 1. Install the target and build the command line tool.
 
 ```bash
-rustup target add wasm32-wasip2
+rustup target add wasm32-wasip1
 cargo build --release --manifest-path /path/to/aphel/sdk/cli/Cargo.toml
 export PATH="/path/to/aphel/sdk/cli/target/release:$PATH"
 ```
@@ -30,13 +30,13 @@ The command creates:
 
 | File | Content |
 | --- | --- |
-| `plugin.toml` | The same minimal manifest as for JavaScript. |
+| `plugin.toml` | A minimal manifest: key, name, version, `api = 1`, `requires_aphel`, `[menu] flat = true` and a `GET /ping` route. |
 | `Cargo.toml` | Crate `aphel-plugin-library`, edition 2024, `crate-type = ["cdylib"]`, a path dependency on the SDK, a release profile with `opt-level = "s"` and `lto = true`, and an empty `[workspace]` table so the project builds on its own. |
 | `src/lib.rs` | A plugin whose `on_route` answers `{ "pong": "<path>" }`. |
 
 ## Build
 
-`aphel-plugin build` runs `cargo build --release --target wasm32-wasip2` and copies `target/wasm32-wasip2/release/<crate name with underscores>.wasm` to `backend.wasm`. `aphel-plugin pack` does the same and then writes `<key>-<version>.aphelplugin`. The build fails with `could not copy ...` when the crate name does not match the produced file; keep `[lib]` as in the scaffold.
+`aphel-plugin build` runs `cargo build --release --target wasm32-wasip1` and copies `target/wasm32-wasip1/release/<crate name with underscores>.wasm` to `backend.wasm`. `aphel-plugin pack` does the same and then writes `<key>-<version>.aphelplugin`. The build fails with `could not copy ...` when the crate name does not match the produced file; keep `[lib]` as in the scaffold.
 
 If the directory has a `package.json` with a `build:backend` script, the tool runs that instead of Cargo. Keep Rust and JavaScript projects in separate directories.
 
@@ -175,7 +175,7 @@ A panic, an out-of-bounds access or running out of memory traps the instance. Th
 - A release build with `opt-level = "s"` and LTO is typically small. Avoid heavy dependencies; they are linked into every call's instance.
 - Each call starts a new instance, so global state does not persist. Use records or key-value storage.
 - The SDK is synchronous, like the host API. Do not use threads or async runtimes.
-- The target is `wasm32-wasip2`. Crates that need operating system threads, sockets or a file system will not work, because the sandbox is empty.
+- The target is `wasm32-wasip1`. Crates that need operating system threads, sockets or a file system will not work, because the sandbox is empty.
 
 
 HTTP requests support mTLS through a declared `tls_identity` setting: call `.client_identity(name)` on `HttpRequest`. Deferred HTTP effects use `client_identity`. See [Client certificates](/_aphel/docs/plugins/settings-and-secrets/#client-certificates-mtls) for configuration and examples.

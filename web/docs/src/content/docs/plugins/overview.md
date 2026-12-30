@@ -36,7 +36,7 @@ A package is a zip file with the extension `.aphelplugin`.
 | Path | Required | Content |
 | --- | --- | --- |
 | `plugin.toml` | yes | The manifest. See [Manifest](/_aphel/docs/plugins/manifest/). |
-| `backend.wasm` | when the manifest declares any runtime callback | A WebAssembly component of the `aphel:plugin` world, built with the [JavaScript SDK](/_aphel/docs/plugins/js-sdk/) or the [Rust SDK](/_aphel/docs/plugins/rust-sdk/). |
+| `backend.wasm` | when the manifest declares any runtime callback | A WebAssembly module of the `aphel:plugin` world, built with the [Rust SDK](/_aphel/docs/plugins/rust-sdk/). |
 | `web/...` | no | The browser bundle. `web.entry` (default `web/index.js`), `web.style` and the optional `web.public` application must exist inside the package. |
 
 A manifest needs a backend as soon as it declares hook subscriptions, `events`, `routes`, `schedules`, `[[actions]]`, `[[widgets]]` or `[privacy] subject_data = true`. Without a backend the installer answers `plugin_backend_missing`. A plugin made only of entities, fields, permissions and settings needs no backend.
@@ -52,7 +52,7 @@ The `aphel-plugin` command line tool creates, builds and packs these files for y
 | Path length | 255 characters; no empty segments, no `.` or `..`, no leading `/`, no backslash | `plugin_package_invalid` |
 | Not a zip file, unreadable entry | | `plugin_package_invalid` |
 | No `plugin.toml` or not valid UTF-8 | | `plugin_manifest_invalid` |
-| `backend.wasm` is not a component of the `aphel:plugin` world | | `plugin_backend_invalid` |
+| `backend.wasm` is not a module of the `aphel:plugin` world | | `plugin_backend_invalid` |
 | `web.entry` or `web.public` index missing | | `plugin_package_invalid` |
 
 ## How a call runs

@@ -1,0 +1,47 @@
+name: Plugin SDK
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["sdk/rust/aphel-plugin-sdk/**", "sdk/cli/**", ".github/workflows/sdk.yml"]
+  pull_request:
+    paths: ["sdk/rust/aphel-plugin-sdk/**", "sdk/cli/**", ".github/workflows/sdk.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: A new plugin is packed for the server
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          version=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$version" --profile minimal --component rustfmt,clippy --target wasm32-wasip1
+
+      - name: Bindings are up to date
+        working-directory: sdk/rust/aphel-plugin-sdk
+        run: |
+          python3 bindings.py wit/plugin.wit "$RUNNER_TEMP/bindings.rs"
+          rustfmt --edition 2024 "$RUNNER_TEMP/bindings.rs"
+          diff "$RUNNER_TEMP/bindings.rs" src/bindings.rs
+
+      - name: Format and Clippy
+        run: |
+          for path in sdk/rust/aphel-plugin-sdk sdk/cli; do
+            cargo fmt --manifest-path "$path/Cargo.toml" --check
+          done
+          cargo clippy --manifest-path sdk/cli/Cargo.toml -- -D warnings
+          cargo clippy --manifest-path sdk/rust/aphel-plugin-sdk/Cargo.toml --target wasm32-wasip1 -- -D warnings
+
+      - name: Create and pack
+        run: |
+          cargo build --release --manifest-path sdk/cli/Cargo.toml
+          tool="$PWD/sdk/cli/target/release/aphel-plugin"
+          mkdir sample && cd sample
+          "$tool" new library --sdk "$GITHUB_WORKSPACE/sdk/rust/aphel-plugin-sdk"
+          "$tool" pack aphel-library -o library.aphelplugin
+          unzip -p library.aphelplugin backend.wasm | head -c 8 | xxd -p | grep -x 0061736d01000000

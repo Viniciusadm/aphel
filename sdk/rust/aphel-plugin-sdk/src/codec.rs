@@ -5,9 +5,15 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::bindings::aphel::plugin::types::PluginError;
 
+#[cfg(target_arch = "wasm32")]
 #[link(wasm_import_module = "aphel")]
 unsafe extern "C" {
     fn host_call(name: *const u8, name_len: usize, input: *const u8, input_len: usize) -> u64;
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+unsafe fn host_call(_: *const u8, _: usize, _: *const u8, _: usize) -> u64 {
+    panic!("the Aphel host is only available inside the server")
 }
 
 pub struct Bytes<'a>(pub &'a [u8]);
@@ -42,10 +48,15 @@ pub mod bytes {
 
 pub mod optional_bytes {
     use super::*;
-    pub fn serialize<S: Serializer>(value: &Option<Vec<u8>>, serializer: S) -> Result<S::Ok, S::Error> {
+    pub fn serialize<S: Serializer>(
+        value: &Option<Vec<u8>>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
         value.as_deref().map(Bytes).serialize(serializer)
     }
-    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Vec<u8>>, D::Error> {
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Vec<u8>>, D::Error> {
         Ok(Option::<OwnedBytes>::deserialize(deserializer)?.map(|value| value.0))
     }
 }
@@ -55,8 +66,13 @@ pub mod list_of_bytes {
     pub fn serialize<S: Serializer>(value: &[Vec<u8>], serializer: S) -> Result<S::Ok, S::Error> {
         serializer.collect_seq(value.iter().map(|item| Bytes(item)))
     }
-    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<Vec<u8>>, D::Error> {
-        Ok(Vec::<OwnedBytes>::deserialize(deserializer)?.into_iter().map(|value| value.0).collect())
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Vec<Vec<u8>>, D::Error> {
+        Ok(Vec::<OwnedBytes>::deserialize(deserializer)?
+            .into_iter()
+            .map(|value| value.0)
+            .collect())
     }
 }
 
@@ -68,7 +84,12 @@ enum Reply<T> {
 }
 
 fn failure(message: String) -> PluginError {
-    PluginError { code: "plugin_protocol_error".to_owned(), message, status: None, fields: Vec::new() }
+    PluginError {
+        code: "plugin_protocol_error".to_owned(),
+        message,
+        status: None,
+        fields: Vec::new(),
+    }
 }
 
 fn pack(bytes: Vec<u8>) -> u64 {
@@ -89,9 +110,19 @@ extern "C" fn aphel_alloc(length: usize) -> *mut u8 {
     Box::into_raw(vec![0u8; length].into_boxed_slice()) as *mut u8
 }
 
-pub fn fallible<I: Serialize, O: DeserializeOwned>(name: &str, input: &I) -> Result<O, PluginError> {
+pub fn fallible<I: Serialize, O: DeserializeOwned>(
+    name: &str,
+    input: &I,
+) -> Result<O, PluginError> {
     let input = serde_json::to_vec(input).map_err(|error| failure(error.to_string()))?;
-    let reply = unsafe { unpack(host_call(name.as_ptr(), name.len(), input.as_ptr(), input.len())) };
+    let reply = unsafe {
+        unpack(host_call(
+            name.as_ptr(),
+            name.len(),
+            input.as_ptr(),
+            input.len(),
+        ))
+    };
     match serde_json::from_slice(&reply).map_err(|error| failure(format!("{name}: {error}")))? {
         Reply::Ok(value) => Ok(value),
         Reply::Err(error) => Err(error),
@@ -106,7 +137,10 @@ fn encode<T: Serialize>(reply: &Reply<T>) -> Vec<u8> {
     serde_json::to_vec(reply).expect("plugin replies are plain JSON")
 }
 
-pub fn serve<I: DeserializeOwned, O: Serialize>(input: &[u8], run: impl FnOnce(I) -> Result<O, PluginError>) -> Vec<u8> {
+pub fn serve<I: DeserializeOwned, O: Serialize>(
+    input: &[u8],
+    run: impl FnOnce(I) -> Result<O, PluginError>,
+) -> Vec<u8> {
     match serde_json::from_slice(input) {
         Err(error) => encode::<()>(&Reply::Err(failure(error.to_string()))),
         Ok(input) => match run(input) {
